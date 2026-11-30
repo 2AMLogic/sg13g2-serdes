@@ -44,12 +44,18 @@ back (round 20261031-r5, r5-q35). The premise above was wrong in its first draft
 each to a row that has never been ratified, so none is a relax (nothing was
 measured FAIL against a ratified number):
 
-- **R2**: the first draft said CMOS ≤ 625 MHz, but a 16:1 tree has stages clocked
-  at 1.25 GHz and 2.5 GHz, and `design/rx/netlists/rx_top.spice` hands 5 Gb/s
-  streams to CMOS through `lvl_cml2cmos`. R2 now ratifies only 5 GHz CML, the
-  625 MHz CMOS word domain and the 16:1 / 16-bit shape; the 1.25 GHz and 2.5 GHz
-  stages and the level conversion are **OPEN**, with the gate: a per-stage
-  clock-domain list and an STA or SPICE record for every CMOS stage at ≥ 1.25 GHz.
+- **R2**: the first draft said CMOS ≤ 625 MHz, but a 16:1 tree has DDR stages at
+  625 MHz / 1.25 Gb/s per wire (S1, 0.8 ns transfer interval), 1.25 GHz /
+  2.5 Gb/s (S2) and 2.5 GHz / 5 Gb/s (S3), and `design/rx/netlists/rx_top.spice`
+  hands 5 Gb/s streams to CMOS through `lvl_cml2cmos`. R2 now ratifies only
+  5 GHz CML (S4, driver, RX front end, 4 latches, 5 GHz clock path), the
+  625 MHz CMOS 16-bit word domain (625 Mb/s/wire, 1.6 ns period) and the
+  16:1 / 16-bit shape; S1 (625 MHz DDR, 1.25 Gb/s/wire), S2 (1.25 GHz), S3
+  (2.5 GHz), the divided clock path below 5 GHz and the level conversion are
+  **OPEN**, with the gate: a per-stage clock- and data-rate list and
+  stage-specific PVT post-layout STA or SPICE timing evidence for any
+  serializer/deserializer stage proposed in CMOS (≥ 1.25 Gb/s/wire, including
+  S1's 0.8 ns interval, or clocked at ≥ 1.25 GHz).
 - **R3**: "no collector node > 1.32 V" equals the +10 % rail, so a rail-loaded CML
   stage fails it by construction and the committed RX and TX records exceed it.
   BVCEO is a collector–emitter limit, so R3 is restated as Vce ≤ 1.26 V
@@ -60,9 +66,9 @@ measured FAIL against a ratified number):
   artifact records that the operator selected it**; the 1.26 V margin and the choice of
   option 3 are both proposals for the operator to confirm on merge.
 - **R9**: untrimmed `rppd` spans about −10.5 %/+11.8 % over the row's corners
-  (PDK process spec p.11), outside ±10 %. The target becomes ±15 % untrimmed;
-  ±10 % moves to stretch and needs a named trim mechanism. The −10 dB SDD11 target
-  is unchanged.
+  (PDK process spec p.11), outside ±10 %. The target becomes ±15 % untrimmed
+  with no fallback proposed; ±10 % moves to stretch and needs a named trim
+  mechanism. The −10 dB SDD11 target is unchanged.
 - The 13 `insufficient-evidence` rows are ratified as targets only, each open to a
   named gate by its Verification column; R1, R11, R14, R15, R20 and R21 were
   graded sound as written.
@@ -81,8 +87,9 @@ record and the evidence statements:
   also existed, so "DR-008" in R2 and elsewhere was ambiguous. This record is now
   DR-016; R2 cites `DR-008-stage-boundaries` and DR-016 by full name. The
   stage-boundaries record proposes B1 (all-CML tree to 625 MHz); R2 as revised
-  marks the 1.25 GHz and 2.5 GHz stages and level conversion **OPEN**, so R2
-  governs and the B1 proposal is not ratified here.
+  marks S1 (625 MHz DDR, 1.25 Gb/s/wire), S2 (1.25 GHz), S3 (2.5 GHz), the
+  divided clock path below 5 GHz and level conversion **OPEN**, so R2 governs
+  and the B1 proposal is not ratified here.
 - **What is ratified** is now identified by content, not by `b347d55` (see
   Decision). The first draft said "every other line is unchanged" since
   `b347d55`; that was false.
@@ -104,7 +111,7 @@ record and the evidence statements:
 |---|---|---|
 | G1 | R9 | A committed source for the `rppd` window (quoted PDK table or a derivation), plus an `rppd` model run on the RX side over resistor corners |
 | G2 | R3 | Extract per-device Vce and reverse Vbe, including transient peaks, for every RX and TX HBT over PVT-full. The simulated grids cover only part of that set. |
-| G3 | R2 | Identify the domain and data rate of each stage. Provide PVT post-layout STA or SPICE evidence for each CMOS stage at ≥ 1.25 GHz and for the level converter. The routed 625 MHz word domain meets the validation plan’s B3 stop condition below. |
+| G3 | R2 | Identify the domain, clock and per-wire data rate of each stage. Provide stage-specific PVT post-layout STA or SPICE timing evidence for any serializer/deserializer stage proposed in CMOS (≥ 1.25 Gb/s/wire, including S1's 625 MHz DDR / 0.8 ns transfer interval, or clocked at ≥ 1.25 GHz) and for the level converter. Keep the 625 MHz SDR word domain (1.6 ns period) and the simulated cell-level converter benches distinct; the routed 625 MHz word domain meets the validation plan’s B3 stop condition below. |
 | G4 | R9 | An S-parameter or AC record of termination plus extracted pad for SDD11 to 5 GHz (pad capacitance now exists in DR-012 for R18) |
 
 **G2 — TX stress coverage.** The six TX sizing decks each passed 9/9 corners.
@@ -155,10 +162,17 @@ superseding decision record.
 [DR-008 stage boundaries](DR-008-stage-boundaries.md)
 
 The word-domain STA covers `serdes_digital_top` up to its 16-bit `tx_word`
-output. In DR-008’s stage table a 625 MHz DDR stage carries 1.25 Gb/s per
-output wire, twice the 625 Mb/s word-lane rate. The separate TX clock converter
-bench passed 45/45 corners at 625 MHz and 45/45 at 2.5 GHz with a 20 fF load. These are cell-level results. Timing through the integrated
-boundary and the assignments of the 1.25 GHz and 2.5 GHz stages remain open.
+output (625 Mb/s per wire, 1.6 ns period) and does not cover S1 (16:8 DDR at
+625 MHz, 1.25 Gb/s per output wire, 0.8 ns transfer interval). Separately from
+both the word-domain STA and any DDR mux stage, the simulated cell-level TX
+`tx_lvl_cml2cmos` clock-converter benches passed 45/45 corners at 625 MHz and
+45/45 at 2.5 GHz with a 20 fF load; those cell-level converter simulations do
+not establish CMOS mux timing or integrated seam closure. Timing through the
+integrated boundary and the assignments of S1 (625 MHz DDR, 1.25 Gb/s/wire),
+S2 (1.25 GHz, 2.5 Gb/s/wire), S3 (2.5 GHz, 5 Gb/s/wire) and the divided clock
+path below 5 GHz remain **OPEN**, and proposing CMOS for S1 (or S2/S3) requires
+stage-specific PVT post-layout STA or SPICE timing evidence for its transfer
+interval.
 [625 MHz bench](../../sim/tx/records/20261123-035024-5214c04-mos/record.md) ·
 [2.5 GHz bench](../../sim/tx/records/20261110-224611-4092fc2-mos/record.md)
 
@@ -181,7 +195,8 @@ R1 is unchanged and the 10 Gb/s figure is the repo's declared target.
 ## Revision after the third two-key review (2026-11-30)
 
 The EE key returned `request-changes` at `8f213e3`; the operator's standing ruling
-sends it to Doctor first. No row number or value is changed; no row is relaxed.
+sends it to Doctor first. No target value in any row is changed in this revision;
+no row is relaxed.
 
 - **Number collision.** `main` took DR-014 (`DR-014-ckd-cmos-rate`) after this record
   was renumbered; this record is DR-015 and every citation of it in `spec/` is updated.
@@ -192,18 +207,26 @@ sends it to Doctor first. No row number or value is changed; no row is relaxed.
   index). Citations of `DR-015` in `spec/clock-requirement.md` and `sim/tx/README.md`
   mean the mux-clock-swing record and are untouched.
 - **G2 disclosure.** Gate G2 now compares the driven Vce figure with R3's own bound
-  (see G2). No number in any row changes.
+  (see G2) and cites the updated TX Vce record and erratum.
 - **Companion document.** `spec/validation-plan.md` said there is no completed
   transistor-level corner run in the repo; records under `sim/rx/records` and
   `sim/tx/records` now exist (simulated, 27-point or 54-corner grids, not measured).
   The sentence is corrected there.
 - **R3 operator selection.** The record no longer says the operator chose option 3;
   nothing committed shows that (see the R3 bullet above).
-- **R2 625 MHz clause.** G3 records the pre-layout estimate, the routed
-  slow-corner setup miss and the validation plan’s B3 stop condition.
+- **R2 625 MHz clause and S1 DDR stage.** G3 records the pre-layout estimate, the routed
+  slow-corner setup miss and the validation plan’s B3 stop condition, and R2 and G3 mark
+  S1 (625 MHz DDR, 1.25 Gb/s per wire, 0.8 ns transfer interval) and the divided clock
+  path below 5 GHz **OPEN** alongside S2 and S3 so CMOS cannot be assigned to S1 without
+  stage-specific PVT timing evidence.
 - **RX evidence citation.** The RX non-regeneration and Vce evidence now cites the
   newer record, which grades the binding failure as a `swing` limit, and G2 no longer
   says RX records lack Vce.
+- **Clock-interface delta and DR-015.** §Decision lists the post-`dd31205` `DR-015`
+  updates to `spec/clock-requirement.md` and defers its 0.4 Vpp/side (0.8 Vpp
+  differential) loaded-mux swing lower bound as an **OPEN** exception because switching
+  still fails at `ss_wcs`, 1.08 V. R9's fallback cell now says `no fallback proposed`
+  rather than calling ±15 % the untrimmed PDK window while G1 is open.
 
 The EE review also identified misses against R4, R10 and R18.
 
@@ -225,20 +248,31 @@ The PR carrying this record asks for ratification of the following, as
 **targets**, at the content of the files named below as they stand on the head
 of this PR after the merge of `main` that carries it. Relative to commit
 `b347d55`, which the first draft named, the changes in the ratified set are:
-R2, R3, R9 and the status and evidence notes in `spec/target-spec.md`; the 2026-11-02 refresh
-of the sibling comparison in `spec/clock-requirement.md` (commit `dd31205`); the
-`spec/README.md` index; and `spec/validation-plan.md`, added after `b347d55`
-(it states the basis of each budget and the validation gates, and is ratified as
-the plan of record, not as a result). Records DR-005 to DR-015 were added after
-`b347d55` and are **not** ratified by this PR; DR-001 to DR-004 are unchanged
-since `b347d55`:
+R2, R3, R9 and the status and evidence notes in `spec/target-spec.md`; the 2026-11-02
+sibling-comparison refresh (`dd31205`) and the subsequent `Level / load` and
+`Buffer / load` updates from `DR-015-mux-clock-swing` (`45b710b`, `0cb0991`) in
+`spec/clock-requirement.md`; the `spec/README.md` index and record notes; and
+`spec/validation-plan.md`, added after `b347d55` (it states the basis of each
+budget and the validation gates, and is ratified as the plan of record, not as a
+result). Records DR-005 to DR-015 were added after `b347d55` and are **not**
+ratified by this PR; DR-001 to DR-004 and `spec/channel/` are unchanged since
+`b347d55`:
 
 - `spec/target-spec.md` rows R1–R22 (R2, R3, R9 as revised), their targets, fallbacks (5 Gb/s) and
   stretch values (12.5 Gb/s), and the binding conditions and corner sets
   written in the rows.
 - `spec/clock-requirement.md` as the clock interface this block needs from a
-  sibling; the comparison against `sg13g2-vco`, `sg13g2-pll` and the LC PLL
-  canary stays as written there.
+  sibling and the comparison against `sg13g2-vco`, `sg13g2-pll` and the LC PLL
+  canary, **except** the `0.4 Vpp per side (0.8 Vpp differential)` loaded TX mux
+  swing lower bound in the `Level / load` row (and the matching `≥ 0.8 Vpp
+  differential at the TX mux squarers` threshold in `Buffer / load`) imported
+  from unratified [`DR-015-mux-clock-swing`](DR-015-mux-clock-swing.md). That
+  bound is **deferred (OPEN with DR-015)**: at 0.4 Vpp per side switching still
+  fails on `mux2to1_cml` at `ss_wcs`, 1.08 V (4.1 mVppd output at −40 °C,
+  31 mVppd at 27 °C), and no sufficient loaded swing or squarer/tail resizing is
+  closed yet. The qualitative `Level / load` requirement (differential CML levels
+  into the clock buffer, graded at the receiver's stated load) and the conclusion
+  that no sibling is a complete clock provider today are included.
 - `spec/channel/` CH-A and CH-B as the declared channel (DR-004).
 - DR-001 to DR-004, as the reasoning behind the rows. DR-001 §Decision 3 and its
   16:1 table still say the last two stages are CML and the boundary is at the first
@@ -254,9 +288,14 @@ since `b347d55`:
   The TX tail headroom at the same rail is documented in G2 above.
   [RX latch swing record](../../sim/rx/records/20261123-102613-14d2158/record.md)
 
-This record does **not** ratify: any measured or simulated result, any BER or eye figure (never "measured", DR-002), or any change to a
-number. Apart from the R2, R3 and R9 corrections above, no spec number, corner or fallback
-is edited by this PR; the status line now points here and still says `not ratified`. A key verdict of `request-changes`, `uncompetitive` or
+This record does **not** ratify: any measured or simulated result, any BER or eye
+figure (never "measured", DR-002), DR-005 to DR-015 (including DR-015's
+0.4 Vpp/side loaded-mux swing bound in `clock-requirement.md`), or any numeric
+target change other than the R3 (Vce ≤ 1.26 V) and R9 (±15 % untrimmed target,
+no fallback proposed, ±10 % trimmed stretch) proposals above. Apart from the R2,
+R3 and R9 corrections above, no parameter-table target, corner, fallback or
+stretch value in `spec/target-spec.md` is edited by this PR; the status line now
+points here and still says `not ratified`. A key verdict of `request-changes`, `uncompetitive` or
 `escalate` leaves the spec proposed; the fix goes in a later PR, and agents do
 not relax a row to obtain approval.
 
