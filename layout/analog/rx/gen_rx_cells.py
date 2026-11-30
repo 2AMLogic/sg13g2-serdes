@@ -16,8 +16,8 @@ import json, os, re, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from layout_common import (parse_subckts, run_klt as run, um,
-                           write_tie_block, compose_routed_cell, route_plan_summary,
-                           composed_pin, bbox_um)
+                           compose_routed_cell, default_tie_blocks, routed_cell_summary,
+                           bbox_um, scrub_host_paths)
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 NETLIST = os.path.join(REPO, "design/rx/netlists/rx_top.spice")
@@ -103,15 +103,9 @@ def build_lvl_routed(spec, out):
         order.append(name)
     # tie straps: substrate tie under row A's west end (into vss), well tie in
     # row B column 3 (into vdd; its NWell merges with the pfet wells below)
-    tie_vdd_port = write_tie_block(os.path.join(work, "tie_vdd.gds"),
-                                   f"{cell}_tie_vdd", "well", 1.5, 3.0, "vdd")
-    tie_vss_port = write_tie_block(os.path.join(work, "tie_vss.gds"),
-                                   f"{cell}_tie_vss", "sub", 1.5, 2.5, "vss")
-    blocks += [{"id": "TIE_VDD", "cell": {"gds_path": os.path.join(work, "tie_vdd.gds"),
-                                          "cell_name": f"{cell}_tie_vdd", "ports": [tie_vdd_port]}},
-               {"id": "TIE_VSS", "cell": {"gds_path": os.path.join(work, "tie_vss.gds"),
-                                          "cell_name": f"{cell}_tie_vss", "ports": [tie_vss_port]}}]
-    order += ["TIE_VDD", "TIE_VSS"]
+    tie_blocks, tie_order = default_tie_blocks(work, cell)
+    blocks += tie_blocks
+    order += tie_order
 
     # placement: columns of (row A nfet, row B pfet/tie), row-aligned bottoms
     col_x0, col_w, col_cx = {}, {}, {}
@@ -239,24 +233,15 @@ def build_lvl_routed(spec, out):
         ("ip", "XMn1", "U0_G"), ("in", "XMn2", "U0_G"),
         ("vdd", "TIE_VDD", "TAP"), ("vss", "TIE_VSS", "TAP"),
         ("op", "XMpi2", "U0_D"))]
-    # one NWell bar through row B merges the tie strap's well with every pfet's
-    nw_bar_y0 = round(y_b + 1.0, 1)
-    nwell_boxes = [[round(LVL_WEST - 1.0, 1), nw_bar_y0,
-                    round(origins["TIE_VSS"]["x"] + 45, 1), round(nw_bar_y0 + 1.0, 1)]]
+    # one NWell bar through row B merges the tie strap's well with every pfet's;
     # x1 of the bar: east edge of the last pfet column's well (+ margin)
+    nw_bar_y0 = round(y_b + 1.0, 1)
     last_x1 = max(bbox_um(reports[cb], origins[cb])[2] for _, cb in LVL_COLS if cb in reports)
-    nwell_boxes[0][2] = round(last_x1 + 0.3, 1)
+    nwell_boxes = [[round(LVL_WEST - 1.0, 1), nw_bar_y0,
+                    round(last_x1 + 0.3, 1), round(nw_bar_y0 + 1.0, 1)]]
     req, res = compose_routed_cell(out, cell, PDK, blocks, order, origins, nets, pins,
                                    nwell_boxes)
-    return {"cell": cell, "devices": len(devs), "explicit_route_plan": True,
-            "planes": {n["net"]: n["layer_role"] for n in nets},
-            "nets_routed": [n["net"] for n in res.get("nets", []) if n.get("routed")],
-            "nets_unrouted": [{"net": n["net"], "status": n.get("status")}
-                              for n in res.get("nets", []) if not n.get("routed")],
-            "legs": route_plan_summary(res),
-            "body_ties": res.get("body_ties"),
-            "pins_labelled": [p["net"] for p in pins],
-            "ports_without_pin": []}
+    return routed_cell_summary(cell, len(devs), nets, pins, res)
 
 
 def build(cell, spec, out):
@@ -343,14 +328,8 @@ def main():
     for c in CELLS:
         ly.read(os.path.join(out, f"{c}.gds"), opt)
     ly.write(os.path.join(out, "rx_core.gds"))
-    # records must not leak host paths: rewrite the absolute output dir to "."
-    for root, _, files in os.walk(out):
-        for f in files:
-            if f.endswith(".json"):
-                fp = os.path.join(root, f)
-                txt = open(fp).read()
-                txt = txt.replace(out, ".").replace(REPO, "<repo>")
-                open(fp, "w").write(txt)
+    # records must not leak host paths: shared rewrite to ./, $PDK_ROOT and <repo>
+    scrub_host_paths(out)
     json.dump(summary, open(os.path.join(out, "summary.json"), "w"), indent=1)
     print(json.dumps(summary, indent=1))
 
