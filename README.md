@@ -89,8 +89,8 @@ above, not here.
 
 ```
 spec/          target spec (PROPOSED, issue #2) + decision records
-rtl/           PRBS, serializer/deserializer control, CDR logic
-verification/  cocotb testbenches
+rtl/           PRBS, serializer/deserializer control, CDR logic; cocotb benches in tests/
+verification/  T1 item 9 testbench inventory (generated from sim/bench/benches.json)
 design/        analog schematics (CML stages, driver, CTLE, latches)
 sim/           testbenches + PVT corner results (ngspice), link-level eye studies
 layout/        GDS + DRC/LVS reports, including the pad cells
