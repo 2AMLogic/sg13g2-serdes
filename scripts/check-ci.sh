@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The CI gate. .github/workflows/ci.yml and package.json (check:ci, test, lint)
 # both run this script, so local and CI checks cannot diverge.
-#   scripts/check-ci.sh [json|links|fresh|harness|signoff|all]   (default: all)
+#   scripts/check-ci.sh [json|links|decisions|fresh|harness|signoff|all]   (default: all)
 #   scripts/check-ci.sh --regen    re-attest items 1, 9 and 10, refresh their manifest
 #                                  content_hash pins, regenerate the committed signoff record
 set -uo pipefail
@@ -76,6 +76,17 @@ check_links() {
   done < <(grep -oE '\]\([^)]+\)' README.md | sed -E 's/^\]\((.*)\)$/\1/' \
              | grep -vE '^(https?:|mailto:|#)')
   echo "links: README relative links checked"
+  return $rc
+}
+
+check_decisions() {
+  local rc=0 f n=0
+  while IFS= read -r f; do
+    n=$((n + 1))
+    grep -qF "$(basename "$f")" spec/README.md || {
+      echo "::error file=spec/README.md::$f is not listed in the decision index"; rc=1; }
+  done < <(git ls-files 'spec/decisions/DR-*.md')
+  echo "decisions: $n record(s) checked against spec/README.md"
   return $rc
 }
 
@@ -439,6 +450,7 @@ case "${1:-all}" in
     mv "$out" "$RECORD" ;;
   json) check_json ;;
   links) check_links ;;
+  decisions) check_decisions ;;
   fresh) check_fresh ;;
   harness) check_harness ;;
   signoff) check_signoff ;;
@@ -446,9 +458,10 @@ case "${1:-all}" in
     rc=0
     check_json || rc=1
     check_links || rc=1
+    check_decisions || rc=1
     check_fresh || rc=1
     check_harness || rc=1
     check_signoff || rc=1
     exit $rc ;;
-  *) echo "usage: $0 [json|links|fresh|harness|signoff|all|--regen]" >&2; exit 2 ;;
+  *) echo "usage: $0 [json|links|decisions|fresh|harness|signoff|all|--regen]" >&2; exit 2 ;;
 esac
