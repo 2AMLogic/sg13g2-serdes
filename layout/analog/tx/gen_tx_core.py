@@ -18,7 +18,8 @@ import json, math, os, subprocess, sys, tempfile
 import klayout.db as db
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from layout_common import parse_subckts, scrub_host_paths, um
+from layout_common import (parse_subckts, run_klt, um, scrub_host_paths, composed_pin, bbox_um,
+                           default_tie_blocks, compose_routed_cell, routed_cell_summary)
 
 CELLS = ["bias", "ffe_en", "mux2to1_cml", "predriver", "driver_ffe", "tx_lvl_cml2cmos"]
 GAP, ROW_W, PIN = 4.0, 120.0, 0.5
@@ -26,16 +27,15 @@ M2, M2_PIN, M2_LBL = (10, 0), (10, 2), (10, 25)
 
 
 def parse(path):
-    """Shared subckt parse. The X-prefixed devices keep their ordered node
-    list (issue #199: the TX route plan maps named nets to generator ports,
-    so the terminal order the netlist states cannot be dropped)."""
+    """Shared subckt parse. Each X-prefixed device becomes {name, model, kv}:
+    the model is the subckt named by the last positional token."""
     subs = parse_subckts(path)
     for sub in subs.values():
         devs = []
         for t in sub["devs"]:
             if t[0].startswith("X"):
                 nodes = [x for x in t[1:] if "=" not in x]
-                devs.append({"name": t[0], "model": nodes[-1], "nodes": nodes[:-1],
+                devs.append({"name": t[0], "model": nodes[-1],
                              "kv": dict(x.split("=") for x in t if "=" in x)})
         sub["devs"] = devs
     return subs
@@ -87,25 +87,11 @@ TXL_COLS = [("XMNt", "TIE_VDD"), ("XMN1", "XMP1"), ("XMN2", "XMP2"),
 TXL_GAP, TXL_WEST, TXL_CHANNEL = 5.0, 8.0, 6.0
 
 
-def txl_ports(d):
-    """Ordered-node -> generator-port map for one device of this cell."""
-    if d["model"] in ("sg13_lv_nmos", "sg13_lv_pmos"):
-        dr, g, s_ = d["nodes"][0:3]     # bulk (4th) via the body-tie straps
-        return [("U0_D", dr), ("U0_G", g), ("U0_S", s_)]
-    if d["model"] == "rppd":
-        return [("R0_A", d["nodes"][0]), ("R0_B", d["nodes"][1])]
-        # body (3rd node, vss) has no res_array port: the curated deck ties a
-        # drawn rppd body to the substrate, which the vss strap names.
-    raise SystemExit(f"tx_lvl_cml2cmos: unsupported device {d['name']} ({d['model']})")
-
-
 def build_tx_lvl_routed(subs, out, klt):
     """Compose tx_lvl_cml2cmos from the explicit plan (issue #199)."""
-    import layout_common as LC
     # run_klt resolves "klt" from PATH; the regen script passes the repo venv
     # binary explicitly, so put its directory first for this process.
     os.environ["PATH"] = os.path.dirname(os.path.abspath(klt)) + os.pathsep + os.environ["PATH"]
-    from layout_common import write_tie_block, compose_routed_cell, route_plan_summary, bbox_um
     cell = "tx_lvl_cml2cmos"
     spec = subs[cell]
     work = os.path.join(out, cell)
@@ -114,23 +100,17 @@ def build_tx_lvl_routed(subs, out, klt):
     for d in spec["devs"]:
         gen, params = gen_params(d)
         gds = os.path.join(work, f"{d['name']}.gds")
-        rep = LC.run_klt(["klt", "gen", gen, "--pdk", "ihp-sg13g2",
-                          "--params", json.dumps(params),
-                          "--cell-name", f"{cell}_{d['name']}", "-o", gds,
-                          "--format", "json"])
+        rep = run_klt(["klt", "gen", gen, "--pdk", "ihp-sg13g2",
+                       "--params", json.dumps(params),
+                       "--cell-name", f"{cell}_{d['name']}", "-o", gds,
+                       "--format", "json"])
         rep["gds_path"] = gds
         reports[d["name"]] = rep
         blocks.append({"id": d["name"], "generator_report": rep})
         order.append(d["name"])
-    tie_vdd_port = write_tie_block(os.path.join(work, "tie_vdd.gds"),
-                                   f"{cell}_tie_vdd", "well", 1.5, 3.0, "vdd")
-    tie_vss_port = write_tie_block(os.path.join(work, "tie_vss.gds"),
-                                   f"{cell}_tie_vss", "sub", 1.5, 2.5, "vss")
-    blocks += [{"id": "TIE_VDD", "cell": {"gds_path": os.path.join(work, "tie_vdd.gds"),
-                                          "cell_name": f"{cell}_tie_vdd", "ports": [tie_vdd_port]}},
-               {"id": "TIE_VSS", "cell": {"gds_path": os.path.join(work, "tie_vss.gds"),
-                                          "cell_name": f"{cell}_tie_vss", "ports": [tie_vss_port]}}]
-    order += ["TIE_VDD", "TIE_VSS"]
+    tie_blocks, tie_order = default_tie_blocks(work, cell)
+    blocks += tie_blocks
+    order += tie_order
 
     # placement: columns of (row A nfet, row B pfet/tie), row-aligned bottoms
     col_x0, col_w, col_cx = {}, {}, {}
@@ -180,8 +160,8 @@ def build_tx_lvl_routed(subs, out, klt):
     d1_mid = out_mid                     # metal2: d1 vertical mid-height
     g = lambda k, dx: round((col_x0[k] + col_w[k]) + dx, 1)
     vdd_w = 6.0
-    pin_x = lambda b, p: round(composed_pin_x(reports, origins, b, p), 2)
-    pin_y = lambda b, p: round(composed_pin_y(reports, origins, b, p), 2)
+    pin_x = lambda b, p: round(composed_pin(b, p, reports, origins)["x"], 2)
+    pin_y = lambda b, p: round(composed_pin(b, p, reports, origins)["y"], 2)
     tie_w_cx = round(origins["TIE_VDD"]["x"] + 0.75, 1)
     tie_s_cx = round(origins["TIE_VSS"]["x"] + 0.75, 1)
     vdd_3, vdd_5 = pin_x("XMP2", "U0_S"), pin_x("XMP3", "U0_S")
@@ -282,29 +262,7 @@ def build_tx_lvl_routed(subs, out, klt):
                     round(nw_y0 + 1.0, 1)]]
     req, res_ = compose_routed_cell(out, cell, "ihp-sg13g2", blocks, order, origins,
                                     nets, pins, nwell_boxes)
-    return {"cell": cell, "devices": len(spec["devs"]), "explicit_route_plan": True,
-            "planes": {n["net"]: n["layer_role"] for n in nets},
-            "nets_routed": [n["net"] for n in res_.get("nets", []) if n.get("routed")],
-            "nets_unrouted": [{"net": n["net"], "status": n.get("status")}
-                              for n in res_.get("nets", []) if not n.get("routed")],
-            "legs": route_plan_summary(res_),
-            "body_ties": res_.get("body_ties"),
-            "pins_labelled": [p["net"] for p in pins],
-            "ports_without_pin": []}
-
-
-def composed_pin_x(reports, origins, block, port):
-    for p in reports[block]["ports"]:
-        if p["name"] == port:
-            return origins[block]["x"] + p["x_um"]
-    raise KeyError(f"{block}.{port}")
-
-
-def composed_pin_y(reports, origins, block, port):
-    for p in reports[block]["ports"]:
-        if p["name"] == port:
-            return origins[block]["y"] + p["y_um"]
-    raise KeyError(f"{block}.{port}")
+    return routed_cell_summary(cell, len(spec["devs"]), nets, pins, res_)
 
 
 def main():

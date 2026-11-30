@@ -11,7 +11,6 @@ The body-tie straps (issue #199) and the composed-route plan helpers below are
 shared by the RX and TX per-cell routed generators.
 """
 import json
-import math
 import os
 import re
 import subprocess
@@ -37,21 +36,16 @@ _UM_SCALE = {"u": 1.0, "n": 1e-3, "m": 1e3, "": 1e6}   # suffix -> um per unit; 
 # `klt drc --deck sg13g2` checks.
 # ---------------------------------------------------------------------------
 DBU = 1000                                    # dbu per um (klt sg13g2 deck)
-L_ACTIV, L_POLY, L_CONT = (1, 0), (5, 0), (6, 0)
+L_ACTIV, L_CONT = (1, 0), (6, 0)
 L_PSD, L_NSD, L_NWELL = (14, 0), (7, 0), (31, 0)
-L_M1, L_M1_PIN, L_M1_LBL = (8, 0), (8, 2), (8, 25)
+L_M1, L_M1_LBL = (8, 0), (8, 25)
 # Curated-deck rule floors (klayout_tools.decks.sg13g2.DECK at klt 0.9.0),
 # in um. The tie geometry is sized from these so `klt drc` sees legal shapes
 # by construction rather than by luck.
-R_ACTIV_W, R_ACTIV_S = 0.15, 0.21
-R_PSD_W = 0.31
 R_CONT = 0.16              # cont.width.1: fixed square
 R_CONT_S = 0.18
 R_ACTIV_ENC_CONT = 0.07
-R_M1_W, R_M1_S = 0.16, 0.18
-R_NWELL_W = 0.62
 R_NWELL_ENC_NACT = 0.24    # nwell.enclosing.nactiv.1 (well tie)
-R_NWELL_SPACE_PACT = 0.24  # nwell.space.pactiv.1 (to substrate-tie Activ)
 
 
 def _g(v):
@@ -120,6 +114,24 @@ def write_tie_block(path, cell_name, kind, w, h, net, port_name="TAP"):
     port = draw_tie_strap(ly, cell, kind, 0.0, 0.0, w, h, net, port_name)
     ly.write(path)
     return port
+
+
+def default_tie_blocks(work, cell):
+    """The two body-tie straps every routed cell carries, as gen-compose blocks.
+
+    Writes tie_vdd.gds (well tie, 1.5 x 3.0 um, net vdd) and tie_vss.gds
+    (substrate tie, 1.5 x 2.5 um, net vss) under `work`. -> (blocks, order):
+    the two `blocks[].cell` entries and their ids, for the caller to extend
+    its device blocks and placement order with.
+    """
+    vdd_gds, vss_gds = os.path.join(work, "tie_vdd.gds"), os.path.join(work, "tie_vss.gds")
+    tie_vdd_port = write_tie_block(vdd_gds, f"{cell}_tie_vdd", "well", 1.5, 3.0, "vdd")
+    tie_vss_port = write_tie_block(vss_gds, f"{cell}_tie_vss", "sub", 1.5, 2.5, "vss")
+    blocks = [{"id": "TIE_VDD", "cell": {"gds_path": vdd_gds, "cell_name": f"{cell}_tie_vdd",
+                                         "ports": [tie_vdd_port]}},
+              {"id": "TIE_VSS", "cell": {"gds_path": vss_gds, "cell_name": f"{cell}_tie_vss",
+                                         "ports": [tie_vss_port]}}]
+    return blocks, ["TIE_VDD", "TIE_VSS"]
 
 
 def _region(ly, cell, layer):
@@ -336,7 +348,6 @@ def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
     split well is never published; the GDS is then rewritten in place.
     """
     import klayout.db as kdb
-    import os
     work = os.path.join(out, cell)
     os.makedirs(work, exist_ok=True)
     conn = []
@@ -395,3 +406,17 @@ def route_plan_summary(res):
         out.append({"net": n.get("net"), "status": n.get("status"),
                     "routed": n.get("routed"), "legs": legs})
     return out
+
+
+def routed_cell_summary(cell, n_devices, nets, pins, res):
+    """The plan.json / summary.json entry for one explicitly routed cell, from
+    the plan (`nets`, `pins`) and the compose_routed_cell response (`res`)."""
+    return {"cell": cell, "devices": n_devices, "explicit_route_plan": True,
+            "planes": {n["net"]: n["layer_role"] for n in nets},
+            "nets_routed": [n["net"] for n in res.get("nets", []) if n.get("routed")],
+            "nets_unrouted": [{"net": n["net"], "status": n.get("status")}
+                              for n in res.get("nets", []) if not n.get("routed")],
+            "legs": route_plan_summary(res),
+            "body_ties": res.get("body_ties"),
+            "pins_labelled": [p["net"] for p in pins],
+            "ports_without_pin": []}
