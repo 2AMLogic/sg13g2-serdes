@@ -5,8 +5,10 @@
 ## 1. What kind of claim each budget is
 
 Every row of `target-spec.md` carries exactly one of these. None is
-**demonstrated** today; there is no measurement and no completed
-transistor-level corner run in this repo.
+**demonstrated** today; there is no measurement. Simulated
+transistor-level corner records exist (`sim/rx/records`, `sim/tx/records`, 27- to
+54-corner grids, not the full PVT set) and bear on R2, R3, R9 and R18; none is a
+measurement and none closes a row.
 
 | Basis | Meaning | Rows today |
 |---|---|---|

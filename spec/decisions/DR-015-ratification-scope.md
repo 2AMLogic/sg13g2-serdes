@@ -1,4 +1,4 @@
-# DR-014: Scope of the target-spec ratification
+# DR-015: Scope of the target-spec ratification
 
 - **Status**: proposed (ratification is the operator's act on merge)
 - **Date**: 2026-11-23 (revised twice: 2026-11-01 after the first two-key review, 2026-11-23 after the second and the operator's send-back)
@@ -7,9 +7,11 @@
 
 Renumbered twice. First from DR-005 to DR-008, then, because `main` has since
 taken DR-008 for `DR-008-stage-boundaries` (and DR-009 to DR-013 for the CDR and
-pad records), from DR-008 to DR-014, the next unused number (`TEMPLATE.md`).
+pad records), from DR-008 to DR-014, and finally, because `main` has since taken
+DR-014 for `DR-014-ckd-cmos-rate`, from DR-014 to DR-015, the next unused number
+(`TEMPLATE.md`).
 References in other records to "DR-005" or "DR-008" mean those records, not this
-one; a citation of this record is always spelled "DR-014".
+one; a citation of this record is always spelled "DR-015".
 
 ## Context
 
@@ -54,8 +56,10 @@ measured FAIL against a ratified number):
   BVCEO is a collector–emitter limit, so R3 is restated as Vce ≤ 1.26 V
   (90 % of the 1.4 V `npn13G2` BVCEO, arithmetic) on every device at every corner,
   transients included, with the reverse-Vbe ≤ 1.0 V clause unchanged. This is
-  option 3 of the TX collector-ceiling DR-005; the operator chose it by this
-  send-back. The 1.26 V margin is a proposal for the operator to confirm.
+  option 3 of the TX collector-ceiling record (`DR-005-tx-collector-ceiling-at-plus-10pct-supply`),
+  which records it only as "the alternative the operator may choose". **No committed
+  artifact records that the operator selected it**; the 1.26 V margin and the choice of
+  option 3 are both proposals for the operator to confirm on merge.
 - **R9**: untrimmed `rppd` spans about −10.5 %/+11.8 % over the row's corners
   (PDK process spec p.11), outside ±10 %. The target becomes ±15 % untrimmed;
   ±10 % moves to stretch and needs a named trim mechanism. The −10 dB SDD11 target
@@ -76,7 +80,7 @@ record and the evidence statements:
 
 - **Number collision.** This record was DR-008 while `DR-008-stage-boundaries`
   also existed, so "DR-008" in R2 and elsewhere was ambiguous. This record is now
-  DR-014; R2 cites `DR-008-stage-boundaries` and DR-014 by full name. The
+  DR-015; R2 cites `DR-008-stage-boundaries` and DR-015 by full name. The
   stage-boundaries record proposes B1 (all-CML tree to 625 MHz); R2 as revised
   marks the 1.25 GHz and 2.5 GHz stages and level conversion **OPEN**, so R2
   governs and the B1 proposal is not ratified here.
@@ -102,8 +106,8 @@ Each is an evidence gap, not a defect in a number. None is closed by this PR.
 | Gate | Row | What closes it |
 |---|---|---|
 | G1 | R9 | A committed source for the `rppd` window (quoted PDK table or a derivation), plus an `rppd` model run on the RX side over resistor corners |
-| G2 | R3 | Per-device Vce (including transients) over PVT-full for every device on RX and TX; mux, FFE enable and level converter are unsimulated; RX records report collector-to-ground, not Vce |
-| G3 | R2 | A per-stage clock-domain list and a PVT, post-layout STA or SPICE record for each CMOS stage at ≥ 1.25 GHz and for the level converter; the 625 MHz word domain currently rests on one pre-layout, ideal-clock, single-corner STA (`typ_1p20V_25C`, +0.014 ns) |
+| G2 | R3 | Per-device Vce (including transients) over PVT-full for every device on RX and TX; mux, FFE enable and level converter are unsimulated. Vce is now extracted on TX (`sim/tx/records/20261123-022802-fedf656-vce`) and RX (`sim/rx/records/20261123-102613-14d2158`: worst Vce 1.309 V at the `hi` input, 1.4 V BVCEO), over the 27-point HBT-family grid only; no PVT-full run |
+| G3 | R2 | A per-stage clock-domain list and a PVT, post-layout STA or SPICE record for each CMOS stage at ≥ 1.25 GHz and for the level converter; the 625 MHz word domain currently rests on one pre-layout, ideal-clock, single-corner STA (`typ_1p20V_25C`, +0.014 ns, fmax 630.5 MHz against 625 MHz = 0.9 % margin; ideal clock, no uncertainty, no SPEF, 43 unconstrained endpoints; the other liberty corners the PDK ships are not run). The 625 MHz clause of R2 is therefore a target with a named gate, not a closed bound |
 | G4 | R9 | An S-parameter or AC record of termination plus extracted pad for SDD11 to 5 GHz (pad capacitance now exists in DR-012 for R18) |
 
 ### Market key: R12 (open item for the operator)
@@ -121,6 +125,25 @@ target is not supported by any current record. Whether to accept R12 as a
 target with that rationale, or to raise it, is the operator's call. The key also
 notes that 10.0 Gb/s does not interoperate with 10.3125 Gb/s (10GBASE-R) gear;
 R1 is unchanged and the 10 Gb/s figure is the repo's declared target.
+
+## Revision after the third two-key review (2026-11-30)
+
+The EE key returned `request-changes` at `8f213e3`; the operator's standing ruling
+sends it to Doctor first. No row number or value is changed; no row is relaxed.
+
+- **Number collision.** `main` took DR-014 (`DR-014-ckd-cmos-rate`) after this record
+  was renumbered; this record is DR-015 and every citation of it in `spec/` is updated.
+- **Companion document.** `spec/validation-plan.md` said there is no completed
+  transistor-level corner run in the repo; records under `sim/rx/records` and
+  `sim/tx/records` now exist (simulated, 27-point or 54-corner grids, not measured).
+  The sentence is corrected there.
+- **R3 operator selection.** The record no longer says the operator chose option 3;
+  nothing committed shows that (see the R3 bullet above).
+- **R2 625 MHz clause.** The 0.9 % single-corner margin and the missing corners are
+  stated in gate G3 and stay a gate.
+- **RX evidence citation.** The RX non-regeneration and Vce evidence now cites the
+  newer record, which grades the binding failure as a `swing` limit, and G2 no longer
+  says RX records lack Vce.
 
 ## Decision
 
@@ -153,7 +176,9 @@ since `b347d55`:
   node-to-ground ceiling until a superseding record exists. DR-003 is append-only
   and is not edited in place. DR-003's claim that the stack (tail + pair + load)
   fits 1.2 V CML at 0.3–0.5 Vppd is **not** ratified: the cited records contradict
-  it at the −10 % corner (RX latch non-regeneration at 1.08 V, `sim/rx/records/20261027-022309-00c2ed7`;
+  it at the −10 % corner (RX latch non-regeneration at 1.08 V, first seen in `sim/rx/records/20261027-022309-00c2ed7`
+  and re-graded in the newer `sim/rx/records/20261123-102613-14d2158`, which classifies it as a `swing` limit
+  (decision level never reached; the latch still regenerates) rather than a speed failure;
   TX tail Vce 0.049–0.109 V at 1.08 V / −40 °C, `sim/tx/records/20261027-024044-2e55774`),
   and DR-003's "Not simulated" clause is no longer true.
 
@@ -169,7 +194,7 @@ not relax a row to obtain approval.
   key holders, who are neither the PR author nor each other (protocol §3). The
   Builder cannot post them and has not.
 - Only the operator's approval of this PR ratifies the spec. Whether the
-  status line and the Status field of DR-001 to DR-004 and DR-014 then change from
+  status line and the Status field of DR-001 to DR-004 and DR-015 then change from
   proposed is the operator's call; no agent marks them ratified.
 - After ratification, #5 is updated so its items 5–8 can be filed or released.
 - A ratified target is not a design result: R1–R22 remain unverified until the
