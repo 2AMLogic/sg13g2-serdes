@@ -136,4 +136,15 @@ result; the spec is PROPOSED):
   0.3400 V at hbt_bcs/1.320 V/125 C, where the bench drives 1.0780 V and the CTLE
   delivers 0.7380 V at code 7. Latch swing and regeneration need a run at the CTLE
   common mode before these results can be applied to the connected stages.
+- **The stage-2 numbers come from the unloaded clock pair.** In `sim/rx/latch_regen.sp`
+  only `b0`/`b180` drive a latch; `b90`/`b270` carry the 20 fF placeholder alone. The
+  stage-2 collectors that exceeded 1.32 V (`qq2a`/`qq2b`, 1.3239/1.3236 V baseline) are
+  that unloaded pair; the latch-loaded pair measured 1.2131 V (`qi2a`) and 1.1293 V
+  (`qi2b`) in the same baseline run, 107 and 191 mV under the ceiling. `rx_top` gives
+  every phase two latch clock switches (`design/rx/netlists/rx_top.spice:25-32`), so the
+  assembled stage-2 load is heavier than the bench's loaded pair. Whether `Rsi2`/`Rsq2`
+  are needed in `rx_top` is therefore unverified here; they are retained as the
+  bench-conservative choice. The mechanism (latch clock-switch base loading of the 225 ohm
+  stage-2 load) is inferred, not measured. A `clk_buf_quad` bench with all four phases
+  loaded would settle it and has not been run.
 - Corners where the decision level is not reached (8 of 27) have no 100 ps verdict.
