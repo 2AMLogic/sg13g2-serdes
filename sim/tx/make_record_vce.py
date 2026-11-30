@@ -9,7 +9,6 @@ applicable to it. Reads the reports, the requests, sim/pdk.json and
 design/tx/netlists/*.spice (for hashes); writes record.md beside the reports.
 Failing, erroring and missing corners are kept and listed. Sizing evidence only.
 """
-import json
 import pathlib
 import sys
 
@@ -60,9 +59,7 @@ L = [f"# TX R3 per-device Vce record {out.name}", "",
      "of tracker #238): per-device Vce, collector and reverse-Vbe maxima, transient "
      "peaks included, over each bench family's full PVT grid including the +10 % "
      "supply (1.32 V). Nothing here is measured, and no `spec/` row is graded.", "",
-     "## Pins and inputs",
-     f"- PDK: {pdk['source']} {pdk['release_tag']} (sim/pdk.json), tarball sha256 `{pdk['tarball_sha256']}`",
-     f"- klt: `{tool['klt_last_verified_commit']}`"]
+     *rc.pins_header(pdk, tool)]
 for t in TAGS:
     L.append(f"- `tx_sizing_{t}.sp` sha256 `{sha(tx / f'tx_sizing_{t}.sp')}`, "
              f"`tx_sizing_{t}.request.json` sha256 `{sha(tx / f'tx_sizing_{t}.request.json')}`")
@@ -78,31 +75,12 @@ L.append("")
 
 exit_codes = "; ".join(rc.exit_codes(out))
 L += ["## Run", f"- {exit_codes}"]
-reps, missing = {}, []
-for name in TAGS + [MUX, FFE]:
-    rep, msg = rc.report_or_error(out, "tx_sizing_" + name if name in TAGS else name)
-    if rep is not None:
-        reps[name] = rep
-    else:
-        missing.append((name, msg))
-for name, msg in missing:
-    L.append(f"- {name}: NO REPORT: {msg}")
-corners = {}
-for name, rep in reps.items():
-    rem = rep["environment"].get("remote") or {}
-    L.append(f"- {name}: status **{rep['status']}** ({rep['passed']}/{rep['corner_count']} corners pass, "
-             f"{rep.get('failed', 0)} fail, {rep['errored']} error), backend job `{rem.get('job_id')}`")
-    corners[name] = rep["corners"]
+reps, missing = rc.load_reports(out, [(name, "tx_sizing_" + name if name in TAGS else name) for name in TAGS + [MUX, FFE]])
+L += rc.run_status_lines(reps, missing)
+corners = {name: rep["corners"] for name, rep in reps.items()}
 L.append("")
 
-bad = [(n, k) for n, cs in corners.items() for k in cs if k.get("status") not in ("pass", "ok")]
-if bad:
-    L += ["## Failing or erroring corners (kept, not dropped)", ""]
-    for n, k in sorted(bad, key=lambda t: (t[0], t[1]["corner_id"])):
-        d = (k.get("diagnostics") or [{}])[0]
-        L.append(f"- {n}/{k['corner_id']}: {k.get('status')} {d.get('code') or ''} "
-                 f"{(d.get('message') or '')[:240]}".rstrip())
-    L.append("")
+L += rc.bad_corner_lines(corners, sort_rows=True)
 
 val = rc.val
 
