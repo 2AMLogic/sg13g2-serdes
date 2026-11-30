@@ -342,8 +342,11 @@ RSH_RPPD_P11_HI = 289.327
 def pad_rppd_body(win=False):
     L = ["* RX termination rppd corner bench (issue #240, R9 gate G1): the two ideal",
          "* 50 ohm legs of design/rx/rx_term_pad are replaced by PDK rppd instances",
-         "* (w=%s, l=%s, m=%d; R_side = (2*rz + rsh*l/(w+0.012u))/m, rz = 35 R·um/w = 17.5 per contact," % (RPPD_W, RPPD_L, RPPD_M),
-         "* -> ~49.90 ohm per side, ~99.8 ohm differential at rsh = 260, first order); everything else",
+         # Deck header text is frozen byte-for-byte: the committed record's reports pin
+         # these decks' sha256, and the derivation it states was corrected by the
+         # record's Erratum (see the geometry comment above), not by editing the deck.
+         "* (w=%s, l=%s, m=%d; R_side = rz + rsh*l/(m*(w+xw)) with rz = 35 R·um/w = 17.5," % (RPPD_W, RPPD_L, RPPD_M),
+         "* -> 50.000 ohm per side, 100.000 ohm differential at rsh = 260); everything else",
          "* is pad_ac as-is: PLACEHOLDER pad capacitance, ideal 4 ohm metal series",
          "* stand-ins, ideal CTLE-internal resistors, code-0 CTLE hanging on the pad.",
          "* NOT a return-loss result: R9 SDD11 is graded on extracted layout (#24/#28).",

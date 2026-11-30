@@ -109,8 +109,8 @@ non-reproducible) reads "untrimmed `rppd` spans about −10.5 %/+11.8 % …
 
 neither reproduces −10.5 %/+11.8 %, and no single width in the p.11-recommended
 ≥ 2 µm range produces that pair (the low edge alone reaches −10.5 % at
-w ≈ 3.0 µm; the high edge reaches +11.8 % only at w ≈ 1.5 µm) (the folded window converges to the sheet-only window as
-w grows and widens below 2 µm). The DR-014 figure therefore has no
+w ≈ 3.0 µm; the high edge reaches +11.8 % only at w ≈ 1.5 µm). The folded window converges to the sheet-only window as
+w grows and widens below 2 µm. The DR-014 figure therefore has no
 committed derivation; this note supersedes it as R9's citable source. R9's
 numbers are unchanged here (±10 % target / ±15 % fallback as they stand in
 `spec/target-spec.md`); reconciling the row with this source is the
