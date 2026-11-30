@@ -68,8 +68,10 @@ with the before/after comparison in `comparison.md` there. Baseline for the comp
 
 ## Consequences
 
-- Latch speed holds: floor-level (0.10 V) regeneration is 2.2 to 25.2 ps at every corner
-  against the 100 ps limit (baseline 1.5 to 17.5 ps). All 27 corners pass.
+- Latch speed holds at the floor level: floor-level (0.10 V) regeneration is 2.2 to 25.2 ps at
+  every corner against the 100 ps limit (baseline 1.5 to 17.5 ps). The 100 ps limit is not
+  evaluated at the 8 of 27 corners where the 0.25 V decision level is not reached (see the
+  swing cost below); "all 27 pass" is therefore a floor-level statement, not a decision-level one.
 - Latch swing falls about 10 %. Corners reaching the 0.25 V decision level go from 21 of 27
   to 19 of 27. The baseline's six non-reaching corners (1.08 V, plus wcs/1.080 V) are still
   non-reaching, and two more now miss on swing, not speed: hbt_bcs/1.080 V/27 C (92.5 ps
@@ -86,3 +88,30 @@ with the before/after comparison in `comparison.md` there. Baseline for the comp
 - The latch and clock-buffer layout cells (`layout/analog/rx/`) do not yet carry the new
   resistors, so layout, DRC and LVS for those two cells must be redone from the revised
   netlists; not done here.
+
+## Declared limits of this evidence
+
+These travel with the claim "every node is at or under 1.32 V" (sizing evidence, not a spec
+result; the spec is PROPOSED):
+
+- **The fix is now a resistor-value dependence.** Offset is I x `Rsl`, and `vl` sits at
+  vdd - I x `Rsl`; the scratch sweep above shows 8 to 12 ohm is over the limit, so `Rsl`
+  must stay within about -12 % of 16 ohm. All three new resistors are ideal `res`; no PDK
+  device or geometry is named, and `res_*` corners are not exercised (`r3_cmc` OSDI does not
+  load, see the record's "Not simulated"). To first order a common sheet-rho shift cancels
+  only if `Rsl` and the tail resistor are drawn in the same flavour and ratio-matched; that
+  is a constraint on the layout, not yet checked. Relative mismatch of 10 % moves the offset
+  by roughly 7 to 9 mV, which is a large fraction of the 19 mV latch margin; mismatch is not
+  simulated. The layout/device choice (flavour, width, length) is open and must be made
+  against a resistor-corner run before this closes the ceiling.
+- **The least margin is on a node this change does not touch.** Stage-1 clock nodes
+  (`qq1b`, 1.3180 V) are 2 mV under the ceiling in the ideal-resistor model. 2 mV is within
+  the model's resolution of the PDK resistor and model spread, so "met on the RX side" is a
+  simulated result at the nominal-resistor point, not a certified margin.
+- **Latch bench input common mode.** `sim/rx/latch_regen.sp` drives the latch at 0.8167 vdd
+  (about 0.98 V at 1.2 V). The CTLE record in this PR reports the CTLE output common mode
+  at 0.78 to 1.04 V across the grid, so the bench input CM differs from the CTLE's by up to
+  about 0.29 V at some corners. Latch swing and regeneration numbers here are for the bench
+  CM; they are not a latch-after-CTLE result and must be re-run with the CTLE common mode
+  before the swing cost is relied on.
+- Corners where the decision level is not reached (8 of 27) have no 100 ps verdict.
