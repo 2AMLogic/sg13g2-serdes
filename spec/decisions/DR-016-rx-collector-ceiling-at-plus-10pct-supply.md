@@ -1,11 +1,13 @@
-# DR-015: RX latch and clock-buffer collector nodes brought under R3's 1.32 V at +10 % supply
+# DR-016: RX latch and clock-buffer collector nodes brought under R3's 1.32 V at +10 % supply
 
 - **Status**: proposed (ratification is the operator's act on merge)
 - **Date**: 2026-11-23
 - **Decided by**: Builder agent, issue #266 (RX half of the operator ruling on #249)
 
-DR-NNN is the next unused number at merge time and is the permanent ID. `DR-015` is
-provisional: open PRs already claim DR-014, so renumber at merge if 015 is taken.
+DR-NNN is the next unused number at merge time and is the permanent ID. This record was
+drafted as DR-015; `DR-015` has since merged as `DR-015-mux-clock-swing.md`, so it is
+renumbered DR-016, the next free number on `main`. If another open PR (none claims 016 at
+the time of writing) lands first, renumber again at merge.
 
 ## Context
 
@@ -79,8 +81,13 @@ with the before/after comparison in `comparison.md` there. Baseline for the comp
   that did reach it are slower (up to 94 ps). This is a real cost of the fix, reported
   rather than traded away: the 0.25 V level is the CMOS converter's need (#253/#251), so
   the converter and latch swing should be re-checked together there. If that needs more
-  swing, the lever is a smaller `Rsl` with a smaller margin to 1.32 V (14 ohm: 1.30 V),
-  not a change to R3.
+  swing, the lever is a smaller `Rsl` with a smaller margin to 1.32 V, not a change to R3.
+  The only figure for it (14 ohm: 1.30 V) is a scratch probe at hbt_bcs/1.32 V/125 C, which
+  is not the governing latch corner: that is hbt_wcs/1.320 V/-40 C, where 16 ohm measures
+  1.3007 V (18.8 mV above the 125 C corner's 1.2819 V). 14 ohm has not been run at the
+  governing corner, so the lever's margin there is unquantified (extrapolating the scratch
+  2 ohm sensitivity of about 18 mV gives roughly 1.32 V, i.e. almost no margin; inferred,
+  not measured).
 - Clock buffer: differential swing falls 0.1 to 1.6 % (largest at 1.32 V: 1.659 -> 1.638 V
   at hbt_bcs/-40 C), duty on both pairs changes by under 0.06 percentage points (worst
   48.76 % to 48.82 %), so R20's duty budget is not affected by this change.
@@ -95,10 +102,14 @@ These travel with the claim "every node is at or under 1.32 V" (sizing evidence,
 result; the spec is PROPOSED):
 
 - **The fix is now a resistor-value dependence.** Offset is I x `Rsl`, and `vl` sits at
-  vdd - I x `Rsl`; the scratch sweep above shows 8 to 12 ohm is over the limit, so `Rsl`
-  must stay within about -12 % of 16 ohm. All three new resistors are ideal `res`; no PDK
-  device or geometry is named, and `res_*` corners are not exercised (`r3_cmc` OSDI does not
-  load, see the record's "Not simulated"). To first order a common sheet-rho shift cancels
+  vdd - I x `Rsl`; the scratch sweep above (hbt_bcs/1.32 V, 125 C and -40 C, not the governing
+  hbt_wcs/1.320 V/-40 C corner) shows 8 to 12 ohm is over the limit, so `Rsl` must stay
+  above 12 ohm, and the real floor at the governing corner is higher than the 14 ohm
+  scratch point and not yet determined. All three new resistors are ideal `res` by
+  modelling choice, as every resistor in `design/rx` is; no PDK device or geometry is named,
+  and `res_*` corners are not exercised. The host ngspice cannot load `r3_cmc`, but the
+  batch fleet can (the TX benches load it there), so a `res_*` resistor-corner run is
+  available as the next step and has not been done. To first order a common sheet-rho shift cancels
   only if `Rsl` and the tail resistor are drawn in the same flavour and ratio-matched; that
   is a constraint on the layout, not yet checked. Relative mismatch of 10 % moves the offset
   by roughly 7 to 9 mV, which is a large fraction of the 19 mV latch margin; mismatch is not
