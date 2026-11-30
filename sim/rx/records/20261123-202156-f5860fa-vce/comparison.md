@@ -95,3 +95,21 @@ Measurements: `r20_high_a_s`, `r20_high_b_s`, `r20_period_a_s`, `r20_period_b_s`
 | hbt_wcs/1.320V/-40C | 50.01 -> 50.00 | 48.79 -> 48.79 | r20_swing_a_v: 1.554 -> 1.537 | r20_swing_b_v: 1.554 -> 1.537 |
 | hbt_wcs/1.320V/27C | 50.00 -> 50.00 | 48.81 -> 48.80 | r20_swing_a_v: 1.571 -> 1.550 | r20_swing_b_v: 1.572 -> 1.551 |
 | hbt_wcs/1.320V/125C | 50.00 -> 50.00 | 48.79 -> 48.80 | r20_swing_a_v: 1.551 -> 1.528 | r20_swing_b_v: 1.552 -> 1.529 |
+
+## Erratum (2026-11-30, PR #268)
+
+The duty A column above reports the **low** fraction on pair A. In both reports
+at every corner, the third falling crossing precedes the third rising crossing
+after the 1 ns delay. Taking the absolute value of their signed interval gave
+the duration of the preceding low phase. For this periodic stimulus the high
+fraction can be inferred as `(period + signed_interval) / period`. Its largest
+before/after change is 0.0033 percentage points at hbt_bcs/1.320V/-40C
+(49.99275 % to 49.98950 %). A direct same-cycle high time would require the
+following falling edge.
+
+Pair B's third fall follows its third rise in all 27 corners of both reports.
+Its largest high-duty change is 0.0584 percentage points at hbt_bcs/1.320V/27C
+(48.75863 % to 48.81702 %). In each run 22 corners fall below 49 %. The swing
+columns use the independent peak-to-peak measurements. Run
+`sim/rx/tools/compare_records.py` with the two record directories and
+`--output <new-file>` to reproduce the corrected table.

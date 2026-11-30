@@ -2,14 +2,20 @@
 
     python3 -I sim/rx/tools/compare_records.py <baseline-record> <new-record>
 
-Reads only the two records' klt sim reports and writes <new-record>/comparison.md.
+Writes <new-record>/comparison.md from the saved reports. Use --output PATH to
+regenerate a comparison separately from its append-only record.
 Simulated sizing evidence, never a measurement.
 """
+import argparse
 import json
 import pathlib
-import sys
 
-base, new = (pathlib.Path(a) for a in sys.argv[1:3])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("baseline", type=pathlib.Path)
+parser.add_argument("revised", type=pathlib.Path)
+parser.add_argument("--output", type=pathlib.Path)
+args = parser.parse_args()
+base, new = args.baseline, args.revised
 
 
 def load(d, n):
@@ -84,15 +90,37 @@ ra, rb = load(new, "r20_original.report.json"), load(new, "r20_revised.report.js
 oa, ob = corners(ra), corners(rb)
 names = sorted(next(iter(oa.values())).keys())
 L += ["Measurements: " + ", ".join("`%s`" % n for n in names), ""]
-dut = lambda h, p: 100 * abs(h) / p
-L += ["| corner | duty A % | duty B % | swing A pp V | swing B pp V |", "|---|---|---|---|---|"]
-sw = [n for n in names if "swing" in n or "pp" in n]
-for cid in oa:
-    a, b = oa[cid], ob[cid]
-    def d(x, ha, pa):
-        return dut(abs(x[ha]["value"]), x[pa]["value"])
-    row = "| %s | %.2f -> %.2f | %.2f -> %.2f |" % (cid, d(a, "r20_high_a_s", "r20_period_a_s"), d(b, "r20_high_a_s", "r20_period_a_s"),
-                                                    d(a, "r20_high_b_s", "r20_period_b_s"), d(b, "r20_high_b_s", "r20_period_b_s"))
-    row += " " + " | ".join("%s: %.3f -> %.3f" % (n, a[n]["value"], b[n]["value"]) for n in sw[:2]) + " |"
-    L.append(row)
-open(new / "comparison.md", "w").write("\n".join(L) + "\n")
+
+
+def duty(measurements, pair):
+    interval = measurements[f"r20_high_{pair}_s"]["value"]
+    period = measurements[f"r20_period_{pair}_s"]["value"]
+    if period is None or interval is None or not 0 < abs(interval) < period:
+        return "n/a"
+    if interval < 0:
+        # fall=3 preceded rise=3. Their separation is the preceding low time.
+        return f"{100 * (period + interval) / period:.3f} (inferred)"
+    return f"{100 * interval / period:.3f}"
+
+
+L += ["Duty is the rise-to-fall interval divided by the measured rise-to-rise period.",
+      "A negative interval spans the preceding low phase. Entries marked inferred use the",
+      "period minus that low time, assuming the settled waveform repeats from cycle to cycle.",
+      "Missing intervals and intervals outside a single cycle are shown as n/a.", "",
+      "| corner | duty A % | duty B % | swing A pp V | swing B pp V |", "|---|---|---|---|---|"]
+for cid, a in oa.items():
+    b = ob[cid]
+    row = [cid]
+    for pair in ("a", "b"):
+        row.append(f"{duty(a, pair)} -> {duty(b, pair)}")
+    for pair in ("a", "b"):
+        name = f"r20_swing_{pair}_v"
+        row.append(f"{a[name]['value']:.3f} -> {b[name]['value']:.3f}")
+    L.append("| " + " | ".join(row) + " |")
+
+output = args.output or new / "comparison.md"
+try:
+    with output.open("x") as report:
+        report.write("\n".join(L) + "\n")
+except FileExistsError:
+    parser.exit(1, f"{output} already exists. Use --output with a new path to regenerate.\n")
