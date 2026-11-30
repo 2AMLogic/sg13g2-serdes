@@ -1,13 +1,13 @@
 # DR-016: Scope of the target-spec ratification
 
 - **Status**: proposed (ratification is the operator's act on merge)
-- **Date**: 2026-11-23 (revised twice: 2026-11-01 after the first two-key review, 2026-11-23 after the second and the operator's send-back)
+- **Date**: 2026-11-30 (revised three times: 2026-11-01 after the first two-key review, 2026-11-23 after the second and the operator's send-back, 2026-11-30 after the third)
 - **Decided by**: Builder agent, issue #44; the decision is the operator's
 - **Fixes rows**: R2, R3, R9 (corrections of unratified rows, see Revision; no other row changes)
 
-Renumbered three times. First from DR-005 to DR-008, then, because `main` has since
+Renumbered four times. First from DR-005 to DR-008, then, because `main` has since
 taken DR-008 for `DR-008-stage-boundaries` (and DR-009 to DR-013 for the CDR and
-pad records), from DR-008 to DR-014, and finally, because `main` has since taken
+pad records), from DR-008 to DR-014, then, because `main` has since taken
 DR-014 for `DR-014-ckd-cmos-rate`, from DR-014 to DR-015, and finally, because
 `main` has since taken DR-015 for `DR-015-mux-clock-swing`, from DR-015 to DR-016,
 the next unused number (`TEMPLATE.md`).
@@ -107,8 +107,8 @@ Each is an evidence gap, not a defect in a number. None is closed by this PR.
 | Gate | Row | What closes it |
 |---|---|---|
 | G1 | R9 | A committed source for the `rppd` window (quoted PDK table or a derivation), plus an `rppd` model run on the RX side over resistor corners |
-| G2 | R3 | Per-device Vce (including transients) over PVT-full for every device on RX and TX; mux, FFE enable and level converter are unsimulated. Vce is now extracted on TX (`sim/tx/records/20261123-022802-fedf656-vce`) and RX (`sim/rx/records/20261123-102613-14d2158`: worst Vce 1.309 V at the `hi` input, 1.4 V BVCEO; **1.309 V exceeds R3's proposed 1.26 V bound** at `hbt_wcs`/1.320 V (+10 % supply)/−40 °C, in `ctle_tran` only. The `hi` level, 800 mVppd, is a bench bound taken from the R4 stretch TX swing at zero channel loss, and the spec declares no maximum RX input swing (R8 gives a minimum only), so this is not automatically an R3 violation; the quiescent `ctle_op` Vce is about 1.11 V (`sim/rx/records/20261123-025159-fedf656-vce`). Until a maximum input swing is declared or the front end is shown to stay under 1.26 V at it, R3's bound is unmet for the driven case and the operator is confirming the 90 % derating against that figure), over the 27-point HBT-family grid only; no PVT-full run |
-| G3 | R2 | A per-stage clock-domain list and a PVT, post-layout STA or SPICE record for each CMOS stage at ≥ 1.25 GHz and for the level converter; the 625 MHz word domain currently rests on one pre-layout, ideal-clock, single-corner STA (`typ_1p20V_25C`, +0.014 ns, fmax 630.5 MHz against 625 MHz = 0.9 % margin; ideal clock, no uncertainty, no SPEF, 43 unconstrained endpoints; the other liberty corners the PDK ships are not run). The 625 MHz clause of R2 is therefore a target with a named gate, not a closed bound |
+| G2 | R3 | Per-device Vce (including transients) over PVT-full for every device on RX and TX; mux, FFE enable and level converter are unsimulated. Vce is now extracted on TX (`sim/tx/records/20261123-022802-fedf656-vce`) and RX (`sim/rx/records/20261123-102613-14d2158`: worst Vce 1.309 V at the `hi` input, 1.4 V BVCEO; **1.309 V exceeds R3's proposed 1.26 V bound** at `hbt_wcs`/1.320 V (+10 % supply)/−40 °C, in `ctle_tran` only. The `hi` level, 800 mVppd, is a bench bound taken from the R4 stretch TX swing at zero channel loss, and the spec declares no maximum RX input swing (R8 gives a minimum only), so this is not automatically an R3 violation; the quiescent `ctle_op` Vce is 1.0285 V at worst (`ctle.qfa`/`ctle.qfb`, `hbt_wcs`/1.080 V/−40 °C; `sim/rx/records/20261123-025159-fedf656-vce`). Until a maximum input swing is declared or the front end is shown to stay under 1.26 V at it, R3's bound is unmet for the driven case and the operator is confirming the 90 % derating against that figure), over the 27-point HBT-family grid only; no PVT-full run |
+| G3 | R2 | A per-stage clock-domain list and a PVT, post-layout STA or SPICE record for each CMOS stage at ≥ 1.25 GHz and for the level converter; the 625 MHz word domain currently rests on one pre-layout, ideal-clock, single-corner STA (`typ_1p20V_25C`, +0.014 ns, fmax 630.5 MHz against 625 MHz = 0.9 % margin; ideal clock, no uncertainty, no SPEF, 43 unconstrained endpoints; the other liberty corners the PDK ships are not run, in particular `sg13g2_stdcell_slow_1p08V_125C`, the setup-critical corner at the same 1.08 V that R3 declares binding; the 14 ps slack is not expected to hold there or with post-layout clock uncertainty). The 625 MHz clause of R2 is therefore a target with a named gate, not a closed bound |
 | G4 | R9 | An S-parameter or AC record of termination plus extracted pad for SDD11 to 5 GHz (pad capacitance now exists in DR-012 for R18) |
 
 ### Market key: R12 (open item for the operator)
@@ -164,7 +164,7 @@ R2, R3, R9 and the status lines of `spec/target-spec.md`; the 2026-11-02 refresh
 of the sibling comparison in `spec/clock-requirement.md` (commit `dd31205`); the
 `spec/README.md` index; and `spec/validation-plan.md`, added after `b347d55`
 (it states the basis of each budget and the validation gates, and is ratified as
-the plan of record, not as a result). Records DR-005 to DR-015 (other than this one) were added after
+the plan of record, not as a result). Records DR-005 to DR-015 were added after
 `b347d55` and are **not** ratified by this PR; DR-001 to DR-004 are unchanged
 since `b347d55`:
 
