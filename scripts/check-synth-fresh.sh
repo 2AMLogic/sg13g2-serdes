@@ -14,11 +14,14 @@
 # Yosys run) with the pinned klt from layout/toolchain.json. Cheap enough for CI.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=scripts/synth-lib.sh
-. "$ROOT/scripts/synth-lib.sh"
-synth_env
-
+# shellcheck source=scripts/klt-lib.sh
+. "$ROOT/scripts/klt-lib.sh"
+klt_env
+# No yosys check: `klt synthesize --check` hashes the sources and the liberty,
+# it never runs the synthesizer. The liberty sentinel is the one PDK file the
+# hash walk reads.
 REQ="$ROOT/rtl/synth/request.json"
+require_request_liberty "$REQ" check-synth-fresh
 TOP="$(jq -r .hdl_toplevel "$REQ")"
 REPORT="$ROOT/rtl/synth/${TOP}.synth.json"
 NETLIST="$ROOT/rtl/synth/${TOP}_synth.v"
