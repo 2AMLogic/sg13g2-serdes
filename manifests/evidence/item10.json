@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 25/25 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 28/28 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 25,
-    "passed_count": 25,
+    "check_count": 28,
+    "passed_count": 28,
     "checks": [
       {
         "check": "present",
@@ -36,6 +36,13 @@
       {
         "check": "present",
         "role": "hygiene",
+        "path": "layout/analog/test_layout_common.py",
+        "passed": true,
+        "content_hash": "sha256:3393e66117f2c53954d1780ff6226f6b971a4a6e29153a689bd581b7d493b4ac"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
         "path": "package.json",
         "passed": true,
         "content_hash": "sha256:8f2fe4b0d67f66f4cc26df84329cf51c16ecfb30a215116d0629e5544cf8b6ab"
@@ -45,14 +52,14 @@
         "role": "hygiene",
         "path": "scripts/analog-cell-evidence-lib.sh",
         "passed": true,
-        "content_hash": "sha256:f330ea2c7e4a74916f4111269641437bc8b263210c239f784189ba16fc06183b"
+        "content_hash": "sha256:0f6e6cf7cf6eb3e8c8b05c23de9599f376f4e440c80c422f202a2f2eff3e7260"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:36a9fdf8a52d34ab1e1ed69ce954eb50f2c7a228bd3cc1ff692239eee3f5bca9"
+        "content_hash": "sha256:8d28b3003a728ee4debd813487ea8499aaa6308c2431cb979b14836093a00968"
       },
       {
         "check": "present",
@@ -73,7 +80,7 @@
         "role": "hygiene",
         "path": "scripts/klt-lib.sh",
         "passed": true,
-        "content_hash": "sha256:b5f79385daafd26da59afbad8f2de4d25d3fd4267cc3853cfdd74d5362c9b0cc"
+        "content_hash": "sha256:dc276b5564ebda055c41d004865c0e41cbe4d3ab6b0afc0a26460c19cca9b6c8"
       },
       {
         "check": "present",
@@ -94,7 +101,14 @@
         "role": "hygiene",
         "path": "scripts/synth-regen.sh",
         "passed": true,
-        "content_hash": "sha256:2b32d17b491f9410f5f86f17af8435f57813915c23d0564d919f6a093fb060ad"
+        "content_hash": "sha256:e70e5acdbb3ab24f8de9c0ec53129d593e9e0475e8b4f1b8c9ed7b15bff813e2"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "scripts/test-analog-lvs-verdict.sh",
+        "passed": true,
+        "content_hash": "sha256:5ce97338dc85b0a4ee38e20bf6b009f7ee54cc64b5a135d73fcf8d0cadb0f70b"
       },
       {
         "check": "present",
@@ -108,7 +122,7 @@
         "role": "hygiene",
         "path": "scripts/test-reserve-record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:7af95f3a55f26a9108f8bb47e45df401bbd5702ae5186718fa7558264924d1f1"
+        "content_hash": "sha256:7ab97e36a30c28b723fe8b5acc0eb871d6e39fc43d1b10d8a4149342c47ef1fb"
       },
       {
         "check": "present",
@@ -158,6 +172,13 @@
         "path": "sim/tools/record-dir.sh",
         "passed": true,
         "content_hash": "sha256:c76406d7f0d6ef1d48908e73d1e3556207038059efc2bbce3fcf94bf633003ef"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/tools/test-osdi-missing-dpkg-deb.sh",
+        "passed": true,
+        "content_hash": "sha256:b2561b1f392e3b83488e4d55c3e7f35b6016ef518748eccb29695425d66b2479"
       },
       {
         "check": "present",
@@ -214,7 +235,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:bc3b07e39c53db105a160481b1175e0a6f1fb8b9bd0c6c38b792ac6b4b25dc53"
+      "content_hash": "sha256:abddcfca476fdcaee03a1a024a532687f7601b6fe4fede6e43b9b2e80eb2e335"
     }
   }
 }
