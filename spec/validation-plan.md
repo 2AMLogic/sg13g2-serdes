@@ -17,7 +17,7 @@ measurement and none closes a row.
 | **sibling** | A sibling's ratified target at a pinned commit (itself "not met") | R20's frequency row |
 | **model assumption** | A value inside a model that has no fit yet | R14 channel coefficients; R15 dual-Dirac tails; R12 mask shape |
 | **proposal** | An engineering judgement, reasoning in a record | R4–R13, R16–R19, R22, the clock RJ/DJ/duty/quadrature budget |
-| **demonstrated** | Backed by a corner-graded simulation record or silicon | none (625 MHz digital: a pre-layout single-corner estimate only, DR-008) |
+| **demonstrated** | Backed by a corner-graded simulation record or silicon | none (625 MHz digital misses setup at slow 1.08 V after routing, see G3 below) |
 
 ## 2. Gaps in the use-case and primary-source trace
 
@@ -48,7 +48,7 @@ open trace items are:
 
 | Area | Limit |
 |---|---|
-| PDK / device | VBIC HBT corner behaviour in ngspice at 5 GHz and breakdown modelling unknown until #3 |
+| PDK / device | The #3 smoke grid exercised the HBT models. The RX and TX sizing grids provide partial corner coverage at 5 GHz. Breakdown-model validity remains open (R3). |
 | Pads / parasitics | `bondpad` model is an empty placeholder; the 100 fF budget has no source (R18); the core-to-pad seam is untested |
 | Supply / model validity | ±10 % rail tolerance unconfirmed; model validity above the fT-related region and under +10 % supply is unchecked (DR-005 collector ceiling record) |
 | Statistics | Dual-Dirac extrapolation from ≈ 1e-9 to 1e-12 assumes Gaussian tails; held-out validation tolerances (10 % eye height, 0.05 UI) are proposals |
@@ -68,6 +68,13 @@ and a declared compute budget. Multi-corner and Monte Carlo runs go through
 | G4 | Do the per-stage records support fitted behavioural models? | Fit on a subset, validate held-out within DR-002 tolerances | Validation error out of tolerance → no BER claim from that model |
 | G5 | Does the pad network meet R18? | Extracted or EM pad + ESD model | Cap > fallback 150 fF → return to the operator with a 5 Gb/s proposal |
 | G6 | Is a clock provider available for the clock table? | A sibling spec stating phases, duty/quadrature and a comparable jitter | None after the requirement is filed → remain "no provider"; no design here |
+
+**G3 status (2026-11-21).** After one bounded timing-closure round the routed
+word domain still has −0.73221 ns setup slack at `slow_1p08V_125C` on the
+1.6 ns clock. This meets the B3 stop condition. Selecting the 32:1 fallback
+requires a superseding decision record.
+[Routed timing record](../layout/digital/records/2026-11-21-eec180f/record.md) ·
+[DR-008](decisions/DR-008-stage-boundaries.md)
 
 G5 status (2026-11-12, DR-012): **evaluated on a lower-bound model.** Pad metal (extracted, 70.66 fF) plus the PDK ESD clamps gives 119.5 to 125.9 fF per leg at 5 GHz across 27 PVT corners (simulated, not measured). The 150 fF fallback trigger is not hit; the 100 fF target is not met. Bondwire/package, pad-to-pad coupling and the series resistor are not in the model, so no R18 pass is claimed. R19 is benched as a DC clamp IV on the extracted devices (DR-013, simulated, no ESD claim).
 

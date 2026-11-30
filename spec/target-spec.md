@@ -5,7 +5,9 @@ merge; no agent marks it ratified. Every number is labelled by its basis:
 **PDK** (cited from a PDK document), **arith** (arithmetic written out in the
 cited record), **sibling** (a sibling's ratified target, cited at a commit) or
 **proposal** (an engineering judgement with reasoning in a decision record or
-the row). No number here is a measurement; simulated sizing and STA records exist under `sim/` and `rtl/synth/sta/` (cited in DR-016), none is a measurement.
+the row). The evidence in `sim/` (circuit simulation), `rtl/synth/sta/`
+(pre-layout timing) and `layout/digital/` (routed timing and physical checks)
+comes from design tools. No number here is a silicon measurement.
 10 Gb/s is the driving target; 12.5 Gb/s shapes nothing (`CLAUDE.md`).
 
 Decision records: [`decisions/`](decisions/). Basis of each budget, limits and validation gates: [`validation-plan.md`](validation-plan.md). Clock interface:
@@ -29,7 +31,10 @@ only where a row says so (offsets, CDR samplers).
 
 ## Parameter table
 
-Verification column names the testbench class. Benches and first-cut records now exist under `sim/rx`, `sim/tx`, `sim/smoke` and `rtl/synth/sta`; none is a measurement and none is ratified (DR-016).
+The Verification column names the check for each target. Circuit benches and
+records are under `sim/rx`, `sim/tx` and `sim/smoke`. Digital evidence includes
+pre-layout STA under `rtl/synth/sta/` and post-route STA, LVS and ERC records
+under `layout/digital/`. DR-016 proposes ratifying the targets only.
 
 | # | Parameter | Target | Fallback | Stretch | Verification | Corners | Basis |
 |---|---|---|---|---|---|---|---|
@@ -66,18 +71,17 @@ What the PDK offers (`libs.ref/sg13g2_io`, `libs.tech/ngspice/models`): a CMOS
 IO-cell library (3.3 V IO, diode and clamp cells such as `sg13g2_DCNDiode`,
 `sg13g2_Clamp_N43N43D4R`), ESD diode models (`sg13g2_esd.lib`, e.g.
 `diodevdd_2kv`) and ESD clamp device recognition (`nmoscl_2`, `nmoscl_4`,
-`scr1`). **What must be drawn**: the high-speed pad and its ESD network. The IO
-cells are built for CMOS signalling and their pad capacitance is not stated in
-any document searched; the `bondpad` model is a placeholder with no
-capacitance. The 5 GHz pad capacitance, return loss and the core-to-pad seam are
-therefore the least supported rows in this spec. They need a pad-network
-study (extraction or EM) before R4, R6 and R9 can be graded.
+`scr1`). The `bondpad` model is a placeholder. DR-012 combines extracted
+pad metal with simulated ESD clamps and gives a lower bound of 119.5–125.9 fF
+per leg at 5 GHz, above R18’s 100 fF target. R4, R6 and R9 still need the
+loaded swing and return-loss checks named in their verification columns.
+[Pad extraction and model limits](decisions/DR-012-pad-cap-extracted-r18.md)
 
 ## Open questions: disposition
 
 | Question | Disposition |
 |---|---|
-| Does ngspice simulate HBT CML at 5 GHz with acceptable runtime and convergence across all corners, and with which HBT model? | **Open; owner #3** (bring-up smoke results). The PDK ships VBIC (`sg13g2_hbt_mod.lib`, corners `cornerHBT.lib`: `hbt_typ/bcs/wcs`). The smoke record `sim/smoke/records/20261017-215340-24026b8` exists, and `main` has a passing batch smoke grid on klt 0.8.0 (11/11 corners); the HBT CML stages themselves are only first-cut simulated (`sim/rx`, `sim/tx`), none ratified. |
+| Does ngspice simulate HBT CML at 5 GHz with acceptable runtime and convergence across all corners, and with which HBT model? | **Full-corner CML coverage open.** Issue #3 covered model bring-up. The PDK ships VBIC (`sg13g2_hbt_mod.lib`, corners `cornerHBT.lib`: `hbt_typ/bcs/wcs`). The klt 0.9.0 bring-up smoke grid passed 11/11 corners (`sim/smoke/records/20261110-222416-506b37e`); the HBT CML stages themselves are only first-cut simulated (`sim/rx`, `sim/tx`), none ratified. |
 | Can a bang-bang CDR be verified credibly with behavioural models fitted to transistor-level latch results, and how is the fit validated? | **Answered as a procedure in DR-002** (fit on a subset, validate on held-out corners/stimuli, stated tolerance); whether the fit passes is **open**. Owner: the CDR-verification issue to be filed under the T1 tracker (#5). |
 | What on-chip test access does a shuttle part need? | **Answered as a proposal: R22.** |
 

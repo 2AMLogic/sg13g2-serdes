@@ -18,19 +18,17 @@ one; a citation of this record is always spelled "DR-016".
 
 `spec/target-spec.md` has been `PROPOSED — not ratified` since issue #2, so
 nothing downstream has a ratified bound and items 5–8 of #5 are blocked. The
-operator ruled (2AMLogic/2am#5346) that this repo's spec is ratified by the
-standard path: the EE key and the market key review the PR, then the operator
-approves it. The key directories (`ratification/ee-key/`,
-`ratification/market-key/`) landed in #45. The marker grammar and release
-mechanism are in 2AMLogic/2am `ratification/protocol.md`.
+operator requires fresh EE and market reviews of the PR head before deciding
+whether to ratify. Each key defines its review procedure and verdict marker.
+[Operator ruling on PR #47](https://github.com/2AMLogic/sg13g2-serdes/pull/47#issuecomment-7289890399) ·
+[EE key](../../ratification/ee-key/SKILL.md) ·
+[Market key](../../ratification/market-key/SKILL.md)
 
 ## Options considered
 
 - **Ratify everything as one block, targets and evidence alike.** Rejected:
-  some rows have simulated sizing or pre-layout STA records (`sim/rx/records/`,
-  `sim/tx/records/20261027-024044-2e55774`, `rtl/synth/sta/`; DR-005 TX
-  collector ceiling, DR-005/DR-006 digital timing) and none is a measurement, and
-  several fail their row. Ratifying "met" would claim evidence that does not exist.
+  sizing simulations and pre-layout and routed timing analyses exist. Several
+  miss their targets, including R2 at the slow 1.08 V corner (G3 below).
 - **Ratify a subset of rows.** Rejected for this PR: the rows are coupled
   (R1/R14/R15 fix the link; R10/R12 depend on R14), and a partial ratification
   can be requested by the operator or a key verdict row by row without
@@ -102,14 +100,67 @@ record and the evidence statements:
 
 ### Gates that keep rows at "target only"
 
-Each is an evidence gap, not a defect in a number. None is closed by this PR.
-
 | Gate | Row | What closes it |
 |---|---|---|
 | G1 | R9 | A committed source for the `rppd` window (quoted PDK table or a derivation), plus an `rppd` model run on the RX side over resistor corners |
-| G2 | R3 | Per-device Vce (including transients) over PVT-full for every device on RX and TX; mux, FFE enable and level converter are unsimulated. Vce is now extracted on TX (`sim/tx/records/20261123-022802-fedf656-vce`) and RX (`sim/rx/records/20261123-102613-14d2158`: worst Vce 1.309 V at the `hi` input, 1.4 V BVCEO; **1.309 V exceeds R3's proposed 1.26 V bound** at `hbt_wcs`/1.320 V (+10 % supply)/−40 °C, in `ctle_tran` only. The `hi` level, 800 mVppd, is a bench bound taken from the R4 stretch TX swing at zero channel loss, and the spec declares no maximum RX input swing (R8 gives a minimum only), so this is not automatically an R3 violation; the quiescent `ctle_op` Vce is 1.0285 V at worst (`ctle.qfa`/`ctle.qfb`, `hbt_wcs`/1.080 V/−40 °C; `sim/rx/records/20261123-025159-fedf656-vce`). Until a maximum input swing is declared or the front end is shown to stay under 1.26 V at it, R3's bound is unmet for the driven case and the operator is confirming the 90 % derating against that figure), over the 27-point HBT-family grid only; no PVT-full run |
-| G3 | R2 | A per-stage clock-domain list and a PVT, post-layout STA or SPICE record for each CMOS stage at ≥ 1.25 GHz and for the level converter; the 625 MHz word domain currently rests on one pre-layout, ideal-clock, single-corner STA (`typ_1p20V_25C`, +0.014 ns, fmax 630.5 MHz against 625 MHz = 0.9 % margin; ideal clock, no uncertainty, no SPEF, 43 unconstrained endpoints; the other liberty corners the PDK ships are not run, in particular `sg13g2_stdcell_slow_1p08V_125C`, the setup-critical corner at the same 1.08 V that R3 declares binding; the 14 ps slack is not expected to hold there or with post-layout clock uncertainty). The 625 MHz clause of R2 is therefore a target with a named gate, not a closed bound |
+| G2 | R3 | Extract per-device Vce and reverse Vbe, including transient peaks, for every RX and TX HBT over PVT-full. The simulated grids cover only part of that set. |
+| G3 | R2 | Identify the domain and data rate of each stage. Provide PVT post-layout STA or SPICE evidence for each CMOS stage at ≥ 1.25 GHz and for the level converter. The routed 625 MHz word domain meets the validation plan’s B3 stop condition below. |
 | G4 | R9 | An S-parameter or AC record of termination plus extracted pad for SDD11 to 5 GHz (pad capacitance now exists in DR-012 for R18) |
+
+**G2 — TX stress coverage.** The six TX sizing decks each passed 9/9 corners.
+The highest Vce in the per-device table was 1.0716 V on the FFE driver’s
+`qtp0`–`qtp2`, below the proposed 1.26 V bound. The four HBTs in
+`mux2to1_cml` have stress results at 45 of the 135 PVT-full points. Two
+of those points lacked a rising-edge crossing but still returned stress values.
+The erratum gives a mux collector peak of 1.31848 V to ground (1.5 mV below
+the former 1.32 V ceiling). The TX `ffe_en` and `tx_lvl_cml2cmos` cells
+contain no HBT, so R3 Vce applies to neither cell.
+[TX Vce record and erratum](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
+
+**G2 — RX stress coverage.** On the 27-point HBT grid, the worst quiescent
+`ctle_op` Vce was 1.0285 V on `ctle.qfa` and `ctle.qfb` at
+`hbt_wcs`/1.080 V/−40 °C. In the driven `ctle_tran` bench, **1.309 V exceeds
+R3's proposed 1.26 V bound** at `hbt_wcs`/1.320 V/−40 °C with the `hi`
+input. That 800 mVppd input assumes the R4 stretch TX swing and zero channel
+loss. R8 specifies only a minimum RX input swing. The design therefore
+misses the proposed bound at that drive level, and the maximum in-scope input
+swing and the 90 % open-base BVCEO derating remain operator decisions.
+[Quiescent Vce table](../../sim/rx/records/20261123-025159-fedf656-vce/record.md) ·
+[Driven CTLE record](../../sim/rx/records/20261123-102613-14d2158/record.md)
+
+R3 also leaves two questions open for the operator. The record gives no
+device-specific basis for applying 90 % of open-base BVCEO to these driven
+bases, and the proposed maximum Vce sets no minimum headroom at the low rail.
+At 1.08 V and −40 °C, the simulated predriver and main driver tails reach
+0.0487 V and 0.0959 V respectively. The HBT model’s validity in that region
+remains unverified.
+[TX headroom comparison](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
+
+**G3 — 625 MHz word domain.** Pre-layout STA at `typ_1p20V_25C` gave
++0.014 ns setup slack (630.5 MHz, 0.9 % margin) with an ideal clock,
+no uncertainty or SPEF, and 43 unconstrained endpoints.
+[Pre-layout STA report](../../rtl/synth/sta/serdes_digital_top.sta.json)
+
+The six-corner post-route STA used the same 1.6 ns word clock. After one
+bounded timing-closure round, setup slack was +0.13280 ns at `typ_1p20V_25C`
+and +0.13260 ns at `slow_1p35V_125C`. At **`slow_1p08V_125C`** it improved
+from −1.00712 ns to **−0.73221 ns**, with total negative setup slack of
+−108.556 ns. Hold slack was at least +0.09988 ns in all six corners.
+The residual setup miss triggers validation-plan G3’s stop condition for B3.
+R2 still proposes 625 MHz. Adopting B3 (32:1 at 312.5 MHz) requires a
+superseding decision record.
+[Routed STA report, `corners[]`](../../layout/digital/records/2026-11-21-eec180f/report.json) ·
+[Baseline and closure round](../../layout/digital/records/2026-11-21-eec180f/record.md) ·
+[Validation plan §4](../validation-plan.md#4-bounded-validation-and-resource-plan) ·
+[DR-008 stage boundaries](DR-008-stage-boundaries.md)
+
+The word-domain STA covers `serdes_digital_top` up to its 16-bit `tx_word`
+output. In DR-008’s stage table a 625 MHz DDR stage carries 1.25 Gb/s per
+output wire, twice the 625 Mb/s word-lane rate. The separate TX clock converter
+bench passed 45/45 corners at 625 MHz and 45/45 at 2.5 GHz with a 20 fF load. These are cell-level results. Timing through the integrated
+boundary and the assignments of the 1.25 GHz and 2.5 GHz stages remain open.
+[625 MHz bench](../../sim/tx/records/20261123-035024-5214c04-mos/record.md) ·
+[2.5 GHz bench](../../sim/tx/records/20261110-224611-4092fc2-mos/record.md)
 
 ### Market key: R12 (open item for the operator)
 
@@ -148,11 +199,25 @@ sends it to Doctor first. No row number or value is changed; no row is relaxed.
   The sentence is corrected there.
 - **R3 operator selection.** The record no longer says the operator chose option 3;
   nothing committed shows that (see the R3 bullet above).
-- **R2 625 MHz clause.** The 0.9 % single-corner margin and the missing corners are
-  stated in gate G3 and stay a gate.
+- **R2 625 MHz clause.** G3 records the pre-layout estimate, the routed
+  slow-corner setup miss and the validation plan’s B3 stop condition.
 - **RX evidence citation.** The RX non-regeneration and Vce evidence now cites the
   newer record, which grades the binding failure as a `swing` limit, and G2 no longer
   says RX records lack Vce.
+
+The EE review also identified misses against R4, R10 and R18.
+
+- **R4.** The lowest steady differential TX pad swing at 1.08 V was 123.8 mVppd
+  against 500 mVppd. R4 calls for a loaded PRBS-7 transient over PVT-full.
+  [TX sizing record](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
+- **R10.** Only 13 of 27 HBT corners met the first-look CTLE peaking check.
+  R10 calls for the response at each setting and the combined channel, FFE
+  and CTLE pulse response over PVT-full.
+  [RX AC record](../../sim/rx/records/20261123-102613-14d2158/record.md)
+- **R18.** The extracted pad metal plus simulated ESD clamps already give
+  119.5–125.9 fF per leg at 5 GHz, above the 100 fF target. This lower-bound
+  model stays below the validation plan’s 150 fF fallback trigger.
+  [DR-012 pad model](DR-012-pad-cap-extracted-r18.md)
 
 ## Decision
 
@@ -160,7 +225,7 @@ The PR carrying this record asks for ratification of the following, as
 **targets**, at the content of the files named below as they stand on the head
 of this PR after the merge of `main` that carries it. Relative to commit
 `b347d55`, which the first draft named, the changes in the ratified set are:
-R2, R3, R9 and the status lines of `spec/target-spec.md`; the 2026-11-02 refresh
+R2, R3, R9 and the status and evidence notes in `spec/target-spec.md`; the 2026-11-02 refresh
 of the sibling comparison in `spec/clock-requirement.md` (commit `dd31205`); the
 `spec/README.md` index; and `spec/validation-plan.md`, added after `b347d55`
 (it states the basis of each budget and the validation gates, and is ratified as
@@ -184,12 +249,10 @@ since `b347d55`:
   (Vce ≤ 1.26 V, 90 % of the 1.4 V BVCEO, transients included) supersedes that
   node-to-ground ceiling until a superseding record exists. DR-003 is append-only
   and is not edited in place. DR-003's claim that the stack (tail + pair + load)
-  fits 1.2 V CML at 0.3–0.5 Vppd is **not** ratified: the cited records contradict
-  it at the −10 % corner (RX latch non-regeneration at 1.08 V, first seen in `sim/rx/records/20261027-022309-00c2ed7`
-  and re-graded in the newer `sim/rx/records/20261123-102613-14d2158`, which classifies it as a `swing` limit
-  (decision level never reached; the latch still regenerates) rather than a speed failure;
-  TX tail Vce 0.049–0.109 V at 1.08 V / −40 °C, `sim/tx/records/20261027-024044-2e55774`),
-  and DR-003's "Not simulated" clause is no longer true.
+  fits 1.2 V CML at 0.3–0.5 Vppd is excluded from ratification. At 1.08 V the
+  RX latch regenerates but misses its 0.25 V decision level in six corners.
+  The TX tail headroom at the same rail is documented in G2 above.
+  [RX latch swing record](../../sim/rx/records/20261123-102613-14d2158/record.md)
 
 This record does **not** ratify: any measured or simulated result, any BER or eye figure (never "measured", DR-002), or any change to a
 number. Apart from the R2, R3 and R9 corrections above, no spec number, corner or fallback
@@ -199,9 +262,9 @@ not relax a row to obtain approval.
 
 ## Consequences
 
-- The two `RATIFY-KEY` markers (protocol §1–2) must be posted on this PR by the
-  key holders, who are neither the PR author nor each other (protocol §3). The
-  Builder cannot post them and has not.
+- The EE and market key holders must each post a `RATIFY-KEY` marker on the
+  reviewed head. The holders must be independent of one another and of the PR
+  author. [Issue #44 ratification criteria](https://github.com/2AMLogic/sg13g2-serdes/issues/44)
 - Only the operator's approval of this PR ratifies the spec. Whether the
   status line and the Status field of DR-001 to DR-004 and DR-016 then change from
   proposed is the operator's call; no agent marks them ratified.
