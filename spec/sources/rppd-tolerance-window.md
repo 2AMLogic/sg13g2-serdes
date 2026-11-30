@@ -96,25 +96,40 @@ the p.11 target column it corresponds to, and `rsh=rsh_rppd` reads the
 corner parameter. The library's nominal model and the process spec's target
 column are the same numbers (observed match, quoted 2026-11-23).
 
-## Discrepancy versus R9's cited window (reported, not reconciled)
+## Reconciliation with R9's cited window (reproduced from p.11)
 
 R9's resistor-corner basis as filed in DR-014 (PR #47 head `8f213e3`, not on
-`main`; the PR's own second-key revision already flags it as
-non-reproducible) reads "untrimmed `rppd` spans about −10.5 %/+11.8 % …
-(PDK process spec p.11)". From the quoted p.11 table:
+`main`; the PR's own second-key revision flagged it as non-reproducible) reads
+"untrimmed `rppd` spans about −10.5 %/+11.8 % **over −40…125 °C** … (PDK
+process spec p.11)". The figure **does** reproduce from page 11 alone: it is the
+sheet window multiplied by the p.11 temperature-coefficient pair (TC1 = 170 ppm/K,
+TC2 = 0.4 ppm/K², the values quoted above and carried unchanged in the `r3_cmc`
+card) over R9's own −40…125 °C axis. With `tcr = 1 + dT·(TC1 + dT·TC2)` and
+`dT = T − 27 °C` (`r3_cmc.va`, `tnom` = 27 °C):
 
-- the sheet-only window is −9.62 %/+9.62 %, and
-- the width-delta-folded window at the recommended 2 µm width is
-  −10.95 %/+11.28 %;
+```
+tcr(-40) = 1 + (-67)(170e-6 + (-67)(0.4e-6)) = 0.9904056
+tcr(125) = 1 + ( 98)(170e-6 + ( 98)(0.4e-6)) = 1.0205016
 
-neither reproduces −10.5 %/+11.8 %, and no single width in the p.11-recommended
-≥ 2 µm range produces that pair (the low edge alone reaches −10.5 % at
-w ≈ 3.0 µm; the high edge reaches +11.8 % only at w ≈ 1.5 µm). The folded window converges to the sheet-only window as
-w grows and widens below 2 µm. The DR-014 figure therefore has no
-committed derivation; this note supersedes it as R9's citable source. R9's
+low  edge: 235/260 x 0.9904056 = 0.895175  -> -10.48 %
+high edge: 285/260 x 1.0205016 = 1.118632  -> +11.86 %
+```
+
+That matches −10.5 %/+11.8 % to 0.02 pp / 0.06 pp.
+
+Consequently the three windows this note and the record use — sheet-only
+(−9.62 %/+9.62 %), library corners (−10.00 %/+10.00 %) and the width-delta-folded
+window at 2 µm (−10.95 %/+11.28 %, `rsh_eff` 231.537/289.327 Ω/sq) — are all
+**process-axis only** (temperature 27 °C). They are not a substitute for the
+temperature-inclusive R9 basis: the width-delta fold is an additional as-drawn
+term that DR-014's figure does not include, and the window members of the
+simulation run `temperature_c: [27]` only. The earlier statement in this note that
+the DR-014 figure had "no committed derivation" is withdrawn; this note is a
+citable source for the sheet window and its derivation, and p.11 supports R9's
+cited −10.5 %/+11.8 % as sheet window × p.11 TC pair over −40…125 °C. R9's
 numbers are unchanged here (±10 % target / ±15 % fallback as they stand in
-`spec/target-spec.md`); reconciling the row with this source is the
-spec-change process's business, not this note's.
+`spec/target-spec.md`); reconciling the row with this source is the spec-change
+process's business, not this note's.
 
 ## What cites this note
 
