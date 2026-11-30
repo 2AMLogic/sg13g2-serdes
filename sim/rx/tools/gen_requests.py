@@ -320,13 +320,16 @@ OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/" + f
         for f in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")]
 # Geometry: p.11 recommends w >= 2 um for precision resistors, and the layout
 # minimums (SG13G2_os_layout_rules.pdf 6.3: 0.50 um GatPoly width and SalBlock
-# length) rule out short single strips. The r3_cmc model puts the terminal
-# resistance rc = rz in series with the channel, rz = rzspec/w = 35 R·um / w
-# (RCRPPD p.11, model rzspec = 35e-6), unscaled by m -- the bench records of
-# this family reproduce R_side = rz + rsh*l/(m*(w+xw)) within ~0.7 % at every
-# corner. The strip is therefore sized for the channel term 50 - 17.5 =
-# 32.5 ohm: l = 32.5*2*2.006/260 = 0.5015 um (>= 0.50 um minimum), m = 2
-# strips in parallel.
+# length) rule out short single strips. Each r3_cmc strip has TWO metal-to-body
+# contacts, each rz = rzspec/w = 35 R·um / w = 17.5 ohm (RCRPPD p.11, model
+# rzspec = 35e-6), and the IHP wrapper adds 6 nm to w before the compact model
+# applies its own xw = 6 nm, so the effective width is w + 0.012 um:
+#   R_strip = 2*rz + rsh*l/(w + 0.012 um);  R_side = R_strip/m  (m strips in parallel).
+# The contact term per side is therefore 2*rz/m (= 17.5 ohm at m=2 only; it is
+# not a fixed unscaled-by-m term). First-order nominal at rsh = 260:
+#   (35 + 260*0.5015/2.012)/2 = 49.90 ohm per side (not 50.000). The geometry is
+# unchanged (l = 0.5015 um, m = 2 strips, l >= the 0.50 um minimum); the recorded
+# AC values are the independent circuit result and stay as recorded.
 RPPD_W, RPPD_L, RPPD_M = "2u", "0.5015u", 2
 # Window edges from the source note: the p.11 min/max rsh and DWRPPD columns
 # folded into one effective sheet resistance at w = 2 um (the r3_cmc model has
@@ -339,8 +342,8 @@ RSH_RPPD_P11_HI = 289.327
 def pad_rppd_body(win=False):
     L = ["* RX termination rppd corner bench (issue #240, R9 gate G1): the two ideal",
          "* 50 ohm legs of design/rx/rx_term_pad are replaced by PDK rppd instances",
-         "* (w=%s, l=%s, m=%d; R_side = rz + rsh*l/(m*(w+xw)) with rz = 35 R·um/w = 17.5," % (RPPD_W, RPPD_L, RPPD_M),
-         "* -> 50.000 ohm per side, 100.000 ohm differential at rsh = 260); everything else",
+         "* (w=%s, l=%s, m=%d; R_side = (2*rz + rsh*l/(w+0.012u))/m, rz = 35 R·um/w = 17.5 per contact," % (RPPD_W, RPPD_L, RPPD_M),
+         "* -> ~49.90 ohm per side, ~99.8 ohm differential at rsh = 260, first order); everything else",
          "* is pad_ac as-is: PLACEHOLDER pad capacitance, ideal 4 ohm metal series",
          "* stand-ins, ideal CTLE-internal resistors, code-0 CTLE hanging on the pad.",
          "* NOT a return-loss result: R9 SDD11 is graded on extracted layout (#24/#28).",

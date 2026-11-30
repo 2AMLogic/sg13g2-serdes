@@ -68,13 +68,24 @@ marked **PDK**.
    window by overriding `rsh` with the folded values above — which is what
    the window members of the RX record do (`corners.params` on `rsh_rppd`).
 
-   One term the percentages above exclude: the metal-to-body resistance
-   RCRPPD (35 Ω·µm) enters the finished resistor as a series term
-   (`rc = rz = rzspec/w` in the model card), so a w = 2 µm strip carries
-   17.5 Ω in series per side that does not move with `rsh`. The as-built
-   percentage span of a finished resistor is therefore *narrower* than the
-   window quoted here; the RX bench records under `sim/rx/records/` measure
-   it on the real model.
+   Two terms the percentages above exclude. (1) The metal-to-body resistance
+   RCRPPD (35 Ω·µm) enters as the model's `rc = rz = rzspec/w` at **each of a
+   strip's two contacts**, so a w = 2 µm strip has 17.5 Ω per contact; with m
+   strips in parallel the contact term per side is `2·rz/m` (17.5 Ω at m = 2
+   only). (2) The IHP wrapper adds 6 nm to the drawn width before the compact
+   model applies its own `xw` = 6 nm, so the effective width is w + 0.012 µm.
+   For the bench geometry (l = 0.5015 µm, m = 2, rsh = 260) the first-order
+   nominal is `[2·17.5 + 260·0.5015/2.012]/2 ≈ 49.90 Ω` per side. (Pinned
+   [wrapper](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod.lib),
+   [r3_cmc equations](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/verilog-a/r3_cmc/r3_cmc.va).)
+
+   **Not established:** whether the fixed contact term *narrows* the as-built
+   percentage span. RCRPPD and TC3NRPPD appear on p.11 as Target only, with no
+   Min/Max, so any contact-term spread is unquantified; the "narrower" statement
+   holds only if that term does not vary with the process corner, which the
+   cited page does not support. The RX bench records measure the loaded
+   impedance on the real model and are the evidence; this note draws no
+   span-narrowing conclusion from the series term.
 
 ## Cross-check: the model card encodes the p.11 target column
 
@@ -96,8 +107,9 @@ non-reproducible) reads "untrimmed `rppd` spans about −10.5 %/+11.8 % …
 - the width-delta-folded window at the recommended 2 µm width is
   −10.95 %/+11.28 %;
 
-neither reproduces −10.5 %/+11.8 %, and no width in the p.11-recommended
-≥ 2 µm range does (the folded window converges to the sheet-only window as
+neither reproduces −10.5 %/+11.8 %, and no single width in the p.11-recommended
+≥ 2 µm range produces that pair (the low edge alone reaches −10.5 % at
+w ≈ 3.0 µm; the high edge reaches +11.8 % only at w ≈ 1.5 µm) (the folded window converges to the sheet-only window as
 w grows and widens below 2 µm). The DR-014 figure therefore has no
 committed derivation; this note supersedes it as R9's citable source. R9's
 numbers are unchanged here (±10 % target / ±15 % fallback as they stand in

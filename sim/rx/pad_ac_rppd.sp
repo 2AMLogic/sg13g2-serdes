@@ -1,7 +1,7 @@
 * RX termination rppd corner bench (issue #240, R9 gate G1): the two ideal
 * 50 ohm legs of design/rx/rx_term_pad are replaced by PDK rppd instances
-* (w=2u, l=0.5015u, m=2; R_side = rz + rsh*l/(m*(w+xw)) with rz = 35 R·um/w = 17.5,
-* -> 50.000 ohm per side, 100.000 ohm differential at rsh = 260); everything else
+* (w=2u, l=0.5015u, m=2; R_side = (2*rz + rsh*l/(w+0.012u))/m, rz = 35 R·um/w = 17.5 per contact,
+* -> ~49.90 ohm per side, ~99.8 ohm differential at rsh = 260, first order); everything else
 * is pad_ac as-is: PLACEHOLDER pad capacitance, ideal 4 ohm metal series
 * stand-ins, ideal CTLE-internal resistors, code-0 CTLE hanging on the pad.
 * NOT a return-loss result: R9 SDD11 is graded on extracted layout (#24/#28).

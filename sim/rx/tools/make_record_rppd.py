@@ -51,11 +51,14 @@ if not geo:
 W_U, L_U, M = geo.groups()
 W_UM = float(W_U.rstrip("u"))
 # The r3_cmc terminal resistance (model rc = rz = rzspec/w, RCRPPD 35 ohm·um
-# on p.11): in series with the channel term and NOT divided by m. The bench
-# records of this family reproduce R_side = rz + rsh*k within ~0.7 %.
-RZ = 35.0 / W_UM
-K = float(L_U.rstrip("u")) / (int(M) * (W_UM + 0.006))   # ohm per (ohm/sq)
-R_SIDE_TYP = RZ + RSH_TYP * K
+# on p.11) appears at BOTH ends of each strip (two contacts), and the m strips
+# are in parallel, so the contact term per side is 2*rz/m. The IHP wrapper adds
+# 6 nm to w before the model's own xw = 6 nm: effective width w + 0.012 um.
+RZ = 35.0 / W_UM   # per contact
+MI = int(M)
+RZ_SIDE = 2 * RZ / MI
+K = float(L_U.rstrip("u")) / (MI * (W_UM + 0.012))   # ohm per (ohm/sq)
+R_SIDE_TYP = RZ_SIDE + RSH_TYP * K
 
 L = [f"# RX termination rppd corner record {out.name}", "",
      "**Sizing evidence, not a spec result and not a measurement.** Every figure below is",
@@ -95,11 +98,11 @@ L += ["", "## Bench",
       "",
       f"The two ideal 50 ohm legs of `design/rx/netlists/rx_term_pad.spice` are replaced by PDK",
       f"`rppd` instances (r3_cmc OSDI via `osdi_preload`, as on the TX MOS benches): w={W_U},",
-      f"l={L_U}, m={M} parallel strips. The model's resistance is R_side = rz + rsh*l/(m*(w+xw)),",
-      f"with the terminal resistance rz = 35 ohm·um / w = {RZ:.1f} ohm (RCRPPD p.11, model",
-      f"`rzspec`), in series with the channel and **not** divided by m -- sizing for the",
-      f"channel term 50 - {RZ:.1f} = {50 - RZ:.1f} ohm gives {R_SIDE_TYP:.3f} ohm per side,",
-      f"{2 * R_SIDE_TYP:.3f} ohm differential at rsh = 260. The terminal term also compresses",
+      f"l={L_U}, m={M} parallel strips. The model's resistance is R_side = (2*rz + rsh*l/(w+0.012 um))/m,",
+      f"with the terminal resistance rz = 35 ohm·um / w = {RZ:.1f} ohm per contact (RCRPPD p.11, model",
+      f"`rzspec`), two contacts per strip, m strips in parallel,",
+      f"which gives {R_SIDE_TYP:.3f} ohm per side at rsh = 260 (first order),",
+      f"{2 * R_SIDE_TYP:.3f} ohm differential at rsh = 260. The contact term also compresses",
       f"the corner span: a +-10 % rsh move is about {100 * RSH_TYP * K / R_SIDE_TYP:.1f} % of the finished",
       "resistor. w = 2 um is the p.11 precision recommendation; the layout minimums (0.50 um",
       "width and SalBlock length) are met. Everything else is the pad_ac bench as-is:",
@@ -159,7 +162,7 @@ if win_r:
             if z0 is None:
                 continue
             got = z0 / typ
-            want = (RZ + rsh * K) / (RZ + RSH_TYP * K)
+            want = (RZ_SIDE + rsh * K) / (RZ_SIDE + RSH_TYP * K)
             verdict = "ok" if abs(got / want - 1.0) <= 0.02 else ("**WARNING: override may not have applied**" if abs(got - 1.0) <= 0.02 else "unexpected (see the ratio)")
             L.append(f"- rsh={rsh:g}: |Zdiff| ratio vs res_typ/1.200V/27C measured {got:.4f}, expected {want:.4f} (rz included) -- {verdict}.")
 L += ["", "## Not simulated",
