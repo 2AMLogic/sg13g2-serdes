@@ -85,12 +85,12 @@ swing at every corner. The table above, in mV, original -> re-run:
 | corner | 0.1 V/side | 0.2 | 0.3 |
 |---|---|---|---|
 | tt_typ 1.20 V 27 C | 81 -> 81 | 211 -> 211 | 382 -> 382 |
-| ff_bcs 1.32 V -40 C | 262 -> 262 | 531 -> 531 | 602 -> 601 |
+| ff_bcs 1.32 V -40 C | 262 -> 262 | 531 -> 530 | 602 -> 601 |
 | ss_wcs 1.20 V -40 C | 5.1 -> 5.1 | 16 -> 16 | 43 -> 43 |
 | ss_wcs 1.08 V 27 C | 2.4 -> 2.4 | 5.5 -> 5.5 | 12.7 -> 12.7 |
 | ss_wcs 1.08 V -40 C | 0.1 -> 0.1 | 0.1 -> 0.1 | 0.5 -> 0.5 |
 
-One tabulated cell moves by 1 mV on rounding. The 0.4 V column is still the
+Two tabulated cells move by 1 mV on rounding. The 0.4 V column is still the
 2026-11-10 `-mos` record; its post-`bad094e` counterpart, the mux bench of
 `sim/tx/records/20261123-211956-ee22e3c-vce/` (not re-run here), reads
 491, 618, 104, 31 and 4.1 mV on the same five corners (whole table: re-run /
