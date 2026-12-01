@@ -303,3 +303,17 @@ beyond +10 % would cross it. Reverse Vbe never leaves forward bias anywhere in
 the grid (worst -0.334 V). Both polarities of the long run are exercised, so
 symmetric pairs agree to within 2 mV.
 
+## Erratum (2026-12-01, issue #299, PR #307)
+
+This record describes the latch input as "+-10 mV differential input". The
+deck (`sim/rx/latch_regen.sp`, since its first commit `ace29de`) drives the
+two input legs with opposite-polarity +-10 mV sources, so the differential
+stimulus is **+-10 mV per leg, i.e. +-20 mV differential (40 mV peak to
+peak)**, with a transition every 200 ps and a 400 ps period. The original
+wording therefore understates the differential swing 2x. Only this prose is
+affected: the decks, reports and numbers are unchanged, and nothing was
+re-simulated (the runs used the stimulus described here). The same
+correction for the deck comment, the HBT renderer and the MOS record is
+PR #254 (issue #241); this erratum is appended to the nine records that
+predate it. The original text above is unchanged.
+

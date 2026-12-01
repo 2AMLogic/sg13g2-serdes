@@ -5,7 +5,6 @@ The mux2to1_cml clock-swing sweep: one request per per-side clock swing
 corners are kept. Sizing evidence only; the 0.4 V point is the existing
 records/*-mos/ record, not repeated here.
 """
-import json
 import pathlib
 import sys
 
@@ -18,19 +17,14 @@ pdk, tool = rc.load_pins(repo)
 reqs = sorted(tx.glob("tx_mosck_*.request.json"))
 L = [f"# mux2to1_cml clock-swing sweep record {out.name}", "",
      rc.SIZING_BANNER + " Per-side clock swing swept at a fixed 0.6 V centre; no `spec/` row is graded here.", "",
-     "## Pins and inputs",
-     f"- PDK: {pdk['source']} {pdk['release_tag']} (sim/pdk.json), tarball sha256 `{pdk['tarball_sha256']}`",
-     f"- klt: `{tool['klt_last_verified_commit']}`",
+     *rc.pins_header(pdk, tool),
      f"- `design/tx/netlists/mux2to1_cml.spice` sha256 `{rc.sha(repo / 'design/tx/netlists/mux2to1_cml.spice')}`"]
 reports = {}
 for r in reqs:
     t = r.name[:-len(".request.json")]
     report, error = rc.report_or_error(out, t)
     reports[t] = (report, error)
-    staged = report["environment"].get("netlist_sha256") if report else None
-    deck = (f"`{staged}`" if staged
-            else f"`{rc.sha(tx / (t + '.sp'))}` (working tree; the run recorded no staged hash)")
-    L.append(f"- `{t}.sp` sha256 {deck}, request sha256 `{rc.sha(r)}`")
+    L.append(f"- `{t}.sp` sha256 {rc.deck_sha(report, tx / (t + '.sp'))}, request sha256 `{rc.sha(r)}`")
 L += ["", "## Run", "- " + "; ".join(rc.exit_codes(out)), ""]
 L += ["## Output differential swing per corner (V, min of out_diff_min / max of out_diff_max)", ""]
 swings = []

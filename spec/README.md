@@ -39,7 +39,7 @@ All listed records are **proposed**.
 | [`DR-012-pad-cap-extracted-r18.md`](decisions/DR-012-pad-cap-extracted-r18.md) | R18 pad capacitance from extracted pad metal, and the G5 reading |
 | [`DR-013-r19-extracted-clamp-iv.md`](decisions/DR-013-r19-extracted-clamp-iv.md) | R19 evaluated as a DC clamp IV on the extracted `pad_esd` devices |
 | [`DR-014-ckd-cmos-rate.md`](decisions/DR-014-ckd-cmos-rate.md) | Proposed 625 MHz TX divided clock and its digital consumer, conditional on DR-008 B1 |
-| [`DR-015-mux-clock-swing.md`](decisions/DR-015-mux-clock-swing.md) | TX mux clock swing: the lower bound at the loaded mux inputs and where it fails |
+| [`DR-015-mux-clock-swing.md`](decisions/DR-015-mux-clock-swing.md) | Proposed TX mux clock swing and missed switching thresholds at −40 °C and 27 °C (`ss_wcs`, 1.08 V) |
 | [`DR-016-ratification-scope.md`](decisions/DR-016-ratification-scope.md) | Proposed scope of the target-spec ratification: corrections to R2, R3 and R9 and the gates they leave open |
 
 **Two numbers are each carried by two different records**: DR-005 and DR-011.
