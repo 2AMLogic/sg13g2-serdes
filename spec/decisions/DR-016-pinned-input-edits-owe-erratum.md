@@ -44,8 +44,10 @@ git grep -lE 'sha256' origin/main -- '*record.md' | wc -l                       
 33 of 42 is what those two commands print. One of the 33 is
 `.loom/docs/lease-record.md`, a Loom doc that the `'*record.md'` glob also
 matches and that is not an evidence record, so **32 of the 42 records pin an
-input by sha256**. On either count the set is too large for "inspection
-suffices" (option 4): the drift above surfaced incidentally, not by any check.
+input by sha256**. Re-derived at `205971d`, the `main` tip this record was
+written up against (PR #317 had added one pinning record): 43, 34 and 33. On
+any of these counts the set is too large for "inspection suffices" (option 4):
+the drift above surfaced incidentally, not by any check.
 
 ## Options considered
 
