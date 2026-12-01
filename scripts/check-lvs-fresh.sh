@@ -11,10 +11,15 @@
 # Exit 1: the record is missing, not a match, or inconsistent.
 # Cheap mode (default) re-hashes only; --rerun re-runs the compare (the layout
 # netlist is the committed extraction, so this does not repeat the extraction).
+# The two-field verdict (status and power_connectivity both `match`) is
+# scripts/lvs-verdict-lib.sh, the same one scripts/lvs-regen.sh applied when
+# it wrote the report (issue #313).
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/klt-lib.sh
 . "$ROOT/scripts/klt-lib.sh"
+# shellcheck source=scripts/lvs-verdict-lib.sh
+. "$ROOT/scripts/lvs-verdict-lib.sh"
 klt_env
 # Cheap mode re-hashes only and reads nothing under PDK_ROOT. A --rerun compare
 # re-runs the gate-level-Verilog conversion, which reads the stdcell SPICE pin
@@ -28,9 +33,7 @@ fi
 LREC="$(latest_record_dir "$ROOT/layout/digital/lvs-records")"
 [ -n "$LREC" ] && [ -f "$LREC/lvs.report.json" ] || { echo "check-lvs-fresh: no committed record (run scripts/lvs-regen.sh)" >&2; exit 1; }
 R="$LREC/lvs.report.json"
-[ "$(jq -r .status "$R")" = match ] || { echo "check-lvs-fresh: committed report status is not match" >&2; exit 1; }
-pc="$(jq -r .power_connectivity.status "$R")"
-[ "$pc" = match ] || { echo "check-lvs-fresh: power_connectivity.status is '$pc', not match" >&2; exit 1; }
+lvs_report_verify "$R" check-lvs-fresh || exit 1
 
 # The reference must be the newest place-and-route record's netlist, and the
 # extraction must be of that record's GDS (a newer pnr record makes this stale).
