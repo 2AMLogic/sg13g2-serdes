@@ -206,3 +206,59 @@ and on `main`). Nothing was re-simulated and no number in this record
 changes; DR-015's conclusion is not in question. To reconcile this record
 the documented way, hash the decks at `45b710b`, or the committed decks with
 the `*` comment lines stripped. The original text above is unchanged.
+
+## Erratum (2026-12-01, issue #325, PR #329)
+
+This Erratum is about the netlist citation. The #322 Erratum above is about
+the three deck hashes and is not edited by this one.
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 under "Pins and inputs"
+above, `612cb14e2bb4526e87ed79c5799034d8993f7c936f58c00f38fc622c92a22adc`,
+is the **pre-`bad094e`** revision of that netlist. Commit `bad094e`
+(2026-11-23, *fix(tx): return predriver and mux loads through a series
+resistor below the rail*; PR #270, merge `deee856`, 2026-11-30) changed the
+mux output load, and the change is substantive, not a comment edit: `XRLp` and
+`XRLn` (`w=8u l=114.3u`) returned straight to `vdd`; they now return through a
+shared series resistor `XRSm` (`w=8u l=9.143u`) to a new node `vlm` below the
+rail. The only other changed line is the `** sch_path:` header comment.
+
+    -XRLp vdd outp vss rsil w=8u l=114.3u m=1 b=0
+    -XRLn vdd outn vss rsil w=8u l=114.3u m=1 b=0
+    +XRSm vdd vlm vss rsil w=8u l=9.143u m=1 b=0
+    +XRLp vlm outp vss rsil w=8u l=114.3u m=1 b=0
+    +XRLn vlm outn vss rsil w=8u l=114.3u m=1 b=0
+
+Cited -> committed (`main` at `6c9a956`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `612cb14e2bb4526e87ed79c5799034d8993f7c936f58c00f38fc622c92a22adc` -> `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f`
+
+`bad094e` is the last commit to touch the netlist. The only record at the
+committed hash is `records/20261123-211956-ee22e3c-vce/` (committed in
+`bad094e` itself). The citation above is left as recorded.
+
+The output differential swing tables above (0.1 / 0.2 / 0.3 V per side; 20/45,
+23/45 and 30/45 corners pass) describe the **old mux load**: in this run
+`XRLp` and `XRLn` returned straight to `vdd`, with no `XRSm`. This record
+reports output swing only and no collector-node figure.
+`records/20261123-211956-ee22e3c-vce/` is a per-device Vce record at the
+bench's single assumed clock swing and reports no output swing, so **the
+swing figures here are not superseded by it**: they remain the only recorded
+clock-swing sweep, and they describe a load the committed netlist no longer
+has. No record at the committed netlist reports mux output swing at any
+clock swing.
+
+Two facts for whoever owns DR-015, stated without judging the conclusion:
+
+- The clock-swing table in `spec/decisions/DR-015-mux-clock-swing.md` takes
+  its 0.1 / 0.2 / 0.3 V per-side columns from this record. Its 0.4 V column,
+  and the figures the "at least 0.4 V per side" lower bound cites as
+  not-switched, come from `records/20261110-224611-4092fc2-mos/`, which
+  carries the same Erratum. All of them describe the old load.
+- The committed `tx_mosck_mux2to1_cml_sw{100,200,300}.sp` decks inline the
+  mux with that same old load (`XRLp vdd outp ...`; they do not `.include`
+  the netlist), so re-running the committed decks would reproduce the old
+  circuit, not the committed one. The decks' staleness against
+  `predriver.spice` is #308.
+
+Nothing was re-simulated and no number in this record changes. The original
+text above, including the #322 Erratum, is unchanged.
