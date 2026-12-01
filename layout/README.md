@@ -49,8 +49,21 @@
   `manifests/evidence/item2.rx.json`.
 - `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113):
   PDK bondpad/ESD-diode cells and `klt gen res_array` resistors, placed and
-  net-labelled only (no routing, DRC, LVS or capacitance claim).
-  `regen.sh` writes a new dated, append-only record.
+  net-labelled. The current record is `records/2026-11-12-fc8a7fa/`
+  (`regen.sh` writes a new dated, append-only record); per its `record.md`:
+  - `pad_esd`: the pad net is strapped — per leg, the seam-resistor pad-side
+    terminal, both diode `PAD` pin boxes and a Metal2..TopMetal1 via stack
+    under the bondpad (the diode `VDD`/`VSS` rails are not) — and the `padp`
+    capacitance is extracted (70.66 fF with bondpad,
+    `klt extract --parasitics`: interconnect capacitance to substrate only, an
+    extracted figure, never a measurement).
+  - `rx_term_pad`: placed and net-labelled only — its diode `PAD` terminals
+    and resistors are still unrouted, and its nets extract as isolated stubs.
+  - `klt drc --deck sg13g2` is `clean` (0 violations) on both cells, within
+    the deck's scope only: it does not enforce `Pad.*` and `LU.*` rules
+    (14 rules), so `clean` says nothing about pad spacing, latch-up or
+    ESD-structure rules.
+  - LVS **not run** (#27).
 - `analog/top/` — analog top `serdes_analog_top` (`tx_top` + `rx_top`: TX/RX
   core cells plus the pad cells), placed only, T1 item 2, Analog column (#113,
   part of #24). `gen_analog_top.py` reads the newest `tx`/`rx`/`pads` records;
@@ -149,6 +162,8 @@ The recipe for the next cell (what worked, in order):
 |---|---|---|---|
 | digital | `layout/digital/records/2026-11-14-d19ba10/drc.json` | `clean` | 0 |
 | analog | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
+
+The table is partition-level only (the digital and analog-top GDS): per-cell reports sit in their own records, e.g. the `pad_esd` and `rx_term_pad` DRC reports in `layout/analog/pads/records/2026-11-12-fc8a7fa/`, summarised in the `analog/pads/` entry above.
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
