@@ -92,7 +92,7 @@ The same two collector nodes over consecutive 2 ns windows and the whole run. `p
 - Values are ngspice's own print (5 decimals in V = 0.01 mV) with no rounding added; a difference of 0.01 mV is one print unit.
 - Every unit ran on the batch fleet so the bound is read against the bounded record on the same engine build; a local run of the same request is not evidence here.
 
-## Erratum (2026-12-01, issue #321, PR #329)
+## Erratum (2026-12-01, issue #321, PR #330)
 
 The Pins line, the Conclusion and the Caveats above route the residual
 clock-swing exposure to **#98** ("the clock-swing exposure stays with #98's
