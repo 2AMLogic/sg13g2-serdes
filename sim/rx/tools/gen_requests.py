@@ -12,7 +12,6 @@ max Vce (against BVCEO 1.4 V, issue #242) and max reverse Vbe of every HBT.
 Everything measured here is sizing evidence, not a spec result.
 """
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
