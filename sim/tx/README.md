@@ -71,15 +71,12 @@ MOS-set run status:
     low-swing `error` corners are unchanged. See the erratum at the end of the
     2026-11-10 record and the dated note in DR-015.
     [Re-run record](records/20261201-004324-4bdf179-ckswing/record.md)
-  - The three `tx_mosck_*` decks behind that sweep record are **frozen** (issue #316). They
-    were generated before PR #270 (#265) returned the `predriver` and `mux2to1_cml` loads
-    through the `RS` / `RSm` series resistors, and `make_tb.py` does not emit them: the
-    reproduce line above leaves the committed decks and requests byte-identical, so it
-    cannot rewrite the archived record's inputs with a load topology that record never ran.
-    To re-run the sweep, run the committed decks as they are
-    (`source scripts/env.sh && sim/tx/run_sizing.sh ckswing`); do not regenerate them. They
-    are regenerated, with the current load topology, only together with a fresh `-ckswing`
-    record at #98 step 3 (`EMIT_CKSWING` in `make_tb.py`; the re-record is #308).
+  - The three `tx_mosck_*` decks were **frozen** by issue #316 while they were the inputs of the
+    2026-11-10 record, which ran before PR #270 (#265) returned the `predriver` and
+    `mux2to1_cml` loads through the `RS` / `RSm` series resistors. The #308 re-record
+    above regenerated them with the current load topology, so `make_tb.py` emits them again
+    (`EMIT_CKSWING`) and the fresh gate checks them; the 2026-11-10 record's as-run decks are
+    documented in its errata, not by the committed files.
   - Request bound: each 45-unit job finished in about 100 s, so the 45 x 1800 s
     `timeout_s` bound warning was advisory. `timeout_s` is now 75 s per unit in the MOS
     requests (45 x 75 s = 3375 s, under the fleet's 3600 s ceiling); per-unit runtime was

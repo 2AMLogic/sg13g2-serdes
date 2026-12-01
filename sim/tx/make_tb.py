@@ -392,16 +392,14 @@ MOS_CELLS = {
 # Issue #98: mux clock-swing sweep (per-side swing, V). Separate prefix tx_mosck_ so the
 # default tx_mos_* set and its record are untouched.
 CK_SWINGS = [0.1, 0.2, 0.3]
-# FROZEN (issue #316). The committed tx_mosck_* decks are the inputs of the archived
-# record sim/tx/records/20261110-232100-f7361f7-ckswing/, run before PR #270 (#265) returned
-# the predriver and mux loads through the RS / RSm series resistors in design/tx/netlists/.
-# mux_deck() inlines the current netlists, so emitting the family would rewrite the three
-# decks (10 lines each) with a load topology that record never ran, silently changing the
-# evidence's inputs on the documented reproduce line. Keep the loop off until #98 step 3
-# re-records the sweep at the stated swing (#308): set EMIT_CKSWING True, run this script,
-# then `sim/tx/run_sizing.sh ckswing` into a fresh append-only record. mux_deck() and
-# CK_SWINGS stay for that.
-EMIT_CKSWING = False
+# Issue #316 froze this family (EMIT_CKSWING False) while the committed tx_mosck_* decks
+# were the inputs of the archived record sim/tx/records/20261110-232100-f7361f7-ckswing/,
+# run before PR #270 (#265) returned the predriver and mux loads through the RS / RSm
+# series resistors. The #308 re-record (records/20261201-004324-4bdf179-ckswing/) has
+# regenerated the three decks with those loads, so the family is emitted again and the
+# fresh gate (scripts/check-ci.sh, axis 5) derives them from here. The archived record's
+# as-run decks are documented in its erratum, not by the committed decks.
+EMIT_CKSWING = True
 
 
 def ck_tag(sw):
