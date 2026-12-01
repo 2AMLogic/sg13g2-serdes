@@ -5,7 +5,7 @@ a spec result and not a measurement.**
 
 | Path | What |
 |---|---|
-| `make_tb.py` | generates the decks and requests below from `design/tx/netlists/`, except the frozen `tx_mosck_*` decks (issue #316; see the clock-swing note under MOS-set run status) |
+| `make_tb.py` | generates the decks and requests below from `design/tx/netlists/` |
 | `tx_sizing_ffe{0,1}_{typ,bcs,wcs}.sp` / `.request.json` | six `klt sim` requests, each 3 supplies (1.08/1.2/1.32 V) x 3 temperatures (-40/27/125 C) = 9 corners (54 over the six); FFE off or all three post-cursor slices on; HBT, capacitor and resistor corners move together |
 | `tx_mos_{mux2to1_cml,tx_lvl_cml2cmos,ffe_en}.sp` / `.request.json` | three MOS-cell `klt sim` requests (issue #80), each 5 process pairings x 3 supplies x 3 temperatures = 45 corners; PSP103 and the real `r3_cmc` resistors via `osdi_preload` |
 | `run_sizing.sh [mos\|vce\|ckswing\|vcbound]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), or five single-corner requests with `vcbound` (`tx_mosvc_*`, issue #272, pinned to `--backend batch`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing` or `-mux-vc-bound` for the named modes. |
