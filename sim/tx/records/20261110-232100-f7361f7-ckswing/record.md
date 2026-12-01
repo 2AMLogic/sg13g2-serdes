@@ -168,3 +168,41 @@
 | tt_typ/1.320V/-40C | fail | 0.2746 | -0.2745 | 0.5491 |
 | tt_typ/1.320V/125C | pass | 0.3781 | -0.3781 | 0.7562 |
 | tt_typ/1.320V/27C | fail | 0.3296 | -0.3295 | 0.6591 |
+
+## Erratum (2026-12-01, issue #319, PR #322)
+
+The three `tx_mosck_mux2to1_cml_sw{100,200,300}.sp` sha256 values under
+"Pins and inputs" above are the **`45b710b` revisions** of those decks (the
+2026-11-10 commit that archived this record), not the decks committed on
+`main`. Commit `0cb0991` (2026-11-26, *Correct the mux clock interface
+comparison and swing sweep settings*; the only commit to touch these decks
+since `45b710b`) rewrote each deck's header comment, so hashing the committed
+decks and comparing against the values above gives three mismatches. Both
+commits are on PR #99 (merge `f6b425a`), so the record and the comment rewrite
+landed on `main` together, already inconsistent. The cited (`45b710b`) ->
+committed (`main`, measured at `325ba20`) pairs, in full:
+
+- `tx_mosck_mux2to1_cml_sw100.sp`: `a6f1e66dded70d6f8e2fe2e10d05df5226ef7d077ff8dc328d555ac71543af2f` -> `698261abd16084303df9445cd1ca738758b361fd08459f94e2c237a634b0cc8a`
+- `tx_mosck_mux2to1_cml_sw200.sp`: `70f3416e09be656d00b92b59cf9b4ab6c34f0d04f1f0d9236180e97aa88387c4` -> `2b2284b9642f6b89eeb2a521145ef0a135b6ee1ba966bc44501aa10006d007ed`
+- `tx_mosck_mux2to1_cml_sw300.sp`: `e0e7c4a82ab276652d4548ca149d12229c88c78f4241798af54954d5a69ca8ca` -> `8adc255092b1931d7a46bf06499f033b27a9b60545e2a0cce236871c84828cf0`
+
+`git diff --stat 45b710b main -- 'sim/tx/tx_mosck_*'` is `3 files changed,
+3 insertions(+), 3 deletions(-)`: the only changed line in each deck is the
+header comment's stated clock swing on line 3, `* Clock: ideal complementary
+5 GHz source, 0.4 V swing` -> `0.1 V` / `0.2 V` / `0.3 V`, a correction of a
+wrong annotation (the `Vckp`/`Vckn` pulse sources, e.g. `pulse(0.55 0.65
+...)` for 0.1 V per side in `sw100`, are byte-identical at both revisions).
+**The as-run netlist is unchanged.** Stripping the `*` comment lines
+(`git show <rev>:<deck> | grep -v '^\*' | sha256sum`) gives one digest per
+deck, the same at `45b710b` and at `main`:
+
+- `tx_mosck_mux2to1_cml_sw100.sp`: `b531d1df43a695bc6a012fb7874daf4d20dc650aef5c1fb18c549fda19a5004a` at both revisions
+- `tx_mosck_mux2to1_cml_sw200.sp`: `624430a90549f0c48cad691b91748b1aa6c49048186e539bc3cf5c44ef2aca60` at both revisions
+- `tx_mosck_mux2to1_cml_sw300.sp`: `63eb84ebc7b97d7f20bcc548091dc01ddd92b3c119d07c5933421befd01c5a3b` at both revisions
+
+so the committed decks are electrically the as-run decks. The three
+`.request.json` sha256 values above are unaffected (identical at `45b710b`
+and on `main`). Nothing was re-simulated and no number in this record
+changes; DR-015's conclusion is not in question. To reconcile this record
+the documented way, hash the decks at `45b710b`, or the committed decks with
+the `*` comment lines stripped. The original text above is unchanged.
