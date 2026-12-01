@@ -401,6 +401,16 @@ MOS_CELLS = {
 # Issue #98: mux clock-swing sweep (per-side swing, V). Separate prefix tx_mosck_ so the
 # default tx_mos_* set and its record are untouched.
 CK_SWINGS = [0.1, 0.2, 0.3]
+# FROZEN (issue #316). The committed tx_mosck_* decks are the inputs of the archived
+# record sim/tx/records/20261110-232100-f7361f7-ckswing/, run before PR #270 (#265) returned
+# the predriver and mux loads through the RS / RSm series resistors in design/tx/netlists/.
+# mux_deck() inlines the current netlists, so emitting the family would rewrite the three
+# decks (10 lines each) with a load topology that record never ran, silently changing the
+# evidence's inputs on the documented reproduce line. Keep the loop off until #98 step 3
+# re-records the sweep at the stated swing (#308): set EMIT_CKSWING True, run this script,
+# then `sim/tx/run_sizing.sh ckswing` into a fresh append-only record. mux_deck() and
+# CK_SWINGS stay for that.
+EMIT_CKSWING = False
 
 
 def ck_tag(sw):
@@ -476,10 +486,11 @@ def vc_request(part):
 if __name__ == "__main__":
     for cell, (deck_fn, _, _, _) in MOS_CELLS.items():
         write_pair(HERE, "tx_mos_%s" % cell, deck_fn(), mos_request(cell))
-    for sw in CK_SWINGS:
-        tag = ck_tag(sw)
-        write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
-                   mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
+    if EMIT_CKSWING:
+        for sw in CK_SWINGS:
+            tag = ck_tag(sw)
+            write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
+                       mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
     for part in VC_REQUESTS:
         with open(os.path.join(HERE, "tx_mosvc_%s.request.json" % vc_tag(part)), "w") as fh:
             json.dump(vc_request(part), fh, indent=2)
