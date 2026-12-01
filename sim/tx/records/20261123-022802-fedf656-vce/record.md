@@ -115,3 +115,64 @@ Limits: collector <= 1.32 V, Vce <= 1.4 V (open-base BVCEO, DR-003), reverse Vbe
 - The HBT decks' `rsil` is the behavioural stand-in with the corner sheet scale (see sim/tx/README.md); the mux and ffe_en decks use the real `r3_cmc` resistors via `osdi_preload`.
 - Collector (`vc_max_*`) is per node, so devices sharing a collector node (e.g. `driver_ffe.qm2` and `driver_ffe.qp0a` at `cop`) repeat that node's value; Vce and reverse Vbe are per device.
 - Inputs are ideal sources at vdd-referenced CML levels (300 mV), not a real upstream eye; the pad network per TX leg is the 4 ohm stand-in + extracted 70.66 fF pad-metal C + PDK ESD clamp diodes (issue #142).
+
+## Erratum (2026-12-01, issue #325, PR #329)
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 under "Pins and inputs"
+above, `612cb14e2bb4526e87ed79c5799034d8993f7c936f58c00f38fc622c92a22adc`,
+is the **pre-`bad094e`** revision of that netlist. Commit `bad094e`
+(2026-11-23, *fix(tx): return predriver and mux loads through a series
+resistor below the rail*; PR #270, merge `deee856`, 2026-11-30) changed the
+mux output load, and the change is substantive, not a comment edit: `XRLp` and
+`XRLn` (`w=8u l=114.3u`) returned straight to `vdd`; they now return through a
+shared series resistor `XRSm` (`w=8u l=9.143u`) to a new node `vlm` below the
+rail. The only other changed line is the `** sch_path:` header comment.
+
+    -XRLp vdd outp vss rsil w=8u l=114.3u m=1 b=0
+    -XRLn vdd outn vss rsil w=8u l=114.3u m=1 b=0
+    +XRSm vdd vlm vss rsil w=8u l=9.143u m=1 b=0
+    +XRLp vlm outp vss rsil w=8u l=114.3u m=1 b=0
+    +XRLn vlm outn vss rsil w=8u l=114.3u m=1 b=0
+
+Cited -> committed (`main` at `6c9a956`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `612cb14e2bb4526e87ed79c5799034d8993f7c936f58c00f38fc622c92a22adc` -> `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f`
+
+`bad094e` is the last commit to touch the netlist. The citation above is left
+as recorded.
+
+This record reports no mux output swing. Its mux figures are the four
+`mux2to1_cml.qa1` / `qa2` / `qb1` / `qb2` rows of the R3 per-device table, and
+they are **superseded by `records/20261123-211956-ee22e3c-vce/`**, which names
+this record as its baseline ("no load series resistor") and records the same
+table at the committed netlists with the mux `RSm` added. This record ->
+`ee22e3c-vce`, in the `qa1` / `qa2` / `qb1` / `qb2` order:
+
+- collector max: 1.3247 V **>1.32** on all four rows at
+  `ss_wcs/1.320V/-40C` -> 1.3185 / 1.3184 / 1.3185 / 1.3184 V at the same
+  corner, all under the 1.32 V limit.
+- Vce max: 0.8876 / 0.9757 / 0.9759 / 0.8878 V -> 0.8834 / 0.9489 / 0.9491 /
+  0.8837 V.
+- reverse Vbe max: -0.4430 / -0.1430 / -0.1434 / -0.4434 V -> -0.4440 /
+  -0.1440 / -0.1443 / -0.4443 V.
+- mux corner status: 36/45 pass, 7 fail, 2 error -> 43/45 pass, 0 fail, 2
+  error (the same two `ss_wcs/1.080V` rise-time errors).
+
+The superseding run is not a netlist-only A/B: its bench deck is
+`e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` against
+this record's `d2fb5ffc8337849ed1fb2d95228b30c09ac5878006eb8035aa1e36d9ffe37ba0`
+(changed in the same commit: its inlined mux gained the same `XRSm`, its
+inlined predriver a series `XRS`). The clock swing is the bench's assumed
+0.4 V in both runs.
+
+This Erratum covers the `mux2to1_cml.spice` citation only. The
+`predriver.spice` citation above
+(`0108584d4e4bbe0272aecca85ad475ad71d4db36d445283a6c98549d3efe1f6d`; committed
+`7560c58c40f02776081d1eb27b67d3373c5750c9abd18d81932261b45b32f331`) is
+likewise the pre-`bad094e` revision: the four `pre_main` / `pre_post` rows
+this record marks **>1.32** are re-recorded under the limit in
+`ee22e3c-vce`, whose "cells over an R3 limit" count is 0 against this record's
+8 (those four plus the four mux rows). That citation is tracked in #328.
+
+Nothing was re-simulated and no number in this record changes. The original
+text above is unchanged.
