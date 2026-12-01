@@ -14,12 +14,18 @@
 # Output: layout/digital/lvs-records/<date>-<sha>/{lvs.report.json,
 #         lvs.request.json, <top>.gate.spice}; write record.md alongside.
 #         Single-unit local run: the extraction alone takes about 15 minutes
-#         (one process, never fanned out as a grid). Exit 1 if the compare is
-#         not `match`; the report is still written so the first mismatch is kept.
+#         (one process, never fanned out as a grid). Exit 1 if the compare or
+#         the power connectivity (VDD/VSS against the request's expected nets)
+#         is not `match` -- the one verdict of scripts/lvs-verdict-lib.sh,
+#         which scripts/check-lvs-fresh.sh applies to the saved report too
+#         (issue #313); the report is still written so the first mismatch is
+#         kept for diagnosis.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/klt-lib.sh
 . "$ROOT/scripts/klt-lib.sh"
+# shellcheck source=scripts/lvs-verdict-lib.sh
+. "$ROOT/scripts/lvs-verdict-lib.sh"
 klt_env
 # No openroad here: this flow runs klt extract and klt lvs only. The LEF feeds
 # extract's abstract cells; klt lvs reads the stdcell SPICE for pin orders.
@@ -52,5 +58,6 @@ rc=0
 jq . "$DEST/lvs.report.json" >"$DEST/lvs.report.json.tmp" && mv "$DEST/lvs.report.json.tmp" "$DEST/lvs.report.json"
 echo "wrote ${DEST#"$ROOT"/} (klt lvs exit $rc)"
 jq -r '"  status \(.status)  engine \(.engine) \(.environment.engine_version)  power_connectivity \(.power_connectivity.status)  mismatches \(.mismatch_count)"' "$DEST/lvs.report.json"
-[ "$(jq -r .status "$DEST/lvs.report.json")" = match ] || exit 1
+lvs_report_verify "$DEST/lvs.report.json" lvs-regen \
+  || { echo "lvs-regen: report kept at ${DEST#"$ROOT"/}/lvs.report.json for diagnosis" >&2; exit 1; }
 echo "next: write record.md, then scripts/check-lvs-fresh.sh"

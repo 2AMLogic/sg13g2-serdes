@@ -8,8 +8,8 @@ a spec result and not a measurement.**
 | `make_tb.py` | generates the decks and requests below from `design/tx/netlists/`, except the frozen `tx_mosck_*` decks (issue #316; see the clock-swing note under MOS-set run status) |
 | `tx_sizing_ffe{0,1}_{typ,bcs,wcs}.sp` / `.request.json` | six `klt sim` requests, each 3 supplies (1.08/1.2/1.32 V) x 3 temperatures (-40/27/125 C) = 9 corners (54 over the six); FFE off or all three post-cursor slices on; HBT, capacitor and resistor corners move together |
 | `tx_mos_{mux2to1_cml,tx_lvl_cml2cmos,ffe_en}.sp` / `.request.json` | three MOS-cell `klt sim` requests (issue #80), each 5 process pairings x 3 supplies x 3 temperatures = 45 corners; PSP103 and the real `r3_cmc` resistors via `osdi_preload` |
-| `run_sizing.sh [mos\|vce\|ckswing]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), or three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce` or `-ckswing` for the named modes. |
-| `make_record.py` / `make_record_mos.py` / `make_record_vce.py` / `make_record_ckswing.py` | render `records/<id>/record.md` for the HBT, MOS, VCE and clock-swing sets, respectively |
+| `run_sizing.sh [mos\|vce\|ckswing\|vcbound]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), or five single-corner requests with `vcbound` (`tx_mosvc_*`, issue #272, pinned to `--backend batch`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing` or `-mux-vc-bound` for the named modes. |
+| `make_record.py` / `make_record_mos.py` / `make_record_vce.py` / `make_record_ckswing.py` / `make_record_vcbound.py` | render `records/<id>/record.md` for the HBT, MOS, VCE, clock-swing and collector-peak bound sets, respectively |
 | `records/<id>/` | append-only run records; never edited after the fact |
 
 Reproduce: `source scripts/env.sh && python3 -I sim/tx/make_tb.py && sim/tx/run_sizing.sh`.
@@ -116,6 +116,20 @@ bench measures the same three stress values for its one HBT (bias `XQref`). `tx_
 is not run for Vce: it has no HBT (R3 Vce n/a; its CMOS evidence is the `-mos` record).
 Violations are kept and marked in the table, not dropped and not fixed there. First record:
 `records/20261123-022802-fedf656-vce/`.
+
+## Mux collector-peak numerical bound (issue #272)
+
+The `-vce` record `records/20261123-211956-ee22e3c-vce/` leaves the worst mux collector 1.5 mV
+under R3's 1.32 V ceiling (`ss_wcs/1.32 V/-40 C`, 1.31848 V over 6-10 ns), read from one
+ngspice transient. `run_sizing.sh vcbound` bounds the numerical uncertainty of that peak at the
+same corner on the same deck: the `.tran` card with and without an explicit `tmax`, `tmax` at
+2 / 0.5 / 0.1 ps, and a `reltol`/`abstol`/`vntol` ladder (1e-3 to 1e-5) as `corners.options`
+units, each re-measured over consecutive 2 ns windows. Record
+`records/20261201-005047-addc0c5-mux-vc-bound/`: spread 0.07 mV across the settings, every
+setting under the ceiling; the peak is settled by the 6 ns window to 0.02 mV. Over the whole run
+the collectors exceed 1.32 V only in the first 2 ns, starting from the bench's `.ic` values,
+which is outside the graded window and is noted there for #249. Clock swing is not swept here
+(that is #98). Simulated, not measured.
 
 ## Pad ESD benches (issue #94)
 

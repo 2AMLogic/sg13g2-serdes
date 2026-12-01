@@ -21,8 +21,17 @@ blocker #3 was cleared by PR #76):
   sim/tx/tx_mos_<cell>.sp / .request.json   three requests, each 5 process pairings
                                             (MOS tt/ff/ss/fs/sf) x 3 supplies x 3 temps
 
+Issue #272, the collector-peak numerical bound on that mux bench (prefix tx_mosvc_):
+  sim/tx/tx_mosvc_mux2to1_cml_<part>.request.json   five single-corner requests at
+                                             ss_wcs/1.32 V/-40 C on the default deck:
+                                             base (verbatim), tmax2p (4-token .tran
+                                             control), rt / tmax0p5 / tmax0p1 (the
+                                             reltol ladder as three corners.options
+                                             units each)
+
 Usage: python3 -I sim/tx/make_tb.py     (from the repo root)
 """
+import json
 import os
 import sys
 
@@ -406,6 +415,38 @@ def ck_tag(sw):
     return "mux2to1_cml_sw%03d" % round(sw * 1000)
 
 
+# Issue #272: numerical bound on the mux collector peak at the worst corner of
+# records/20261123-211956-ee22e3c-vce (ss_wcs/1.320V/-40C, vc_max_mux_outn
+# 1.31848 V against the 1.32 V R3 ceiling). Separate prefix tx_mosvc_ so the
+# tx_mos_* set and its records are untouched. The deck is the default
+# tx_mos_mux2to1_cml.sp (clock swing unchanged at 0.4 V per side); only the
+# request changes: one corner, a .tran tmax per request (analysis.args is
+# request-wide) and the tolerance ladder as corners.options units.
+VC_CORNER = ("ss_wcs", 1.32, -40)
+# (reltol, abstol, vntol); row 0 is the ngspice default set, stated explicitly
+VC_TOL = [(1e-3, 1e-12, 1e-6), (1e-4, 1e-13, 1e-7), (1e-5, 1e-14, 1e-8)]
+# tag -> (explicit .tran tmax, or None for the two-token card; tolerance ladder)
+VC_REQUESTS = {"base": (None, False), "tmax2p": ("2p", False), "rt": (None, True),
+               "tmax0p5": ("0.5p", True), "tmax0p1": ("0.1p", True)}
+
+
+def vc_tag(part):
+    return "mux2to1_cml_" + part
+
+
+def vc_meas():
+    # the base cards verbatim (the R3 grade stays on the 6-10 ns vc_max_mux_*
+    # cards), then the same two collector nodes in earlier / later windows, ungraded
+    m = mux_meas()
+    for tag, (t0, t1) in (("s1", (0.0, 2e-9)), ("s2", (2e-9, 4e-9)), ("p1", (4e-9, MOS_T_SETTLE)),
+                          ("p2", (MOS_T_SETTLE, 8e-9)), ("p3", (8e-9, MOS_T_END)),
+                          ("all", (0.0, MOS_T_END))):
+        for n, node in (("outp", "mp"), ("outn", "mn")):
+            m.append(mos_mm("vc_max_mux_%s_%s" % (n, tag),
+                            ".meas tran vc_max_mux_%s_%s max v(%s) from=%.4g to=%.4g" % (n, tag, node, t0, t1)))
+    return m
+
+
 def mos_request(cell, netlist=None):
     _, meas_fn, t_end, step = MOS_CELLS[cell]
     procs = []
@@ -422,6 +463,24 @@ def mos_request(cell, netlist=None):
                            osdi_preload=OSDI)
 
 
+def vc_request(part):
+    _, _, t_end, step = MOS_CELLS["mux2to1_cml"]
+    tmax, ladder = VC_REQUESTS[part]
+    req = mos_request("mux2to1_cml")
+    proc = next(p for p in req["corners"]["process"] if p["name"] == VC_CORNER[0])
+    req["corners"] = {"process": [proc], "supply_v": {"vdd": [VC_CORNER[1]]},
+                      "temperature_c": [VC_CORNER[2]]}
+    if tmax is not None:
+        req["analysis"]["args"] = " ".join((step, t_end, "0", tmax))
+    if ladder:
+        req["corners"]["options"] = {k: [r[i] for r in VC_TOL]
+                                     for i, k in enumerate(("reltol", "abstol", "vntol"))}
+    req["measurements"] = vc_meas()
+    # the tight rungs step ~100x finer than the 1.5 s default-corner run
+    req["options"]["timeout_s"] = 600
+    return req
+
+
 if __name__ == "__main__":
     for cell, (deck_fn, _, _, _) in MOS_CELLS.items():
         write_pair(HERE, "tx_mos_%s" % cell, deck_fn(), mos_request(cell))
@@ -430,6 +489,10 @@ if __name__ == "__main__":
             tag = ck_tag(sw)
             write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
                        mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
+    for part in VC_REQUESTS:
+        with open(os.path.join(HERE, "tx_mosvc_%s.request.json" % vc_tag(part)), "w") as fh:
+            json.dump(vc_request(part), fh, indent=2)
+            fh.write("\n")
     # HBT, capacitor and resistor corners move together; the resistor sheet scale and
     # the FFE setting are baked into each deck (the batch worker does not honour
     # corners.params, see sim/tx/README.md).
