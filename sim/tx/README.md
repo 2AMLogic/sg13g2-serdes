@@ -62,6 +62,15 @@ MOS-set run status:
     `ss_wcs`/1.08 V produced only 4.1 mV differential peak-to-peak at −40 °C and
     31 mV at 27 °C. A sufficient swing for full switching is still open.
     [Sweep record](records/20261110-232100-f7361f7-ckswing/record.md) · [DR-015](../../spec/decisions/DR-015-mux-clock-swing.md)
+  - `records/20261201-004324-4bdf179-ckswing/` (issue #308): the same sweep re-run
+    on decks regenerated after `bad094e` (series-returned predriver and mux loads),
+    klt 0.9.0 client and runner, ngspice-47. Output swing is within 1 % of the
+    2026-11-10 record at all 135 points and still rises with swing, so DR-015's
+    result stands. That record's 29 collector-ceiling `fail` corners are 28 pass
+    and 1 fail (`ss_wcs/1.320V/-40C` at 0.3 Vpp per side, 1.32032 V); the 16 / 11 / 6
+    low-swing `error` corners are unchanged. See the erratum at the end of the
+    2026-11-10 record and the dated note in DR-015.
+    [Re-run record](records/20261201-004324-4bdf179-ckswing/record.md)
   - Request bound: each 45-unit job finished in about 100 s, so the 45 x 1800 s
     `timeout_s` bound warning was advisory. `timeout_s` is now 75 s per unit in the MOS
     requests (45 x 75 s = 3375 s, under the fleet's 3600 s ceiling); per-unit runtime was

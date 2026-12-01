@@ -69,3 +69,43 @@ needed swing at the slow corner is above 0.4 V per side and was not swept
 - The three sibling issues cite this proposal by its draft filename,
   `DR-009-mux-clock-swing.md`. Its permanent reference is DR-015.
   [VCO #319](https://github.com/2AMLogic/sg13g2-vco/issues/319) · [PLL #312](https://github.com/2AMLogic/sg13g2-pll/issues/312) · [LC PLL #206](https://github.com/2AMLogic/sg13g2-lc-pll/issues/206)
+
+## Note (2026-12-01, issue #308): re-run on the series-returned loads
+
+The sweep record this DR cites, `20261110-232100-f7361f7-ckswing`, predates
+`bad094e` (2026-11-23), which returns the predriver loads through `XRS`
+(10 ohm) and the mux loads through `XRSm` (8 ohm). It was re-run on the decks
+regenerated at `9bc1cb0`: same three requests, same 45 corners per swing, klt
+0.9.0 client and runner, on the fleet's ngspice-47 (the 2026-11-10 run used
+ngspice-46). Record: `sim/tx/records/20261201-004324-4bdf179-ckswing/`.
+Output differential peak-to-peak moved by less than 1 % at all 135 points
+(re-run / original 0.9922 to 1.0006, median 0.9996) and still rises with
+swing at every corner. The table above, in mV, original -> re-run:
+
+| corner | 0.1 V/side | 0.2 | 0.3 |
+|---|---|---|---|
+| tt_typ 1.20 V 27 C | 81 -> 81 | 211 -> 211 | 382 -> 382 |
+| ff_bcs 1.32 V -40 C | 262 -> 262 | 531 -> 531 | 602 -> 601 |
+| ss_wcs 1.20 V -40 C | 5.1 -> 5.1 | 16 -> 16 | 43 -> 43 |
+| ss_wcs 1.08 V 27 C | 2.4 -> 2.4 | 5.5 -> 5.5 | 12.7 -> 12.7 |
+| ss_wcs 1.08 V -40 C | 0.1 -> 0.1 | 0.1 -> 0.1 | 0.5 -> 0.5 |
+
+One tabulated cell moves by 1 mV on rounding. The 0.4 V column is still the
+2026-11-10 `-mos` record; its post-`bad094e` counterpart, the mux bench of
+`sim/tx/records/20261123-211956-ee22e3c-vce/` (not re-run here), reads
+491, 618, 104, 31 and 4.1 mV on the same five corners (whole table: re-run /
+original 0.9982 to 1.0003). **The decision is unchanged**: the mux clock input
+needs at least 0.4 V per side, that is a lower bound and not a saturating
+swing, and the slow corner is not switched at it.
+
+What the series return changed is the collector ceiling, not the swing: the
+original sweep's 29 `fail` corners were all `vc_max_mux_outp/outn` above
+1.32 V at 1.32 V supply (peaks 1.3224 to 1.3245 V); on the re-run 28 pass,
+with peaks of 1.3192 to 1.3203 V, and `ss_wcs/1.320V/-40C` at 0.3 V per side
+stays 0.32 mV over (1.32032 V). The mux R3 margin (#272) is therefore thinner
+below the stated lower bound than the 1.5 mV measured at 0.4 V per side.
+The 16 / 11 / 6 `error` corners (the fixed +-30 mV crossings missing at low
+swing) are the same corners in both runs. Status stays `proposed`; nothing
+here changes the requirement, the clock-requirement row or the ratified
+spec. Appended per the append-only rule; the original text above is
+unchanged.
