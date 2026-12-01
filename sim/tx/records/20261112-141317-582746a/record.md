@@ -166,3 +166,85 @@ ran the full 45-corner grids on the batch fleet on 2026-11-10 (records
 errored on the version). The R3 node-stress numbers of this record (HBT set
 only) are unaffected. Corrected coverage: `records/20261123-022802-fedf656-vce/`
 (issue #242). Nothing else in this record changes.
+
+## Erratum (2026-12-01, issue #328)
+
+The `design/tx/netlists/predriver.spice` sha256 under "Pins and inputs"
+above, `0108584d4e4bbe0272aecca85ad475ad71d4db36d445283a6c98549d3efe1f6d`,
+is the **pre-`bad094e`** revision of that netlist. Commit `bad094e`
+(2026-11-23, *fix(tx): return predriver and mux loads through a series
+resistor below the rail*; PR #270, merge `deee856`, 2026-11-30) changed the
+predriver load, and the change is substantive, not a comment edit: `XRL1` and
+`XRL2` (`w=8u l=68.57u`) returned straight to `vdd`; they now return through a
+shared series resistor `XRS` (`w=8u l=11.43u`, 10 ohm) to a new node `vl` below
+the rail. The only other changed line is the `** sch_path:` header comment.
+
+    -XRL1 vdd outp vss rsil w=8u l=68.57u m=1 b=0
+    -XRL2 vdd outn vss rsil w=8u l=68.57u m=1 b=0
+    +XRS vdd vl vss rsil w=8u l=11.43u m=1 b=0
+    +XRL1 vl outp vss rsil w=8u l=68.57u m=1 b=0
+    +XRL2 vl outn vss rsil w=8u l=68.57u m=1 b=0
+
+Cited -> committed (`main` at `6c9a956`):
+
+- `design/tx/netlists/predriver.spice`: `0108584d4e4bbe0272aecca85ad475ad71d4db36d445283a6c98549d3efe1f6d` -> `7560c58c40f02776081d1eb27b67d3373c5750c9abd18d81932261b45b32f331`
+
+`bad094e` is the last commit to touch the netlist. The citation above is left
+as recorded.
+
+The predriver figures this record reports, and their status against
+`records/20261123-211956-ee22e3c-vce/` (committed in `bad094e` itself; the
+only record at the committed netlist). Row mapping per the netlist and
+`sim/tx/make_tb.py`: `XQ1 outn inp e`, `XQ2 outp inn e`, so the `_outp` and
+`pair_p` rows read `q2`'s collector `pp`, the `_outn` and `pair_n` rows read
+`q1`'s collector `pn`, and the `_p` / `_n` reverse-Vbe rows read the `mp` /
+`mn` bases, i.e. `q1` / `q2`. This record -> `ee22e3c-vce`:
+
+- **Superseded.** The six `vc_max_pre_*` rows of the R3 check table:
+  `pre_main_outp` 1.3491 V **VIOLATION** -> `pre_main.q2` 1.2772 V
+  (`ffe1_wcs/wcs/1.320V/-40C`); `pre_main_outn` 1.3492 V **VIOLATION** ->
+  `pre_main.q1` 1.3113 V (same corner); `pre_main_tail` 0.5196 V ->
+  `pre_main.qt` 0.5187 V (`ffe1_bcs/bcs/1.320V/125C`); `pre_post_outp`
+  1.3282 V **VIOLATION** -> `pre_post.q2` 1.2798 V
+  (`ffe0_wcs/wcs/1.320V/-40C`); `pre_post_outn` 1.3283 V **VIOLATION** ->
+  `pre_post.q1` 1.3109 V (`ffe1_wcs/wcs/1.320V/-40C`); `pre_post_tail`
+  0.5196 V -> `pre_post.qt` 0.5187 V (`ffe1_bcs/bcs/1.320V/125C`). All six are
+  under the 1.32 V limit at the committed netlist; the four **VIOLATION** marks
+  describe the old load.
+- **Superseded.** The six `vbe_rev_max_pre_*` rows: `pre_main_p` -0.4759 V ->
+  `pre_main.q1` -0.4766 V; `pre_main_n` -0.4790 V -> `pre_main.q2` -0.4792 V;
+  `pre_main_tail` -0.7785 V -> `pre_main.qt` -0.7782 V; `pre_post_p`
+  -0.4715 V -> `pre_post.q1` -0.4721 V; `pre_post_n` -0.4759 V ->
+  `pre_post.q2` -0.4759 V; `pre_post_tail` -0.7762 V -> `pre_post.qt`
+  -0.7760 V (all at `ffe0_bcs/bcs/1.080V/125C` in both records).
+- **Superseded.** The four `vce_max_pre_*_pair_*` rows of the informational
+  headroom table: `pre_main_pair_p` 1.0539 V -> `pre_main.q2` 1.0086 V and
+  `pre_main_pair_n` 1.0539 V -> `pre_main.q1` 1.0085 V
+  (`ffe1_wcs/wcs/1.200V/-40C`); `pre_post_pair_p` 1.0515 V -> `pre_post.q2`
+  1.0094 V and `pre_post_pair_n` 1.0518 V -> `pre_post.q1` 1.0102 V
+  (`ffe0_wcs/wcs/1.200V/-40C`).
+- **Superseded.** `vce_min_pre_main_tail` 0.0487 V (`ffe0_wcs/wcs/1.080V/-40C`)
+  -> 0.0487 V at the same corner (`ee22e3c-vce`, headroom cost table).
+- **Superseded.** "nodes beyond the R3 limits in this grid: **4**" -> "cells
+  over an R3 limit in these grids: **0**", and the six `status **fail**`
+  (6/9 corners) deck lines -> six `status **pass**` (9/9).
+- **Not re-simulated; unverified against the new load.** The R4 / R7 / Idd
+  table (`r4 steady hi` / `lo`, `r4 peak max` / `min`, `r7 rise` / `fall`,
+  `Idd`; 54 rows). `ee22e3c-vce` is a per-device stress record: it tabulates
+  no per-corner swing or edge table, and its line 107 states the sizing
+  bench's fixed-threshold edge times were not compared. Its only swing figure
+  is one worst-corner steady datapoint (its line 102): 0.1320 V -> 0.1238 V
+  at `ffe1_wcs/wcs/1.080V/-40C`, where this record's row reads `r4 steady hi`
+  / `lo` 0.06589 / -0.06614 V. That one datapoint is not a replacement for
+  the table. The pad network and the klt build (`5dbbad05`) are the same in
+  both records; the deck and `.request.json` sha256 values differ
+  (`ee22e3c-vce`'s decks carry the per-device measures of `fedf656-vce`,
+  whose request sha256 values they share). The per-corner `r4_*` / `r7_*` /
+  `idd_avg` values for the new load do exist in `ee22e3c-vce`'s raw
+  `.report.json` files; a row-by-row supersession could be recorded from
+  them, and this Erratum does not do it.
+
+No predriver figure in this record is held to stand against the committed
+netlist. Nothing was re-simulated, no number in this record changes, and no
+spec is relaxed. This Erratum is appended after the #242 one above and does
+not amend it. The original text above is unchanged.
