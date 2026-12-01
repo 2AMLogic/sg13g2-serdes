@@ -33,9 +33,14 @@ Usage: python3 -I sim/tx/make_tb.py     (from the repo root)
 """
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NET = os.path.join(HERE, "..", "..", "design", "tx", "netlists")
+
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from gen_common import inline, ngspice_request, write_pair  # noqa: E402
+
 UI = 100e-12
 TR = 20e-12  # input edge time
 
@@ -66,10 +71,6 @@ def pwl(bits, delay=0.0):
     pts.append("%.4g %d" % (T_END, prev))
     return "pwl(" + " ".join(pts) + ")"
 
-
-def inline(cell):
-    with open(os.path.join(NET, cell + ".spice")) as f:
-        return "".join(l for l in f if not l.startswith("**"))
 
 # ---------------------------------------------------------------- measurements
 MEAS = []
@@ -183,7 +184,7 @@ def deck(ffe, rscale):
     L.append("R1 1 2 r='(9.0e-6/w + 7.0*rscale*l/w)/m' tc1=3.1m")
     L.append(".ends rsil")
     for c in ("bias", "predriver", "driver_ffe"):
-        L.append(inline(c))
+        L.append(inline(NET, c))
     L.append("Vdd vdd 0 dc 1.2")
     L.append("Vd d 0 %s" % pwl(BITS))
     L.append("Vdd1 dd 0 %s" % pwl(BITS, delay=UI))  # one-UI-delayed stream
@@ -219,19 +220,13 @@ def request(tag, ffe, rname):
         return [{"lib": pdk + "cornerHBT.lib", "section": "hbt_" + tag},
                 {"lib": pdk + "cornerCAP.lib", "section": "cap_" + tag},
                 {"lib": pdk + "cornerDIO.lib", "section": DIO[tag]}]
-    return {
-        "engine": "ngspice",
-        "netlist": "tx_sizing_%s.sp" % tag,
-        "models": {"pdk": "ihp-sg13g2", "lib": pdk + "cornerHBT.lib"},
-        "corners": {
-            "process": [{"name": rname, "sections": sections(rname)}],
-            "supply_v": {"vdd": [1.08, 1.2, 1.32]},
-            "temperature_c": [-40, 27, 125],
-        },
-        "analysis": {"kind": "tran", "args": "2p %.4g" % T_END},
-        "measurements": meas_json(ffe),
-        "options": {"stage_model_inputs": True, "timeout_s": 1800, "keep_artifacts": False},
+    corners = {
+        "process": [{"name": rname, "sections": sections(rname)}],
+        "supply_v": {"vdd": [1.08, 1.2, 1.32]},
+        "temperature_c": [-40, 27, 125],
     }
+    return ngspice_request("tx_sizing_%s.sp" % tag, pdk + "cornerHBT.lib", corners,
+                           {"kind": "tran", "args": "2p %.4g" % T_END}, meas_json(ffe), 1800)
 
 
 RSCALE = {"bcs": 6.02 / 7.0, "typ": 1.0, "wcs": 7.98 / 7.0}
@@ -276,7 +271,7 @@ def mux_deck(swing=0.4):
          "* Circuit body only: klt sim supplies .lib / .control / .end.",
          "Vdd vdd 0 dc 1.2"]
     for c in ("bias", "predriver", "mux2to1_cml"):
-        L.append(inline(c))
+        L.append(inline(NET, c))
     L += ["Vckp ckp 0 pulse(%.4g %.4g 0 20p 20p 80p %.4g)" % (lo, hi, CK_T),
           "Vckn ckn 0 pulse(%.4g %.4g 0 20p 20p 80p %.4g)" % (hi, lo, CK_T),
           "Bdap dap 0 V='v(vdd)'", "Bdan dan 0 V='v(vdd)-0.3'",
@@ -323,7 +318,7 @@ def lvl_deck():
          "* DR-008 B1; before DR-014 this bench ran at 2.5 GHz), vdd-referenced CML levels,",
          "* 300 mV single-ended (high = vdd, low = vdd-0.3). Load: 20 fF on the CMOS output.",
          "* Circuit body only: klt sim supplies .lib / .control / .end.",
-         "Vdd vdd 0 dc 1.2", inline("tx_lvl_cml2cmos"),
+         "Vdd vdd 0 dc 1.2", inline(NET, "tx_lvl_cml2cmos"),
          "Vq q 0 pulse(0 1 0 20p 20p %.4g %.4g)" % (LV_T / 2 - 20e-12, LV_T),
          "Binp inp 0 V='v(vdd)-0.3*(1-v(q))'", "Binn inn 0 V='v(vdd)-0.3*v(q)'",
          "Xlvl vdd 0 inp inn out tx_lvl_cml2cmos", "Cout out 0 20f",
@@ -361,7 +356,7 @@ def ffe_deck():
          "* Circuit body only: klt sim supplies .lib / .control / .end.",
          "Vdd vdd 0 dc 1.2"]
     for c in ("bias", "ffe_en"):
-        L.append(inline(c))
+        L.append(inline(NET, c))
     for i in range(3):
         pts, prev = ["0 %d" % FFE_CODES[0][i]], FFE_CODES[0][i]
         for k, code in enumerate(FFE_CODES[1:], start=1):
@@ -453,17 +448,11 @@ def mos_request(cell, netlist=None):
             {"lib": HBT_LIB, "section": "hbt_" + other},
             {"lib": CAP_LIB, "section": "cap_" + other},
             {"lib": RES_LIB, "section": "res_" + other}]})
-    return {
-        "engine": "ngspice",
-        "netlist": netlist or "tx_mos_%s.sp" % cell,
-        "models": {"pdk": "ihp-sg13g2", "lib": MOS_LIB},
-        "corners": {"process": procs, "supply_v": {"vdd": [1.08, 1.2, 1.32]},
-                    "temperature_c": [-40, 27, 125]},
-        "analysis": {"kind": "tran", "args": "%s %s" % (step, t_end)},
-        "measurements": meas_fn(),
-        "options": {"stage_model_inputs": True, "timeout_s": 75, "keep_artifacts": False,
-                    "osdi_preload": OSDI},
-    }
+    corners = {"process": procs, "supply_v": {"vdd": [1.08, 1.2, 1.32]},
+               "temperature_c": [-40, 27, 125]}
+    return ngspice_request(netlist or "tx_mos_%s.sp" % cell, MOS_LIB, corners,
+                           {"kind": "tran", "args": "%s %s" % (step, t_end)}, meas_fn(), 75,
+                           osdi_preload=OSDI)
 
 
 def vc_request(part):
@@ -486,18 +475,11 @@ def vc_request(part):
 
 if __name__ == "__main__":
     for cell, (deck_fn, _, _, _) in MOS_CELLS.items():
-        with open(os.path.join(HERE, "tx_mos_%s.sp" % cell), "w") as fh:
-            fh.write(deck_fn())
-        with open(os.path.join(HERE, "tx_mos_%s.request.json" % cell), "w") as fh:
-            json.dump(mos_request(cell), fh, indent=2)
-            fh.write("\n")
+        write_pair(HERE, "tx_mos_%s" % cell, deck_fn(), mos_request(cell))
     for sw in CK_SWINGS:
         tag = ck_tag(sw)
-        with open(os.path.join(HERE, "tx_mosck_%s.sp" % tag), "w") as fh:
-            fh.write(mux_deck(sw))
-        with open(os.path.join(HERE, "tx_mosck_%s.request.json" % tag), "w") as fh:
-            json.dump(mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag), fh, indent=2)
-            fh.write("\n")
+        write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
+                   mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
     for part in VC_REQUESTS:
         with open(os.path.join(HERE, "tx_mosvc_%s.request.json" % vc_tag(part)), "w") as fh:
             json.dump(vc_request(part), fh, indent=2)
@@ -506,8 +488,4 @@ if __name__ == "__main__":
     # the FFE setting are baked into each deck (the batch worker does not honour
     # corners.params, see sim/tx/README.md).
     for tag, f, t in TAGS:
-        with open(os.path.join(HERE, "tx_sizing_%s.sp" % tag), "w") as fh:
-            fh.write(deck(f, RSCALE[t]))
-        with open(os.path.join(HERE, "tx_sizing_%s.request.json" % tag), "w") as fh:
-            json.dump(request(tag, f, t), fh, indent=2)
-            fh.write("\n")
+        write_pair(HERE, "tx_sizing_%s" % tag, deck(f, RSCALE[t]), request(tag, f, t))
