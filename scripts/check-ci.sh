@@ -83,15 +83,60 @@ check_links() {
   return $rc
 }
 
+# dr_number <record> -- print the DR number a record's basename carries
+# (spec/decisions/DR-005-digital-timing-budget.md -> DR-005); exit 1 when the
+# basename is not DR-NNN-<slug>.md. The number is the permanent ID a record
+# is cited by (spec/decisions/TEMPLATE.md), so a record whose number cannot be
+# read fails the gate instead of slipping past the uniqueness check below.
+dr_number() {
+  local base
+  base=$(basename "$1")
+  [[ $base =~ ^(DR-[0-9]{3})-.+\.md$ ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[1]}"
+}
+
+# dr_cap <DR-NNN> -- how many records may carry one number. One, except for
+# the two numbers that were already doubled on main before this check existed:
+# DR-005 and DR-011, recorded under "Two numbers are each carried by two
+# different records" in spec/README.md. An append-only record is never
+# renumbered, so each pair stays; the cap is the count today, and a third
+# DR-005 or DR-011 fails like any other collision (issue #327).
+dr_cap() {
+  case $1 in DR-005|DR-011) echo 2 ;; *) echo 1 ;; esac
+}
+
 check_decisions() {
-  local rc=0 f n=0
+  local rc=0 f n=0 num cap u=0 list i
+  local -a nums=() paths=() carriers=()
   while IFS= read -r f; do
     n=$((n + 1))
     grep -qF "$(basename "$f")" spec/README.md || {
       echo "::error file=spec/README.md::$f is not listed in the decision index"; rc=1; }
+    if num=$(dr_number "$f"); then
+      nums+=("$num") paths+=("$f")
+    else
+      echo "::error file=$f::basename is not DR-NNN-<slug>.md, so the record carries no DR number"; rc=1
+    fi
   done < <(git ls-files 'spec/decisions/DR-*.md')
   [ "$n" -gt 0 ] || { echo "::error file=scripts/check-ci.sh::no spec/decisions/DR-*.md records matched - the decision-index gate did not run"; rc=1; }
-  echo "decisions: $n record(s) checked against spec/README.md"
+  # One number, one record: the index row cannot tell two records apart, only
+  # the files can. Every record carrying a colliding number is named.
+  if [ "${#nums[@]}" -gt 0 ]; then
+    while IFS= read -r num; do
+      u=$((u + 1))
+      carriers=()
+      for i in "${!nums[@]}"; do
+        [ "${nums[$i]}" = "$num" ] && carriers+=("${paths[$i]}")
+      done
+      cap=$(dr_cap "$num")
+      if [ "${#carriers[@]}" -gt "$cap" ]; then
+        list=$(printf '%s, ' "${carriers[@]}"); list=${list%, }
+        echo "::error file=${carriers[0]}::$num is carried by ${#carriers[@]} record(s), $cap allowed: $list"
+        rc=1
+      fi
+    done < <(printf '%s\n' "${nums[@]}" | sort -u)
+  fi
+  echo "decisions: $n record(s) checked against spec/README.md, $u unique DR number(s)"
   return $rc
 }
 
@@ -136,6 +181,9 @@ check_harness() {
   echo "harness: scripts/test-digital-lvs-verdict.sh"
   bash scripts/test-digital-lvs-verdict.sh || {
     echo "::error file=scripts/test-digital-lvs-verdict.sh::digital LVS one-verdict self-test failed" >&2; return 1; }
+  echo "harness: scripts/test-decisions-unique-number.sh"
+  bash scripts/test-decisions-unique-number.sh || {
+    echo "::error file=scripts/test-decisions-unique-number.sh::decision-number uniqueness self-test failed" >&2; return 1; }
   echo "harness: layout/analog/test_layout_common.py"
   python3 -I layout/analog/test_layout_common.py || {
     echo "::error file=layout/analog/test_layout_common.py::analog record host-path rewrite self-test failed" >&2; return 1; }

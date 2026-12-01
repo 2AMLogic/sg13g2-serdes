@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 31/31 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 32/32 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 31,
-    "passed_count": 31,
+    "check_count": 32,
+    "passed_count": 32,
     "checks": [
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:af1f98c0251fe481ea212157da18f937e7a145685d41d5ce0bc411575249bbd3"
+        "content_hash": "sha256:fa5ce5af68cd74d734136e1dcee0974d069a7867bf33feed503bce8b8224b1ae"
       },
       {
         "check": "present",
@@ -116,6 +116,13 @@
         "path": "scripts/test-analog-lvs-verdict.sh",
         "passed": true,
         "content_hash": "sha256:5ce97338dc85b0a4ee38e20bf6b009f7ee54cc64b5a135d73fcf8d0cadb0f70b"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "scripts/test-decisions-unique-number.sh",
+        "passed": true,
+        "content_hash": "sha256:04d8a70bcb3b7894636d4a72aa516d878d94398145cdcfa339cccb6f8f48d188"
       },
       {
         "check": "present",
@@ -261,7 +268,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3297faf071e9b7325fba2678c9637eb8af33541da8f085ba9b1f6ac03d6ada4b"
+      "content_hash": "sha256:f3f4a16daaef05bbd8347ce22fc4daccba9cdef863f9a62110f7d309bd1fd76a"
     }
   }
 }
