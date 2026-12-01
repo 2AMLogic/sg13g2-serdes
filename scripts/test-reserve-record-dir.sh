@@ -67,7 +67,7 @@ mkdir -p "$TMP/repo/scripts" "$TMP/repo/layout/digital" "$TMP/repo/layout/erc" \
          "$TMP/repo/.venv/bin" \
          "$TMP/bin" "$TMP/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef" \
          "$TMP/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice"
-cp "$SRC/scripts/klt-lib.sh" \
+cp "$SRC/scripts/klt-lib.sh" "$SRC/scripts/lvs-verdict-lib.sh" \
    "$SRC/scripts/pnr-regen.sh" "$SRC/scripts/lvs-regen.sh" \
    "$SRC/scripts/erc-regen.sh" "$TMP/repo/scripts/"
 cp "$SRC/layout/analog/pads/regen.sh" "$TMP/repo/layout/analog/pads/"
