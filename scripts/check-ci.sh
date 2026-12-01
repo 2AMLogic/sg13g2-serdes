@@ -160,7 +160,7 @@ check_harness() {
 #   4. same report's .environment.layout_sha256 == sha256sum of
 #      <top>.gate.spice committed in that same lvs-record dir.
 #   5. every committed sim deck and `klt sim` request under the sim/rx,
-#      sim/bench r6_*/r20_* and sim/tx tx_{mos,mosck,sizing}_* patterns is
+#      sim/bench r6_*/r20_* and sim/tx tx_{mos,mosck,mosvc,sizing}_* patterns is
 #      byte-identical to what its generator emits (fresh_sim_decks below). A
 #      parsed JSON compare is not enough: record manifests pin *.request.json
 #      by sha256, so key order and indentation are part of the contract.
@@ -189,8 +189,8 @@ check_harness() {
 # decks and `klt sim` requests are generated artifacts -- sim/rx/{ctle_ac,
 # ctle_op,pad_ac,latch_regen} and sim/bench/r{6,20}_*, 14 files from
 # sim/rx/tools/gen_requests.py and sim/bench/gen_r6_r20.py, plus
-# sim/tx/tx_{mos,mosck,sizing}_*, the 24 .sp/.request.json pairs from
-# sim/tx/make_tb.py (issue #308: a design/tx/netlists/ edit stales those
+# sim/tx/tx_{mos,mosck,mosvc,sizing}_*, the 29 files (24 .sp/.request.json
+# pairs plus 5 tx_mosvc_*.request.json) from sim/tx/make_tb.py (issue #308: a design/tx/netlists/ edit stales those
 # decks too, and the tx_mosck_* ones drifted after bad094e unseen) -- and
 # nothing else in CI re-derives them, so a generator or netlist edit could
 # land green with the committed decks stale. Stage working-tree copies of the
@@ -230,12 +230,14 @@ fresh_sim_decks() (
                           ':(glob)sim/bench/r20_*.sp' ':(glob)sim/bench/r20_*.request.json' \
                           ':(glob)sim/tx/tx_mos_*.sp' ':(glob)sim/tx/tx_mos_*.request.json' \
                           ':(glob)sim/tx/tx_mosck_*.sp' ':(glob)sim/tx/tx_mosck_*.request.json' \
+                          ':(glob)sim/tx/tx_mosvc_*.sp' ':(glob)sim/tx/tx_mosvc_*.request.json' \
                           ':(glob)sim/tx/tx_sizing_*.sp' ':(glob)sim/tx/tx_sizing_*.request.json' | sort)
   generated=$(cd "$scratch" && shopt -s nullglob && for f in sim/rx/*.sp sim/rx/*.request.json \
       sim/bench/r6_*.sp sim/bench/r6_*.request.json \
       sim/bench/r20_*.sp sim/bench/r20_*.request.json \
       sim/tx/tx_mos_*.sp sim/tx/tx_mos_*.request.json \
       sim/tx/tx_mosck_*.sp sim/tx/tx_mosck_*.request.json \
+      sim/tx/tx_mosvc_*.sp sim/tx/tx_mosvc_*.request.json \
       sim/tx/tx_sizing_*.sp sim/tx/tx_sizing_*.request.json; do echo "$f"; done | sort)
   while IFS= read -r f; do
     [ -n "$f" ] || continue
