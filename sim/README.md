@@ -36,6 +36,16 @@ OSDI models and `cornerMOSlv.lib` sections `mos_tt/ff/ss/fs/sf`.
 Every record under `smoke/records/` and `rx/records/` traces to `pdk.json`; a bump to that file
 is a new decision, not an edit of an earlier record.
 
+## Pinned inputs
+
+A record that cites a file by sha256 pins that file's bytes. **Any byte change to a pinned file, a
+comment-only edit included, owes a dated `Erratum` paragraph, in the same PR, appended to every
+record that cites it**, naming the file, the cited hash, the new hash at a named revision and the
+correcting commit or PR. The obligation is the editor's, not the record author's, and an unchanged
+as-run netlist does not waive it. Before editing a pinned file, find the citing records by its
+current hash: `git grep -l "$(sha256sum <file> | cut -d' ' -f1)" -- '*record.md'`. Rule and
+rationale: [DR-016](../spec/decisions/DR-016-pinned-input-edits-owe-erratum.md) (issue #323).
+
 ## Testbenches (T1 item 9)
 
 Graded against the PROPOSED draft rows (#2, not ratified) and DR-001 to DR-004; re-grade at ratification.
