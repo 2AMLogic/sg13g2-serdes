@@ -152,11 +152,11 @@ check_harness() {
 #      report's own reference field names (a newer P&R record makes LVS stale).
 #   4. same report's .environment.layout_sha256 == sha256sum of
 #      <top>.gate.spice committed in that same lvs-record dir.
-#   5. every committed sim deck and `klt sim` request under the sim/rx and
-#      sim/bench r6_*/r20_* patterns is byte-identical to what its generator
-#      emits (fresh_sim_decks below). A parsed JSON compare is not enough:
-#      record manifests pin *.request.json by sha256, so key order and
-#      indentation are part of the contract.
+#   5. every committed sim deck and `klt sim` request under the sim/rx,
+#      sim/bench r6_*/r20_* and sim/tx tx_{mos,mosck,sizing}_* patterns is
+#      byte-identical to what its generator emits (fresh_sim_decks below). A
+#      parsed JSON compare is not enough: record manifests pin *.request.json
+#      by sha256, so key order and indentation are part of the contract.
 #   6. item 11.digital cites the newest clean ERC report. Its GDS path and
 #      hash match the newest P&R record, and its spec hash matches both the
 #      canonical supply spec and the archived copy that signoff reads.
@@ -181,43 +181,55 @@ check_harness() {
 # fresh_sim_decks -- axis 5 of check_fresh (issue #204): the committed sim
 # decks and `klt sim` requests are generated artifacts -- sim/rx/{ctle_ac,
 # ctle_op,pad_ac,latch_regen} and sim/bench/r{6,20}_*, 14 files from
-# sim/rx/tools/gen_requests.py and sim/bench/gen_r6_r20.py -- and nothing
-# else in CI re-derives them, so a generator edit could land green with the
-# committed decks stale. Stage working-tree copies of both generators, the
-# sim/tools Python support modules and both exported netlist directories in a
-# scratch tree at repository-relative paths (the generators locate their
-# inputs relative to their own script), leave the generated outputs absent,
-# run each default entry point with python3 -I (sim/rx's --debug changes the
-# grid), and compare the generated and checked-in path sets, then each
-# matching pair, with cmp. The whole body runs in a subshell so the EXIT trap
-# removes the scratch tree on success and failure alike; the checkout itself
-# is only ever read, so locally edited generated files survive the check.
+# sim/rx/tools/gen_requests.py and sim/bench/gen_r6_r20.py, plus
+# sim/tx/tx_{mos,mosck,sizing}_*, the 24 .sp/.request.json pairs from
+# sim/tx/make_tb.py (issue #308: a design/tx/netlists/ edit stales those
+# decks too, and the tx_mosck_* ones drifted after bad094e unseen) -- and
+# nothing else in CI re-derives them, so a generator or netlist edit could
+# land green with the committed decks stale. Stage working-tree copies of the
+# three generators, the sim/tools Python support modules and both exported
+# netlist directories in a scratch tree at repository-relative paths (the
+# generators locate their inputs relative to their own script), leave the
+# generated outputs absent, run each default entry point with python3 -I
+# (sim/rx's --debug changes the grid), and compare the generated and
+# checked-in path sets, then each matching pair, with cmp. The hand-written
+# sim/tx/pad_*.sp decks have no generator and are not covered. The whole body
+# runs in a subshell so the EXIT trap removes the scratch tree on success and
+# failure alike; the checkout itself is only ever read, so locally edited
+# generated files survive the check.
 fresh_sim_decks() (
   local scratch gen f rc=0 committed generated
   scratch=$(mktemp -d) \
     || { echo "::error::fresh axis 5 (sim decks): cannot create scratch tree"; return 1; }
   trap 'rm -rf "$scratch"' EXIT
-  mkdir -p "$scratch/sim/rx/tools" "$scratch/sim/bench" "$scratch/sim/tools" \
+  mkdir -p "$scratch/sim/rx/tools" "$scratch/sim/bench" "$scratch/sim/tools" "$scratch/sim/tx" \
            "$scratch/design/rx/netlists" "$scratch/design/tx/netlists" \
     || { echo "::error::fresh axis 5 (sim decks): cannot populate scratch tree"; return 1; }
   cp sim/rx/tools/gen_requests.py "$scratch/sim/rx/tools/" \
     && cp sim/bench/gen_r6_r20.py "$scratch/sim/bench/" \
+    && cp sim/tx/make_tb.py "$scratch/sim/tx/" \
     && cp design/rx/netlists/*.spice "$scratch/design/rx/netlists/" \
     && cp design/tx/netlists/*.spice "$scratch/design/tx/netlists/" \
     || { echo "::error::fresh axis 5 (sim decks): cannot stage generator inputs"; return 1; }
   for f in sim/tools/*.py; do          # shared support modules; none is fine
     [ -f "$f" ] && cp "$f" "$scratch/sim/tools/"
   done
-  for gen in sim/rx/tools/gen_requests.py sim/bench/gen_r6_r20.py; do
+  for gen in sim/rx/tools/gen_requests.py sim/bench/gen_r6_r20.py sim/tx/make_tb.py; do
     (cd "$scratch" && python3 -I "$gen") \
       || { echo "::error file=$gen::fresh axis 5 (sim decks): generator failed (run it from the repo root for the traceback)"; rc=1; }
   done
   committed=$(git ls-files -- ':(glob)sim/rx/*.sp' ':(glob)sim/rx/*.request.json' \
                           ':(glob)sim/bench/r6_*.sp' ':(glob)sim/bench/r6_*.request.json' \
-                          ':(glob)sim/bench/r20_*.sp' ':(glob)sim/bench/r20_*.request.json' | sort)
+                          ':(glob)sim/bench/r20_*.sp' ':(glob)sim/bench/r20_*.request.json' \
+                          ':(glob)sim/tx/tx_mos_*.sp' ':(glob)sim/tx/tx_mos_*.request.json' \
+                          ':(glob)sim/tx/tx_mosck_*.sp' ':(glob)sim/tx/tx_mosck_*.request.json' \
+                          ':(glob)sim/tx/tx_sizing_*.sp' ':(glob)sim/tx/tx_sizing_*.request.json' | sort)
   generated=$(cd "$scratch" && shopt -s nullglob && for f in sim/rx/*.sp sim/rx/*.request.json \
       sim/bench/r6_*.sp sim/bench/r6_*.request.json \
-      sim/bench/r20_*.sp sim/bench/r20_*.request.json; do echo "$f"; done | sort)
+      sim/bench/r20_*.sp sim/bench/r20_*.request.json \
+      sim/tx/tx_mos_*.sp sim/tx/tx_mos_*.request.json \
+      sim/tx/tx_mosck_*.sp sim/tx/tx_mosck_*.request.json \
+      sim/tx/tx_sizing_*.sp sim/tx/tx_sizing_*.request.json; do echo "$f"; done | sort)
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     echo "::error file=$f::fresh axis 5 (sim decks): generator emitted nothing for committed $f"
