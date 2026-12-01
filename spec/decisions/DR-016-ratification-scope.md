@@ -67,8 +67,9 @@ measured FAIL against a ratified number):
   option 3 are both proposals for the operator to confirm on merge.
 - **R9**: untrimmed `rppd` spans about −10.5 %/+11.8 % over the row's corners
   (PDK process spec p.11), outside ±10 %. The target becomes ±15 % untrimmed
-  with no fallback proposed; ±10 % moves to stretch and needs a named trim
-  mechanism. The −10 dB SDD11 target is unchanged.
+  with no resistance-tolerance fallback proposed; ±10 % moves to stretch and needs
+  a named trim mechanism. The −10 dB SDD11 target and its independent
+  ≤ −8 dB fallback are unchanged from the base row.
 - The 13 `insufficient-evidence` rows are ratified as targets only, each open to a
   named gate by its Verification column; R1, R11, R14, R15, R20 and R21 were
   graded sound as written.
@@ -225,8 +226,9 @@ no row is relaxed.
 - **Clock-interface delta and DR-015.** §Decision lists the post-`dd31205` `DR-015`
   updates to `spec/clock-requirement.md` and defers its 0.4 Vpp/side (0.8 Vpp
   differential) loaded-mux swing lower bound as an **OPEN** exception because switching
-  still fails at `ss_wcs`, 1.08 V. R9's fallback cell now says `no fallback proposed`
-  rather than calling ±15 % the untrimmed PDK window while G1 is open.
+  still fails at `ss_wcs`, 1.08 V. R9's resistance-tolerance fallback is dropped
+  (±15 % becomes the target while G1 is open, not the untrimmed PDK window); the
+  independent ≤ −8 dB SDD11 fallback is kept as in the base row.
 
 The EE review also identified misses against R4, R10 and R18.
 
@@ -288,11 +290,23 @@ ratified by this PR; DR-001 to DR-004 and `spec/channel/` are unchanged since
   The TX tail headroom at the same rail is documented in G2 above.
   [RX latch swing record](../../sim/rx/records/20261123-102613-14d2158/record.md)
 
+**R3 numerical ceiling: deferred to the operator.** Ratifying R3 ratifies the
+Vce/reverse-Vbe extraction method and the corner set, not the 1.26 V figure. Three
+choices await the operator and are not made by an agent: (a) the maximum in-scope
+RX input swing (the 800 mVppd, zero-loss drive that reaches 1.309 V at
+`hbt_wcs`/1.320 V/−40 °C, or a smaller envelope); (b) whether the 90 % derating of
+open-base BVCEO applies to driven bases; (c) the ceiling itself and any
+low-rail headroom floor. Until they are set, G2 stays open and R3 stays target
+only. Once set, a driven-input Vce above the chosen ceiling inside the chosen
+envelope **fails G2**: the fix is a design change or a superseding record, not a
+relaxed R3, and the failing corner and device are cited in the G2 record.
+
 This record does **not** ratify: any measured or simulated result, any BER or eye
 figure (never "measured", DR-002), DR-005 to DR-015 (including DR-015's
 0.4 Vpp/side loaded-mux swing bound in `clock-requirement.md`), or any numeric
-target change other than the R3 (Vce ≤ 1.26 V) and R9 (±15 % untrimmed target,
-no fallback proposed, ±10 % trimmed stretch) proposals above. Apart from the R2,
+target change other than the R3 (Vce ≤ 1.26 V, with the deferral below) and R9
+(±15 % untrimmed target, no resistance-tolerance fallback, ±10 % trimmed stretch,
+SDD11 ≤ −8 dB fallback kept) proposals above. Apart from the R2,
 R3 and R9 corrections above, no parameter-table target, corner, fallback or
 stretch value in `spec/target-spec.md` is edited by this PR; the status line now
 points here and still says `not ratified`. A key verdict of `request-changes`, `uncompetitive` or
