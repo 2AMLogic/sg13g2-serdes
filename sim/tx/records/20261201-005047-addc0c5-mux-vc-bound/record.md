@@ -91,3 +91,24 @@ The same two collector nodes over consecutive 2 ns windows and the whole run. `p
 - `.meas max` returns the largest stored timepoint of its window, so a printed peak can sit below the true peak by the sampling error of the step; the `tmax` rungs bound that error directly, the tolerance rungs the local truncation error that sets the step.
 - Values are ngspice's own print (5 decimals in V = 0.01 mV) with no rounding added; a difference of 0.01 mV is one print unit.
 - Every unit ran on the batch fleet so the bound is read against the bounded record on the same engine build; a local run of the same request is not evidence here.
+
+## Erratum (2026-12-01, issue #321, PR #329)
+
+The Pins line, the Conclusion and the Caveats above route the residual
+clock-swing exposure to **#98** ("the clock-swing exposure stays with #98's
+re-record at the ratified swing"; the 0.4 V per-side clock is "an assumption,
+not a spec value (#98)"). **#98 closed `COMPLETED` on 2026-11-30** (PR #99,
+merge `f6b425a`), which landed `spec/decisions/DR-015-mux-clock-swing.md` at
+`Status: proposed`: 0.4 V per side (0.8 Vpp differential) is an unratified
+**lower bound**, equal to the swing this record ran, and its ratification sits
+with #2 / #44. No #98 re-record at a ratified swing exists or is scheduled, so
+that pointer dangles. The successor owner of the residual R3 collector-ceiling
+exposure on `mux2to1_cml` is **#249** (open; its violation table lists the TX
+mux `outp`/`outn` nodes); the `ckswing` sweep re-record is #308. "An
+assumption, not a spec value" remains accurate: nothing has been ratified.
+Only these traceability pointers are affected: the numbers, tables and the
+numerical conclusion above are unchanged, nothing was re-simulated, and the
+original text is unchanged. The generator (`sim/tx/make_record_vcbound.py`)
+and `sim/tx/README.md` cite DR-015 and #249 from this PR on, so re-running
+the generator on this directory no longer reproduces this file byte for byte;
+that is expected for archived evidence.
