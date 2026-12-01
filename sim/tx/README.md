@@ -123,7 +123,9 @@ units, each re-measured over consecutive 2 ns windows. Record
 setting under the ceiling; the peak is settled by the 6 ns window to 0.02 mV. Over the whole run
 the collectors exceed 1.32 V only in the first 2 ns, starting from the bench's `.ic` values,
 which is outside the graded window and is noted there for #249. Clock swing is not swept here
-(that is #98). Simulated, not measured.
+(that is the `ckswing` sweep of issue #98; its 0.4 V per-side point is an unratified lower
+bound under [DR-015](../../spec/decisions/DR-015-mux-clock-swing.md), `Status: proposed`,
+pending #2 / #44, and the residual R3 exposure is tracked in #249). Simulated, not measured.
 
 ## Pad ESD benches (issue #94)
 
