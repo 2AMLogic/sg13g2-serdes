@@ -20,7 +20,6 @@ R20 clock quality at the receiving buffer: design/rx/netlists/clk_buf_quad.spice
 Everything here is a bench, not a result: no limits are attached, no spec number is
 changed, nothing is recorded. All figures are simulated.
 """
-import json
 import os
 import re
 import sys
@@ -31,6 +30,7 @@ TXNET = os.path.join(REPO, "design", "tx", "netlists")
 RXNET = os.path.join(REPO, "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from gen_common import inline, ngspice_request, write_pair  # noqa: E402
 from hbt_corners import HBT_LIB, corner_axes  # noqa: E402
 
 # Per-leg pad-metal capacitance, extracted: `klt extract --deck sg13g2 --parasitics` on pad_esd.gds, net padp,
@@ -38,11 +38,6 @@ from hbt_corners import HBT_LIB, corner_axes  # noqa: E402
 # bondpad model has no capacitance, so this lumped C replaces it; the ESD diodes come from pad_esd.spice.
 # Same value and source as sim/tx/pad_cap_extracted_5ghz.sp (issue #94, DR-012). Quasi-static, not 5 GHz.
 CPAD = "70.66f"
-
-
-def inline(netdir, cell):
-    with open(os.path.join(netdir, cell + ".spice")) as f:
-        return "".join(l for l in f if not l.startswith("**"))
 
 
 def pad_cell():
@@ -166,31 +161,15 @@ def r20_meas():
 
 
 def request(netlist, analysis, measurements, timeout_s):
-    return {
-        "engine": "ngspice",
-        "netlist": netlist,
-        "models": {"pdk": "ihp-sg13g2", "lib": HBT_LIB},
-        "corners": corner_axes(),
-        "analysis": analysis,
-        "measurements": measurements,
-        "options": {"stage_model_inputs": True, "timeout_s": timeout_s, "keep_artifacts": False},
-    }
-
-
-def write(name, body, req):
-    with open(os.path.join(HERE, name + ".sp"), "w") as f:
-        f.write(body)
-    with open(os.path.join(HERE, name + ".request.json"), "w") as f:
-        json.dump(req, f, indent=2)
-        f.write("\n")
+    return ngspice_request(netlist, HBT_LIB, corner_axes(), analysis, measurements, timeout_s)
 
 
 def main():
     ac = {"kind": "ac", "args": "dec 40 1e6 1e10"}
-    write("r6_tx_return_loss_on", r6_deck(True), request("r6_tx_return_loss_on.sp", ac, r6_meas(), 300))
-    write("r6_tx_return_loss_off", r6_deck(False), request("r6_tx_return_loss_off.sp", ac, r6_meas(), 300))
-    write("r20_clk_quality", r20_deck(),
-          request("r20_clk_quality.sp", {"kind": "tran", "args": "2p 4n"}, r20_meas(), 300))
+    write_pair(HERE, "r6_tx_return_loss_on", r6_deck(True), request("r6_tx_return_loss_on.sp", ac, r6_meas(), 300))
+    write_pair(HERE, "r6_tx_return_loss_off", r6_deck(False), request("r6_tx_return_loss_off.sp", ac, r6_meas(), 300))
+    write_pair(HERE, "r20_clk_quality", r20_deck(),
+               request("r20_clk_quality.sp", {"kind": "tran", "args": "2p 4n"}, r20_meas(), 300))
 
 
 if __name__ == "__main__":
