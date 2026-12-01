@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 28/28 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 29/29 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 28,
-    "passed_count": 28,
+    "check_count": 29,
+    "passed_count": 29,
     "checks": [
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/ci.yml",
         "passed": true,
-        "content_hash": "sha256:917db714b9a4f3ac5ebf66b7fe7087a332e221672176b621114a18d00f50fc5a"
+        "content_hash": "sha256:101c318a573abd26b95211c99719342b726d9b2e331b8ecc5fa7f9384aa125ba"
       },
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:8d28b3003a728ee4debd813487ea8499aaa6308c2431cb979b14836093a00968"
+        "content_hash": "sha256:89729c1b52193f65853f002b955e616aa050805de804bd9cb164f7565f5ba67b"
       },
       {
         "check": "present",
@@ -222,6 +222,18 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "ci-decisions",
+        "argv": [
+          "scripts/check-ci.sh",
+          "decisions"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ]
   },
@@ -235,7 +247,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:abddcfca476fdcaee03a1a024a532687f7601b6fe4fede6e43b9b2e80eb2e335"
+      "content_hash": "sha256:fd6352653b5c204eea8a0e16acf918169f894e9ed9002c0c48da481a48d7d4a4"
     }
   }
 }

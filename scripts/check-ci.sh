@@ -86,6 +86,7 @@ check_decisions() {
     grep -qF "$(basename "$f")" spec/README.md || {
       echo "::error file=spec/README.md::$f is not listed in the decision index"; rc=1; }
   done < <(git ls-files 'spec/decisions/DR-*.md')
+  [ "$n" -gt 0 ] || { echo "::error file=scripts/check-ci.sh::no spec/decisions/DR-*.md records matched - the decision-index gate did not run"; rc=1; }
   echo "decisions: $n record(s) checked against spec/README.md"
   return $rc
 }
