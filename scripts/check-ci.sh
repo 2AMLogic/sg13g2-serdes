@@ -68,14 +68,18 @@ check_json() {
 }
 
 check_links() {
-  local rc=0 link target
-  while IFS= read -r link; do
-    target=${link%%#*}
-    [ -z "$target" ] && continue
-    [ -e "$target" ] || { echo "::error file=README.md::broken relative link: $link"; rc=1; }
-  done < <(grep -oE '\]\([^)]+\)' README.md | sed -E 's/^\]\((.*)\)$/\1/' \
-             | grep -vE '^(https?:|mailto:|#)')
-  echo "links: README relative links checked"
+  local rc=0 file link target list
+  for file in "$@"; do
+    [ -f "$file" ] || { echo "::error file=$file::missing, its relative links were not checked"; rc=1; continue; }
+    while IFS= read -r link; do
+      target=${link%%#*}
+      [ -z "$target" ] && continue
+      [ -e "$(dirname "$file")/$target" ] || { echo "::error file=$file::broken relative link: $link"; rc=1; }
+    done < <(grep -oE '\]\([^)]+\)' "$file" | sed -E 's/^\]\((.*)\)$/\1/' \
+               | grep -vE '^(https?:|mailto:|#)')
+    list="${list:+$list, }$file"
+  done
+  echo "links: $list relative links checked"
   return $rc
 }
 
@@ -462,7 +466,7 @@ case "${1:-all}" in
     [ "$rc" -eq 0 ] || [ "$rc" -eq 3 ] || { echo "klt signoff exited $rc" >&2; exit 1; }
     mv "$out" "$RECORD" ;;
   json) check_json ;;
-  links) check_links ;;
+  links) check_links README.md spec/README.md ;;
   decisions) check_decisions ;;
   fresh) check_fresh ;;
   harness) check_harness ;;
@@ -470,7 +474,7 @@ case "${1:-all}" in
   all)
     rc=0
     check_json || rc=1
-    check_links || rc=1
+    check_links README.md spec/README.md || rc=1
     check_decisions || rc=1
     check_fresh || rc=1
     check_harness || rc=1
