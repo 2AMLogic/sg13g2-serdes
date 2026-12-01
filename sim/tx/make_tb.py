@@ -31,7 +31,6 @@ Issue #272, the collector-peak numerical bound on that mux bench (prefix tx_mosv
 
 Usage: python3 -I sim/tx/make_tb.py     (from the repo root)
 """
-import json
 import os
 import sys
 
@@ -39,7 +38,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NET = os.path.join(HERE, "..", "..", "design", "tx", "netlists")
 
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
-from gen_common import inline, ngspice_request, write_pair  # noqa: E402
+from gen_common import inline, ngspice_request, write_pair, write_request  # noqa: E402
+from hbt_corners import (HBT_LIB, CAP_LIB, DIO_LIB, PROCESS_SECTIONS,  # noqa: E402
+                         SUPPLY_V, TEMPERATURE_C)
 
 UI = 100e-12
 TR = 20e-12  # input edge time
@@ -211,21 +212,17 @@ def deck(ffe, rscale):
     return "\n".join(L) + "\n"
 
 
-DIO = {"typ": "dio_tt", "bcs": "dio_ff", "wcs": "dio_ss"}  # ganged as sim/bench/gen_r6_r20.py
-
-
 def request(tag, ffe, rname):
-    pdk = "libs.tech/ngspice/models/"
-    def sections(tag):
-        return [{"lib": pdk + "cornerHBT.lib", "section": "hbt_" + tag},
-                {"lib": pdk + "cornerCAP.lib", "section": "cap_" + tag},
-                {"lib": pdk + "cornerDIO.lib", "section": DIO[tag]}]
+    hbt, cap, dio = next(s for s in PROCESS_SECTIONS if s[0] == "hbt_" + rname)
     corners = {
-        "process": [{"name": rname, "sections": sections(rname)}],
-        "supply_v": {"vdd": [1.08, 1.2, 1.32]},
-        "temperature_c": [-40, 27, 125],
+        "process": [{"name": rname, "sections": [
+            {"lib": HBT_LIB, "section": hbt},
+            {"lib": CAP_LIB, "section": cap},
+            {"lib": DIO_LIB, "section": dio}]}],
+        "supply_v": {"vdd": SUPPLY_V},
+        "temperature_c": TEMPERATURE_C,
     }
-    return ngspice_request("tx_sizing_%s.sp" % tag, pdk + "cornerHBT.lib", corners,
+    return ngspice_request("tx_sizing_%s.sp" % tag, HBT_LIB, corners,
                            {"kind": "tran", "args": "2p %.4g" % T_END}, meas_json(ffe), 1800)
 
 
@@ -237,8 +234,6 @@ TAGS = [("ffe%d_%s" % (f, t), f, t) for f in (0, 1) for t in ("typ", "bcs", "wcs
 # design/tx/netlists/ with the PDK's own rsil / rppd / cap_cmim / sg13_lv_* subckts
 # (OSDI r3_cmc and PSP103), so no behavioural resistor stand-in.
 MOS_LIB = "libs.tech/ngspice/models/cornerMOSlv.lib"
-HBT_LIB = "libs.tech/ngspice/models/cornerHBT.lib"
-CAP_LIB = "libs.tech/ngspice/models/cornerCAP.lib"
 RES_LIB = "libs.tech/ngspice/models/cornerRES.lib"
 OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/" + f
         for f in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")]
@@ -458,8 +453,8 @@ def mos_request(cell, netlist=None):
             {"lib": HBT_LIB, "section": "hbt_" + other},
             {"lib": CAP_LIB, "section": "cap_" + other},
             {"lib": RES_LIB, "section": "res_" + other}]})
-    corners = {"process": procs, "supply_v": {"vdd": [1.08, 1.2, 1.32]},
-               "temperature_c": [-40, 27, 125]}
+    corners = {"process": procs, "supply_v": {"vdd": SUPPLY_V},
+               "temperature_c": TEMPERATURE_C}
     return ngspice_request(netlist or "tx_mos_%s.sp" % cell, MOS_LIB, corners,
                            {"kind": "tran", "args": "%s %s" % (step, t_end)}, meas_fn(), 75,
                            osdi_preload=OSDI)
@@ -492,9 +487,7 @@ if __name__ == "__main__":
             write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
                        mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
     for part in VC_REQUESTS:
-        with open(os.path.join(HERE, "tx_mosvc_%s.request.json" % vc_tag(part)), "w") as fh:
-            json.dump(vc_request(part), fh, indent=2)
-            fh.write("\n")
+        write_request(HERE, "tx_mosvc_%s" % vc_tag(part), vc_request(part))
     # HBT, capacitor and resistor corners move together; the resistor sheet scale and
     # the FFE setting are baked into each deck (the batch worker does not honour
     # corners.params, see sim/tx/README.md).
