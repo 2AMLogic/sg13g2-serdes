@@ -70,6 +70,7 @@ mkdir -p "$TMP/repo/scripts" "$TMP/repo/layout/digital" "$TMP/repo/layout/erc" \
 cp "$SRC/scripts/klt-lib.sh" "$SRC/scripts/lvs-verdict-lib.sh" \
    "$SRC/scripts/pnr-regen.sh" "$SRC/scripts/lvs-regen.sh" \
    "$SRC/scripts/erc-regen.sh" "$TMP/repo/scripts/"
+cp "$SRC/layout/analog/layout_common.py" "$TMP/repo/layout/analog/"
 cp "$SRC/layout/analog/pads/regen.sh" "$TMP/repo/layout/analog/pads/"
 cp "$SRC/layout/analog/top/regen.sh" "$TMP/repo/layout/analog/top/"
 cp "$SRC/layout/analog/rx/regen.sh" "$TMP/repo/layout/analog/rx/"

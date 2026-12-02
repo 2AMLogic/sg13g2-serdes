@@ -13,6 +13,7 @@ import json
 import os
 import pathlib
 import runpy
+import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
@@ -237,6 +238,35 @@ def test_every_generator_calls_the_shared_rewrite():
         private = [n.value for n in ast.walk(tree)
                    if isinstance(n, ast.Constant) and n.value in ("<repo>", "$PDK_ROOT")]
         assert not private, f"{rel} rewrites host paths itself: {private}"
+
+
+def test_cli_normalizes_record_dir_idempotently():
+    """Direct CLI invocation (used by scripts/lvs-regen.sh and HBT captures)
+    normalizes a record directory in place and is byte-identical on a second pass."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / "rec"
+        pdk = pathlib.Path(tmp) / "pdk"
+        out.mkdir()
+        report = out / "extract.report.json"
+        report.write_text(json.dumps({
+            "netlist_path": str(out / "bare.extract.spice"),
+            "file": str(pdk / PR_GDS),
+        }, indent=2) + "\n")
+        cmd = [sys.executable, "-I", str(HERE / "layout_common.py"), str(out), str(pdk)]
+        r1 = subprocess.run(cmd, capture_output=True, text=True)
+        assert r1.returncode == 0, r1.stderr
+        assert json.loads(report.read_text()) == {
+            "netlist_path": "./bare.extract.spice",
+            "file": "$PDK_ROOT/" + PR_GDS,
+        }
+        first_bytes = report.read_bytes()
+        r2 = subprocess.run(cmd, capture_output=True, text=True)
+        assert r2.returncode == 0, r2.stderr
+        assert report.read_bytes() == first_bytes
+        bad = subprocess.run([sys.executable, "-I", str(HERE / "layout_common.py"),
+                              str(pathlib.Path(tmp) / "missing")],
+                             capture_output=True, text=True)
+        assert bad.returncode != 0
 
 
 if __name__ == "__main__":

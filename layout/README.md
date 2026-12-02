@@ -85,7 +85,15 @@
   HBT cell. Outcome (2026-11-20): curated engines extract no HBT (documented
   deck gap); the runset recognises it with C/B/E/S terminals and
   `we/le/Nx/m` parameters — the runset is item 4 analog's engine path
-  (#128). `records/<date>-<sha>/` is append-only.
+  (#128). `records/<date>-<sha>/` is append-only. For a new capture (direct
+  `klt clip` / `klt extract` / `klt lvs` invocations into a new record
+  directory), normalize host paths in the new record before publishing or
+  attesting it (with `PDK_ROOT` exported from `source scripts/env.sh`, or
+  passed as the second argument):
+  `python3 -I layout/analog/layout_common.py layout/analog/hbt-recognition/records/<date>-<sha> "$PDK_ROOT"`
+  (rewrites the record directory to `.`, `$PDK_ROOT` to `$PDK_ROOT`, and the
+  checkout root to `<repo>` in JSON values only; leaves existing records
+  untouched).
 - `toolchain.json` pins klt; `tools.json` pins the RTL-flow tool versions.
 
 ## Per-cell analog route plans and per-cell LVS (issue #199, first split of #127)

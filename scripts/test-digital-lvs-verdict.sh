@@ -35,28 +35,32 @@ CREC="$(latest_record_dir "$SRC/layout/digital/lvs-records")"
 [ -n "$CREC" ] && [ -f "$CREC/lvs.report.json" ] || fail "no committed digital LVS record"
 R="$TMP/repo"
 PREC="$R/layout/digital/records/2038-01-19-fixture"
+PDK_IN_REPO="$R/.cache/pdk/IHP-Open-PDK-0.3.0"
 FIXTURE="$TMP/lvs.report.json"
 KLT_LOG="$TMP/klt.log"
 export FIXTURE KLT_LOG KLT_CHECK_EXIT=0
-mkdir -p "$R/scripts" "$PREC" "$TMP/bin" \
-  "$TMP/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef" \
-  "$TMP/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice" \
+mkdir -p "$R/scripts" "$R/layout/analog" "$PREC" "$TMP/bin" \
+  "$PDK_IN_REPO/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef" \
+  "$PDK_IN_REPO/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice" \
   "$TMP/pdk-nospice/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef" \
   || fail "cannot create the disposable repo"
 cp "$SRC/scripts/lvs-regen.sh" "$SRC/scripts/check-lvs-fresh.sh" \
    "$SRC/scripts/klt-lib.sh" "$SRC/scripts/lvs-verdict-lib.sh" "$R/scripts/" \
   || fail "cannot stage the scripts"
+cp "$SRC/layout/analog/layout_common.py" "$R/layout/analog/" \
+  || fail "cannot stage layout_common.py"
 cp "$SRC/layout/toolchain.json" "$R/layout/" \
   && cp "$SRC/layout/digital/lvs.request.json" \
    "$SRC/layout/digital/place-and-route.request.json" "$R/layout/digital/" \
   || fail "cannot stage the toolchain pin and requests"
-: > "$TMP/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef"
-: > "$TMP/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice"
+: > "$PDK_IN_REPO/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef"
+: > "$PDK_IN_REPO/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice"
 : > "$TMP/pdk-nospice/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef"
 TOP="$(jq -r .hdl_toplevel "$R/layout/digital/place-and-route.request.json")"
 printf 'module %s; endmodule\n' "$TOP" > "$PREC/${TOP}_postroute.v"
 REF_SHA="$(sha256sum "$PREC/${TOP}_postroute.v" | awk '{print $1}')"
 
+printf '.cache/\n' > "$R/.gitignore"
 git -C "$R" init -q && git -C "$R" add -A \
   && git -C "$R" -c user.name=test -c user.email=test@example.com \
        -c commit.gpgsign=false commit -qm fixture || fail "fixture commit failed"
@@ -83,22 +87,24 @@ esac
 EOF
 chmod +x "$TMP/bin/uvx"
 
-fixture() { # fixture <status> <power-status> -- the committed report, verdict fields rewritten
-  jq --arg s "$1" --arg p "$2" --arg h "$REF_SHA" \
-    '.status = $s | .power_connectivity.status = $p | .environment.reference_sha256 = $h' \
+STDCELL_REL="ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice"
+
+fixture() { # fixture <status> <power-status> -- the committed report, verdict and host path rewritten
+  jq --arg s "$1" --arg p "$2" --arg h "$REF_SHA" --arg sp "$PDK_IN_REPO/$STDCELL_REL" \
+    '.status = $s | .power_connectivity.status = $p | .environment.reference_sha256 = $h | .provenance.pin_order_sources[0].path = $sp' \
     "$CREC/lvs.report.json" > "$FIXTURE" || fail "cannot build the $1/$2 fixture"
 }
 
 regen() { # regen -- one lvs-regen.sh pass into a fresh lvs-records tree; sets OUT, RC, WREC
   rm -rf "$R/layout/digital/lvs-records"
   : > "$KLT_LOG"
-  OUT="$(cd "$R" && PATH="$TMP/bin:$PATH" PDK_ROOT="$TMP/pdk" bash scripts/lvs-regen.sh 2>&1)"; RC=$?
+  OUT="$(cd "$R" && PATH="$TMP/bin:$PATH" PDK_ROOT="$PDK_IN_REPO" bash scripts/lvs-regen.sh 2>&1)"; RC=$?
   WREC="$(latest_record_dir "$R/layout/digital/lvs-records")"
 }
 
 check() { # check [args...] -- one check-lvs-fresh.sh pass; PDK overrides the fake PDK; sets OUT, RC
   : > "$KLT_LOG"
-  OUT="$(cd "$R" && PATH="$TMP/bin:$PATH" PDK_ROOT="${PDK:-$TMP/pdk}" \
+  OUT="$(cd "$R" && PATH="$TMP/bin:$PATH" PDK_ROOT="${PDK:-$PDK_IN_REPO}" \
     bash scripts/check-lvs-fresh.sh "$@" 2>&1)"; RC=$?
 }
 
@@ -171,5 +177,136 @@ rm -rf "$R/layout/digital/lvs-records"
 check
 [ "$RC" = 1 ] || fail "missing record: want exit 1, got $RC: $OUT"
 case "$OUT" in *"check-lvs-fresh: no committed record"*) ;; *) fail "missing record is not reported: $OUT" ;; esac
+
+# Host-path normalization on the digital LVS writer (issue #290): the PDK sits
+# inside the disposable checkout ($R/.cache/pdk/...), so pin_order_sources[0].path
+# must normalize to $PDK_ROOT/..., preserve digests, and stay byte-identical on a
+# second normalization pass.
+fixture match match
+regen
+[ "$RC" = 0 ] || fail "norm-digital: writer: want exit 0, got $RC: $OUT"
+got_pin="$(jq -r '.provenance.pin_order_sources[0].path' "$WREC/lvs.report.json")"
+[ "$got_pin" = "\$PDK_ROOT/$STDCELL_REL" ] \
+  || fail "norm-digital: want \$PDK_ROOT/$STDCELL_REL, got $got_pin"
+want_layout_sha="$(jq -r '.environment.layout_sha256' "$FIXTURE")"
+want_input_hash="$(jq -r '.provenance.input.content_hash' "$FIXTURE")"
+jq -e --arg l "$want_layout_sha" --arg r "$REF_SHA" --arg i "$want_input_hash" \
+  '.environment.layout_sha256 == $l and .environment.reference_sha256 == $r and .provenance.input.content_hash == $i' \
+  "$WREC/lvs.report.json" >/dev/null \
+  || fail "norm-digital: input digests drifted after host-path normalization"
+before_dig="$TMP/lvs.report.before.json"
+cp "$WREC/lvs.report.json" "$before_dig"
+(cd "$R" && python3 -I layout/analog/layout_common.py "${WREC#"$R"/}" "$PDK_IN_REPO") \
+  || fail "norm-digital: second normalization pass failed"
+cmp -s "$before_dig" "$WREC/lvs.report.json" \
+  || fail "norm-digital: second normalization pass modified bytes"
+
+# HBT recognition normalization step (issue #290): disposable bare/placed extract
+# reports (netlist under the output directory) and clip report (PDK inside the
+# checkout) run through the documented CLI step.
+HSRC="$SRC/layout/analog/hbt-recognition/records/2026-11-20-9f98e1e"
+HREC="$R/layout/analog/hbt-recognition/records/2038-01-19-fixture"
+PR_GDS_REL="ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds"
+mkdir -p "$HREC"
+jq --arg np "$HREC/bare.extract.spice" '.netlist_path = $np' \
+  "$HSRC/bare.extract.report.json" > "$HREC/bare.extract.report.json"
+jq --arg np "$HREC/placed.extract.spice" '.netlist_path = $np' \
+  "$HSRC/placed.extract.report.json" > "$HREC/placed.extract.report.json"
+jq --arg f "$PDK_IN_REPO/$PR_GDS_REL" '.file = $f' \
+  "$HSRC/clip-npn13g2.report.json" > "$HREC/clip-npn13g2.report.json"
+bare_sha="$(jq -r '.netlist_sha256' "$HREC/bare.extract.report.json")"
+bare_in="$(jq -r '.provenance.input.content_hash' "$HREC/bare.extract.report.json")"
+placed_sha="$(jq -r '.netlist_sha256' "$HREC/placed.extract.report.json")"
+placed_in="$(jq -r '.provenance.input.content_hash' "$HREC/placed.extract.report.json")"
+(cd "$R" && PDK_ROOT="$PDK_IN_REPO" python3 -I layout/analog/layout_common.py \
+  "layout/analog/hbt-recognition/records/2038-01-19-fixture" "$PDK_IN_REPO") \
+  || fail "norm-hbt: normalization command failed"
+jq -e --arg s "$bare_sha" --arg i "$bare_in" \
+  '.netlist_path == "./bare.extract.spice" and .netlist_sha256 == $s and .provenance.input.content_hash == $i' \
+  "$HREC/bare.extract.report.json" >/dev/null \
+  || fail "norm-hbt: bare.extract.report.json did not normalize cleanly"
+jq -e --arg s "$placed_sha" --arg i "$placed_in" \
+  '.netlist_path == "./placed.extract.spice" and .netlist_sha256 == $s and .provenance.input.content_hash == $i' \
+  "$HREC/placed.extract.report.json" >/dev/null \
+  || fail "norm-hbt: placed.extract.report.json did not normalize cleanly"
+jq -e --arg f "\$PDK_ROOT/$PR_GDS_REL" '.file == $f' \
+  "$HREC/clip-npn13g2.report.json" >/dev/null \
+  || fail "norm-hbt: clip-npn13g2.report.json did not normalize cleanly"
+mkdir -p "$TMP/hbt-before"
+cp "$HREC/"*.json "$TMP/hbt-before/"
+(cd "$R" && PDK_ROOT="$PDK_IN_REPO" python3 -I layout/analog/layout_common.py \
+  "layout/analog/hbt-recognition/records/2038-01-19-fixture" "$PDK_IN_REPO") \
+  || fail "norm-hbt: second normalization pass failed"
+for f in bare.extract.report.json placed.extract.report.json clip-npn13g2.report.json; do
+  cmp -s "$TMP/hbt-before/$f" "$HREC/$f" \
+    || fail "norm-hbt: second normalization pass modified $f"
+done
+
+# PDK-free CI worktree-path gate (scripts/check-ci.sh fresh, issue #290).
+C="$TMP/ci-repo"
+git clone -q --shared "$SRC" "$C" || fail "cannot clone disposable CI repo"
+cp "$SRC/scripts/check-ci.sh" "$C/scripts/check-ci.sh" \
+  || fail "cannot stage working-tree check-ci.sh"
+ci_fresh() {
+  OUT="$(cd "$C" && bash scripts/check-ci.sh fresh 2>&1)"; RC=$?
+}
+
+ci_fresh
+[ "$RC" = 0 ] || fail "ci-fresh clean: want exit 0, got $RC: $OUT"
+
+# New tracked JSON with /home/ worktree path -> must fail naming file and field.
+printf '{"netlist_path": "/home/alice/repo/.loom/worktrees/issue-999/a.spice"}\n' \
+  > "$C/manifests/evidence/tmp-worktree-home.json"
+git -C "$C" add manifests/evidence/tmp-worktree-home.json
+ci_fresh
+[ "$RC" != 0 ] || fail "ci-fresh /home/ new file: want non-zero, got 0: $OUT"
+case "$OUT" in
+  *"manifests/evidence/tmp-worktree-home.json"*".netlist_path"*) ;;
+  *) fail "ci-fresh /home/ new file: diagnostic must name file and field: $OUT" ;;
+esac
+git -C "$C" rm -qf manifests/evidence/tmp-worktree-home.json
+
+# New tracked JSON with /Users/ worktree path -> must fail naming file and array field.
+printf '{"provenance": {"sources": [{"path": "/Users/bob/repo/.loom/worktrees/issue-999/a.gds"}]}}\n' \
+  > "$C/manifests/evidence/tmp-worktree-users.json"
+git -C "$C" add manifests/evidence/tmp-worktree-users.json
+ci_fresh
+[ "$RC" != 0 ] || fail "ci-fresh /Users/ new file: want non-zero, got 0: $OUT"
+case "$OUT" in
+  *"manifests/evidence/tmp-worktree-users.json"*".provenance.sources[0].path"*) ;;
+  *) fail "ci-fresh /Users/ new file: diagnostic must name file and field: $OUT" ;;
+esac
+git -C "$C" rm -qf manifests/evidence/tmp-worktree-users.json
+
+# Simulator executable paths outside any worktree must pass.
+printf '{"simulator": {"linux": "/home/ubuntu/.local/bin/ngspice", "mac": "/Users/alice/.local/bin/ngspice"}}\n' \
+  > "$C/manifests/evidence/tmp-sim-bin.json"
+git -C "$C" add manifests/evidence/tmp-sim-bin.json
+ci_fresh
+[ "$RC" = 0 ] || fail "ci-fresh simulator executable path: want exit 0, got $RC: $OUT"
+git -C "$C" rm -qf manifests/evidence/tmp-sim-bin.json
+
+# Second offending field added to a historical baseline file must fail naming file and field.
+BASE_FILE="layout/analog/hbt-recognition/records/2026-11-20-9f98e1e/clip-npn13g2.report.json"
+jq '.extra_path = "/home/alice/repo/.loom/worktrees/issue-196/extra.gds"' \
+  "$C/$BASE_FILE" > "$C/$BASE_FILE.tmp" && mv "$C/$BASE_FILE.tmp" "$C/$BASE_FILE"
+ci_fresh
+[ "$RC" != 0 ] || fail "ci-fresh baseline extra field: want non-zero, got 0: $OUT"
+case "$OUT" in
+  *"$BASE_FILE"*".extra_path"*) ;;
+  *) fail "ci-fresh baseline extra field: diagnostic must name file and field: $OUT" ;;
+esac
+git -C "$C" checkout -- "$BASE_FILE"
+
+# Mutated offending value in a historical baseline field must fail naming file and field.
+jq '.file = "/home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-999/.cache/pdk/x.gds"' \
+  "$C/$BASE_FILE" > "$C/$BASE_FILE.tmp" && mv "$C/$BASE_FILE.tmp" "$C/$BASE_FILE"
+ci_fresh
+[ "$RC" != 0 ] || fail "ci-fresh baseline mutated value: want non-zero, got 0: $OUT"
+case "$OUT" in
+  *"$BASE_FILE"*".file"*) ;;
+  *) fail "ci-fresh baseline mutated value: diagnostic must name file and field: $OUT" ;;
+esac
+git -C "$C" checkout -- "$BASE_FILE"
 
 echo "test-digital-lvs-verdict: OK"
