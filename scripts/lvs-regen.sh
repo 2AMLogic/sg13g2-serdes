@@ -13,6 +13,9 @@
 #         power_connectivity.expected_nets declared.
 # Output: layout/digital/lvs-records/<date>-<sha>/{lvs.report.json,
 #         lvs.request.json, <top>.gate.spice}; write record.md alongside.
+#         Host paths in the finished record are normalized via
+#         layout/analog/layout_common.py before the report is presented for
+#         publication (issue #290).
 #         Single-unit local run: the extraction alone takes about 15 minutes
 #         (one process, never fanned out as a grid). Exit 1 if the compare or
 #         the power connectivity (VDD/VSS against the request's expected nets)
@@ -56,6 +59,7 @@ jq --arg g "$TOP.gate.spice" --arg v "../../records/$(basename "$REC")/${TOP}_po
 rc=0
 (cd "$ROOT" && "${KLT[@]}" lvs "${DEST#"$ROOT"/}/lvs.request.json" --format json >"$DEST/lvs.report.json") || rc=$?
 jq . "$DEST/lvs.report.json" >"$DEST/lvs.report.json.tmp" && mv "$DEST/lvs.report.json.tmp" "$DEST/lvs.report.json"
+python3 -I "$ROOT/layout/analog/layout_common.py" "$DEST" "$PDK_ROOT"
 echo "wrote ${DEST#"$ROOT"/} (klt lvs exit $rc)"
 jq -r '"  status \(.status)  engine \(.engine) \(.environment.engine_version)  power_connectivity \(.power_connectivity.status)  mismatches \(.mismatch_count)"' "$DEST/lvs.report.json"
 lvs_report_verify "$DEST/lvs.report.json" lvs-regen \

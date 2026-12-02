@@ -142,7 +142,7 @@ check_harness() {
 }
 
 # check_fresh -- the committed evidence records still describe the committed
-# artifacts they name, on eight axes that need only jq, sha256sum, cmp and
+# artifacts they name, on nine axes that need only jq, sha256sum, cmp and
 # python3 (no klt, no openroad, no yosys, nothing under PDK_ROOT):
 #   1. rtl/synth/<top>.synth.json .netlist_sha256 == sha256sum of the committed
 #      gate-level netlist (the want/got block check-synth-fresh.sh runs behind
@@ -171,6 +171,10 @@ check_harness() {
 #      power connectivity not mismatch.
 #   8. each converter's LVS report identifies the GDS in its record and
 #      the standalone reference subcircuit in design/ by their hashes.
+#   9. no Git-tracked JSON file embeds an absolute worktree path
+#      (`(/home|/Users)/.../.loom/worktrees/`) outside the seven historical
+#      occurrences frozen by issue #290, each pinned by tracked filename, JSON
+#      field (including array index) and SHA-256 of its original string value.
 # This is the PDK-free subset of check-pnr-fresh.sh / check-lvs-fresh.sh /
 # check-erc-fresh.sh; they stay the full local gates (the liberty/deck axis
 # hashes a file under PDK_ROOT and remains local-only; the ERC local gate
@@ -247,6 +251,119 @@ fresh_sim_decks() (
   done < <(comm -12 <(printf '%s\n' "$committed") <(printf '%s\n' "$generated"))
   return "$rc"
 )
+
+# fresh_worktree_paths -- axis 9 of check_fresh (issue #290): reject any new or
+# changed absolute worktree path in Git-tracked JSON while preserving the seven
+# historical append-only occurrences identified by (file, JSON field, sha256).
+fresh_worktree_paths() {
+  python3 -I - <<'PY'
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+WORKTREE_RE = re.compile(
+    r'(?:^|(?<=[\s"\'(=:])|(?<=file://))(?:/home|/Users)/[^\n]*/\.loom/worktrees(?:/|$|\s)'
+)
+IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+# Historical append-only baseline frozen under issue #290:
+# (tracked_file, json_field) -> sha256(original_value)
+BASELINE = {
+    (
+        "layout/analog/hbt-recognition/records/2026-11-20-9f98e1e/bare.extract.report.json",
+        ".netlist_path",
+    ): "f04a449c2352fc2301e421e45719e9a27dd68079c2100432a3e1d1e7e9578617",
+    (
+        "layout/analog/hbt-recognition/records/2026-11-20-9f98e1e/clip-npn13g2.report.json",
+        ".file",
+    ): "629bdf0d05ea86033c2cd07b247607bda9ed30fb226ec3bb99b15ba01b886965",
+    (
+        "layout/analog/hbt-recognition/records/2026-11-20-9f98e1e/placed.extract.report.json",
+        ".netlist_path",
+    ): "5f3baad0f55035cfef423b8031cc922b5eb57d5cffbeba61c58b7757276f8374",
+    (
+        "layout/digital/lvs-records/2026-11-12-7fd70b1/lvs.report.json",
+        ".provenance.pin_order_sources[0].path",
+    ): "b67e98592852c53bbf0fcbe96400cfe571195322755d98e0088fd6cb84910912",
+    (
+        "layout/digital/lvs-records/2026-11-14-d19ba10/lvs.report.json",
+        ".provenance.pin_order_sources[0].path",
+    ): "7f49106f7539e57233ae46aeff9f711e5c00d48f811a08864d9529a0715f6522",
+    (
+        "layout/digital/lvs-records/2026-11-21-eec180f/lvs.report.json",
+        ".provenance.pin_order_sources[0].path",
+    ): "483cf35267b048e742133838ffbd162cfb126f27cac5278c8d576cf120e7524e",
+    (
+        "manifests/evidence/item4.json",
+        ".provenance.pin_order_sources[0].path",
+    ): "483cf35267b048e742133838ffbd162cfb126f27cac5278c8d576cf120e7524e",
+}
+
+
+class _Obj(list):
+    pass
+
+
+def walk(node, path=""):
+    if isinstance(node, _Obj):
+        for k, v in node:
+            p = f"{path}.{k}" if IDENT_RE.fullmatch(k) else f"{path}[{json.dumps(k)}]"
+            yield from walk(v, p)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from walk(v, f"{path}[{i}]")
+    elif isinstance(node, str) and WORKTREE_RE.search(node):
+        yield path or ".", node
+
+
+raw = subprocess.check_output(["git", "ls-files", "-z", "--", "*.json"])
+files = [f for f in raw.decode("utf-8").split("\0") if f]
+if not files:
+    print("::error file=scripts/check-ci.sh::fresh axis 9 (worktree paths): no tracked JSON files matched")
+    sys.exit(1)
+
+rc = 0
+seen = set()
+for f in files:
+    if not os.path.isfile(f):
+        print(f"::error file={f}::fresh axis 9 (worktree paths): tracked JSON missing from checkout")
+        rc = 1
+        continue
+    try:
+        with open(f, encoding="utf-8") as fh:
+            data = json.load(fh, object_pairs_hook=_Obj)
+    except json.JSONDecodeError as exc:
+        print(f"::error file={f}::fresh axis 9 (worktree paths): invalid JSON ({exc})")
+        rc = 1
+        continue
+    for field, val in walk(data):
+        key = (f, field)
+        digest = hashlib.sha256(val.encode("utf-8")).hexdigest()
+        want = BASELINE.get(key)
+        if want is None:
+            print(
+                f"::error file={f}::fresh axis 9 (worktree paths): {f} {field} embeds an absolute worktree path"
+            )
+            rc = 1
+        elif key in seen:
+            print(
+                f"::error file={f}::fresh axis 9 (worktree paths): {f} {field} has a duplicate worktree path entry"
+            )
+            rc = 1
+        elif digest != want:
+            print(
+                f"::error file={f}::fresh axis 9 (worktree paths): {f} {field} changed from its historical baseline value (got sha256:{digest}, expected sha256:{want})"
+            )
+            rc = 1
+        else:
+            seen.add(key)
+
+sys.exit(rc)
+PY
+}
 
 check_fresh() {
   local rc=0 top ok synth_report synth_netlist want got
@@ -383,8 +500,11 @@ check_fresh() {
     analog_cell_verify "$PWD" "$cell_rec" "$cell" "$cell_ref" "fresh axis 7-8 (analog $cell)" || rc=1
   done
 
+  # Axis 9: no new or changed absolute worktree paths in Git-tracked JSON.
+  fresh_worktree_paths || rc=1
+
   if [ "$rc" = 0 ]; then
-    echo "fresh: 8 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells bound to newest records)"
+    echo "fresh: 9 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells bound to newest records; worktree-path baseline verified)"
   else
     echo "fresh: FAILED (pnr=$prec lvs=$lrec erc=$erec)" >&2
   fi
