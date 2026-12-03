@@ -39,10 +39,15 @@ def ngspice_request(
     }
 
 
-def write_pair(outdir, name, deck, request):
-    """Write `outdir/name.sp` and `outdir/name.request.json` (indent=2, trailing newline)."""
-    with open(os.path.join(outdir, name + ".sp"), "w") as f:
-        f.write(deck)
+def write_request(outdir, name, request):
+    """Write `outdir/name.request.json` (indent=2, trailing newline)."""
     with open(os.path.join(outdir, name + ".request.json"), "w") as f:
         json.dump(request, f, indent=2)
         f.write("\n")
+
+
+def write_pair(outdir, name, deck, request):
+    """Write `outdir/name.sp`, then its request through write_request."""
+    with open(os.path.join(outdir, name + ".sp"), "w") as f:
+        f.write(deck)
+    write_request(outdir, name, request)

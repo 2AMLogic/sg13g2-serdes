@@ -94,7 +94,8 @@ L = [f"# mux2to1_cml collector-peak numerical bound record {out.name}", "",
      "regenerated for this record)",
      *[f"- `{r}.request.json` sha256 `{sha(tx / (r + '.request.json'))}`" for r in REQS],
      "- ideal 5 GHz clock at the assumed 0.4 V per side (0.8 V differential), an assumption, "
-     "not a spec value (#98); data A held 1 / B held 0. Clock swing unchanged here by design.",
+     "not a spec value (DR-015, `Status: proposed`, from the issue #98 sweep, unratified "
+     "under #2 / #44); data A held 1 / B held 0. Clock swing unchanged here by design.",
      ""]
 if units:
     e = units[0]["rep"]["environment"]
@@ -193,8 +194,9 @@ elif head * WELL_UNDER <= margin_mv and worst_v < CEIL:
     concl = (f"repeatable well under the margin. The spread ({head:.2f} mV) is no more than "
              f"1/{WELL_UNDER} of the {margin_mv:.2f} mV margin and every setting stays under "
              "1.32 V: the 1.5 mV margin is real to within this bound. Per issue #272 that "
-             "closes the issue with this record; the clock-swing exposure stays with #98's "
-             "re-record at the ratified swing.")
+             "closes the issue with this record; the residual R3 collector-ceiling exposure "
+             "to the clock swing (DR-015, `Status: proposed`, unratified under #2 / #44) "
+             "is tracked in #249.")
 else:
     concl = (f"NOT repeatable well under the margin. The spread ({head:.2f} mV) is comparable "
              f"to the {margin_mv:.2f} mV margin, or a setting reaches the ceiling. Per issue "
@@ -260,8 +262,8 @@ L += ["## Caveats", "",
       "- Simulated, not measured. One corner (`ss_wcs/1.320V/-40C`), the worst of the bounded "
       "grid; the other 44 points are not re-run and keep the bounded record's values.",
       "- The bound is numerical only: timestep and tolerance around one deck. Models, corner "
-      "pairing, the 0.4 V per-side clock assumption (#98) and the ideal data inputs are those "
-      "of the bounded record and are not varied here.",
+      "pairing, the 0.4 V per-side clock assumption (DR-015, `Status: proposed`, issue #98) "
+      "and the ideal data inputs are those of the bounded record and are not varied here.",
       "- `.meas max` returns the largest stored timepoint of its window, so a printed peak can "
       "sit below the true peak by the sampling error of the step; the `tmax` rungs bound that "
       "error directly, the tolerance rungs the local truncation error that sets the step.",
