@@ -109,3 +109,12 @@ swing) are the same corners in both runs. Status stays `proposed`; nothing
 here changes the requirement, the clock-requirement row or the ratified
 spec. Appended per the append-only rule; the original text above is
 unchanged.
+
+## 2026-12-03 operator ruling on the slow corner
+
+The target is mux switching with **0.4 Vpp per clock input** (0.8 Vpp
+differential). It is **not met** at the slow corner (`ss_wcs`, 1.08 V,
+−40 °C). With that clock drive, the simulated mux output swings only
+**4.1 mVpp differential** and misses both ±30 mV timing crossings.
+The operator retained the clock-swing lower bound and assigned the mux
+design work to [issue #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336).

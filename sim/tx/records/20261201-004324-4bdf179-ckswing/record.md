@@ -168,3 +168,13 @@
 | tt_typ/1.320V/-40C | pass | 0.2745 | -0.2744 | 0.5488 |
 | tt_typ/1.320V/125C | pass | 0.3776 | -0.3775 | 0.7551 |
 | tt_typ/1.320V/27C | pass | 0.3294 | -0.3293 | 0.6587 |
+
+## Erratum (2026-12-03, [PR #315](https://github.com/2AMLogic/sg13g2-serdes/pull/315))
+
+This sweep covers 0.1, 0.2 and 0.3 Vpp per clock input. The 0.4 Vpp point
+comes from the [2026-11-23 mux simulation](../20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json).
+At the slow corner (`ss_wcs`, 1.08 V, −40 °C), that drive produced only
+**4.1 mVpp differential** at the mux output. DR-015’s switching target at
+**0.4 Vpp per clock input** (0.8 Vpp differential) is **not met** at this
+corner. The operator retained the target and assigned the mux design work
+to [issue #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336).
