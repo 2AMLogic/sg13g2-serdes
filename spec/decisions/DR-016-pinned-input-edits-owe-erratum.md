@@ -29,10 +29,11 @@ the `45b710b` revisions of those decks. Both commits rode PR #99 (merge
 already inconsistent, and no Erratum followed. The record dated from 2026-11-10;
 the Erratum landed 2026-12-01, three weeks later and only because issue #319
 found the drift by hand while judging PR #318, which changes no deck. PR #322
-discharged that
-one record (the as-run netlist was unchanged: the comment-stripped digests are
-identical at both revisions). No script compares a record's cited hashes with the
-tree, and nothing in the written rules assigned the Erratum to anyone.
+appended the three old and new deck hashes to that record. Each report lists
+only its own deck in the netlist closure. The unfiltered diff from `45b710b`
+to `0cb0991` changes only the swing annotation on line 3 of each deck.
+The pulse sources and port declarations are identical. At the time, no rule
+assigned the editor responsibility for correcting the citations.
 
 Measurement (`origin/main` @ `325ba20`, 2026-12-01; the same at `cc01665`):
 
@@ -54,19 +55,30 @@ the drift above surfaced incidentally, not by any check.
 1. **A written convention (chosen).** This record plus one paragraph in
    `sim/README.md` stating who owes the Erratum. Cheap, no tooling, relies on
    discipline.
-2. **A CI check** that extracts every `sha256 \`<64 hex>\`` citation from the
-   records and verifies it against the committed file. Not adopted here: the
-   cited paths are not uniformly repo-relative (the ckswing record cites
-   `tx_mosck_mux2to1_cml_sw100.sp` bare, under `sim/tx/`), and the check needs an
-   Erratum-aware exemption or it fails on every record a dated Erratum has
-   already reconciled, #322's first. It is worth filing separately once this
-   rule exists.
+2. **Check citations in CI.** For sim netlists, the committed report already
+   pairs each resolved path with its raw sha256 in `environment.netlist_closure`.
+   At `8d08374`, 38 of the 99 `sim/*/records/*/*.report.json` files directly
+   inside a record directory list two or three files. A check can use those
+   paths immediately, just as the `fresh` gate in `scripts/check-ci.sh` already
+   uses structured report hashes for layout evidence. For prose-only pins,
+   it can search for each changed file's pre-edit hash (decision item 4),
+   even when the citation gives only a basename. A historical raw hash should still match
+   the as-run revision. Drift at the proposed revision needs an Erratum for
+   that particular path and hash transition. An unrelated Erratum in the same
+   record cannot cover it. This decision assigns the obligation now and leaves
+   implementing a CI check to separate work.
 3. **Pin only a comment-stripped digest for `.sp` inputs**, so a comment edit
    cannot invalidate a citation. Rejected: it changes what an existing citation
    means (it stops pinning the literal artifact), and it does not generalize to
    the `.json` requests and `.py` scripts that records also pin.
 4. **Nothing; staleness surfaces by inspection.** Rejected on the measurement
    above.
+5. **Freeze the run inputs with the record.** This repo already keeps layout
+   artifacts such as GDS files in record directories. The sibling gf180-pll
+   project commits a netlist snapshot per run. Archiving the full deck and its
+   includes would preserve the as-run bytes for future simulations, at the cost
+   of storing repeated inputs. Existing citations to mutable paths would still
+   need reconciliation. [gf180-pll sim guide](https://github.com/2AMLogic/gf180-pll/blob/0221efb98ed5803ba36472a3dd51efa7df1ec6f7/sim/README.md)
 
 ## Decision
 
@@ -84,32 +96,55 @@ by the edit being correct or by the netlist being unchanged.
    netlists (`.sp`, `.spice`), `klt sim` requests (`.json`), scripts (`.py`),
    RTL (`.v`) and layouts (`.gds`). The hash creates the obligation, not the
    file type.
-2. **Comment-only edit.** The Erratum is still owed. It may state that the
-   as-run netlist is unchanged, and it supports that with evidence, for a deck
-   the comment-stripped digest at both revisions as PR #322 did, not with the
-   assertion.
+2. **Comment-only edit.** The Erratum is still owed. To say the circuit is
+   unchanged, start with the as-run report. List the deck and its resolved
+   includes with `jq '.environment.netlist_closure' "$report"`. Verify each
+   member's path and raw sha256 at the cited revision, then compare with the
+   proposed revision. With klayout-tools v0.10.0, run
+   `klt sim --check "$report" --root .` from the repo root to compare the raw
+   hashes and normalized netlist identity with the checkout.
+   For example, the RX `pad_ac.report.json` at record
+   `20261027-015751-ace29de` pins `pad_ac.sp`, `rx_term_pad.spice` and
+   `ctle.spice`. An unchanged top-level deck establishes only the first match.
+   For each changed member, cite `git diff "$as_run" "$proposed" -- "$path"`
+   and show that its only changes are prose. Check that includes still resolve
+   to the same files and that port declarations such as `*.iopin` agree.
+   Deleting all `*` lines before hashing hides those declarations. Even the
+   checker's `cosmetic` diagnosis means only that raw bytes changed while
+   `environment.netlist_identity` still matched. If the as-run inputs cannot be
+   recovered or the comparison leaves a change unexplained, record that limit
+   and use item 3 for any figure still relied on.
 3. **Substantive edit.** The record's figures describe the cited, old bytes, and
    the Erratum says so. A figure still relied on is re-run and recorded as a new
    append-only record at the new bytes; the old record is not re-pointed.
-4. **Finding the citing records.** Before editing a pinned file, search for its
-   current hash, not its name: `git grep -l "$(sha256sum <file> | cut -d' ' -f1)"
-   -- '*record.md'`. Records cite inputs by bare filename as often as by
-   repo-relative path, so a hash search is the reliable one.
-5. An already-drifted citation other than the one #322 reconciled is not
-   reconciled by this record. One more is known: six TX records cite
-   `design/tx/netlists/mux2to1_cml.spice` at its pre-`bad094e` hash and five of
-   them carry no Erratum (#325). Reconciling those, and any others, is separate
-   work.
+4. **Finding the citing records.** Hash the Git blob from before the edit.
+   For an uncommitted edit use `HEAD`. For a committed edit use the parent of
+   the first change to that path in the PR. This example finds the ckswing
+   citations even after the edit has landed (run in Bash at the repo root).
+
+   ```bash
+   before=0cb0991^
+   path=sim/tx/tx_mosck_mux2to1_cml_sw100.sp
+   set -o pipefail
+   old_hash=$(git show "$before:$path" | sha256sum | cut -d' ' -f1) &&
+     git grep -l -F "$old_hash" -- '*/record.md' '*records/*.json'
+   ```
+
+   A report hit belongs to its enclosing record. Check each hit against its
+   named input, since distinct paths can contain identical bytes. Also search
+   the records for the path and basename (including a former name on rename)
+   to find citations that already pinned an older revision. Read any Errata
+   for that file to trace its earlier hashes.
+5. **Existing drift.** At `cc01665`, six TX records cited the pre-`bad094e`
+   hash of `design/tx/netlists/mux2to1_cml.spice`. The ckswing Erratum in
+   #322 covered only the decks, so all six netlist citations still needed
+   their own correction. PR #329 appended those Errata for issue #325.
 
 ## Consequences
 
 - `sim/README.md` carries the same rule in one paragraph and links here.
 - `CLAUDE.md` is not edited (agent instructions); a human may fold the sentence
   in after this record ratifies.
-- Nothing enforces the rule. The CI hash check (option 2) stays open and would
-  need a repo-relative path convention in the records plus an Erratum-aware
-  exemption.
-- A file cited by many records costs many Errata: `design/tx/netlists/`
-  `mux2to1_cml.spice` is cited by seven records, six of them at a hash the
-  committed file no longer has (#325). That cost is the point of the rule, and
-  a reason to land a comment fix separately from a netlist change.
+- The editor checks each affected record until CI enforces this rule.
+  Separating a comment fix from a circuit change makes it easier to show
+  which recorded figures still apply.
