@@ -51,22 +51,23 @@ marked **PDK**.
    The library corners sit ~1 Ω outside the p.11 window at each edge and
    envelope it. The two PDK sources therefore do not agree exactly; both are
    recorded, neither is rounded into the other.
-3. **Drawn resistance at the recommended width (arith, derived):** a drawn
-   resistor's value is `rsh · l/(w + DW)`. At the p.11-recommended precision
-   width w = 2 µm, with the target DW = 6 nm (the `r3_cmc` model's own `xw`
-   offset — see cross-check below), folding the p.11 min/max columns of both
-   `rsh` and `DW` into one effective sheet resistance:
+3. **Channel-only envelope at 2 µm (arith, derived).** For a strip of fixed
+   length, the polysilicon body contributes `rsh · l/(w + DW)`. At the p.11
+   recommended drawn width w = 2 µm, pair the low sheet resistance with the
+   widest strip and the high sheet resistance with the narrowest. Express
+   each ratio to the target channel (260 Ω/sq, DW = 6 nm) as an equivalent
+   sheet resistance at target width.
    - low edge: `235/(2.036)` vs `260/(2.006)` → **−10.95 %**, `rsh_eff` =
      235 · 2.006/2.036 = **231.537 Ω/sq**
    - high edge: `285/(1.976)` vs `260/(2.006)` → **+11.28 %**, `rsh_eff` =
      285 · 2.006/1.976 = **289.327 Ω/sq**
 
-   This derived window is what a termination resistor's as-drawn value spans;
-   it is wider than the sheet-only window because DWRPPD is asymmetric
-   (−24/+36 nm). The `r3_cmc` model has no width-delta parameter (`xw` is
-   fixed at 6 nm = the p.11 target), so a simulation can only reach this
-   window by overriding `rsh` with the folded values above — which is what
-   the window members of the RX record do (`corners.params` on `rsh_rppd`).
+   Page 11 specifies the two limits separately and gives no correlation.
+   Pairing opposite limits therefore gives a conservative envelope for the
+   channel contribution. The compact model exposes a width offset, `xw`.
+   The shipped card sets it to 0.006 µm across all three library corners.
+   The two RX window runs keep the width fixed and override `rsh_rppd` to
+   emulate those channel-resistance ratios at this geometry.
 
    Two terms the percentages above exclude. (1) The metal-to-body resistance
    RCRPPD (35 Ω·µm) enters as the model's `rc = rz = rzspec/w` at **each of a
@@ -79,13 +80,10 @@ marked **PDK**.
    [wrapper](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod.lib),
    [r3_cmc equations](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/verilog-a/r3_cmc/r3_cmc.va).)
 
-   **Not established:** whether the fixed contact term *narrows* the as-built
-   percentage span. RCRPPD and TC3NRPPD appear on p.11 as Target only, with no
-   Min/Max, so any contact-term spread is unquantified; the "narrower" statement
-   holds only if that term does not vary with the process corner, which the
-   cited page does not support. The RX bench records measure the loaded
-   impedance on the real model and are the evidence; this note draws no
-   span-narrowing conclusion from the series term.
+   Page 11 gives only targets for RCRPPD and its temperature coefficient
+   TC3NRPPD. The process spread of the contacts, and hence that of the
+   finished termination, remains unknown. The RX bench separately simulates
+   the loaded pad's differential impedance magnitude at 0.1 and 5 GHz.
 
 ## Cross-check: the model card encodes the p.11 target column
 
@@ -96,16 +94,17 @@ the p.11 target column it corresponds to, and `rsh=rsh_rppd` reads the
 corner parameter. The library's nominal model and the process spec's target
 column are the same numbers (observed match, quoted 2026-11-23).
 
-## Reconciliation with R9's cited window (reproduced from p.11)
+## Sheet resistance over R9's temperature range
 
 R9's resistor-corner basis as filed in DR-014 (PR #47 head `8f213e3`, not on
 `main`; the PR's own second-key revision flagged it as non-reproducible) reads
 "untrimmed `rppd` spans about −10.5 %/+11.8 % **over −40…125 °C** … (PDK
-process spec p.11)". The figure **does** reproduce from page 11 alone: it is the
-sheet window multiplied by the p.11 temperature-coefficient pair (TC1 = 170 ppm/K,
-TC2 = 0.4 ppm/K², the values quoted above and carried unchanged in the `r3_cmc`
-card) over R9's own −40…125 °C axis. With `tcr = 1 + dT·(TC1 + dT·TC2)` and
-`dT = T − 27 °C` (`r3_cmc.va`, `tnom` = 27 °C):
+process spec p.11)". The sheet component reproduces the approximate figures.
+Page 11 gives the sheet limits and nominal TC1 and TC2. Appendix A.af on
+page 24 gives the quadratic temperature law and its 300 K reference
+(26.85 °C). The calculation below uses the compact model's default
+`tnom` of 27 °C, with `tcr = 1 + dT·(TC1 + dT·TC2)` and `dT = T − tnom`.
+[Process specification, p. 24](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.doc/doc/SG13G2_os_process_spec.pdf#page=24) · [r3_cmc model](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/verilog-a/r3_cmc/r3_cmc.va)
 
 ```
 tcr(-40) = 1 + (-67)(170e-6 + (-67)(0.4e-6)) = 0.9904056
@@ -117,19 +116,13 @@ high edge: 285/260 x 1.0205016 = 1.118632  -> +11.86 %
 
 That matches −10.5 %/+11.8 % to 0.02 pp / 0.06 pp.
 
-Consequently the three windows this note and the record use — sheet-only
-(−9.62 %/+9.62 %), library corners (−10.00 %/+10.00 %) and the width-delta-folded
-window at 2 µm (−10.95 %/+11.28 %, `rsh_eff` 231.537/289.327 Ω/sq) — are all
-**process-axis only** (temperature 27 °C). They are not a substitute for the
-temperature-inclusive R9 basis: the width-delta fold is an additional as-drawn
-term that DR-014's figure does not include, and the window members of the
-simulation run `temperature_c: [27]` only. The earlier statement in this note that
-the DR-014 figure had "no committed derivation" is withdrawn; this note is a
-citable source for the sheet window and its derivation, and p.11 supports R9's
-cited −10.5 %/+11.8 % as sheet window × p.11 TC pair over −40…125 °C. R9's
-numbers are unchanged here (±10 % target / ±15 % fallback as they stand in
-`spec/target-spec.md`); reconciling the row with this source is the spec-change
-process's business, not this note's.
+The −10.48 %/+11.86 % result covers sheet resistance over −40…125 °C
+using the nominal temperature coefficients. Width variation and the two
+contacts per strip are outside this calculation. The separate 2 µm
+channel envelope (−10.95 %/+11.28 %) is evaluated at 27 °C only. R9's
+proposed DC tolerance still needs pad-level DC results across its specified
+corners. Its return-loss target needs a 100 Ω-referenced SDD11 sweep with
+the extracted pad through 5 GHz.
 
 ## What cites this note
 

@@ -322,9 +322,9 @@ OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/" + f
 # unchanged (l = 0.5015 um, m = 2 strips, l >= the 0.50 um minimum); the recorded
 # AC values are the independent circuit result and stay as recorded.
 RPPD_W, RPPD_L, RPPD_M = "2u", "0.5015u", 2
-# Window edges from the source note: the p.11 min/max rsh and DWRPPD columns
-# folded into one effective sheet resistance at w = 2 um (the r3_cmc model has
-# no width-delta parameter; xw is fixed at the 6 nm target):
+# Channel-only envelope at w = 2 um, pairing opposite p.11 sheet and width limits.
+# The library corners leave the model's xw at 6 nm. The two sheet overrides
+# emulate the resulting channel ratios with the bench width held fixed.
 #   235 * 2.006/2.036 = 231.537,  285 * 2.006/1.976 = 289.327.
 RSH_RPPD_P11_LO = 231.537
 RSH_RPPD_P11_HI = 289.327

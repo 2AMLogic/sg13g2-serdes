@@ -23,11 +23,11 @@ command -v klt >/dev/null 2>&1 || { echo "run_rppd_corners.sh: klt not on PATH" 
 
 # Exclusive reservation: a same-second relaunch refuses instead of overwriting
 # the saved record (issue #202). The -rppd-corners suffix names this run family.
-OUT="$(reserve_record_dir "${HERE}/records" -rppd-corners)" || exit 3
+OUT="$(reserve_sim_record_dir "${HERE}/records" -rppd-corners)" || exit 3
 rc=0
 for req in pad_ac_rppd pad_ac_rppd_p11win; do
   echo "run_rppd_corners.sh: klt sim ${req}.request.json"
-  ( cd "${HERE}" && klt sim --format json --wait-for-capacity 900 \
+  ( cd "${HERE}" && klt sim --backend batch --format json --wait-for-capacity 900 \
       --report-out "${OUT}/${req}.report.json" "${req}.request.json" \
       >/dev/null 2>"${OUT}/${req}.stderr.txt" )
   r=$?

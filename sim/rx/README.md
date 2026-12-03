@@ -13,7 +13,7 @@ pad capacitance and the CTLE load are placeholders, the clock source is ideal.
 | `latch_regen.sp` | clock buffer + latch at 5 GHz: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
 | `pad_ac_rppd.sp` | `pad_ac` with the two ideal 50 Ω termination legs replaced by PDK `rppd` instances (`r3_cmc` OSDI, w=2 µm as p.11 recommends), over the RES library corners ganged with the same-index HBT/CAP/DIO sections (issue #240, R9 gate G1) |
-| `pad_ac_rppd_p11win.sp` | same circuit with `rsh_rppd` overridden to the process-spec p.11 window edges folded at w=2 µm (derived in `spec/sources/rppd-tolerance-window.md`) |
+| `pad_ac_rppd_p11win.sp` | same circuit with two `rsh_rppd` overrides that emulate the conservative channel-only envelope at w=2 µm and 27 °C ([derivation](../../spec/sources/rppd-tolerance-window.md)) |
 | `*.request.json` | `klt sim` requests: HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; the two `*_rppd*` ones add the RES sections and `osdi_preload` |
 | `run_sizing.sh [vce]` | submits the five requests (batch fleet) and writes `records/<id>/`; `vce` suffixes the record id `-vce` (R3 per-device Vce pass, issue #242) |
 | `run_rppd_corners.sh` | submits the two rppd requests (batch fleet) and writes `records/<id>-rppd-corners/` (issue #240) |
@@ -40,7 +40,11 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
-`records/20261123-102613-14d2158` is the newest record and the one the
+The [R9 termination rerun](records/20261203-195028-6589ae1-rppd-corners/record.md)
+reproduces the 27 library corners and two channel-envelope points with hashes
+for the SPICE libraries and compiled models.
+
+`records/20261123-102613-14d2158` is the sizing record the
 behavioural link benches should fit to: it re-runs the four benches of
 `records/20261114-050716-eb34d10` (identical latch verdicts: 0 `error`
 corners, 12 `not_reached`, the nine 1.32 V collector findings unchanged) and
