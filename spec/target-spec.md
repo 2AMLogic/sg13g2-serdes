@@ -34,7 +34,14 @@ only where a row says so (offsets, CDR samplers).
 The Verification column names the check for each target. Circuit benches and
 records are under `sim/rx`, `sim/tx` and `sim/smoke`. The shared benches in
 [`sim/bench/`](../sim/bench/) include the [R6 TX return-loss record](../sim/bench/records/20261112-r6-extracted-pad/record.md)
-and the behavioural link bench. The link bench has no committed end-to-end BER result.
+and the behavioural link bench. Its [R15 output](decisions/DR-011-output.txt)
+reports simulated BER floors for CH-A at 10 Gb/s with recovered-clock jitter.
+For the RTL baseline, the bench could not extrapolate an eye width at BER
+10⁻¹² at any of the 27 corners. For DR-011 candidate 2, the narrowest
+extrapolated eye width was +0.205 UI. Sampler noise and offset, jitter inputs
+and analog loop delay are unfitted. Validation against held-out transistor-level
+results remains open.
+
 Digital evidence includes
 pre-layout STA under `rtl/synth/sta/` and post-route STA, LVS and ERC records
 under `layout/digital/`. DR-016 proposes ratifying the targets only.
