@@ -93,6 +93,17 @@ marked **PDK**.
    edges with −40, 27 and 125 °C at nominal supply and reports loaded pad
    impedance magnitude at 0.1 and 5 GHz.
 
+   A first-order width sweep illustrates the sizing tradeoff. Keep two
+   strips and solve the pinned model above for a 50 Ω leg at 27 °C. At
+   widths of 2, 4 and 10 µm, the strip lengths are 0.503, 1.273 and
+   3.581 µm and contacts contribute 35 %, 17.5 % and 7 % respectively.
+   The deterministic runs omit the statistical card's 3.3 % global
+   sheet-resistance sigma and local sheet and length mismatch. With only
+   0.53 Ω between the lowest simulated 100 MHz value and 90 Ω, the
+   runs cannot establish production yield. Selecting a production geometry
+   needs contact characterization and mismatch analysis.
+   [Global variation](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_stat.lib) · [Mismatch model](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod_mismatch.lib)
+
 ## Current density at the chosen geometry
 
 Page 11 gives a maximum of 1.2 mA/µm for 11 years at 105 °C. With two
@@ -117,10 +128,13 @@ column are the same numbers (observed match, quoted 2026-11-23).
 
 ## Sheet resistance over R9's temperature range
 
-R9's resistor-corner basis as filed in DR-014 (PR #47 head `8f213e3`, not on
-`main`; the PR's own second-key revision flagged it as non-reproducible) reads
+PR #47 renumbered the ratification-scope decision from DR-014 at `8f213e3`
+to DR-016 at `2a8069f`. Its R9 proposal reads
 "untrimmed `rppd` spans about −10.5 %/+11.8 % **over −40…125 °C** … (PDK
 process spec p.11)". The sheet component reproduces the approximate figures.
+It does not bound the finished termination or establish a need to relax R9.
+[DR-016, R9 proposal](https://github.com/2AMLogic/sg13g2-serdes/blob/2a8069f7315b6eba1ae57a87d31c2f9f3eca85df/spec/decisions/DR-016-ratification-scope.md#L67-L71)
+
 Page 11 gives the sheet limits and nominal TC1 and TC2. Appendix A.af on
 page 24 gives the quadratic temperature law and its 300 K reference
 (26.85 °C). The calculation below uses the compact model's default

@@ -31,6 +31,11 @@ for req in pad_ac_rppd pad_ac_rppd_p11win; do
       --report-out "${OUT}/${req}.report.json" "${req}.request.json" \
       >/dev/null 2>"${OUT}/${req}.stderr.txt" )
   r=$?
+  report="${OUT}/${req}.report.json"
+  if [[ -f "${report}" ]]; then
+    jq -f "${HERE}/tools/rppd-report-paths.jq" "${report}" > "${report}.tmp" &&
+      mv "${report}.tmp" "${report}" || rc=1
+  fi
   echo "${req} exit=${r}" | tee -a "${OUT}/exit-codes.txt"
   [[ ${r} -eq 0 ]] || rc=1
 done

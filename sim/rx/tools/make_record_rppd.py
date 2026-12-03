@@ -69,7 +69,7 @@ L = [f"# RX termination rppd corner record {out.name}", "",
      "|---|---|---|",
      "| PDK process spec Rev. 1.2 p.11 s.2.8 (RSRPPD min/target/max) | 235 / 260 / 285 | -9.62 % / +9.62 % |",
      f"| cornerRES.lib sections res_bcs/res_typ/res_wcs | 234.0 / 260.0 / 286.0 | {100 * (234.0 / 260.0 - 1):+.2f} % / {100 * (286.0 / 260.0 - 1):+.2f} % |",
-     "| DR-014 (PR #47 head `8f213e3`) | -- | about -10.5 % / +11.8 % for the sheet term over -40..125 C |", "",
+     "| [DR-016](https://github.com/2AMLogic/sg13g2-serdes/blob/2a8069f7315b6eba1ae57a87d31c2f9f3eca85df/spec/decisions/DR-016-ratification-scope.md#L67-L71) (formerly DR-014 in PR #47) | -- | about -10.5 % / +11.8 % for the sheet term over -40..125 C |", "",
      "The sheet-temperature calculation uses the p.11 limits and nominal coefficients,",
      "the quadratic law on p.24 (A.af) and the compact model's 27 °C reference.", "",
      "## Repository pins", "",
@@ -82,9 +82,11 @@ if (out / "pdk-inputs.sha256").is_file():
     L += ["", "The [run inventory](pdk-inputs.sha256) records SHA-256 hashes for the PDK archive,",
           "SPICE model libraries and compiled OSDI modules. Verify from the repository root",
           f"with `sha256sum -c sim/rx/records/{out.name}/pdk-inputs.sha256` against the run installation."]
-L += ["", "## Runs"]
+L += ["", "## Runs", "",
+      "The requests have no measurement limits. A passing run means ngspice returned the",
+      "requested currents. The grid table separately compares the 0.1 GHz impedance with 90–110 Ω."]
 for name in (MAIN, WIN):
-    line = [l for l in codes if l.startswith(name)]
+    line = [l for l in codes if l.startswith(name + " exit=")]
     r = reports[name]
     L += ["", f"### {name}", "", f"- {line[0] if line else 'no exit code recorded'}"]
     if r is None:

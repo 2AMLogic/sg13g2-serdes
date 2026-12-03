@@ -132,3 +132,7 @@ w = 2 um. Contact spread and correlation of the sheet and width limits are unkno
   extremes beyond the -40/27/125 C axis, and any trim mechanism (#143 owns the
   termination re-point): not simulated.
 - A measured (silicon) termination resistance: does not exist; nothing here is measured.
+
+## Citation update (2026-12-03)
+
+PR #47 renumbered the ratification-scope proposal from DR-014 to DR-016. The sheet-temperature figure in this record refers to the [R9 paragraph in DR-016 at `2a8069f`](https://github.com/2AMLogic/sg13g2-serdes/blob/2a8069f7315b6eba1ae57a87d31c2f9f3eca85df/spec/decisions/DR-016-ratification-scope.md#L67-L71).

@@ -40,6 +40,13 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
+The [R9 temperature sweep](records/20261203-201908-a2a1bd9-rppd-corners/record.md)
+crosses both channel edges with −40, 27 and 125 °C. At 100 MHz the
+lowest loaded impedance is 90.53 Ω at the hot, low-sheet edge and the
+highest is 108.54 Ω at the cold, high-sheet edge. The 27 library cases
+and the two 27 °C edges reproduce the earlier currents at both frequencies.
+The local ngspice 47 run used workspace storage for anonymous temporary files.
+
 The [R9 termination rerun](records/20261203-195028-6589ae1-rppd-corners/record.md)
 reproduces the 27 library corners and two channel-envelope points with hashes
 for the SPICE libraries and compiled models.
