@@ -71,8 +71,10 @@ and a declared compute budget. Multi-corner and Monte Carlo runs go through
 
 **G3 status (2026-11-21).** After one bounded timing-closure round the routed
 word domain still has −0.73221 ns setup slack at `slow_1p08V_125C` on the
-1.6 ns clock. This meets the B3 stop condition. Selecting the 32:1 fallback
-requires a superseding decision record.
+1.6 ns clock. G3 has triggered the B3 fallback. R2 therefore leaves the
+16:1 / 625 MHz CMOS word operating point **OPEN**. B3 keeps the 10 Gb/s line
+rate with a 32-bit word at 312.5 MHz. A superseding decision record must select
+the word architecture before it can enter the ratified scope.
 [Routed timing record](../layout/digital/records/2026-11-21-eec180f/record.md) ·
 [DR-008](decisions/DR-008-stage-boundaries.md)
 

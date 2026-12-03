@@ -1,7 +1,7 @@
 # DR-016: Scope of the target-spec ratification
 
 - **Status**: proposed (ratification is the operator's act on merge)
-- **Date**: 2026-11-30 (revised three times: 2026-11-01 after the first two-key review, 2026-11-23 after the second and the operator's send-back, 2026-11-30 after the third)
+- **Date**: 2026-12-03 (latest revision after EE review of `a6637bf`)
 - **Decided by**: Builder agent, issue #44; the decision is the operator's
 - **Fixes rows**: R2, R3, R9 (corrections of unratified rows, see Revision; no other row changes)
 
@@ -28,7 +28,7 @@ whether to ratify. Each key defines its review procedure and verdict marker.
 
 - **Ratify everything as one block, targets and evidence alike.** Rejected:
   sizing simulations and pre-layout and routed timing analyses exist. Several
-  miss their targets, including R2 at the slow 1.08 V corner (G3 below).
+  miss their targets, including R2 at the slow 1.08 V corner (DR-016/G3 below).
 - **Ratify a subset of rows.** Rejected for this PR: the rows are coupled
   (R1/R14/R15 fix the link; R10/R12 depend on R14), and a partial ratification
   can be requested by the operator or a key verdict row by row without
@@ -47,24 +47,23 @@ measured FAIL against a ratified number):
 - **R2**: the first draft said CMOS ≤ 625 MHz, but a 16:1 tree has DDR stages at
   625 MHz / 1.25 Gb/s per wire (S1, 0.8 ns transfer interval), 1.25 GHz /
   2.5 Gb/s (S2) and 2.5 GHz / 5 Gb/s (S3), and `design/rx/netlists/rx_top.spice`
-  hands 5 Gb/s streams to CMOS through `lvl_cml2cmos`. R2 now ratifies only
-  5 GHz CML (S4, driver, RX front end, 4 latches, 5 GHz clock path), the
-  625 MHz CMOS 16-bit word domain (625 Mb/s/wire, 1.6 ns period) and the
-  16:1 / 16-bit shape; S1 (625 MHz DDR, 1.25 Gb/s/wire), S2 (1.25 GHz), S3
-  (2.5 GHz), the divided clock path below 5 GHz and the level conversion are
+  hands 5 Gb/s streams to CMOS through `lvl_cml2cmos`. This revision proposed
+  5 GHz CML (S4, driver, RX front end, four latches and the 5 GHz clock path)
+  and a 16-bit CMOS word at 625 MHz. The latter operating point was reopened
+  after routed timing failed (see Decision). S1 (625 MHz DDR, 1.25 Gb/s/wire),
+  S2 (1.25 GHz), S3 (2.5 GHz), the divided clock path below 5 GHz and the level conversion are
   **OPEN**, with the gate: a per-stage clock- and data-rate list and
   stage-specific PVT post-layout STA or SPICE timing evidence for any
   serializer/deserializer stage proposed in CMOS (≥ 1.25 Gb/s/wire, including
   S1's 0.8 ns interval, or clocked at ≥ 1.25 GHz).
-- **R3**: "no collector node > 1.32 V" equals the +10 % rail, so a rail-loaded CML
-  stage fails it by construction and the committed RX and TX records exceed it.
+- **R3**: the former 1.32 V collector-node ceiling equals the +10 % rail,
+  leaving no margin for overshoot on a rail-loaded collector.
   BVCEO is a collector–emitter limit, so R3 is restated as Vce ≤ 1.26 V
   (90 % of the 1.4 V `npn13G2` BVCEO, arithmetic) on every device at every corner,
   transients included, with the reverse-Vbe ≤ 1.0 V clause unchanged. This is
   option 3 of the TX collector-ceiling record (`DR-005-tx-collector-ceiling-at-plus-10pct-supply`),
-  which records it only as "the alternative the operator may choose". **No committed
-  artifact records that the operator selected it**; the 1.26 V margin and the choice of
-  option 3 are both proposals for the operator to confirm on merge.
+  which records it only as "the alternative the operator may choose". The
+  current decision defers the numerical margin for driven bases.
 - **R9**: untrimmed `rppd` spans about −10.5 %/+11.8 % over the row's corners
   (PDK process spec p.11), outside ±10 %. The target becomes ±15 % untrimmed
   with no resistance-tolerance fallback proposed; ±10 % moves to stretch and needs
@@ -101,21 +100,27 @@ record and the evidence statements:
 - **R9 citation.** The "-10.5 %/+11.8 %, PDK process spec p.11" figure cannot be
   reproduced from anything committed in this repo (no PDK copy, no record), and
   the RX design uses an ideal resistor. The row now says so; the ±15 % target is
-  unchanged and is a proposal until gate G1 closes. The −10 dB SDD11 target has no
+  unchanged and is a proposal until gate DR-016/G1 closes. The −10 dB SDD11 target has no
   supporting record: the pad record covers capacitance only, and a ±15 %
   termination alone gives |Γ| ≈ 0.07 (≈ −23 dB), so SDD11 is set by pad
-  capacitance (gate G4).
+  capacitance (gate DR-016/G4).
 
 ### Gates that keep rows at "target only"
 
+DR-016/G1–G4 below track evidence for individual rows. The validation plan
+uses its own G1–G6 for the bounded tests and their stop conditions.
+
 | Gate | Row | What closes it |
 |---|---|---|
-| G1 | R9 | A committed source for the `rppd` window (quoted PDK table or a derivation), plus an `rppd` model run on the RX side over resistor corners |
-| G2 | R3 | Extract per-device Vce and reverse Vbe, including transient peaks, for every RX and TX HBT over PVT-full. The simulated grids cover only part of that set. |
-| G3 | R2 | Identify the domain, clock and per-wire data rate of each stage. Provide stage-specific PVT post-layout STA or SPICE timing evidence for any serializer/deserializer stage proposed in CMOS (≥ 1.25 Gb/s/wire, including S1's 625 MHz DDR / 0.8 ns transfer interval, or clocked at ≥ 1.25 GHz) and for the level converter. Keep the 625 MHz SDR word domain (1.6 ns period) and the simulated cell-level converter benches distinct; the routed 625 MHz word domain meets the validation plan’s B3 stop condition below. |
-| G4 | R9 | An S-parameter or AC record of termination plus extracted pad for SDD11 to 5 GHz (pad capacitance now exists in DR-012 for R18) |
+| DR-016/G1 | R9 | A committed source for the `rppd` window (quoted PDK table or a derivation), plus an `rppd` model run on the RX side over resistor corners |
+| DR-016/G2 | R3 | Record transient Vce and reverse-Vbe peaks for every RX and TX HBT over PVT-full. Check the simultaneous device bias and current against the model ranges below. Closure also requires the operator’s input envelope and stress limits. |
+| DR-016/G3 | R2 | Identify the domain, clock and per-wire data rate of each stage. Provide stage-specific PVT post-layout STA or SPICE timing evidence for any serializer/deserializer stage proposed in CMOS (≥ 1.25 Gb/s/wire, including S1's 625 MHz DDR / 0.8 ns transfer interval, or clocked at ≥ 1.25 GHz) and for the level converter. The word operating point requires a separate disposition under validation-plan G3. A cell-level converter simulation covers neither word-domain STA nor the integrated seam. |
+| DR-016/G4 | R9 | An S-parameter or AC record of termination plus extracted pad for SDD11 to 5 GHz (pad capacitance now exists in DR-012 for R18) |
+| R4 loaded swing | R4 | Demonstrate at least 500 mVppd into 100 Ω with the R18 pad model on PRBS-7 across PVT-full. |
+| R10 CTLE peaking | R10 | Demonstrate the 0–10 dB range at 5 GHz across at least eight settings over PVT-full, and record the combined channel, FFE and CTLE pulse response. |
+| Validation-plan G5 | R18 | Demonstrate at most 100 fF per signal pad including ESD at 5 GHz across PVT-full. A value above 150 fF triggers the plan’s fallback review. |
 
-**G2 — TX stress coverage.** The six TX sizing decks each passed 9/9 corners.
+**DR-016/G2 — TX stress coverage.** The six TX sizing decks each passed 9/9 corners.
 The highest Vce in the per-device table was 1.0716 V on the FFE driver’s
 `qtp0`–`qtp2`, below the proposed 1.26 V bound. The four HBTs in
 `mux2to1_cml` have stress results at 45 of the 135 PVT-full points. Two
@@ -125,14 +130,16 @@ the former 1.32 V ceiling). The TX `ffe_en` and `tx_lvl_cml2cmos` cells
 contain no HBT, so R3 Vce applies to neither cell.
 [TX Vce record and erratum](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
 
-**G2 — RX stress coverage.** On the 27-point HBT grid, the worst quiescent
+**DR-016/G2 — RX stress coverage.** On the 27-point HBT grid, the worst quiescent
 `ctle_op` Vce was 1.0285 V on `ctle.qfa` and `ctle.qfb` at
 `hbt_wcs`/1.080 V/−40 °C. In the driven `ctle_tran` bench, **1.309 V exceeds
 R3's proposed 1.26 V bound** at `hbt_wcs`/1.320 V/−40 °C with the `hi`
 input. That 800 mVppd input assumes the R4 stretch TX swing and zero channel
-loss. R8 specifies only a minimum RX input swing. The design therefore
-misses the proposed bound at that drive level, and the maximum in-scope input
-swing and the 90 % open-base BVCEO derating remain operator decisions.
+loss. R8 specifies only a minimum RX input swing. The bench grades Vce against 1.4 V. Seven code/device maxima at that corner
+exceed the candidate 1.26 V ceiling. The worst occurs as one side switches
+off. The voltage peak alone gives no simultaneous collector-current density.
+The maximum in-scope swing and the applicability of the 90 % open-base
+BVCEO derating remain operator decisions.
 [Quiescent Vce table](../../sim/rx/records/20261123-025159-fedf656-vce/record.md) ·
 [Driven CTLE record](../../sim/rx/records/20261123-102613-14d2158/record.md)
 
@@ -140,11 +147,22 @@ R3 also leaves two questions open for the operator. The record gives no
 device-specific basis for applying 90 % of open-base BVCEO to these driven
 bases, and the proposed maximum Vce sets no minimum headroom at the low rail.
 At 1.08 V and −40 °C, the simulated predriver and main driver tails reach
-0.0487 V and 0.0959 V respectively. The HBT model’s validity in that region
-remains unverified.
+0.0487 V and 0.0959 V respectively. Both fall below the regular `npn13G2` VBIC card’s
+0.4 V lower characterization bound. These results identify a headroom risk.
 [TX headroom comparison](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
 
-**G3 — 625 MHz word domain.** Pre-layout STA at `typ_1p20V_25C` gave
+For DR-016/G2, record simultaneous Vce, Vbe and Ic/Nx at each device’s
+voltage and current extrema, including switching and cutoff. Check the
+trajectory against the card’s stated ranges of 0.4–2.0 V Vce, 0.65–0.96 V
+Vbe, Ic < 3 mA per emitter stripe, Nx = 1–10 and −40 to 125 °C.
+The card separately declares `vce_max = 1.6` V. Neither that parameter nor
+the characterization range establishes a safe driven-base operating limit.
+Any excursion outside the model range, or a missing current trace, leaves
+the gate open pending applicable device evidence or a design change.
+[Pinned PDK revision](../../sim/pdk.json) ·
+[IHP regular npn13G2 model, characterization ranges and voltage limit](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_hbt_mod.lib#L25-L54)
+
+**DR-016/G3 — 625 MHz word domain.** Pre-layout STA at `typ_1p20V_25C` gave
 +0.014 ns setup slack (630.5 MHz, 0.9 % margin) with an ideal clock,
 no uncertainty or SPEF, and 43 unconstrained endpoints.
 [Pre-layout STA report](../../rtl/synth/sta/serdes_digital_top.sta.json)
@@ -153,10 +171,11 @@ The six-corner post-route STA used the same 1.6 ns word clock. After one
 bounded timing-closure round, setup slack was +0.13280 ns at `typ_1p20V_25C`
 and +0.13260 ns at `slow_1p35V_125C`. At **`slow_1p08V_125C`** it improved
 from −1.00712 ns to **−0.73221 ns**, with total negative setup slack of
-−108.556 ns. Hold slack was at least +0.09988 ns in all six corners.
-The residual setup miss triggers validation-plan G3’s stop condition for B3.
-R2 still proposes 625 MHz. Adopting B3 (32:1 at 312.5 MHz) requires a
-superseding decision record.
+−108.556 ns and 394 setup violations. This sweep used estimated routing
+parasitics (`spef_sta: null`). Hold slack was at least +0.09988 ns in all six
+corners. The setup miss triggers validation-plan G3’s B3 stop condition.
+The 16:1 / 625 MHz CMOS word operating point is **OPEN**. B3 would maintain
+10 Gb/s with 32 bits at 312.5 MHz and requires a superseding decision record.
 [Routed STA report, `corners[]`](../../layout/digital/records/2026-11-21-eec180f/report.json) ·
 [Baseline and closure round](../../layout/digital/records/2026-11-21-eec180f/record.md) ·
 [Validation plan §4](../validation-plan.md#4-bounded-validation-and-resource-plan) ·
@@ -207,30 +226,31 @@ no row is relaxed.
   (target-spec status line, R2, R3, R9, the breakdown note, the `spec/README.md`
   index). Citations of `DR-015` in `spec/clock-requirement.md` and `sim/tx/README.md`
   mean the mux-clock-swing record and are untouched.
-- **G2 disclosure.** Gate G2 now compares the driven Vce figure with R3's own bound
-  (see G2) and cites the updated TX Vce record and erratum.
+- **DR-016/G2 disclosure.** Gate DR-016/G2 now compares the driven Vce figure with the candidate 1.26 V bound
+  (see DR-016/G2) and cites the updated TX Vce record and erratum.
 - **Companion document.** `spec/validation-plan.md` said there is no completed
   transistor-level corner run in the repo; records under `sim/rx/records` and
   `sim/tx/records` now exist (simulated, 27-point or 54-corner grids, not measured).
   The sentence is corrected there.
 - **R3 operator selection.** The record no longer says the operator chose option 3;
   nothing committed shows that (see the R3 bullet above).
-- **R2 625 MHz clause and S1 DDR stage.** G3 records the pre-layout estimate, the routed
-  slow-corner setup miss and the validation plan’s B3 stop condition, and R2 and G3 mark
+- **R2 625 MHz clause and S1 DDR stage.** DR-016/G3 records the pre-layout estimate, the routed
+  slow-corner setup miss and the validation plan’s B3 stop condition, and R2 and DR-016/G3 mark
   S1 (625 MHz DDR, 1.25 Gb/s per wire, 0.8 ns transfer interval) and the divided clock
   path below 5 GHz **OPEN** alongside S2 and S3 so CMOS cannot be assigned to S1 without
   stage-specific PVT timing evidence.
 - **RX evidence citation.** The RX non-regeneration and Vce evidence now cites the
-  newer record, which grades the binding failure as a `swing` limit, and G2 no longer
+  newer record, which grades the binding failure as a `swing` limit, and DR-016/G2 no longer
   says RX records lack Vce.
 - **Clock-interface delta and DR-015.** §Decision lists the post-`dd31205` `DR-015`
   updates to `spec/clock-requirement.md` and defers its 0.4 Vpp/side (0.8 Vpp
   differential) loaded-mux swing lower bound as an **OPEN** exception because switching
   still fails at `ss_wcs`, 1.08 V. R9's resistance-tolerance fallback is dropped
-  (±15 % becomes the target while G1 is open, not the untrimmed PDK window); the
+  (±15 % becomes the target while DR-016/G1 is open, not the untrimmed PDK window); the
   independent ≤ −8 dB SDD11 fallback is kept as in the base row.
 
-The EE review also identified misses against R4, R10 and R18.
+The following results keep the R4 loaded-swing, R10 CTLE-peaking and
+validation-plan G5 gates open, respectively.
 
 - **R4.** The lowest steady differential TX pad swing at 1.08 V was 123.8 mVppd
   against 500 mVppd. R4 calls for a loaded PRBS-7 transient over PVT-full.
@@ -243,6 +263,12 @@ The EE review also identified misses against R4, R10 and R18.
   119.5–125.9 fF per leg at 5 GHz, above the 100 fF target. This lower-bound
   model stays below the validation plan’s 150 fF fallback trigger.
   [DR-012 pad model](DR-012-pad-cap-extracted-r18.md)
+
+## Revision after the EE review of 2026-12-01
+
+R2 leaves the 625 MHz CMOS word operating point OPEN after the routed timing
+miss. The evidence gates above now distinguish timing of the word domain from
+timing of each DDR stage and specify the HBT model checks required for R3.
 
 ## Decision
 
@@ -262,7 +288,7 @@ ratified by this PR; DR-001 to DR-004 and `spec/channel/` are unchanged since
 
 - `spec/target-spec.md` rows R1–R22 (R2, R3, R9 as revised), their targets, fallbacks (5 Gb/s) and
   stretch values (12.5 Gb/s), and the binding conditions and corner sets
-  written in the rows.
+  written in the rows, subject to the R2 and R3 deferrals below.
 - `spec/clock-requirement.md` as the clock interface this block needs from a
   sibling and the comparison against `sg13g2-vco`, `sg13g2-pll` and the LC PLL
   canary, **except** the `0.4 Vpp per side (0.8 Vpp differential)` loaded TX mux
@@ -276,35 +302,43 @@ ratified by this PR; DR-001 to DR-004 and `spec/channel/` are unchanged since
   into the clock buffer, graded at the receiver's stated load) and the conclusion
   that no sibling is a complete clock provider today are included.
 - `spec/channel/` CH-A and CH-B as the declared channel (DR-004).
-- DR-001 to DR-004, as the reasoning behind the rows. DR-001 §Decision 3 and its
-  16:1 table still say the last two stages are CML and the boundary is at the first
-  divided clock; R2 as revised supersedes that wording until a per-stage record
-  exists (a new record will say so). DR-003 §Decision ("no collector node may
+- DR-001 to DR-004, as the reasoning behind the rows. R2 supersedes DR-001 §Decision 3 and its
+  16:1 table on stage assignments. DR-001 §Decision 4’s 16-bit word at 625 MHz
+  is also excluded under the R2 deferral below. DR-003 §Decision ("no collector node may
   exceed 1.32 V", 94 % of BVCEO) and its Consequences line ("A CML rail above
   1.32 V needs a superseding record") still carry the old ceiling; R3 as revised
-  (Vce ≤ 1.26 V, 90 % of the 1.4 V BVCEO, transients included) supersedes that
-  node-to-ground ceiling until a superseding record exists. DR-003 is append-only
+  supersedes that node-to-ground criterion with per-device stress extraction.
+  The candidate 1.26 V ceiling is deferred below. DR-003 is append-only
   and is not edited in place. DR-003's claim that the stack (tail + pair + load)
   fits 1.2 V CML at 0.3–0.5 Vppd is excluded from ratification. At 1.08 V the
   RX latch regenerates but misses its 0.25 V decision level in six corners.
-  The TX tail headroom at the same rail is documented in G2 above.
+  The TX tail headroom at the same rail is documented in DR-016/G2 above.
   [RX latch swing record](../../sim/rx/records/20261123-102613-14d2158/record.md)
 
-**R3 numerical ceiling: deferred to the operator.** Ratifying R3 ratifies the
-Vce/reverse-Vbe extraction method and the corner set, not the 1.26 V figure. Three
+**R2 word operating point deferred.** The 5 GHz CML assignments in R2 are in
+scope. Validation-plan G3 has triggered B3, so neither the 16:1 / 625 MHz CMOS
+operating point nor B3 (32:1 / 312.5 MHz) is selected by this ratification.
+A superseding decision record must select B3 or justify retaining 16:1 with
+routed setup and hold closure across the specified corners at 1.6 ns. The
+DDR stages, divided clock path and level conversion each retain their own
+timing evidence requirement under DR-016/G3.
+
+**R3 numerical ceiling: deferred to the operator.** Ratifying R3 adopts the
+per-device stress and model-validity checks in DR-016/G2 and the corner set.
+The 1.26 V candidate remains outside this ratification. Three
 choices await the operator and are not made by an agent: (a) the maximum in-scope
 RX input swing (the 800 mVppd, zero-loss drive that reaches 1.309 V at
 `hbt_wcs`/1.320 V/−40 °C, or a smaller envelope); (b) whether the 90 % derating of
 open-base BVCEO applies to driven bases; (c) the ceiling itself and any
-low-rail headroom floor. Until they are set, G2 stays open and R3 stays target
+low-rail headroom floor. Until they are set, DR-016/G2 stays open and R3 stays target
 only. Once set, a driven-input Vce above the chosen ceiling inside the chosen
-envelope **fails G2**: the fix is a design change or a superseding record, not a
-relaxed R3, and the failing corner and device are cited in the G2 record.
+envelope **fails DR-016/G2**: the fix is a design change or a superseding record, not a
+relaxed R3, and the failing corner and device are cited in the DR-016/G2 record.
 
 This record does **not** ratify: any measured or simulated result, any BER or eye
 figure (never "measured", DR-002), DR-005 to DR-015 (including DR-015's
 0.4 Vpp/side loaded-mux swing bound in `clock-requirement.md`), or any numeric
-target change other than the R3 (Vce ≤ 1.26 V, with the deferral below) and R9
+target change other than the R3 (Vce ≤ 1.26 V, with the deferral above) and R9
 (±15 % untrimmed target, no resistance-tolerance fallback, ±10 % trimmed stretch,
 SDD11 ≤ −8 dB fallback kept) proposals above. Apart from the R2,
 R3 and R9 corrections above, no parameter-table target, corner, fallback or
