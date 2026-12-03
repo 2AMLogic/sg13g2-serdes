@@ -11,6 +11,11 @@ PROCESS_SECTIONS = (
     ("hbt_wcs", "cap_wcs", "dio_ss"),
 )
 
+# The supply and temperature axes of the 27-point grid. sim/tx/make_tb.py bakes a
+# section into each deck and sweeps these two directly instead of corner_axes().
+SUPPLY_V = [1.08, 1.2, 1.32]
+TEMPERATURE_C = [-40, 27, 125]
+
 
 def corner_axes(debug=False):
     """Build the 27-point crossed grid, or its single typical debug point."""
@@ -28,6 +33,6 @@ def corner_axes(debug=False):
             }
             for hbt, cap, dio in sections
         ],
-        "temperature_c": [27] if debug else [-40, 27, 125],
-        "supply_v": {"vdd": [1.2] if debug else [1.08, 1.2, 1.32]},
+        "temperature_c": [27] if debug else TEMPERATURE_C,
+        "supply_v": {"vdd": [1.2] if debug else SUPPLY_V},
     }
