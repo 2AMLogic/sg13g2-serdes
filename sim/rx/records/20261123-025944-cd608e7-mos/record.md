@@ -166,3 +166,13 @@ out=$(mktemp -d)
 klt sim --backend batch --format json --wait-for-capacity 900 \
   --report-out "$out/lvl_cml2cmos.report.json" lvl_cml2cmos.request.json
 ```
+
+**Erratum (2026-12-03, PR #254).** The "Circuit" line under Pins says the
+`Xlvl_d180`, `Xlvl_e90` and `Xlvl_e270` instances are "the same cell on
+equivalent latch outputs ... so this one instance stands for the four". That
+overstates the record. The simulated configuration is the `d0`-phase sizing
+bench only (latch clocked by `b0/b180`, one converter, 20 fF). The other three
+latches in `rx_top.spice` use `b180/b0`, `b90/b270` and `b270/b90` against the
+same `dp/dn` data, so their sampling instants differ by 50 ps or more
+relative to a data transition at 5 GHz. Latch-output swing and hold-edge delay
+at those alignments are unverified. The measured figures above are unchanged.

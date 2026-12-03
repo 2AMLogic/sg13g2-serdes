@@ -64,8 +64,9 @@ L = [f"# RX MOS-cell sizing record {out.name}", "",
          for c in ("latch_cml", "clk_buf_quad", "lvl_cml2cmos")),
      "- Circuit: the `latch_regen` deck (clock buffer + `latch_cml`) with one `lvl_cml2cmos` on `qp`/`qn`, "
      "as `Xlvl_d0` sits on `Xlat_d0` in `design/rx/netlists/rx_top.spice`. `Xlvl_d180`, `Xlvl_e90` and "
-     "`Xlvl_e270` are the same cell on equivalent latch outputs (same clock amplitude and buffering), "
-     "so this one instance stands for the four.",
+     "`Xlvl_e270` are the same cell, but their latches sample other clock phases (b180/b0, b90/b270, "
+     "b270/b90). This record is the d0-phase sizing bench only; latch-output swing and hold-edge "
+     "delay at the other three phase alignments are unverified.",
      "- Input stimulus: ideal 5 GHz four-phase clock, +-150 mV per phase about 0.8333 vdd, ideal quadrature "
      "and 50 % duty. The two data legs swing ±10 mV with opposite polarity (±20 mV differential, "
      "40 mV peak to peak), with a transition every 200 ps and a 400 ps period. The latch output `qp`/`qn` is "

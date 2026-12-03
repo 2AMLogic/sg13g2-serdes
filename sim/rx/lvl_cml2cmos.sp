@@ -3,8 +3,10 @@
 * Stimulus and rate: the latch_regen bench below (ideal 5 GHz four-phase clock,
 * +-20 mV differential data), so qp/qn carries the 1010 stream of a 5 Gb/s per-wire sampler
 * output (200 ps per bit) at the latch's own swing and common mode. One
-* lvl_cml2cmos sits on qp/qn as Xlvl_d0 does in design/rx/rx_top.spice;
-* Xlvl_d180, Xlvl_e90 and Xlvl_e270 are the same cell on equivalent latch outputs.
+* lvl_cml2cmos sits on qp/qn as Xlvl_d0 does in design/rx/rx_top.spice: this is
+* the d0-phase sizing bench (latch clocked by b0/b180). Xlvl_d180, Xlvl_e90 and
+* Xlvl_e270 are the same cell, but their latches sample other clock phases and
+* swing/hold-edge delay at those phases are UNVERIFIED by this bench.
 * Load on d0: 20f to ground (assumption: the CMOS deserializer behind it does not
 * exist yet). The converter supply goes through the 0 V source Vddc so its current
 * is read alone. Threshold nodes: vdd/2 (on), 90 % (n90) and 10 % (n10) of vdd.
