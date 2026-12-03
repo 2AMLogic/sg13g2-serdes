@@ -11,9 +11,7 @@ design/rx/netlists/, so they follow the schematics: max collector voltage,
 max Vce (against BVCEO 1.4 V, issue #242) and max reverse Vbe of every HBT.
 Everything measured here is sizing evidence, not a spec result.
 """
-import json
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +19,7 @@ SIM = os.path.join(HERE, "..")
 NET = os.path.join(SIM, "..", "..", "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(SIM, "..", "tools"))
+from gen_common import ngspice_request, write_pair  # noqa: E402
 from hbt_corners import HBT_LIB, CAP_LIB, DIO_LIB, corner_axes  # noqa: E402
 
 VC_MAX = 1.32   # DR-003: no HBT collector node above this
@@ -109,17 +108,9 @@ def stress_meas(inst, cell, portmap, prefix, kind, vce=True, vce_first=False):
 
 
 def request(netlist, analysis, measurements, corners, extra_options=None, lib=HBT_LIB):
-    opts = {"stage_model_inputs": True, "timeout_s": 120, "keep_artifacts": False}
-    opts.update(extra_options or {})
-    return {
-        "engine": "ngspice",
-        "netlist": netlist,
-        "models": {"pdk": "ihp-sg13g2", "lib": lib},
-        "corners": corners,
-        "analysis": analysis,
-        "measurements": measurements,
-        "options": opts,
-    }
+    opts = dict(extra_options or {})
+    return ngspice_request(netlist, lib, corners, analysis, measurements,
+                           opts.pop("timeout_s", 120), **opts)
 
 
 # ---------------------------------------------------------------- CTLE bench
@@ -559,12 +550,8 @@ def main(argv):
 
 def write_bench(out, name, body, ana, meas, corners, extra_options=None, lib=HBT_LIB):
     rel = os.path.relpath(NET, out)
-    with open(os.path.join(out, name + ".sp"), "w") as f:
-        f.write(body.replace("../../design/rx/netlists", rel))
     req = request(name + ".sp", ana, meas, corners, extra_options, lib)
-    with open(os.path.join(out, name + ".request.json"), "w") as f:
-        json.dump(req, f, indent=2)
-        f.write("\n")
+    write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
 
 
 if __name__ == "__main__":

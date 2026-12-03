@@ -12,13 +12,20 @@ spec is not ratified (issue #2), so nothing in [`spec/`](spec/README.md) binds
 design work yet. The analog partition has TX and RX CML schematics in
 [`design/`](design/) with simulated PVT corner records under [`sim/`](sim/README.md).
 The [analog top](layout/analog/top/records/2026-11-12-0193777/record.md)
-has placed cells, with inter-cell routing still outstanding. Within individual cells,
-the [RX level converter](layout/analog/rx/records/2026-11-23-9f3e17c/record.md)
-is routed, and each [TX pad net](layout/analog/pads/records/2026-11-12-fc8a7fa/record.md)
+(`serdes_analog_top`) places the TX and RX core and pad cells and is DRC-clean
+under the curated `sg13g2` deck, with inter-cell routing still outstanding.
+Separately, the per-cell records route the
+[TX](layout/analog/tx/records/2026-11-23-4e3c174/record.md) and
+[RX](layout/analog/rx/records/2026-11-23-9f3e17c/record.md) level converters end
+to end; the other five TX CML core cells are placement and pins only, and the
+three HBT RX core cells have only partial intra-cell routing, none with a
+cell-level DRC or LVS claim. Each
+[TX pad net](layout/analog/pads/records/2026-11-12-fc8a7fa/record.md)
 connects its seam resistor, ESD diodes and bondpad. The digital partition has
 CMOS RTL in [`rtl/`](rtl/), cocotb benches, and an append-only synthesis and
-routing record under `layout/digital/`. The two partitions are not assembled
-into a top-level block, and nothing has been fabricated or measured. The T1 evidence position
+routing record under `layout/digital/`. The analog and digital partitions are
+not assembled into a single top-level block, and nothing has been fabricated
+or measured. The T1 evidence position
 of record is
 [`manifests/sg13g2-serdes.signoff.json`](manifests/sg13g2-serdes.signoff.json)
 (`t1_met_count` of `t1_item_count`) — read the counts from that file rather
@@ -81,16 +88,18 @@ measured silicon. **Current position: pre-spec** — the first rung is the
 operator's ratification and it has not happened, so every later rung is
 reached only provisionally, against PROPOSED rows that can still change: the
 TX and RX blocks have PVT corner records, the behavioural link benches run
-over the declared channel model, and the digital partition is synthesized and
-routed. Which T1 items that actually satisfies is in the signoff record cited
-above, not here.
+over the declared channel model, the digital partition is synthesized and
+routed, and the pad cells and the placed analog top are DRC-clean under the
+curated `sg13g2` deck — the `pads DRC-clean` rung, and no further: the
+`assembled and LVS-clean` rung is not reached. Which T1 items that actually
+satisfies is in the signoff record cited above, not here.
 
 ## Repo layout
 
 ```
 spec/          target spec (PROPOSED, issue #2) + decision records
-rtl/           PRBS, serializer/deserializer control, CDR logic
-verification/  cocotb testbenches
+rtl/           PRBS, serializer/deserializer control, CDR logic; cocotb benches in tests/
+verification/  T1 item 9 testbench inventory (generated from sim/bench/benches.json)
 design/        analog schematics (CML stages, driver, CTLE, latches)
 sim/           testbenches + PVT corner results (ngspice), link-level eye studies
 layout/        GDS + DRC/LVS reports, including the pad cells

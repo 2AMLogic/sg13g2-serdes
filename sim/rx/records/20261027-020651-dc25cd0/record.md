@@ -181,3 +181,18 @@ Time from the clock edge that closes the sample phase to |q| = 0.25 V (about 85 
 - Sampler offset and noise (Monte Carlo, DR-002), CDR, link behaviour, clock duty/quadrature error (R20 +-1 %, +-2 deg) and mismatch: not simulated.
 - Full PVT-full grid (135 points): not run; only the 27-point HBT-family grid (MOS corners absent), `hbt_*` sections ganged with `cap_*` and `dio_*`. The spec's 7-point PVT-edge set is a subset of it.
 - Unconfirmed: the +-10 % supply tolerance is a proposal (DR-003); temperature -40/27/125 C is a proposal.
+
+## Erratum (2026-12-01, issue #299, PR #307)
+
+This record describes the latch input as "+-10 mV differential input". The
+deck (`sim/rx/latch_regen.sp`, since its first commit `ace29de`) drives the
+two input legs with opposite-polarity +-10 mV sources, so the differential
+stimulus is **+-10 mV per leg, i.e. +-20 mV differential (40 mV peak to
+peak)**, with a transition every 200 ps and a 400 ps period. The original
+wording therefore understates the differential swing 2x. Only this prose is
+affected: the decks, reports and numbers are unchanged, and nothing was
+re-simulated (the runs used the stimulus described here). The same
+correction for the deck comment, the HBT renderer and the MOS record is
+PR #254 (issue #241); this erratum is appended to the nine records that
+predate it. The original text above is unchanged.
+
