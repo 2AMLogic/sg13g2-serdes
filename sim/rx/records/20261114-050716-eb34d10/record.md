@@ -225,3 +225,18 @@ HBTs (Vc, Vce, reverse Vbe; both input levels, all codes, the same 27-corner
 grid) are in `records/20261123-102613-14d2158` (superseding `records/20261123-050201-5214c04`, whose single-polarity stimulus under-stressed half the pair; see its Erratum); nothing there exceeds a
 DR-003 limit. This paragraph is an appended pointer; the original text above
 is unchanged.
+
+## Erratum (2026-12-01, issue #299, PR #307)
+
+This record describes the latch input as "+-10 mV differential input". The
+deck (`sim/rx/latch_regen.sp`, since its first commit `ace29de`) drives the
+two input legs with opposite-polarity +-10 mV sources, so the differential
+stimulus is **+-10 mV per leg, i.e. +-20 mV differential (40 mV peak to
+peak)**, with a transition every 200 ps and a 400 ps period. The original
+wording therefore understates the differential swing 2x. Only this prose is
+affected: the decks, reports and numbers are unchanged, and nothing was
+re-simulated (the runs used the stimulus described here). The same
+correction for the deck comment, the HBT renderer and the MOS record is
+PR #254 (issue #241); this erratum is appended to the nine records that
+predate it. The original text above is unchanged.
+

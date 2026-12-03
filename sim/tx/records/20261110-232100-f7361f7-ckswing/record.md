@@ -168,3 +168,97 @@
 | tt_typ/1.320V/-40C | fail | 0.2746 | -0.2745 | 0.5491 |
 | tt_typ/1.320V/125C | pass | 0.3781 | -0.3781 | 0.7562 |
 | tt_typ/1.320V/27C | fail | 0.3296 | -0.3295 | 0.6591 |
+
+## Erratum (2026-12-01, issue #319, PR #322)
+
+The three `tx_mosck_mux2to1_cml_sw{100,200,300}.sp` sha256 values under
+"Pins and inputs" above are the **`45b710b` revisions** of those decks (the
+2026-11-10 commit that archived this record), not the decks committed on
+`main`. Commit `0cb0991` (2026-11-26, *Correct the mux clock interface
+comparison and swing sweep settings*; the only commit to touch these decks
+since `45b710b`) rewrote each deck's header comment, so hashing the committed
+decks and comparing against the values above gives three mismatches. Both
+commits are on PR #99 (merge `f6b425a`), so the record and the comment rewrite
+landed on `main` together, already inconsistent. The cited (`45b710b`) ->
+committed (`main`, measured at `325ba20`) pairs, in full:
+
+- `tx_mosck_mux2to1_cml_sw100.sp`: `a6f1e66dded70d6f8e2fe2e10d05df5226ef7d077ff8dc328d555ac71543af2f` -> `698261abd16084303df9445cd1ca738758b361fd08459f94e2c237a634b0cc8a`
+- `tx_mosck_mux2to1_cml_sw200.sp`: `70f3416e09be656d00b92b59cf9b4ab6c34f0d04f1f0d9236180e97aa88387c4` -> `2b2284b9642f6b89eeb2a521145ef0a135b6ee1ba966bc44501aa10006d007ed`
+- `tx_mosck_mux2to1_cml_sw300.sp`: `e0e7c4a82ab276652d4548ca149d12229c88c78f4241798af54954d5a69ca8ca` -> `8adc255092b1931d7a46bf06499f033b27a9b60545e2a0cce236871c84828cf0`
+
+`git diff --stat 45b710b main -- 'sim/tx/tx_mosck_*'` is `3 files changed,
+3 insertions(+), 3 deletions(-)`: the only changed line in each deck is the
+header comment's stated clock swing on line 3, `* Clock: ideal complementary
+5 GHz source, 0.4 V swing` -> `0.1 V` / `0.2 V` / `0.3 V`, a correction of a
+wrong annotation (the `Vckp`/`Vckn` pulse sources, e.g. `pulse(0.55 0.65
+...)` for 0.1 V per side in `sw100`, are byte-identical at both revisions).
+**The as-run netlist is unchanged.** Stripping the `*` comment lines
+(`git show <rev>:<deck> | grep -v '^\*' | sha256sum`) gives one digest per
+deck, the same at `45b710b` and at `main`:
+
+- `tx_mosck_mux2to1_cml_sw100.sp`: `b531d1df43a695bc6a012fb7874daf4d20dc650aef5c1fb18c549fda19a5004a` at both revisions
+- `tx_mosck_mux2to1_cml_sw200.sp`: `624430a90549f0c48cad691b91748b1aa6c49048186e539bc3cf5c44ef2aca60` at both revisions
+- `tx_mosck_mux2to1_cml_sw300.sp`: `63eb84ebc7b97d7f20bcc548091dc01ddd92b3c119d07c5933421befd01c5a3b` at both revisions
+
+so the committed decks are electrically the as-run decks. The three
+`.request.json` sha256 values above are unaffected (identical at `45b710b`
+and on `main`). Nothing was re-simulated and no number in this record
+changes; DR-015's conclusion is not in question. To reconcile this record
+the documented way, hash the decks at `45b710b`, or the committed decks with
+the `*` comment lines stripped. The original text above is unchanged.
+
+## Erratum (2026-12-01, issue #325, PR #329)
+
+This Erratum is about the netlist citation. The #322 Erratum above is about
+the three deck hashes and is not edited by this one.
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 under "Pins and inputs"
+above, `612cb14e2bb4526e87ed79c5799034d8993f7c936f58c00f38fc622c92a22adc`,
+is the **pre-`bad094e`** revision of that netlist. Commit `bad094e`
+(2026-11-23, *fix(tx): return predriver and mux loads through a series
+resistor below the rail*; PR #270, merge `deee856`, 2026-11-30) changed the
+mux output load, and the change is substantive, not a comment edit: `XRLp` and
+`XRLn` (`w=8u l=114.3u`) returned straight to `vdd`; they now return through a
+shared series resistor `XRSm` (`w=8u l=9.143u`) to a new node `vlm` below the
+rail. The only other changed line is the `** sch_path:` header comment.
+
+    -XRLp vdd outp vss rsil w=8u l=114.3u m=1 b=0
+    -XRLn vdd outn vss rsil w=8u l=114.3u m=1 b=0
+    +XRSm vdd vlm vss rsil w=8u l=9.143u m=1 b=0
+    +XRLp vlm outp vss rsil w=8u l=114.3u m=1 b=0
+    +XRLn vlm outn vss rsil w=8u l=114.3u m=1 b=0
+
+Cited -> committed (`main` at `6c9a956`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `612cb14e2bb4526e87ed79c5799034d8993f7c936f58c00f38fc622c92a22adc` -> `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f`
+
+`bad094e` is the last commit to touch the netlist. The only record at the
+committed hash is `records/20261123-211956-ee22e3c-vce/` (committed in
+`bad094e` itself). The citation above is left as recorded.
+
+The output differential swing tables above (0.1 / 0.2 / 0.3 V per side; 20/45,
+23/45 and 30/45 corners pass) describe the **old mux load**: in this run
+`XRLp` and `XRLn` returned straight to `vdd`, with no `XRSm`. This record
+reports output swing only and no collector-node figure.
+`records/20261123-211956-ee22e3c-vce/` is a per-device Vce record at the
+bench's single assumed clock swing and reports no output swing, so **the
+swing figures here are not superseded by it**: they remain the only recorded
+clock-swing sweep, and they describe a load the committed netlist no longer
+has. No record at the committed netlist reports mux output swing at any
+clock swing.
+
+Two facts for whoever owns DR-015, stated without judging the conclusion:
+
+- The clock-swing table in `spec/decisions/DR-015-mux-clock-swing.md` takes
+  its 0.1 / 0.2 / 0.3 V per-side columns from this record. Its 0.4 V column,
+  and the figures the "at least 0.4 V per side" lower bound cites as
+  not-switched, come from `records/20261110-224611-4092fc2-mos/`, which
+  carries the same Erratum. All of them describe the old load.
+- The committed `tx_mosck_mux2to1_cml_sw{100,200,300}.sp` decks inline the
+  mux with that same old load (`XRLp vdd outp ...`; they do not `.include`
+  the netlist), so re-running the committed decks would reproduce the old
+  circuit, not the committed one. The decks' staleness against
+  `predriver.spice` is #308.
+
+Nothing was re-simulated and no number in this record changes. The original
+text above, including the #322 Erratum, is unchanged.

@@ -11,9 +11,7 @@ design/rx/netlists/, so they follow the schematics: max collector voltage,
 max Vce (against BVCEO 1.4 V, issue #242) and max reverse Vbe of every HBT.
 Everything measured here is sizing evidence, not a spec result.
 """
-import json
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +19,7 @@ SIM = os.path.join(HERE, "..")
 NET = os.path.join(SIM, "..", "..", "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(SIM, "..", "tools"))
+from gen_common import ngspice_request, write_pair  # noqa: E402
 from hbt_corners import CAP_LIB, HBT_LIB, corner_axes  # noqa: E402
 
 VC_MAX = 1.32   # DR-003: no HBT collector node above this
@@ -117,17 +116,9 @@ def stress_meas(inst, cell, portmap, prefix, kind, vce=True, vce_first=False):
 
 
 def request(netlist, analysis, measurements, corners, extra_options=None, lib=HBT_LIB):
-    opts = {"stage_model_inputs": True, "timeout_s": 120, "keep_artifacts": False}
-    opts.update(extra_options or {})
-    return {
-        "engine": "ngspice",
-        "netlist": netlist,
-        "models": {"pdk": "ihp-sg13g2", "lib": lib},
-        "corners": corners,
-        "analysis": analysis,
-        "measurements": measurements,
-        "options": opts,
-    }
+    opts = dict(extra_options or {})
+    return ngspice_request(netlist, lib, corners, analysis, measurements,
+                           opts.pop("timeout_s", 120), **opts)
 
 
 # ---------------------------------------------------------------- CTLE bench
@@ -524,16 +515,12 @@ def main(argv):
     timeouts = {"ctle_tran": {"timeout_s": 1800}}
     for name, (body, ana, meas) in files.items():
         rel = os.path.relpath(NET, out)
-        with open(os.path.join(out, name + ".sp"), "w") as f:
-            f.write(body.replace("../../design/rx/netlists", rel))
         if name == "lvl_cml2cmos":
             req = request(name + ".sp", ana, meas, mos_units,
                           {"timeout_s": 75, "osdi_preload": OSDI}, lib=MOS_LIB)
         else:
             req = request(name + ".sp", ana, meas, units, timeouts.get(name))
-        with open(os.path.join(out, name + ".request.json"), "w") as f:
-            json.dump(req, f, indent=2)
-            f.write("\n")
+        write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
     return 0
 
 

@@ -420,3 +420,9 @@ def routed_cell_summary(cell, n_devices, nets, pins, res):
             "body_ties": res.get("body_ties"),
             "pins_labelled": [p["net"] for p in pins],
             "ports_without_pin": []}
+
+
+if __name__ == "__main__":
+    if len(sys.argv) not in (2, 3) or not os.path.isdir(sys.argv[1]):
+        sys.exit(f"usage: {sys.argv[0]} <record-dir> [pdk-root]")
+    scrub_host_paths(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else None)

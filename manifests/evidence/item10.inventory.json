@@ -10,6 +10,7 @@
     "scripts/check-ci.sh",
     "scripts/erc-fresh-lib.sh",
     "scripts/analog-cell-evidence-lib.sh",
+    "scripts/lvs-verdict-lib.sh",
     "scripts/klt-lib.sh",
     "scripts/pnr-regen.sh",
     "scripts/lvs-regen.sh",
@@ -21,6 +22,7 @@
     "scripts/test-synth-missing-yosys.sh",
     "scripts/test-sta-paths-liberty.sh",
     "scripts/test-analog-lvs-verdict.sh",
+    "scripts/test-digital-lvs-verdict.sh",
     "sim/bench/gen_inventory.py",
     "sim/bench/test_link_bench.py",
     "sim/bench/test_gen_inventory.py",
@@ -34,6 +36,7 @@
   "checks": [
     {"name": "ci-json", "argv": ["scripts/check-ci.sh", "json"]},
     {"name": "ci-links", "argv": ["scripts/check-ci.sh", "links"]},
-    {"name": "ci-fresh", "argv": ["scripts/check-ci.sh", "fresh"]}
+    {"name": "ci-fresh", "argv": ["scripts/check-ci.sh", "fresh"]},
+    {"name": "ci-decisions", "argv": ["scripts/check-ci.sh", "decisions"]}
   ]
 }
