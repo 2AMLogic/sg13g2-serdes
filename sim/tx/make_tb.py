@@ -21,13 +21,27 @@ blocker #3 was cleared by PR #76):
   sim/tx/tx_mos_<cell>.sp / .request.json   three requests, each 5 process pairings
                                             (MOS tt/ff/ss/fs/sf) x 3 supplies x 3 temps
 
+Issue #272, the collector-peak numerical bound on that mux bench (prefix tx_mosvc_):
+  sim/tx/tx_mosvc_mux2to1_cml_<part>.request.json   five single-corner requests at
+                                             ss_wcs/1.32 V/-40 C on the default deck:
+                                             base (verbatim), tmax2p (4-token .tran
+                                             control), rt / tmax0p5 / tmax0p1 (the
+                                             reltol ladder as three corners.options
+                                             units each)
+
 Usage: python3 -I sim/tx/make_tb.py     (from the repo root)
 """
-import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NET = os.path.join(HERE, "..", "..", "design", "tx", "netlists")
+
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from gen_common import inline, ngspice_request, write_pair, write_request  # noqa: E402
+from hbt_corners import (HBT_LIB, CAP_LIB, DIO_LIB, PROCESS_SECTIONS,  # noqa: E402
+                         SUPPLY_V, TEMPERATURE_C)
+
 UI = 100e-12
 TR = 20e-12  # input edge time
 
@@ -58,10 +72,6 @@ def pwl(bits, delay=0.0):
     pts.append("%.4g %d" % (T_END, prev))
     return "pwl(" + " ".join(pts) + ")"
 
-
-def inline(cell):
-    with open(os.path.join(NET, cell + ".spice")) as f:
-        return "".join(l for l in f if not l.startswith("**"))
 
 # ---------------------------------------------------------------- measurements
 MEAS = []
@@ -175,7 +185,7 @@ def deck(ffe, rscale):
     L.append("R1 1 2 r='(9.0e-6/w + 7.0*rscale*l/w)/m' tc1=3.1m")
     L.append(".ends rsil")
     for c in ("bias", "predriver", "driver_ffe"):
-        L.append(inline(c))
+        L.append(inline(NET, c))
     L.append("Vdd vdd 0 dc 1.2")
     L.append("Vd d 0 %s" % pwl(BITS))
     L.append("Vdd1 dd 0 %s" % pwl(BITS, delay=UI))  # one-UI-delayed stream
@@ -202,28 +212,18 @@ def deck(ffe, rscale):
     return "\n".join(L) + "\n"
 
 
-DIO = {"typ": "dio_tt", "bcs": "dio_ff", "wcs": "dio_ss"}  # ganged as sim/bench/gen_r6_r20.py
-
-
 def request(tag, ffe, rname):
-    pdk = "libs.tech/ngspice/models/"
-    def sections(tag):
-        return [{"lib": pdk + "cornerHBT.lib", "section": "hbt_" + tag},
-                {"lib": pdk + "cornerCAP.lib", "section": "cap_" + tag},
-                {"lib": pdk + "cornerDIO.lib", "section": DIO[tag]}]
-    return {
-        "engine": "ngspice",
-        "netlist": "tx_sizing_%s.sp" % tag,
-        "models": {"pdk": "ihp-sg13g2", "lib": pdk + "cornerHBT.lib"},
-        "corners": {
-            "process": [{"name": rname, "sections": sections(rname)}],
-            "supply_v": {"vdd": [1.08, 1.2, 1.32]},
-            "temperature_c": [-40, 27, 125],
-        },
-        "analysis": {"kind": "tran", "args": "2p %.4g" % T_END},
-        "measurements": meas_json(ffe),
-        "options": {"stage_model_inputs": True, "timeout_s": 1800, "keep_artifacts": False},
+    hbt, cap, dio = next(s for s in PROCESS_SECTIONS if s[0] == "hbt_" + rname)
+    corners = {
+        "process": [{"name": rname, "sections": [
+            {"lib": HBT_LIB, "section": hbt},
+            {"lib": CAP_LIB, "section": cap},
+            {"lib": DIO_LIB, "section": dio}]}],
+        "supply_v": {"vdd": SUPPLY_V},
+        "temperature_c": TEMPERATURE_C,
     }
+    return ngspice_request("tx_sizing_%s.sp" % tag, HBT_LIB, corners,
+                           {"kind": "tran", "args": "2p %.4g" % T_END}, meas_json(ffe), 1800)
 
 
 RSCALE = {"bcs": 6.02 / 7.0, "typ": 1.0, "wcs": 7.98 / 7.0}
@@ -234,8 +234,6 @@ TAGS = [("ffe%d_%s" % (f, t), f, t) for f in (0, 1) for t in ("typ", "bcs", "wcs
 # design/tx/netlists/ with the PDK's own rsil / rppd / cap_cmim / sg13_lv_* subckts
 # (OSDI r3_cmc and PSP103), so no behavioural resistor stand-in.
 MOS_LIB = "libs.tech/ngspice/models/cornerMOSlv.lib"
-HBT_LIB = "libs.tech/ngspice/models/cornerHBT.lib"
-CAP_LIB = "libs.tech/ngspice/models/cornerCAP.lib"
 RES_LIB = "libs.tech/ngspice/models/cornerRES.lib"
 OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/" + f
         for f in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")]
@@ -268,7 +266,7 @@ def mux_deck(swing=0.4):
          "* Circuit body only: klt sim supplies .lib / .control / .end.",
          "Vdd vdd 0 dc 1.2"]
     for c in ("bias", "predriver", "mux2to1_cml"):
-        L.append(inline(c))
+        L.append(inline(NET, c))
     L += ["Vckp ckp 0 pulse(%.4g %.4g 0 20p 20p 80p %.4g)" % (lo, hi, CK_T),
           "Vckn ckn 0 pulse(%.4g %.4g 0 20p 20p 80p %.4g)" % (hi, lo, CK_T),
           "Bdap dap 0 V='v(vdd)'", "Bdan dan 0 V='v(vdd)-0.3'",
@@ -315,7 +313,7 @@ def lvl_deck():
          "* DR-008 B1; before DR-014 this bench ran at 2.5 GHz), vdd-referenced CML levels,",
          "* 300 mV single-ended (high = vdd, low = vdd-0.3). Load: 20 fF on the CMOS output.",
          "* Circuit body only: klt sim supplies .lib / .control / .end.",
-         "Vdd vdd 0 dc 1.2", inline("tx_lvl_cml2cmos"),
+         "Vdd vdd 0 dc 1.2", inline(NET, "tx_lvl_cml2cmos"),
          "Vq q 0 pulse(0 1 0 20p 20p %.4g %.4g)" % (LV_T / 2 - 20e-12, LV_T),
          "Binp inp 0 V='v(vdd)-0.3*(1-v(q))'", "Binn inn 0 V='v(vdd)-0.3*v(q)'",
          "Xlvl vdd 0 inp inn out tx_lvl_cml2cmos", "Cout out 0 20f",
@@ -353,7 +351,7 @@ def ffe_deck():
          "* Circuit body only: klt sim supplies .lib / .control / .end.",
          "Vdd vdd 0 dc 1.2"]
     for c in ("bias", "ffe_en"):
-        L.append(inline(c))
+        L.append(inline(NET, c))
     for i in range(3):
         pts, prev = ["0 %d" % FFE_CODES[0][i]], FFE_CODES[0][i]
         for k, code in enumerate(FFE_CODES[1:], start=1):
@@ -398,10 +396,52 @@ MOS_CELLS = {
 # Issue #98: mux clock-swing sweep (per-side swing, V). Separate prefix tx_mosck_ so the
 # default tx_mos_* set and its record are untouched.
 CK_SWINGS = [0.1, 0.2, 0.3]
+# FROZEN (issue #316). The committed tx_mosck_* decks are the inputs of the archived
+# record sim/tx/records/20261110-232100-f7361f7-ckswing/, run before PR #270 (#265) returned
+# the predriver and mux loads through the RS / RSm series resistors in design/tx/netlists/.
+# mux_deck() inlines the current netlists, so emitting the family would rewrite the three
+# decks (10 lines each) with a load topology that record never ran, silently changing the
+# evidence's inputs on the documented reproduce line. Keep the loop off until #98 step 3
+# re-records the sweep at the stated swing (#308): set EMIT_CKSWING True, run this script,
+# then `sim/tx/run_sizing.sh ckswing` into a fresh append-only record. mux_deck() and
+# CK_SWINGS stay for that.
+EMIT_CKSWING = False
 
 
 def ck_tag(sw):
     return "mux2to1_cml_sw%03d" % round(sw * 1000)
+
+
+# Issue #272: numerical bound on the mux collector peak at the worst corner of
+# records/20261123-211956-ee22e3c-vce (ss_wcs/1.320V/-40C, vc_max_mux_outn
+# 1.31848 V against the 1.32 V R3 ceiling). Separate prefix tx_mosvc_ so the
+# tx_mos_* set and its records are untouched. The deck is the default
+# tx_mos_mux2to1_cml.sp (clock swing unchanged at 0.4 V per side); only the
+# request changes: one corner, a .tran tmax per request (analysis.args is
+# request-wide) and the tolerance ladder as corners.options units.
+VC_CORNER = ("ss_wcs", 1.32, -40)
+# (reltol, abstol, vntol); row 0 is the ngspice default set, stated explicitly
+VC_TOL = [(1e-3, 1e-12, 1e-6), (1e-4, 1e-13, 1e-7), (1e-5, 1e-14, 1e-8)]
+# tag -> (explicit .tran tmax, or None for the two-token card; tolerance ladder)
+VC_REQUESTS = {"base": (None, False), "tmax2p": ("2p", False), "rt": (None, True),
+               "tmax0p5": ("0.5p", True), "tmax0p1": ("0.1p", True)}
+
+
+def vc_tag(part):
+    return "mux2to1_cml_" + part
+
+
+def vc_meas():
+    # the base cards verbatim (the R3 grade stays on the 6-10 ns vc_max_mux_*
+    # cards), then the same two collector nodes in earlier / later windows, ungraded
+    m = mux_meas()
+    for tag, (t0, t1) in (("s1", (0.0, 2e-9)), ("s2", (2e-9, 4e-9)), ("p1", (4e-9, MOS_T_SETTLE)),
+                          ("p2", (MOS_T_SETTLE, 8e-9)), ("p3", (8e-9, MOS_T_END)),
+                          ("all", (0.0, MOS_T_END))):
+        for n, node in (("outp", "mp"), ("outn", "mn")):
+            m.append(mos_mm("vc_max_mux_%s_%s" % (n, tag),
+                            ".meas tran vc_max_mux_%s_%s max v(%s) from=%.4g to=%.4g" % (n, tag, node, t0, t1)))
+    return m
 
 
 def mos_request(cell, netlist=None):
@@ -413,39 +453,43 @@ def mos_request(cell, netlist=None):
             {"lib": HBT_LIB, "section": "hbt_" + other},
             {"lib": CAP_LIB, "section": "cap_" + other},
             {"lib": RES_LIB, "section": "res_" + other}]})
-    return {
-        "engine": "ngspice",
-        "netlist": netlist or "tx_mos_%s.sp" % cell,
-        "models": {"pdk": "ihp-sg13g2", "lib": MOS_LIB},
-        "corners": {"process": procs, "supply_v": {"vdd": [1.08, 1.2, 1.32]},
-                    "temperature_c": [-40, 27, 125]},
-        "analysis": {"kind": "tran", "args": "%s %s" % (step, t_end)},
-        "measurements": meas_fn(),
-        "options": {"stage_model_inputs": True, "timeout_s": 75, "keep_artifacts": False,
-                    "osdi_preload": OSDI},
-    }
+    corners = {"process": procs, "supply_v": {"vdd": SUPPLY_V},
+               "temperature_c": TEMPERATURE_C}
+    return ngspice_request(netlist or "tx_mos_%s.sp" % cell, MOS_LIB, corners,
+                           {"kind": "tran", "args": "%s %s" % (step, t_end)}, meas_fn(), 75,
+                           osdi_preload=OSDI)
+
+
+def vc_request(part):
+    _, _, t_end, step = MOS_CELLS["mux2to1_cml"]
+    tmax, ladder = VC_REQUESTS[part]
+    req = mos_request("mux2to1_cml")
+    proc = next(p for p in req["corners"]["process"] if p["name"] == VC_CORNER[0])
+    req["corners"] = {"process": [proc], "supply_v": {"vdd": [VC_CORNER[1]]},
+                      "temperature_c": [VC_CORNER[2]]}
+    if tmax is not None:
+        req["analysis"]["args"] = " ".join((step, t_end, "0", tmax))
+    if ladder:
+        req["corners"]["options"] = {k: [r[i] for r in VC_TOL]
+                                     for i, k in enumerate(("reltol", "abstol", "vntol"))}
+    req["measurements"] = vc_meas()
+    # the tight rungs step ~100x finer than the 1.5 s default-corner run
+    req["options"]["timeout_s"] = 600
+    return req
 
 
 if __name__ == "__main__":
     for cell, (deck_fn, _, _, _) in MOS_CELLS.items():
-        with open(os.path.join(HERE, "tx_mos_%s.sp" % cell), "w") as fh:
-            fh.write(deck_fn())
-        with open(os.path.join(HERE, "tx_mos_%s.request.json" % cell), "w") as fh:
-            json.dump(mos_request(cell), fh, indent=2)
-            fh.write("\n")
-    for sw in CK_SWINGS:
-        tag = ck_tag(sw)
-        with open(os.path.join(HERE, "tx_mosck_%s.sp" % tag), "w") as fh:
-            fh.write(mux_deck(sw))
-        with open(os.path.join(HERE, "tx_mosck_%s.request.json" % tag), "w") as fh:
-            json.dump(mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag), fh, indent=2)
-            fh.write("\n")
+        write_pair(HERE, "tx_mos_%s" % cell, deck_fn(), mos_request(cell))
+    if EMIT_CKSWING:
+        for sw in CK_SWINGS:
+            tag = ck_tag(sw)
+            write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
+                       mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
+    for part in VC_REQUESTS:
+        write_request(HERE, "tx_mosvc_%s" % vc_tag(part), vc_request(part))
     # HBT, capacitor and resistor corners move together; the resistor sheet scale and
     # the FFE setting are baked into each deck (the batch worker does not honour
     # corners.params, see sim/tx/README.md).
     for tag, f, t in TAGS:
-        with open(os.path.join(HERE, "tx_sizing_%s.sp" % tag), "w") as fh:
-            fh.write(deck(f, RSCALE[t]))
-        with open(os.path.join(HERE, "tx_sizing_%s.request.json" % tag), "w") as fh:
-            json.dump(request(tag, f, t), fh, indent=2)
-            fh.write("\n")
+        write_pair(HERE, "tx_sizing_%s" % tag, deck(f, RSCALE[t]), request(tag, f, t))
