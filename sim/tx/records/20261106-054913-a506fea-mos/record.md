@@ -463,3 +463,39 @@ An enabled slice has vbp = vbn (difference near 0); a disabled one is pulled low
 - Process pairing (MOS / HBT / CAP / RES sections ganged): tt/typ, ff/bcs, ss/wcs, and fs and sf both with the typical HBT/CAP/RES (no HBT skew exists for them), x supply 1.08/1.2/1.32 V x -40/27/125 C = 45 corners per cell. Mismatch/Monte Carlo is not run.
 - MOS is PSP103 and the PDK `rsil`/`rppd` are the real `r3_cmc` models, loaded via `osdi_preload` as in `sim/smoke/`. No behavioural resistor is used in these benches (the six HBT-bench decks still use the stand-in).
 - Inputs are ideal sources: a 0.4 V-swing 5 GHz clock (an assumption, not a spec value) and 300 mV vdd-referenced CML levels. Loads are lumped (predriver input, 20 fF). Resistor current-density limits are not checked.
+
+## Erratum (2026-12-01, issue #325, PR #329)
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 under "Pins and inputs"
+above, `612cb14e2bb4526e87ed79c5799034d8993f7c936f58c00f38fc622c92a22adc`,
+is the **pre-`bad094e`** revision of that netlist. Commit `bad094e`
+(2026-11-23, *fix(tx): return predriver and mux loads through a series
+resistor below the rail*; PR #270, merge `deee856`, 2026-11-30) changed the
+mux output load, and the change is substantive, not a comment edit: `XRLp` and
+`XRLn` (`w=8u l=114.3u`) returned straight to `vdd`; they now return through a
+shared series resistor `XRSm` (`w=8u l=9.143u`) to a new node `vlm` below the
+rail. The only other changed line is the `** sch_path:` header comment.
+
+    -XRLp vdd outp vss rsil w=8u l=114.3u m=1 b=0
+    -XRLn vdd outn vss rsil w=8u l=114.3u m=1 b=0
+    +XRSm vdd vlm vss rsil w=8u l=9.143u m=1 b=0
+    +XRLp vlm outp vss rsil w=8u l=114.3u m=1 b=0
+    +XRLn vlm outn vss rsil w=8u l=114.3u m=1 b=0
+
+Cited -> committed (`main` at `6c9a956`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `612cb14e2bb4526e87ed79c5799034d8993f7c936f58c00f38fc622c92a22adc` -> `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f`
+
+`bad094e` is the last commit to touch the netlist. The only record at the
+committed hash is `records/20261123-211956-ee22e3c-vce/` (committed in
+`bad094e` itself). The citation above is left as recorded.
+
+This record reports no mux figure. The mux bench's batch job
+`klt-sim-20fa2aae69e2` failed before any corner ran (fleet runner klt 0.9.0
+against a 0.8.0 submitting client; "the request was not run"), the mux status
+is 0/45 pass, 45 error, and the `mux2to1_cml` table above is all `n/a` with an
+empty node-stress table. There is no output-swing figure and no collector-node
+figure here to describe either load, so nothing in this record is superseded by
+`records/20261123-211956-ee22e3c-vce/`, and nothing in it stands as a figure
+for the old load. Nothing was re-simulated and no number in this record
+changes. The original text above is unchanged.
