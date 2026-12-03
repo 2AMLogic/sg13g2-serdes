@@ -62,7 +62,7 @@ R_SIDE_TYP = RZ_SIDE + RSH_TYP * K
 
 L = [f"# RX termination rppd corner record {out.name}", "",
      "**Simulated sizing evidence.** The tables report the loaded pad impedance magnitude",
-     "at 0.1 and 5 GHz. The two 27 °C overrides use the conservative channel envelope at",
+     "at 0.1 and 5 GHz. Both sheet-resistance overrides use the conservative channel envelope at",
      "2 µm derived in the [R9 source note](../../../../spec/sources/rppd-tolerance-window.md).", "",
      "## Sheet-resistance inputs", "",
      "| source | rsh_rppd (ohm/sq) | vs 260 |",
@@ -155,8 +155,8 @@ if main_r:
               f"- Corners inside the R9 draft window at 0.1 GHz: {len([1 for v, _ in zd if 90.0 <= v <= 110.0])} of {len(zd)}.",
               f"- Span at 0.1 GHz: {lo[0]:.1f} ohm ({100 * (lo[0] / (2 * R_SIDE_TYP) - 1):+.1f} %) at {lo[1]} to {hi[0]:.1f} ohm ({100 * (hi[0] / (2 * R_SIDE_TYP) - 1):+.1f} %) at {hi[1]}.",
               f"- Span at 5 GHz: {f(min(z5s), '{:.1f}')} to {f(max(z5s), '{:.1f}')} ohm." if z5s else "- Span at 5 GHz: no data."]
-L += ["", "### p.11 window members (2 points)", "",
-      f"Same circuit, typical ganged sections, nominal supply and 27 C, with `rsh_rppd`",
+L += ["", "### p.11 channel edges over temperature", "",
+      "Same circuit, typical ganged sections and nominal supply, with `rsh_rppd`",
       f"overridden to {RSH_LO:.3f} and {RSH_HI:.3f} ohm/sq. The shipped card fixes the",
       "model's width offset xw at 0.006 um across the library corners. The overrides",
       "emulate channel-resistance ratios from opposite p.11 sheet and width limits at",
@@ -164,11 +164,8 @@ L += ["", "### p.11 window members (2 points)", "",
       "| corner | rsh_rppd (ohm/sq) | \\|Zdiff\\| 0.1 GHz (ohm) | \\|Zdiff\\| 5 GHz (ohm) |",
       "|---|---|---|---|"]
 if win_r:
-    typ = None
-    if main_r:
-        for c in main_r["corners"]:
-            if c["corner_id"] == "res_typ/1.200V/27C":
-                typ = z(c, "pad_idiff_0p1g_a")
+    typ_by_id = {c["corner_id"]: z(c, "pad_idiff_0p1g_a")
+                 for c in (main_r or {}).get("corners", [])}
     for c in win_r["corners"]:
         rsh = float(str(c["corner_id"]).split("rsh_rppd=")[1])
         z0, z5 = z(c, "pad_idiff_0p1g_a"), z(c, "pad_idiff_5g_a")
@@ -177,17 +174,24 @@ if win_r:
     # model-resistance ratio (rz terminal term included). If it did not, the
     # numbers are typ-like, not window edges -- say so loudly instead of
     # recording them as the window.
-    if typ:
+    if typ_by_id:
         L.append("")
         for c in win_r["corners"]:
             rsh = float(str(c["corner_id"]).split("rsh_rppd=")[1])
             z0 = z(c, "pad_idiff_0p1g_a")
-            if z0 is None:
+            temp = c["temperature_c"]
+            reference = f"res_typ/1.200V/{temp:g}C"
+            typ = typ_by_id.get(reference)
+            if z0 is None or typ is None:
                 continue
             got = z0 / typ
-            want = (RZ_SIDE + rsh * K) / (RZ_SIDE + RSH_TYP * K)
+            # Page 11 nominal TCs applied to the channel and the contacts separately.
+            dt = temp - 27
+            channel = K * (1 + dt * (170e-6 + dt * 0.4e-6))
+            contact = RZ_SIDE * (1 - dt * 950e-6)
+            want = (contact + rsh * channel) / (contact + RSH_TYP * channel)
             verdict = "ok" if abs(got / want - 1.0) <= 0.02 else ("**WARNING: override may not have applied**" if abs(got - 1.0) <= 0.02 else "unexpected (see the ratio)")
-            L.append(f"- rsh={rsh:g}: simulated 0.1 GHz |Zdiff| ratio to res_typ/1.200V/27C {got:.6f}, "
+            L.append(f"- rsh={rsh:g}: simulated 0.1 GHz |Zdiff| ratio to {reference} {got:.6f}, "
                      f"first-order resistance ratio {want:.6f} (two contacts per strip), "
                      f"relative difference {100 * (got / want - 1):+.4f} % — {verdict}.")
 L += ["", "## Not simulated",

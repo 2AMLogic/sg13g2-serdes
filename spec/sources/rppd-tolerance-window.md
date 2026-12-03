@@ -29,11 +29,11 @@ Quoted verbatim (table linearized; `§2.8` intro sentence first):
 > |---|---|---|---|---|---|---|---|
 > | Sheet Resistance | RSRPPD | Ω [extracts as `W`] | 235 | 260 | 285 | A.i | |
 > | Line Width Delta | DWRPPD | nm | -24 | 6 | 36 | A.i | |
-> | Temperature Coefficients | TC1NRPPD TC2NRPPD | ppm/K ppm/K² | | 170 0.4 | | A.af | two parameters, one value each |
+> | Temperature Coefficients | TC1NRPPD TC2NRPPD | ppm/K ppm/K² | | 170 0.4 | | A.af | |
 > | Matching Coefficient | MATRPPD | nm | | 15 | | A.ac | |
 > | Metal-to-Body-Resistance | RCRPPD | Ω·µm [extracts as `W*µm`] | | 35 | | A.ae | |
 > | Temperature Coefficient Metal-toBody-Resistance | TC3NRPPD | ppm/K | | -950 | | | |
-> | Max. Current Density | IMRPPD | mA/µm | | 1.2 | | | 11 years @105°C |
+> | Max. Current Density | IMRPPD | mA/µm | | | 1.2 | | 11 years @105°C |
 
 (The two-parameter row carries one value per parameter in its Target cell,
 `170 0.4` = TC1NRPPD, TC2NRPPD; the original layout is preserved above, empty cells and all.)
@@ -80,10 +80,31 @@ marked **PDK**.
    [wrapper](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod.lib),
    [r3_cmc equations](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/verilog-a/r3_cmc/r3_cmc.va).)
 
+   The 12 nm offset describes the pinned v0.3.0 simulation. Page 11 gives
+   a single 6 nm target for DWRPPD. The LDO project documented the same
+   double application. Upstream subsequently changed the wrapper to use a
+   corner parameter alongside the model's static offset. Rerun the sizing
+   bench when the PDK pin changes. [LDO DR-0006](https://github.com/2AMLogic/sg13g2-ldo/blob/e913dec0effe83cc8731c0c6846265e0d422668d/spec/decision-records/DR-0006-rhigh-family-width-offset-double-count.md) · [IHP issue 1235](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1235) · [IHP PR 1286](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1286)
+
    Page 11 gives only targets for RCRPPD and its temperature coefficient
-   TC3NRPPD. The process spread of the contacts, and hence that of the
-   finished termination, remains unknown. The RX bench separately simulates
-   the loaded pad's differential impedance magnitude at 0.1 and 5 GHz.
+   TC3NRPPD. Contacts account for 17.5 Ω of each nominal 49.90 Ω leg.
+   Without contact process limits, these simulations cannot establish R9's
+   ±10 % tolerance at this geometry. The RX bench crosses both channel
+   edges with −40, 27 and 125 °C at nominal supply and reports loaded pad
+   impedance magnitude at 0.1 and 5 GHz.
+
+## Current density at the chosen geometry
+
+Page 11 gives a maximum of 1.2 mA/µm for 11 years at 105 °C. With two
+parallel 2 µm strips sharing current equally, that is 4.8 mA per leg.
+For a balanced R22 pad loopback centered on the termination common mode,
+R4's 500 mV peak-to-peak differential swing gives 250 mV peak across the
+pair, or 125 mV peak per leg. Into a nominal 100 Ω differential load
+the peak signal current is 2.5 mA per leg (0.625 mA/µm per strip).
+Even at R9's proposed 90 Ω lower edge it is 2.78 mA per leg. A DC
+common-mode offset adds leg current. Loopback qualification needs the
+actual common modes, waveform and temperature. The page 11 lifetime
+condition applies at 105 °C.
 
 ## Cross-check: the model card encodes the p.11 target column
 
@@ -119,7 +140,8 @@ That matches −10.5 %/+11.8 % to 0.02 pp / 0.06 pp.
 The −10.48 %/+11.86 % result covers sheet resistance over −40…125 °C
 using the nominal temperature coefficients. Width variation and the two
 contacts per strip are outside this calculation. The separate 2 µm
-channel envelope (−10.95 %/+11.28 %) is evaluated at 27 °C only. R9's
+channel envelope (−10.95 %/+11.28 %) defines the two 27 °C sheet overrides
+that the bench then sweeps over temperature using the pinned model. R9's
 proposed DC tolerance still needs pad-level DC results across its specified
 corners. Its return-loss target needs a 100 Ω-referenced SDD11 sweep with
 the extracted pad through 5 GHz.

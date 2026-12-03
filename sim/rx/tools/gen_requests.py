@@ -333,12 +333,10 @@ RSH_RPPD_P11_HI = 289.327
 def pad_rppd_body(win=False):
     L = ["* RX termination rppd corner bench (issue #240, R9 gate G1): the two ideal",
          "* 50 ohm legs of design/rx/rx_term_pad are replaced by PDK rppd instances",
-         # Deck header text is frozen byte-for-byte: the committed record's reports pin
-         # these decks' sha256, and the derivation it states was corrected by the
-         # record's Erratum (see the geometry comment above), not by editing the deck.
-         "* (w=%s, l=%s, m=%d; R_side = rz + rsh*l/(m*(w+xw)) with rz = 35 R·um/w = 17.5," % (RPPD_W, RPPD_L, RPPD_M),
-         "* -> 50.000 ohm per side, 100.000 ohm differential at rsh = 260); everything else",
-         "* is pad_ac as-is: PLACEHOLDER pad capacitance, ideal 4 ohm metal series",
+         "* w=%s, l=%s, m=%d parallel strips, two contacts per strip." % (RPPD_W, RPPD_L, RPPD_M),
+         "* Pinned model: R_side = (2*rz + rsh*l/(w + 0.012 um))/m, rz = 35 ohm*um/w.",
+         "* At rsh = 260, first-order nominal is 49.903 ohm per side, 99.806 differential.",
+         "* As in pad_ac: PLACEHOLDER pad capacitance, ideal 4 ohm metal series",
          "* stand-ins, ideal CTLE-internal resistors, code-0 CTLE hanging on the pad.",
          "* NOT a return-loss result: R9 SDD11 is graded on extracted layout (#24/#28).",
          "* Tolerance figures trace to spec/sources/rppd-tolerance-window.md (PDK",
@@ -410,8 +408,7 @@ def res_axes(debug=False):
 
 
 def p11win_axes():
-    """The two p.11 window members: typical ganged sections, nominal V and T,
-    rsh_rppd overridden to the source-note window edges."""
+    """Cross the two p.11 channel edges with temperature at nominal supply."""
     res, hbt, cap, dio = RES_GANG[0]
     return {
         "process": [
@@ -422,7 +419,7 @@ def p11win_axes():
                 {"lib": DIO_LIB, "section": dio},
             ]}
         ],
-        "temperature_c": [27],
+        "temperature_c": [-40, 27, 125],
         "params": {"rsh_rppd": [RSH_RPPD_P11_LO, RSH_RPPD_P11_HI]},
     }
 

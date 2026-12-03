@@ -13,7 +13,7 @@ pad capacitance and the CTLE load are placeholders, the clock source is ideal.
 | `latch_regen.sp` | clock buffer + latch at 5 GHz: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
 | `pad_ac_rppd.sp` | `pad_ac` with the two ideal 50 Ω termination legs replaced by PDK `rppd` instances (`r3_cmc` OSDI, w=2 µm as p.11 recommends), over the RES library corners ganged with the same-index HBT/CAP/DIO sections (issue #240, R9 gate G1) |
-| `pad_ac_rppd_p11win.sp` | same circuit with two `rsh_rppd` overrides that emulate the conservative channel-only envelope at w=2 µm and 27 °C ([derivation](../../spec/sources/rppd-tolerance-window.md)) |
+| `pad_ac_rppd_p11win.sp` | same circuit with both 2 µm channel-envelope edges crossed with −40, 27 and 125 °C at nominal supply ([derivation](../../spec/sources/rppd-tolerance-window.md)) |
 | `*.request.json` | `klt sim` requests: HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; the two `*_rppd*` ones add the RES sections and `osdi_preload` |
 | `run_sizing.sh [vce]` | submits the five requests (batch fleet) and writes `records/<id>/`; `vce` suffixes the record id `-vce` (R3 per-device Vce pass, issue #242) |
 | `run_rppd_corners.sh` | submits the two rppd requests (batch fleet) and writes `records/<id>-rppd-corners/` (issue #240) |
