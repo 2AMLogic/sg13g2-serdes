@@ -83,10 +83,16 @@ IO-cell library (3.3 V IO, diode and clamp cells such as `sg13g2_DCNDiode`,
 `diodevdd_2kv`) and ESD clamp device recognition (`nmoscl_2`, `nmoscl_4`,
 `scr1`). The `bondpad` model is a placeholder. DR-012 combines extracted
 pad metal with simulated ESD clamps and gives a lower bound of 119.5–125.9 fF
-per leg at 5 GHz, above R18’s 100 fF target. The R6 driver-on return-loss record covers 27 corners with this pad
-model. Full PVT coverage remains open for R6, as do the R4 loaded swing
-and R9 RX return-loss checks.
+per leg at 5 GHz, above R18’s 100 fF target.
 [Pad extraction and model limits](decisions/DR-012-pad-cap-extracted-r18.md)
+
+The 2026-11-12 R6 driver-on return-loss run used the extracted pad metal and
+simulated clamps at 27 corners with typical resistor sheet resistance. Its
+deck predates the series resistor added to the predriver load return. R6
+remains open for the revised circuit over PVT-full, including resistor corners.
+The R4 loaded swing and R9 RX return-loss checks also remain open.
+[R6 simulation record](../sim/bench/records/20261112-r6-extracted-pad/record.md) ·
+[Predriver revision](https://github.com/2AMLogic/sg13g2-serdes/commit/bad094e0d10ce2478881616078e93d98d4e15a9d)
 
 ## Open questions: disposition
 

@@ -63,11 +63,16 @@ and a declared compute budget. Multi-corner and Monte Carlo runs go through
 | Gate | Question | Evidence required | Stop condition |
 |---|---|---|---|
 | G1 | Does ngspice simulate `npn13G2` CML at 5 GHz across PVT-edge? | #3 smoke results; convergence and runtime per corner | Cannot converge at TT-27 → file a tool/model issue; hold R2–R4 as "not simulated" |
-| G2 | Does the level converter seam close at the 625 MHz boundary? | Transistor-level converter record at PVT-edge, delay spread vs. the 1.6 ns budget | Delay spread consumes more than half the word period → B3 (superseding record) |
+| G2 | Does the integrated level converter meet timing at the boundary selected under R2? | For the 16:1 candidate with conversion at the 625 MHz word boundary, measure delay spread at the assigned load across PVT-edge in a transistor-level simulation. | For that configuration, delay spread above 0.8 ns (half the 1.6 ns word period) triggers the B3 fallback for consideration in a superseding decision record. |
 | G3 | Does the digital partition hold 625 MHz post-layout? | Routed STA at several corners (#25) | Negative slack after one restructure round → B3 |
 | G4 | Do the per-stage records support fitted behavioural models? | Fit on a subset, validate held-out within DR-002 tolerances | Validation error out of tolerance → no BER claim from that model |
 | G5 | Does the pad network meet R18? | Extracted or EM pad + ESD model | Cap > fallback 150 fF → return to the operator with a 5 Gb/s proposal |
 | G6 | Is a clock provider available for the clock table? | A sibling spec stating phases, duty/quadrature and a comparable jitter | None after the requirement is filed → remain "no provider"; no design here |
+
+**G2 for other architectures.** For a converter inside the DDR tree or any other
+change of placement or word width (including 32:1 B3), G2 stays **OPEN**.
+A superseding decision record must specify the converter’s rate, load, timing
+budget and failure action before G2 can be evaluated for that configuration.
 
 **G3 status (2026-11-21).** After one bounded timing-closure round the routed
 word domain still has −0.73221 ns setup slack at `slow_1p08V_125C` on the
