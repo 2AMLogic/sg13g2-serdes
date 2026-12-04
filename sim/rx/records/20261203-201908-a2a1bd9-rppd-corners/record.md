@@ -143,3 +143,10 @@ w = 2 um. Contact spread and correlation of the sheet and width limits are unkno
   extremes beyond the -40/27/125 C axis, and any trim mechanism (#143 owns the
   termination re-point): not simulated.
 - A measured (silicon) termination resistance: does not exist; nothing here is measured.
+
+## Erratum (2026-12-04, PR #247)
+
+In “Not simulated,” the PDK section for local resistor mismatch is
+`res_typ_mismatch` (matching coefficient MATRPPD, 15 nm). The
+`res_typ_stat` section varies global sheet resistance (3.3 % sigma).
+This run used deterministic resistor corners.

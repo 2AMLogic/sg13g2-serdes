@@ -152,3 +152,9 @@ The source note sizes 4 and 10 µm alternatives with nominal contact fractions o
 - A trim ladder or impedance servo. The source note links the GF180 pull-up precedent
   for evaluating these options if the untrimmed termination misses R9 (#143).
 - A measured (silicon) termination resistance: does not exist; nothing here is measured.
+
+## Run provenance (2026-12-04, PR #247)
+
+The worker lacked a batch submission profile and ran both requests with the
+local backend. The standard multi-corner runner submits to the batch fleet.
+[Run handoff](https://github.com/2AMLogic/sg13g2-serdes/pull/247#issuecomment-7401065940).

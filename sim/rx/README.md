@@ -47,12 +47,12 @@ klt 0.9.0. The lowest simulated impedance was 90.53 Ω at 125 °C. See the
 record for its contact sensitivity and the separate DC and SDD11 evidence
 still needed for R9.
 
-**Correction to the November 23 and December 3 rppd records.** Their
+**Erratum (2026-12-04) for the November 23 and December 3 rppd records.** Their
 run statuses count completed cases. The sheet/width calculation holds
 strip length fixed, and p.11 gives no length-delta limits. The PDK's
 `res_typ_stat` section varies global sheet resistance (3.3 % sigma).
 `res_typ_mismatch` enables local mismatch (MATRPPD 15 nm). Those runs
-used deterministic sections.
+used deterministic sections. [PR #247](https://github.com/2AMLogic/sg13g2-serdes/pull/247).
 
 The [R9 temperature sweep](records/20261203-201908-a2a1bd9-rppd-corners/record.md)
 crosses both channel edges with −40, 27 and 125 °C. At 100 MHz the

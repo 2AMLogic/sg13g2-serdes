@@ -140,3 +140,12 @@ The [2026-12-03 local rerun](../20261203-195028-6589ae1-rppd-corners/record.md) 
 ## Citation update (2026-12-03)
 
 PR #47 renumbered the ratification-scope proposal from DR-014 to DR-016. The sheet-temperature figure in this record refers to the [R9 paragraph in DR-016 at `2a8069f`](https://github.com/2AMLogic/sg13g2-serdes/blob/2a8069f7315b6eba1ae57a87d31c2f9f3eca85df/spec/decisions/DR-016-ratification-scope.md#L67-L71).
+
+## Erratum (2026-12-04, PR #247)
+
+In “Not simulated,” the PDK section for local resistor mismatch is
+`res_typ_mismatch` (matching coefficient MATRPPD, 15 nm). The
+`res_typ_stat` section varies global sheet resistance (3.3 % sigma).
+This run used deterministic resistor corners.
+The two 0.1 GHz impedance ratios labelled “measured” above come from
+simulated pad currents.

@@ -9,6 +9,7 @@ and the geometry out of the bench deck, so the record cannot disagree with
 the run that produced it.
 """
 import json
+import math
 import pathlib
 import re
 import sys
@@ -36,6 +37,14 @@ def z(c, n):
 
 def f(x, spec="{:.2f}", none="n/a"):
     return none if x is None else spec.format(x)
+
+
+def sheet_resistance(corner):
+    rsh = (corner.get("params") or {}).get("rsh_rppd")
+    if rsh is None:
+        # Older reports may carry the override only in the corner ID.
+        rsh = corner["corner_id"].split("rsh_rppd=")[1]
+    return float(rsh)
 
 
 # The window rsh values, read out of the request that ran them.
@@ -179,24 +188,29 @@ if win_r:
                  for c in (main_r or {}).get("corners", [])}
     hot_low_z = None
     for c in win_r["corners"]:
-        rsh = float(str(c["corner_id"]).split("rsh_rppd=")[1])
+        rsh = sheet_resistance(c)
         z0, z5 = z(c, "pad_idiff_0p1g_a"), z(c, "pad_idiff_5g_a")
         L.append(f"| {c['corner_id']} | {rsh:g} | {f(z0, '{:.1f}')} | {f(z5, '{:.1f}')} |")
-        if rsh == RSH_LO and c["temperature_c"] == 125:
+        if math.isclose(rsh, RSH_LO) and c["temperature_c"] == 125:
             hot_low_z = z0
-    if hot_low_z is not None and hot_low_z >= 90:
+    if hot_low_z is not None:
         dt = 125 - 27
         tc3 = -950e-6
         contact_hot = 2 * RZ_SIDE * (1 + dt * tc3)
         margin = hot_low_z - 90
-        L += ["", f"At the hot, low-sheet edge the simulated 0.1 GHz result is {hot_low_z:.2f} Ω, "
-              f"{margin:.2f} Ω above the floor. The two legs contribute {contact_hot:.2f} Ω of",
-              f"contact resistance at 125 °C (first order). Holding the channel and loading fixed, "
-              f"a {100 * margin / contact_hot:.1f} % decrease in RCRPPD, or a",
-              f"{100 * margin / (2 * RZ_SIDE * dt * abs(tc3)):.1f} % increase in the magnitude of "
-              "the negative TC3NRPPD alone, consumes this margin. Both are target-only on p.11.",
-              "The source note sizes 4 and 10 µm alternatives with nominal contact fractions of "
-              "17.5 % and 7 %. Those geometries still need simulation and contact characterization."]
+        result = f"At the hot, low-sheet edge the simulated 0.1 GHz result is {hot_low_z:.2f} Ω"
+        if margin > 0:
+            L += ["", f"{result}, {margin:.2f} Ω above the floor. The two legs contribute {contact_hot:.2f} Ω of",
+                  f"contact resistance at 125 °C (first order). Holding the channel and loading fixed, "
+                  f"a {100 * margin / contact_hot:.1f} % decrease in RCRPPD, or a",
+                  f"{100 * margin / (2 * RZ_SIDE * dt * abs(tc3)):.1f} % increase in the magnitude of "
+                  "the negative TC3NRPPD alone, consumes this margin. Both are target-only on p.11."]
+        else:
+            position = f"{-margin:.2f} Ω below the 90 Ω floor" if margin < 0 else "at the 90 Ω floor"
+            L += ["", f"{result}, {position}. The two legs contribute {contact_hot:.2f} Ω of",
+                  "contact resistance at 125 °C (first order). There is no positive margin for contact variation."]
+        L.append("The source note sizes 4 and 10 µm alternatives with nominal contact fractions of "
+                 "17.5 % and 7 %. Those geometries still need simulation and contact characterization.")
     # Consistency guard: the override must have moved |Zdiff| by roughly the
     # model-resistance ratio (rz terminal term included). If it did not, the
     # numbers are typ-like, not window edges -- say so loudly instead of
@@ -204,7 +218,7 @@ if win_r:
     if typ_by_id:
         L.append("")
         for c in win_r["corners"]:
-            rsh = float(str(c["corner_id"]).split("rsh_rppd=")[1])
+            rsh = sheet_resistance(c)
             z0 = z(c, "pad_idiff_0p1g_a")
             temp = c["temperature_c"]
             reference = f"res_typ/1.200V/{temp:g}C"
