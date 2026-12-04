@@ -185,7 +185,7 @@
         "role": "hygiene",
         "path": "sim/rx/tools/test_make_record_mos.py",
         "passed": true,
-        "content_hash": "sha256:ce989c2e526e26cda136ec0a8559ee025d383e5852e409f686ffd2e31a34eb09"
+        "content_hash": "sha256:e5e33d03120edb9eabbe3e9d494b0098b7100f64e2a43006be70b24d6913fa2b"
       },
       {
         "check": "present",

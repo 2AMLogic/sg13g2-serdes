@@ -24,7 +24,7 @@ class RecordTest(unittest.TestCase):
     def test_partial_grid(self):
         report = json.loads((RECORD / REPORT).read_text())
         corners = {c["corner_id"]: c for c in report["corners"]}
-        with tempfile.TemporaryDirectory(dir=RECORD.parent) as scratch:
+        with tempfile.TemporaryDirectory() as scratch:
             directory = Path(scratch)
             shutil.copy(RECORD / "exit-codes.txt", directory)
             original = render(report, directory)

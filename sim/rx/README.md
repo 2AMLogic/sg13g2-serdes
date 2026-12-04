@@ -139,7 +139,7 @@ corner-level penalty -- read `coverage`, not the corner status, to see them.
 **Sizing evidence from a simulation, never a measurement.** All figures are
 read from `records/20261123-025944-cd608e7-mos/lvl_cml2cmos.report.json`
 (45-corner MOS grid, `klt sim` on the batch fleet, `errored: 0`, request
-`exit=3`). The converter is driven by the latch it loads in `rx_top`, so its
+`exit=3`). The bench exercises the `d0` latch and converter, so its
 input is the latch's own swing (0.29 to 1.14 V differential) at 5 Gb/s per
 wire (the 1010 stream, 200 ps per bit); the load is an assumed 20 fF.
 
@@ -152,9 +152,10 @@ sample phase. Against them:
   (`ff_bcs/1.320V/-40C`, `ff_bcs/1.320V/27C`); 0 of 15 at 1.080 V and 0 of 15
   at 1.200 V.
 - At 14 corners the output never rises above vdd/2. Eleven are at 1.080 V,
-  three at 1.200 V; at `ss_wcs/1.200V/27C` the latch swings 0.62 V and the
-  converter still stops at 0.274 V, so this is not only the latch's 1.080 V
-  swing limit.
+  three at 1.200 V. At ten of these corners neither latch extremum reaches
+  the ±0.25 V decision levels. At the other four both levels are present,
+  including `ss_wcs/1.200V/27C` where the latch swings 0.62 V and the
+  converter stops at 0.274 V.
 - At 4 more corners the rising edge stops under 90 % of vdd.
 - Of the 27 corners that reach 90 %, the hold edge to 90 % is 86.4 to 210.2 ps
   and 24 are over 100 ps; of the 31 that switch high and then reach 10 %, the hold edge to 10 % is

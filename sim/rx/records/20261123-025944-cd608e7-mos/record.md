@@ -183,3 +183,11 @@ maximum and minimum of `v(qp)` over 2–3 ns. Across the 45 corners this
 midpoint lies 0.07 to 0.30 V below each corner's vdd. The input common mode
 would require `(v(qp) + v(qn)) / 2` at the same instant. This run recorded
 no such quantity.
+
+**Erratum (2026-12-04, PR #254, deck provenance).** The fleet report pins
+the deck at `cd608e7` to the SHA-256 in “Pins and inputs”. At `f26c50e`
+the deck hash is `d39971430f16aa1b2c2dc53e6be7b779cdf5e740fc06b3dc6431b960d6e6f568`.
+Only SPICE comments differ between those versions. The run used opposite
+±10 mV data legs (±20 mV differential) and one `d0` latch/converter into
+20 fF. The other three phase alignments remain unverified. The original
+report and its input hash identify the run.

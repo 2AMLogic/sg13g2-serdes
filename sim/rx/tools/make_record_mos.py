@@ -13,7 +13,7 @@ import re
 import sys
 
 out = pathlib.Path(sys.argv[1])
-rx = out.parent.parent
+rx = pathlib.Path(__file__).resolve().parents[1]
 repo = rx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
@@ -83,7 +83,7 @@ L = [f"# RX MOS-cell sizing record {out.name}", "",
      "`design/rx` (the CAP / RES sections are ganged for the TX pairing and act on nothing here).",
      "- Parasitics source: none. Schematic netlists, lumped load, no extracted or estimated interconnect.",
      "- Applicable requirement: none is defined for this cell (DR-008 item 3; R2 leaves the level "
-     f"conversion open, DR-014 gate G3). First-look bounds used instead: the output reaches {pct(HI)} of "
+     f"conversion open, issue #241). First-look bounds used instead: the output reaches {pct(HI)} of "
      f"vdd high and {pct(LO)} of vdd low, within {LIM:.0f} ps of the hold edge that regenerates the bit "
      "(half the 5 GHz clock period, the `latch_regen` limit: the time to the next sample phase).",
      ""]
@@ -251,7 +251,7 @@ L += ["## What this record does not establish", "",
       "- Post-layout timing. The [RX converter layout](../../../../layout/analog/rx/records/"
       "2026-11-23-9f3e17c/record.md) has clean DRC and matching LVS. The timing bench uses schematic "
       "netlists without extracted parasitics, a wire or supply network model, or supply isolation.",
-      "- The load the converter will actually drive. 20 fF is an assumption; the deserializer that "
+      f"- The bench assumes a {LOAD_F} output load. The deserializer that "
       "follows `d0`, `d180`, `e90`, `e270` is not implemented, so its input capacitance, its setup time "
       "and the valid window it needs are unknown.",
       "- A pass against a requirement. The converter has none; the limits here are first-look bounds, and "
