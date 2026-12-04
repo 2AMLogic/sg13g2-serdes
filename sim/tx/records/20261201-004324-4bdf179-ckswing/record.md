@@ -178,3 +178,51 @@ At the slow corner (`ss_wcs`, 1.08 V, −40 °C), that drive produced only
 **0.4 Vpp per clock input** (0.8 Vpp differential) is **not met** at this
 corner. The operator retained the target and assigned the mux design work
 to [issue #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336).
+
+## 2026-12-04 erratum on R3 margins and squarer gain
+
+Of the 29 clock-drive/corner combinations that previously failed R3,
+28 now have simulator status `pass`. Six of those have unresolved
+sub-millivolt margins. Headroom below is 1.320 V minus the larger of
+`vc_max_mux_outp` and `vc_max_mux_outn` in the 6–10 ns window.
+
+| Input Vpp per side | Process at 1.320 V | Temperature (°C) | Headroom (mV) |
+|---:|---|---:|---:|
+| 0.100 | sf_typ | −40 | 0.76 |
+| 0.200 | tt_typ | −40 | 0.35 |
+| 0.200 | ss_wcs | −40 | 0.15 |
+| 0.200 | ss_wcs | 27 | 0.70 |
+| 0.200 | fs_typ | −40 | 0.62 |
+| 0.200 | sf_typ | −40 | 0.13 |
+
+At `ss_wcs/1.320V/-40C` the larger collector peak is 1.31915, 1.31985,
+**1.32032** and 1.31848 V at 0.100, 0.200, 0.300 and 0.400 Vpp per input,
+respectively. Both collectors exceed R3 by 0.32 mV at 0.300 Vpp. Five
+of the 15 high-supply corners have their largest sampled peak at 0.200 Vpp.
+The peak between samples is unbounded by these runs. The timestep and
+tolerance study found a spread of 0.07 mV at 0.400 Vpp at the failing
+corner’s process, supply and temperature. The lower drives have no such
+numerical bound. [0.400 Vpp study](../20261201-005047-addc0c5-mux-vc-bound/record.md) · [Open R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+Each drive uses five MOS × HBT pairings at three supplies and three
+temperatures, or 45 points. PVT-full crosses all 15 pairings. The other
+90 of 135 mux points per drive remain unverified. The worst pairing for
+this mixed stage is unknown, and ganging CAP/RES/DIO to the HBT index
+remains a proposal. [PVT-full definition and R3](../../../../spec/target-spec.md)
+
+The A-side squarer gain is `(sq_a_max − sq_a_min) / input Vpp per side`.
+The first three rows come from this sweep. The fourth comes from the
+[November 23 mux report](../20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json).
+
+| Input Vpp per side | Gain at tt_typ, 1.20 V, 27 °C (V/V) | Gain at ss_wcs, 1.08 V, −40 °C (V/V) |
+|---:|---:|---:|
+| 0.100 | 3.154 | 0.576 |
+| 0.200 | 3.169 | 0.561 |
+| 0.300 | 3.060 | 0.545 |
+| 0.400 | 2.780 | 0.653 |
+
+At the cold, low-supply corner the production second squarer stage
+underdrives the tail switches. The subsequent fixed-drive simulation
+brackets switching at 0.640 Vpp per input (0/20 cycles pass) and 0.641 Vpp
+(20/20 pass) for the ±33 mV differential output criterion. The gain
+figures alone do not establish a switching threshold. [Cold-corner record](../20261203-192946-4dd9cdc-cold-ckswing/record.md) · [Design follow-up #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)

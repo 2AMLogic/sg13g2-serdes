@@ -60,16 +60,19 @@ MOS-set run status:
   - The issue #98 fleet sweep adds 0.1, 0.2 and 0.3 Vpp per side to the default
     0.4 Vpp point. Output swing kept rising through 0.4 Vpp per side. At that drive,
     `ss_wcs`/1.08 V produced only 4.1 mV differential peak-to-peak at −40 °C and
-    31 mV at 27 °C. A sufficient swing for full switching is still open.
+    31 mV at 27 °C. The later cold-corner study below gives the switching
+    bracket for a ±33 mV output criterion at −40 °C.
     [Sweep record](records/20261110-232100-f7361f7-ckswing/record.md) · [DR-015](../../spec/decisions/DR-015-mux-clock-swing.md)
   - `records/20261201-004324-4bdf179-ckswing/` (issue #308): the same sweep re-run
     on decks regenerated after `bad094e` (series-returned predriver and mux loads),
     klt 0.9.0 client and runner, ngspice-47. Output swing is within 1 % of the
     2026-11-10 record at all 135 points and still rises with swing, so DR-015's
-    result stands. That record's 29 collector-ceiling `fail` corners are 28 pass
-    and 1 fail (`ss_wcs/1.320V/-40C` at 0.3 Vpp per side, 1.32032 V); the 16 / 11 / 6
-    low-swing `error` corners are unchanged. See the erratum at the end of the
-    2026-11-10 record and the dated note in DR-015.
+    result stands. The simulator reports 28 of the 29 former collector-ceiling
+    failures as passes. Six have unresolved 0.13–0.76 mV margins. Both mux
+    collectors still exceed R3 at 0.3 Vpp per side (`ss_wcs/1.320V/-40C`,
+    1.32032 V). Each drive covers 45 of 135 PVT-full points. The 16 / 11 / 6
+    low-swing timing errors recur at the same corners.
+    [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338) ·
     [Re-run record](records/20261201-004324-4bdf179-ckswing/record.md)
   - The three `tx_mosck_*` decks were **frozen** by issue #316 while they were the inputs of the
     2026-11-10 record, which ran before PR #270 (#265) returned the `predriver` and

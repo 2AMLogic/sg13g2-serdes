@@ -323,3 +323,11 @@ which predates `bad094e` as well; its post-`bad094e` counterpart is the mux
 bench of `records/20261123-211956-ee22e3c-vce/`, not re-run here. Sizing
 evidence, not a spec result and not a measurement, as above. Appended per the
 append-only rule; the original text above is unchanged.
+
+## 2026-12-04 erratum on the re-run’s R3 pass count
+
+The 28 passes above are simulator statuses at sampled points. Six have
+only 0.13–0.76 mV of collector headroom and remain unresolved. The
+0.300 Vpp failure is 0.32 mV above R3. The sweep bounds neither the
+peaks between sampled drives nor the 90 untested PVT-full corners per
+drive. [Re-run margins and coverage](../20261201-004324-4bdf179-ckswing/record.md) · [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)

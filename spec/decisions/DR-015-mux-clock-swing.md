@@ -118,3 +118,31 @@ differential). It is **not met** at the slow corner (`ss_wcs`, 1.08 V,
 **4.1 mVpp differential** and misses both ±30 mV timing crossings.
 The operator retained the clock-swing lower bound and assigned the mux
 design work to [issue #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336).
+
+The 4.1 mVpp in this ruling comes from the post-`bad094e` mux simulation.
+At 0.4 Vpp per input, `out_diff_max − out_diff_min` is 4.106 mV at
+`ss_wcs/1.080V/-40C`. The November 10 table used the earlier load.
+[November 23 mux report](../../sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json)
+
+## 2026-12-04 evidence note on collector voltage and clock drive
+
+**R3.** Of the 29 former failures, the simulator reports 28 passes. Six of
+those have only 0.13–0.76 mV headroom and remain unresolved. Both mux
+collectors still reach 1.32032 V at 0.300 Vpp per input, `ss_wcs`, 1.32 V,
+−40 °C. The 0.07 mV numerical spread from #272 applies only at 0.400 Vpp
+and that corner. Collector voltage peaks at different input swings across
+corners, so the sweep gives no bound between samples. Each swing covers
+5 of the 15 MOS × HBT pairings, or 45 of 135 PVT-full points. The other
+90 per swing are unverified, and the proposed CAP/RES/DIO ganging remains
+unconfirmed. The open R3 follow-up tracks the 0.32 mV exceedance and the
+unresolved margins. [Sweep and margins](../../sim/tx/records/20261201-004324-4bdf179-ckswing/record.md) · [R3 issue #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+**Clock drive.** Over 0.1–0.4 Vpp per input, the A-side squarer gain
+(`sq_a_max − sq_a_min` divided by input Vpp) ranges from 2.78 to 3.17 V/V
+at `tt_typ`, 1.20 V, 27 °C and from 0.55 to 0.65 V/V at `ss_wcs`,
+1.08 V, −40 °C. The cold-corner follow-up traced the loss of switching to
+insufficient tail-gate drive. With the production cell, 0.640 Vpp per
+input fails and 0.641 Vpp passes both ±33 mV output thresholds in all
+20 settled cycles. That bracket is specific to this corner and criterion.
+The 0.400 Vpp switching target remains unmet there under the ruling above.
+[Follow-up simulation](../../sim/tx/records/20261203-192946-4dd9cdc-cold-ckswing/record.md) · [Switching issue #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)
