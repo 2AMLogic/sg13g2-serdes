@@ -71,7 +71,7 @@ L = [f"# RX MOS-cell sizing record {out.name}", "",
      "and 50 % duty. The two data legs swing ±10 mV with opposite polarity (±20 mV differential, "
      "40 mV peak to peak), with a transition every 200 ps and a 400 ps period. The latch output `qp`/`qn` is "
      "therefore the 1010 stream of a 5 Gb/s per-wire sampler output (200 ps per bit, the fastest toggle "
-     "the converter sees) at the latch's own swing and common mode, both read per corner in the table.",
+     "the converter sees). The table reports its differential swing and the single-ended midpoint of `qp`.",
      f"- Load: {LOAD_F} on `d0` to ground, an assumption (the CMOS deserializer behind the converter does "
      "not exist yet); the same lumped load as the TX clock-converter bench.",
      "- Corner set: 5 MOS process corners (tt/ff/ss/fs/sf) x 1.08/1.2/1.32 V x -40/27/125 C = 45 corners. "
@@ -179,18 +179,19 @@ L += [f"## lvl_cml2cmos (latch-driven, 5 Gb/s 1010 per wire, {LOAD_F} load)", ""
       "closes the sample phase (`ck` falling, the edge the `latch_regen` record measures from) to `d0` "
       f"reaching {pct(HI)} (LH) or {pct(LO)} (HL) of vdd; those two carry the {LIM:.0f} ps first-look limit. "
       f"`tr`/`tf` are the {pct(LO)}-{pct(HI)} output edges and `high`/`low` the time `d0` spends above and "
-      "below vdd/2 for one bit (200 ps each at the input). `q swing` and `q CM` are the latch output the "
-      "converter actually saw, its input gates being the only extra load on the latch. `Idd` is the "
+      "below vdd/2 for one bit (200 ps each at the input). `q swing` is the peak-to-peak differential "
+      "latch output. `qp midpoint` averages the maximum and minimum of `v(qp)` over 2–3 ns. "
+      "The pair's common mode requires simultaneous samples of `qp` and `qn`. `Idd` is the "
       "converter's own supply current (through `Vddc`), averaged over 2-3 ns. An n/a timing has no valid edge delay.", "",
-      "| corner | q swing (V) | q CM (V) | out hi (V) | out lo (V) | tpd LH (ps) | tpd HL (ps) | "
+      "| corner | q swing (V) | qp midpoint (V) | out hi (V) | out lo (V) | tpd LH (ps) | tpd HL (ps) | "
       f"hold->{pct(HI)} LH (ps) | hold->{pct(LO)} HL (ps) | tr / tf (ps) | high / low (ps) | Idd (mA) | verdict |",
       "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 for c, vdd, t_lh, t_hl, why in rows:
     qs = None if val(c, "lvl_q_max_v") is None or val(c, "lvl_q_min_v") is None else \
         val(c, "lvl_q_max_v") - val(c, "lvl_q_min_v")
-    qc = None if val(c, "lvl_qp_hi_v") is None or val(c, "lvl_qp_lo_v") is None else \
-        0.5 * (val(c, "lvl_qp_hi_v") + val(c, "lvl_qp_lo_v"))
-    L.append(f"| {c['corner_id']} | {f(qs, '{:.2f}')} | {f(qc, '{:.3f}')} | "
+    qp_hi, qp_lo = val(c, "lvl_qp_hi_v"), val(c, "lvl_qp_lo_v")
+    qp_midpoint = None if qp_hi is None or qp_lo is None else (qp_hi + qp_lo) / 2
+    L.append(f"| {c['corner_id']} | {f(qs, '{:.2f}')} | {f(qp_midpoint, '{:.3f}')} | "
              f"{f(val(c, 'lvl_out_hi_v'), '{:.3f}')} | {f(val(c, 'lvl_out_lo_v'), '{:.3f}')} | "
              f"{f(ps(c, 'lvl_t_out_rise_s', 'lvl_t_q_rise_s'))} | {f(ps(c, 'lvl_t_out_fall_s', 'lvl_t_q_fall_s'))} | "
              f"{f(None if t_lh is None else t_lh * PS)} | {f(None if t_hl is None else t_hl * PS)} | "

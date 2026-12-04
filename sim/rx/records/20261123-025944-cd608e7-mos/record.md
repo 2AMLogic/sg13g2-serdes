@@ -176,3 +176,10 @@ latches in `rx_top.spice` use `b180/b0`, `b90/b270` and `b270/b90` against the
 same `dp/dn` data, so their sampling instants differ by 50 ps or more
 relative to a data transition at 5 GHz. Latch-output swing and hold-edge delay
 at those alignments are unverified. The measured figures above are unchanged.
+
+**Erratum (2026-12-04, PR #254).** Read the “q CM” column as the single-ended
+`qp` midpoint. Each value is `(lvl_qp_hi_v + lvl_qp_lo_v) / 2`, using the
+maximum and minimum of `v(qp)` over 2–3 ns. Across the 45 corners this
+midpoint lies 0.07 to 0.30 V below each corner's vdd. The input common mode
+would require `(v(qp) + v(qn)) / 2` at the same instant. This run recorded
+no such quantity.
