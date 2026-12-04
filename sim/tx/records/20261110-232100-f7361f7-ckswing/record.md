@@ -331,3 +331,13 @@ only 0.13–0.76 mV of collector headroom and remain unresolved. The
 0.300 Vpp failure is 0.32 mV above R3. The sweep bounds neither the
 peaks between sampled drives nor the 90 untested PVT-full corners per
 drive. [Re-run margins and coverage](../20261201-004324-4bdf179-ckswing/record.md) · [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+## 2026-12-04 erratum on the count of collector exceedances
+
+The 29 above is the number of corners with overall status `fail`. Counted
+from the collector measurements (larger of `vc_max_mux_outp` and
+`vc_max_mux_outn` over all 135 samples), this run holds **30** points
+above 1.320 V. The extra point is 0.100 Vpp per input at
+`ss_wcs/1.320V/-40C`: overall status `error` (both timing crossings
+missed), collectors 1.32018 and 1.32020 V. Three sampled points here have
+0 to under 1 mV of headroom. [Re-run accounting](../20261201-004324-4bdf179-ckswing/record.md) · [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)

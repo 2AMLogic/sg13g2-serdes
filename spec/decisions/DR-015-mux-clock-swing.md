@@ -127,7 +127,12 @@ At 0.4 Vpp per input, `out_diff_max − out_diff_min` is 4.106 mV at
 ## 2026-12-04 evidence note on collector voltage and clock drive
 
 **R3.** Of the 29 former failures, the simulator reports 28 passes. Six of
-those have only 0.13–0.76 mV headroom and remain unresolved. Both mux
+those have only 0.13–0.76 mV headroom and remain unresolved. Counted from the collector
+measurements rather than overall status, November held 30 points above
+1.320 V (the extra one, 0.100 Vpp at `ss_wcs/1.320V/-40C`, was a timing
+`error`, collectors 1.32018/1.32020 V); the re-run holds 1, and that same
+point now sits 0.85 mV below R3, a seventh sub-millivolt margin. The 29-to-1
+overall-status count stands. Both mux
 collectors still reach 1.32032 V at 0.300 Vpp per input, `ss_wcs`, 1.32 V,
 −40 °C. The 0.07 mV numerical spread from #272 applies only at 0.400 Vpp
 and that corner. Collector voltage peaks at different input swings across

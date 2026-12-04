@@ -68,7 +68,10 @@ MOS-set run status:
     klt 0.9.0 client and runner, ngspice-47. Output swing is within 1 % of the
     2026-11-10 record at all 135 points and still rises with swing, so DR-015's
     result stands. The simulator reports 28 of the 29 former collector-ceiling
-    failures as passes. Six have unresolved 0.13–0.76 mV margins. Both mux
+    failures as passes (by collector measurement the count is 30 to 1; the
+    30th was a timing `error` point, `sw100` `ss_wcs/1.320V/-40C`, now 0.85 mV
+    under R3). Six `pass` corners have unresolved 0.13–0.76 mV margins, plus that
+    seventh. Both mux
     collectors still exceed R3 at 0.3 Vpp per side (`ss_wcs/1.320V/-40C`,
     1.32032 V). Each drive covers 45 of 135 PVT-full points. The 16 / 11 / 6
     low-swing timing errors recur at the same corners.

@@ -186,6 +186,25 @@ Of the 29 clock-drive/corner combinations that previously failed R3,
 sub-millivolt margins. Headroom below is 1.320 V minus the larger of
 `vc_max_mux_outp` and `vc_max_mux_outn` in the 6–10 ns window.
 
+**Measurement-level accounting (counted over all 135 samples).** The
+29-to-1 drop is the count of overall corner status `fail` and stands.
+Counted instead from the collector measurements (larger of the two
+peaks, before any status filter), the November 10 reports hold **30**
+points above 1.320 V and this re-run holds **1**. The extra November
+point is 0.100 Vpp per input at `ss_wcs/1.320V/-40C`: it missed both
+timing crossings, so its overall status was `error` rather than `fail`,
+yet its collectors measured 1.32018 and 1.32020 V. On this re-run the
+same point is still a timing `error`, with collectors at 1.31915 and
+1.31914 V, **0.85 mV** below R3. That is a seventh sampled margin
+below 1 mV; the six listed in the table are corners with overall status
+`pass`.
+
+| Count across 135 samples | November 10 | December 1 |
+|---|---:|---:|
+| Overall corner status `fail` | 29 | 1 |
+| Collector peak above 1.320 V | 30 | 1 |
+| Collector headroom 0 to under 1 mV | 3 | 7 |
+
 | Input Vpp per side | Process at 1.320 V | Temperature (°C) | Headroom (mV) |
 |---:|---|---:|---:|
 | 0.100 | sf_typ | −40 | 0.76 |
