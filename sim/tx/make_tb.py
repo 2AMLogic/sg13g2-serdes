@@ -254,12 +254,13 @@ def mos_mm(name, spice, unit="V", limit=None):
     return d
 
 
-def mux_deck(swing=0.4):
+def mux_deck(swing=0.4, *, clock_sources=None):
     """swing: per-side clock swing in V, centred on 0.6 V (0.4 V gives the 0.4/0.8 V source)."""
     lo, hi = 0.6 - swing / 2, 0.6 + swing / 2
     L = ["* TX mux2to1_cml sizing bench (issue #80). SIZING EVIDENCE, not a spec result.",
          "* Cells inlined from design/tx/netlists/ with the PDK's own MOS / rsil / rppd / cap_cmim.",
-         f"* Clock: ideal complementary 5 GHz source, {swing:g} V swing (AC-coupled into the squarers; an",
+         (f"* Clock: ideal complementary 5 GHz source, {swing:g} V swing (AC-coupled into the squarers; an"
+          if clock_sources is None else "* Clock: stepped per-side swing at 5 GHz (bench stimulus; an"),
          "* assumption, not a spec value). Data: A held 1, B held 0 (vdd-referenced CML, 300 mV), so",
          "* the output alternates every half clock = a 1010 stream at 10 Gb/s.",
          "* Load: predriver main input (as in the HBT bench) + 20 fF per predriver output.",
@@ -267,9 +268,11 @@ def mux_deck(swing=0.4):
          "Vdd vdd 0 dc 1.2"]
     for c in ("bias", "predriver", "mux2to1_cml"):
         L.append(inline(NET, c))
-    L += ["Vckp ckp 0 pulse(%.4g %.4g 0 20p 20p 80p %.4g)" % (lo, hi, CK_T),
-          "Vckn ckn 0 pulse(%.4g %.4g 0 20p 20p 80p %.4g)" % (hi, lo, CK_T),
-          "Bdap dap 0 V='v(vdd)'", "Bdan dan 0 V='v(vdd)-0.3'",
+    if clock_sources is None:
+        clock_sources = ["Vckp ckp 0 pulse(%.4g %.4g 0 20p 20p 80p %.4g)" % (lo, hi, CK_T),
+                         "Vckn ckn 0 pulse(%.4g %.4g 0 20p 20p 80p %.4g)" % (hi, lo, CK_T)]
+    L.extend(clock_sources)
+    L += ["Bdap dap 0 V='v(vdd)'", "Bdan dan 0 V='v(vdd)-0.3'",
           "Bdbp dbp 0 V='v(vdd)-0.3'", "Bdbn dbn 0 V='v(vdd)'",
           "Xbias vdd 0 vbn bias",
           "Xmux vdd 0 ckp ckn dap dan dbp dbn mp mn mux2to1_cml",
