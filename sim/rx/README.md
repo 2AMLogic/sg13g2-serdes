@@ -40,6 +40,20 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
+The [December 4 R9 rerun](records/20261204-041527-b8be5f4-rppd-corners/record.md)
+grades the 90–110 Ω sizing window at 100 MHz in both klt requests. The 27
+library corners and six sheet/width cases passed on local ngspice 47 with
+klt 0.9.0. The lowest simulated impedance was 90.53 Ω at 125 °C. See the
+record for its contact sensitivity and the separate DC and SDD11 evidence
+still needed for R9.
+
+**Correction to the November 23 and December 3 rppd records.** Their
+run statuses count completed cases. The sheet/width calculation holds
+strip length fixed, and p.11 gives no length-delta limits. The PDK's
+`res_typ_stat` section varies global sheet resistance (3.3 % sigma).
+`res_typ_mismatch` enables local mismatch (MATRPPD 15 nm). Those runs
+used deterministic sections.
+
 The [R9 temperature sweep](records/20261203-201908-a2a1bd9-rppd-corners/record.md)
 crosses both channel edges with −40, 27 and 125 °C. At 100 MHz the
 lowest loaded impedance is 90.53 Ω at the hot, low-sheet edge and the
