@@ -62,8 +62,9 @@ R_SIDE_TYP = RZ_SIDE + RSH_TYP * K
 
 L = [f"# RX termination rppd corner record {out.name}", "",
      "**Simulated sizing evidence.** The tables report the loaded pad impedance magnitude",
-     "at 0.1 and 5 GHz. Both sheet-resistance overrides use the conservative channel envelope at",
-     "2 µm derived in the [R9 source note](../../../../spec/sources/rppd-tolerance-window.md).", "",
+     "at 0.1 and 5 GHz. The two overrides combine the p.11 sheet and width limits at a",
+     "fixed strip length. Page 11 gives no length-delta limits and the model uses `xl = 0`.",
+     "[R9 source note](../../../../spec/sources/rppd-tolerance-window.md).", "",
      "## Sheet-resistance inputs", "",
      "| source | rsh_rppd (ohm/sq) | vs 260 |",
      "|---|---|---|",
@@ -83,8 +84,8 @@ if (out / "pdk-inputs.sha256").is_file():
           "SPICE model libraries and compiled OSDI modules. Verify from the repository root",
           f"with `sha256sum -c sim/rx/records/{out.name}/pdk-inputs.sha256` against the run installation."]
 L += ["", "## Runs", "",
-      "The requests have no measurement limits. A passing run means ngspice returned the",
-      "requested currents. The grid table separately compares the 0.1 GHz impedance with 90–110 Ω."]
+      "With 1 V differential drive, the 90–110 Ω sizing window at 0.1 GHz corresponds to",
+      "1/110 ≤ |I_diff| ≤ 1/90 A. The 5 GHz point characterizes the loaded pad."]
 for name in (MAIN, WIN):
     line = [l for l in codes if l.startswith(name + " exit=")]
     r = reports[name]
@@ -104,6 +105,14 @@ for name in (MAIN, WIN):
     L += [f"- Status **{r['status']}** ({r['passed']}/{r['corner_count']} corners pass, {r['errored']} errors).",
           f"- [Run report]({name}.report.json) · {env.get('engine_host')} ngspice {env.get('engine_version')}{job}, "
           f"klt {provenance.get('klt_version', 'unreported')}, PDK version field {version}."]
+    current = next((m for m in r["measurements"] if m["name"] == "pad_idiff_0p1g_a"), {})
+    limits = current.get("limits")
+    if limits:
+        L.append(f"- Reported 0.1 GHz current limits: {limits['min']:.9f}–{limits['max']:.9f} A. "
+                 f"Measurement verdict: **{current['status']}**.")
+    else:
+        L.append("- This report recorded the 0.1 GHz current without limits. "
+                 "Its run status describes execution only.")
     for item in env.get("corner_section_libs") or []:
         if item["name"] == "cornerRES.lib":
             L.append(f"- Source cornerRES.lib SHA-256 `{item['sha256']}`.")
@@ -168,10 +177,26 @@ L += ["", "### p.11 channel edges over temperature", "",
 if win_r:
     typ_by_id = {c["corner_id"]: z(c, "pad_idiff_0p1g_a")
                  for c in (main_r or {}).get("corners", [])}
+    hot_low_z = None
     for c in win_r["corners"]:
         rsh = float(str(c["corner_id"]).split("rsh_rppd=")[1])
         z0, z5 = z(c, "pad_idiff_0p1g_a"), z(c, "pad_idiff_5g_a")
         L.append(f"| {c['corner_id']} | {rsh:g} | {f(z0, '{:.1f}')} | {f(z5, '{:.1f}')} |")
+        if rsh == RSH_LO and c["temperature_c"] == 125:
+            hot_low_z = z0
+    if hot_low_z is not None and hot_low_z >= 90:
+        dt = 125 - 27
+        tc3 = -950e-6
+        contact_hot = 2 * RZ_SIDE * (1 + dt * tc3)
+        margin = hot_low_z - 90
+        L += ["", f"At the hot, low-sheet edge the simulated 0.1 GHz result is {hot_low_z:.2f} Ω, "
+              f"{margin:.2f} Ω above the floor. The two legs contribute {contact_hot:.2f} Ω of",
+              f"contact resistance at 125 °C (first order). Holding the channel and loading fixed, "
+              f"a {100 * margin / contact_hot:.1f} % decrease in RCRPPD, or a",
+              f"{100 * margin / (2 * RZ_SIDE * dt * abs(tc3)):.1f} % increase in the magnitude of "
+              "the negative TC3NRPPD alone, consumes this margin. Both are target-only on p.11.",
+              "The source note sizes 4 and 10 µm alternatives with nominal contact fractions of "
+              "17.5 % and 7 %. Those geometries still need simulation and contact characterization."]
     # Consistency guard: the override must have moved |Zdiff| by roughly the
     # model-resistance ratio (rz terminal term included). If it did not, the
     # numbers are typ-like, not window edges -- say so loudly instead of
@@ -203,9 +228,10 @@ L += ["", "## Not simulated",
       "- Everything else in design/rx still uses ideal resistors: the CTLE-internal resistors,",
       "  the latch and clock-buffer loads, and the 4 ohm metal series stand-ins in this very",
       "  bench (metal resistance, not rppd -- replacing them with poly would be the wrong physics).",
-      "- rppd mismatch / Monte Carlo (`res_typ_stat`, MATRPPD 15 nm), temperature-coefficient",
-      "  extremes beyond the -40/27/125 C axis, and any trim mechanism (#143 owns the",
-      "  termination re-point): not simulated.",
+      "- Global sheet variation (`res_typ_stat`, 3.3 % sigma) and local mismatch",
+      "  (`res_typ_mismatch`, MATRPPD 15 nm). The deterministic sections use nominal coefficients.",
+      "- A trim ladder or impedance servo. The source note links the GF180 pull-up precedent",
+      "  for evaluating these options if the untrimmed termination misses R9 (#143).",
       "- A measured (silicon) termination resistance: does not exist; nothing here is measured."]
 (out / "record.md").write_text("\n".join(L) + "\n")
 print(f"make_record_rppd.py: wrote {out / 'record.md'}")

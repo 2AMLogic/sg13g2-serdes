@@ -92,7 +92,11 @@
     {
       "name": "pad_idiff_0p1g_a",
       "unit": "A",
-      "spice": ".meas ac pad_idiff_0p1g_a find vm(iz) at=1e8"
+      "spice": ".meas ac pad_idiff_0p1g_a find vm(iz) at=1e8",
+      "limits": {
+        "min": 0.00909090909090909,
+        "max": 0.011111111111111112
+      }
     },
     {
       "name": "pad_idiff_5g_a",

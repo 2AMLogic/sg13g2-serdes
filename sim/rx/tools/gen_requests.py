@@ -290,11 +290,15 @@ def pad_body():
     return "\n".join(L) + "\n"
 
 
-def pad_meas():
+def pad_meas(grade_rppd=False):
     """Differential drive current for 1 V differential (Hip: 1 ohm
     transresistance, so vm(iz) is |I| in A); |Zdiff| = 1/|I| in the record."""
+    low_freq = {"name": "pad_idiff_0p1g_a", "unit": "A", "spice": ".meas ac pad_idiff_0p1g_a find vm(iz) at=1e8"}
+    if grade_rppd:
+        # 90 <= |Zdiff| <= 110 ohm under a 1 V differential AC drive.
+        low_freq["limits"] = {"min": 1 / 110, "max": 1 / 90}
     return [
-        {"name": "pad_idiff_0p1g_a", "unit": "A", "spice": ".meas ac pad_idiff_0p1g_a find vm(iz) at=1e8"},
+        low_freq,
         {"name": "pad_idiff_5g_a", "unit": "A", "spice": ".meas ac pad_idiff_5g_a find vm(iz) at=5e9"},
     ]
 
@@ -529,10 +533,10 @@ def main(argv):
         "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n"}, lat_meas),
     }
     rppd_files = {
-        "pad_ac_rppd": (pad_rppd_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas(),
+        "pad_ac_rppd": (pad_rppd_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas(grade_rppd=True),
                         res_axes(debug)),
         "pad_ac_rppd_p11win": (pad_rppd_body(win=True), {"kind": "ac", "args": "lin 300 1e8 3e10"},
-                               pad_meas(), p11win_axes()),
+                               pad_meas(grade_rppd=True), p11win_axes()),
     }
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than
     # latch_regen; give it a longer per-unit timeout than the default 120 s.

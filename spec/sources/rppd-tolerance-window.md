@@ -51,7 +51,7 @@ marked **PDK**.
    The library corners sit ~1 Ω outside the p.11 window at each edge and
    envelope it. The two PDK sources therefore do not agree exactly; both are
    recorded, neither is rounded into the other.
-3. **Channel-only envelope at 2 µm (arith, derived).** For a strip of fixed
+3. **Sheet and width limits at 2 µm (arith, derived).** For a strip of fixed
    length, the polysilicon body contributes `rsh · l/(w + DW)`. At the p.11
    recommended drawn width w = 2 µm, pair the low sheet resistance with the
    widest strip and the high sheet resistance with the narrowest. Express
@@ -63,20 +63,25 @@ marked **PDK**.
      285 · 2.006/1.976 = **289.327 Ω/sq**
 
    Page 11 specifies the two limits separately and gives no correlation.
-   Pairing opposite limits therefore gives a conservative envelope for the
-   channel contribution. The compact model exposes a width offset, `xw`.
+   Pairing opposite limits gives the extreme sheet-to-width ratios at this
+   fixed length. The compact model exposes a width offset, `xw`.
    The shipped card sets it to 0.006 µm across all three library corners.
    The two RX window runs keep the width fixed and override `rsh_rppd` to
    emulate those channel-resistance ratios at this geometry.
 
-   Two terms the percentages above exclude. (1) The metal-to-body resistance
+   The percentages exclude three effects. (1) The metal-to-body resistance
    RCRPPD (35 Ω·µm) enters as the model's `rc = rz = rzspec/w` at **each of a
    strip's two contacts**, so a w = 2 µm strip has 17.5 Ω per contact; with m
    strips in parallel the contact term per side is `2·rz/m` (17.5 Ω at m = 2
    only). (2) The IHP wrapper adds 6 nm to the drawn width before the compact
    model applies its own `xw` = 6 nm, so the effective width is w + 0.012 µm.
    For the bench geometry (l = 0.5015 µm, m = 2, rsh = 260) the first-order
-   nominal is `[2·17.5 + 260·0.5015/2.012]/2 ≈ 49.90 Ω` per side. (Pinned
+   nominal is `[2·17.5 + 260·0.5015/2.012]/2 ≈ 49.90 Ω` per side.
+   (3) Page 11 gives no process limits for the length delta. The pinned
+   `res_rppd` card leaves the model's length offset `xl` at zero. At a
+   drawn length of 0.5015 µm, just above the 0.50 µm SalBlock minimum, a
+   10 nm change in effective length alone would change channel resistance
+   by 2.0 %. The window holds length fixed. (Pinned
    [wrapper](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod.lib),
    [r3_cmc equations](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/verilog-a/r3_cmc/r3_cmc.va).)
 
@@ -101,7 +106,8 @@ marked **PDK**.
    sheet-resistance sigma and local sheet and length mismatch. With only
    0.53 Ω between the lowest simulated 100 MHz value and 90 Ω, the
    runs cannot establish production yield. Selecting a production geometry
-   needs contact characterization and mismatch analysis.
+   needs contact characterization and mismatch analysis. Before ratifying R9,
+   compare the 4 and 10 µm candidates across PVT with those effects included.
    [Global variation](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_stat.lib) · [Mismatch model](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod_mismatch.lib)
 
 ## Current density at the chosen geometry
@@ -145,8 +151,8 @@ page 24 gives the quadratic temperature law and its 300 K reference
 tcr(-40) = 1 + (-67)(170e-6 + (-67)(0.4e-6)) = 0.9904056
 tcr(125) = 1 + ( 98)(170e-6 + ( 98)(0.4e-6)) = 1.0205016
 
-low  edge: 235/260 x 0.9904056 = 0.895175  -> -10.48 %
-high edge: 285/260 x 1.0205016 = 1.118632  -> +11.86 %
+low  edge: 235/260 x 0.9904056 = 0.895174  -> -10.48 %
+high edge: 285/260 x 1.0205016 = 1.118627  -> +11.86 %
 ```
 
 That matches −10.5 %/+11.8 % to 0.02 pp / 0.06 pp.
@@ -159,6 +165,14 @@ that the bench then sweeps over temperature using the pinned model. R9's
 proposed DC tolerance still needs pad-level DC results across its specified
 corners. Its return-loss target needs a 100 Ω-referenced SDD11 sweep with
 the extracted pad through 5 GHz.
+
+For an analogous poly-resistor tolerance decision, the GF180 USB2 PHY
+requires trim or active regulation for its 1.5 kΩ ±5 % D+ pull-up. DR-0010
+records the trim-ladder geometry and its verification at 45 PVT corners.
+If the wider untrimmed SG13G2 legs miss R9 across process, temperature and
+mismatch, #143 can evaluate a test-set trim ladder or an impedance servo.
+The GF180 result applies to its own process and pull-up.
+[GF180 USB2 PHY §5](https://github.com/2AMLogic/gf180-usb2-phy/blob/93b70c6842e1e90f9ad4858537b3d871f88efa8a/spec/usb2-device-phy.md#L153-L176) · [DR-0010](https://github.com/2AMLogic/gf180-usb2-phy/blob/93b70c6842e1e90f9ad4858537b3d871f88efa8a/spec/decisions/0010-dplus-pullup-trim-resistor-grid-snap.md#L59-L78)
 
 ## What cites this note
 
