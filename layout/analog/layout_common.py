@@ -302,26 +302,40 @@ def scrub_host_paths(out, pdk_root=None):
 # ---------------------------------------------------------------------------
 
 def assert_plan_followed(cell, nets, res):
-    """Raise unless every leg the plan names was drawn as planned.
+    """Raise unless the response draws exactly the legs the plan names.
 
     gen-compose reports a net `routed` when its pins end up connected, even if
-    it rejected a planned leg and substituted a connection of its own. This
-    checks the legs, not the net: (1) no leg in the response may be unrouted
-    (`routed` false), and (2) for a net that supplies legs, every response leg
-    must be one of those planned pin pairs -- an extra leg is the router's
-    substitute. Both are an explicit-plan defect, never a pass.
+    it rejected a planned leg and substituted a connection of its own, and a
+    planned leg it never attempted is simply absent from the response. This
+    checks the legs against the plan, not the net's `routed` flag: (1) no leg
+    in the response may be unrouted (`routed` false), on a planned net or one
+    left to the automatic search; (2) for a net that supplies legs, every
+    response leg must be one of those planned pin pairs -- an extra leg is the
+    router's substitute; (3) every planned leg must appear in the response --
+    a missing pair is a connection the plan asked for that was not drawn. All
+    three are an explicit-plan defect, never a pass.
     """
     planned = {n["net"]: {frozenset((tuple(lg["a"]), tuple(lg["b"]))) for lg in n["legs"]}
                for n in nets if n.get("legs")}
+    drawn = {}
     bad = []
     for n in res.get("nets", []):
+        name = n.get("net")
         for lg in n.get("legs", []):
             ps = [(p["block"], p["port"]) for p in lg.get("pins", [])]
-            name = f"{n.get('net')}: {ps[0][0]}.{ps[0][1]}-{ps[1][0]}.{ps[1][1]}" if len(ps) == 2 else str(n.get("net"))
+            label = f"{name}: {ps[0][0]}.{ps[0][1]}-{ps[1][0]}.{ps[1][1]}" if len(ps) == 2 else str(name)
             if not lg.get("routed"):
-                bad.append(f"{name} rejected ({str(lg.get('reason'))[:90]})")
-            elif n.get("net") in planned and len(ps) == 2 and frozenset(ps) not in planned[n["net"]]:
-                bad.append(f"{name} not in the plan (router substitute)")
+                bad.append(f"{label} rejected ({str(lg.get('reason'))[:90]})")
+            elif name in planned:
+                pair = frozenset(ps) if len(ps) == 2 else None
+                if pair not in planned[name]:
+                    bad.append(f"{label} not in the plan (router substitute)")
+                drawn.setdefault(name, set()).add(pair)
+    for name, pairs in planned.items():
+        for pair in sorted(pairs, key=sorted):
+            if pair not in drawn.get(name, ()):
+                (ab, ap), (bb, bp) = sorted(pair)
+                bad.append(f"{name}: {ab}.{ap}-{bb}.{bp} planned but not drawn (missing from the response)")
     if bad:
         raise AssertionError(f"{cell}: explicit route plan not followed: " + "; ".join(bad))
 
