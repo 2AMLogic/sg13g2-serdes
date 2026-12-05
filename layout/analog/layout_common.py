@@ -177,21 +177,45 @@ def assert_ties(ly, cell):
     return sub.count(), well.count()
 
 
-def composed_pin(block, port, reports, origins):
-    """Composed-frame (x, y, width, direction) of a placed block's port (um)."""
+#: A block's gen-compose `orientation` (klt 0.9.0 `blocks[].orientation`) ->
+#: the flip it applies to a point of the block's own local frame, about the
+#: block's own origin and before the placement origin translates it, and the
+#: `direction_deg` remap that goes with it (a mirrored block's port keeps
+#: facing out of the block).
+_ORIENT = {
+    "none": (lambda x, y: (x, y), {0: 0, 90: 90, 180: 180, 270: 270}),
+    "mirror_x": (lambda x, y: (-x, y), {0: 180, 90: 90, 180: 0, 270: 270}),
+    "mirror_y": (lambda x, y: (x, -y), {0: 0, 90: 270, 180: 180, 270: 90}),
+    "rotate_180": (lambda x, y: (-x, -y), {0: 180, 90: 270, 180: 0, 270: 90}),
+}
+
+
+def composed_pin(block, port, reports, origins, orientation="none"):
+    """Composed-frame (x, y, width, direction) of a placed block's port (um).
+
+    orientation is the block's gen-compose `orientation` (default "none"): the
+    port's own position is flipped about the block's origin first."""
     rep, o = reports[block], origins[block]
+    flip, turn = _ORIENT[orientation]
     for p in rep["ports"]:
         if p["name"] == port:
-            return {"x": round(o["x"] + p["x_um"], 3), "y": round(o["y"] + p["y_um"], 3),
-                    "width": p.get("width_um", 0.2), "dir": p.get("direction_deg", 90)}
+            x, y = flip(p["x_um"], p["y_um"])
+            return {"x": round(o["x"] + x, 3), "y": round(o["y"] + y, 3),
+                    "width": p.get("width_um", 0.2),
+                    "dir": turn.get(p.get("direction_deg", 90))}
     raise KeyError(f"{block}.{port}")
 
 
-def bbox_um(rep, o):
-    """Placed bbox (x0, y0, x1, y1) of a block, um, composed frame."""
+def bbox_um(rep, o, orientation="none"):
+    """Placed bbox (x0, y0, x1, y1) of a block, um, composed frame; the
+    block's own bbox is flipped about its origin per its gen-compose
+    `orientation` before the placement origin translates it."""
     b = rep["bbox_um"]
-    return (round(o["x"] + b["x0"], 3), round(o["y"] + b["y0"], 3),
-            round(o["x"] + b["x1"], 3), round(o["y"] + b["y1"], 3))
+    flip = _ORIENT[orientation][0]
+    x0, y0 = flip(b["x0"], b["y0"])
+    x1, y1 = flip(b["x1"], b["y1"])
+    return (round(o["x"] + min(x0, x1), 3), round(o["y"] + min(y0, y1), 3),
+            round(o["x"] + max(x0, x1), 3), round(o["y"] + max(y0, y1), 3))
 
 
 def um(v):
