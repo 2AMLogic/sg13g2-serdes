@@ -139,6 +139,15 @@ which is outside the graded window and is noted there for #249. Clock swing is n
 bound under [DR-015](../../spec/decisions/DR-015-mux-clock-swing.md), `Status: proposed`,
 pending #2 / #44, and the residual R3 exposure is tracked in #249). Simulated, not measured.
 
+### R3 at lower clock drives (issue #338)
+
+At 0.300 Vpp per input, both mux collectors reach 1.32028 V with a 0.1 ps maximum timestep
+at `ss_wcs`, 1.320 V, −40 °C. The seven earlier samples with less than 1 mV of collector headroom
+stay below R3 at their original drives. A 5 mV drive grid also finds a solver-sensitive
+peak near the ceiling at `sf_typ`, −40 °C. The record gives both collector voltages,
+margins, process coverage and replay inputs for design correction under #249.
+[Low-drive R3 simulation record](records/20261204-092628-09ffe70-mux-r3-swing/record.md)
+
 ## Pad ESD benches (issue #94)
 
 `pad_cap_5ghz.sp` (ESD diode capacitance at the pad, AC) and `pad_esd_iv.sp` (DC clamp IV), with requests; record `records/20261112-pad/`. ESD diode share only, no bondpad, no R18/R19 grade. See `spec/decisions/DR-011-pad-model-source.md`.
