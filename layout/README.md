@@ -94,6 +94,21 @@
   (rewrites the record directory to `.`, `$PDK_ROOT` to `$PDK_ROOT`, and the
   checkout root to `<repo>` in JSON values only; leaves existing records
   untouched).
+- `analog/hbt-landing/` — `npn13G2` terminal-landing probe (part of #127): can
+  `klt gen-compose` draw a planned leg onto an HBT terminal at the pinned klt?
+  `probe_hbt_landing.py` composes one `bjt_array` block and three resistors,
+  one planned metal2 leg per terminal (C, E, B), in two modes: `plain` (the
+  block's own Metal1 ports) and `stubs` (generator-drawn Metal1 extensions on
+  the C and B pads and a port on the emitter's own Metal2 bar). Outcome
+  (2026-12-05, `records/2026-12-05-f99fd49`): `plain` — the C and B legs are
+  rejected against the emitter's Metal2 bar (`metal2.space.1`) and the E leg
+  drops a via into the foundry cell's via array (8 `via1.space.1` markers);
+  `stubs` — all three legs drawn, `klt drc --deck sg13g2` `clean`. So
+  HBT-terminal nets are routable at the pin from an explicit plan (the
+  "HBT terminals" step of the recipe below). `regen.sh` re-runs both modes into
+  a new dated, append-only `records/<date>-<sha>/` (`summary.json` digests
+  the legs, the DRC verdicts and the provenance); it needs the repo `.venv`
+  and `source scripts/env.sh`.
 - `toolchain.json` pins klt; `tools.json` pins the RTL-flow tool versions.
 
 ## Per-cell analog route plans and per-cell LVS (issue #199, first split of #127)
@@ -132,12 +147,26 @@ The recipe for the next cell (what worked, in order):
    port at klt 0.9.0), and `overlay_nwell_merge` merges the pfet wells with
    the well-tie strap; `assert_ties` fails the build if a tie sits on the
    wrong side of a well.
-2. **Plan**: every net gets `layer_role` + `legs[]` (`from_pin`/`to_pin`,
+2. **HBT terminals** (`layout/analog/hbt-landing/records/2026-12-05-f99fd49`):
+   the `npn13G2` block's three ports are 0.16 um Metal1 pads in one column,
+   and the emitter's own Metal2 bar sits 0.24 um from the C pad and 0.235 um
+   from the B pad. At the pin a planned metal2 leg onto C or B is rejected
+   (`metal2.space.1` against the block's own geometry) and the leg onto E is
+   drawn as a via drop inside the foundry cell's via array (8 `via1.space.1`
+   markers). What works: before composition, extend the C and B pads with a
+   Metal1 stub (0.40 um tall, so a 0.19 um via keeps its enclosure) to a port
+   clear of the bar, and declare the emitter port on the bar's own Metal2;
+   all three legs then draw and the deck is `clean`. Probed on a 1 x 1 block
+   only; check the pad geometry of a multi-column block before relying on it.
+3. **Plan**: every net gets `layer_role` + `legs[]` (`from_pin`/`to_pin`,
    `waypoints_um` through free corridors). Two planes suffice for these
    cells: put the nets whose trunks must *cross* row-spanning verticals on
    the other plane from them. Supply rails: one leg anchors the trunk (tie
    strap → first device), every other device joins pin-to-trunk.
-3. **Pad geometry (what did not work)**: `mos_array`/`res_array` port pads
+   `layout_common.assert_plan_followed` fails the build unless the response
+   draws exactly the planned legs: a rejected leg, a router-substituted leg
+   and a planned leg missing from the response are all defects.
+4. **Pad geometry (what did not work)**: `mos_array`/`res_array` port pads
    are Metal2. (a) A trunk lane offset from the pad centre it feeds draws a
    sliver facing the pad edge — 0.02–0.06 um `metal2/metal3.space.1` markers;
    put trunk lanes **exactly on pad centres** (TX co-aligns each column's
@@ -154,7 +183,7 @@ The recipe for the next cell (what worked, in order):
    posted as generic data points on `2AMLogic/klayout-tools#1962`
    ([comment](https://github.com/2AMLogic/klayout-tools/issues/1962#issuecomment-7054026274),
    2026-11-21).
-4. **Evidence**: run the partition's regen script (new dated record), then
+5. **Evidence**: run the partition's regen script (new dated record), then
    `scripts/analog-lvs-regen.sh` (DRC + LVS into the record), then the
    negative controls on scratch copies (never committed as evidence), then
    `scripts/check-analog-lvs-fresh.sh`. Fold `options.combine_devices: true`
