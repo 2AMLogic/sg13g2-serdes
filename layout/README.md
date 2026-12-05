@@ -73,12 +73,14 @@
   `mux2to1_cml`, `predriver`, `driver_ffe`, `tx_lvl_cml2cmos`), T1 item 2,
   Analog column. `gen_tx_core.py` builds one GDS per subckt (cell name = subckt
   name) from `design/tx/netlists/tx_top.spice`: `klt gen` device cells.
-  `tx_lvl_cml2cmos` composes from an explicit per-net route plan (issue #199,
-  see "Per-cell analog route plans" below) and is DRC clean + LVS match per
-  record; the other five cells are shelf-packed with port-named Metal2
-  boundary pins — **placement and pins only, no routing** (#26, #27).
-  `records/<date>-<sha>/` is append-only; `scripts/tx-core-regen.sh` re-runs
-  into a new record. Attestation: `manifests/evidence/item2.analog-tx-core.json`.
+  `tx_lvl_cml2cmos` (issue #199) and `ffe_en` (issue #127) compose from
+  explicit per-net route plans (see "Per-cell analog route plans" below) and
+  are DRC clean + LVS match per record; the other four cells are shelf-packed
+  with port-named Metal2 boundary pins — **placement and pins only, no
+  routing** (#26, #27). `records/<date>-<sha>/` is append-only;
+  `scripts/tx-core-regen.sh` re-runs into a new record and
+  `scripts/analog-lvs-regen.sh tx` adds the per-cell evidence. Attestation:
+  `manifests/evidence/item2.analog-tx-core.json`.
 - `analog/hbt-recognition/` — routing-independent `npn13G2` recognition
   probe (#196): `klt lvs` (curated deck and the pinned `klayout-runset`)
   and `klt extract` (curated) on the bare PDK cell and the smallest placed
@@ -113,18 +115,25 @@
 
 ## Per-cell analog route plans and per-cell LVS (issue #199, first split of #127)
 
-Two cells are routed end-to-end from a **hand-specified multi-layer plan**:
-RX `lvl_cml2cmos` and TX `tx_lvl_cml2cmos` (records `2026-11-23-9f3e17c` and
-`2026-11-23-4e3c174`; they supersede `2026-11-21-4ff16d8`, whose `tl` and `out`
-legs the router had rejected and substituted). Per cell: every multi-terminal
-net drawn connected **by the planned legs** (`layout_common.assert_plan_followed`
-fails generation on a rejected or router-substituted leg even when the net
-reports `routed`; body-tie and merged-well counts are enforced the same way),
-`klt drc --deck sg13g2` `clean`, `klt lvs` against the cell's standalone
-subckt (`reference.form: subckt-call`, `options.anchor_top_level_pins: true`)
-`match` with the subckt's port set — both supplies included — anchored, and a
-scratch negative control (one removed device; one routing plane erased)
-yielding `mismatch`. `scripts/analog-lvs-regen.sh` writes the DRC+LVS evidence
+Three cells are routed end-to-end from a **hand-specified multi-layer plan**:
+RX `lvl_cml2cmos` (record `2026-11-23-9f3e17c`) and TX `tx_lvl_cml2cmos` and
+`ffe_en` (both in record `2026-12-05-d39b1a3`; `ffe_en` is issue #127, and the
+TX pair supersedes `2026-11-23-4e3c174`, which superseded `2026-11-21-4ff16d8`,
+whose `tl` and `out` legs the router had rejected and substituted). Per cell:
+every multi-terminal net drawn connected **by the planned legs**
+(`layout_common.assert_plan_followed` fails generation on a rejected or
+router-substituted leg even when the net reports `routed`; body-tie and
+merged-well counts are enforced the same way), `klt drc --deck sg13g2` `clean`,
+`klt lvs` against the cell's standalone subckt (`reference.form: subckt-call`,
+`options.anchor_top_level_pins: true`) `match` with the subckt's port set —
+both supplies included — anchored, and scratch negative controls (removed
+devices; a routing plane erased) yielding `mismatch`. The TX requests also
+compare the drawn resistor's W and L (`options.compare_parameters`; `ffe_en`
+adds `options.parameter_tolerance: 0.00002` for the 4 nm grid-snap shortfall of
+its 8-segment `rsil`). The resistance itself is not compared, and
+`combine_devices`' series fold is disclosed in the report
+(`device.series_fold_offset_absorbed`): read the TX record before quoting a
+resistor value. `scripts/analog-lvs-regen.sh` writes the DRC+LVS evidence
 into the newest record of each partition (`scripts/analog-lvs-regen.sh tx`
 or `rx` regenerates one partition; a partition already carrying valid evidence
 is validated and skipped, never rewritten); `scripts/check-analog-lvs-fresh.sh`
@@ -146,7 +155,12 @@ The recipe for the next cell (what worked, in order):
    the curated deck derives substrate/well ties from (mos_array has no bulk
    port at klt 0.9.0), and `overlay_nwell_merge` merges the pfet wells with
    the well-tie strap; `assert_ties` fails the build if a tie sits on the
-   wrong side of a well.
+   wrong side of a well. An inverter's shared gate: `mos_array` draws the gate
+   pad at the device top, so between an nfet and the pfet above it the gate
+   net would have to detour around the pfet's S/D landings; place the pfet
+   with gen-compose `orientation: mirror_y` (as `ffe_en` does) and the two
+   gate pads face each other, one straight vertical
+   (`layout_common.composed_pin` and `bbox_um` take the block's orientation).
 2. **HBT terminals** (`layout/analog/hbt-landing/records/2026-12-05-f99fd49`):
    the `npn13G2` block's three ports are 0.16 um Metal1 pads in one column,
    and the emitter's own Metal2 bar sits 0.24 um from the C pad and 0.235 um
@@ -188,7 +202,12 @@ The recipe for the next cell (what worked, in order):
    negative controls on scratch copies (never committed as evidence), then
    `scripts/check-analog-lvs-fresh.sh`. Fold `options.combine_devices: true`
    into the LVS request when the netlist uses `ng>1` fingers or drawn
-   resistors (they extract per-primitive).
+   resistors (they extract per-primitive), and `options.compare_parameters`
+   naming the drawn resistor's class (W, L): the default request pairs a
+   resistor on topology alone. A multi-segment `res_array` falls short of the
+   netlist length by its grid-snap remainder and so also needs an
+   `options.parameter_tolerance` just above it (the TX script's header has the
+   `ffe_en` arithmetic). The resistance is still not compared.
 
 
 ## DRC, T1 item 3 (#26)

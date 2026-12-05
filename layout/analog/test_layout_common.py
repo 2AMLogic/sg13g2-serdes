@@ -221,6 +221,31 @@ def test_filesystem_root_as_pdk():
         assert json.loads(record.read_text()) == [".", "$PDK_ROOT", "$PDK_ROOT/cells/gds", "0.001"]
 
 
+PFET = {"bbox_um": {"x0": -0.15, "y0": -0.15, "x1": 1.24, "y1": 2.07},
+        "ports": [{"name": "U0_G", "x_um": 0.545, "y_um": 1.71, "width_um": 0.42, "direction_deg": 90},
+                  {"name": "U0_D", "x_um": 0.88, "y_um": 0.5, "width_um": 1.0, "direction_deg": 0}]}
+
+
+def test_oriented_pin_and_bbox():
+    """A block the plan mirrors or rotates (gen-compose `blocks[].orientation`)
+    has its ports and bbox flipped about its own local origin before the
+    placement origin translates them; the port keeps facing out of the block.
+    The pfet is `klt gen mos_array`'s own report (w=1u, l=0.13u)."""
+    reports, origins = {"XMP": PFET}, {"XMP": {"x": 4.0, "y": 4.69}}
+    pin = lambda o: lc.composed_pin("XMP", "U0_G", reports, origins, o)
+    box = lambda o: lc.bbox_um(PFET, origins["XMP"], o)
+    assert pin("none") == {"x": 4.545, "y": 6.4, "width": 0.42, "dir": 90}
+    assert box("none") == (3.85, 4.54, 5.24, 6.76)
+    assert pin("mirror_y") == {"x": 4.545, "y": 2.98, "width": 0.42, "dir": 270}
+    assert box("mirror_y") == (3.85, 2.62, 5.24, 4.84)
+    assert lc.composed_pin("XMP", "U0_D", reports, origins, "mirror_x")["dir"] == 180
+    assert box("mirror_x") == (2.76, 4.54, 4.15, 6.76)
+    assert pin("rotate_180") == {"x": 3.455, "y": 2.98, "width": 0.42, "dir": 270}
+    assert box("rotate_180") == (2.76, 2.62, 4.15, 4.84)
+    assert lc.composed_pin("XMP", "U0_G", reports, origins) == pin("none")
+    assert lc.bbox_um(PFET, origins["XMP"]) == box("none")
+
+
 def test_repo_is_the_checkout_root():
     """The TX defect was a wrong number of parents: two give layout/, which
     holds no design/ netlist to rewrite."""
@@ -243,6 +268,7 @@ def test_every_generator_calls_the_shared_rewrite():
 
 
 ROUTE_PLAN_RECORDS = [("tx", "tx_lvl_cml2cmos", "2026-11-23-4e3c174"),
+                      ("tx", "ffe_en", "2026-12-05-d39b1a3"),
                       ("rx", "lvl_cml2cmos", "2026-11-23-9f3e17c")]
 
 
@@ -274,8 +300,8 @@ def expect_plan_defect(cell, nets, res, *fragments):
 
 
 def test_plan_gate_accepts_the_committed_records():
-    """Both committed records draw exactly their plans: every planned leg is
-    in the response and nothing else is."""
+    """Every committed record draws exactly its plan: each planned leg is in
+    the response and nothing else is."""
     for part, cell, record in ROUTE_PLAN_RECORDS:
         nets, res = committed_plan(part, cell, record)
         planned = sum(len(n["legs"]) for n in nets)

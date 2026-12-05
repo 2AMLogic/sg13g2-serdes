@@ -5,10 +5,11 @@
 #
 #   scripts/check-analog-lvs-fresh.sh [--rerun]
 #
-# For each routed cell (rx lvl_cml2cmos, tx tx_lvl_cml2cmos) the NEWEST
-# generator record layout/analog/<part>/records/*/ is selected first and must
-# carry the cell's evidence (scripts/analog-cell-evidence-lib.sh, the one
-# verdict for statuses, power rule and hash binding -- issue #281):
+# For each routed cell (rx lvl_cml2cmos, tx tx_lvl_cml2cmos, tx ffe_en --
+# issue #127) the NEWEST generator record layout/analog/<part>/records/*/ is
+# selected first and must carry the cell's evidence
+# (scripts/analog-cell-evidence-lib.sh, the one verdict for statuses, power
+# rule and hash binding -- issue #281):
 #   Exit 0: DRC clean and LVS match, both reports' input hashes name that
 #           record's <cell>.gds (and LVS the standalone reference), power
 #           connectivity not mismatch, engine named, and `klt lvs --check`
@@ -59,6 +60,7 @@ check_cell() {  # check_cell <partition> <cell> <reference-netlist>
 FAIL=0 STALE=0
 check_cell rx lvl_cml2cmos design/rx/netlists/lvl_cml2cmos.spice
 check_cell tx tx_lvl_cml2cmos design/tx/netlists/tx_lvl_cml2cmos.spice
+check_cell tx ffe_en design/tx/netlists/ffe_en.spice
 # a hard failure outranks a stale verdict
 [ "$FAIL" = 0 ] || exit 1
 [ "$STALE" = 0 ] || exit 3
