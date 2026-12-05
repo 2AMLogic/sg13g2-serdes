@@ -268,6 +268,7 @@ def test_every_generator_calls_the_shared_rewrite():
 
 
 ROUTE_PLAN_RECORDS = [("tx", "tx_lvl_cml2cmos", "2026-11-23-4e3c174"),
+                      ("tx", "ffe_en", "2026-12-05-d39b1a3"),
                       ("rx", "lvl_cml2cmos", "2026-11-23-9f3e17c")]
 
 
@@ -299,8 +300,8 @@ def expect_plan_defect(cell, nets, res, *fragments):
 
 
 def test_plan_gate_accepts_the_committed_records():
-    """Both committed records draw exactly their plans: every planned leg is
-    in the response and nothing else is."""
+    """Every committed record draws exactly its plan: each planned leg is in
+    the response and nothing else is."""
     for part, cell, record in ROUTE_PLAN_RECORDS:
         nets, res = committed_plan(part, cell, record)
         planned = sum(len(n["legs"]) for n in nets)
