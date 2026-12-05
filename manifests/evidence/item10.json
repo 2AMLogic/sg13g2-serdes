@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 31/31 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 32/32 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 31,
-    "passed_count": 31,
+    "check_count": 32,
+    "passed_count": 32,
     "checks": [
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:863956a0a4d79fe10ada26a9e57ce54363721af57e4b6b09e69c200cb75d696c"
+        "content_hash": "sha256:3383b49dfc2773f0d2b85c73445d3a623f96f659f3d337277e398590134ac0b3"
       },
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:f774a7b12389f6d3eba54b2876d0dc9cd5dcda5ba5b73236bdf18a7c4cc4d935"
+        "content_hash": "sha256:cecf31007d5fbea2b6a649c49764ed67a7cd6297b8ee5354aebc34560bf3832b"
       },
       {
         "check": "present",
@@ -164,7 +164,7 @@
         "role": "hygiene",
         "path": "sim/bench/gen_inventory.py",
         "passed": true,
-        "content_hash": "sha256:63e07c6f0026b4218b6d0b8b113c3e3c4ded5e62ff0668c2edc36133b94720fa"
+        "content_hash": "sha256:1a21d0a927bdb99e20098fdda7b503e7212dc9f03e0dd6c048af33db71818786"
       },
       {
         "check": "present",
@@ -179,6 +179,13 @@
         "path": "sim/bench/test_link_bench.py",
         "passed": true,
         "content_hash": "sha256:ed12e91b43914f6a479137fb4cc1471b25580a534f3cf440e705b5af1825e812"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/rx/tools/test_make_record_mos.py",
+        "passed": true,
+        "content_hash": "sha256:e5e33d03120edb9eabbe3e9d494b0098b7100f64e2a43006be70b24d6913fa2b"
       },
       {
         "check": "present",
@@ -261,7 +268,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3297faf071e9b7325fba2678c9637eb8af33541da8f085ba9b1f6ac03d6ada4b"
+      "content_hash": "sha256:9cc87c28663d69fd0549225bb7ebf56999a1d0a26eb16b8ce0c7334a12486752"
     }
   }
 }
