@@ -151,3 +151,28 @@ input fails and 0.641 Vpp passes both ±33 mV output thresholds in all
 20 settled cycles. That bracket is specific to this corner and criterion.
 The 0.400 Vpp switching target remains unmet there under the ruling above.
 [Follow-up simulation](../../sim/tx/records/20261203-192946-4dd9cdc-cold-ckswing/record.md) · [Switching issue #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)
+
+## Erratum (2026-12-05, PR #315 review): collector-peak figures and engine confound
+
+Correcting the collector-ceiling paragraph of the 2026-12-01 note above
+(original text left unchanged).
+
+**Peak figures.** The six figures "peaks 1.3224 to 1.3245 V" (as run) and
+"peaks of 1.3192 to 1.3203 V" (re-run) are the **per-swing worst-case
+collector maxima** (larger of `vc_max_mux_outp`/`vc_max_mux_outn` over the 45
+corners of each drive), not spans over the 29 failing corners. As run: 1.32237 V
+(0.1 V/side), 1.32390 V (0.2), 1.32454 V (0.3). Re-run: 1.31924 V, 1.31987 V,
+1.32032 V. Over the 29 former `fail` corners themselves the collector peak
+spans 1.32006 to 1.32454 V as run and 1.30330 to 1.32032 V on the re-run
+(recomputed from the committed `*.report.json` of both records). The
+conclusions (28 of 29 pass, `ss_wcs/1.320V/-40C` at 0.3 V per side 0.32 mV over
+1.320 V) are unchanged.
+
+**Engine confound.** The 2026-12-01 note pairs the load change (`bad094e`)
+with the fleet's ngspice-46 to ngspice-47 move. No run isolates the two, so the
+sub-1 % swing band and the collector-ceiling movement are confounded between
+the series-returned loads and the engine version; neither is attributed to
+one cause here. The 0.4 V/side column was not re-run (cited from the
+`-vce` record).
+
+Status stays `proposed`; no requirement or spec row changes. Correcting PR: #315.
