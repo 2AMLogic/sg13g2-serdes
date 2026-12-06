@@ -341,3 +341,12 @@ above 1.320 V. The extra point is 0.100 Vpp per input at
 `ss_wcs/1.320V/-40C`: overall status `error` (both timing crossings
 missed), collectors 1.32018 and 1.32020 V. Three sampled points here have
 0 to under 1 mV of headroom. [Re-run accounting](../20261201-004324-4bdf179-ckswing/record.md) · [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+## 2026-12-06 update on the re-run’s marginal samples
+
+The follow-up on the regenerated decks checked all seven marginal
+samples at their original drives. Each stayed below R3 at all three
+solver settings. Both collectors still exceeded the 1.320 V ceiling at
+`ss_wcs`, 1.320 V, −40 °C and 0.300 Vpp/input, reaching 1.32028 V on the
+finest setting. The December 1 record gives the updated disposition.
+[Re-run correction](../20261201-004324-4bdf179-ckswing/record.md#2026-12-06-correction-following-the-lower-drive-study)

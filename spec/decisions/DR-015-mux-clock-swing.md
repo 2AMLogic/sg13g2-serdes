@@ -225,3 +225,55 @@ leaves R4 (TX swing 500 mVppd, PVT-full) unmet at that corner as well, until
 #336 closes. This DR does not claim R4 coverage there.
 
 Status stays `proposed`; no requirement or spec row changes. Correcting PR: #315.
+
+## 2026-12-06 correction to the EE review note
+
+**R3 fails at 0.300 Vpp per input.** R3 limits each HBT collector to
+1.320 V relative to ground. At `ss_wcs`, 1.320 V, −40 °C, both collectors
+reached 1.32032 V with the default solver and 1.32028 V with a 0.1 ps
+maximum timestep and tighter tolerances. The completed lower-drive study
+also found a solver-sensitive peak at `sf_typ`, 1.320 V, −40 °C and
+0.175 Vpp per input (1.31999, 1.32002 and 1.32001 V from base to fine).
+All seven marginal samples stayed below the ceiling at their original
+drives. The confirmed `ss_wcs` violation requires design correction under
+#249. After correction, #338 calls for rechecking both peaks and verifying
+the drive and PVT range, or an explicit operator disposition.
+[Lower-drive results from PR #339](../../sim/tx/records/20261204-092628-09ffe70-mux-r3-swing/record.md) · [R3 ruling](https://github.com/2AMLogic/sg13g2-serdes/issues/249) · [Range verification](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+The separate collector-emitter check gives a maximum of **0.944034 V**
+over the four mux HBTs and 135 drive/corner combinations in the December 1
+re-run. That leaves 0.456 V to the 1.4 V minimum BVCEO. The proposed Cbc
+feedthrough mechanism is a hypothesis. The data inputs hold the HBT bases
+at DC, the 20 ps clock edges enter the squarers, and the archived peak
+voltages do not identify the current path.
+[Re-run record](../../sim/tx/records/20261201-004324-4bdf179-ckswing/record.md) · [Bench connections](../../sim/tx/tx_mosck_mux2to1_cml_sw300.sp)
+
+**The operator retained 0.400 Vpp per loaded clock input** (0.800 Vpp
+differential) and assigned the cold-corner switching miss to the mux.
+At `ss_wcs`, 1.08 V, −40 °C, the bench drove the production cell with
+ideal complementary 5 GHz clocks centred at 0.6 V with 20 ps edges.
+With the predriver attached and 20 fF on each predriver output, 0.640 Vpp
+per input missed the ±33 mV criterion in all 20 settled cycles. At
+0.641 Vpp all 20 passed, the first passing sample on the 1 mV grid.
+Narrowing the two second-inverter NMOS devices from 8 to 6 µm gave 20/20
+passes at 0.400 Vpp in this one-corner trial. Any change to the interface
+requires a new operator ruling, including if the resize is declined.
+[Fixed-drive results](../../sim/tx/records/20261203-192946-4dd9cdc-cold-ckswing/swing.csv) · [Operator ruling on #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)
+
+The December 6 clarifications on all three sibling issues incorrectly
+made the clock target contingent on the resize. The VCO specifies unloaded
+tank swing, the ring PLL specifies a lower frequency band, and the LC PLL
+leaves the output buffer open.
+Delivery of the target waveform at the loaded 5 GHz mux pins is unverified
+for each provider.
+[VCO clarification](https://github.com/2AMLogic/sg13g2-vco/issues/319#issuecomment-7451877379) · [PLL clarification](https://github.com/2AMLogic/sg13g2-pll/issues/312#issuecomment-7451877561) · [LC PLL clarification](https://github.com/2AMLogic/sg13g2-lc-pll/issues/206#issuecomment-7451877748)
+
+**R4 pad swing remains open.** At the retained drive, the simulated
+4.106 mVpp is the swing across `mp−mn` ahead of the predriver with static
+opposite data. It establishes a mux switching failure. A separate
+driver-sizing bench with ideal inputs gave 123.8 mVpp differential at the
+loaded pads at `ffe1_wcs/wcs`, 1.08 V, −40 °C. That bench bypasses the
+mux. End-to-end R4 verification at the cold corner is blocked by mux
+switching. Grading the 500 mVppd target requires steady-state PRBS-7 at the
+TX pads into 100 Ω differential with the R18 load across PVT-full.
+[November 23 pad and mux evidence](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md#headroom-cost-against-the-baseline-issue-265) · [R4 test conditions](../target-spec.md)

@@ -70,10 +70,12 @@ MOS-set run status:
     result stands. The simulator reports 28 of the 29 former collector-ceiling
     failures as passes (by collector measurement the count is 30 to 1; the
     30th was a timing `error` point, `sw100` `ss_wcs/1.320V/-40C`, now 0.85 mV
-    under R3). Six `pass` corners have unresolved 0.13–0.76 mV margins, plus that
-    seventh. Both mux
-    collectors still exceed R3 at 0.3 Vpp per side (`ss_wcs/1.320V/-40C`,
-    1.32032 V). Each drive covers 45 of 135 PVT-full points. The 16 / 11 / 6
+    under R3). All seven marginal samples stayed below R3 at their original drives
+    in the lower-drive study. At 0.300 Vpp per input (`ss_wcs/1.320V/-40C`), both
+    collectors exceed R3 at all three solver settings, reaching 1.32032 V on the
+    default and 1.32028 V on the finest. The 0.175 Vpp cold `sf_typ` peak is
+    solver-sensitive. [Lower-drive study](records/20261204-092628-09ffe70-mux-r3-swing/record.md)
+    Each original drive covers 45 of 135 PVT-full points. The 16 / 11 / 6
     low-swing timing errors recur at the same corners.
     [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338) ·
     [Re-run record](records/20261201-004324-4bdf179-ckswing/record.md)

@@ -245,3 +245,27 @@ underdrives the tail switches. The subsequent fixed-drive simulation
 brackets switching at 0.640 Vpp per input (0/20 cycles pass) and 0.641 Vpp
 (20/20 pass) for the ±33 mV differential output criterion. The gain
 figures alone do not establish a switching threshold. [Cold-corner record](../20261203-192946-4dd9cdc-cold-ckswing/record.md) · [Design follow-up #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)
+
+## 2026-12-06 correction following the lower-drive study
+
+PR #339 completed the solver checks called for in the December 4 erratum.
+At `ss_wcs`, 1.320 V, −40 °C and 0.300 Vpp/input, both mux collectors
+exceed R3’s 1.320 V collector-to-ground ceiling throughout the solver
+ladder. Each peaks at 1.32032 V with the default settings and 1.32028 V
+with the 0.1 ps maximum timestep over 6–10 ns. The seven marginal
+samples stayed below R3 at their original drives on all three settings,
+with at least 0.09 mV headroom. At the same supply and temperature the
+interior `sf_typ` peak at 0.175 Vpp/input gives 1.31999, 1.32002 and
+1.32001 V (base, medium, fine). Its margin changes sign with the solver.
+The confirmed `ss_wcs` violation requires design correction. Range
+verification after correction includes both peaks and the outstanding
+drive and PVT coverage.
+[PR #339](https://github.com/2AMLogic/sg13g2-serdes/pull/339) · [Peak data](../20261204-092628-09ffe70-mux-r3-swing/peaks.csv) · [Design correction #249](https://github.com/2AMLogic/sg13g2-serdes/issues/249) · [Range verification #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+Across this record’s 540 mux-device samples (three drives, 45 corners,
+four HBTs), the highest collector-emitter voltage is 0.944034 V on
+`vce_max_mux_b1` at 0.300 Vpp/input, `fs_typ`, 1.320 V, −40 °C.
+This leaves 0.456 V to the separate 1.4 V minimum BVCEO. The collector
+peak measurements establish the R3 violation. Its current path remains
+unverified.
+[0.300 Vpp report](tx_mosck_mux2to1_cml_sw300.report.json) · [R3 limits](../../../../spec/target-spec.md)
