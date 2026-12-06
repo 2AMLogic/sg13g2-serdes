@@ -56,27 +56,27 @@ L = [f"# RX MOS-cell sizing record {out.name}", "",
      "## Pins and inputs",
      f"- PDK: {pdk['source']} {pdk['release_tag']} (sim/pdk.json), tarball sha256 `{pdk['tarball_sha256']}`",
      f"- klt: `{tool['klt_last_verified_commit']}` (layout/toolchain.json)",
-     f"- `sim/rx/{NAME}.sp` sha256 `{deck_sha}`, `{NAME}.request.json` sha256 "
+     f"- `sim/rx/{NAME}.sp` deck sha256 `{deck_sha}`. Request in this checkout: `{NAME}.request.json` sha256 "
      f"`{sha(rx / (NAME + '.request.json'))}`",
      "- netlists, via `.include`: " + ", ".join(
          f"`design/rx/netlists/{c}.spice` sha256 "
          f"`{sha(repo / 'design' / 'rx' / 'netlists' / (c + '.spice'))}`"
          for c in ("latch_cml", "clk_buf_quad", "lvl_cml2cmos")),
      "- Circuit: the `latch_regen` deck (clock buffer + `latch_cml`) with one `lvl_cml2cmos` on `qp`/`qn`, "
-     "as `Xlvl_d0` sits on `Xlat_d0` in `design/rx/netlists/rx_top.spice`. `Xlvl_d180`, `Xlvl_e90` and "
-     "`Xlvl_e270` are the same cell, but their latches sample other clock phases (b180/b0, b90/b270, "
-     "b270/b90). This record is the d0-phase sizing bench only; latch-output swing and hold-edge "
-     "delay at the other three phase alignments are unverified.",
-     "- Input stimulus: ideal 5 GHz four-phase clock, +-150 mV per phase about 0.8333 vdd, ideal quadrature "
-     "and 50 % duty. The two data legs swing ±10 mV with opposite polarity (±20 mV differential, "
-     "40 mV peak to peak), with a transition every 200 ps and a 400 ps period. The latch output `qp`/`qn` is "
-     "therefore the 1010 stream of a 5 Gb/s per-wire sampler output (200 ps per bit, the fastest toggle "
-     "the converter sees). The table reports its differential swing and the single-ended midpoint of `qp`.",
+     "as `Xlvl_d0` sits on `Xlat_d0` in `design/rx/netlists/rx_top.spice`. At lock, `d180` samples "
+     "the alternate eye centre. The Alexander edge samplers `e90/e270` close near zero differential "
+     "on a transition. Under equal loading the settled `d0` input gives an optimistic upper bound "
+     "on decision swing and settling margin at the crossings. Only `d0` was simulated.",
+     "- Input stimulus: ideal 5 GHz quadrature clock, ±150 mV per phase about 0.8333 vdd, 50 % duty. "
+     "The data legs swing ±10 mV in opposition (±20 mV differential). The 5 Gb/s half-rate input "
+     "alternates every 200 ps during hold, leaving settled data throughout the next sample aperture. "
+     "The receiver sees a 100 ps line UI and, for alternating data, about 50 ps from crossing to "
+     "eye-centre decision. The table gives the half-rate differential swing and single-ended `qp` midpoint.",
      f"- Load: {LOAD_F} on `d0` to ground, an assumption (the CMOS deserializer behind the converter does "
      "not exist yet); the same lumped load as the TX clock-converter bench.",
      "- Corner set: 5 MOS process corners (tt/ff/ss/fs/sf) x 1.08/1.2/1.32 V x -40/27/125 C = 45 corners. "
      "Each MOS corner is ganged with an HBT / CAP / RES section as in `sim/tx/make_tb.py` "
-     "(tt_typ, ff_bcs, ss_wcs, fs_typ, sf_typ), so the latch moves with the converter. Mismatch and "
+     "(tt_typ, ff_bcs, ss_wcs, fs_typ, sf_typ), a 45-point subset of the 135-point mixed-stage PVT-full grid. Mismatch and "
      "Monte Carlo are not run.",
      "- Models: MOS is PSP103 through `osdi_preload` (psp103, psp103_nqs, r3_cmc, mosvar); the HBT is "
      "ngspice's built-in `npn13G2`; the latch and clock-buffer resistors are the ideal `res` of "

@@ -1,12 +1,12 @@
 * lvl_cml2cmos sizing bench, driven by the latch it loads in rx_top (issue #241,
 * evidence gate G3). SIZING EVIDENCE, not a spec result.
-* Stimulus and rate: the latch_regen bench below (ideal 5 GHz four-phase clock,
-* +-20 mV differential data), so qp/qn carries the 1010 stream of a 5 Gb/s per-wire sampler
-* output (200 ps per bit) at the latch's own swing and common mode. One
-* lvl_cml2cmos sits on qp/qn as Xlvl_d0 does in design/rx/rx_top.spice: this is
-* the d0-phase sizing bench (latch clocked by b0/b180). Xlvl_d180, Xlvl_e90 and
-* Xlvl_e270 are the same cell, but their latches sample other clock phases and
-* swing/hold-edge delay at those phases are UNVERIFIED by this bench.
+* Half-rate sizing stimulus: dp/dn alternate every 200 ps (5 Gb/s, +-20 mV
+* differential). Transitions occur during hold, before the d0 sample aperture.
+* In rx_top the transparent latch sees the 10 Gb/s CTLE output (100 ps UI).
+* At lock, d0/d180 close at eye centres; an alternating input gives about 50 ps
+* from crossing to decision. Only the favourable b0/b180 path is simulated.
+* On transitions the e90/e270 Alexander samplers close near zero differential:
+* settled d0 drive is an optimistic bound on swing and settling margin for them.
 * Load on d0: 20f to ground (assumption: the CMOS deserializer behind it does not
 * exist yet). The converter supply goes through the 0 V source Vddc so its current
 * is read alone. Threshold nodes: vdd/2 (on), 90 % (n90) and 10 % (n10) of vdd.

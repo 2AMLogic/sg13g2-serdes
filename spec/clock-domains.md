@@ -19,7 +19,9 @@ No implemented **CMOS serializer or deserializer stage** is clocked at or above
 of the 5 GHz clock path to HBT CML and its 625 MHz ceiling for CMOS. The RX converter is
 combinational and drives 5 Gb/s per wire into an unimplemented deserializer.
 Both converters lack timing requirements and extracted timing results. The latch-driven RX
-`d0` path misses its first-look bounds at 43 of 45 schematic corners. The TX
+`d0` path misses its first-look bounds at 43 of 45 schematic corners even with
+favourable half-rate input timing. The 625 MHz TX clock-converter report labels
+all 45 corners “pass” with zero measurement limits. The TX
 mux fails to switch at two slow, low-supply corners with 0.4 Vpp per clock input.
 
 ## Rates
@@ -33,7 +35,9 @@ below because a CMOS stage at a 2.5 GHz DDR clock carries 5 Gb/s per wire
 while the 625 MHz word registers carry 625 Mb/s per wire (one bit per clock,
 not DDR): the clock says what the standard cells must toggle at, the wire
 rate says what the converter must pass. Qualifying R1 requires the complete
-link to meet R15's error-rate target over the R14 channel.
+link to achieve R15's extrapolated BER ≤10⁻¹² over R14 (CH-A) at that rate.
+The internal S4 clock-swing screens qualify neither the 10 Gb/s lane nor its
+proposed 5 Gb/s fallback.
 
 ## TX stage list
 
@@ -114,7 +118,7 @@ Each record is attributed to the one path it exercises.
 | Converter | Instance, cell | Direction and signal | Rate | Record | What the record covers |
 |---|---|---|---|---|---|
 | TX clock | `Xlvl`, `tx_lvl_cml2cmos` (`tx_top.spice` L31) | CML -> CMOS, `ckdp/ckdn` -> `ckd_cmos` | 625 MHz under proposed B1 | [625 MHz sizing run][tx625], [2.5 GHz margin run][tx2500], request `tx_mos_tx_lvl_cml2cmos` | clock conversion with an ideal CML source at both rates |
-| RX data and edge | `Xlvl_d0`, `Xlvl_d180`, `Xlvl_e90`, `Xlvl_e270`, `lvl_cml2cmos` (`rx_top.spice` L26 to L32) | CML -> CMOS, latch outputs `qp/qn_*` -> `d0`, `d180`, `e90`, `e270` | 5 Gb/s per wire | [`sim/rx/records/20261123-025944-cd608e7-mos`](../sim/rx/records/20261123-025944-cd608e7-mos/record.md), request `lvl_cml2cmos` | one instance (`Xlvl_d0`'s configuration: latch clocked by `b0/b180`) driven by the latch it loads, into 20 fF. This is the d0-phase sizing bench. `Xlvl_d180`, `Xlvl_e90` and `Xlvl_e270` share the cell design and clock amplitude, but their latches sample other phases (`b180/b0`, `b90/b270`, `b270/b90`) against the same `dp/dn` data; latch-output swing and hold-edge delay at those phase alignments are **unverified** |
+| RX data and edge | `Xlvl_d0`, `Xlvl_d180`, `Xlvl_e90`, `Xlvl_e270`, `lvl_cml2cmos` (`rx_top.spice` L26 to L32) | CML -> CMOS, latch outputs `qp/qn_*` -> `d0`, `d180`, `e90`, `e270` | 5 Gb/s per wire | [`sim/rx/records/20261123-025944-cd608e7-mos`](../sim/rx/records/20261123-025944-cd608e7-mos/record.md), request `lvl_cml2cmos` | one instance (`Xlvl_d0`'s configuration: latch clocked by `b0/b180`) driven by the latch it loads, into 20 fF. The half-rate input settles before the sample aperture. The opposite data phase (`d180`) has no run. At a transition the settled `d0` case gives an optimistic bound on the Alexander edge samplers’ available swing and settling margin (`e90/e270`). |
 | TX word data | none | CMOS -> CML at the 16 x 625 Mb/s word boundary (DR-008 B1 item 1) | 625 Mb/s per wire | none | **no implementation** at `f9dd877`: no CMOS-to-CML cell exists under `design/`, and no bench drives one |
 
 **2026-11-26 (PR #254).** The November 23 TX record exercises `Xlvl` at the
@@ -132,9 +136,9 @@ they are stated where used.
 |---|---|---|---|---|---|---|---|---|
 | TX S4 clock squarer (CMOS at 5 GHz) | [Current-load mux report][mux-report] and [input hashes][mux-pins] | ideal complementary 5 GHz clock, 0.4 Vpp per side | mux collector resistors return through `vlm` and `XRSm`. Mux drives predriver input, 20 fF on each predriver output | 5 MOS x 3 V x 3 T = 45 | schematic | `sq_a_max − sq_a_min` over 6–10 ns gives 0.261–1.349 Vpp across 45/45 corners. At `ss_wcs/1.080V`, differential mux output is 4.1 mVpp at −40 °C and 31.2 mVpp at 27 °C | R2 clock-family conflict. Internal swing and timing limits unspecified | **Functional failure at both corners**. Output misses the ±30 mV crossings used for edge timing. The [per-corner output peaks][mux-pins] include both errored corners |
 | TX S4 squarer, historical direct-to-`vdd` load | `sim/tx/records/20261110-224611-4092fc2-mos`, `tx_mos_mux2to1_cml` | ideal complementary 5 GHz clock, 0.4 V per side (an assumption) | predriver input + 20 fF | 5 MOS x 3 V x 3 T = 45 | none (schematic) | `sqa` high 0.525 to 1.335 V, low -0.014 to 0.264 V; at 3 corners (`ss_wcs/1.080V/-40C`, `ss_wcs/1.080V/27C`, `fs_typ/1.080V/-40C`) its swing is under half of vdd | none (the clock requirement does not reach inside the cell) | partial: ideal clock, no limit, 36/45 pass, 7 fail, 2 error. **Historical load only** (see the 2026-12-03 correction below) |
-| TX clock converter `Xlvl`, proposed B1 rate | [625 MHz run][tx625], `tx_mos_tx_lvl_cml2cmos` | ideal complementary CML clock, 625 MHz (1.6 ns), 300 mV single-ended, 20 ps edges | 20 fF (assumed) | 45 (5 MOS x 3 V x 3 T, ganged HBT/CAP/RES) | schematic | 45/45 sizing passes. Output high 1.087 to 1.349 V, low −0.036 to −0.015 V, delay 60.557 to 215.461 ps, current 0.20 to 0.49 mA. Duty unavailable at all 45 corners because the paired edges fall in different cycles | none defined for `ckd_cmos` | partial; actual load, same-cycle duty and extracted timing remain open |
+| TX clock converter `Xlvl`, proposed B1 rate | [625 MHz run][tx625], `tx_mos_tx_lvl_cml2cmos` | ideal complementary CML clock, 625 MHz (1.6 ns), 300 mV single-ended, 20 ps edges | 20 fF (assumed) | 45 (5 MOS x 3 V x 3 T, ganged HBT/CAP/RES) | schematic | 45/45 reported “pass” with no limit declared. Output high 1.087 to 1.349 V, low −0.035 to −0.015 V, delay 60.557 to 215.461 ps, current 0.20 to 0.49 mA. Duty unavailable at all 45 corners because the paired edges fall in different cycles | none defined for `ckd_cmos` | partial; actual load, same-cycle duty and extracted timing remain open |
 | TX clock converter `Xlvl`, 4× rate margin | `sim/tx/records/20261110-224611-4092fc2-mos`, `tx_mos_tx_lvl_cml2cmos` | ideal complementary 2.5 GHz, 300 mV single-ended, vdd-referenced CML, 20 ps edges | 20 fF | 45 (MOS corner ganged with HBT/CAP/RES) | none (schematic) | 45/45 "pass" with no limit declared: duty 27.3 to 39.2 % (typ 34.8 %); delay LH 113.7 to 210.4 ps, HL 59.6 to 129.3 ps from the input zero crossing to vdd/2; output high 68 to 101 % of vdd; Idd 0.23 to 0.56 mA | none defined for `ckd_cmos`; the +/-1 % duty in `clock-requirement.md` is on the 5 GHz clock this block receives, not on this output | archived 2.5 GHz margin data |
-| RX latch and converter, `Xlvl_d0` configuration | `sim/rx/records/20261123-025944-cd608e7-mos`, `lvl_cml2cmos` | driven by `latch_cml`: ideal 5 GHz four-phase clock, opposite ±10 mV per data leg (±20 mV differential, 40 mV peak to peak). Data transitions every 200 ps (400 ps period), yielding 1010 at 5 Gb/s per wire. Latch output swing 0.29 to 1.14 V differential. Single-ended `qp` midpoint 0.07 to 0.30 V below vdd | 20 fF (assumed) | 45 (MOS corner ganged with HBT/CAP/RES) | schematic, no extracted RC | 2/45 inside the first-look bounds. In 10 of the 43 misses the latch also falls short of its decision level | none defined (DR-008 item 3: "not sized, simulated or specified") | **latch-to-CMOS path fails its first-look bounds at 43/45**; schematic only; covers the d0-phase configuration only, `d180`/`e90`/`e270` phase alignments unverified |
+| RX latch and converter, `Xlvl_d0` configuration | `sim/rx/records/20261123-025944-cd608e7-mos`, `lvl_cml2cmos` | driven by `latch_cml`: ideal 5 GHz four-phase clock, opposite ±10 mV per data leg (±20 mV differential, 40 mV peak to peak). Half-rate 1010 at `dp/dn`, 200 ps/bit (400 ps period), settled throughout the sample aperture. Latch output swing 0.29 to 1.14 V differential. Single-ended `qp` midpoint 0.07 to 0.30 V below vdd | 20 fF (assumed) | 45 (MOS corner ganged with HBT/CAP/RES) | schematic, no extracted RC | 2/45 inside the first-look bounds. In 10 of the 43 misses the latch also falls short of its decision level | none defined (DR-008 item 3: "not sized, simulated or specified") | **latch-to-CMOS path fails its first-look bounds at 43/45**; optimistic `d0` sizing screen at half input rate. The two passing points do not establish line-rate operation |
 | CMOS serializer/deserializer stage clocked >= 1.25 GHz | none exists | | | | | | | open: S3 and S2 of the RX deserializer would be CMOS at 2.5 and 1.25 GHz if built behind the implemented converter; they are not built |
 | TX word-data CMOS -> CML | no cell | | | | | | | open: not implemented |
 
@@ -181,12 +185,42 @@ input. That underdrive prevents the HBT pairs from steering enough current.
 The probe establishes this mechanism at −40 °C. The 27 °C point also misses
 the output crossings. Internal timing and extracted behavior remain open.
 
+**2026-12-06 correction (PR #254, EE review of `da27fc5`).** The 45-point
+SPICE grids above pair each MOS corner with one HBT/passive corner. The
+[specified mixed-stage PVT-full grid](target-spec.md) crosses five MOS and
+three HBT families at three supplies and three temperatures (135 points).
+Both RX passes use `mos_ff` paired with `hbt_bcs` at 1.320 V. The counts
+describe only the simulated subset.
+
 ### RX converter record, read
+
+The [bench](../sim/rx/lvl_cml2cmos.sp) alternates `dp/dn` every 200 ps.
+For example, the 20 ps transition beginning at 2.250 ns finishes before
+the roughly 100 ps sample aperture that ends at the typical 2.415 ns hold
+edge. The [latch](../design/rx/netlists/latch_cml.spice) tracks through
+the sample pair on `clkp` and regenerates through the cross-coupled pair
+on `clkn`. In the receiver, all four latches track the same 10 Gb/s CTLE
+output. At lock, a data decision at the eye centre is only about 50 ps
+after a crossing on alternating line data. A 5 Gb/s output sample stream
+therefore does not justify driving the latch input at 5 Gb/s.
+
+Under [DR-001 decision 2](decisions/DR-001-architecture.md), `d0/d180`
+sample alternate eye centres. Only `d0` was simulated. On a transitioning
+bit the Alexander edge samplers (`e90/e270`) close near zero differential.
+With equal loading and clock amplitude, the settled `d0` case is an optimistic
+upper bound on available decision swing and settling margin at those crossings.
+Regeneration from a smaller differential can take longer. The record supplies
+no per-edge delay, metastability distribution or line-rate pass count.
 
 First-look bounds in `sim/rx/lvl_cml2cmos.request.json`: `d0` reaches 90 % of
 vdd rising and 10 % of vdd falling within 100 ps of the clock edge that closes
 the latch's sample phase (half the 5 GHz period, the `latch_regen` limit). All
-45 corners ran on the batch fleet (job `klt-sim-0b9e4e0f9fe7`, 0 error):
+45 corners ran on the batch fleet (job `klt-sim-0b9e4e0f9fe7`, 0 error).
+The following values use the archived transient settings (`2p 3n`). At 26
+corners the output maximum exceeded vdd, by up to 34.4 mV. The typical-process
+1.200 V, −40 °C point stopped only 20.3 mV below the 90 % threshold.
+The revised request sets a 0.5 ps maximum step. A step-convergence check and
+a new fleet grade are needed before using near-threshold results as margin.
 
 - 14 corners: the output never rises above vdd/2. Eleven are at 1.080 V (all
   five process corners at -40 C, four at 27 C, and `ss_wcs` and `fs_typ` at
@@ -254,12 +288,33 @@ ns there; the report's top-level `setup_violation_count` is 394). Hold is
 positive in all six.
 The 1.6 ns period is a synthesis constraint from the PROPOSED spec, not a
 ratified number. The +0.014 ns pre-layout figure of DR-005/DR-006 is
-historical. A library flip-flop clock-to-Q plus one mux delay plus receiving
-setup time can bound a *specified* register–mux–register path. The proposed
-intermediate CMOS stages have no mapped cells, loads or routes, and the
-implemented word domain includes the CDR datapath. That simple path cannot
-establish a 625 MHz ceiling for either. The routed word logic already misses
-the proposed period at the slow corner.
+historical. The slow-corner miss belongs to the routed word logic.
+
+### Conditional CMOS timing estimate for S2 and S3
+
+The [GF180 serializer decision][gf-floor] budgets launch clock-to-Q, capture
+setup and adverse clock skew before adding mux delay. For an SG13G2 example,
+take two `sg13g2_dfrbpq_1` flops from the [v0.3.0 PDK](../sim/pdk.json),
+in `sg13g2_stdcell_slow_1p08V_125C.lib`. At the first table entries
+(18.6 ps clock and data slew, 1 fF Q load), rising Q takes 0.241692 ns
+(`CLK→Q/cell_rise`) and rising D setup takes 0.190725 ns
+(`D/setup_rising/rise_constraint`). With zero skew this path needs
+0.432417 ns before mux and routing delay.
+
+| Candidate CMOS path | Time between launch and capture | Time left after 0.432417 ns |
+|---|---:|---:|
+| S2, 1.25 GHz, same edge on successive cycles | 0.800 ns | +0.368 ns |
+| S3, 2.5 GHz, same edge on successive cycles | 0.400 ns | −0.032 ns |
+
+Opposite-edge transfers with 50 % duty would have 0.400 ns at S2 and
+0.200 ns at S3. Even the full-cycle S3 example misses before a mux, and S2
+still needs its logic, loading and skew budget. This estimate applies to
+the named cells, transitions and table point. The choice among flops,
+transparent latches or custom CML, and the launch/capture phases, is open
+in #253. A stage assignment needs a mapped path at its actual slew and load
+or transistor-level timing for the custom stage.
+
+[gf-floor]: https://github.com/2AMLogic/gf180-tmds-tx/blob/996de156ee37bc626cf3a58c941afd09b8a2b221/spec/decisions/0014-serializer-rate-ceiling-and-microarchitecture.md
 
 The standalone `klt sta` report beside it, `sta-corners.json`, is a different
 model (`clock_mode: ideal`, `geometry_source: routed`, no SPEF, no wire-load
@@ -282,26 +337,28 @@ difference between the two models.
 [`validation-plan.md`](validation-plan.md) separately tracks 625 MHz digital
 closure as its G3 (#197) and the word-boundary converter record as its G2.
 
-| G3 asks for | Evidence through 2026-12-04 | Closes it? |
+| G3 asks for | Evidence through 2026-12-06 | Closes it? |
 |---|---|---|
 | A per-stage clock-domain list | this document; every row traced to a netlist or RTL line | yes |
 | Record for each CMOS stage at >= 1.25 GHz | No implemented CMOS serializer/deserializer stage is clocked that fast. The TX S4 CMOS squarer operates at 5 GHz in conflict with R2. The [current-load report][mux-report] gives `sqa` swing at all 45 corners (minimum 0.261 Vpp). At `ss_wcs/1.080V` the differential mux output collapses to 4.1 mVpp at −40 °C and 31.2 mVpp at 27 °C. Both miss the ±30 mV crossings. The combinational RX converter carries 5 Gb/s per wire | partially, schematic only |
-| Record for the level converter | TX clock converter: 45/45 sizing passes at 625 MHz, duty unavailable in 45/45; archived 2.5 GHz margin data; RX converter: latch-driven schematic record for the d0-phase configuration only, fails its bounds at 43/45, other three phase alignments unverified; TX word-data converter: no cell | no |
+| Record for the level converter | TX clock converter: 45/45 reported “pass” with no limit declared at 625 MHz, duty unavailable in 45/45; archived 2.5 GHz margin data; RX converter: half-rate `d0` screen misses at 43/45 paired corners. The edge phases have less decision margin at crossings. Line-rate phase results are missing; TX word-data converter: no cell | no |
 | Post-layout | both converter layouts pass DRC and match LVS. Converter timing uses schematic netlists with an assumed 20 fF load | no |
 | A requirement to grade against | RX has a 100 ps hold-window budget at this boundary. Downstream setup, pulse-width tolerance, actual load and the TX clock output limits remain unspecified (DR-008 item 3) | no |
 | The 1.25 GHz and 2.5 GHz stages assigned | DR-008 is Proposed; S3 conflicts, S2 and S1 are gaps | no |
 | 625 MHz word domain | in-flow post-route STA: five of six corners meet setup, slow 1.08 V misses (#197) | no |
 
-**Open work as of 2026-12-04 (PR #254)**
+**Open work as of 2026-12-06 (PR #254)**
 
 1. For #251, characterize converter sizing with a defined input swing and
-   common mode, and repeat the latch-driven check. The [RX cell](../design/rx/netlists/lvl_cml2cmos.spice)
+   common mode. Repeat with a 10 Gb/s CTLE waveform, hold edges at the data
+   eye centres and edge crossings, and the independent MOS × HBT grid. The
+   CDR samplers also need mismatch Monte Carlo for input offset and decision
+   time near the crossings (R8/R11). The [RX cell](../design/rx/netlists/lvl_cml2cmos.spice)
    uses a 4 µm input pair and mirror. Its tail transistor (W/L = 2 µm /
    0.5 µm) has its gate tied to vdd. The
    [TX clock cell](../design/tx/netlists/tx_lvl_cml2cmos.spice) uses an
    8 µm pair and mirror, a resistor-referenced NMOS current mirror for
-   the tail, and a different output buffer. Its 45/45 result uses an ideal
-   625 MHz clock. Isolating the bias effect requires matched stimulus and
+   the tail, and a different output buffer. Its 625 MHz run uses an ideal clock and declares no measurement limits. Isolating the bias effect requires matched stimulus and
    loading. At the selected RX boundary, specify levels, settling time and
    allowed pulse-width distortion at the downstream sampling load.
 2. Where the RX converter sits is undecided: DR-001 decision 3 says the first

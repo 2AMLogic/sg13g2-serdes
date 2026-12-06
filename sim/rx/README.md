@@ -139,9 +139,14 @@ corner-level penalty -- read `coverage`, not the corner status, to see them.
 **Sizing evidence from a simulation, never a measurement.** All figures are
 read from `records/20261123-025944-cd608e7-mos/lvl_cml2cmos.report.json`
 (45-corner MOS grid, `klt sim` on the batch fleet, `errored: 0`, request
-`exit=3`). The bench exercises the `d0` latch and converter, so its
-input is the latch's own swing (0.29 to 1.14 V differential) at 5 Gb/s per
-wire (the 1010 stream, 200 ps per bit); the load is an assumed 20 fF.
+`exit=3`). The bench drives the `d0` latch input at **5 Gb/s** (200 ps/bit).
+Transitions occur during hold, giving the transparent latch a full sample
+aperture of settled data. Its 0.29–1.14 V differential swing drives one
+converter into 20 fF. At 10 Gb/s the data samplers close at the eye centres,
+about 50 ps after a crossing on alternating bits, and the Alexander edge
+samplers close at the crossings. The settled `d0` result is an optimistic
+bound on edge-sampler swing and settling margin. The 45 paired process,
+voltage and temperature points are a subset of the 135-point mixed-stage grid.
 
 The request declares two first-look bounds, neither a spec value (DR-008 item 3
 leaves the converter unspecified): the output reaches 90 % of vdd rising and

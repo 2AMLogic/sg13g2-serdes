@@ -427,13 +427,13 @@ def lvl_body():
     head = [
         "* lvl_cml2cmos sizing bench, driven by the latch it loads in rx_top (issue #241,",
         "* evidence gate G3). SIZING EVIDENCE, not a spec result.",
-        "* Stimulus and rate: the latch_regen bench below (ideal 5 GHz four-phase clock,",
-        "* +-20 mV differential data), so qp/qn carries the 1010 stream of a 5 Gb/s per-wire sampler",
-        "* output (200 ps per bit) at the latch's own swing and common mode. One",
-        "* lvl_cml2cmos sits on qp/qn as Xlvl_d0 does in design/rx/rx_top.spice: this is",
-        "* the d0-phase sizing bench (latch clocked by b0/b180). Xlvl_d180, Xlvl_e90 and",
-        "* Xlvl_e270 are the same cell, but their latches sample other clock phases and",
-        "* swing/hold-edge delay at those phases are UNVERIFIED by this bench.",
+        "* Half-rate sizing stimulus: dp/dn alternate every 200 ps (5 Gb/s, +-20 mV",
+        "* differential). Transitions occur during hold, before the d0 sample aperture.",
+        "* In rx_top the transparent latch sees the 10 Gb/s CTLE output (100 ps UI).",
+        "* At lock, d0/d180 close at eye centres; an alternating input gives about 50 ps",
+        "* from crossing to decision. Only the favourable b0/b180 path is simulated.",
+        "* On transitions the e90/e270 Alexander samplers close near zero differential:",
+        "* settled d0 drive is an optimistic bound on swing and settling margin for them.",
         "* Load on d0: %gf to ground (assumption: the CMOS deserializer behind it does not"
         % (LVL_LOAD_F * 1e15),
         "* exist yet). The converter supply goes through the 0 V source Vddc so its current",
@@ -510,7 +510,7 @@ def main(argv):
         "ctle_tran": (ctle_tran_body(tran_lines), {"kind": "tran", "args": "2p 7.1n"}, tran_meas),
         "pad_ac": (pad_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas()),
         "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n"}, lat_meas),
-        "lvl_cml2cmos": (lvl_body(), {"kind": "tran", "args": "2p 3n"}, lvl_meas()),
+        "lvl_cml2cmos": (lvl_body(), {"kind": "tran", "args": "2p 3n 0 0.5p"}, lvl_meas()),
     }
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than
     # latch_regen; give it a longer per-unit timeout than the default 120 s.

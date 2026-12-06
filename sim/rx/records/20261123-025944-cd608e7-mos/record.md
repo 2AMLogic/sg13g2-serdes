@@ -191,3 +191,32 @@ Only SPICE comments differ between those versions. The run used opposite
 ±10 mV data legs (±20 mV differential) and one `d0` latch/converter into
 20 fF. The other three phase alignments remain unverified. The original
 report and its input hash identify the run.
+
+**Erratum (2026-12-06, PR #254, input rate and sample phase).** The “fastest
+toggle” description in Pins and the December 3 phase qualification need a
+distinction between the latch input and its sampled output. The archived
+`Vdp/Vdn` alternate every 200 ps (5 Gb/s). The transition starting at
+2.250 ns ends near 2.270 ns, before the sample aperture that closes near
+2.415 ns at typical. The latch tracks through the `clkp` sample pair and
+regenerates on `clkn`. In `rx_top`, all four latches see the shared 10 Gb/s
+CTLE output (100 ps UI). At lock, an eye-centre decision on alternating
+bits occurs about 50 ps after the input crossing. Thus 0.29–1.14 V swing
+and 43/45 misses describe the favourable half-rate `d0` screen. The two
+passes establish neither a line-rate pass count nor full PVT coverage.
+The sweep paired five MOS corners with one HBT corner each, covering 45
+of the specified 135 mixed-stage points.
+
+`d180` samples the alternate eye centre and has no separate run. Under
+DR-001 decision 2, `e90/e270` are Alexander edge samplers. On transitions
+they close near zero differential. At equal clock swing and load, settled
+`d0` gives an optimistic upper bound on their available decision swing and
+settling margin. Their hold-to-rail delays and mismatch sensitivity still
+require phase-specific simulation.
+
+For the original run use the deck and request at `cd608e7` with the hashes
+under Pins. The current deck changes comments only. The current request
+also sets an explicit 0.5 ps maximum transient step for a convergence check.
+The archived `2p 3n` run used the simulator default maximum step.
+The archived output maximum exceeds vdd at 26 corners. The 45 grades above
+belong to the original timestep settings. Their numerical convergence,
+particularly for marginal 90 % crossings, is open.
