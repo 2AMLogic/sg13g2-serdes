@@ -262,3 +262,101 @@ Two facts for whoever owns DR-015, stated without judging the conclusion:
 
 Nothing was re-simulated and no number in this record changes. The original
 text above, including the #322 Erratum, is unchanged.
+
+## Erratum (2026-12-01, issue #308)
+
+The decks this record ran predate the series load-return resistors that
+`bad094e` (2026-11-23) added to the TX cells, so the circuit tabulated above is
+not the committed `design/tx/netlists/`.
+
+- As run (the staged deck hashes pinned above): `mux2to1_cml.spice` sha256
+  `612cb14e2bb4526e87ed79c5799034d8993f7c936f58c00f38fc622c92a22adc`
+  (`XRLp/XRLn vdd outp/outn`, no `XRSm`) and `predriver.spice` sha256
+  `0108584d4e4bbe0272aecca85ad475ad71d4db36d445283a6c98549d3efe1f6d`
+  (`XRL1/XRL2 vdd outp/outn`, no `XRS`), as inlined from the netlists at
+  `0cb0991`. Engine ngspice-46; klt 0.9.0 client and runner.
+- Committed from `0cb0991` to `addc0c5`: `tx_mosck_mux2to1_cml_sw100.sp`
+  `698261abd16084303df9445cd1ca738758b361fd08459f94e2c237a634b0cc8a`, `_sw200.sp`
+  `2b2284b9642f6b89eeb2a521145ef0a135b6ee1ba966bc44501aa10006d007ed`, `_sw300.sp`
+  `8adc255092b1931d7a46bf06499f033b27a9b60545e2a0cce236871c84828cf0`. Each
+  differs from its as-run deck by one header comment line only (`0cb0991`
+  wrote the deck's own swing into the comment); the circuit body is the as-run,
+  pre-`bad094e` one.
+- Current, since `bad094e`: `mux2to1_cml.spice` sha256
+  `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f`
+  (`XRSm vdd vlm` 9.143u in series with `XRLp/XRLn vlm`) and `predriver.spice` sha256
+  `7560c58c40f02776081d1eb27b67d3373c5750c9abd18d81932261b45b32f331`
+  (`XRS vdd vl` 11.43u in series with `XRL1/XRL2 vl`).
+- Re-run on the decks regenerated at `9bc1cb0` (deck hashes in the new
+  record's header; the three `.request.json` files are unchanged), batch
+  fleet, klt 0.9.0 client and runner, engine ngspice-47: record
+  [`20261201-004324-4bdf179-ckswing`](../20261201-004324-4bdf179-ckswing/record.md).
+  The record id carries the short SHA of that deck commit before its rebase
+  (`4bdf179`); it is the same three decks as `9bc1cb0`.
+
+The series resistors move the output differential peak-to-peak by less than
+1 % at every one of the 135 points (re-run / as-run 0.9922 to 1.0006, median
+0.9996; the largest change is -1.6 mV, at the largest swings), and the output
+still rises with clock swing at all 45 corners, so nothing saturates it.
+**DR-015's result holds**: 0.4 V per side is a lower bound, not a sufficient
+swing, and the slow corner is still at millivolts. The five DR-015 rows, in
+mV, as run -> re-run:
+
+| corner | 0.1 V/side | 0.2 | 0.3 |
+|---|---|---|---|
+| tt_typ 1.20 V 27 C | 81.31 -> 81.25 | 210.7 -> 210.6 | 381.8 -> 381.8 |
+| ff_bcs 1.32 V -40 C | 261.8 -> 261.8 | 530.8 -> 530.5 | 601.8 -> 601.3 |
+| ss_wcs 1.20 V -40 C | 5.062 -> 5.061 | 16.22 -> 16.21 | 43.15 -> 43.14 |
+| ss_wcs 1.08 V 27 C | 2.353 -> 2.352 | 5.513 -> 5.512 | 12.68 -> 12.68 |
+| ss_wcs 1.08 V -40 C | 0.1322 -> 0.1323 | 0.1425 -> 0.1424 | 0.4672 -> 0.4672 |
+
+What the series return does change is the collector ceiling, not the swing.
+Pass / fail / error per swing went from 20/9/16, 23/11/11 and 30/9/6 to
+29/0/16, 34/0/11 and 38/1/6. Every `fail` in this record was
+`vc_max_mux_outp/outn` over 1.32 V at 1.32 V supply (peaks 1.3224, 1.3239 and
+1.3245 V); with the 8 ohm return the peaks are 1.3192, 1.3199 and 1.3203 V,
+28 of those 29 corners pass, and `ss_wcs/1.320V/-40C` at 0.3 V per side stays
+0.32 mV over (1.32032 V). The 16 / 11 / 6 `error` corners are the same corners
+in both runs (the fixed +-30 mV crossings missing at low swing). The 0.4 V
+per-side column of DR-015 comes from record `20261110-224611-4092fc2-mos`,
+which predates `bad094e` as well; its post-`bad094e` counterpart is the mux
+bench of `records/20261123-211956-ee22e3c-vce/`, not re-run here. Sizing
+evidence, not a spec result and not a measurement, as above. Appended per the
+append-only rule; the original text above is unchanged.
+
+## 2026-12-04 erratum on the re-run’s R3 pass count
+
+The 28 passes above are simulator statuses at sampled points. Six have
+only 0.13–0.76 mV of collector headroom and remain unresolved. The
+0.300 Vpp failure is 0.32 mV above R3. The sweep bounds neither the
+peaks between sampled drives nor the 90 untested PVT-full corners per
+drive. [Re-run margins and coverage](../20261201-004324-4bdf179-ckswing/record.md) · [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+## 2026-12-04 erratum on the count of collector exceedances
+
+The 29 above is the number of corners with overall status `fail`. Counted
+from the collector measurements (larger of `vc_max_mux_outp` and
+`vc_max_mux_outn` over all 135 samples), this run holds **30** points
+above 1.320 V. The extra point is 0.100 Vpp per input at
+`ss_wcs/1.320V/-40C`: overall status `error` (both timing crossings
+missed), collectors 1.32018 and 1.32020 V. Three sampled points here have
+0 to under 1 mV of headroom. [Re-run accounting](../20261201-004324-4bdf179-ckswing/record.md) · [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+## 2026-12-06 update on the re-run’s marginal samples
+
+The follow-up on the regenerated decks checked all seven marginal
+samples at their original drives. Each stayed below R3 at all three
+solver settings. Both collectors still exceeded the 1.320 V ceiling at
+`ss_wcs`, 1.320 V, −40 °C and 0.300 Vpp/input, reaching 1.32028 V on the
+finest setting. The December 1 record gives the updated disposition.
+[Re-run correction](../20261201-004324-4bdf179-ckswing/record.md#2026-12-06-correction-following-the-lower-drive-study)
+
+## 2026-12-06 correction on output swing and collector peaks
+
+The November 10 sweep used direct load returns and ngspice-46. The December 1
+re-run used series returns in both the mux and predriver and ngspice-47.
+Differential output swing differed by less than 1% at all 135 paired samples,
+and the worst collector-to-ground voltage fell at each of the three drives.
+Because both the topology and simulator version changed, these sweeps cannot
+isolate the contribution of the series resistors to either observation.
+[DR-015 provenance correction](../../../../spec/decisions/DR-015-mux-clock-swing.md#erratum-2026-12-05-pr-315-review-collector-peak-figures-and-engine-confound) · [Correcting PR #315](https://github.com/2AMLogic/sg13g2-serdes/pull/315)

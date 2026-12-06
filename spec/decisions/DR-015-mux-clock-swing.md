@@ -69,3 +69,211 @@ needed swing at the slow corner is above 0.4 V per side and was not swept
 - The three sibling issues cite this proposal by its draft filename,
   `DR-009-mux-clock-swing.md`. Its permanent reference is DR-015.
   [VCO #319](https://github.com/2AMLogic/sg13g2-vco/issues/319) · [PLL #312](https://github.com/2AMLogic/sg13g2-pll/issues/312) · [LC PLL #206](https://github.com/2AMLogic/sg13g2-lc-pll/issues/206)
+
+## Note (2026-12-01, issue #308): re-run on the series-returned loads
+
+The sweep record this DR cites, `20261110-232100-f7361f7-ckswing`, predates
+`bad094e` (2026-11-23), which returns the predriver loads through `XRS`
+(10 ohm) and the mux loads through `XRSm` (8 ohm). It was re-run on the decks
+regenerated at `9bc1cb0`: same three requests, same 45 corners per swing, klt
+0.9.0 client and runner, on the fleet's ngspice-47 (the 2026-11-10 run used
+ngspice-46). Record: `sim/tx/records/20261201-004324-4bdf179-ckswing/`.
+Output differential peak-to-peak moved by less than 1 % at all 135 points
+(re-run / original 0.9922 to 1.0006, median 0.9996) and still rises with
+swing at every corner. The table above, in mV, original -> re-run:
+
+| corner | 0.1 V/side | 0.2 | 0.3 |
+|---|---|---|---|
+| tt_typ 1.20 V 27 C | 81 -> 81 | 211 -> 211 | 382 -> 382 |
+| ff_bcs 1.32 V -40 C | 262 -> 262 | 531 -> 530 | 602 -> 601 |
+| ss_wcs 1.20 V -40 C | 5.1 -> 5.1 | 16 -> 16 | 43 -> 43 |
+| ss_wcs 1.08 V 27 C | 2.4 -> 2.4 | 5.5 -> 5.5 | 12.7 -> 12.7 |
+| ss_wcs 1.08 V -40 C | 0.1 -> 0.1 | 0.1 -> 0.1 | 0.5 -> 0.5 |
+
+Two tabulated cells move by 1 mV on rounding. The 0.4 V column is still the
+2026-11-10 `-mos` record; its post-`bad094e` counterpart, the mux bench of
+`sim/tx/records/20261123-211956-ee22e3c-vce/` (not re-run here), reads
+491, 618, 104, 31 and 4.1 mV on the same five corners (whole table: re-run /
+original 0.9982 to 1.0003). **The decision is unchanged**: the mux clock input
+needs at least 0.4 V per side, that is a lower bound and not a saturating
+swing, and the slow corner is not switched at it.
+
+What the series return changed is the collector ceiling, not the swing: the
+original sweep's 29 `fail` corners were all `vc_max_mux_outp/outn` above
+1.32 V at 1.32 V supply (peaks 1.3224 to 1.3245 V); on the re-run 28 pass,
+with peaks of 1.3192 to 1.3203 V, and `ss_wcs/1.320V/-40C` at 0.3 V per side
+stays 0.32 mV over (1.32032 V). The mux R3 margin (#272) is therefore thinner
+below the stated lower bound than the 1.5 mV measured at 0.4 V per side.
+The 16 / 11 / 6 `error` corners (the fixed +-30 mV crossings missing at low
+swing) are the same corners in both runs. Status stays `proposed`; nothing
+here changes the requirement, the clock-requirement row or the ratified
+spec. Appended per the append-only rule; the original text above is
+unchanged.
+
+## 2026-12-03 operator ruling on the slow corner
+
+The target is mux switching with **0.4 Vpp per clock input** (0.8 Vpp
+differential). It is **not met** at the slow corner (`ss_wcs`, 1.08 V,
+−40 °C). With that clock drive, the simulated mux output swings only
+**4.1 mVpp differential** and misses both ±30 mV timing crossings.
+The operator retained the clock-swing lower bound and assigned the mux
+design work to [issue #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336).
+
+The 4.1 mVpp in this ruling comes from the post-`bad094e` mux simulation.
+At 0.4 Vpp per input, `out_diff_max − out_diff_min` is 4.106 mV at
+`ss_wcs/1.080V/-40C`. The November 10 table used the earlier load.
+[November 23 mux report](../../sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json)
+
+## 2026-12-04 evidence note on collector voltage and clock drive
+
+**R3.** Of the 29 former failures, the simulator reports 28 passes. Six of
+those have only 0.13–0.76 mV headroom and remain unresolved. Counted from the collector
+measurements rather than overall status, November held 30 points above
+1.320 V (the extra one, 0.100 Vpp at `ss_wcs/1.320V/-40C`, was a timing
+`error`, collectors 1.32018/1.32020 V); the re-run holds 1, and that same
+point now sits 0.85 mV below R3, a seventh sub-millivolt margin. The 29-to-1
+overall-status count stands. Both mux
+collectors still reach 1.32032 V at 0.300 Vpp per input, `ss_wcs`, 1.32 V,
+−40 °C. The 0.07 mV numerical spread from #272 applies only at 0.400 Vpp
+and that corner. Collector voltage peaks at different input swings across
+corners, so the sweep gives no bound between samples. Each swing covers
+5 of the 15 MOS × HBT pairings, or 45 of 135 PVT-full points. The other
+90 per swing are unverified, and the proposed CAP/RES/DIO ganging remains
+unconfirmed. The open R3 follow-up tracks the 0.32 mV exceedance and the
+unresolved margins. [Sweep and margins](../../sim/tx/records/20261201-004324-4bdf179-ckswing/record.md) · [R3 issue #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+**Clock drive.** Over 0.1–0.4 Vpp per input, the A-side squarer gain
+(`sq_a_max − sq_a_min` divided by input Vpp) ranges from 2.78 to 3.17 V/V
+at `tt_typ`, 1.20 V, 27 °C and from 0.55 to 0.65 V/V at `ss_wcs`,
+1.08 V, −40 °C. The cold-corner follow-up traced the loss of switching to
+insufficient tail-gate drive. With the production cell, 0.640 Vpp per
+input fails and 0.641 Vpp passes both ±33 mV output thresholds in all
+20 settled cycles. That bracket is specific to this corner and criterion.
+The 0.400 Vpp switching target remains unmet there under the ruling above.
+[Follow-up simulation](../../sim/tx/records/20261203-192946-4dd9cdc-cold-ckswing/record.md) · [Switching issue #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)
+
+## Erratum (2026-12-05, PR #315 review): collector-peak figures and engine confound
+
+Correcting the collector-ceiling paragraph of the 2026-12-01 note above
+(original text left unchanged).
+
+**Peak figures.** The six figures "peaks 1.3224 to 1.3245 V" (as run) and
+"peaks of 1.3192 to 1.3203 V" (re-run) are the **per-swing worst-case
+collector maxima** (larger of `vc_max_mux_outp`/`vc_max_mux_outn` over the 45
+corners of each drive), not spans over the 29 failing corners. As run: 1.32237 V
+(0.1 V/side), 1.32390 V (0.2), 1.32454 V (0.3). Re-run: 1.31924 V, 1.31987 V,
+1.32032 V. Over the 29 former `fail` corners themselves the collector peak
+spans 1.32006 to 1.32454 V as run and 1.30330 to 1.32032 V on the re-run
+(recomputed from the committed `*.report.json` of both records). The
+conclusions (28 of 29 pass, `ss_wcs/1.320V/-40C` at 0.3 V per side 0.32 mV over
+1.320 V) are unchanged.
+
+**Engine confound.** The 2026-12-01 note pairs the load change (`bad094e`)
+with the fleet's ngspice-46 to ngspice-47 move. No run isolates the two, so the
+sub-1 % swing band and the collector-ceiling movement are confounded between
+the series-returned loads and the engine version; neither is attributed to
+one cause here. The 0.4 V/side column was not re-run (cited from the
+`-vce` record).
+
+Status stays `proposed`; no requirement or spec row changes. Correcting PR: #315.
+
+## 2026-12-06 note (PR #315, EE-key review): what the collector figures do and do not grade
+
+Appended per the append-only rule; nothing above is edited.
+
+**R3 device limit versus the 1.320 V criterion.** The sweep's `vc_max_mux_outp`
+and `vc_max_mux_outn` measurements are graded against 1.320 V, which is the
++10 % rail (1.2 V × 1.1), not R3's device limit. They are a rail-containment
+check: the 0.32 mV exceedance at `ss_wcs/1.320V/-40C`, 0.300 Vpp per input
+(1.32032 V) is a sub-millivolt overshoot above the rail from Cbc dV/dt into
+the load on 20 ps edges. It is not device stress, and it is not carried here
+as a reliability risk. The device limit is `npn13G2` BVCEO 1.4 V (min,
+`spec/target-spec.md` HBT breakdown paragraph). The sweep measures it as
+`vce_max_mux_a1/a2/b1/b2`, which carry **no limit** and are therefore
+ungraded (`margin` is null in every report). Recomputed from the committed
+`*.report.json` of `20261201-004324-4bdf179-ckswing` (3 swings × 45 corners ×
+4 mux devices = 540 samples): the worst `vce_max` is **0.944 V**
+(`fs_typ/1.320V/-40C`, `vce_max_mux_b1`), **0.456 V** below BVCEO 1.4 V. The
+as-run `20261110-232100-f7361f7-ckswing` record peaks at 0.968 V (0.432 V
+margin). Closing the ungraded-limit gap (give `vce_max_*` a 1.4 V limit in the
+bench) is tracked on [#338](https://github.com/2AMLogic/sg13g2-serdes/issues/338).
+BVCEO is an open-base datasheet minimum and is not simulated (DR-003).
+
+**R3 coverage.** No R3 pass is claimed from the 28-of-29 count. Each swing
+covers 45 of 135 PVT-full points (5 of the 15 MOS × HBT pairings), the DIO
+corner is absent, there is no mismatch or Monte Carlo, and the only numerical
+bound (0.07 mV, #272) applies at 0.400 Vpp alone. A tolerance study covering
+0.1 to 0.3 Vpp is the precondition for any R3 pass claim on these drives; it
+is open work on #338.
+
+**Clock requirement is contingent on #336.** The sibling requirements filed
+from this record ([VCO #319](https://github.com/2AMLogic/sg13g2-vco/issues/319),
+[PLL #312](https://github.com/2AMLogic/sg13g2-pll/issues/312), [LC PLL #206](https://github.com/2AMLogic/sg13g2-lc-pll/issues/206))
+state at least 0.4 V per side. That figure is the retained lower bound and it
+is **not sufficient** with the cell as drawn: at `ss_wcs`/1.08 V/-40 C the
+block's measured need with the production cell is **0.641 Vpp per input**
+(0.640 fails; 20 settled cycles, ±33 mV thresholds). The 0.4 V target holds
+only if the mux re-size on [#336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)
+(narrowing the second-inverter NMOS `XMN2a`/`XMN2b` from 8 to 6 um, which
+the cold-corner bench showed restores switching at 0.400 Vpp at that corner
+only, +4.17 mV margin, +0.364 mA, full PVT unverified) is adopted. If it is not, the requirement on the
+siblings rises to 0.641 Vpp per side (1.28 Vpp differential) at that corner.
+No sibling candidate meets either figure today (comparison table above).
+
+**Consequence for R4.** A mux that does not switch at `ss_wcs`/1.08 V/-40 C
+leaves R4 (TX swing 500 mVppd, PVT-full) unmet at that corner as well, until
+#336 closes. This DR does not claim R4 coverage there.
+
+Status stays `proposed`; no requirement or spec row changes. Correcting PR: #315.
+
+## 2026-12-06 correction to the EE review note
+
+**R3 fails at 0.300 Vpp per input.** R3 limits each HBT collector to
+1.320 V relative to ground. At `ss_wcs`, 1.320 V, −40 °C, both collectors
+reached 1.32032 V with the default solver and 1.32028 V with a 0.1 ps
+maximum timestep and tighter tolerances. The completed lower-drive study
+also found a solver-sensitive peak at `sf_typ`, 1.320 V, −40 °C and
+0.175 Vpp per input (1.31999, 1.32002 and 1.32001 V from base to fine).
+All seven marginal samples stayed below the ceiling at their original
+drives. The confirmed `ss_wcs` violation requires design correction under
+#249. After correction, #338 calls for rechecking both peaks and verifying
+the drive and PVT range, or an explicit operator disposition.
+[Lower-drive results from PR #339](../../sim/tx/records/20261204-092628-09ffe70-mux-r3-swing/record.md) · [R3 ruling](https://github.com/2AMLogic/sg13g2-serdes/issues/249) · [Range verification](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+The separate collector-emitter check gives a maximum of **0.944034 V**
+over the four mux HBTs and 135 drive/corner combinations in the December 1
+re-run. That leaves 0.456 V to the 1.4 V minimum BVCEO. The proposed Cbc
+feedthrough mechanism is a hypothesis. The data inputs hold the HBT bases
+at DC, the 20 ps clock edges enter the squarers, and the archived peak
+voltages do not identify the current path.
+[Re-run record](../../sim/tx/records/20261201-004324-4bdf179-ckswing/record.md) · [Bench connections](../../sim/tx/tx_mosck_mux2to1_cml_sw300.sp)
+
+**The operator retained 0.400 Vpp per loaded clock input** (0.800 Vpp
+differential) and assigned the cold-corner switching miss to the mux.
+At `ss_wcs`, 1.08 V, −40 °C, the bench drove the production cell with
+ideal complementary 5 GHz clocks centred at 0.6 V with 20 ps edges.
+With the predriver attached and 20 fF on each predriver output, 0.640 Vpp
+per input missed the ±33 mV criterion in all 20 settled cycles. At
+0.641 Vpp all 20 passed, the first passing sample on the 1 mV grid.
+Narrowing the two second-inverter NMOS devices from 8 to 6 µm gave 20/20
+passes at 0.400 Vpp in this one-corner trial. Any change to the interface
+requires a new operator ruling, including if the resize is declined.
+[Fixed-drive results](../../sim/tx/records/20261203-192946-4dd9cdc-cold-ckswing/swing.csv) · [Operator ruling on #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)
+
+The December 6 clarifications on all three sibling issues incorrectly
+made the clock target contingent on the resize. The VCO specifies unloaded
+tank swing, the ring PLL specifies a lower frequency band, and the LC PLL
+leaves the output buffer open.
+Delivery of the target waveform at the loaded 5 GHz mux pins is unverified
+for each provider.
+[VCO clarification](https://github.com/2AMLogic/sg13g2-vco/issues/319#issuecomment-7451877379) · [PLL clarification](https://github.com/2AMLogic/sg13g2-pll/issues/312#issuecomment-7451877561) · [LC PLL clarification](https://github.com/2AMLogic/sg13g2-lc-pll/issues/206#issuecomment-7451877748)
+
+**R4 pad swing remains open.** At the retained drive, the simulated
+4.106 mVpp is the swing across `mp−mn` ahead of the predriver with static
+opposite data. It establishes a mux switching failure. A separate
+driver-sizing bench with ideal inputs gave 123.8 mVpp differential at the
+loaded pads at `ffe1_wcs/wcs`, 1.08 V, −40 °C. That bench bypasses the
+mux. End-to-end R4 verification at the cold corner is blocked by mux
+switching. Grading the 500 mVppd target requires steady-state PRBS-7 at the
+TX pads into 100 Ω differential with the R18 load across PVT-full.
+[November 23 pad and mux evidence](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md#headroom-cost-against-the-baseline-issue-265) · [R4 test conditions](../target-spec.md)
