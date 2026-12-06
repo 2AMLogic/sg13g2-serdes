@@ -31,14 +31,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:3383b49dfc2773f0d2b85c73445d3a623f96f659f3d337277e398590134ac0b3"
+        "content_hash": "sha256:9047eebecd1acd7236a09bd75ee4cea5bad537a6ce45b7ca0dbc1296f1a290e5"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "layout/analog/test_layout_common.py",
         "passed": true,
-        "content_hash": "sha256:46593c3654229f0fd6dad292c6bd83894917138d7a4d25dccc50d4ba8fc71320"
+        "content_hash": "sha256:9cd4ad0ad6466da3d33633b3d704e1f3c1300988cf5395a395ffb9f65699c773"
       },
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:cecf31007d5fbea2b6a649c49764ed67a7cd6297b8ee5354aebc34560bf3832b"
+        "content_hash": "sha256:cef5746b112de5faf246ee64bf5a256527fe77f3e343e2900963acc348e6786a"
       },
       {
         "check": "present",

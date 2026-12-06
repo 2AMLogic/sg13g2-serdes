@@ -14,10 +14,11 @@ design work yet. The analog partition has TX and RX CML schematics in
 The [analog top](layout/analog/top/records/2026-11-12-0193777/record.md)
 (`serdes_analog_top`) places the TX and RX core and pad cells and is DRC-clean
 under the curated `sg13g2` deck, with inter-cell routing still outstanding.
-Separately, the per-cell records route the
-[TX](layout/analog/tx/records/2026-11-23-4e3c174/record.md) and
-[RX](layout/analog/rx/records/2026-11-23-9f3e17c/record.md) level converters end
-to end; the other five TX CML core cells are placement and pins only, and the
+Separately, the per-cell records route three cells end to end: the TX level
+converter and `ffe_en`
+([TX](layout/analog/tx/records/2026-12-05-d39b1a3/record.md)) and the RX level
+converter ([RX](layout/analog/rx/records/2026-11-23-9f3e17c/record.md)). The
+other four TX CML core cells are placement and pins only, and the
 three HBT RX core cells have only partial intra-cell routing, none with a
 cell-level DRC or LVS claim. Each
 [TX pad net](layout/analog/pads/records/2026-11-12-fc8a7fa/record.md)
