@@ -215,9 +215,10 @@ check_harness() {
 #   6. item 11.digital cites the newest clean ERC report. Its GDS path and
 #      hash match the newest P&R record, and its spec hash matches both the
 #      canonical supply spec and the archived copy that signoff reads.
-#   7. the newest RX and TX converter LVS records both report a match with
-#      power connectivity not mismatch.
-#   8. each converter's LVS report identifies the GDS in its record and
+#   7. the newest RX and TX routed analog cells' LVS records (lvl_cml2cmos,
+#      tx_lvl_cml2cmos, ffe_en) each report a match with power connectivity
+#      not mismatch.
+#   8. each routed cell's LVS report identifies the GDS in its record and
 #      the standalone reference subcircuit in design/ by their hashes.
 #   9. no Git-tracked JSON file embeds an absolute worktree path
 #      (`(/home|/Users)/.../.loom/worktrees/`) outside the seven historical
@@ -542,7 +543,8 @@ check_fresh() {
   # local gate scripts/check-analog-lvs-fresh.sh adds the klt-powered --check).
   local cell_spec cell_part cell cell_ref cell_rec
   for cell_spec in "rx lvl_cml2cmos design/rx/netlists/lvl_cml2cmos.spice" \
-                   "tx tx_lvl_cml2cmos design/tx/netlists/tx_lvl_cml2cmos.spice"; do
+                   "tx tx_lvl_cml2cmos design/tx/netlists/tx_lvl_cml2cmos.spice" \
+                   "tx ffe_en design/tx/netlists/ffe_en.spice"; do
     read -r cell_part cell cell_ref <<<"$cell_spec"
     cell_rec="$(latest_record_dir "layout/analog/$cell_part/records")"
     analog_cell_verify "$PWD" "$cell_rec" "$cell" "$cell_ref" "fresh axis 7-8 (analog $cell)" || rc=1
