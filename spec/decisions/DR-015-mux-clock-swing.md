@@ -176,3 +176,52 @@ one cause here. The 0.4 V/side column was not re-run (cited from the
 `-vce` record).
 
 Status stays `proposed`; no requirement or spec row changes. Correcting PR: #315.
+
+## 2026-12-06 note (PR #315, EE-key review): what the collector figures do and do not grade
+
+Appended per the append-only rule; nothing above is edited.
+
+**R3 device limit versus the 1.320 V criterion.** The sweep's `vc_max_mux_outp`
+and `vc_max_mux_outn` measurements are graded against 1.320 V, which is the
++10 % rail (1.2 V × 1.1), not R3's device limit. They are a rail-containment
+check: the 0.32 mV exceedance at `ss_wcs/1.320V/-40C`, 0.300 Vpp per input
+(1.32032 V) is a sub-millivolt overshoot above the rail from Cbc dV/dt into
+the load on 20 ps edges. It is not device stress, and it is not carried here
+as a reliability risk. The device limit is `npn13G2` BVCEO 1.4 V (min,
+`spec/target-spec.md` HBT breakdown paragraph). The sweep measures it as
+`vce_max_mux_a1/a2/b1/b2`, which carry **no limit** and are therefore
+ungraded (`margin` is null in every report). Recomputed from the committed
+`*.report.json` of `20261201-004324-4bdf179-ckswing` (3 swings × 45 corners ×
+4 mux devices = 540 samples): the worst `vce_max` is **0.944 V**
+(`fs_typ/1.320V/-40C`, `vce_max_mux_b1`), **0.456 V** below BVCEO 1.4 V. The
+as-run `20261110-232100-f7361f7-ckswing` record peaks at 0.968 V (0.432 V
+margin). Closing the ungraded-limit gap (give `vce_max_*` a 1.4 V limit in the
+bench) is tracked on [#338](https://github.com/2AMLogic/sg13g2-serdes/issues/338).
+BVCEO is an open-base datasheet minimum and is not simulated (DR-003).
+
+**R3 coverage.** No R3 pass is claimed from the 28-of-29 count. Each swing
+covers 45 of 135 PVT-full points (5 of the 15 MOS × HBT pairings), the DIO
+corner is absent, there is no mismatch or Monte Carlo, and the only numerical
+bound (0.07 mV, #272) applies at 0.400 Vpp alone. A tolerance study covering
+0.1 to 0.3 Vpp is the precondition for any R3 pass claim on these drives; it
+is open work on #338.
+
+**Clock requirement is contingent on #336.** The sibling requirements filed
+from this record ([VCO #319](https://github.com/2AMLogic/sg13g2-vco/issues/319),
+[PLL #312](https://github.com/2AMLogic/sg13g2-pll/issues/312), [LC PLL #206](https://github.com/2AMLogic/sg13g2-lc-pll/issues/206))
+state at least 0.4 V per side. That figure is the retained lower bound and it
+is **not sufficient** with the cell as drawn: at `ss_wcs`/1.08 V/-40 C the
+block's measured need with the production cell is **0.641 Vpp per input**
+(0.640 fails; 20 settled cycles, ±33 mV thresholds). The 0.4 V target holds
+only if the mux re-size on [#336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)
+(narrowing the second-inverter NMOS `XMN2a`/`XMN2b` from 8 to 6 um, which
+the cold-corner bench showed restores switching at 0.400 Vpp at that corner
+only, +4.17 mV margin, +0.364 mA, full PVT unverified) is adopted. If it is not, the requirement on the
+siblings rises to 0.641 Vpp per side (1.28 Vpp differential) at that corner.
+No sibling candidate meets either figure today (comparison table above).
+
+**Consequence for R4.** A mux that does not switch at `ss_wcs`/1.08 V/-40 C
+leaves R4 (TX swing 500 mVppd, PVT-full) unmet at that corner as well, until
+#336 closes. This DR does not claim R4 coverage there.
+
+Status stays `proposed`; no requirement or spec row changes. Correcting PR: #315.

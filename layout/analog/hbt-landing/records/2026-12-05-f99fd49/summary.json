@@ -1,0 +1,239 @@
+{
+ "probe": "npn13G2 terminal landing, one block Nx=1, legs C/E/B -> resistors on metal2",
+ "modes": {
+  "plain": {
+   "legs": [
+    {
+     "net": "n_C",
+     "from": [
+      "Q",
+      "Q1_C"
+     ],
+     "to": [
+      "RC",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "this leg's drawn 0.2um metal comes within 0.15um of block 'Q''s own drawn geometry on layer (10, 0) -- closer than the resolved deck's own 'metal2.space.1' minimum same-layer spacing rule (no overlap, so no short, but a real `klt drc` violation on the composed layout, issue #1904). The approach threads a gap in that block's own drawn metal too narrow for this route: reach the net at a port that is"
+    },
+    {
+     "net": "n_C",
+     "from": [
+      "Q",
+      "Q1_C"
+     ],
+     "to": [
+      "RC",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "this leg's drawn 0.2um metal comes within 0.15um of block 'Q''s own drawn geometry on layer (10, 0) -- closer than the resolved deck's own 'metal2.space.1' minimum same-layer spacing rule (no overlap, so no short, but a real `klt drc` violation on the composed layout, issue #1904). The approach threads a gap in that block's own drawn metal too narrow for this route: reach the net at a port that is"
+    },
+    {
+     "net": "n_E",
+     "from": [
+      "Q",
+      "Q1_E"
+     ],
+     "to": [
+      "RE",
+      "R0_A"
+     ],
+     "routed": true,
+     "reason": null
+    },
+    {
+     "net": "n_B",
+     "from": [
+      "Q",
+      "Q1_B"
+     ],
+     "to": [
+      "RB",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "this leg's drawn 0.2um metal comes within 0.055um of block 'Q''s own drawn geometry on layer (10, 0) -- closer than the resolved deck's own 'metal2.space.1' minimum same-layer spacing rule (no overlap, so no short, but a real `klt drc` violation on the composed layout, issue #1904). The approach threads a gap in that block's own drawn metal too narrow for this route: reach the net at a port that i"
+    },
+    {
+     "net": "n_B",
+     "from": [
+      "Q",
+      "Q1_B"
+     ],
+     "to": [
+      "RB",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "this leg's drawn 0.2um metal comes within 0.145um of block 'Q''s own drawn geometry on layer (10, 0) -- closer than the resolved deck's own 'metal2.space.1' minimum same-layer spacing rule (no overlap, so no short, but a real `klt drc` violation on the composed layout, issue #1904). The approach threads a gap in that block's own drawn metal too narrow for this route: reach the net at a port that i"
+    }
+   ],
+   "unrouted_nets": [
+    "n_C",
+    "n_B"
+   ],
+   "drc": {
+    "status": "violations",
+    "violation_count": 8,
+    "by_rule_and_source_cell": {
+     "via1.space.1 [npn13G2_base_CDNS_675179387640]": 8
+    }
+   },
+   "provenance": {
+    "klt_version": "0.9.0",
+    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+    "klayout_version": "0.30.14",
+    "klayout_version_mismatch": true
+   },
+   "deck_content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+   "layout_content_hash": "sha256:cdcf0693c3baef169d192c241d6869b2c25fca3a1535f165b60cdf7d32407293"
+  },
+  "stubs": {
+   "legs": [
+    {
+     "net": "n_C",
+     "from": [
+      "Q",
+      "C_X"
+     ],
+     "to": [
+      "RC",
+      "R0_A"
+     ],
+     "routed": true,
+     "reason": null
+    },
+    {
+     "net": "n_E",
+     "from": [
+      "Q",
+      "E_M2"
+     ],
+     "to": [
+      "RE",
+      "R0_A"
+     ],
+     "routed": true,
+     "reason": null
+    },
+    {
+     "net": "n_B",
+     "from": [
+      "Q",
+      "B_X"
+     ],
+     "to": [
+      "RB",
+      "R0_A"
+     ],
+     "routed": true,
+     "reason": null
+    }
+   ],
+   "unrouted_nets": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "by_rule_and_source_cell": {}
+   },
+   "provenance": {
+    "klt_version": "0.9.0",
+    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+    "klayout_version": "0.30.14",
+    "klayout_version_mismatch": true
+   },
+   "deck_content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+   "layout_content_hash": "sha256:27ae47bd7db0f5e2bf322e1bf0d78d0692f413e93caba662e1f07ae1ae4e7693"
+  }
+ },
+ "block_geometry_um": {
+  "Metal1": {
+   "count": 3,
+   "boxes_um": [
+    [
+     2.375,
+     2.07,
+     4.325,
+     2.31
+    ],
+    [
+     3.0,
+     2.545,
+     3.7,
+     4.1
+    ],
+    [
+     2.425,
+     4.34,
+     4.275,
+     4.58
+    ]
+   ]
+  },
+  "Metal2": {
+   "count": 1,
+   "boxes_um": [
+    [
+     2.425,
+     2.545,
+     4.275,
+     4.1
+    ]
+   ]
+  },
+  "Via1": {
+   "count": 8,
+   "boxes_um": [
+    [
+     3.05,
+     2.61,
+     3.24,
+     2.8
+    ],
+    [
+     3.46,
+     2.61,
+     3.65,
+     2.8
+    ],
+    [
+     3.05,
+     3.02,
+     3.24,
+     3.21
+    ],
+    [
+     3.46,
+     3.02,
+     3.65,
+     3.21
+    ],
+    [
+     3.05,
+     3.43,
+     3.24,
+     3.62
+    ],
+    [
+     3.46,
+     3.43,
+     3.65,
+     3.62
+    ],
+    [
+     3.05,
+     3.84,
+     3.24,
+     4.03
+    ],
+    [
+     3.46,
+     3.84,
+     3.65,
+     4.03
+    ]
+   ]
+  }
+ }
+}
