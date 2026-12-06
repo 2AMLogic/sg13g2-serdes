@@ -153,7 +153,9 @@ leaves the converter unspecified): the output reaches 90 % of vdd rising and
 10 % of vdd falling within 100 ps of the clock edge that closes the latch's
 sample phase. Against them:
 
-- 2 of 45 corners are inside both bounds with full levels
+- 2 of 45 corners are inside both bounds with full levels at the archived
+  default timestep (historical; timestep-sensitive, numerically unverified and
+  inconclusive, see spec/clock-domains.md)
   (`ff_bcs/1.320V/-40C`, `ff_bcs/1.320V/27C`); 0 of 15 at 1.080 V and 0 of 15
   at 1.200 V.
 - At 14 corners the output never rises above vdd/2. Eleven are at 1.080 V,

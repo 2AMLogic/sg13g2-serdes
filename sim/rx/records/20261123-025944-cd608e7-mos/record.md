@@ -220,3 +220,18 @@ The archived `2p 3n` run used the simulator default maximum step.
 The archived output maximum exceeds vdd at 26 corners. The 45 grades above
 belong to the original timestep settings. Their numerical convergence,
 particularly for marginal 90 % crossings, is open.
+
+**Erratum (2026-12-06, PR #254, timestep sensitivity).** The "2 of 45" count
+above is the grade at the archived default maximum step (`2p 3n`) and is not a
+numerically verified pass count. Single-corner replays of the two passing
+corners (klt 0.9.0, ngspice 47, IHP v0.3.0, same deck) changing only the
+maximum step give hold edge to 90 % rising of 93.1166 / 94.7242 / 96.2904 /
+98.4754 / **101.224 ps** at `ff_bcs/1.320V/-40C` for default / 0.5 / 0.25 /
+0.125 / 0.0625 ps, the last over the 100 ps bound. At `ff_bcs/1.320V/27C` it
+is 91.0826 / 92.4757 / 96.6734 ps for default / 0.5 / 0.125 ps. At 0.0625 ps
+(27 °C) and at 0.03125 ps (-40 °C) the solver stopped at initialization, so
+the converged grade at both corners is unknown. Read the count as "2 of 45 at
+the archived step, inconclusive"; the full grid was not regraded. The original
+grades above are retained unchanged. The `spec/clock-domains.md` marginal
+voltage-crossing caveat understates this: the timing criterion itself flips
+while the output peak remains above 90 % of vdd.
