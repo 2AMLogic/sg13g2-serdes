@@ -350,3 +350,13 @@ solver settings. Both collectors still exceeded the 1.320 V ceiling at
 `ss_wcs`, 1.320 V, −40 °C and 0.300 Vpp/input, reaching 1.32028 V on the
 finest setting. The December 1 record gives the updated disposition.
 [Re-run correction](../20261201-004324-4bdf179-ckswing/record.md#2026-12-06-correction-following-the-lower-drive-study)
+
+## 2026-12-06 correction on output swing and collector peaks
+
+The November 10 sweep used direct load returns and ngspice-46. The December 1
+re-run used series returns in both the mux and predriver and ngspice-47.
+Differential output swing differed by less than 1% at all 135 paired samples,
+and the worst collector-to-ground voltage fell at each of the three drives.
+Because both the topology and simulator version changed, these sweeps cannot
+isolate the contribution of the series resistors to either observation.
+[DR-015 provenance correction](../../../../spec/decisions/DR-015-mux-clock-swing.md#erratum-2026-12-05-pr-315-review-collector-peak-figures-and-engine-confound) · [Correcting PR #315](https://github.com/2AMLogic/sg13g2-serdes/pull/315)
