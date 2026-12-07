@@ -66,8 +66,14 @@ marked **PDK**.
    Pairing opposite limits gives the extreme sheet-to-width ratios at this
    fixed length. The compact model exposes a width offset, `xw`.
    The shipped card sets it to 0.006 µm across all three library corners.
-   The two RX window runs keep the width fixed and override `rsh_rppd` to
-   emulate those channel-resistance ratios at this geometry.
+   The two RX window runs keep the drawn width fixed and override `rsh_rppd`
+   to emulate those channel-resistance ratios at this geometry. The same width
+   limit also moves the contact term: RCRPPD is Ω·µm of width, so the instance
+   `rzspec` is scaled to give `rz = 35 Ω·µm / 2.036 µm = 17.191 Ω` at the low
+   edge and `35 / 1.976 = 17.713 Ω` at the high edge (rather than 17.5 Ω at
+   both). A single axis value selects the edge and the bench derives both terms
+   from it. A window run that moved only the body term, as in the 20261204
+   record, understated the low edge by about 0.56 Ω.
 
    The percentages exclude three effects. (1) The metal-to-body resistance
    RCRPPD (35 Ω·µm) enters as the model's `rc = rz = rzspec/w` at **each of a
@@ -103,9 +109,15 @@ marked **PDK**.
    widths of 2, 4 and 10 µm, the strip lengths are 0.503, 1.273 and
    3.581 µm and contacts contribute 35 %, 17.5 % and 7 % respectively.
    The deterministic runs omit the statistical card's 3.3 % global
-   sheet-resistance sigma and local sheet and length mismatch. With only
-   0.53 Ω between the lowest simulated 100 MHz value and 90 Ω, the
-   runs cannot establish production yield. Selecting a production geometry
+   sheet-resistance sigma and local sheet and length mismatch. With the
+   contact term moved with the width limit, the hot low-sheet window edge
+   simulates at 89.97 Ω, 0.03 Ω below the 90 Ω floor. Local mismatch
+   (`res_typ_mismatch`, 100 samples) at that edge has mean 90.78 Ω, σ 1.02 Ω
+   and 22 of 100 samples below 90 Ω; `res_typ_stat` (100 samples, nominal
+   deck) stays within 92.9–103.3 Ω. The mismatch σ is consistent with the
+   ≈0.70 Ω first-order estimate for the differential sum. The deterministic
+   floor therefore does not hold at this geometry, and the runs cannot
+   establish production yield. Selecting a production geometry
    needs contact characterization and mismatch analysis. Before ratifying R9,
    compare the 4 and 10 µm candidates across PVT with those effects included.
    [Global variation](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_stat.lib) · [Mismatch model](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod_mismatch.lib)
