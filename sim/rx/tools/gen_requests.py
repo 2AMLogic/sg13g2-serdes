@@ -332,6 +332,15 @@ RPPD_W, RPPD_L, RPPD_M = "2u", "0.5015u", 2
 #   235 * 2.006/2.036 = 231.537,  285 * 2.006/1.976 = 289.327.
 RSH_RPPD_P11_LO = 231.537
 RSH_RPPD_P11_HI = 289.327
+# The same width limit moves the contact term. RCRPPD is Ohm*um of width, so
+# the model's rz = rzspec/w follows the strip width: the instance rzspec is
+# overridden so each edge sees rz = 35 ohm*um/(2.036 um) (low sheet, widest) and
+# 35/1.976 (high sheet, narrowest). One axis value p11x in {0, 1} selects the
+# edge and the deck derives sheet AND contact from it, so the two terms cannot
+# be paired inconsistently:  rsh_eff = sheet*2.006/width, rz = 35e-6*2/width.
+P11_W_LO, P11_W_HI = 2.036, 1.976          # um, drawn 2 um + DWRPPD +36 / -24 nm (p.11)
+P11_SHEET_LO, P11_SHEET_HI = 235.0, 285.0  # ohm/sq, RSRPPD min / max (p.11)
+P11_X = [0, 1]
 
 
 def pad_rppd_body(win=False):
@@ -347,12 +356,17 @@ def pad_rppd_body(win=False):
          "* process spec Rev. 1.2 p.11 vs cornerRES.lib; discrepancy reported, not",
          "* reconciled). Sizing evidence from a simulation, never a measurement."]
     if win:
-        L += ["* p.11 window member: the corners.params axis overrides rsh_rppd with",
-              "* the width-delta-folded window edges derived in the source note (the",
-              "* deck-level .param below is the default the override addresses)."]
+        L += ["* p.11 window member: the corners.params axis p11x (0 = low-sheet/wide edge,",
+              "* 1 = high-sheet/narrow edge) selects the strip width, and from it BOTH the",
+              "* body (rsh_rppd, width-delta folded as in the source note) and the contact",
+              "* term (rzspec, RCRPPD in ohm*um of width) -- the deck-level params below."]
     L.append(".include ../../design/rx/netlists/ctle.spice")
     if win:
-        L.append(".param rsh_rppd = 260.0")
+        L += [".param p11x = 0",
+              ".param p11w = %g-%g*p11x" % (P11_W_LO, P11_W_LO - P11_W_HI),
+              ".param p11sheet = %g+%g*p11x" % (P11_SHEET_LO, P11_SHEET_HI - P11_SHEET_LO),
+              ".param rsh_rppd = p11sheet*2.006/p11w",
+              ".param p11rzspec = 35e-6*2/p11w"]
     # rx_term_pad inlined: its ideal termination legs become rppd instances
     # (r3_cmc needs the body node bn, tied to ground), the cell's vss port maps
     # to ground exactly as the Xpad call in pad_ac does, and the subckt wrapper
@@ -366,7 +380,8 @@ def pad_rppd_body(win=False):
         if not t or line.startswith("*"):
             continue
         if t[0] in ("Rtp", "Rtn") and len(t) >= 4 and t[3] == "50":
-            L.append("X%s %s %s 0 rppd w=%s l=%s m=%d b=0" % (t[0], t[1], t[2], RPPD_W, RPPD_L, RPPD_M))
+            L.append("X%s %s %s 0 rppd w=%s l=%s m=%d b=0%s"
+                     % (t[0], t[1], t[2], RPPD_W, RPPD_L, RPPD_M, " rzspec=p11rzspec" if win else ""))
             nsub += 1
             continue
         L.append(" ".join("0" if x == "vss" else x for x in t))
@@ -424,8 +439,28 @@ def p11win_axes():
             ]}
         ],
         "temperature_c": [-40, 27, 125],
-        "params": {"rsh_rppd": [RSH_RPPD_P11_LO, RSH_RPPD_P11_HI]},
+        "params": {"p11x": P11_X},
     }
+
+
+def mc_axes(section, temps, extra=None):
+    """Typical-ganged process axis with a statistical/mismatch RES section."""
+    res, hbt, cap, dio = RES_GANG[0]
+    d = {"process": [{"name": section, "sections": [
+            {"lib": RES_LIB, "section": section},
+            {"lib": HBT_LIB, "section": hbt},
+            {"lib": CAP_LIB, "section": cap},
+            {"lib": DIO_LIB, "section": dio}]}],
+         "temperature_c": temps}
+    d.update(extra or {})
+    return d
+
+
+# Monte Carlo sample count and seed for the statistical terms of the 90-110
+# ohm grading (record Run section): local mismatch on each p.11 window edge, and
+# the global res_typ_stat sheet-resistance sigma on the nominal deck. 125 C is
+# the temperature at which the deterministic window edge is lowest.
+MC_N, MC_SEED = 100, 20261207
 
 
 # --------------------------------------------------------------- latch bench
@@ -538,6 +573,15 @@ def main(argv):
         "pad_ac_rppd_p11win": (pad_rppd_body(win=True), {"kind": "ac", "args": "lin 300 1e8 3e10"},
                                pad_meas(grade_rppd=True), p11win_axes()),
     }
+    mc_files = {
+        # local mismatch (res_typ_mismatch: gauss() on rsh, w, l per instance)
+        # on both p.11 window edges
+        "pad_ac_rppd_mm": (pad_rppd_body(win=True), pad_meas(grade_rppd=True),
+                           mc_axes("res_typ_mismatch", [125], {"params": {"p11x": P11_X}})),
+        # global sheet-resistance sigma (res_typ_stat), nominal deck
+        "pad_ac_rppd_stat": (pad_rppd_body(), pad_meas(grade_rppd=True),
+                             mc_axes("res_typ_stat", [125])),
+    }
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than
     # latch_regen; give it a longer per-unit timeout than the default 120 s.
     timeouts = {"ctle_tran": {"timeout_s": 1800}}
@@ -546,12 +590,19 @@ def main(argv):
     for name, (body, ana, meas, corners) in rppd_files.items():
         write_bench(out, name, body, ana, meas, corners,
                     extra_options={"osdi_preload": OSDI}, lib=RES_LIB)
+    for name, (body, meas, corners) in mc_files.items():
+        VARY = "mismatch" if name.endswith("_mm") else "process"
+        write_bench(out, name, body, {"kind": "ac", "args": "lin 300 1e8 3e10"}, meas, corners,
+                    extra_options={"osdi_preload": OSDI}, lib=RES_LIB,
+                    monte_carlo={"n": MC_N, "seed": MC_SEED, "vary": VARY})
     return 0
 
 
-def write_bench(out, name, body, ana, meas, corners, extra_options=None, lib=HBT_LIB):
+def write_bench(out, name, body, ana, meas, corners, extra_options=None, lib=HBT_LIB, monte_carlo=None):
     rel = os.path.relpath(NET, out)
     req = request(name + ".sp", ana, meas, corners, extra_options, lib)
+    if monte_carlo:
+        req["monte_carlo"] = monte_carlo
     write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
 
 

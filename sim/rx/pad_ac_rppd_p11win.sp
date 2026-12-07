@@ -9,13 +9,18 @@
 * Tolerance figures trace to spec/sources/rppd-tolerance-window.md (PDK
 * process spec Rev. 1.2 p.11 vs cornerRES.lib; discrepancy reported, not
 * reconciled). Sizing evidence from a simulation, never a measurement.
-* p.11 window member: the corners.params axis overrides rsh_rppd with
-* the width-delta-folded window edges derived in the source note (the
-* deck-level .param below is the default the override addresses).
+* p.11 window member: the corners.params axis p11x (0 = low-sheet/wide edge,
+* 1 = high-sheet/narrow edge) selects the strip width, and from it BOTH the
+* body (rsh_rppd, width-delta folded as in the source note) and the contact
+* term (rzspec, RCRPPD in ohm*um of width) -- the deck-level params below.
 .include ../../design/rx/netlists/ctle.spice
-.param rsh_rppd = 260.0
-XRtp padp vcm 0 rppd w=2u l=0.5015u m=2 b=0
-XRtn padn vcm 0 rppd w=2u l=0.5015u m=2 b=0
+.param p11x = 0
+.param p11w = 2.036-0.06*p11x
+.param p11sheet = 235+50*p11x
+.param rsh_rppd = p11sheet*2.006/p11w
+.param p11rzspec = 35e-6*2/p11w
+XRtp padp vcm 0 rppd w=2u l=0.5015u m=2 b=0 rzspec=p11rzspec
+XRtn padn vcm 0 rppd w=2u l=0.5015u m=2 b=0 rzspec=p11rzspec
 Cpad_p padp 0 50f m=1
 Cpad_n padn 0 50f m=1
 XDesd_pu vdd padp 0 diodevdd_2kv m=1

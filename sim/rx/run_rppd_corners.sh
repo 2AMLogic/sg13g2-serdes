@@ -4,10 +4,12 @@
 #
 #   source scripts/env.sh && sim/rx/run_rppd_corners.sh
 #
-# Two requests, one record: the 27-point grid over the RES library corners
+# Four requests, one record: the 27-point grid over the RES library corners
 # (ganged with the same-index HBT/CAP/DIO sections) and the two p.11 window
-# members whose rsh_rppd override traces to spec/sources/rppd-tolerance-window.md.
-# Both are multi-corner requests, so `klt sim` routes them to the batch fleet
+# members (sheet AND contact term moved with the width limit, see
+# spec/sources/rppd-tolerance-window.md), plus two Monte Carlo requests: local
+# mismatch on both window edges and the global res_typ_stat sheet sigma.
+# All are multi-corner / Monte Carlo requests, so `klt sim` routes them to the batch fleet
 # (KLT_SIM_BACKEND=batch). This script never falls back to a local grid: a
 # failed submit is recorded as-is. Records under sim/rx/records/<id>/ are
 # append-only evidence -- never edit or delete an earlier record directory.
@@ -25,7 +27,7 @@ command -v klt >/dev/null 2>&1 || { echo "run_rppd_corners.sh: klt not on PATH" 
 # the saved record (issue #202). The -rppd-corners suffix names this run family.
 OUT="$(reserve_sim_record_dir "${HERE}/records" -rppd-corners)" || exit 3
 rc=0
-for req in pad_ac_rppd pad_ac_rppd_p11win; do
+for req in pad_ac_rppd pad_ac_rppd_p11win pad_ac_rppd_mm pad_ac_rppd_stat; do
   echo "run_rppd_corners.sh: klt sim ${req}.request.json"
   ( cd "${HERE}" && klt sim --backend batch --format json --wait-for-capacity 900 \
       --report-out "${OUT}/${req}.report.json" "${req}.request.json" \
