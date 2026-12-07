@@ -188,3 +188,28 @@ crossed inside the first few sigma, not a production yield.
 - A trim ladder or impedance servo. The source note links the GF180 pull-up precedent
   for evaluating these options if the untrimmed termination misses R9 (#143).
 - A measured (silicon) termination resistance: does not exist; nothing here is measured.
+
+## Erratum (2026-12-07, issue #240, PR #247)
+
+The "Local mismatch on the p.11 window edges (125 C)" table above grades the positive pad current
+`I(Vip)` alone (`Hip iz 0 Vip 1`). With independent leg mismatch that is not the differential
+current: a control with unequal legs of 44/48 Ω and 48/44 Ω reads 88.00 Ω and 96.00 Ω through the
+old probe, and 91.83 Ω for both orders through `(I(Vip) − I(Vin))/2` (reproduced locally in ngspice
+at 100 MHz with the new `Hin`/`Eid` cards). The mismatch figures in that section — 22 of 100
+samples below 90 Ω, σ 1.02 / 1.17 Ω, the group means and the comparison with the ≈0.70 Ω
+first-order estimate — are therefore **withdrawn as differential statistics** and must not be cited.
+The deterministic corner, p.11 window and `res_typ_stat` results are unaffected (symmetric legs
+there; their decks are unchanged).
+
+Edited pinned input, substantive change (DR-016 item 3), first corrected at commit `ca22835`:
+
+| file | cited sha256 (at `4eac1f8`) | new sha256 (at `ca22835`) |
+|---|---|---|
+| `sim/rx/pad_ac_rppd_mm.sp` | `cb100c81121870840e03e653bda7b3c0a7206c4a57189eaa06750ad4835083ff` | `882585a5febc6057c2e0e663ebfd82f84b9a8e85847788684132832b57dd00d9` |
+| `sim/rx/pad_ac_rppd_mm.request.json` | `3b02fe130aa26e75aae3c2a8c649316b09f7d2612d8c9ffb8321651730aaf4d2` | `4408ceb1785b2ada46eb4ae9fda32226c028fb0a8e5220fc11943fa42a106650` |
+| `sim/rx/tools/gen_requests.py` | `505600534871a11fd84d01410242c82b738a68d47affb216efeeb7b30d69a730` | `27fecacc206da694943290c9e34d4ef1c58cf198ddc5ac60e519abf14b224e2b` |
+
+The corrected bench has not yet been re-run: the batch submit on 2026-12-07 failed with
+`batch_no_capacity` after the 600 s capacity wait (shared `BATCH_MAX_VCPU` full). The revised
+histogram and grade will be a new append-only record at the new bytes; until it exists, R9 has no
+valid differential mismatch statistic.
