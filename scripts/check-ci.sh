@@ -541,13 +541,11 @@ check_fresh() {
   # carries DRC-clean + LVS-match evidence bound to that record's own GDS and
   # the standalone subckt reference (scripts/analog-cell-evidence-lib.sh; the
   # local gate scripts/check-analog-lvs-fresh.sh adds the klt-powered --check).
-  local cell_spec cell_part cell cell_ref cell_rec
-  for cell_spec in "rx lvl_cml2cmos design/rx/netlists/lvl_cml2cmos.spice" \
-                   "tx tx_lvl_cml2cmos design/tx/netlists/tx_lvl_cml2cmos.spice" \
-                   "tx ffe_en design/tx/netlists/ffe_en.spice"; do
-    read -r cell_part cell cell_ref <<<"$cell_spec"
+  local cell_spec cell_part cell cell_rec
+  for cell_spec in "${ANALOG_CELLS[@]}"; do
+    IFS=$'\t' read -r cell_part cell _ <<<"$cell_spec"
     cell_rec="$(latest_record_dir "layout/analog/$cell_part/records")"
-    analog_cell_verify "$PWD" "$cell_rec" "$cell" "$cell_ref" "fresh axis 7-8 (analog $cell)" || rc=1
+    analog_cell_verify "$PWD" "$cell_rec" "$cell" "$(analog_cell_ref "$cell_part" "$cell")" "fresh axis 7-8 (analog $cell)" || rc=1
   done
 
   # Axis 9: no new or changed absolute worktree paths in Git-tracked JSON.
