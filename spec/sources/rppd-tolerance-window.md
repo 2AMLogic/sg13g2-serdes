@@ -111,13 +111,21 @@ marked **PDK**.
    The deterministic runs omit the statistical card's 3.3 % global
    sheet-resistance sigma and local sheet and length mismatch. With the
    contact term moved with the width limit, the hot low-sheet window edge
-   simulates at 89.97 Ω, 0.03 Ω below the 90 Ω floor. Local mismatch
-   (`res_typ_mismatch`, 100 samples) at that edge has mean 90.78 Ω, σ 1.02 Ω
-   and 22 of 100 samples below 90 Ω; `res_typ_stat` (100 samples, nominal
-   deck) stays within 92.9–103.3 Ω. The mismatch σ is consistent with the
-   ≈0.70 Ω first-order estimate for the differential sum. The deterministic
-   floor therefore does not hold at this geometry, and the runs cannot
-   establish production yield. Selecting a production geometry
+   simulates at 89.97 Ω under symmetric drive and the 100 MHz load, 0.03 Ω
+   below the 90 Ω floor (the W-plug contact term of appendix A.ae is not
+   modelled, so the miss is specific to this load). `res_typ_stat` (100
+   samples, nominal deck) stays within 92.9–103.3 Ω. The earlier local-mismatch
+   figures (`res_typ_mismatch`: 22 of 100 below 90 Ω, σ 1.02 Ω) graded the
+   positive pad current alone and are **withdrawn**, see the Erratum in
+   `sim/rx/records/20261207-070856-adfe6f6-rppd-corners/record.md`. The bench
+   now senses `(I(Vip) − I(Vin))/2` (commit `ca22835`); its rerun is pending
+   (batch capacity refusal on 2026-12-07), so there is no valid differential
+   mismatch statistic yet. The `res_typ_mismatch` card also draws its local
+   deviations with `gauss(1,1,…)` and the report lists `active=null`: check a
+   single-leg control against the model's expected mean and variance, and
+   record the loaded `r3_cmc.osdi` digest, before interpreting the rerun. The
+   deterministic floor therefore does not hold at this geometry, and the runs
+   cannot establish production yield. Selecting a production geometry
    needs contact characterization and mismatch analysis. Before ratifying R9,
    compare the 4 and 10 µm candidates across PVT with those effects included.
    [Global variation](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_stat.lib) · [Mismatch model](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod_mismatch.lib)
