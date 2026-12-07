@@ -137,6 +137,13 @@ The ideal quadrature sines drive identical I/Q chains with 20 fF per phase. The 
 | hbt_wcs/1.320V/27C | 50.0000/49.9995 → 50.0000/49.9995 | 50.000/150.000 → 50.000/150.000 | 1.50553/1.50553 → 1.48834/1.48834 |
 | hbt_wcs/1.320V/125C | 50.0000/49.9995 → 50.0000/49.9995 | 50.000/150.000 → 50.000/150.000 | 1.47303/1.47303 → 1.45973/1.45973 |
 
+## Limits disclosed after EE-key review
+
+- **Attribution of the November comparison.** The November-to-December timing table changes two bench variables together: data common mode (fixed `0.8167 × VDD` to code-7 CTLE) and the transient step cap (default 2 ps to 0.1 ps). With baseline crossings of 1.6–5.0 ps at hbt_bcs/1.320V, that table is **unattributable** to the circuit change alone. Only the matched December original-to-revised comparison isolates the circuit.
+- **Missed 0.25 V crossings are failures.** Nine corners on both polarities never reach 0.25 V within 100 ps. They are reported as `pass_partial` only because `on_unreached` is null; read them as disclosed failures of the 100 ps requirement, eight of them at the −10 % supply rail.
+- **Ideal resistors.** All loads and tails are ideal and the 27 corners vary HBT, CAP and DIO only. The 9.24 mV latch and 5.49 mV driven-CTLE margins therefore carry no sheet-resistance or mismatch variation. `rsil` is an OSDI model that this flow cannot simulate (klayout-tools#3818), so that re-run is open.
+- **Tail saturation and clock load.** The EE key reports a saturated switch tail at hbt_bcs/1.320V/125C at the 0.742 V code-7 CTLE common mode. It was not re-derived here. The R20 results use 20 fF per output without the assembled RX's switch-base load.
+
 ## Reproduction
 
 The [archive](inputs-and-reports.tar.gz) holds the exact requests, decks, included design netlists and raw klt reports. `before` and `after` use identical measurement requests and stimuli. `candidate-16` isolates the rejected latch sizing on the revised clock. `dc-replay` contains the exact-bias single-corner checks. Each report identifies its model libraries and input hashes. The [PDK pin](../../../pdk.json) and [klt pin](../../../../layout/toolchain.json) are IHP-Open-PDK v0.3.0 and klt 0.9.0. The local simulator was ngspice 47. Its temporary-file wrapper redirected anonymous files to workspace storage.
