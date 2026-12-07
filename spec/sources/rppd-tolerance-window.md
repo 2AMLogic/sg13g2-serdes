@@ -114,9 +114,19 @@ marked **PDK**.
    simulates at 89.97 Ω under symmetric drive and the 100 MHz load, as built
    with mixed width conventions on the two series terms; either consistent
    convention gives 90.06–90.15 Ω, so the edge is indeterminate against the
-   90 Ω floor at ±≈0.2 Ω (the W-plug contact term of appendix A.ae is not
-   modelled, so the miss is specific to this load). `res_typ_stat` (100
-   samples, nominal deck) stays within 92.9–103.3 Ω. The earlier local-mismatch
+   90 Ω floor as far as the width-convention artifact goes (±≈0.2 Ω; the W-plug
+   contact term of appendix A.ae is not modelled). That ±≈0.2 Ω is **not** the
+   uncertainty of the edge: the ≈0.70 Ω first-order local-mismatch estimate and the
+   unbounded length delta (≈1.2 Ω differential per 10 nm: 2.0 % of a 29.4 Ω/side body at
+   l = 0.5015 µm, both sides) are each 4-6x larger, so the band to quote is **at least
+   ±1 Ω**. The requests also carry RES/HBT/CAP/DIO sections and **no MOS section**,
+   while the measurand is the loaded pad impedance with a code-0 CTLE on the pad
+   (worth ≈0.1 Ω, three times the 0.03 Ω margin of the withdrawn grade): the MOS
+   corner axis is **not simulated**. `res_typ_stat` (100
+   samples, nominal deck) stays within 92.9–103.3 Ω; it is the only valid
+   statistic at the edge (global sheet, typ, 125 °C): mean 97.88 Ω, σ 2.358 Ω, which puts
+   the 90 Ω floor at 3.3σ (3.2σ adding the 0.70 Ω local term in quadrature). Local
+   mismatch is withdrawn and not yet replaced. The earlier local-mismatch
    figures (`res_typ_mismatch`: 22 of 100 below 90 Ω, σ 1.02 Ω) graded the
    positive pad current alone and are **withdrawn**, see the Erratum in
    `sim/rx/records/20261207-070856-adfe6f6-rppd-corners/record.md`. The bench
@@ -125,7 +135,14 @@ marked **PDK**.
    mismatch statistic yet. The `res_typ_mismatch` card also draws its local
    deviations with `gauss(1,1,…)` and the report lists `active=null`: check a
    single-leg control against the model's expected mean and variance, and
-   record the loaded `r3_cmc.osdi` digest, before interpreting the rerun. The
+   record the loaded `r3_cmc.osdi` digest, before interpreting the rerun. No
+   report pins that digest, so the model that is the DUT is unpinned:
+   2AMLogic/klayout-tools#5562 (closed, complete) adds the recording, but the pin is
+   klt 0.9.0, which predates it. Re-run on a klt that records the digest before R9 is
+   ratified. MATRPPD (15 nm, p.11) is the only PDK-sourced matching bound and is
+   independent of the card's `gauss(1,1,…)` draw; this note does not use it, because
+   the definition of its measurement condition (A.ac) is not quoted here and a
+   first-order bound needs that definition: do that when the rerun is unblocked. The
    deterministic floor is therefore indeterminate at this geometry (not
    shown to hold, not shown to fail), and the runs cannot establish
    production yield. Selecting a production geometry
@@ -195,6 +212,11 @@ records the trim-ladder geometry and its verification at 45 PVT corners.
 If the wider untrimmed SG13G2 legs miss R9 across process, temperature and
 mismatch, #143 can evaluate a test-set trim ladder or an impedance servo.
 The GF180 result applies to its own process and pull-up.
+Sibling precedent for an on-chip termination row is thin: no `*-serdes` sibling has
+ratified one; gf180-tmds-tx puts the 50 Ω off-chip; sg13g2-aib T-07 is unterminated and
+its T-08 is 40-80 Ω by choice. The nearest tight row (gf180-usb2-phy, ±5 %) needed a
+trim ladder. An untrimmed ±10 % therefore exceeds sibling precedent; weigh #143 before
+ratifying R9.
 [GF180 USB2 PHY §5](https://github.com/2AMLogic/gf180-usb2-phy/blob/93b70c6842e1e90f9ad4858537b3d871f88efa8a/spec/usb2-device-phy.md#L153-L176) · [DR-0010](https://github.com/2AMLogic/gf180-usb2-phy/blob/93b70c6842e1e90f9ad4858537b3d871f88efa8a/spec/decisions/0010-dplus-pullup-trim-resistor-grid-snap.md#L59-L78)
 
 ## What cites this note

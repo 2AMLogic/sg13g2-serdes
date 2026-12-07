@@ -227,3 +227,15 @@ miss is smaller than the 0.30 % convention difference between the terms, so the 
 90 Ω floor** at the pinned v0.3.0 width offset; the unqualified `fail` and "deterministic
 floor does not hold" are withdrawn. No rerun was made. The original text above is left as
 written. Simulated, not measured.
+
+## Erratum 3 (2026-12-07, PR #247 EE-key review)
+
+Erratum 2's "90.0 ± ≈0.2 Ω" is the width-convention spread only and understates the edge
+uncertainty. The note `spec/sources/rppd-tolerance-window.md` quantifies two larger terms:
+the ≈0.70 Ω first-order local-mismatch estimate and the unbounded length delta (≈1.2 Ω
+differential per 10 nm at l = 0.5015 µm). Quote the band as **at least ±1 Ω**. This record's
+requests carry no MOS corner section although the measurand is the loaded pad impedance
+(code-0 CTLE worth ≈0.1 Ω): the MOS axis is **not simulated**. The only valid statistic at
+the edge is `res_typ_stat/novdd/125C` (mean 97.88 Ω, σ 2.358 Ω, 3.3σ above the floor; 3.2σ
+with the 0.70 Ω local term). This record pins no `r3_cmc.osdi` digest (klt 0.9.0 predates
+2AMLogic/klayout-tools#5562). Simulated, not measured; the original text above is unchanged.
