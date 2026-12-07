@@ -162,21 +162,25 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
 
 ## CML power bound
 
-A first-order bound, not an estimate of the design: no latch, divider or S1 to
-S3 cell has been simulated here. B1 adds roughly 56 RX CML latches (4 streams x
-7 divide-by-2 stages x 2 latches), 12 to 13 TX muxes beyond the S4 muxes already
-in `tx_top` (S3 2, S2 4, S1 8, less the one already present) and three
-divide-by-2 CML dividers: about 70 cells. The only measured cell is
-`mux2to1_cml`: 8.083 mA at `tt_typ/1.200V/27C`
-(`sim/tx/records/20261110-224611-4092fc2-mos/record.md`, 5 GHz clock), 9.7 mW at
-1.2 V. Taking every cell at that figure gives about 680 mW, over four times R16's
-150 mW lane target. Even at a quarter of that tail current per cell (the slower
-stages need less, by an amount nobody has simulated) the figure is about 170 mW,
-still over R16 before the TX driver, the RX front end, the CDR and the pads. B1
-is therefore only consistent with R16 if the S3 to S1 cells and the dividers run
-at well under a quarter of the 5 GHz cell's tail current, or R16 is revisited
-through a decision record. The ratification does not retire this risk; measuring
-the cell currents is for the staged rework issues and G2.
+A first-order bound derived from R16, not an estimate of the design: no latch,
+divider or S1 to S3 cell has been simulated here. B1 adds roughly 56 RX CML
+latches (4 streams x 7 divide-by-2 cells x 2 latches), 14 TX muxes at S3, S2 and
+S1 (2 + 4 + 8; the two existing muxes in `tx_top.spice` are at S4 and already
+outside that sum) and three divide-by-2 CML dividers: about 70 cells.
+
+R16's 150 mW lane target (`spec/target-spec.md`), allocated entirely to those
+cells, allows an average of about 2.14 mW per cell, or 1.79 mA at 1.2 V. Every
+other lane load (TX driver, RX front end, CDR, pads) shrinks that allowance, so
+it is an upper bound on the average cell current. B1 is consistent with R16 only
+if the S3 to S1 cells and the dividers average below that. The actual cell
+currents are not established: the one simulated figure,
+`mux2to1_cml` at 8.083 mA at `tt_typ/1.200V/27C`
+(`sim/tx/records/20261110-224611-4092fc2-mos/record.md`, 5 GHz clock), is the
+average whole-bench supply current (`-i(vdd)`), and the pinned deck puts the
+bias circuit and predriver on that supply as well as the mux. It is not a mux
+tail current and is not used to size any cell here. The ratification does not
+retire this risk; measuring the cell currents is for the staged rework issues
+and G2.
 
 ## The 625 MHz boundary
 
@@ -315,3 +319,7 @@ CMOS assumption stays proposed. The rest of R2 is unchanged.
   clock and per-wire rates, the RX word formation, the state of the design and
   the DR-001 reconciliation. Decisions 2 to 4 are unchanged in substance; the
   dated notes under them record evidence that arrived after they were written.
+- 2026-12-07 (review fixes): "What is ratified" item 1 narrowed to the family
+  assignment and the converters-at-the-word-boundary rule (not the 625 MHz rate);
+  added the "CML power bound" section, derived from R16 rather than from a
+  simulated cell current; target-spec R2's pointer updated.

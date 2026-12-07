@@ -29,7 +29,7 @@ Serialization ratio / word width (CMOS side of the boundary):
 | Ratio | Parallel clock at 10 Gb/s | Verdict |
 |---|---|---|
 | 8:1 | 1.25 GHz | Too fast for the CMOS standard cells; rejected. |
-| **16:1** | **625 MHz** (5 GHz / 8) | Chosen: comfortably CMOS, a 4-stage 2:1 tree, all four stages CML (DR-008 decision 1). |
+| **16:1** | **625 MHz** (5 GHz / 8) | Chosen: the proposed word clock, a 4-stage 2:1 tree, all four stages CML (DR-008 decision 1). |
 | 32:1 | 312.5 MHz | Fine for timing but a larger mux/demux tree and wider PRBS datapath for no benefit. |
 
 ## Decision
