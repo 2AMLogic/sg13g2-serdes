@@ -39,3 +39,7 @@ Bklb klb 0 V=v(vdd)
 Clp op 0 80f
 Cln on 0 80f
 Hip iz 0 Vip 1
+* Differential probe: Hin senses I(Vin) with the same orientation as Hip;
+* Eid forms (iz - izn)/2 on the complex phasors, so vm(idf) = |I_diff|.
+Hin izn 0 Vin 1
+Eid idf 0 iz izn 0.5

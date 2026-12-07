@@ -290,16 +290,16 @@ def pad_body():
     return "\n".join(L) + "\n"
 
 
-def pad_meas(grade_rppd=False):
+def pad_meas(grade_rppd=False, probe="iz"):
     """Differential drive current for 1 V differential (Hip: 1 ohm
     transresistance, so vm(iz) is |I| in A); |Zdiff| = 1/|I| in the record."""
-    low_freq = {"name": "pad_idiff_0p1g_a", "unit": "A", "spice": ".meas ac pad_idiff_0p1g_a find vm(iz) at=1e8"}
+    low_freq = {"name": "pad_idiff_0p1g_a", "unit": "A", "spice": ".meas ac pad_idiff_0p1g_a find vm(%s) at=1e8" % probe}
     if grade_rppd:
         # 90 <= |Zdiff| <= 110 ohm under a 1 V differential AC drive.
         low_freq["limits"] = {"min": 1 / 110, "max": 1 / 90}
     return [
         low_freq,
-        {"name": "pad_idiff_5g_a", "unit": "A", "spice": ".meas ac pad_idiff_5g_a find vm(iz) at=5e9"},
+        {"name": "pad_idiff_5g_a", "unit": "A", "spice": ".meas ac pad_idiff_5g_a find vm(%s) at=5e9" % probe},
     ]
 
 
@@ -343,7 +343,7 @@ P11_SHEET_LO, P11_SHEET_HI = 235.0, 285.0  # ohm/sq, RSRPPD min / max (p.11)
 P11_X = [0, 1]
 
 
-def pad_rppd_body(win=False):
+def pad_rppd_body(win=False, diff_probe=False):
     L = ["* RX termination rppd corner bench (issue #240, R9 gate G1): the two ideal",
          "* 50 ohm legs of design/rx/rx_term_pad are replaced by PDK rppd instances",
          "* w=%s, l=%s, m=%d parallel strips, two contacts per strip." % (RPPD_W, RPPD_L, RPPD_M),
@@ -398,6 +398,15 @@ def pad_rppd_body(win=False):
           "Bklb klb 0 V=v(vdd)",
           "Clp op 0 80f", "Cln on 0 80f",
           "Hip iz 0 Vip 1"]
+    if diff_probe:
+        # Independent leg mismatch breaks the symmetry that lets I(Vip) stand in
+        # for the differential current (PR #247 review). Sense the negative pad
+        # current with the same orientation and form (I(Vip) - I(Vin))/2 as a
+        # complex quantity before taking the magnitude.
+        L += ["* Differential probe: Hin senses I(Vin) with the same orientation as Hip;",
+              "* Eid forms (iz - izn)/2 on the complex phasors, so vm(idf) = |I_diff|.",
+              "Hin izn 0 Vin 1",
+              "Eid idf 0 iz izn 0.5"]
     return "\n".join(L) + "\n"
 
 
@@ -576,7 +585,8 @@ def main(argv):
     mc_files = {
         # local mismatch (res_typ_mismatch: gauss() on rsh, w, l per instance)
         # on both p.11 window edges
-        "pad_ac_rppd_mm": (pad_rppd_body(win=True), pad_meas(grade_rppd=True),
+        "pad_ac_rppd_mm": (pad_rppd_body(win=True, diff_probe=True),
+                           pad_meas(grade_rppd=True, probe="idf"),
                            mc_axes("res_typ_mismatch", [125], {"params": {"p11x": P11_X}})),
         # global sheet-resistance sigma (res_typ_stat), nominal deck
         "pad_ac_rppd_stat": (pad_rppd_body(), pad_meas(grade_rppd=True),
