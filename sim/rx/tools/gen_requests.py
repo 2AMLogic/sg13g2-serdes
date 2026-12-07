@@ -435,8 +435,10 @@ def res_axes(debug=False):
     }
 
 
-def p11win_axes():
-    """Cross the two p.11 channel edges with temperature at nominal supply."""
+def p11win_axes(debug=False):
+    """Cross the two p.11 channel edges with temperature at nominal supply.
+
+    Debug: one edge (p11x=0) at 27 C."""
     res, hbt, cap, dio = RES_GANG[0]
     return {
         "process": [
@@ -447,8 +449,8 @@ def p11win_axes():
                 {"lib": DIO_LIB, "section": dio},
             ]}
         ],
-        "temperature_c": [-40, 27, 125],
-        "params": {"p11x": P11_X},
+        "temperature_c": [27] if debug else [-40, 27, 125],
+        "params": {"p11x": P11_X[:1] if debug else P11_X},
     }
 
 
@@ -468,7 +470,8 @@ def mc_axes(section, temps, extra=None):
 # Monte Carlo sample count and seed for the statistical terms of the 90-110
 # ohm grading (record Run section): local mismatch on each p.11 window edge, and
 # the global res_typ_stat sheet-resistance sigma on the nominal deck. 125 C is
-# the temperature at which the deterministic window edge is lowest.
+# the temperature at which the deterministic window edge is lowest. --debug
+# collapses each request to one unit: 27 C, one edge, one sample.
 MC_N, MC_SEED = 100, 20261207
 
 
@@ -580,17 +583,18 @@ def main(argv):
         "pad_ac_rppd": (pad_rppd_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas(grade_rppd=True),
                         res_axes(debug)),
         "pad_ac_rppd_p11win": (pad_rppd_body(win=True), {"kind": "ac", "args": "lin 300 1e8 3e10"},
-                               pad_meas(grade_rppd=True), p11win_axes()),
+                               pad_meas(grade_rppd=True), p11win_axes(debug)),
     }
     mc_files = {
         # local mismatch (res_typ_mismatch: gauss() on rsh, w, l per instance)
         # on both p.11 window edges
         "pad_ac_rppd_mm": (pad_rppd_body(win=True, diff_probe=True),
                            pad_meas(grade_rppd=True, probe="idf"),
-                           mc_axes("res_typ_mismatch", [125], {"params": {"p11x": P11_X}})),
+                           mc_axes("res_typ_mismatch", [27] if debug else [125],
+                                   {"params": {"p11x": P11_X[:1] if debug else P11_X}})),
         # global sheet-resistance sigma (res_typ_stat), nominal deck
         "pad_ac_rppd_stat": (pad_rppd_body(), pad_meas(grade_rppd=True),
-                             mc_axes("res_typ_stat", [125])),
+                             mc_axes("res_typ_stat", [27] if debug else [125])),
     }
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than
     # latch_regen; give it a longer per-unit timeout than the default 120 s.
@@ -604,7 +608,7 @@ def main(argv):
         VARY = "mismatch" if name.endswith("_mm") else "process"
         write_bench(out, name, body, {"kind": "ac", "args": "lin 300 1e8 3e10"}, meas, corners,
                     extra_options={"osdi_preload": OSDI}, lib=RES_LIB,
-                    monte_carlo={"n": MC_N, "seed": MC_SEED, "vary": VARY})
+                    monte_carlo={"n": 1 if debug else MC_N, "seed": MC_SEED, "vary": VARY})
     return 0
 
 

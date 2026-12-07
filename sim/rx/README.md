@@ -16,7 +16,7 @@ pad capacitance and the CTLE load are placeholders, the clock source is ideal.
 | `pad_ac_rppd_p11win.sp` | same circuit with both 2 µm channel-envelope edges crossed with −40, 27 and 125 °C at nominal supply ([derivation](../../spec/sources/rppd-tolerance-window.md)) |
 | `*.request.json` | `klt sim` requests: HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; the two `*_rppd*` ones add the RES sections and `osdi_preload` |
 | `run_sizing.sh [vce]` | submits the five requests (batch fleet) and writes `records/<id>/`; `vce` suffixes the record id `-vce` (R3 per-device Vce pass, issue #242) |
-| `run_rppd_corners.sh` | submits the two rppd requests (batch fleet) and writes `records/<id>-rppd-corners/` (issue #240) |
+| `run_rppd_corners.sh` | submits the four rppd requests (`pad_ac_rppd`, `_p11win`, and the Monte Carlo `_mm` (200 units) and `_stat` (100 units); batch fleet) and writes `records/<id>-rppd-corners/` (issue #240) |
 | `tools/gen_requests.py` | generates the `.sp` bodies and requests; the node-stress `.meas` cards follow the exported netlists |
 | `tools/make_record.py` | renders `record.md` from the reports |
 | `tools/make_record_rppd.py` | renders `record.md` for the rppd-corner record family |
