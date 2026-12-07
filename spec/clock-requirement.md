@@ -16,7 +16,7 @@ sibling candidates by name and commit. It does not edit the manifest.
 | Random jitter | ≤ 0.5 ps rms, integrated above the CDR high-pass corner (≈ 1 MHz) to 2.5 GHz | ≤ 0.8 ps rms | proposal: about half the ≈ 1 ps rms total-link RJ that leaves a 14σ ≈ 14 % UI budget at 1e-12 |
 | Deterministic jitter (clock path) | ≤ 3 ps peak-peak (3 % UI) | ≤ 5 ps | proposal |
 | Frequency accuracy | ±300 ppm tracking range (target-spec R13) | ±100 ppm | R13 |
-| Level / load | Differential CML levels into the clock buffer, graded at the receiver's stated load. The TX mux lower bound is **0.4 Vpp per side (0.8 Vpp differential)**, centred near 0.6 V, into the `mux2to1_cml` AC-coupled, self-biased squarers. Switching still fails at this swing at `ss_wcs`/1.08 V. | | None of the pinned sibling specs establishes this swing at the loaded mux inputs. [DR-015](decisions/DR-015-mux-clock-swing.md) |
+| Level / load | Differential CML levels into the clock buffer, graded at the receiver's stated load. The TX mux lower bound is **0.4 Vpp per side (0.8 Vpp differential)**, centred near 0.6 V, into the `mux2to1_cml` AC-coupled, self-biased squarers. Switching still fails at this swing at `ss_wcs`/1.08 V. | | The switching bench applies complementary 5 GHz trapezoids with 20 ps full rise and fall times. Delivery of this waveform at the loaded pins remains unverified for all three providers. [DR-015](decisions/DR-015-mux-clock-swing.md) |
 | Supply | separate filtered rail, ≤ 1 mV rms noise in 100 kHz–100 MHz *(proposal)* | | DR-003 |
 
 ## Sibling comparison (refreshed 2026-11-02)
