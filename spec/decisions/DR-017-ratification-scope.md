@@ -392,8 +392,11 @@ SDD11 ≤ −8 dB fallback kept) proposals above. Apart from the R2,
 R3 and R9 corrections above, no parameter-table target, corner, fallback or
 stretch value in `spec/target-spec.md` is edited by this PR; the status line now
 points here and still says `not ratified`. A key verdict of `request-changes`, `uncompetitive` or
-`escalate` leaves the spec proposed; the fix goes in a later PR, and agents do
-not relax a row to obtain approval.
+`escalate` leaves the spec proposed. Under the operator's standing routing, a current-head
+EE `request-changes` goes to Doctor, and corrections to this proposal stay on #47; circuit
+redesign stays in its linked issues, and a market `uncompetitive` or `escalate` verdict goes
+to the operator (R4/R18 and R12 above). Fresh EE and market reviews of the revised head
+precede ratification. Agents do not relax a row to obtain approval.
 
 ## Consequences
 
