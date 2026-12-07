@@ -33,7 +33,7 @@ def run_bench(*argv):
 
 
 def test_inputs_come_from_the_repo():
-    assert lc.rtl_loop_params() == {"KP": 16, "KI": 1, "FMAX": 1023, "PHASE_INIT": 0x2000}
+    assert lc.rtl_loop_params() == {"KP": 8, "KI": 1, "FMAX": 1023, "FRAC": 6, "DECIM": 16, "PHASE_INIT": 0x2000}
     assert lc.dr007_delays() == {"digital": 7, "analog_assumed": 1}
     # linkcore re-exports the one implementation; there is no second parser (issue #154)
     assert lc.rtl_loop_params is li.rtl_loop_params and lc.dr007_delays is li.dr007_delays
@@ -49,11 +49,50 @@ def test_cdr_loop_analysis_reads_its_inputs_from_the_repo():
     """
     ana = lc.load_module("scripts/cdr-loop-analysis.py", "cdr_loop_analysis")
     p, d = li.rtl_loop_params(), li.dr007_delays()
-    assert (ana.KP, ana.KI, ana.FMAX, ana.PHASE_INIT) == (p["KP"], p["KI"], p["FMAX"], p["PHASE_INIT"])
+    assert (ana.KP, ana.KI, ana.FMAX, ana.FRAC, ana.DECIM, ana.PHASE_INIT) == (
+        p["KP"], p["KI"], p["FMAX"], p["FRAC"], p["DECIM"], p["PHASE_INIT"])
     assert (ana.DIGITAL, ana.ANALOG_ASSUMED) == (d["digital"], d["analog_assumed"])
     assert (ana.UI, ana.HALF_UI, ana.PPM_LSB) == (li.UI, li.HALF_UI, li.PPM_LSB)   # shared scalars (issue #167)
     # simulate() steps the RTL-checked reference filter, not a second recurrence
     assert ana.serdes_ref.CdrFilter is lc.serdes_ref.CdrFilter
+
+
+def test_stable_gain_max_models_the_integral_pipeline_latency():
+    """stable_gain_max() builds (z-1)^2 z^(D+DI) + g (KP (z-1) z^DI + KI_EFF) = 0.
+
+    The integral term must sit at z^0 (the latency), not be folded into the z^DI
+    coefficient: the latter factors as z^DI * (DI=0 polynomial), so DI cancels and the
+    bound is silently latency-blind. Check against the documented polynomial directly,
+    and that DI changes the answer.
+    """
+    import numpy as np
+    ana = lc.load_module("scripts/cdr-loop-analysis.py", "cdr_loop_analysis_poly")
+
+    def ref(D, DI):
+        def stable(g):
+            c = np.polymul(np.polymul([1, -1], [1, -1]), [1] + [0] * (D + DI)).astype(float)
+            q = g * np.polyadd(np.polymul([ana.KP, -ana.KP], [1] + [0] * DI), [ana.KI_EFF])
+            c[len(c) - len(q):] += q
+            return np.max(np.abs(np.roots(c))) < 1.0
+        lo, hi = 0.0, 1.0
+        while stable(hi):
+            hi *= 2
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if stable(mid) else (lo, mid)
+        return lo
+
+    for D in (1, 3, 7, 13):
+        assert abs(ana.stable_gain_max(D) - ref(D, ana.DI)) < 1e-9, D
+    saved = ana.DI
+    try:
+        vals = []
+        for di in (0, saved):
+            ana.DI = di
+            vals.append(ana.stable_gain_max(3))
+    finally:
+        ana.DI = saved
+    assert vals[0] != vals[1], "DI has no effect on stable_gain_max: latency not modelled"
 
 
 def test_cdr_constants_are_not_re_typed():
@@ -77,7 +116,9 @@ def test_entry_points_run():
     for b in ("r8", "r11", "r12", "r13", "r15"):
         rc, out = run_bench(b, "--quick", "--corners", CORNER)
         assert rc in (0, 3), (b, rc)
-        assert "nothing below is measured" in out and "UNFITTED" in out, b
+        assert "nothing below is measured" in out, b
+        assert "UNFITTED ASSUMPTIONS (no transistor-level record): sampler noise" in out, b
+        assert "PD decision noise 0.02 UI rms, CTLE >5 GHz roll-off, TX FFE off" in out, b
         assert "measured)" not in out.replace("not measured", "").replace("nothing below is measured)", ""), b
 
 
@@ -110,12 +151,13 @@ def test_eye_closes_without_signal():
 
 def test_loop_override_is_model_only():
     n = 20000
-    base = cm.run(n, vote_noise_ui=0.02)[n // 2:] / cm.UI
-    fix = cm.run(n, vote_noise_ui=0.02, kp=8, ki=0)[n // 2:] / cm.UI
-    assert lc.rtl_loop_params()["KP"] == 16                      # the RTL value is untouched by an override
-    assert np.std(fix) < 0.5 * np.std(base)                      # issue #102: dither falls with the lower gain
+    base = cm.run(n, vote_noise_ui=0.02, kp=16, ki=1, frac=0, decim=1)[n // 2:] / cm.UI   # the former RTL loop
+    rtl = cm.run(n, vote_noise_ui=0.02)[n // 2:] / cm.UI                                   # KP=8 KI=1/64: the RTL
+    assert lc.rtl_loop_params()["KP"] == 8                       # the RTL value is untouched by an override
+    assert np.std(rtl) < 0.5 * np.std(base)                      # issue #102: dither falls with the lower gain
     rc, out = run_bench("r15", "--quick", "--corners", CORNER, "--kp", "8", "--ki", "0")
     assert "LOOP WHAT-IF: KP=8 KI=0" in out and "rtl/ is unchanged" in out and rc == 0
+    assert "LOOP WHAT-IF" not in run_bench("r11", "--quick")[1]   # no flag: the bench runs the RTL's own loop
 
 
 def test_r12_grid_contains_the_mask_amplitude():
@@ -128,28 +170,38 @@ def test_loop_too_slow_for_ppm_is_reported():
     assert cm.slips(cm.run(n, ppm=300, kp=4, ki=0), settle) > 0    # KP*votes < 300 ppm slew: the bench must fail it
 
 
-def test_arch_defaults_reproduce_dr009():
-    """DR-011 options off: the model is the DR-009 model, bit for bit (the RTL baseline and the KP=8 KI=0 what-if)."""
+def test_default_loop_is_the_rtl_reference():
+    """No flag: the bench steps rtl/tests/serdes_ref.CdrFilter with the RTL's own KP/KI/FMAX/FRAC/DECIM, the
+    bit-exact model the cocotb bench checks. Only the gear-shift what-if builds ArchFilter."""
+    p = lc.rtl_loop_params()
+    flt = cm.make_filter()
+    assert type(flt) is lc.serdes_ref.CdrFilter and (flt.kp, flt.ki, flt.fmax, flt.frac, flt.decim) == (
+        p["KP"], p["KI"], p["FMAX"], p["FRAC"], p["DECIM"])
+    assert (p["KP"], p["KI"], p["FRAC"], p["DECIM"]) == (8, 1, 6, 16)                  # DR-011, operator ruling on #134
+    assert type(cm.make_filter(gear=(24, 2, 2000))) is cm.ArchFilter
     n = 12000
-    for kw in (dict(), dict(kp=8, ki=0)):
-        a = cm.run(n, **kw)
-        b = cm.run(n, **kw, frac=0, decim=1, gear=None, vote="sum", digital_delay=None, pi_shift=7)
-        assert np.array_equal(a, b), kw
-    assert abs(np.std(cm.run(20000, kp=8, ki=0)[10000:] / cm.UI) - 0.0284) < 0.001      # DR-009's 0.0286 UI (run length differs)
+    assert np.array_equal(cm.run(n), cm.run(n, frac=p["FRAC"], decim=p["DECIM"]))    # explicit RTL values: same run
+    assert not np.array_equal(cm.run(n), cm.run(n, frac=0, decim=1))                    # the former integer integrator differs
+    # DR-009's proportional-only loop (KI=0) is unchanged arithmetic: DR-009's 0.0286 UI (run length differs)
+    assert abs(np.std(cm.run(20000, kp=8, ki=0)[10000:] / cm.UI) - 0.0284) < 0.001
 
 
 def test_arch_options_run_and_are_model_only():
     n = 20000
-    rec = dict(kp=8, ki=1, frac=6, decim=16, fmax=1023)
-    e = cm.run(n, **rec)[n // 2:] / cm.UI
-    assert np.std(e) < 0.04                                              # dither as low as DR-009's setting
-    assert cm.slips(cm.run(40000, ppm=500, **rec), 20000) == 0           # the +-500 ppm stretch column holds
+    e = cm.run(n)[n // 2:] / cm.UI
+    assert np.std(e) < 0.04                                              # the RTL loop: dither as low as DR-009's setting
+    assert cm.slips(cm.run(40000, ppm=500), 20000) == 0                  # the +-500 ppm stretch column holds
     assert cm.slips(cm.run(40000, ppm=500, kp=8, ki=0), 20000) > 0       # DR-009's proportional-only loop does not
     assert np.std(cm.run(n, digital_delay=3)[n // 2:]) < np.std(cm.run(n)[n // 2:])      # shorter latency lowers dither
     assert cm.slips(cm.run(40000, ppm=300, vote="sign", kp=8, ki=0), 20000) > 0          # negative control: sign vote slews too slowly
-    assert lc.rtl_loop_params()["KP"] == 16                              # no flag touches the RTL value
+    assert lc.lock_word(cm.run(20000, init_offset_ui=0.4, gear=(24, 2, 2000)) / cm.UI) <= lc.lock_word(
+        cm.run(20000, init_offset_ui=0.4) / cm.UI)                       # the gear what-if still runs, and never locks later
+    assert lc.rtl_loop_params()["KP"] == 8                               # no flag touches the RTL value
     rc, out = run_bench("r11", "--quick", "--kp", "8", "--ki", "1", "--frac", "6", "--decim", "16")
-    assert "ARCH WHAT-IF (DR-011" in out and "rtl/ is unchanged" in out and rc == 0, out
+    assert "LOOP WHAT-IF: KP=8 KI=1 frac 6 decim 16" in out and "rtl/ is unchanged" in out and rc == 0, out
+    assert "ARCH WHAT-IF" not in out
+    rc, out = run_bench("r11", "--quick", "--gear", "24,2,2000")
+    assert "ARCH WHAT-IF (DR-011" in out and "gear 24,2,2000 (kp_acq,ki_acq,words)" in out and rc == 0, out
 
 
 def test_r13_reports_the_500ppm_stretch_column_ungraded():
@@ -194,7 +246,7 @@ def test_sensitivity_runs():
     with contextlib.redirect_stdout(buf):
         rc = ls.main(["--quick", "--section", "loop"])
     out = buf.getvalue()
-    assert rc == 0 and "KP=8 KI=0" in out and "UNFITTED" in out and "nothing below is measured" in out
+    assert rc == 0 and "KP=8 KI=0" in out and "ALL VARIED INPUTS ARE UNFITTED ASSUMPTIONS" in out and "nothing below is measured" in out
 
 
 if __name__ == "__main__":

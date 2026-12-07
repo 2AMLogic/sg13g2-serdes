@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """CDR loop delay analysis (DR-007 issue #62; noise-free vote count fixed in #106, see DR-010).  Analytical / simulated, not measured.
 
-Models the word-rate (625 MHz) digital bang-bang loop of rtl/serdes_cdr_filter.v:
+Models the word-rate (625 MHz) digital bang-bang loop of rtl/serdes_cdr_filter.v (DR-011
+second-order loop: KI counts 2^-FRAC LSB per vote, the integral path is updated every DECIM
+words and reaches the phase accumulator four clocks after the group-closing word):
     f[n+1] = sat(f[n] + KI*u[n]);  phi[n+1] = phi[n] + KP*u[n] + f[n]   (mod 2^14)
     pi_code = phi[13:7]  (applied phase = 128 * pi_code)
     u[n]    = corr measured D = L-1 words earlier, i.e. corr[n-(L-1)]
+(The linearised form below averages the integral path to KI_EFF = KI / 2^FRAC per word and
+gives it its DI extra clocks of pipeline latency; the DECIM-word batching itself is not in
+the polynomial. simulate() has all of it, through the reference filter.)
               L = clocks around the whole loop (pi_code -> analog -> RX reg -> PD ->
               filter -> pi_code) = DIGITAL + ANALOG.  The filter's own phi[n+1]
               update is one of those L clocks (the model with D=0 is a 1-clock loop),
@@ -14,7 +19,7 @@ Phase unit: 1 LSB = 1/16384 clock period = 1/8192 UI (half-rate).
 
 That recurrence is NOT re-implemented here: simulate() steps
 rtl/tests/serdes_ref.CdrFilter, the reference model rtl/tests/test_cdr.py checks
-bit-exact against the RTL, and KP/KI/FMAX/PHASE_INIT and the loop delays are read
+bit-exact against the RTL, and KP/KI/FMAX/FRAC/DECIM/PHASE_INIT and the loop delays are read
 from the RTL and from DR-007 by sim/bench/loop_inputs.py -- the same inputs
 sim/bench/cdrmodel.py uses.  Nothing on this page is a re-typed copy (issue #154).
 
@@ -38,6 +43,9 @@ _RTL = loop_inputs.rtl_loop_params()     # rtl/serdes_cdr_filter.v parameter def
 _DLY = loop_inputs.dr007_delays()        # spec/decisions/DR-007-cdr-loop-analysis.md
 KP, KI, FMAX = _RTL["KP"], _RTL["KI"], _RTL["FMAX"]
 PHASE_INIT = _RTL["PHASE_INIT"]
+FRAC, DECIM = _RTL["FRAC"], _RTL["DECIM"]
+KI_EFF = KI / 2 ** FRAC                     # integral gain per word, frequency LSB per vote
+DI = len(serdes_ref.CdrFilter().fq)         # clocks from a vote to its integral step reaching the phase
 DIGITAL = _DLY["digital"]                # RX reg 1 + PD 3 + filter->pi_code 3 (DR-006, via DR-007)
 ANALOG_ASSUMED = _DLY["analog_assumed"]  # words; ASSUMPTION, not traced (see DR-007)
 
@@ -47,12 +55,12 @@ NWORDS, SETTLE = 120000, 60000
 
 def stable_gain_max(D):
     """Largest linearised PD gain g (votes/LSB) with all roots of
-    (z-1)^2 z^D + g (KP (z-1) + KI) = 0 inside the unit circle (D = extra delay)."""
+    (z-1)^2 z^D + g (KP (z-1) + KI_EFF z^-DI) = 0 inside the unit circle (D = extra delay)."""
     def stable(g):
-        p = np.polymul(np.polymul([1, -1], [1, -1]), [1] + [0] * D)   # (z-1)^2 z^D
-        q = g * np.array([KP, KI - KP])                               # g(KP z + KI-KP)
+        p = np.polymul(np.polymul([1, -1], [1, -1]), [1] + [0] * (D + DI))   # (z-1)^2 z^(D+DI)
+        q = g * np.array([KP, -KP] + [0.0] * (DI - 1) + [KI_EFF])           # g (KP (z-1) z^DI + KI_EFF)
         c = p.astype(float)
-        c[-2:] += q
+        c[len(c) - len(q):] += q
         return np.max(np.abs(np.roots(c))) < 1.0
     lo, hi = 0.0, 1.0
     while stable(hi):
@@ -68,7 +76,7 @@ def stable_gain_max(D):
 def simulate(L, ppm, mode, sigma_lsb=0.0, seed=1):
     rng = np.random.default_rng(seed)
     D = L - 1
-    flt = serdes_ref.CdrFilter(KP, KI, FMAX, PHASE_INIT)
+    flt = serdes_ref.CdrFilter(KP, KI, FMAX, PHASE_INIT, frac=FRAC, decim=DECIM)
     phi = flt.phase              # unwrapped phase; flt.phase itself is masked to 14 bits
     theta0 = float(phi)
     hist = [0] * D               # delay line: append then pop(0) yields corr[n-D]
@@ -90,7 +98,7 @@ def simulate(L, ppm, mode, sigma_lsb=0.0, seed=1):
         u = hist.pop(0)
         prev = flt.phase
         flt.update(u)
-        # Unwrap the masked phase: |KP*u + freq| <= KP*16 + FMAX = 1279 < 8192, so the
+        # Unwrap the masked phase: |KP*u + freq| <= KP*16 + FMAX = 1151 < 8192, so the
         # 14-bit wrapped delta fixes the unwrapped step uniquely (cdrmodel.py:97-101).
         phi += ((flt.phase - prev + 8192) % 16384) - 8192
         if n >= SETTLE:
@@ -105,7 +113,7 @@ def main():
     for L in range(2, 15):
         print(f"{L:2d} {L-1:3d}   {stable_gain_max(L-1):.5f}")
     sig = 0.03 * UI
-    print(f"\n# Bang-bang sim, +300 ppm, KP={KP} KI={KI}; peak |e| in UI "
+    print(f"\n# Bang-bang sim, +300 ppm, KP={KP} KI={KI} (2^-{FRAC} LSB per vote, every {DECIM} words); peak |e| in UI "
           f"(0.5 UI = slip), criterion peak <= {CRIT_PK_UI} UI")
     print("L   all16(noise-free)  Bin(16,.5)(noise-free)  Bin+3%UI rms noise   slip?  PASS")
     rows = {}
