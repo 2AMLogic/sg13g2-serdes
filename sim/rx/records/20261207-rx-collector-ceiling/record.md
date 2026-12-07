@@ -1,0 +1,103 @@
+# RX collector ceiling at CTLE common mode and settled R20 clocks
+
+All values are schematic simulations. The same 27 HBT/CAP/DIO process, supply and temperature combinations were used for each design. The original design is the rail-return latch and buffer at `a2eac05`. The revised latch uses a 95 Ω shared return and 180 Ω loads. The clock buffer uses a 5 Ω shared return at each stage in each chain. [Design decision](../../../../spec/decisions/DR-016-rx-collector-ceiling-at-plus-10pct-supply.md)
+
+## Collector stress and latch regeneration
+
+The original latch reached 1.41862 V at the hot, high-supply best-process corner. With 16 Ω and 100 Ω loads, the latch reached 1.36655 V with both clock stages on 5 Ω returns. That candidate also missed the 0.10 V floor on both edges at the cold, low-supply weak-process corner (positive peak 0.09774 V). Both constraints informed the final sizing. The 40 Ω latch tail resistors are common to all three runs.
+
+| Maximum over 27 corners | Original (V) | Revised (V) | Revised governing corner |
+|---|---:|---:|---|
+| Latch collector | 1.41862 | 1.31076 | hbt_bcs/1.320V/125C (`latch_xl_qs1_vc_max`) |
+| Clock stage 1 collector | 1.31828 | 1.30223 | hbt_wcs/1.320V/-40C (`clk_xclk_qq1b_vc_max`) |
+| Clock stage 2 collector | 1.32402 | 1.30691 | hbt_bcs/1.320V/-40C (`clk_xclk_qq2a_vc_max`) |
+| Latch or clock Vce | 1.30631 | 1.21923 | hbt_bcs/1.320V/125C (`latch_xl_qs1_vce_max`) |
+| Latch or clock reverse Vbe | -0.30575 | -0.28420 | hbt_bcs/1.320V/125C (`latch_xl_qh1_vbe_rev_max`) |
+
+The CTLE operating-point, AC and driven-transient benches and the pad AC bench each passed 27/27. The driven CTLE maxima were 1.31451 V collector to ground, 1.30890 V Vce and −0.33354 V reverse Vbe. The maximum DC collector voltage was 1.04471 V.
+
+For the latch comparison, an unloaded code-7 CTLE supplies the input common mode. The complementary data pulses (±10 mV per leg, 40 mV differential peak-to-peak), 5 GHz clock, one clock-loaded latch and 20 fF per clock output are identical in both runs. The transient maximum step is 0.1 ps. In the table, output common mode is the mean of (qp + qn)/2 from 2–3 ns. Swing is differential peak-to-peak over the same window. Times are rising/falling from the hold edge. NR marks a missing threshold crossing.
+
+| Corner | Input CM (V) | Output CM (V), old → new | Swing (Vpp), old → new | 0.10 V (ps), old → new | 0.25 V (ps), old → new |
+|---|---:|---:|---:|---|---|
+| hbt_typ/1.080V/-40C | 1.0380 | 1.0223 → 0.9117 | 0.2711 → 0.2912 | 20.5/19.7 → 16.6/16.1 | NR/NR → NR/NR |
+| hbt_typ/1.080V/27C | 0.9614 | 1.0183 → 0.9080 | 0.3352 → 0.3622 | 19.7/18.0 → 16.1/15.2 | NR/NR → NR/NR |
+| hbt_typ/1.080V/125C | 0.8366 | 1.0103 → 0.8975 | 0.4424 → 0.4808 | 20.3/17.4 → 16.8/15.5 | NR/NR → NR/NR |
+| hbt_typ/1.200V/-40C | 1.0277 | 1.1215 → 0.9962 | 0.5149 → 0.5126 | 10.1/9.3 → 9.1/8.7 | 96.8/96.5 → 97.6/97.3 |
+| hbt_typ/1.200V/27C | 0.9402 | 1.1202 → 1.0019 | 0.5627 → 0.5732 | 12.4/10.9 → 10.6/10.0 | 30.4/27.4 → 32.8/30.5 |
+| hbt_typ/1.200V/125C | 0.8147 | 1.1113 → 0.9883 | 0.6573 → 0.6837 | 13.9/11.7 → 11.9/11.0 | 21.8/19.3 → 22.0/20.8 |
+| hbt_typ/1.320V/-40C | 0.9881 | 1.2265 → 1.1059 | 0.7851 → 0.7557 | 8.1/7.3 → 7.4/7.2 | 13.7/12.8 → 15.3/15.2 |
+| hbt_typ/1.320V/27C | 0.9043 | 1.2232 → 1.1038 | 0.8024 → 0.7951 | 9.7/8.4 → 8.6/8.1 | 14.6/13.1 → 15.3/14.5 |
+| hbt_typ/1.320V/125C | 0.7861 | 1.2112 → 1.0782 | 0.8734 → 0.8902 | 11.4/9.3 → 9.7/8.8 | 16.2/13.9 → 15.9/14.9 |
+| hbt_bcs/1.080V/-40C | 1.0323 | 1.0136 → 0.8919 | 0.3256 → 0.3280 | 14.2/13.8 → 12.1/11.8 | NR/NR → NR/NR |
+| hbt_bcs/1.080V/27C | 0.9489 | 1.0102 → 0.8931 | 0.4008 → 0.4073 | 14.1/13.1 → 12.2/11.6 | NR/NR → NR/NR |
+| hbt_bcs/1.080V/125C | 0.8117 | 1.0028 → 0.8888 | 0.5258 → 0.5394 | 14.7/12.9 → 13.1/12.1 | 44.5/37.6 → 49.1/43.5 |
+| hbt_bcs/1.200V/-40C | 1.0151 | 1.1103 → 0.9785 | 0.6196 → 0.5781 | 7.1/6.7 → 7.1/6.8 | 29.2/26.4 → 92.8/92.5 |
+| hbt_bcs/1.200V/27C | 0.9199 | 1.1104 → 0.9906 | 0.6700 → 0.6428 | 9.2/8.3 → 8.4/8.0 | 15.9/15.0 → 19.3/18.6 |
+| hbt_bcs/1.200V/125C | 0.7798 | 1.1018 → 0.9821 | 0.7746 → 0.7634 | 10.7/9.2 → 9.7/9.0 | 15.7/14.1 → 16.9/16.0 |
+| hbt_bcs/1.320V/-40C | 0.9693 | 1.2133 → 1.0920 | 0.9397 → 0.8512 | 6.3/5.8 → 6.2/5.9 | 10.1/9.5 → 11.9/11.8 |
+| hbt_bcs/1.320V/27C | 0.8759 | 1.2107 → 1.0938 | 0.9579 → 0.8925 | 7.6/6.8 → 7.1/6.7 | 11.0/10.1 → 12.1/11.6 |
+| hbt_bcs/1.320V/125C | 0.7417 | 1.1987 → 1.0692 | 1.0054 → 0.9908 | 9.2/7.7 → 8.3/7.6 | 12.6/11.0 → 13.0/12.2 |
+| hbt_wcs/1.080V/-40C | 1.0447 | 1.0297 → 0.9296 | 0.2221 → 0.2554 | 35.2/33.0 → 23.6/22.7 | NR/NR → NR/NR |
+| hbt_wcs/1.080V/27C | 0.9764 | 1.0252 → 0.9219 | 0.2741 → 0.3172 | 29.4/26.3 → 21.7/20.3 | NR/NR → NR/NR |
+| hbt_wcs/1.080V/125C | 0.8667 | 1.0167 → 0.9056 | 0.3628 → 0.4215 | 29.3/24.5 → 21.9/20.0 | NR/NR → NR/NR |
+| hbt_wcs/1.200V/-40C | 1.0430 | 1.1304 → 1.0115 | 0.4296 → 0.4528 | 14.0/12.7 → 11.6/11.0 | NR/NR → NR/NR |
+| hbt_wcs/1.200V/27C | 0.9652 | 1.1281 → 1.0115 | 0.4735 → 0.5086 | 16.5/14.2 → 13.3/12.4 | NR/NR → 96.2/95.6 |
+| hbt_wcs/1.200V/125C | 0.8576 | 1.1184 → 0.9917 | 0.5556 → 0.6076 | 18.3/15.0 → 14.5/13.3 | 33.7/29.5 → 29.9/28.2 |
+| hbt_wcs/1.320V/-40C | 1.0109 | 1.2368 → 1.1174 | 0.6535 → 0.6659 | 10.6/9.3 → 8.9/8.7 | 20.2/18.5 → 20.4/20.4 |
+| hbt_wcs/1.320V/27C | 0.9395 | 1.2325 → 1.1098 | 0.6754 → 0.7065 | 12.5/10.5 → 10.0/9.9 | 19.8/17.6 → 18.9/18.9 |
+| hbt_wcs/1.320V/125C | 0.8422 | 1.2198 → 1.0797 | 0.7452 → 0.7940 | 13.8/11.1 → 11.0/10.1 | 21.0/17.9 → 19.4/18.3 |
+
+The transient reference spans 0.74168–1.04471 V. Its largest difference from the matched `ctle_op` DC reading was 3.655 mV at hbt_bcs/1.320V/125C. A separate replay drove the revised latch at each of the 27 recorded DC voltages (0.73803–1.04471 V). All 54 floor crossings occurred within 100 ps, 18/27 corners reached the decision level on both edges within 100 ps, and the highest clock or latch collector was 1.30691 V at hbt_bcs/1.320V/-40C.
+
+## Settled R20 clock quality
+
+The ideal quadrature sines drive identical I/Q chains with 20 fF per phase. The transient runs to 52 ns with a 0.1 ps maximum step. At the typical corner an early fine-step probe still measured the first B rise/fall after 1 ns at 1.06134/1.15921 ns. Allowing the two chains to settle matters independently of step size. The timing cards start counting at 50.04 ns with both pairs low and take each high interval from its own third rise to the following fall. Duty is 100 × high time / measured period. For quadrature the B rise and the preceding B fall lead the A rise by one and three quarter periods respectively.
+
+| Corner | Duty A/B (%), old → new | 90°/270° lead (ps), old → new | Swing A/B (Vpp), old → new |
+|---|---|---|---|
+| hbt_typ/1.080V/-40C | 50.0000/49.9995 → 50.0000/49.9995 | 50.000/150.000 → 50.000/150.000 | 0.80335/0.80335 → 0.77517/0.77517 |
+| hbt_typ/1.080V/27C | 50.0000/49.9996 → 50.0000/49.9997 | 50.000/150.000 → 50.000/150.000 | 0.99698/0.99698 → 0.96061/0.96061 |
+| hbt_typ/1.080V/125C | 50.0000/49.9997 → 50.0000/49.9997 | 50.000/150.000 → 50.000/150.000 | 1.19890/1.19890 → 1.17361/1.17361 |
+| hbt_typ/1.200V/-40C | 50.0000/49.9996 → 50.0000/49.9996 | 50.000/150.000 → 50.000/150.000 | 1.28895/1.28895 → 1.24731/1.24731 |
+| hbt_typ/1.200V/27C | 50.0000/49.9996 → 50.0000/49.9996 | 50.000/150.000 → 50.000/150.000 | 1.38543/1.38543 → 1.35880/1.35880 |
+| hbt_typ/1.200V/125C | 50.0000/49.9996 → 50.0000/49.9997 | 50.000/150.000 → 50.000/150.000 | 1.37998/1.37998 → 1.36177/1.36177 |
+| hbt_typ/1.320V/-40C | 50.0000/49.9995 → 50.0000/49.9995 | 50.000/150.000 → 50.000/150.000 | 1.58023/1.58023 → 1.55766/1.55766 |
+| hbt_typ/1.320V/27C | 50.0000/49.9995 → 50.0000/49.9996 | 50.000/150.000 → 50.000/150.000 | 1.55717/1.55717 → 1.53911/1.53911 |
+| hbt_typ/1.320V/125C | 50.0000/49.9995 → 50.0000/49.9996 | 50.000/150.000 → 50.000/150.000 | 1.52516/1.52516 → 1.51143/1.51143 |
+| hbt_bcs/1.080V/-40C | 50.0000/49.9995 → 50.0000/49.9995 | 50.000/150.000 → 50.000/150.000 | 0.85737/0.85737 → 0.82659/0.82659 |
+| hbt_bcs/1.080V/27C | 50.0000/49.9997 → 50.0000/49.9997 | 50.000/150.000 → 50.000/150.000 | 1.06116/1.06116 → 1.02162/1.02161 |
+| hbt_bcs/1.080V/125C | 50.0000/49.9997 → 50.0000/49.9997 | 50.000/150.000 → 50.000/150.000 | 1.24799/1.24799 → 1.22265/1.22265 |
+| hbt_bcs/1.200V/-40C | 50.0000/49.9996 → 50.0000/49.9996 | 50.000/150.000 → 50.000/150.000 | 1.35986/1.35986 → 1.31657/1.31657 |
+| hbt_bcs/1.200V/27C | 50.0000/49.9996 → 50.0000/49.9997 | 50.000/150.000 → 50.000/150.000 | 1.43301/1.43301 → 1.40703/1.40703 |
+| hbt_bcs/1.200V/125C | 50.0000/49.9997 → 50.0000/49.9997 | 50.000/150.000 → 50.000/150.000 | 1.42580/1.42580 → 1.40681/1.40681 |
+| hbt_bcs/1.320V/-40C | 50.0000/49.9995 → 50.0000/49.9995 | 50.000/150.000 → 49.999/150.000 | 1.63357/1.63357 → 1.61007/1.61007 |
+| hbt_bcs/1.320V/27C | 50.0000/49.9996 → 50.0000/49.9996 | 50.000/150.000 → 49.999/150.000 | 1.61043/1.61043 → 1.59116/1.59116 |
+| hbt_bcs/1.320V/125C | 50.0000/49.9996 → 50.0000/49.9997 | 50.000/150.000 → 50.000/150.000 | 1.57901/1.57901 → 1.56426/1.56426 |
+| hbt_wcs/1.080V/-40C | 50.0000/49.9995 → 50.0000/49.9995 | 49.999/150.000 → 50.000/150.000 | 0.74532/0.74532 → 0.72046/0.72046 |
+| hbt_wcs/1.080V/27C | 50.0000/49.9996 → 50.0000/49.9996 | 50.000/150.000 → 50.000/150.000 | 0.92693/0.92693 → 0.89455/0.89455 |
+| hbt_wcs/1.080V/125C | 50.0000/49.9997 → 50.0000/49.9997 | 50.000/150.000 → 50.000/150.000 | 1.14227/1.14227 → 1.11623/1.11623 |
+| hbt_wcs/1.200V/-40C | 50.0000/49.9996 → 50.0000/49.9996 | 50.000/150.000 → 50.000/150.000 | 1.21528/1.21528 → 1.17583/1.17583 |
+| hbt_wcs/1.200V/27C | 50.0000/49.9996 → 50.0000/49.9996 | 50.000/150.000 → 50.000/150.000 | 1.33417/1.33417 → 1.30596/1.30596 |
+| hbt_wcs/1.200V/125C | 50.0000/49.9996 → 50.0000/49.9996 | 50.000/150.000 → 50.000/150.000 | 1.33240/1.33240 → 1.31517/1.31517 |
+| hbt_wcs/1.320V/-40C | 50.0000/49.9995 → 50.0000/49.9995 | 50.000/150.000 → 49.999/150.000 | 1.52778/1.52778 → 1.50582/1.50582 |
+| hbt_wcs/1.320V/27C | 50.0000/49.9995 → 50.0000/49.9995 | 50.000/150.000 → 50.000/150.000 | 1.50553/1.50553 → 1.48834/1.48834 |
+| hbt_wcs/1.320V/125C | 50.0000/49.9995 → 50.0000/49.9995 | 50.000/150.000 → 50.000/150.000 | 1.47303/1.47303 → 1.45973/1.45973 |
+
+## Reproduction
+
+The [archive](inputs-and-reports.tar.gz) holds the exact requests, decks, included design netlists and raw klt reports. `before` and `after` use identical measurement requests and stimuli. `candidate-16` isolates the rejected latch sizing on the revised clock. `dc-replay` contains the exact-bias single-corner checks. Each report identifies its model libraries and input hashes. The [PDK pin](../../../pdk.json) and [klt pin](../../../../layout/toolchain.json) are IHP-Open-PDK v0.3.0 and klt 0.9.0. The local simulator was ngspice 47. Its temporary-file wrapper redirected anonymous files to workspace storage.
+
+From the repository root after environment setup, replay the corrected A/B comparisons with the following commands. `klt sim` returns 3 on the original latch because nine high-supply corners exceed R3. The revised latch returns `pass_partial` with 27 passing corners and nine decision-level misses on each polarity.
+
+```sh
+source scripts/env.sh
+study=$(mktemp -d)
+tar -xzf sim/rx/records/20261207-rx-collector-ceiling/inputs-and-reports.tar.gz -C "$study"
+for design in before after; do
+  klt sim --backend local "$study/$design/sim/rx/latch_regen.request.json"
+  klt sim --backend local "$study/$design/sim/bench/r20_clk_quality.request.json"
+done
+```
+
+The latch drives no level converter in this bench. Its changed output common mode and the missing decision crossings require loaded converter simulation before interface sign-off. Connected pad sensitivity and jitter tolerance remain open.

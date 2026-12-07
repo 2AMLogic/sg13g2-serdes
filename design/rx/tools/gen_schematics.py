@@ -144,9 +144,9 @@ def render_sym(block):
 RL_CTLE = 60
 RT1 = 220
 RU = 440
-RL_LATCH = 100
-RS_LATCH = 16   # shared load-return series R, issue #266
-RS_CLK = 5      # per-chain stage-2 load-return series R, issue #266
+RL_LATCH = 180
+RS_LATCH = 95   # shared load-return series R, issue #266
+RS_CLK = 5      # per-chain load-return series R for both stages, issue #266
 RE_LATCH = 40
 NX_LATCH = 2
 
@@ -260,8 +260,9 @@ Sizing choice, not a result.
         s.npn("Q%s1a" % tag, "m%sn" % tag, ip, "t%s1" % tag, 2, 0, r)
         s.npn("Q%s1b" % tag, "m%sp" % tag, in_, "t%s1" % tag, 2, 1, r)
         s.res("Rt%s1" % tag, "t%s1" % tag, "vss", 85, 2, r)
-        s.res("RL%s1a" % tag, "vdd", "m%sn" % tag, 100, 3, r)
-        s.res("RL%s1b" % tag, "vdd", "m%sp" % tag, 100, 4, r)
+        s.res("Rs%s1" % tag, "vdd", "v%s1" % tag, RS_CLK, 5, r)
+        s.res("RL%s1a" % tag, "v%s1" % tag, "m%sn" % tag, 100, 3, r)
+        s.res("RL%s1b" % tag, "v%s1" % tag, "m%sp" % tag, 100, 4, r)
         # stage 2: larger load, low common mode output
         s.npn("Q%s2a" % tag, on, "m%sn" % tag, "t%s2" % tag, 2, 0, r + 1)
         s.npn("Q%s2b" % tag, op, "m%sp" % tag, "t%s2" % tag, 2, 1, r + 1)
