@@ -1,7 +1,7 @@
 # DR-017: Scope of the target-spec ratification
 
 - **Status**: proposed (ratification is the operator's act on merge)
-- **Date**: 2026-12-03 (latest revision after EE review of `a6637bf`)
+- **Date**: 2026-12-07 (revised after EE and market reviews of `03e7fab`)
 - **Decided by**: Builder agent, issue #44; the decision is the operator's
 - **Fixes rows**: R2, R3, R9 (corrections of unratified rows, see Revision; no other row changes)
 
@@ -62,11 +62,12 @@ measured FAIL against a ratified number):
   voltage varies. R3 adds, alongside it, per-device checks: Vce, reverse Vbe
   (≤ 1.0 V, unchanged) and collector current. BVCEO is a collector–emitter limit,
   so a candidate Vce ≤ 1.26 V (90 % of the 1.4 V `npn13G2` BVCEO, arithmetic) is
-  proposed as an additional check, not a substitute. This is option 3 of the TX
-  collector-ceiling record (`DR-005-tx-collector-ceiling-at-plus-10pct-supply`),
-  which records it only as "the alternative the operator may choose". The
-  current decision defers that Vce margin for driven bases. **Any change to
-  the 1.32 V collector limit needs a superseding operator decision.**
+  proposed as an additional check. Option 3 in the TX collector-ceiling record
+  would replace the collector-to-ground criterion with a Vce criterion. The
+  operator retained the collector limit and called for redesign. The additional
+  Vce margin for driven bases awaits a decision. **Changing the 1.32 V collector
+  limit requires a superseding operator decision.**
+  [DR-005 options and ruling](DR-005-tx-collector-ceiling-at-plus-10pct-supply.md)
 - **R9**: untrimmed `rppd` spans about −10.5 %/+11.8 % over the row's corners
   (PDK process spec p.11), outside ±10 %. The target becomes ±15 % untrimmed
   with no resistance-tolerance fallback proposed; ±10 % moves to stretch and needs
@@ -143,7 +144,17 @@ open and no limit is relaxed here.
 contain no HBT, so R3 Vce applies to neither cell.
 [TX Vce record and erratum](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
 
-**DR-017/G2 — RX stress coverage.** On the 27-point HBT grid, the worst quiescent
+**DR-017/G2 — RX collector failures.** On the 27-point HBT grid, 35
+(corner, node) pairs across six nodes exceeded 1.320 V to ground. At
+`hbt_bcs`, 1.320 V, 125 °C, latch QS1 and QH1 each peaked at 1.39012 V,
+and QS2 and QH2 at 1.34814 V. At the same process and supply at −40 °C,
+clock-buffer QQ2A and QQ2B peaked at 1.32388 V and 1.32362 V, respectively.
+The latch and clock-buffer netlists match the simulated revision (`14d2158`).
+The redesign must bring these peaks within the retained limit.
+[Per-corner collector maxima](../../sim/rx/records/20261123-102613-14d2158/latch_regen.report.json) ·
+[RX redesign ruling, #249](https://github.com/2AMLogic/sg13g2-serdes/issues/249#issuecomment-7110028031)
+
+**RX collector–emitter stress.** On the same HBT grid, the worst quiescent
 `ctle_op` Vce was 1.0285 V on `ctle.qfa` and `ctle.qfb` at
 `hbt_wcs`/1.080 V/−40 °C. In the driven `ctle_tran` bench, **1.309 V exceeds
 R3's proposed 1.26 V bound** at `hbt_wcs`/1.320 V/−40 °C with the `hi`
@@ -209,24 +220,31 @@ interval.
 [625 MHz bench](../../sim/tx/records/20261123-035024-5214c04-mos/record.md) ·
 [2.5 GHz bench](../../sim/tx/records/20261110-224611-4092fc2-mos/record.md)
 
-### Market key: R12 (open item for the operator)
+### Market decisions for the operator
 
-The market key graded R12 (≥ 0.15 UIpp above 10 MHz) **uncompetitive**: the one
-comparable it found, a TI retimer datasheet, states 0.6 UI SJ over 10 kHz to
-250 MHz at BER 1e-15. R12 is unchanged here; an agent does not raise or relax
-a row to clear a verdict, and the spec already says the mask is common practice
-and **not from a named standard**. Context for the operator, all simulated and
-none measured: the comp is a retimer, not a serdes; the key itself says the
-datasheet figure was the only one it could fetch; and DR-011 records that the
-candidate CDR meets the 0.15 mask at 30 MHz with the weakest margin on slew
-(1.36× at 0.3 MHz) while other candidates fall below the mask, so a 4× tighter
-target is not supported by any current record. Whether to accept R12 as a
-target with that rationale, or to raise it, is the operator's call. **Question for the operator:** which receiver stress case
-(for example a named jitter-tolerance use case, a retimer-style SJ mask, or the
-CH-A/CH-B channels alone) justifies keeping 0.15 UIpp above 10 MHz? Evidence: DR-011's
-simulated CDR margins above. The key also
-notes that 10.0 Gb/s does not interoperate with 10.3125 Gb/s (10GBASE-R) gear;
-R1 is unchanged and the 10 Gb/s figure is the repo's declared target.
+**R4 and R18.** The market key escalated these rows together. At 1.08 V the
+TX sizing run produced 123.8 mVppd against 500 mVppd, and pad metal plus ESD
+clamps alone give 119.5–125.9 fF per leg at 5 GHz against 100 fF. Retain
+both targets pending complete pad extraction and a PRBS-7 run into 100 Ω
+with that load over PVT-full. The pad model is a lower bound and falls below
+the validation plan’s 150 fF fallback trigger. The operator must decide whether the 10 Gb/s
+link is acceptable at the failing corners in light of the combined result.
+[TX sizing record](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md) ·
+[Swing investigation, #286](https://github.com/2AMLogic/sg13g2-serdes/issues/286) ·
+[DR-012 pad model](DR-012-pad-cap-extracted-r18.md) ·
+[Market review](https://github.com/2AMLogic/sg13g2-serdes/pull/47#issuecomment-7480039068)
+
+**R12.** Which receiver stress case justifies 0.15 UIpp above 10 MHz?
+The market key graded that target uncompetitive against a TI retimer's typical
+0.6 UI SJ tolerance over 10 kHz–250 MHz at BER 10⁻¹⁵. It also identified a
+KR receiver case with 0.115 UIpp SJ plus random jitter, distortion and noise.
+These stress conditions affect the comparison. The operator must select the
+intended case and evaluate its full mask at the stated BER before accepting
+the gap or revising R12. In DR-011's behavioural simulation, candidate 2
+met the 0.15 UIpp mask at 30 MHz. Its weakest slew margin was 1.36× at
+0.3 MHz, and the analog loop delay still needs a circuit fit.
+[CDR candidate comparison](DR-011-cdr-loop-architecture.md) ·
+[Market review and comparison sources](https://github.com/2AMLogic/sg13g2-serdes/pull/47#issuecomment-7480039068)
 
 ## Revision after the third two-key review (2026-11-30)
 
@@ -264,33 +282,38 @@ no row is relaxed.
 - **RX evidence citation.** The RX non-regeneration and Vce evidence now cites the
   newer record, which grades the binding failure as a `swing` limit, and DR-017/G2 no longer
   says RX records lack Vce.
-- **Clock-interface delta and DR-015.** §Decision lists the post-`dd31205` `DR-015`
-  updates to `spec/clock-requirement.md` and defers its 0.4 Vpp/side (0.8 Vpp
-  differential) loaded-mux swing lower bound as an **OPEN** exception because switching
-  still fails at `ss_wcs`, 1.08 V. R9's resistance-tolerance fallback is dropped
+- **Clock-interface delta and DR-015.** The loaded-mux swing bound added to
+  `spec/clock-requirement.md` after `dd31205` is in scope under the operator's
+  December 3 ruling. The Decision below records the production switching failure.
+  R9's resistance-tolerance fallback is dropped
   (±15 % becomes the target while DR-017/G1 is open, not the untrimmed PDK window); the
   independent ≤ −8 dB SDD11 fallback is kept as in the base row.
-
-The following results keep the R4 loaded-swing, R10 CTLE-peaking and
-validation-plan G5 gates open, respectively.
-
-- **R4.** The lowest steady differential TX pad swing at 1.08 V was 123.8 mVppd
-  against 500 mVppd. R4 calls for a loaded PRBS-7 transient over PVT-full.
-  [TX sizing record](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
-- **R10.** Only 13 of 27 HBT corners met the first-look CTLE peaking check.
-  R10 calls for the response at each setting and the combined channel, FFE
-  and CTLE pulse response over PVT-full.
-  [RX AC record](../../sim/rx/records/20261123-102613-14d2158/record.md)
-- **R18.** The extracted pad metal plus simulated ESD clamps already give
-  119.5–125.9 fF per leg at 5 GHz, above the 100 fF target. This lower-bound
-  model stays below the validation plan’s 150 fF fallback trigger.
-  [DR-012 pad model](DR-012-pad-cap-extracted-r18.md)
 
 ## Revision after the EE review of 2026-12-01
 
 R2 leaves the 625 MHz CMOS word operating point OPEN after the routed timing
 miss. The evidence gates above now distinguish timing of the word domain from
 timing of each DDR stage and specify the HBT model checks required for R3.
+
+## Open evidence from the 2026-12-07 key reviews
+
+At `03e7fab` the EE key requested changes and the market key escalated R4/R18.
+The evidence below is needed before claiming the corresponding targets are met.
+[EE findings F1–F10](https://github.com/2AMLogic/sg13g2-serdes/pull/47#issuecomment-7480037423) ·
+[Market findings F1–F6](https://github.com/2AMLogic/sg13g2-serdes/pull/47#issuecomment-7480039068)
+
+| Finding | What closes it |
+|---|---|
+| EE F1 · R3 | Correct the TX mux overshoot (#338) and RX collector violations (#249). Repeat DR-017/G2 over clock drive and PVT-full, including simultaneous bias, current per stripe and reverse Vbe. |
+| EE F2 · R2 | Demonstrate loaded production mux switching at the retained clock target. Compare the 8 µm control and 6 µm candidate across the two 45-corner regressions in #336, including both polarities, stress and current. See Decision below. |
+| EE F3 and market F1 · R4/R7/R18 | Close the joint R4/R18 decision above. At the R4 load, grade both 20–80 % edges against 30 ps over PVT-full. |
+| EE F4 and market F3 · R1/R5/R10/R14 | Only 13/27 HBT corners passed the first CTLE peaking check. Demonstrate 0–6 dB loaded FFE de-emphasis in at least four settings and 0–10 dB CTLE peaking at 5 GHz in at least eight, across PVT-full. Record their combined pulse response through CH-A. Limit reach claims to this 10.0 Gb/s custom link. 10GBASE-R requires 10.3125 Gb/s. [RX AC record](../../sim/rx/records/20261123-102613-14d2158/record.md) |
+| EE F5 and market F4 · R6/R9 | Re-run driver-on SDD22 with the revised predriver and resistor corners. For RX, replace ideal 50 Ω legs and placeholder capacitance with the resistor-corner model (DR-017/G1) and extracted RX pad (DR-017/G4). Verify 100 Ω ±15 % untrimmed and each port’s ≤ −10 dB limit to 5 GHz. [Resistor evidence, #240](https://github.com/2AMLogic/sg13g2-serdes/issues/240) · [RX SDD11, #243](https://github.com/2AMLogic/sg13g2-serdes/issues/243) |
+| EE F6 and market F2/F4 · R1/R8/R11–R13/R15 | Fit loop delay and jitter to circuit records and sampler noise/offset to mismatch Monte Carlo. Validate held-out corners and stimuli under validation-plan G4. On CH-A at 10 Gb/s, grade 50 mVppd pad sensitivity, lock/hold, the selected R12 stress mask and slip-free tracking at ±300 ppm for 10⁶ UI. Report the PRBS-31 extrapolation to BER 10⁻¹² with its fit range and residual. [DR-002](DR-002-error-rate-methodology.md) |
+| EE F7 and market F5 · R16–R18 | Report PRBS-31 rail power (V × I) by function and sum TX, RX, CDR and pads. R16 excludes the clock source. Measure the assembled core-plus-pads bounding box and report the complete extracted pad load alongside it. |
+| EE F8 and market F1/F6 · R18/R19 | Reduce and re-extract pad-plus-ESD capacitance against R18 under validation-plan G5. Establish pulse-stress evidence for the 2 kV HBM target on supply and non-HS pins. Qualify and report the serial pins separately. DR-013 supplies DC clamp I–V only. |
+| EE F9 · R20 | Verify all four loaded 5 GHz phases over receiver PVT-full, including duty, quadrature, deterministic jitter and ≤ 0.5 ps rms random jitter integrated from the CDR high-pass corner (≈ 1 MHz) to 2.5 GHz. A noise-free crossing slew leaves random jitter open. |
+| EE F10 · R21/R22 | Close DRC/LVS on the assembled lane including pads, then re-verify the extracted circuit. Exercise PRBS and loopback through the pad-side switch, and step sampling phase and offset through the control interface to verify eye readout end to end. |
 
 ## Decision
 
@@ -311,18 +334,19 @@ ratified by this PR; DR-001 to DR-004 and `spec/channel/` are unchanged since
 - `spec/target-spec.md` rows R1–R22 (R2, R3, R9 as revised), their targets, fallbacks (5 Gb/s) and
   stretch values (12.5 Gb/s), and the binding conditions and corner sets
   written in the rows, subject to the R2 and R3 deferrals below.
-- `spec/clock-requirement.md` as the clock interface this block needs from a
-  sibling and the comparison against `sg13g2-vco`, `sg13g2-pll` and the LC PLL
-  canary, **except** the `0.4 Vpp per side (0.8 Vpp differential)` loaded TX mux
-  swing lower bound in the `Level / load` row (and the matching `≥ 0.8 Vpp
-  differential at the TX mux squarers` threshold in `Buffer / load`) imported
-  from unratified [`DR-015-mux-clock-swing`](DR-015-mux-clock-swing.md). That
-  bound is **deferred (OPEN with DR-015)**: at 0.4 Vpp per side switching still
-  fails on `mux2to1_cml` at `ss_wcs`, 1.08 V (4.1 mVppd output at −40 °C,
-  31 mVppd at 27 °C), and no sufficient loaded swing or squarer/tail resizing is
-  closed yet. The qualitative `Level / load` requirement (differential CML levels
-  into the clock buffer, graded at the receiver's stated load) and the conclusion
-  that no sibling is a complete clock provider today are included.
+- `spec/clock-requirement.md` as the required clock interface, including
+  **0.400 Vpp per input (0.800 Vpp differential)** at the loaded TX mux
+  squarers in both `Level / load` and `Buffer / load`. The operator retained
+  this lower bound in #336. A different bound requires a superseding ruling.
+  At `ss_wcs`, 1.08 V, −40 °C, the production mux (8 µm squarer NMOS)
+  reached both +33 mV and −33 mV at its loaded differential output in 0/20 cycles at 0.400 Vpp and 20/20 at
+  0.641 Vpp per input. With 6 µm second-inverter NMOS devices, the bench
+  passed 20/20 at 0.400 Vpp with 4.17 mV margin at that corner. Production
+  switching at the target and the candidate’s wider regression remain open.
+  The sibling comparison also remains in scope. No pinned sibling establishes
+  all required clock properties at the load.
+  [Operator ruling and remaining design work, #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336) ·
+  [Loaded switching record](../../sim/tx/records/20261203-192946-4dd9cdc-cold-ckswing/record.md)
 - `spec/channel/` CH-A and CH-B as the declared channel (DR-004).
 - DR-001 to DR-004, as the reasoning behind the rows. R2 supersedes DR-001 §Decision 3 and its
   16:1 table on stage assignments. DR-001 §Decision 4’s 16-bit word at 625 MHz
@@ -361,8 +385,7 @@ envelope **fails DR-017/G2**: the fix is a design change or a superseding record
 relaxed R3, and the failing corner and device are cited in the DR-017/G2 record.
 
 This record does **not** ratify: any measured or simulated result, any BER or eye
-figure (never "measured", DR-002), DR-005 to DR-016 (including DR-015's
-0.4 Vpp/side loaded-mux swing bound in `clock-requirement.md`), or any numeric
+figure (never "measured", DR-002), the separate decision records DR-005 to DR-016, or any numeric
 target change other than the R3 (additional per-device checks and the deferred Vce candidate, with the 1.32 V collector limit kept) and R9
 (±15 % untrimmed target, no resistance-tolerance fallback, ±10 % trimmed stretch,
 SDD11 ≤ −8 dB fallback kept) proposals above. Apart from the R2,

@@ -38,9 +38,10 @@ and the behavioural link bench. Its [R15 output](decisions/DR-011-output.txt)
 reports simulated BER floors for CH-A at 10 Gb/s with recovered-clock jitter.
 For the RTL baseline, the bench could not extrapolate an eye width at BER
 10⁻¹² at any of the 27 corners. For DR-011 candidate 2, the narrowest
-extrapolated eye width was +0.205 UI. Sampler noise and offset, jitter inputs
-and analog loop delay are unfitted. Validation against held-out transistor-level
-results remains open.
+extrapolated eye width was +0.205 UI with one word of analog loop delay.
+At five words it fell to −0.007 UI, closing the eye at BER 10⁻¹². Sampler
+noise and offset, jitter inputs and analog loop delay are unfitted.
+Validation against held-out transistor-level results remains open.
 
 Digital evidence includes
 pre-layout STA under `rtl/synth/sta/` and post-route STA, LVS and ERC records
