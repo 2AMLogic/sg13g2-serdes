@@ -3,8 +3,8 @@
 The single implementation of the two parsers that give the CDR loop its
 authoritative parameters, so no consumer has to copy them:
 
-  * ``rtl_loop_params()`` -- KP / KI / FMAX / PHASE_INIT from the parameter
-    defaults of ``rtl/serdes_cdr_filter.v``.
+  * ``rtl_loop_params()`` -- KP / KI / FMAX / FRAC / DECIM / PHASE_INIT from the
+    parameter defaults of ``rtl/serdes_cdr_filter.v``.
   * ``dr007_delays()``    -- the digital loop delay and the ASSUMED analog
     delay from the delay table of
     ``spec/decisions/DR-007-cdr-loop-analysis.md``, which names itself the
@@ -52,7 +52,7 @@ PPM_LSB = UI_PER_WORD * 1e-6 * UI    # LSB per word per ppm; == 0.131072, DR-007
 
 
 def rtl_loop_params():
-    """KP/KI/FMAX/PHASE_INIT defaults of rtl/serdes_cdr_filter.v."""
+    """KP/KI/FMAX/FRAC/DECIM/PHASE_INIT defaults of rtl/serdes_cdr_filter.v."""
     src = (REPO / RTL_SOURCE).read_text()
 
     def num(name):
@@ -60,7 +60,8 @@ def rtl_loop_params():
         if not m:
             raise SystemExit(f"loop_inputs: cannot read {name} from {RTL_SOURCE}")
         return int(m.group(2), 16 if m.group(1) == "h" else 10)
-    return {"KP": num("KP"), "KI": num("KI"), "FMAX": num("FMAX"), "PHASE_INIT": num("PHASE_INIT")}
+    return {"KP": num("KP"), "KI": num("KI"), "FMAX": num("FMAX"), "FRAC": num("FRAC"),
+            "DECIM": num("DECIM"), "PHASE_INIT": num("PHASE_INIT")}
 
 
 def dr007_delays():

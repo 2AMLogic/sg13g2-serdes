@@ -12,7 +12,7 @@ as the draft. **Nothing here is a measurement**, and nothing here is a PLL or VC
 | `serdes_prbs_gen.v` | PRBS-7 / PRBS-31 generator, 16 bits per clock |
 | `serdes_prbs_chk.v` | self-synchronising PRBS-7 / PRBS-31 checker, lock, error and bit counters |
 | `serdes_cdr_pd.v` | word-level Alexander (bang-bang) phase-detector reduction |
-| `serdes_cdr_filter.v` | CDR digital loop filter (proportional + integral, fixed point) |
+| `serdes_cdr_filter.v` | CDR digital loop filter: second-order (proportional + fractional integral, DR-011) |
 | `serdes_loopback.v` | TX source mux, registered TX word, parallel-loopback mux |
 | `serdes_eye_mon.v` | eye-monitor dwell controller (host steps phase / sampler offset) |
 | `serdes_ctrl.v` | SPI control/readout interface and register file |
@@ -36,7 +36,7 @@ Conventions that cross the analog boundary (also in the module headers):
 ## Verification
 
 ```
-rtl/tests/run.sh            # all benches, one at a time (about 15 s)
+rtl/tests/run.sh            # all benches, one at a time (about 30 s)
 rtl/tests/run.sh prbs_chk   # one bench
 ```
 
@@ -50,13 +50,19 @@ votes, loop-filter fixed-point arithmetic. Beyond the reference:
   line error counted exactly once; stuck-at-0 never locks; loss of lock and re-lock;
   counter saturation. `serdes_ref.PrbsChk` is a register-level model of the pipelined checker
   (`clock(word)` per edge), compared after every clock.
-- Loop filter saturation, hold, clear; a +-300 ppm (R13) run of 62 500 words (1e6 UI) around a
-  bench plant with no slip, at the filter input and again through PD + filter in the top.
-  **This checks the filter arithmetic and tracking only. It is not the behavioural CDR model
-  of DR-002 and is not link evidence.** With the 7-clock loop delay the bang-bang loop rings
-  (top bench: worst phase error 1618 LSB vs 462 LSB with the 2-clock loop, mean integrator 39.8;
-  half a UI = 4096 LSB is the no-slip bound the bench now enforces). No loop analysis is on
-  `main`; see DR-006.
+- Loop filter (the DR-011 second-order loop, #134): bit-exact over 20 000 random votes with
+  held and invalid words, saturation at +-FMAX and recovery, hold, clear and clear-flush of the
+  integral pipeline, the decimation count (one integral step per 16 accepted words), the
+  whole-LSB `freq_o` view, and the group-boundary rule (the integral step reaches the phase
+  accumulator four clocks after the group-closing word; `test_cdr.py` pins the vector). `cdr_guard`
+  is the negative control for the elaboration check that refuses KI = 1 without fractional bits.
+  A +-300 ppm (R13) run of 62 500 words (1e6 UI) around a bench plant gives no slip, at the
+  filter input and again through PD + filter in the top. **This checks the filter arithmetic
+  and tracking only. It is not the behavioural CDR model of DR-002 and is not link evidence.**
+  On the top bench's 7-clock loop the second-order loop settles: worst phase error after
+  acquisition 616 LSB, mean integrator 39.3 (the former KP 16 / KI 1 integer loop rang at
+  1618 LSB and 39.8; half a UI = 4096 LSB is the no-slip bound the bench enforces). The loop
+  analysis and the link-level grading are DR-007 / DR-010 / DR-011 (`sim/bench/`).
 - SPI: reset values, round trips, field masking, write-1 pulses, snapshot, aborted frames.
 - `top_gl` runs the top bench against the committed gate-level netlist (functional
   `sg13g2_stdcell` models from the repo-local PDK fetch, `scripts/setup-env.sh`). It passes
@@ -76,21 +82,23 @@ scripts/check-synth-fresh.sh   # exit 0 fresh, 3 stale (klt synthesize --check);
 Both run the klt pinned in `layout/toolchain.json` through `uvx`, never the host install.
 The check hashes the RTL files byte for byte, so even a comment edit needs a regenerate.
 
-Last regeneration (pinned klt `267ea83`, Yosys 0.67): 4843 cells, 71 244 um2 (34 537 um2
-sequential), no latches, loops or multiple drivers. Gate-level STA (OpenSTA via `klt sta`,
+Last regeneration (klt `0.9.0` = `5dbbad0`, Yosys 0.67; RTL at `e582a86`): 4840 cells,
+73 474 um2 (36 840 um2 sequential), no latches, loops or multiple drivers. Gate-level STA (OpenSTA via `klt sta`,
 `scripts/sta-paths.sh`; typ_1p20V_25C, ideal clock, no wires or placement, so a pre-layout
 *estimate* at **one corner**, not a post-route or PVT number) puts the worst setup slack at
-**+0.014 ns** against the 1.6 ns period (fmax 630.5 MHz, 0 violating endpoints, hold +0.19 ns).
+**+0.014 ns** against the 1.6 ns period (fmax 630.5 MHz, 0 violating endpoints, hold +0.20 ns).
 That is a margin of about 1 %: layout parasitics and clock skew will consume it, so this
 shows the RTL *can* be structured for 625 MHz, not that the placed design meets it.
 Before issue #36 the worst slack was -2.09 ns (DR-005). Record: `synth/sta/`; the change and
 what it cost: `spec/decisions/DR-006-digital-timing-restructure.md`.
-Worst setup slack by endpoint module: checker +0.09 ns, phase detector +0.19 ns, eye monitor
-+0.09 ns, loop filter +0.04 ns, loopback +0.46 ns, control +0.01 ns, PRBS generator +0.27 ns.
+Worst setup slack by endpoint module: checker +0.07 ns, phase detector +0.20 ns, eye monitor
++0.09 ns, loop filter +0.16 ns, loopback +0.43 ns, control +0.01 ns, PRBS generator +0.27 ns.
 
 Pipeline latency added by the restructure (all in clocks of the 625 MHz word clock):
 RX words registered in `serdes_loopback` (+1), phase detector 1 -> 3 stages, filter `pi_code`
 at +3 from `corr` (was +1), checker `word_valid` at +4 (was +1) and `locked` at +1 (was 0);
 SPI control writes take effect one clock later (registered in the top). CDR loop delay from
-the RX word to `pi_code`: 2 -> 7 clocks.
+the RX word to `pi_code`: 2 -> 7 clocks. The loop filter's integral path (#134) adds its own
+pipeline on top: `freq_o` shows an integral step three clocks after the group-closing word,
+and the phase accumulator adds it from the fourth clock on.
 (`klt synthesize`'s own integrated `sta` stays null: it cannot analyse a hierarchical netlist.)

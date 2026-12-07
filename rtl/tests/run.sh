@@ -2,7 +2,7 @@
 # Per-module cocotb benches for the digital partition.
 #
 #   rtl/tests/run.sh            all benches, one after another
-#   rtl/tests/run.sh prbs_gen   one bench (prbs_gen prbs_chk cdr_pd cdr loopback eye ctrl top)
+#   rtl/tests/run.sh prbs_gen   one bench (prbs_gen prbs_chk cdr_pd cdr cdr_guard loopback eye ctrl top)
 #   rtl/tests/run.sh top_gl     the top bench against the committed gate-level netlist
 #                               (rtl/synth/, sg13g2_stdcell functional models from the
 #                               repo-local PDK fetch); also part of the default run
@@ -44,6 +44,17 @@ bench() {
     prbs_gen) run_one "$1" test_prbs_gen serdes_prbs_gen serdes_prbs_gen.v ;;
     prbs_chk) run_one "$1" test_prbs_chk serdes_prbs_chk serdes_prbs_chk.v ;;
     cdr)      run_one "$1" test_cdr serdes_cdr_filter serdes_cdr_filter.v ;;
+    cdr_guard)
+      # negative control: the filter's elaboration check must refuse KI=1 without
+      # fractional bits (DR-011 E1: unstable at integer resolution)
+      out="$(cd "$ROOT/rtl/tests" && BUILD_TAG=_guard "${UV[@]}" python -I runner.py test_cdr \
+             serdes_cdr_filter serdes_cdr_filter.v KI=1 FRAC=0 2>&1)"
+      if grep -q "serdes_cdr_filter: KI=1 with FRAC=0" <<<"$out"; then
+        echo "== $1: KI=1 FRAC=0 refused at elaboration, as required"
+      else
+        printf '%s\n' "$out"
+        die "cdr_guard: the elaboration check did not refuse KI=1 with FRAC=0"
+      fi ;;
     cdr_pd)   run_one "$1" test_cdr_pd serdes_cdr_pd serdes_cdr_pd.v ;;
     loopback) run_one "$1" test_loopback serdes_loopback serdes_loopback.v ;;
     eye)      run_one "$1" test_eye serdes_eye_mon serdes_eye_mon.v ;;
@@ -59,7 +70,7 @@ bench() {
 }
 if [ $# -gt 0 ]; then bench "$1"; exit $?; fi
 rc=0
-benches="prbs_gen prbs_chk cdr_pd cdr loopback eye ctrl top"
+benches="prbs_gen prbs_chk cdr_pd cdr cdr_guard loopback eye ctrl top"
 [ -f "$(pdk_verilog)/sg13g2_stdcell.v" ] && benches="$benches top_gl"
 for b in $benches; do bench "$b" || rc=1; done
 exit $rc

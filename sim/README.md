@@ -120,8 +120,10 @@ process, no fleet, no `-j`/`-n`); add `--quick` for a short configuration. The c
 Chain: `sim/rx/records/<newest>/ctle_ac.report.json` (per-corner CTLE gain at 0.1/2.5/5 GHz) -> piecewise CTLE
 model -> `spec/channel/channel_model.py` (R14) pulse response -> statistical eye (PRBS-31 as independent symbols)
 -> dual-Dirac Q-scale wall/amplitude fit to 1e-12. The time-domain CDR uses `rtl/tests/serdes_ref.CdrFilter`
-(bit-exact against the RTL) with KP/KI/FMAX parsed from `rtl/serdes_cdr_filter.v` and the delay parsed from
-DR-007; its recovered-clock error feeds the R15 eye. Every printed figure carries its DR-002 label and the record
+(bit-exact against the RTL) with KP/KI/FMAX/FRAC/DECIM parsed from `rtl/serdes_cdr_filter.v` (the DR-011
+second-order loop since #134; the 27-corner R11/R12/R13/R15 grading of the RTL's own values is
+`bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`) and the delay parsed from
+DR-007; its recovered-clock error feeds the R15 eye. `--kp/--ki/--frac/--decim` are model what-ifs. Every printed figure carries its DR-002 label and the record
 it is fitted to. **The latch records carry the q swing and regeneration times, but no sampler offset/noise statistics.**
 `sim/rx/records/20261114-050716-eb34d10` is the first latch record with no `error` corner: regeneration is measured
 to two fixed \|q\| levels, and every corner returns a time to the 0.10 V floor level (1.5-17.5 ps) plus either a
