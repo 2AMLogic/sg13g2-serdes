@@ -158,3 +158,15 @@ The source note sizes 4 and 10 µm alternatives with nominal contact fractions o
 The worker lacked a batch submission profile and ran both requests with the
 local backend. The standard multi-corner runner submits to the batch fleet.
 [Run handoff](https://github.com/2AMLogic/sg13g2-serdes/pull/247#issuecomment-7401065940).
+
+## Erratum (2026-12-07, PR #247)
+
+The `pad_ac_rppd_p11win` grading in this record (Status **pass**, 6/6 corners, the
+hot, low-sheet edge at 90.53 Ω, 0.53 Ω above the floor) is superseded. The p.11 width
+limit was folded into the body term (`rsh_rppd`) only; the contact term (`rzspec`, RCRPPD
+per µm of width) stayed at the drawn width. Applying the width limit to both series terms
+(commit adfe6f6, PR #247) gives 89.97 Ω at that edge, 0.03 Ω below the 90 Ω floor, and
+`pad_ac_rppd_p11win` grades `fail` (5/6); see
+[the December 7 record](../20261207-070856-adfe6f6-rppd-corners/record.md). The 27-corner
+library grid in this record is unaffected (its sections move `rsh_rppd` only and carry no
+width term). The original text above is left as written. Simulated, not measured.

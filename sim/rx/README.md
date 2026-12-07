@@ -40,12 +40,23 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
-The [December 4 R9 rerun](records/20261204-041527-b8be5f4-rppd-corners/record.md)
-grades the 90–110 Ω sizing window at 100 MHz in both klt requests. The 27
-library corners and six sheet/width cases passed on local ngspice 47 with
-klt 0.9.0. The lowest simulated impedance was 90.53 Ω at 125 °C. See the
-record for its contact sensitivity and the separate DC and SDD11 evidence
-still needed for R9.
+**Current R9 result: the [December 7 rerun](records/20261207-070856-adfe6f6-rppd-corners/record.md)
+is a simulated `fail`.** It is the only record built with the width limit applied to both
+series terms (body and contact). The 27 library corners are in the 90–110 Ω window
+(`pad_ac_rppd` exit 0, 27/27), but `pad_ac_rppd_p11win` is `exit=3`, 5 of 6 channel-edge
+cases in. The governing hot, low-sheet edge simulates at **89.97 Ω at 125 °C, 0.03 Ω below
+the 90 Ω floor**, so the deterministic floor does not hold at this geometry
+(simulated, not measured). The global sheet-sigma run (`res_typ_stat`, 100 samples) spans
+92.88–103.26 Ω on the nominal deck. **No valid differential local-mismatch statistic exists
+yet:** the mismatch figures first reported on December 7 graded the positive pad alone and
+are withdrawn by that record's Erratum; the corrected differential probe is in
+`pad_ac_rppd_mm`, and its rerun is pending fleet capacity (`batch_no_capacity`).
+See the record for the separate DC and SDD11 evidence still needed for R9.
+
+*History, superseded.* The [December 4 R9 rerun](records/20261204-041527-b8be5f4-rppd-corners/record.md)
+reported a `pass` with 90.53 Ω at 125 °C. It folded the width limit into the body term
+only; its figures are superseded by the December 7 record above and its Erratum
+(2026-12-07) says so.
 
 **Erratum (2026-12-04) for the November 23 and December 3 rppd records.** Their
 run statuses count completed cases. The sheet/width calculation holds
@@ -55,9 +66,10 @@ strip length fixed, and p.11 gives no length-delta limits. The PDK's
 used deterministic sections. [PR #247](https://github.com/2AMLogic/sg13g2-serdes/pull/247).
 
 The [R9 temperature sweep](records/20261203-201908-a2a1bd9-rppd-corners/record.md)
-crosses both channel edges with −40, 27 and 125 °C. At 100 MHz the
-lowest loaded impedance is 90.53 Ω at the hot, low-sheet edge and the
-highest is 108.54 Ω at the cold, high-sheet edge. The 27 library cases
+(superseded for the channel-edge figures by the December 7 record above)
+crosses both channel edges with −40, 27 and 125 °C. At 100 MHz it reported
+90.53 Ω at the hot, low-sheet edge and 108.54 Ω at the cold, high-sheet edge;
+both used the body-only width fold and are not the current edge values. The 27 library cases
 and the two 27 °C edges reproduce the earlier currents at both frequencies.
 The local ngspice 47 run used workspace storage for anonymous temporary files.
 
