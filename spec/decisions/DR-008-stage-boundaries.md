@@ -66,9 +66,14 @@ rework, not of this record.
   conversion (RX) and CMOS-to-CML conversion (TX) sit at the word boundary,
   matching `rtl/serdes_digital_top.v` (`tx_word`, "to the CML serialiser,
   625 MHz"). Makes no CMOS claim above 625 MHz in clock frequency or data rate.
-- **B2**: CML for S4 and S3 only; S2 in CMOS at 1.25 GHz. Saves CML power but
-  rests on a CMOS 1.25 GHz stage that DR-001 itself called too fast for the
-  standard cells and that nothing in the repo supports. Not taken.
+- **B2**: CML for S4 and S3 only; S2 in CMOS at 1.25 GHz. This would save CML
+  power and give an opposite-edge DDR path 400 ps before clock uncertainty.
+  DR-001's rejection of a 1.25 GHz word clock was an architectural judgment.
+  The 625 MHz routed result in decision 2 times the digital word domain.
+  A CMOS S2 feasibility study would need a defined S2 path, worst-corner
+  Liberty timing for clock-to-Q, the mux and setup, allowances for routing
+  and clock skew, and a budget for the converters at the seam. That study is
+  outside the scope of this decision record. B1 is the chosen partition.
 - **B3**: 32:1 / 312.5 MHz word (DR-001 option), relaxing the CMOS budget at
   the cost of a wider datapath. The recorded fallback (decision 4).
 
@@ -80,7 +85,8 @@ rework, not of this record.
    word of the 16:1 row ("625 MHz" is that row's rate, still proposed: decision 2
    and B3, not this decision, govern it). On the TX
    they carry the 16-bit 625 Mb/s-per-wire word. On the RX they carry 32 sample
-   wires, 16 data and 16 edge, plus the word clock; the first draft of this item
+   wires with the four-phase Alexander detector of DR-001 decision 2, 16
+   data and 16 edge, plus the word clock. The first draft of this item
    counted the 16 data wires only, and the ruling requires the edge samples in
    the count ("The 625 MHz boundary" below).
 2. **The 625 MHz CMOS claim is a feasibility assumption.** It is not changed by
@@ -141,12 +147,14 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
 
 1. **What is ratified.** Decision 1: the family assignment (the whole 2:1 tree
    and the divider chain in CML), the rule that the converters sit at the word
-   boundary, and the rate-independent boundary count: one edge sample per data bit,
-   so the RX boundary is twice the word width plus the word clock (32 wires at the
-   16:1 row; the 16 edge-sample wires are that row's instance). It is
-   **not** a ratification of the 625 MHz rate: the ruling's wording "at the
-   625 MHz word boundary" names the word of the proposed 16:1 row. The post-route
-   evidence misses that clock (decision 2), and B3 is still the recorded
+   boundary, and the boundary count for the proposed four-phase Alexander
+   detector (DR-001 decision 2). That detector needs one edge sample per data
+   bit at either word rate, so the RX boundary is twice the word width plus
+   the word clock (32 wires at the 16:1 row). A baud-rate detector would drop
+   the separate edge-sample word and would require a separate architecture
+   decision. The ruling's wording "at the 625 MHz word boundary" names the
+   word of the 16:1 row. Its rate remains proposed under decision 2. The
+   post-route evidence misses that clock, and B3 is still the recorded
    fallback. If B3 is chosen, the boundary moves to 312.5 MHz under a superseding
    record for the rate; the family assignment, the converters-at-the-word-
    boundary rule and the one-edge-sample-per-data-bit count of decision 1 stand (the
@@ -165,33 +173,39 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
    and S1 are added), three more than its decision 3 ("the last 2:1 serializer
    stage", S4 only, so S3, S2 and S1 are added); and two dividers moved into CML
    (2.5 to 1.25 GHz and 1.25 to 0.625 GHz), since DR-001 put the boundary at the
-   first divided clock. The ruling itself states the cost as "an extra CML stage
-   (S1)" with no baseline; more CML
-   power (bounded in "CML power bound" below); a larger HBT clock
-   tree; and the rework of `design/rx/netlists/rx_top.spice`, which converts at
-   5 Gb/s today.
+   first divided clock. Option `b1` in issue #253 describes "an extra CML stage
+   (S1)" without naming a baseline. It also calls out more CML power (bounded
+   below) and rework of `design/rx/netlists/rx_top.spice`, which converts at
+   5 Gb/s today. B1's added CML stages also enlarge the HBT clock tree.
 
 ## CML power bound
 
-A first-order bound derived from R16, not an estimate of the design: no latch,
-divider or S1 to S3 cell has been simulated here. B1 adds roughly 56 RX CML
-latches (4 streams x 7 divide-by-2 cells x 2 latches), 14 TX muxes at S3, S2 and
-S1 (2 + 4 + 8; the two existing muxes in `tx_top.spice` are at S4 and already
-outside that sum) and three divide-by-2 CML dividers: 73 cells.
+The first-order allocation from R16 counts 56 RX CML latches (four streams
+times seven 1:2 cells per stream, assuming two latches per cell), 14 TX muxes
+at S3, S2 and S1 (2 + 4 + 8), and six latches for the three divide-by-two
+clock dividers (assuming two per divider). That gives 76 elements before
+sizing the larger CML clock tree or adding any retiming and bias circuitry.
+The two existing TX S4 muxes are outside this count.
 
-R16's 150 mW lane target (`spec/target-spec.md`), allocated entirely to those
-cells, allows an average of about 2.05 mW per cell, or 1.71 mA at 1.2 V. Every
-other lane load (TX driver, RX front end, CDR, pads) shrinks that allowance, so
-it is an upper bound on the average cell current. B1 is consistent with R16 only
-if the S3 to S1 cells and the dividers average below that. The actual cell
-currents are not established: the one simulated figure,
-`mux2to1_cml` at 8.083 mA at `tt_typ/1.200V/27C`
-(`sim/tx/records/20261110-224611-4092fc2-mos/record.md`, 5 GHz clock), is the
-average whole-bench supply current (`-i(vdd)`), and the pinned deck puts the
-bias circuit and predriver on that supply as well as the mux. It is not a mux
-tail current and is not used to size any cell here. The ratification does not
-retire this risk; measuring the cell currents is for the staged rework issues
-and G2.
+Giving those 76 elements all of [R16's 150 mW lane budget](../target-spec.md)
+would allow an average of about 1.97 mW per counted element, or 1.64 mA at
+1.2 V. Clock distribution, retiming, bias, converters and the rest of the lane
+all draw from the same budget and reduce the allowance. The staged rework and
+G2 need a current breakdown for the actual cells and their loads.
+
+The [23 November S4 mux rerun](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
+pins the production mux netlist (SHA-256 beginning `44e54544`). The
+[5 GHz bench report](../../sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json)
+gives `idd_avg = 0.00804005 A` at `tt_typ/1.200V/27C`. That is the average
+draw from the supply shared by the mux, bias circuit and predriver.
+
+In the [DR-005 load-return topology](DR-005-tx-collector-ceiling-at-plus-10pct-supply.md),
+the off-side collector approaches the common load-return voltage, which is
+the supply minus the drop across the series resistor. Reducing tail current
+at a fixed series resistance raises that voltage and reduces R3 margin.
+Size the load-return resistance and bias together for the lower-current
+cells, then check transient collector peaks at high supply and switching
+headroom at low supply over PVT and clock drive.
 
 ## The 625 MHz boundary
 
@@ -262,9 +276,12 @@ output of each tree holds which sample. The order in which a tree lays out its
 outputs is a property of its cells; the wiring to the boundary delivers them in
 the order of the table.
 
-All 32 S1 outputs must be stable around the word-clock edge at which the CMOS
-registers capture the word. The S1 cells and the converters have to fit their
-delay inside the 1.6 ns cycle; gate G2 measures that seam.
+The two groups of S1 DDR outputs update on opposite edges, 800 ps apart.
+The boundary must align all 32 converted samples of the same word for a
+single CMOS word-clock capture edge. Allow time for the later group to pass
+through its converters and meet setup, and keep the earlier group valid
+through hold before its next update. The implementation must select the
+capture phase and add retiming if needed. Gate G2 measures that seam.
 
 The S3 to S1 clocks come from the same 5 GHz source as the samplers, by
 divide-by-2. Each stage's clock edges must fall between the update instants of
@@ -284,8 +301,9 @@ this record.
   1:2 stages per stream, the divider chain 5 -> 2.5 -> 1.25 -> 0.625 GHz, or the
   625 MHz conversion of the 32 sample wires. `rtl/` has no deserializer: the
   words are a bench model in `rtl/tests/test_top.py`.
-- **CMOS side.** `rtl/serdes_digital_top.v` takes `clk`, `rx_data_word[15:0]`
-  and `rx_edge_word[15:0]` and matches this record.
+- **CMOS side.** The `clk`, `rx_data_word[15:0]` and `rx_edge_word[15:0]`
+  ports in `rtl/serdes_digital_top.v` match the word interface above. Its header
+  (L3–L5) still describes the earlier two-stage CML partition.
 - **TX side.** `tx_top` has the clock converter (`Xlvl`, DR-014) but no S1 to
   S3 and no word-data converter; `ckd_cmos` is not wired to `clk`.
 - **Rework.** Moving `rx_top.spice` to this boundary and designing the CML
@@ -304,9 +322,27 @@ report pass with no limit declared, and duty is not measured at 625 MHz. It is
 sizing evidence, not a G2 result. The divider that produces the 625 MHz clock
 and the 32 RX sample-wire converters are still unsimulated.
 
-Whether HBT CML at 5 GHz with `npn13G2` and a 1.2 V ±10 % rail has the
-headroom for a stacked S4 mux plus tail source is **unsimulated** (depends on
-#3, DR-003). The 2.5, 1.25 and 0.625 GHz CML latches have the same dependency.
+*S4 mux evidence (2026-12-07).* Simulations cover the production 5 GHz HBT
+CML TX mux with `npn13G2` pairs, NMOS tail switches and the shared collector
+load return, driving the production predriver. The
+[23 November stress rerun](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
+covered 45 of 135 mux PVT points at 0.400 Vpp per clock input. At
+`ss_wcs`, 1.320 V and −40 °C its settled collector peak was 1.31848 V
+(1.52 mV below R3). The
+[1 December numerical check](../../sim/tx/records/20261201-005047-addc0c5-mux-vc-bound/record.md)
+tested solver sensitivity at that drive and corner.
+
+- At `ss_wcs`, 1.08 V and −40 °C, the production mux met the switching
+  criterion on **0 of 20 cycles** at 0.400 Vpp per clock input.
+  [3 December switching record](../../sim/tx/records/20261203-192946-4dd9cdc-cold-ckswing/record.md)
+  · [Open issue #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336)
+- At `ss_wcs`, 1.320 V and −40 °C, both collectors reached **1.32028 V**
+  at 0.300 Vpp per clock input against the **1.320 V** R3 ceiling.
+  [4 December collector-voltage record](../../sim/tx/records/20261204-092628-09ffe70-mux-r3-swing/record.md)
+  · [Open issue #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+The 2.5, 1.25 and 0.625 GHz CML stages and dividers still need their own
+headroom and switching evidence.
 
 ## Reconciliation with DR-001
 
@@ -320,6 +356,12 @@ unchanged. target-spec R2's pointer to this record is updated in the same change
 longer calls this record a proposal for the stage assignment, and says the 625 MHz
 CMOS assumption stays proposed. The rest of R2 is unchanged.
 
+Historical references to the first divided clock remain in the TX schematic
+generator (`design/tx/gen_schematics.py`, L187), its generated
+`design/tx/tx_lvl_cml2cmos.sch` (L4–L5) and DR-014's context. DR-014 also
+describes DR-001 as untouched at the time of that converter record. The
+reconciled DR-001 decision 3 is the partition reference for the rework.
+
 ## Revision history
 
 - 2026-11-02: first written, proposed.
@@ -330,7 +372,8 @@ CMOS assumption stays proposed. The rest of R2 is unchanged.
   clock and per-wire rates, the RX word formation, the state of the design and
   the DR-001 reconciliation. Decisions 2 to 4 are unchanged in substance; the
   dated notes under them record evidence that arrived after they were written.
-- 2026-12-07 (review fixes): "What is ratified" item 1 narrowed to the family
-  assignment and the converters-at-the-word-boundary rule (not the 625 MHz rate);
-  added the "CML power bound" section, derived from R16 rather than from a
-  simulated cell current; target-spec R2's pointer updated.
+- 2026-12-07 (review fixes): clarified the family assignment, converter
+  placement and detector-dependent wire count, and recorded the proposed 625 MHz
+  rate separately. Updated the R2 pointer and the cost baselines, derived the
+  CML allocation from R16, cited the S4 simulation evidence and specified the
+  RX capture alignment requirement.
