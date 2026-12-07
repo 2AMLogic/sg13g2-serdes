@@ -41,12 +41,15 @@ whenever a record carries a `ctle_tran` report.
 ## Records (append-only)
 
 **Current R9 result: the [December 7 rerun](records/20261207-070856-adfe6f6-rppd-corners/record.md)
-is a simulated `fail`.** It is the only record built with the width limit applied to both
-series terms (body and contact). The 27 library corners are in the 90–110 Ω window
-(`pad_ac_rppd` exit 0, 27/27), but `pad_ac_rppd_p11win` is `exit=3`, 5 of 6 channel-edge
-cases in. The governing hot, low-sheet edge simulates at **89.97 Ω at 125 °C, 0.03 Ω below
-the 90 Ω floor**, so the deterministic floor does not hold at this geometry
-(simulated, not measured). The global sheet-sigma run (`res_typ_stat`, 100 samples) spans
+is a simulated *indeterminate* at the 90 Ω floor, not a settled `fail`.** It is the only
+record built with the width limit applied to both series terms (body and contact), but
+the two terms use different width conventions (see its Erratum 2). The 27 library corners
+are in the 90–110 Ω window (`pad_ac_rppd` exit 0, 27/27); `pad_ac_rppd_p11win` is `exit=3`,
+5 of 6 channel-edge cases in. The governing hot, low-sheet edge simulates at 89.97 Ω at
+125 °C as built; under either self-consistent width convention it is 90.06–90.15 Ω, so the
+edge is **90.0 ± ≈0.2 Ω, indeterminate against the 90 Ω floor at the pinned v0.3.0 width
+offset** (simulated, not measured). The mixed-convention rerun that would settle it has
+not been run. The global sheet-sigma run (`res_typ_stat`, 100 samples) spans
 92.88–103.26 Ω on the nominal deck. **No valid differential local-mismatch statistic exists
 yet:** the mismatch figures first reported on December 7 graded the positive pad alone and
 are withdrawn by that record's Erratum; the corrected differential probe is in

@@ -170,3 +170,11 @@ per µm of width) stayed at the drawn width. Applying the width limit to both se
 [the December 7 record](../20261207-070856-adfe6f6-rppd-corners/record.md). The 27-corner
 library grid in this record is unaffected (its sections move `rsh_rppd` only and carry no
 width term). The original text above is left as written. Simulated, not measured.
+
+## Erratum 2 (2026-12-07, PR #247 review)
+
+The 89.97 Ω / `fail` figure cited in the Erratum above is itself qualified by Erratum 2 of
+[the December 7 record](../20261207-070856-adfe6f6-rppd-corners/record.md): it mixes two
+width conventions, and under either consistent one the edge is 90.06–90.15 Ω, i.e.
+indeterminate against the 90 Ω floor (90.0 ± ≈0.2 Ω). The 90.53 Ω `pass` in this record
+remains superseded. The original text above is left as written. Simulated, not measured.

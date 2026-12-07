@@ -213,3 +213,17 @@ The corrected bench has not yet been re-run: the batch submit on 2026-12-07 fail
 `batch_no_capacity` after the 600 s capacity wait (shared `BATCH_MAX_VCPU` full). The revised
 histogram and grade will be a new append-only record at the new bytes; until it exists, R9 has no
 valid differential mismatch statistic.
+
+## Erratum 2 (2026-12-07, PR #247 review)
+
+The grading of `pad_ac_rppd_p11win` above (`fail`, 89.97 Ω at 125 °C, "0.03 Ω below the
+floor") is qualified. The deck applies the p.11 width limit to the body term as a ratio to
+p.11's nominal effective width (`rsh_rppd = p11sheet*2.006/p11w`) but to the contact term
+against p.11's absolute edge width (`rzspec = 35e-6*2/p11w`): two conventions in one edge.
+Re-deriving to first order from this record's 125 °C split (31.18 Ω contact): absolute on
+both terms gives 90.146 Ω, relative on both gives 90.064 Ω, as built 89.970 Ω. The 0.03 Ω
+miss is smaller than the 0.30 % convention difference between the terms, so the sign of the
+`fail` is set by the inconsistency. The edge is **90.0 ± ≈0.2 Ω, indeterminate against the
+90 Ω floor** at the pinned v0.3.0 width offset; the unqualified `fail` and "deterministic
+floor does not hold" are withdrawn. No rerun was made. The original text above is left as
+written. Simulated, not measured.
