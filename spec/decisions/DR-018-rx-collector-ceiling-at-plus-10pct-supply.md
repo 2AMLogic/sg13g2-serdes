@@ -68,16 +68,21 @@ The limits are 1.320 V collector to ground, 1.4 V Vce and 1.0 V reverse Vbe.
 
 ## Consequences and prerequisites
 
-- **Open review findings (EE key at `501703f`), not re-derived here.** (1) At the
-  governing corner the latch tail transistor is reported saturated (Vce average
-  0.105 V, about 1 mA of the 2.4 mA emitter current as tail base current) at the
-  code-7 CTLE common mode of 0.742 V, so the cell is not cleanly current-steered there.
-  Stress and timing in this record are for that stated input common mode; raising it
-  or re-deriving at it is open. (2) The Context's Cbc-injection mechanism describes the
-  original design. In the revised latch the off-collector peak gain is shared between
-  the 95 Ω return and the slower 275 Ω pull-up; their separate contributions and the
-  sensitivity to edge rate were not isolated. (3) The R20 duty and quadrature results
-  use a 20 fF-only load without the switch-base load of the assembled RX.
+- **Operating point (measured; see the record's addendum).** At hbt_bcs/1.320 V/125 C,
+  at the 0.742 V code-7 CTLE common mode, both clock-steering tails are saturated
+  (`Qts` Vce average 0.105 V, base-collector +0.616 V; `Qth` Vce 0.427 V, +0.301 V) and
+  1.048 mA of the 2.404 mA tail current (44 %) leaves as base current from the clock
+  buffer. Every stress and timing figure here, and the 95/180 ohm sizing itself, is an
+  outcome at that bias and is **provisional** on it. Raising the latch input common mode
+  and re-running the 27-corner sizing is an open prerequisite; the 1.048 mA load is also
+  absent from the 20 fF-only R20 duty and quadrature results. Saturated-tail charge
+  storage as the cause of the nine 0.25 V misses is untested.
+- **Mechanism.** The 2x2 over return (0/95 ohm) and load (100/180 ohm) gives collector
+  peaks of 1.41862 / 1.30255 V (load 100 ohm) and 1.50481 / 1.31076 V (load 180 ohm). The
+  return is the dominant lever and the 180 ohm load restores speed. The 9.24 mV latch
+  margin is insensitive to data edge rate (<0.01 mV) and grows with added capacitance.
+  Ganged +/-14 % resistor skew moves it to 7.07 mV (-14 %) and 11.63 mV (+14 %).
+- The Context's Cbc-injection mechanism describes the original design.
 
 - Both latch polarities reached 0.10 V within 5.95–23.59 ps at every corner on the
   revised circuit. In the matched December runs, the count reaching 0.25 V on both
@@ -115,15 +120,14 @@ The limits are 1.320 V collector to ground, 1.4 V Vce and 1.0 V reverse Vbe.
   R8 pad sensitivity and R12 input jitter tolerance at the affected corners remain
   prerequisites for a receiver-performance claim. [Converter evidence and open work (#251)](https://github.com/2AMLogic/sg13g2-serdes/issues/251)
   · [Boundary decision (#253)](https://github.com/2AMLogic/sg13g2-serdes/issues/253)
-- **R3 closure on the revised RX is not claimed under resistor variation.** The
-  smallest schematic latch margin is 9.24 mV (driven CTLE 5.49 mV at 1.31451 V). Every
-  load and tail in the study is an ideal resistor, and the 27 corners vary HBT, CAP and
-  DIO only, so these margins carry no sheet-resistance skew or mismatch. The PDK's
-  `rsil` is an `r3_cmc` OSDI model that this flow does not simulate (`sim/rx/README.md`,
-  klayout-tools#3818), so the resistor-corner and Monte Carlo mismatch re-run that the
-  gf180-tmds-tx DR-0013 precedent requires for resistor-dependent claims could not be
-  done here. It is an open prerequisite for calling R3 met, alongside the items below.
-  The result stands only as: R3 holds at the 27 HBT/CAP/DIO corners with ideal resistors. Select resistor geometry and check resistor
+- **R3 closure on the revised RX is bounded, not complete, under resistor variation.**
+  The smallest schematic latch margin is 9.24 mV (driven CTLE 5.49 mV at 1.31451 V). Every
+  resistor is ideal because no resistor geometry is selected yet; this is a design
+  choice, not a tool gap (`rsil` loads via `osdi_preload`, klayout-tools#3818 is closed).
+  A ganged +/-14 % sheet skew at the four hbt_bcs/hbt_wcs x -40/125 C corners at 1.320 V
+  keeps the latch and clock buffers under 1.32 V (latch margin 7.07 mV at -14 %). The
+  driven CTLE's resistors, per-resistor mismatch and the gf180-tmds-tx DR-0013 `res_*`
+  corner and Monte Carlo re-run remain an open prerequisite for calling R3 met. The result stands only as: R3 holds at the 27 HBT/CAP/DIO corners with ideal resistors. Select resistor geometry and check resistor
   corners, mismatch and extracted parasitics before physical sign-off. Update the
   latch and clock layouts and rerun DRC and LVS.
 - The latch stress bench loads one clock pair with a latch and leaves 20 fF on every

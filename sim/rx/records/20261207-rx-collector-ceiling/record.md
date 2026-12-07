@@ -141,8 +141,8 @@ The ideal quadrature sines drive identical I/Q chains with 20 fF per phase. The 
 
 - **Attribution of the November comparison.** The November-to-December timing table changes two bench variables together: data common mode (fixed `0.8167 × VDD` to code-7 CTLE) and the transient step cap (default 2 ps to 0.1 ps). With baseline crossings of 1.6–5.0 ps at hbt_bcs/1.320V, that table is **unattributable** to the circuit change alone. Only the matched December original-to-revised comparison isolates the circuit.
 - **Missed 0.25 V crossings are failures.** Nine corners on both polarities never reach 0.25 V within 100 ps. They are reported as `pass_partial` only because `on_unreached` is null; read them as disclosed failures of the 100 ps requirement, eight of them at the −10 % supply rail.
-- **Ideal resistors.** All loads and tails are ideal and the 27 corners vary HBT, CAP and DIO only. The 9.24 mV latch and 5.49 mV driven-CTLE margins therefore carry no sheet-resistance or mismatch variation. `rsil` is an OSDI model that this flow cannot simulate (klayout-tools#3818), so that re-run is open.
-- **Tail saturation and clock load.** The EE key reports a saturated switch tail at hbt_bcs/1.320V/125C at the 0.742 V code-7 CTLE common mode. It was not re-derived here. The R20 results use 20 fF per output without the assembled RX's switch-base load.
+- **Ideal resistors.** All loads and tails are ideal `res` primitives and the 27 corners vary HBT, CAP and DIO only. This is a design choice (no resistor geometry is selected yet), not a tool gap: the PDK `rsil` model (`r3_cmc`, OSDI) loads with `osdi_preload` and klayout-tools#3818 is closed. The 9.24 mV latch and 5.49 mV driven-CTLE margins carry no mismatch. A ganged ±14 % sheet-resistance bound on the latch and clock buffer is in the [addendum](#addendum-2026-12-07-resistor-skew-bias-state-and-sensitivity); the driven CTLE's resistors and Monte Carlo mismatch are still open.
+- **Tail saturation and clock load.** At hbt_bcs/1.320V/125C both clock-steering tails are saturated, measured in the addendum (not merely reported by the EE key). The R20 results use 20 fF per output without the assembled RX's switch-base load, measured in the addendum as 1.048 mA.
 
 ## Reproduction
 
@@ -161,3 +161,45 @@ done
 ```
 
 The latch drives no level converter in this bench. Its changed output common mode and the missing decision crossings require loaded converter simulation before interface sign-off. Connected pad sensitivity and jitter tolerance remain open.
+
+## Addendum 2026-12-07: resistor skew, bias state and sensitivity
+
+Added in response to the Judge's changes-requested verdict at `17d1e3f`. Everything here is simulated, not measured. Archive: [`addendum-20261207.tar.gz`](addendum-20261207.tar.gz) (requests, decks, netlists, `report.json` per run, generator scripts). Same pins as above (PDK v0.3.0, klt 0.9.0 requests, ngspice 47 on the host).
+
+### Ganged resistor-sheet skew (±14 %)
+
+Every ideal resistor in `latch_cml.spice` and `clk_buf_quad.spice` (`Rsl`, `RLp/RLn`, `Rts/Rth`, clock `Rs*`, `RL*`, `Rt*`) scaled together by 0.86 / 1.00 / 1.14, the `rsil` sheet skew (6.02 / 7.00 / 7.98 Ω/sq, `cornerRES.lib`). Corners: hbt_bcs and hbt_wcs × −40 / 125 °C at 1.320 V, on the batch fleet. The ×1.00 run reproduces the recorded values exactly. All four corners pass at every scale (0.10 V and 0.25 V crossings, Vce and reverse Vbe limits included).
+
+| Worst collector-to-ground | ×0.86 | ×1.00 | ×1.14 |
+|---|---:|---:|---:|
+| Latch (hbt_bcs/125 °C) | 1.31293 V (margin 7.07 mV) | 1.31076 V (9.24 mV) | 1.30837 V (11.63 mV) |
+| Clock stage 1 (hbt_wcs/−40 °C) | 1.30289 V (17.11 mV) | 1.30223 V (17.77 mV) | 1.30165 V (18.35 mV) |
+| Clock stage 2 (hbt_bcs/−40 °C) | 1.30607 V (13.93 mV) | 1.30691 V (13.09 mV) | 1.30779 V (12.21 mV) |
+
+R3 holds across the ganged skew; the latch margin falls to 7.07 mV at −14 %. Not covered: driven-CTLE resistors, the other 23 corners, independent per-resistor mismatch and Monte Carlo, and PDK `rsil` geometry.
+
+### Measured bias state, hbt_bcs/1.320 V/125 °C, 2–3 ns
+
+| Quantity | CTLE-driven deck (input CM 0.7417 V) | Fixed-CM replay (0.738026 V) |
+|---|---:|---:|
+| `Qts` Vce avg / min | 0.1049 / 0.0389 V | 0.1030 / 0.0380 V |
+| `Qts` base–collector bias | +0.616 V | +0.618 V |
+| `Qth` Vce avg / B–C bias | 0.4268 V / +0.301 V | 0.4286 V / +0.299 V |
+| Tail emitter current | 2.404 mA | 2.400 mA |
+| Current reaching collectors | 1.356 mA | 1.353 mA |
+| Deficit (base current from the clock buffer) | **1.048 mA (44 %)** | 1.048 mA |
+
+Both tails are forward-biased base–collector, i.e. saturated; the cell is not current-steered at this corner. The recorded 0.2275 V `latch_xl_qts_vce_max` cannot show this. The stress and timing results above are outcomes at this bias. The 1.048 mA is a base-current load on `b0`/`b180` that the R20 duty and quadrature results (20 fF per phase only) do not include. That the nine 0.25 V misses stem from saturated-tail charge storage is a hypothesis, not tested here.
+
+### Mechanism split and sensitivity (CTLE-driven deck, same corner)
+
+Collector peak against return `Rsl` and load `RL` (revised circuit is 95 Ω / 180 Ω):
+
+| Rsl \ RL | 100 Ω | 180 Ω |
+|---|---:|---:|
+| 0 | 1.41862 V (original) | 1.50481 V |
+| 95 Ω | 1.30255 V (0.10 V crossing 89.9 ps) | 1.31076 V (revised) |
+
+The 95 Ω return is the dominant lever (−116 mV at 100 Ω, −194 mV at 180 Ω); raising the load alone makes the peak worse (+86 mV), and 180 Ω is what restores speed. A static argument from `v(vl)` at its maximum (1.3072 V, about 13 mV across `Rsl`) understates the return's effect and should not be used to split the 107 mV.
+
+Sensitivity of the 9.24 mV margin: 5 ps or 80 ps data edges change the latch peak by under 0.01 mV; 40 fF on each clock input gives 13.41 mV; 20 fF on each latch output gives 21.85 mV. The bench's unloaded outputs are the worst case, and extra capacitance only adds margin.

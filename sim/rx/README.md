@@ -169,4 +169,4 @@ by an Erratum in that record. The 5 mV collector margin is a sizing finding for 
 
 - `.meas` cards only (see above). Operating-point values use a two-point dummy dc sweep (`Vdmy`), differences go through `B` sources (ngspice caps `par()` at 99 calls per deck, klayout-tools#4218).
 - **No swing-relative threshold.** A `.meas` card cannot reference an earlier `.meas` result: `.meas tran vpk max v(q)` followed by `.meas tran t when v(q)='0.5*vpk'` fails with `Undefined parameter [vpk]` and aborts the whole deck (verified on ngspice 47), and `measurements[].expr` is refused by the fleet runner (klayout-tools#4217). Regeneration levels are therefore fixed absolute volts, with a floor level low enough that every corner crosses it.
-- The PDK resistors (`rsil`, `rppd`) are `r3_cmc` OSDI models and the PSP103 MOS models need OSDI, so neither is simulated (`sim/README.md`, klayout-tools#3818).
+- The PDK resistors (`rsil`, `rppd`) are `r3_cmc` OSDI models and simulate with `osdi_preload` (klayout-tools#3818 is fixed, see `sim/README.md`). `design/rx` instantiates ideal resistors, so no `res_*` corner acts on it until resistor geometry is chosen.
