@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "rtl/tests/test_top.py",
         "passed": true,
-        "content_hash": "sha256:006d19d09129f203304f0895de25b7de5bf129ff917c8212ed327fbcbc54a0d2"
+        "content_hash": "sha256:ed7bd1d630eb59cb5127bf1e47ab5e5979b59df3470e606e5f37d473669da6ed"
       },
       {
         "check": "present",
@@ -87,7 +87,7 @@
         "role": "testbench",
         "path": "sim/bench/link_bench.py",
         "passed": true,
-        "content_hash": "sha256:c06934c71ccfd5b7e00f4c3add59ae292f0a821d2c18c2723edab22637f24693"
+        "content_hash": "sha256:2e14acd2793fa044416331b8055aeb319b1ee183d1876d6ca75414903caff7e7"
       },
       {
         "check": "present",
