@@ -55,14 +55,18 @@ measured FAIL against a ratified number):
   stage-specific PVT post-layout STA or SPICE timing evidence for any
   serializer/deserializer stage proposed in CMOS (≥ 1.25 Gb/s/wire, including
   S1's 0.8 ns interval, or clocked at ≥ 1.25 GHz).
-- **R3**: the former 1.32 V collector-node ceiling equals the +10 % rail,
-  leaving no margin for overshoot on a rail-loaded collector.
-  BVCEO is a collector–emitter limit, so R3 is restated as Vce ≤ 1.26 V
-  (90 % of the 1.4 V `npn13G2` BVCEO, arithmetic) on every device at every corner,
-  transients included, with the reverse-Vbe ≤ 1.0 V clause unchanged. This is
-  option 3 of the TX collector-ceiling record (`DR-005-tx-collector-ceiling-at-plus-10pct-supply`),
+- **R3**: the 1.32 V collector-to-ground limit **stays** (operator ruling on
+  [#249](https://github.com/2AMLogic/sg13g2-serdes/issues/249#issuecomment-7110028031),
+  2026-11-23: keep R3 as written, redesign the over-limit nodes). A
+  collector-to-ground check cannot be replaced by a Vce trace, because the emitter
+  voltage varies. R3 adds, alongside it, per-device checks: Vce, reverse Vbe
+  (≤ 1.0 V, unchanged) and collector current. BVCEO is a collector–emitter limit,
+  so a candidate Vce ≤ 1.26 V (90 % of the 1.4 V `npn13G2` BVCEO, arithmetic) is
+  proposed as an additional check, not a substitute. This is option 3 of the TX
+  collector-ceiling record (`DR-005-tx-collector-ceiling-at-plus-10pct-supply`),
   which records it only as "the alternative the operator may choose". The
-  current decision defers the numerical margin for driven bases.
+  current decision defers that Vce margin for driven bases. **Any change to
+  the 1.32 V collector limit needs a superseding operator decision.**
 - **R9**: untrimmed `rppd` spans about −10.5 %/+11.8 % over the row's corners
   (PDK process spec p.11), outside ±10 %. The target becomes ±15 % untrimmed
   with no resistance-tolerance fallback proposed; ±10 % moves to stretch and needs
@@ -112,7 +116,7 @@ uses its own G1–G6 for the bounded tests and their stop conditions.
 | Gate | Row | What closes it |
 |---|---|---|
 | DR-017/G1 | R9 | A committed source for the `rppd` window (quoted PDK table or a derivation), plus an `rppd` model run on the RX side over resistor corners |
-| DR-017/G2 | R3 | Record transient Vce and reverse-Vbe peaks for every RX and TX HBT over PVT-full. Check the simultaneous device bias and current against the model ranges below. Closure also requires the operator’s input envelope and stress limits. |
+| DR-017/G2 | R3 | Grade every HBT collector node to ground against the operator's 1.32 V limit. Record transient Vce and reverse-Vbe peaks for every RX and TX HBT over PVT-full. Check the simultaneous device bias and current against the model ranges below. Closure also requires the operator’s input envelope and stress limits. |
 | DR-017/G3 | R2 | Identify the domain, clock and per-wire data rate of each stage. Provide stage-specific PVT post-layout STA or SPICE timing evidence for any serializer/deserializer stage proposed in CMOS (≥ 1.25 Gb/s/wire, including S1's 625 MHz DDR / 0.8 ns transfer interval, or clocked at ≥ 1.25 GHz) and for the level converter. The word operating point requires a separate disposition under validation-plan G3. A cell-level converter simulation covers neither word-domain STA nor the integrated seam. |
 | DR-017/G4 | R9 | An S-parameter or AC record of termination plus extracted pad for SDD11 to 5 GHz (pad capacitance now exists in DR-012 for R18) |
 | R4 loaded swing | R4 | Demonstrate at least 500 mVppd into 100 Ω with the R18 pad model on PRBS-7 across PVT-full. |
@@ -125,7 +129,17 @@ The highest Vce in the per-device table was 1.0716 V on the FFE driver’s
 `mux2to1_cml` have stress results at 45 of the 135 PVT-full points. Two
 of those points lacked a rising-edge crossing but still returned stress values.
 The erratum gives a mux collector peak of 1.31848 V to ground (1.5 mV below
-the former 1.32 V ceiling). The TX `ffe_en` and `tx_lvl_cml2cmos` cells
+the operator's 1.32 V collector limit) at `ss_wcs`, 1.320 V, −40 °C with
+**0.400 Vpp per clock input**. That is a passing drive point only.
+**Simulated R3 failure at 0.300 Vpp per input:** at the same process, supply and
+temperature, the committed refinement exceeds 1.32 V at all three solver
+settings; the finest run reports **1.32028 V on both mux collectors** over
+6–10 ns (headroom −0.32 mV at the base setting). Cold `sf_typ` at 0.175 Vpp reads
+1320.01 mV at the fine setting, a sign that depends on solver settings. These are
+simulated results, not measured. Design correction or operator disposition is
+tracked in [#338](https://github.com/2AMLogic/sg13g2-serdes/issues/338); G2 stays
+open and no limit is relaxed here.
+[Mux R3 swing record](../../sim/tx/records/20261204-092628-09ffe70-mux-r3-swing/record.md) The TX `ffe_en` and `tx_lvl_cml2cmos` cells
 contain no HBT, so R3 Vce applies to neither cell.
 [TX Vce record and erratum](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
 
@@ -207,7 +221,10 @@ datasheet figure was the only one it could fetch; and DR-011 records that the
 candidate CDR meets the 0.15 mask at 30 MHz with the weakest margin on slew
 (1.36× at 0.3 MHz) while other candidates fall below the mask, so a 4× tighter
 target is not supported by any current record. Whether to accept R12 as a
-target with that rationale, or to raise it, is the operator's call. The key also
+target with that rationale, or to raise it, is the operator's call. **Question for the operator:** which receiver stress case
+(for example a named jitter-tolerance use case, a retimer-style SJ mask, or the
+CH-A/CH-B channels alone) justifies keeping 0.15 UIpp above 10 MHz? Evidence: DR-011's
+simulated CDR margins above. The key also
 notes that 10.0 Gb/s does not interoperate with 10.3125 Gb/s (10GBASE-R) gear;
 R1 is unchanged and the 10 Gb/s figure is the repo's declared target.
 
@@ -225,6 +242,12 @@ no row is relaxed.
   (target-spec status line, R2, R3, R9, the breakdown note, the `spec/README.md`
   index). Citations of `DR-015` in `spec/clock-requirement.md` and `sim/tx/README.md`
   mean the mux-clock-swing record and are untouched.
+- **Judge round on `a043c47` (R3 collector limit).** R3, the breakdown note and
+  this record restore the operator's 1.32 V collector-to-ground limit (#249 ruling)
+  beside the proposed Vce, reverse-Vbe and current checks; changing it needs a
+  superseding operator decision. DR-017/G2 now discloses the simulated R3 failure at
+  0.300 Vpp per mux clock input (1.32028 V, [#338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)).
+  The R12 question is carried to the operator (see the market-key section).
 - **DR-017/G2 disclosure.** Gate DR-017/G2 now compares the driven Vce figure with the candidate 1.26 V bound
   (see DR-017/G2) and cites the updated TX Vce record and erratum.
 - **Companion document.** `spec/validation-plan.md` said there is no completed
@@ -305,9 +328,10 @@ ratified by this PR; DR-001 to DR-004 and `spec/channel/` are unchanged since
   16:1 table on stage assignments. DR-001 §Decision 4’s 16-bit word at 625 MHz
   is also excluded under the R2 deferral below. DR-003 §Decision ("no collector node may
   exceed 1.32 V", 94 % of BVCEO) and its Consequences line ("A CML rail above
-  1.32 V needs a superseding record") still carry the old ceiling; R3 as revised
-  supersedes that node-to-ground criterion with per-device stress extraction.
-  The candidate 1.26 V ceiling is deferred below. DR-003 is append-only
+  1.32 V needs a superseding record") still state that 1.32 V ceiling as DR-003's own decision; R3 as revised
+  keeps that node-to-ground criterion (1.32 V, operator ruling on #249) and adds
+  per-device stress extraction beside it. The candidate 1.26 V Vce ceiling is
+  deferred below. DR-003 is append-only
   and is not edited in place. DR-003's claim that the stack (tail + pair + load)
   fits 1.2 V CML at 0.3–0.5 Vppd is excluded from ratification. At 1.08 V the
   RX latch regenerates but misses its 0.25 V decision level in six corners.
@@ -322,13 +346,15 @@ routed setup and hold closure across the specified corners at 1.6 ns. The
 DDR stages, divided clock path and level conversion each retain their own
 timing evidence requirement under DR-017/G3.
 
-**R3 numerical ceiling: deferred to the operator.** Ratifying R3 adopts the
-per-device stress and model-validity checks in DR-017/G2 and the corner set.
-The 1.26 V candidate remains outside this ratification. Three
+**R3: collector limit kept; additional Vce ceiling deferred to the operator.**
+Ratifying R3 keeps the 1.32 V collector-to-ground limit (operator ruling on #249)
+and adopts the per-device stress and model-validity checks in DR-017/G2 and the
+corner set. Any change to the 1.32 V limit needs a superseding operator decision;
+this record makes none. The 1.26 V Vce candidate remains outside this ratification. Three
 choices await the operator and are not made by an agent: (a) the maximum in-scope
 RX input swing (the 800 mVppd, zero-loss drive that reaches 1.309 V at
 `hbt_wcs`/1.320 V/−40 °C, or a smaller envelope); (b) whether the 90 % derating of
-open-base BVCEO applies to driven bases; (c) the ceiling itself and any
+open-base BVCEO applies to driven bases; (c) the additional Vce ceiling itself and any
 low-rail headroom floor. Until they are set, DR-017/G2 stays open and R3 stays target
 only. Once set, a driven-input Vce above the chosen ceiling inside the chosen
 envelope **fails DR-017/G2**: the fix is a design change or a superseding record, not a
@@ -337,7 +363,7 @@ relaxed R3, and the failing corner and device are cited in the DR-017/G2 record.
 This record does **not** ratify: any measured or simulated result, any BER or eye
 figure (never "measured", DR-002), DR-005 to DR-016 (including DR-015's
 0.4 Vpp/side loaded-mux swing bound in `clock-requirement.md`), or any numeric
-target change other than the R3 (Vce ≤ 1.26 V, with the deferral above) and R9
+target change other than the R3 (additional per-device checks and the deferred Vce candidate, with the 1.32 V collector limit kept) and R9
 (±15 % untrimmed target, no resistance-tolerance fallback, ±10 % trimmed stretch,
 SDD11 ≤ −8 dB fallback kept) proposals above. Apart from the R2,
 R3 and R9 corrections above, no parameter-table target, corner, fallback or
