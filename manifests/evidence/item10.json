@@ -52,14 +52,14 @@
         "role": "hygiene",
         "path": "scripts/analog-cell-evidence-lib.sh",
         "passed": true,
-        "content_hash": "sha256:0f6e6cf7cf6eb3e8c8b05c23de9599f376f4e440c80c422f202a2f2eff3e7260"
+        "content_hash": "sha256:ab7e47f9a2d0b38b699c9ba6a1d9d24c14b60d9def47497f17be75d99581b416"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:d09c9a28a9f50e67f82d2fd0106fbba0a522d5089805232cb0c3390780290e76"
+        "content_hash": "sha256:3740c3f0058afd7b2f75f021faa606248f401a42f3eb30d9c0355e0c3850f54c"
       },
       {
         "check": "present",
