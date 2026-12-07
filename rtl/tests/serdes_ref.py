@@ -171,10 +171,11 @@ class CdrFilter:
 
     The integrator `fint` carries `frac` fractional bits (frequency step ki * 2^-frac LSB
     per vote) and takes one step per `decim` accepted words, from the vote accumulator;
-    `freq` (the RTL freq_o port, two clocks later) is its whole-LSB view. The integrator
-    result reaches the phase accumulator three clocks after the group-closing word, so
-    a word's phase sum adds the frequency as it was three clocks earlier. The RTL shows
-    pi_code / freq_o / freq_sat two clocks after the model."""
+    `freq` (the RTL freq_o port, three clocks later) is its whole-LSB view. The vote sum
+    and the integrator adder are pipelined, so the integrator result reaches the phase
+    accumulator four clocks after the group-closing word: a word's phase sum adds the
+    frequency as it was four clocks earlier. The RTL shows pi_code two clocks and
+    freq_o / freq_sat three clocks after the model."""
 
     def __init__(self, kp=8, ki=1, fmax=1023, phase_init=0x2000, frac=6, decim=16):
         self.kp, self.ki, self.fmax, self.phase_init = kp, ki, fmax, phase_init
@@ -184,7 +185,7 @@ class CdrFilter:
     def clear(self):
         self.phase, self.fint, self.sat = self.phase_init, 0, False
         self.acc, self.cnt = 0, 0
-        self.fq = [0, 0, 0]            # integrator value the phase sum adds now, and the next two clocks
+        self.fq = [0] * 4              # integrator value the phase sum adds now, and the next three clocks
 
     @property
     def freq(self):

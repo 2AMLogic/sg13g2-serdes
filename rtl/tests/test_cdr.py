@@ -17,14 +17,14 @@ import serdes_ref as ref
 WORD_UI = 16
 LSB_PER_UI = 16384 / 2            # one clock period = 2 UI (half rate)
 
-LAG = 2            # pi_code (F2, F3) and freq_o / freq_sat (integrator stages A, B)
-                   # trail the model by two clocks
+PI_LAG = 2         # pi_code (F2, F3) trails the model by two clocks ...
+FREQ_LAG = 3       # ... freq_o / freq_sat (vote sum V2, integrator stages A, B) by three
 RESET = (0x40, 0, 0)
 hist = []          # model (pi_code, freq, sat) after each clock, oldest first
 
 
 async def setup(dut, **inp):
-    hist[:] = [RESET] * (LAG + 1)
+    hist[:] = [RESET] * (FREQ_LAG + 1)
     dut.clear.value = 0
     dut.en.value = 1
     dut.hold.value = 0
@@ -41,13 +41,13 @@ def sgn(sig):
 async def step(dut, m, corr, valid=1, acc=None, check=True):
     """One clock with `corr` driven. `acc` says whether the RTL accepts the word (default: a valid
     word, en high, hold low); the model advances exactly as the RTL does. Outputs are compared with
-    the model's values LAG clocks back."""
+    the model's PI_LAG / FREQ_LAG clocks back."""
     dut.corr.value = corr
     dut.corr_valid.value = valid
     await FallingEdge(dut.clk)
     if int(dut.clear.value):            # clear flushes the pipeline: outputs are at reset value now
         m.clear()
-        hist[:] = [RESET] * (LAG + 1)
+        hist[:] = [RESET] * (FREQ_LAG + 1)
     else:
         if acc is None:
             acc = valid
@@ -55,7 +55,7 @@ async def step(dut, m, corr, valid=1, acc=None, check=True):
         hist.append((m.pi_code, m.freq, int(m.sat)))
     if check:
         got = (int(dut.pi_code.value), sgn(dut.freq_o), int(dut.freq_sat.value))
-        want = hist[-1 - LAG]
+        want = (hist[-1 - PI_LAG][0],) + hist[-1 - FREQ_LAG][1:]
         if got != want:
             bu.fail("model", f"pi/freq/sat got {got}, want {want}")
 
@@ -98,14 +98,14 @@ async def random_votes_match_model(dut):
 
 
 @cocotb.test()
-async def group_boundary_frequency_arrives_three_clocks_late(dut):
+async def group_boundary_frequency_arrives_four_clocks_late(dut):
     """DR-011 boundary rule. Sixteen accepted votes of -4 close the first group: the
-    integrator takes -64 (2^-6 LSB units, freq_o -1). The RTL's integrator adder is a
-    two-stage pipeline behind the vote sum, so the phase accumulator adds the frequency
-    as it was three clocks earlier: words 17 and 18 still add 0 (phase 8192 - 16*32 =
-    7680, pi_code 60), and word 19 is the first to add -1 (7679, pi_code 59). Adding
-    the just-updated frequency on word 16 (the DR-011 sweep model's ArchFilter rule)
-    would give 7679 / 59 three words earlier; these numbers pin the RTL's rule."""
+    integrator takes -64 (2^-6 LSB units, freq_o -1). The RTL's vote sum and integrator
+    adder are pipelined, so the phase accumulator adds the frequency as it was four
+    clocks earlier: words 17, 18 and 19 still add 0 (phase 8192 - 16*32 = 7680, pi_code
+    60), and word 20 is the first to add -1 (7679, pi_code 59). Adding the just-updated
+    frequency on word 16 (the DR-011 sweep model's ArchFilter rule) would give 7679 / 59
+    four words earlier; these numbers pin the RTL's rule."""
     await setup(dut)
     m = ref.CdrFilter()
     expect_t("defaults", (m.kp, m.ki, m.fmax, m.frac, m.decim), (8, 1, 1023, 6, 16), "reference defaults")
@@ -114,17 +114,18 @@ async def group_boundary_frequency_arrives_three_clocks_late(dut):
     expect_t("boundary", (m.phase, m.pi_code, m.fint, m.freq, m.sat), (7680, 60, -64, -1, False),
              "model after the closing word")
     expect_t("boundary", outputs(dut), (60, 0, 0), "RTL at the closing word's clock edge: freq_o still 0")
-    for want in (7680, 7680, 7679):       # words 17, 18: the phase sum still adds 0; word 19: -1
-        await step(dut, m, 0)             # step() also checks freq_o: -1 from two clocks after the close
+    for want in (7680, 7680, 7680, 7679):  # words 17-19: the phase sum still adds 0; word 20: -1
+        await step(dut, m, 0)              # step() also checks freq_o: -1 from three clocks after the close
         expect_t("arrival", (m.phase, m.pi_code), (want, want >> 7), "model, zero votes after the close")
-    await idle(dut, m, LAG)
+    await idle(dut, m, PI_LAG)
     expect_t("arrival", outputs(dut), (59, -1, 0), "RTL once the integrator step has reached the phase")
 
 
 @cocotb.test()
 async def decimation_counts_accepted_words_only(dut):
     """The integral path updates once per 16 ACCEPTED words: held and invalid words
-    do not advance the vote accumulator or the group count."""
+    do not advance the vote accumulator or the group count. freq_o reads -1 three
+    clocks after the closing word whatever came in between."""
     await setup(dut)
     m = ref.CdrFilter()
     for _ in range(8):
@@ -143,7 +144,7 @@ async def decimation_counts_accepted_words_only(dut):
         bu.fail("decim", f"integrator moved after 15 accepted words: {m.fint}")
     await step(dut, m, -4)
     bu.expect("decim", m.fint, -64, "integrator after the 16th accepted word")
-    await idle(dut, m, LAG)
+    await idle(dut, m, FREQ_LAG)
     expect_t("decim", outputs(dut), (60, -1, 0), "RTL after the closing word")
 
 
@@ -156,7 +157,7 @@ async def freq_o_is_the_whole_lsb_view(dut):
     for c in (1, -1, -1):
         for _ in range(16):
             await step(dut, m, c)
-        await idle(dut, m, LAG)
+        await idle(dut, m, FREQ_LAG)
         bu.expect("freq_o", sgn(dut.freq_o), m.freq, f"freq_o with fint {m.fint}")
     expect_t("freq_o", (m.fint, sgn(dut.freq_o), int(dut.freq_sat.value)), (-16, -1, 0), "floor view")
 
@@ -174,19 +175,19 @@ async def saturation_and_recovery(dut):
     for _ in range(16):
         await step(dut, m, 16)
     expect_t("rail+", (m.freq, m.fint, m.sat), (1023, 1023 << 6, True), "clamped at +FMAX")
-    await idle(dut, m, LAG)
+    await idle(dut, m, FREQ_LAG)
     if sgn(dut.freq_o) != 1023 or not int(dut.freq_sat.value):
         bu.fail("saturate+", f"RTL at the rail: {outputs(dut)}")
     for _ in range(16 * 512):
         await step(dut, m, -16)
     expect_t("rail-", (m.freq, m.fint, m.sat), (-1023, -(1023 << 6), True), "clamped at -FMAX")
-    await idle(dut, m, LAG)
+    await idle(dut, m, FREQ_LAG)
     if sgn(dut.freq_o) != -1023 or not int(dut.freq_sat.value):
         bu.fail("saturate-", f"RTL at the rail: {outputs(dut)}")
     for _ in range(16):                # recover: sat clears with the first group inside the clamp
         await step(dut, m, 1)
     expect_t("recover", (m.freq, m.sat), (-1023, False), "off the rail, sat clear")
-    await idle(dut, m, LAG)
+    await idle(dut, m, FREQ_LAG)
     if sgn(dut.freq_o) != -1023 or int(dut.freq_sat.value):
         bu.fail("recover", f"RTL off the rail: {outputs(dut)}")
 
@@ -210,15 +211,16 @@ async def hold_clear_enable(dut):
     await step(dut, m, 4)
     dut.clear.value = 0
     bu.expect("clear", int(dut.pi_code.value), 64, "pi_code after clear")
-    await idle(dut, m, 2 * LAG)
+    await idle(dut, m, PI_LAG + FREQ_LAG)
     if outputs(dut) != RESET:
         bu.fail("clear", f"outputs after clear: {outputs(dut)}")
 
 
 @cocotb.test()
 async def clear_flushes_the_integral_pipeline(dut):
-    """`clear` one clock after a group-closing word, with the integrator's stages A
-    and B still in flight: nothing lands, and the next group needs 16 fresh words."""
+    """`clear` one clock after a group-closing word, with the vote sum's V2 and the
+    integrator's stages A and B still in flight: nothing lands, and the next group
+    needs 16 fresh words."""
     await setup(dut)
     m = ref.CdrFilter()
     for _ in range(16):
@@ -229,11 +231,11 @@ async def clear_flushes_the_integral_pipeline(dut):
     dut.clear.value = 0
     for _ in range(15):
         await step(dut, m, 8)
-    await idle(dut, m, LAG)
+    await idle(dut, m, FREQ_LAG)
     if sgn(dut.freq_o) != 0 or int(dut.freq_sat.value):
         bu.fail("clear-flush", f"integrator after clear and 15 words: {outputs(dut)}")
     await step(dut, m, 8)
-    await idle(dut, m, LAG)
+    await idle(dut, m, FREQ_LAG)
     bu.expect("clear-flush", sgn(dut.freq_o), 2, "freq_o after the first full group (16*8/64)")
 
 

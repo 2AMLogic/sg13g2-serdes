@@ -16,12 +16,12 @@
 //       acc <- 0 ; cnt <- 0
 //   phase <- phase + KP * corr + (fint_old >> FRAC)  (mod 2^14) phase accumulator
 //   pi_code = phase[13:7]                               7-bit phase-interpolator code
-// fint is the integrator in 2^-FRAC LSB units (17 b signed at FRAC = 6). The integral
-// path is a two-stage pipeline behind the vote sum, so fint_old, the frequency the
-// phase accumulator adds, is the integrator as it was three clocks earlier: a group's
-// integral step first reaches the phase accumulator three clocks after the
-// group-closing word (the boundary rule; test_cdr.py pins it). The integrator adder
-// is thereby kept out of the phase adder's path.
+// fint is the integrator in 2^-FRAC LSB units (17 b signed at FRAC = 6). The
+// vote sum and the integrator adder are pipelined and kept out of the phase
+// adder's path, so fint_old, the frequency the phase accumulator adds, is the
+// integrator as it was four clocks earlier: a group's integral step first
+// reaches the phase accumulator four clocks after the group-closing word (the
+// boundary rule; test_cdr.py pins it).
 // phase wraps modulo one 5 GHz clock period (half-rate: 2 UI), so the 128 PI
 // codes cover 360 deg. One phase LSB = 1/16384 clock period. A frequency offset
 // of f ppm moves the data phase by 16 UI * f * 1e-6 per word = 0.131 * f phase
@@ -35,16 +35,18 @@
 //
 // Pipelined for the 1.6 ns word clock (DR-005 option 1, issue #36). The
 // arithmetic is unchanged; only WHEN each result appears moves:
-//   F1  vote accumulation and group count; the low half of the phase increment
-//       t = KP*corr + freq_o (freq_o as it stands at the start of the word)
-//   A   integrator low 11 bits: fr[10:0] + (KI*acc)[10:0], carry registered
+//   V1  vote accumulator low 5 bits += corr[4:0] (carry registered); group
+//       count; the low half of the phase increment t = KP*corr + freq_o
+//   V2  vote accumulator upper bits += carry - sign (a +-1 toggle); on the
+//       clock after a group close the complete group sum goes to vg
+//   A   integrator low 11 bits: fr[10:0] + (KI*vg)[10:0], carry registered
 //   B   integrator top bits (a +-1 toggle) and the clamp; fr and freq_sat land
 //   F2  low 7 phase bits += t[6:0] (carry registered); t's high half
 //   F3  high 7 phase bits (= pi_code) += t[13:7] + carry          -> pi_code at +3
-// pi_code and freq_o are the model's values delayed by 2 clocks (the integral
-// path's stages A and B advance every clock, whether or not later words are
-// accepted, and so does the model's pipeline). A `hold` takes effect on words
-// not yet accepted by F1; words already in flight still land; `clear` flushes
+// pi_code is the model's value delayed by 2 clocks and freq_o / freq_sat by 3
+// (V2, A and B advance every clock, whether or not later words are accepted,
+// and so does the model's pipeline). A `hold` takes effect on words not yet
+// accepted by V1; words already in flight still land; `clear` flushes
 // everything. Parameters: KI 0 or 1; FRAC >= 1 when KI = 1; DECIM 2..64 (with
 // DECIM = 1 the next group's stage A would share a cycle with this group's
 // stage B).
@@ -83,10 +85,14 @@ module serdes_cdr_filter #(
 
     reg [6:0] ph_hi, ph_lo;             // phase = {ph_hi, ph_lo}
     reg signed [FW-1:0] fr;             // fint: integrator, 2^-FRAC LSB units, |fr| <= LIM
-    reg signed [11:0] va;               // vote accumulator: sum of the current group's corr (|.| <= 16*DECIM)
-    reg [VCW-1:0] vc;                   // accepted words in the current group
-    reg signed [11:0] vg;               // F1 -> A: the group sum at the closing word
-    reg                vb;              // F1 -> A: that word closed a group
+    reg  [4:0]         vlo;             // vote accumulator, low 5 bits of the running group sum
+    reg signed [6:0]   vhi;             // ... its upper bits: the sum is {vhi, vlo}, |.| <= 16*DECIM
+    reg                vca, vsa;        // V1 -> V2: carry out of the low add, sign of corr
+    reg                vv;              // V1 -> V2 valid (the previous clock accepted a word)
+    reg [VCW-1:0]      vc;              // accepted words in the current group
+    reg                vcr;             // the previous clock's word closed a group
+    reg signed [11:0]  vg;              // V2 -> A: the group sum
+    reg                vb;              // V2 -> A valid
     reg [10:0]         fa;              // A -> B: low 11 bits of fr + KI*vg
     reg                fc;              // A -> B: carry out of that sum
     reg                vsg;             // A -> B: sign of KI*vg
@@ -94,7 +100,7 @@ module serdes_cdr_filter #(
     // phase increment t = KP*corr + freq_o, built in two halves
     reg [6:0]  tl_r;                    // F1 -> F2: t[6:0]
     reg        tc_r;                    // F1 -> F2: carry out of t[6:0]
-    reg signed [10:0] tf_r;             // F1 -> F2: old freq_o (for t's high half)
+    reg signed [10:0] tf_r;             // F1 -> F2: freq_o at this word (for t's high half)
     reg  [5:0] tk_r;                    // F1 -> F2: corr
     reg  [6:0] th_r;                    // F2 -> F3: t[13:7]
     reg        pc_r;                    // F2 -> F3: carry out of ph_lo + t[6:0]
@@ -107,47 +113,25 @@ module serdes_cdr_filter #(
 
     wire acc = en && !hold && corr_valid;
 
-    // a[11:6] : a[5:0] + b (6 b signed): the low 6 bits add; the upper 6 bits
-    // move by (carry - sign of b) in {-1, 0, +1} through flop-only toggle
-    // masks, so the late carry sees two gates.
-    function [11:0] addcs(input [5:0] ah, input [5:0] al, input [5:0] b);
-        reg [5:0] fs;
-        reg [5:0] gg, pp, tp, tm, nh;
-        reg       c6, bs, dp, dm;
-        integer   i;
-        begin
-            fs = al + b;
-            gg = al & b;
-            pp = al | b;
-            c6 = gg[5] | (pp[5] & gg[4]) | (pp[5] & pp[4] & gg[3]) |
-                 (pp[5] & pp[4] & pp[3] & gg[2]) | (pp[5] & pp[4] & pp[3] & pp[2] & gg[1]) |
-                 (pp[5] & pp[4] & pp[3] & pp[2] & pp[1] & gg[0]);
-            bs = b[5];
-            dp = c6 & ~bs;
-            dm = ~c6 & bs;
-            for (i = 0; i < 6; i = i + 1) begin
-                tp[i] = (i == 0) ? 1'b1 : (&(ah | (6'h3F << i)));
-                tm[i] = (i == 0) ? 1'b1 : ~(|(ah & ~(6'h3F << i)));
-                nh[i] = ah[i] ^ ((dp & tp[i]) | (dm & tm[i]));
-            end
-            addcs = {nh, fs};
-        end
-    endfunction
+    // V1: low 5 bits of the vote sum. The clock after a group close the sum restarts
+    // from 0 (vcr), so that word adds corr to 0.
+    wire       close = (vc == DECIM - 1);             // this accepted word completes a group
+    wire [4:0] vlo_e = vcr ? 5'd0 : vlo;
+    wire [5:0] vsum  = {1'b0, vlo_e} + {1'b0, corr[4:0]};
 
-    // carry out of a 6-bit unsigned add, as a parallel prefix
-    function co6(input [5:0] a, input [5:0] b);
-        reg [5:0] gg, pp;
-        begin
-            gg = a & b;
-            pp = a | b;
-            co6 = gg[5] | (pp[5] & gg[4]) | (pp[5] & pp[4] & gg[3]) |
-                  (pp[5] & pp[4] & pp[3] & gg[2]) | (pp[5] & pp[4] & pp[3] & pp[2] & gg[1]) |
-                  (pp[5] & pp[4] & pp[3] & pp[2] & pp[1] & gg[0]);
+    // V2: upper bits of the vote sum move by (carry - sign of corr) in {-1, 0, +1}
+    // through flop-only toggle masks.
+    wire        vinc = vca & ~vsa;
+    wire        vdec = ~vca & vsa;
+    wire [6:0]  vhi_n;
+    genvar gj;
+    generate
+        for (gj = 0; gj < 7; gj = gj + 1) begin : g_vhi
+            wire tp = (gj == 0) ? 1'b1 : &(vhi | (7'h7F << gj));     // the increment reaches bit gj
+            wire tm = (gj == 0) ? 1'b1 : ~(|(vhi & ~(7'h7F << gj)));  // the decrement borrows into bit gj
+            assign vhi_n[gj] = vhi[gj] ^ ((vinc & tp) | (vdec & tm));
         end
-    endfunction
-
-    wire [11:0] va_n = addcs(va[11:6], va[5:0], corr[5:0]);
-    wire        close = (vc == DECIM - 1);             // this accepted word completes a group
+    endgenerate
 
     // stage A: fr[10:0] + st[10:0]; low 6 bits ripple, upper 5 bits carry-selected on c6
     wire [11:0] st = KI ? vg : 12'd0;
@@ -185,6 +169,18 @@ module serdes_cdr_filter #(
     wire over_p = (eTH & inc) | ((eTH & d0 | eTHM1 & inc) & fa_c);
     wire over_n = (eTL & dec) | ((eTL & d0 | eTLP1 & dec) & fa_z);
 
+    // carry out of a 6-bit unsigned add, as a parallel prefix
+    function co6(input [5:0] a, input [5:0] b);
+        reg [5:0] gg, pp;
+        begin
+            gg = a & b;
+            pp = a | b;
+            co6 = gg[5] | (pp[5] & gg[4]) | (pp[5] & pp[4] & gg[3]) |
+                  (pp[5] & pp[4] & pp[3] & gg[2]) | (pp[5] & pp[4] & pp[3] & pp[2] & gg[1]) |
+                  (pp[5] & pp[4] & pp[3] & pp[2] & pp[1] & gg[0]);
+        end
+    endfunction
+
 `ifndef SYNTHESIS
     initial begin
         if (KI < 0 || KI > 1) begin
@@ -206,25 +202,39 @@ module serdes_cdr_filter #(
         if (!rst_n || clear) begin
             ph_hi <= PHASE_INIT[13:7]; ph_lo <= PHASE_INIT[6:0];
             fr <= {FW{1'b0}}; freq_sat <= 1'b0;
-            va <= 12'sd0; vc <= {VCW{1'b0}}; vg <= 12'sd0; vb <= 1'b0;
-            fa <= 11'sd0; fc <= 1'b0; vsg <= 1'b0; v3 <= 1'b0;
+            vlo <= 5'd0; vhi <= 7'sd0; vca <= 1'b0; vsa <= 1'b0; vv <= 1'b0;
+            vc <= {VCW{1'b0}}; vcr <= 1'b0; vg <= 12'sd0; vb <= 1'b0;
+            fa <= 11'd0; fc <= 1'b0; vsg <= 1'b0; v3 <= 1'b0;
             tl_r <= 7'd0; tc_r <= 1'b0; tf_r <= 11'sd0; tk_r <= 6'd0;
             th_r <= 7'd0; pc_r <= 1'b0; v1 <= 1'b0; v2 <= 1'b0;
         end else begin
-            // F1
+            // V1
             v1 <= acc;
+            vv <= acc;
+            vcr <= acc && close;
             if (acc) begin
-                va <= close ? 12'sd0 : va_n;
+                vlo <= vsum[4:0]; vca <= vsum[5]; vsa <= corr[5];
                 vc <= close ? {VCW{1'b0}} : vc + 1'b1;
-                vg <= va_n; vb <= close;
                 kc = KP * corr;
                 t_lo = {1'b0, kc[6:0]} + {1'b0, freq_o[6:0]};
                 tl_r <= t_lo[6:0]; tc_r <= t_lo[7];
                 tf_r <= freq_o; tk_r <= corr;
+            end else if (vv && vcr) begin
+                vlo <= 5'd0;                           // no word this clock: the sum still restarts
+            end
+            // V2
+            vb <= vv && vcr;
+            if (vv) begin
+                if (vcr) begin
+                    vg <= {vhi_n, vlo};                // the completed group sum
+                    vhi <= 7'sd0;
+                end else begin
+                    vhi <= vhi_n;
+                end
             end
             // stage A
-            v3 <= v1 && vb;
-            if (v1 && vb) begin
+            v3 <= vb;
+            if (vb) begin
                 {fc, fa} <= {c11, sa_h, sa_l};
                 vsg <= st[11];
             end
