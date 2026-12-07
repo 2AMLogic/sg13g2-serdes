@@ -15,6 +15,14 @@ import re
 import sys
 
 out = pathlib.Path(sys.argv[1])
+# Recorded results are append-only evidence: a published record carries dated
+# `## Erratum` paragraphs this renderer cannot regenerate, so re-rendering over
+# one would silently drop them (and restore withdrawn figures). Refuse before
+# any output is touched; render a new record directory for a rerun instead.
+_existing = out / "record.md"
+if _existing.exists() and re.search(r"^## Erratum", _existing.read_text(), re.M):
+    sys.exit(f"make_record_rppd.py: refusing to overwrite {_existing}: it carries Erratum "
+             "section(s). Records are append-only; render a rerun into a new directory.")
 rx = out.parent.parent
 repo = rx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))

@@ -53,7 +53,8 @@ once the ≈0.70 Ω first-order local-mismatch estimate and the unbounded length
 (≈1.2 Ω differential per 10 nm, 2.0 %/10 nm of a 29.4 Ω/side body) are counted, and the
 MOS corner axis is unswept (simulated, not measured). The consistent-convention rerun
 that would settle the artifact (#345) has not been run. The global sheet-sigma run (`res_typ_stat`, 100 samples) spans
-92.88–103.26 Ω on the nominal deck. **No valid differential local-mismatch statistic exists
+92.88–103.26 Ω on the nominal deck (a hot nominal population, not margin at the low-sheet edge; PDK first-order
+mismatch scale ≈0.53 Ω 1σ differential in the source note). **No valid differential local-mismatch statistic exists
 yet:** the mismatch figures first reported on December 7 graded the positive pad alone and
 are withdrawn by that record's Erratum; the corrected differential probe is in
 `pad_ac_rppd_mm`, and its rerun is pending fleet capacity (`batch_no_capacity`).

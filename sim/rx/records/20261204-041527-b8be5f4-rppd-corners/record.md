@@ -178,3 +178,11 @@ The 89.97 Ω / `fail` figure cited in the Erratum above is itself qualified by E
 width conventions, and under either consistent one the edge is 90.06–90.15 Ω, i.e.
 indeterminate against the 90 Ω floor (90.0 ± ≈0.2 Ω). The 90.53 Ω `pass` in this record
 remains superseded. The original text above is left as written. Simulated, not measured.
+
+## Erratum 3 (2026-12-07, PR #247 review)
+
+The "90.0 ± ≈0.2 Ω" band in Erratum 2 is the width-convention spread only. The uncertainty to
+quote is **at least ±1 Ω**; see Erratum 3 and Erratum 4 of
+[the December 7 record](../20261207-070856-adfe6f6-rppd-corners/record.md). The original text above
+is left as written. Simulated, not measured.
+

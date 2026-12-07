@@ -123,9 +123,14 @@ marked **PDK**.
    while the measurand is the loaded pad impedance with a code-0 CTLE on the pad
    (worth ≈0.1 Ω, three times the 0.03 Ω margin of the withdrawn grade): the MOS
    corner axis is **not simulated**. `res_typ_stat` (100
-   samples, nominal deck) stays within 92.9–103.3 Ω; it is the only valid
-   statistic at the edge (global sheet, typ, 125 °C): mean 97.88 Ω, σ 2.358 Ω, which puts
-   the 90 Ω floor at 3.3σ (3.2σ adding the 0.70 Ω local term in quadrature). Local
+   samples, nominal deck) stays within 92.9–103.3 Ω. It is the only valid
+   statistic, and it describes the **hot nominal population**, not the window edge:
+   all 100 samples are `res_typ_stat/novdd/125C` on the nominal deck (global sheet
+   sigma only; mean 97.88 Ω, sample σ 2.358 Ω). The 90 Ω floor is 3.3σ below that
+   nominal mean (3.2σ with the 0.70 Ω local term added in quadrature, an independence
+   assumption). It is **not** margin at the hot low-sheet edge: the edge deck
+   (`p11x=0`, 89.97 Ω hot deterministic) has no valid differential mismatch
+   distribution. Local
    mismatch is withdrawn and not yet replaced. The earlier local-mismatch
    figures (`res_typ_mismatch`: 22 of 100 below 90 Ω, σ 1.02 Ω) graded the
    positive pad current alone and are **withdrawn**, see the Erratum in
@@ -139,11 +144,23 @@ marked **PDK**.
    report pins that digest, so the model that is the DUT is unpinned:
    2AMLogic/klayout-tools#5562 (closed, complete) adds the recording, but the pin is
    klt 0.9.0, which predates it. Re-run on a klt that records the digest before R9 is
-   ratified. MATRPPD (15 nm, p.11) is the only PDK-sourced matching bound and is
-   independent of the card's `gauss(1,1,…)` draw; this note does not use it, because
-   the definition of its measurement condition (A.ac) is not quoted here and a
-   first-order bound needs that definition: do that when the rerun is unblocked. The
-   deterministic floor is therefore indeterminate at this geometry (not
+   ratified.
+
+   **PDK matching bound (EE F6).** MATRPPD = 15 nm (p.11, Target column) is the only
+   PDK-sourced matching figure and is independent of the card's `gauss(1,1,…)` draw.
+   Appendix A.ac (p.24) defines the standard deviation of the relative resistance
+   mismatch between a pair as `k / sqrt(area)`. For one drawn 2.0 × 0.5015 µm strip
+   (1.003 µm²): `0.015 / sqrt(1.003) = 0.01498`, **about 1.50 % pair mismatch at one
+   sigma**. Extending it to this termination assumes independent, identical strips
+   with area adding, no gradient and no systematic length or width delta (none of
+   which A.ac covers): one resistor is then 1.50 % / √2 = 1.06 %; a leg of two parallel
+   strips (2.006 µm²) is 0.75 % (0.37 Ω of a 50 Ω leg); the differential sum of two
+   independent legs is `0.015 / sqrt(2.006) × 50 Ω` ≈ **0.53 Ω** (1σ, 100 Ω nominal).
+   That is the same order as, and about a quarter below, the card-derived ≈0.70 Ω
+   estimate. It is a first-order scale only: neither a worst-case process limit nor a
+   differential yield measurement, and it leaves the length-delta term above
+   unbounded. [Pinned PDF, p. 11 and p. 24](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.doc/doc/SG13G2_os_process_spec.pdf#page=24)
+   The deterministic floor is therefore indeterminate at this geometry (not
    shown to hold, not shown to fail), and the runs cannot establish
    production yield. Selecting a production geometry
    needs contact characterization and mismatch analysis. Before ratifying R9,

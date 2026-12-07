@@ -239,3 +239,15 @@ requests carry no MOS corner section although the measurand is the loaded pad im
 the edge is `res_typ_stat/novdd/125C` (mean 97.88 Ω, σ 2.358 Ω, 3.3σ above the floor; 3.2σ
 with the 0.70 Ω local term). This record pins no `r3_cmc.osdi` digest (klt 0.9.0 predates
 2AMLogic/klayout-tools#5562). Simulated, not measured; the original text above is unchanged.
+
+## Erratum 4 (2026-12-07, PR #247 review)
+
+Erratum 3's "the only valid statistic at the edge" is mislabelled. The 100 samples of
+`res_typ_stat/novdd/125C` are all from the **nominal deck at 125 °C** (global sheet sigma only):
+mean 97.88 Ω, sample σ 2.358 Ω, so 90 Ω is 3.3σ below the **hot nominal mean** (3.2σ with an
+independent 0.70 Ω local term assumed). It is **not** margin at the hot low-sheet edge: the
+`p11x=0` edge deck (89.97 Ω hot, deterministic) has no valid differential mismatch distribution.
+A PDK first-order mismatch scale (MATRPPD 15 nm, appendix A.ac, ≈0.53 Ω 1σ differential under
+independence) is derived in `spec/sources/rppd-tolerance-window.md`. Simulated, not measured; the
+original text above is unchanged.
+
