@@ -9,8 +9,10 @@
 - **Decided by**: Builder agent, issue #2 (operator ruling 2026-10-19); decision 1 ratified
   by the operator, issue #253
 - **Clarifies**: DR-001 decision 3 and target-spec R2. Since decision 1 was ratified it
-  supersedes the stage-assignment wording of both; DR-001 is reconciled in the same change
-  ("Reconciliation with DR-001" below).
+  supersedes the stage-assignment wording of DR-001 decision 3, which is reconciled in the
+  same change ("Reconciliation with DR-001" below). R2's Target cell still carries the
+  replaced wording ("HBT CML for the last 2:1 mux"); R2 points here and its Target cell
+  is corrected in PR #47.
 
 ## Context (DR-001 as this record found it on 2026-11-02)
 
@@ -139,13 +141,17 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
 
 1. **What is ratified.** Decision 1: the family assignment (the whole 2:1 tree
    and the divider chain in CML), the rule that the converters sit at the word
-   boundary, and the boundary count including the 16 edge-sample wires. It is
+   boundary, and the rate-independent boundary count: one edge sample per data bit,
+   so the RX boundary is twice the word width plus the word clock (32 wires at the
+   16:1 row; the 16 edge-sample wires are that row's instance). It is
    **not** a ratification of the 625 MHz rate: the ruling's wording "at the
    625 MHz word boundary" names the word of the proposed 16:1 row. The post-route
    evidence misses that clock (decision 2), and B3 is still the recorded
    fallback. If B3 is chosen, the boundary moves to 312.5 MHz under a superseding
-   record for the rate; the family assignment and the converters-at-the-word-
-   boundary rule of decision 1 stand, so choosing B3 does not supersede them.
+   record for the rate; the family assignment, the converters-at-the-word-
+   boundary rule and the one-edge-sample-per-data-bit count of decision 1 stand (the
+   count becomes 64 sample wires at a 32-bit word), so choosing B3 does not
+   supersede them.
 2. **Where it applies.** At a head carrying current EE-key approval, and
    market-key approval where the procedure requires it. Both keys are non-author
    reviews (`ratification/`); the author of the change that records the ruling
@@ -154,8 +160,13 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
    timing (decision 2), that the converters are specified (decision 3), or that
    the design implements B1 ("State of the design against this record"). No
    ratified requirement is relaxed or waived.
-4. **Costs stated with the ruling.** One more CML stage (S1) and a CML
-   divide-by-2 from 1.25 to 0.625 GHz than DR-001's prose implied; more CML
+4. **Costs stated with the ruling.** Against the wording DR-001 carried: two
+   more CML stages than its 16:1 row ("last two stages are CML", S4 and S3 CML, so S2
+   and S1 are added), three more than its decision 3 ("the last 2:1 serializer
+   stage", S4 only, so S3, S2 and S1 are added); and two dividers moved into CML
+   (2.5 to 1.25 GHz and 1.25 to 0.625 GHz), since DR-001 put the boundary at the
+   first divided clock. The ruling itself states the cost as "an extra CML stage
+   (S1)" with no baseline; more CML
    power (bounded in "CML power bound" below); a larger HBT clock
    tree; and the rework of `design/rx/netlists/rx_top.spice`, which converts at
    5 Gb/s today.
@@ -166,10 +177,10 @@ A first-order bound derived from R16, not an estimate of the design: no latch,
 divider or S1 to S3 cell has been simulated here. B1 adds roughly 56 RX CML
 latches (4 streams x 7 divide-by-2 cells x 2 latches), 14 TX muxes at S3, S2 and
 S1 (2 + 4 + 8; the two existing muxes in `tx_top.spice` are at S4 and already
-outside that sum) and three divide-by-2 CML dividers: about 70 cells.
+outside that sum) and three divide-by-2 CML dividers: 73 cells.
 
 R16's 150 mW lane target (`spec/target-spec.md`), allocated entirely to those
-cells, allows an average of about 2.14 mW per cell, or 1.79 mA at 1.2 V. Every
+cells, allows an average of about 2.05 mW per cell, or 1.71 mA at 1.2 V. Every
 other lane load (TX driver, RX front end, CDR, pads) shrinks that allowance, so
 it is an upper bound on the average cell current. B1 is consistent with R16 only
 if the S3 to S1 cells and the dividers average below that. The actual cell
