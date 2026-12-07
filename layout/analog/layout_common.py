@@ -177,21 +177,45 @@ def assert_ties(ly, cell):
     return sub.count(), well.count()
 
 
-def composed_pin(block, port, reports, origins):
-    """Composed-frame (x, y, width, direction) of a placed block's port (um)."""
+#: A block's gen-compose `orientation` (klt 0.9.0 `blocks[].orientation`) ->
+#: the flip it applies to a point of the block's own local frame, about the
+#: block's own origin and before the placement origin translates it, and the
+#: `direction_deg` remap that goes with it (a mirrored block's port keeps
+#: facing out of the block).
+_ORIENT = {
+    "none": (lambda x, y: (x, y), {0: 0, 90: 90, 180: 180, 270: 270}),
+    "mirror_x": (lambda x, y: (-x, y), {0: 180, 90: 90, 180: 0, 270: 270}),
+    "mirror_y": (lambda x, y: (x, -y), {0: 0, 90: 270, 180: 180, 270: 90}),
+    "rotate_180": (lambda x, y: (-x, -y), {0: 180, 90: 270, 180: 0, 270: 90}),
+}
+
+
+def composed_pin(block, port, reports, origins, orientation="none"):
+    """Composed-frame (x, y, width, direction) of a placed block's port (um).
+
+    orientation is the block's gen-compose `orientation` (default "none"): the
+    port's own position is flipped about the block's origin first."""
     rep, o = reports[block], origins[block]
+    flip, turn = _ORIENT[orientation]
     for p in rep["ports"]:
         if p["name"] == port:
-            return {"x": round(o["x"] + p["x_um"], 3), "y": round(o["y"] + p["y_um"], 3),
-                    "width": p.get("width_um", 0.2), "dir": p.get("direction_deg", 90)}
+            x, y = flip(p["x_um"], p["y_um"])
+            return {"x": round(o["x"] + x, 3), "y": round(o["y"] + y, 3),
+                    "width": p.get("width_um", 0.2),
+                    "dir": turn.get(p.get("direction_deg", 90))}
     raise KeyError(f"{block}.{port}")
 
 
-def bbox_um(rep, o):
-    """Placed bbox (x0, y0, x1, y1) of a block, um, composed frame."""
+def bbox_um(rep, o, orientation="none"):
+    """Placed bbox (x0, y0, x1, y1) of a block, um, composed frame; the
+    block's own bbox is flipped about its origin per its gen-compose
+    `orientation` before the placement origin translates it."""
     b = rep["bbox_um"]
-    return (round(o["x"] + b["x0"], 3), round(o["y"] + b["y0"], 3),
-            round(o["x"] + b["x1"], 3), round(o["y"] + b["y1"], 3))
+    flip = _ORIENT[orientation][0]
+    x0, y0 = flip(b["x0"], b["y0"])
+    x1, y1 = flip(b["x1"], b["y1"])
+    return (round(o["x"] + min(x0, x1), 3), round(o["y"] + min(y0, y1), 3),
+            round(o["x"] + max(x0, x1), 3), round(o["y"] + max(y0, y1), 3))
 
 
 def um(v):
@@ -302,26 +326,40 @@ def scrub_host_paths(out, pdk_root=None):
 # ---------------------------------------------------------------------------
 
 def assert_plan_followed(cell, nets, res):
-    """Raise unless every leg the plan names was drawn as planned.
+    """Raise unless the response draws exactly the legs the plan names.
 
     gen-compose reports a net `routed` when its pins end up connected, even if
-    it rejected a planned leg and substituted a connection of its own. This
-    checks the legs, not the net: (1) no leg in the response may be unrouted
-    (`routed` false), and (2) for a net that supplies legs, every response leg
-    must be one of those planned pin pairs -- an extra leg is the router's
-    substitute. Both are an explicit-plan defect, never a pass.
+    it rejected a planned leg and substituted a connection of its own, and a
+    planned leg it never attempted is simply absent from the response. This
+    checks the legs against the plan, not the net's `routed` flag: (1) no leg
+    in the response may be unrouted (`routed` false), on a planned net or one
+    left to the automatic search; (2) for a net that supplies legs, every
+    response leg must be one of those planned pin pairs -- an extra leg is the
+    router's substitute; (3) every planned leg must appear in the response --
+    a missing pair is a connection the plan asked for that was not drawn. All
+    three are an explicit-plan defect, never a pass.
     """
     planned = {n["net"]: {frozenset((tuple(lg["a"]), tuple(lg["b"]))) for lg in n["legs"]}
                for n in nets if n.get("legs")}
+    drawn = {}
     bad = []
     for n in res.get("nets", []):
+        name = n.get("net")
         for lg in n.get("legs", []):
             ps = [(p["block"], p["port"]) for p in lg.get("pins", [])]
-            name = f"{n.get('net')}: {ps[0][0]}.{ps[0][1]}-{ps[1][0]}.{ps[1][1]}" if len(ps) == 2 else str(n.get("net"))
+            label = f"{name}: {ps[0][0]}.{ps[0][1]}-{ps[1][0]}.{ps[1][1]}" if len(ps) == 2 else str(name)
             if not lg.get("routed"):
-                bad.append(f"{name} rejected ({str(lg.get('reason'))[:90]})")
-            elif n.get("net") in planned and len(ps) == 2 and frozenset(ps) not in planned[n["net"]]:
-                bad.append(f"{name} not in the plan (router substitute)")
+                bad.append(f"{label} rejected ({str(lg.get('reason'))[:90]})")
+            elif name in planned:
+                pair = frozenset(ps) if len(ps) == 2 else None
+                if pair not in planned[name]:
+                    bad.append(f"{label} not in the plan (router substitute)")
+                drawn.setdefault(name, set()).add(pair)
+    for name, pairs in planned.items():
+        for pair in sorted(pairs, key=sorted):
+            if pair not in drawn.get(name, ()):
+                (ab, ap), (bb, bp) = sorted(pair)
+                bad.append(f"{name}: {ab}.{ap}-{bb}.{bp} planned but not drawn (missing from the response)")
     if bad:
         raise AssertionError(f"{cell}: explicit route plan not followed: " + "; ".join(bad))
 

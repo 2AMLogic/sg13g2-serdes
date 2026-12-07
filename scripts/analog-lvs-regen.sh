@@ -16,15 +16,22 @@
 # and hash binding to that record's GDS and the reference, so a first write
 # and a rerun over the same files cannot disagree.
 #
-# For each of (rx lvl_cml2cmos, tx tx_lvl_cml2cmos) in the newest
-# layout/analog/{rx,tx}/records/*/<cell>/ dir:
+# For each routed cell in the newest layout/analog/{rx,tx}/records/*/<cell>/
+# dir (rx lvl_cml2cmos; tx tx_lvl_cml2cmos and, issue #127, ffe_en):
 #   drc.request.json + drc.report.json   klt drc --deck sg13g2 on the routed GDS
 #   lvs.request.json + lvs.report.json   klt lvs, layout extracted inline from
 #                                        the same GDS, reference = the cell's
 #                                        standalone subckt (reference.form
-#                                        subckt-call), anchor_top_level_pins on,
-#                                        combine_devices on (the TX converter
-#                                        folds ng=2 fingers and the rppd body)
+#                                        subckt-call), anchor_top_level_pins on
+# The TX requests also fold drawn devices (combine_devices: ng>1 fingers, the
+# series resistor) and compare the drawn resistor's W and L
+# (compare_parameters), which the default request leaves on topology alone:
+# tx_lvl_cml2cmos names its rppd; ffe_en names its rsil, whose 8 drawn series
+# segments total 285.696 um against the reference 285.7 um (res_array snaps
+# each segment to its grid), so it carries a relative parameter_tolerance of
+# 0.00002, just above that shortfall's 0.000014 (5.7 nm on this length); on
+# every other compared parameter (MOS W/L, the resistor W) the tolerance is
+# far below one grid step, so those stay exact compares.
 # Single-unit local run (seconds per cell); exit 1 if the shared verifier
 # rejects the evidence (DRC not clean, LVS not `match`, power connectivity
 # mismatch, or a hash not bound to that record's GDS / the reference) -- the
@@ -37,8 +44,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$ROOT/scripts/analog-cell-evidence-lib.sh"
 klt_env
 
-run_cell() {  # run_cell <partition> <cell> <reference-netlist> <combine_devices>
-  local part="$1" cell="$2" ref="$3" combine="$4"
+run_cell() {  # run_cell <partition> <cell> <reference-netlist> <lvs-options-json>
+  local part="$1" cell="$2" ref="$3" options="$4"
   local rec dir
   rec="$(latest_record_dir "$ROOT/layout/analog/$part/records")"
   [ -n "$rec" ] || { echo "analog-lvs-regen: no $part record (run the $part regen script)" >&2; exit 1; }
@@ -70,7 +77,7 @@ EOF
   "engine": "klayout",
   "layout": {"file": "../$cell.gds", "deck": "sg13g2", "top": "$cell"},
   "reference": {"netlist": "$ref", "top": "$cell", "form": "subckt-call", "deck": "sg13g2"},
-  "options": {"anchor_top_level_pins": true, "combine_devices": $combine}
+  "options": $options
 }
 EOF
   (cd "$dir" && "${KLT[@]}" lvs lvs.request.json --format json >lvs.report.json)
@@ -90,8 +97,12 @@ parts=("$@")
 [ "${#parts[@]}" -gt 0 ] || parts=(rx tx)
 for p in "${parts[@]}"; do
   case "$p" in
-    rx) run_cell rx lvl_cml2cmos "../../../../../../design/rx/netlists/lvl_cml2cmos.spice" false || rc=1 ;;
-    tx) run_cell tx tx_lvl_cml2cmos "../../../../../../design/tx/netlists/tx_lvl_cml2cmos.spice" true || rc=1 ;;
+    rx) run_cell rx lvl_cml2cmos "../../../../../../design/rx/netlists/lvl_cml2cmos.spice" \
+           '{"anchor_top_level_pins": true, "combine_devices": false}' || rc=1 ;;
+    tx) run_cell tx tx_lvl_cml2cmos "../../../../../../design/tx/netlists/tx_lvl_cml2cmos.spice" \
+           '{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rppd": ["W", "L"]}}' || rc=1
+        run_cell tx ffe_en "../../../../../../design/tx/netlists/ffe_en.spice" \
+           '{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}, "parameter_tolerance": 0.00002}' || rc=1 ;;
     *) echo "usage: analog-lvs-regen.sh [rx|tx ...]" >&2; exit 2 ;;
   esac
 done

@@ -46,6 +46,8 @@ All listed records are **proposed**.
 The collisions happened when records landed concurrently. The permanent ID is
 the filename, and an append-only record is never renumbered in place, so both
 pairs stay as they are; cite records by filename, not by number alone.
+CI (`scripts/check-ci.sh decisions`) fails on any other repeated number; these
+two pairs are the only exemptions, and a third DR-005 or DR-011 fails too.
 
 `decisions/` also holds `TEMPLATE.md` and the analysis-script outputs
 `DR-007-output.txt`, `DR-009-output.txt`, `DR-010-output.txt` and

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Validation tests for layout_common.scrub_host_paths (issue #289).
+"""Validation tests for layout_common.scrub_host_paths (issue #289) and
+layout_common.assert_plan_followed (the explicit route-plan gate, issue #127).
 
     python3 -I layout/analog/test_layout_common.py
 
 The RX, TX and pad generators all hand their output tree to that one rewrite,
 so the rewrite tests run it on a throwaway output tree inside a scratch
 checkout (layout_common.REPO is swapped for the scratch root): no committed
-record is touched.
+record is touched. The route-plan tests replay committed compose requests and
+responses read-only and perturb them in memory only.
 """
 import ast
 import json
@@ -219,6 +221,31 @@ def test_filesystem_root_as_pdk():
         assert json.loads(record.read_text()) == [".", "$PDK_ROOT", "$PDK_ROOT/cells/gds", "0.001"]
 
 
+PFET = {"bbox_um": {"x0": -0.15, "y0": -0.15, "x1": 1.24, "y1": 2.07},
+        "ports": [{"name": "U0_G", "x_um": 0.545, "y_um": 1.71, "width_um": 0.42, "direction_deg": 90},
+                  {"name": "U0_D", "x_um": 0.88, "y_um": 0.5, "width_um": 1.0, "direction_deg": 0}]}
+
+
+def test_oriented_pin_and_bbox():
+    """A block the plan mirrors or rotates (gen-compose `blocks[].orientation`)
+    has its ports and bbox flipped about its own local origin before the
+    placement origin translates them; the port keeps facing out of the block.
+    The pfet is `klt gen mos_array`'s own report (w=1u, l=0.13u)."""
+    reports, origins = {"XMP": PFET}, {"XMP": {"x": 4.0, "y": 4.69}}
+    pin = lambda o: lc.composed_pin("XMP", "U0_G", reports, origins, o)
+    box = lambda o: lc.bbox_um(PFET, origins["XMP"], o)
+    assert pin("none") == {"x": 4.545, "y": 6.4, "width": 0.42, "dir": 90}
+    assert box("none") == (3.85, 4.54, 5.24, 6.76)
+    assert pin("mirror_y") == {"x": 4.545, "y": 2.98, "width": 0.42, "dir": 270}
+    assert box("mirror_y") == (3.85, 2.62, 5.24, 4.84)
+    assert lc.composed_pin("XMP", "U0_D", reports, origins, "mirror_x")["dir"] == 180
+    assert box("mirror_x") == (2.76, 4.54, 4.15, 6.76)
+    assert pin("rotate_180") == {"x": 3.455, "y": 2.98, "width": 0.42, "dir": 270}
+    assert box("rotate_180") == (2.76, 2.62, 4.15, 4.84)
+    assert lc.composed_pin("XMP", "U0_G", reports, origins) == pin("none")
+    assert lc.bbox_um(PFET, origins["XMP"]) == box("none")
+
+
 def test_repo_is_the_checkout_root():
     """The TX defect was a wrong number of parents: two give layout/, which
     holds no design/ netlist to rewrite."""
@@ -238,6 +265,92 @@ def test_every_generator_calls_the_shared_rewrite():
         private = [n.value for n in ast.walk(tree)
                    if isinstance(n, ast.Constant) and n.value in ("<repo>", "$PDK_ROOT")]
         assert not private, f"{rel} rewrites host paths itself: {private}"
+
+
+ROUTE_PLAN_RECORDS = [("tx", "tx_lvl_cml2cmos", "2026-11-23-4e3c174"),
+                      ("tx", "ffe_en", "2026-12-05-d39b1a3"),
+                      ("rx", "lvl_cml2cmos", "2026-11-23-9f3e17c")]
+
+
+def committed_plan(part, cell, record):
+    """(nets, response) of a committed record, `nets` in the generator's own
+    shape: every connectivity entry's legs as {a: [block, port], b: [...]}."""
+    rec = HERE / part / "records" / record / cell
+    req = json.loads((rec / "compose.request.json").read_text())
+    res = json.loads((rec / "compose.response.json").read_text())
+    nets = [{"net": c["net"],
+             "legs": [{"a": [lg["from_pin"]["block"], lg["from_pin"]["port"]],
+                       "b": [lg["to_pin"]["block"], lg["to_pin"]["port"]]}
+                      for lg in c.get("legs", [])]}
+            for c in req["connectivity"] if c.get("legs")]
+    return nets, res
+
+
+def expect_plan_defect(cell, nets, res, *fragments):
+    try:
+        lc.assert_plan_followed(cell, nets, res)
+    except AssertionError as error:
+        message = str(error)
+    else:
+        raise AssertionError(f"{cell}: the route plan gate passed a perturbed response")
+    assert message.startswith(f"{cell}: explicit route plan not followed: "), message
+    for fragment in fragments:
+        assert fragment in message, (fragment, message)
+    return message
+
+
+def test_plan_gate_accepts_the_committed_records():
+    """Every committed record draws exactly its plan: each planned leg is in
+    the response and nothing else is."""
+    for part, cell, record in ROUTE_PLAN_RECORDS:
+        nets, res = committed_plan(part, cell, record)
+        planned = sum(len(n["legs"]) for n in nets)
+        assert planned > 0, (cell, "a record without legs verifies nothing")
+        lc.assert_plan_followed(cell, nets, res)
+
+
+def test_plan_gate_names_a_planned_leg_missing_from_the_response():
+    """A planned leg the router never returns is a connection not drawn, while
+    the net may still report `routed`. The committed record passes as
+    committed and fails naming the leg once that leg is cut from the response
+    in memory -- first and last leg of each record."""
+    for part, cell, record in ROUTE_PLAN_RECORDS:
+        nets, res = committed_plan(part, cell, record)
+        legs = [lg for n in res["nets"] for lg in n["legs"]]
+        for drop in (legs[0], legs[-1]):
+            net = next(n["net"] for n in res["nets"] if drop in n["legs"])
+            (ab, ap), (bb, bp) = sorted((p["block"], p["port"]) for p in drop["pins"])
+            cut = json.loads(json.dumps(res))
+            next(n for n in cut["nets"] if n["net"] == net)["legs"].remove(drop)
+            expect_plan_defect(cell, nets, cut, f"{net}: {ab}.{ap}-{bb}.{bp} planned but not drawn")
+
+
+def test_plan_gate_fails_when_no_planned_leg_is_reported():
+    """An empty, legless or missing net list is not a pass: every planned leg
+    is then a connection not drawn."""
+    nets, res = committed_plan(*ROUTE_PLAN_RECORDS[0])
+    n_planned = sum(len(n["legs"]) for n in nets)
+    for gutted in ({"nets": []}, {"nets": [{"net": n["net"]} for n in res["nets"]]}, {}):
+        message = expect_plan_defect(ROUTE_PLAN_RECORDS[0][1], nets, gutted)
+        assert message.count("planned but not drawn") == n_planned, message
+
+
+def test_plan_gate_still_rejects_unrouted_and_substituted_legs():
+    """Nets left to the automatic search keep the unrouted-leg rejection, and
+    a routed leg that is not a planned pair is still the router's substitute."""
+    P = lambda b, p: {"block": b, "port": p}
+    leg = lambda a, b, **kw: {"pins": [P(*a), P(*b)], "routed": True, **kw}
+    nets = [{"net": "n1", "legs": [{"a": ["A", "S"], "b": ["B", "S"]}, {"a": ["C", "S"], "b": ["B", "S"]}]}]
+    good = {"nets": [{"net": "n1", "legs": [leg(("A", "S"), ("B", "S")), leg(("B", "S"), ("C", "S"))]},
+                     {"net": "auto", "legs": [leg(("D", "G"), ("E", "G"))]}]}
+    unrouted = {"nets": good["nets"] + [{"net": "auto2", "legs": [leg(("F", "G"), ("G", "G"), routed=False, reason="blocked")]}]}
+    substitute = {"nets": [{"net": "n1", "legs": [leg(("A", "S"), ("B", "S")), leg(("A", "S"), ("C", "S"))]}]}
+    before = json.dumps([nets, good, unrouted, substitute], sort_keys=True)
+    lc.assert_plan_followed("c", nets, good)
+    expect_plan_defect("c", nets, unrouted, "auto2: F.G-G.G rejected (blocked)")
+    expect_plan_defect("c", nets, substitute, "n1: A.S-C.S not in the plan (router substitute)",
+                       "n1: B.S-C.S planned but not drawn")
+    assert json.dumps([nets, good, unrouted, substitute], sort_keys=True) == before, "the gate must not edit its inputs"
 
 
 def test_cli_normalizes_record_dir_idempotently():
