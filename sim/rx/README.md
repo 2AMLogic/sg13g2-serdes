@@ -1,7 +1,8 @@
 # sim/rx
 
 Sizing benches for the RX path in `design/rx/` (issue #22). **Sizing evidence,
-not spec results**: `spec/target-spec.md` is PROPOSED, resistors are ideal, the
+not spec results**: `spec/target-spec.md` is PROPOSED, resistors are ideal (the
+`rppd` termination-corner bench of issue #240 is the exception), the
 pad capacitance and the CTLE load are placeholders, the clock source is ideal.
 
 | File | What |
@@ -11,10 +12,14 @@ pad capacitance and the CTLE load are placeholders, the clock source is ideal.
 | `ctle_tran.sp` | 16 copies of `ctle` (8 codes x 2 input levels): transient max Vc, Vce and reverse Vbe per HBT over a driven run (both polarities of a settled long run, each followed by 5 GHz alternation) |
 | `latch_regen.sp` | clock buffer + latch at 5 GHz: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
-| `*.request.json` | `klt sim` requests: HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C |
+| `pad_ac_rppd.sp` | `pad_ac` with the two ideal 50 Ω termination legs replaced by PDK `rppd` instances (`r3_cmc` OSDI, w=2 µm as p.11 recommends), over the RES library corners ganged with the same-index HBT/CAP/DIO sections (issue #240, R9 gate G1) |
+| `pad_ac_rppd_p11win.sp` | same circuit with both 2 µm channel-envelope edges crossed with −40, 27 and 125 °C at nominal supply ([derivation](../../spec/sources/rppd-tolerance-window.md)) |
+| `*.request.json` | `klt sim` requests: HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; the two `*_rppd*` ones add the RES sections and `osdi_preload` |
 | `run_sizing.sh [vce]` | submits the five requests (batch fleet) and writes `records/<id>/`; `vce` suffixes the record id `-vce` (R3 per-device Vce pass, issue #242) |
+| `run_rppd_corners.sh` | submits the four rppd requests (`pad_ac_rppd`, `_p11win`, and the Monte Carlo `_mm` (200 units) and `_stat` (100 units); batch fleet) and writes `records/<id>-rppd-corners/` (issue #240) |
 | `tools/gen_requests.py` | generates the `.sp` bodies and requests; the node-stress `.meas` cards follow the exported netlists |
 | `tools/make_record.py` | renders `record.md` from the reports |
+| `tools/make_record_rppd.py` | renders `record.md` for the rppd-corner record family |
 
 Requests and bodies are generated: edit `tools/gen_requests.py`, rerun it,
 commit the output.
@@ -35,7 +40,51 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
-`records/20261123-102613-14d2158` is the newest record and the one the
+**Current R9 result: the [December 7 rerun](records/20261207-070856-adfe6f6-rppd-corners/record.md)
+is a simulated *indeterminate* at the 90 Ω floor, not a settled `fail`.** It is the only
+record built with the width limit applied to both series terms (body and contact), but
+the two terms use different width conventions (see its Erratum 2). The 27 library corners
+are in the 90–110 Ω window (`pad_ac_rppd` exit 0, 27/27); `pad_ac_rppd_p11win` is `exit=3`,
+5 of 6 channel-edge cases in. The governing hot, low-sheet edge simulates at 89.97 Ω at
+125 °C as built; under either self-consistent width convention it is 90.06–90.15 Ω, so the
+edge is **indeterminate against the 90 Ω floor at the pinned v0.3.0 width offset**: the
+≈0.2 Ω spread is only the width-convention artifact; the honest band is **at least ±1 Ω**
+once the unbounded length delta (≈1.2 Ω differential per 10 nm, 2.0 %/10 nm of a
+29.4 Ω/side body) and the PDK matching bound (≈0.53 Ω) are counted, and the
+MOS corner axis is unswept (simulated, not measured). The consistent-convention rerun
+that would settle the artifact (#345) has not been run. The global sheet-sigma run (`res_typ_stat`, 100 samples) spans
+92.88–103.26 Ω on the nominal deck (a hot nominal population, not margin at the low-sheet edge; PDK first-order
+mismatch scale ≈0.53 Ω 1σ differential in the source note). **No valid differential local-mismatch statistic exists
+yet:** the mismatch figures first reported on December 7 graded the positive pad alone and
+are withdrawn by that record's Erratum; the corrected differential probe is in
+`pad_ac_rppd_mm`, and its rerun is pending fleet capacity (`batch_no_capacity`).
+See the record for the separate DC and SDD11 evidence still needed for R9.
+
+*History, superseded.* The [December 4 R9 rerun](records/20261204-041527-b8be5f4-rppd-corners/record.md)
+reported a `pass` with 90.53 Ω at 125 °C. It folded the width limit into the body term
+only; its figures are superseded by the December 7 record above and its Erratum
+(2026-12-07) says so.
+
+**Erratum (2026-12-04) for the November 23 and December 3 rppd records.** Their
+run statuses count completed cases. The sheet/width calculation holds
+strip length fixed, and p.11 gives no length-delta limits. The PDK's
+`res_typ_stat` section varies global sheet resistance (3.3 % sigma).
+`res_typ_mismatch` enables local mismatch (MATRPPD 15 nm). Those runs
+used deterministic sections. [PR #247](https://github.com/2AMLogic/sg13g2-serdes/pull/247).
+
+The [R9 temperature sweep](records/20261203-201908-a2a1bd9-rppd-corners/record.md)
+(superseded for the channel-edge figures by the December 7 record above)
+crosses both channel edges with −40, 27 and 125 °C. At 100 MHz it reported
+90.53 Ω at the hot, low-sheet edge and 108.54 Ω at the cold, high-sheet edge;
+both used the body-only width fold and are not the current edge values. The 27 library cases
+and the two 27 °C edges reproduce the earlier currents at both frequencies.
+The local ngspice 47 run used workspace storage for anonymous temporary files.
+
+The [R9 termination rerun](records/20261203-195028-6589ae1-rppd-corners/record.md)
+reproduces the 27 library corners and two channel-envelope points with hashes
+for the SPICE libraries and compiled models.
+
+`records/20261123-102613-14d2158` is the sizing record the
 behavioural link benches should fit to: it re-runs the four benches of
 `records/20261114-050716-eb34d10` (identical latch verdicts: 0 `error`
 corners, 12 `not_reached`, the nine 1.32 V collector findings unchanged) and
@@ -167,4 +216,4 @@ by an Erratum in that record. The 5 mV collector margin is a sizing finding for 
 
 - `.meas` cards only (see above). Operating-point values use a two-point dummy dc sweep (`Vdmy`), differences go through `B` sources (ngspice caps `par()` at 99 calls per deck, klayout-tools#4218).
 - **No swing-relative threshold.** A `.meas` card cannot reference an earlier `.meas` result: `.meas tran vpk max v(q)` followed by `.meas tran t when v(q)='0.5*vpk'` fails with `Undefined parameter [vpk]` and aborts the whole deck (verified on ngspice 47), and `measurements[].expr` is refused by the fleet runner (klayout-tools#4217). Regeneration levels are therefore fixed absolute volts, with a floor level low enough that every corner crosses it.
-- The PDK resistors (`rsil`, `rppd`) are `r3_cmc` OSDI models and the PSP103 MOS models need OSDI, so neither is simulated (`sim/README.md`, klayout-tools#3818).
+- The PDK resistors (`rsil`, `rppd`) are `r3_cmc` OSDI models and the PSP103 MOS models need OSDI, so neither is in the five main benches (`sim/README.md`, klayout-tools#3818). The `rppd` termination-corner bench (issue #240, `run_rppd_corners.sh`) loads `r3_cmc` via `osdi_preload` on the batch fleet, as the TX MOS benches do; the CTLE-internal and latch resistors are still ideal.

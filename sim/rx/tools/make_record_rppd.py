@@ -1,0 +1,326 @@
+"""Render record.md for a sim/rx/records/<id>-rppd-corners/ directory (issue #240).
+
+Reads only that directory, the request files, sim/pdk.json and
+layout/toolchain.json. Every number is sizing evidence from a simulation,
+never a measurement. The tolerance figures cite
+spec/sources/rppd-tolerance-window.md; this renderer never restates them from
+memory -- the window rsh values are read out of the request's corners.params
+and the geometry out of the bench deck, so the record cannot disagree with
+the run that produced it.
+"""
+import json
+import math
+import pathlib
+import re
+import sys
+
+out = pathlib.Path(sys.argv[1])
+# Recorded results are append-only evidence: a published record carries dated
+# `## Erratum` paragraphs this renderer cannot regenerate, so re-rendering over
+# one would silently drop them (and restore withdrawn figures). Refuse before
+# any output is touched; render a new record directory for a rerun instead.
+_existing = out / "record.md"
+if _existing.exists() and re.search(r"^## Erratum", _existing.read_text(), re.M):
+    sys.exit(f"make_record_rppd.py: refusing to overwrite {_existing}: it carries Erratum "
+             "section(s). Records are append-only; render a rerun into a new directory.")
+rx = out.parent.parent
+repo = rx.parent.parent
+sys.path.insert(0, str(repo / "sim" / "tools"))
+import record_common as rc  # noqa: E402
+pdk, tool = rc.load_pins(repo)
+codes = rc.exit_codes(out)
+
+MAIN, WIN = "pad_ac_rppd", "pad_ac_rppd_p11win"
+main_r, main_err = rc.report_or_error(out, MAIN)
+win_r, win_err = rc.report_or_error(out, WIN)
+reports = {MAIN: main_r, WIN: win_r}
+
+val = rc.val
+
+
+def z(c, n):
+    i = val(c, n)
+    return None if not i else 1.0 / i
+
+
+def f(x, spec="{:.2f}", none="n/a"):
+    return none if x is None else spec.format(x)
+
+
+# The window edges, read out of the deck that ran them: the axis value p11x
+# selects the strip width and the sheet limit; the deck derives the body
+# (rsh_rppd = sheet*2.006/width) and the contact (rzspec = 35e-6*2/width) from it.
+win_deck = (rx / f"{WIN}.sp").read_text()
+_w = re.search(r"\.param p11w = (\S+)-(\S+)\*p11x", win_deck)
+_s = re.search(r"\.param p11sheet = (\S+)\+(\S+)\*p11x", win_deck)
+if not (_w and _s):
+    raise SystemExit(f"make_record_rppd.py: no p11w/p11sheet params in {WIN}.sp")
+P11_W = {0: float(_w.group(1)), 1: float(_w.group(1)) - float(_w.group(2))}
+P11_SHEET = {0: float(_s.group(1)), 1: float(_s.group(1)) + float(_s.group(2))}
+P11_RSH = {x: P11_SHEET[x] * 2.006 / P11_W[x] for x in (0, 1)}
+RSH_LO, RSH_HI = P11_RSH[0], P11_RSH[1]
+RSH_TYP = 260.0  # cornerRES.lib res_typ, quoted in the source note
+
+
+def edge(corner):
+    """Window edge index (0 low-sheet/wide, 1 high-sheet/narrow) of a corner."""
+    x = (corner.get("params") or {}).get("p11x")
+    if x is None:
+        x = re.search(r"p11x=([\d.]+)", corner["corner_id"]).group(1)
+    return int(float(x))
+
+
+def sheet_resistance(corner):
+    return P11_RSH[edge(corner)]
+
+# The rppd geometry, read out of the bench deck that ran.
+deck = (rx / f"{MAIN}.sp").read_text()
+geo = re.search(r"XRtp \S+ \S+ 0 rppd w=(\S+) l=(\S+) m=(\d+)", deck)
+if not geo:
+    raise SystemExit(f"make_record_rppd.py: no rppd termination instance found in {MAIN}.sp")
+W_U, L_U, M = geo.groups()
+W_UM = float(W_U.rstrip("u"))
+# The r3_cmc terminal resistance (model rc = rz = rzspec/w, RCRPPD 35 ohm·um
+# on p.11) appears at BOTH ends of each strip (two contacts), and the m strips
+# are in parallel, so the contact term per side is 2*rz/m. The IHP wrapper adds
+# 6 nm to w before the model's own xw = 6 nm: effective width w + 0.012 um.
+RZ = 35.0 / W_UM   # per contact
+MI = int(M)
+RZ_SIDE = 2 * RZ / MI
+K = float(L_U.rstrip("u")) / (MI * (W_UM + 0.012))   # ohm per (ohm/sq)
+R_SIDE_TYP = RZ_SIDE + RSH_TYP * K
+
+L = [f"# RX termination rppd corner record {out.name}", "",
+     "**Simulated sizing evidence.** The tables report the loaded pad impedance magnitude",
+     "at 0.1 and 5 GHz. Each window edge combines a p.11 sheet limit with the opposite width limit, applied to body and contact terms, at a",
+     "fixed strip length. Page 11 gives no length-delta limits and the model uses `xl = 0`.",
+     "[R9 source note](../../../../spec/sources/rppd-tolerance-window.md).", "",
+     "## Sheet-resistance inputs", "",
+     "| source | rsh_rppd (ohm/sq) | vs 260 |",
+     "|---|---|---|",
+     "| PDK process spec Rev. 1.2 p.11 s.2.8 (RSRPPD min/target/max) | 235 / 260 / 285 | -9.62 % / +9.62 % |",
+     f"| cornerRES.lib sections res_bcs/res_typ/res_wcs | 234.0 / 260.0 / 286.0 | {100 * (234.0 / 260.0 - 1):+.2f} % / {100 * (286.0 / 260.0 - 1):+.2f} % |",
+     "| [DR-016](https://github.com/2AMLogic/sg13g2-serdes/blob/2a8069f7315b6eba1ae57a87d31c2f9f3eca85df/spec/decisions/DR-016-ratification-scope.md#L67-L71) (formerly DR-014 in PR #47) | -- | about -10.5 % / +11.8 % for the sheet term over -40..125 C |", "",
+     "The sheet-temperature calculation uses the p.11 limits and nominal coefficients,",
+     "the quadratic law on p.24 (A.af) and the compact model's 27 °C reference.", "",
+     "## Repository pins", "",
+     f"- Intended PDK {pdk['source']} {pdk['release_tag']}, tarball SHA-256 `{pdk['tarball_sha256']}` (sim/pdk.json)",
+     f"- Reference klt commit `{tool['klt_last_verified_commit']}` (layout/toolchain.json)",
+     "- Schematics/netlists: design/rx/ at the commit named in the record id (inlined by the",
+     "  generated bench; netlist staleness gate `design/check-netlists.sh`); the bench bodies",
+     "  and requests are generated by sim/rx/tools/gen_requests.py"]
+if (out / "pdk-inputs.sha256").is_file():
+    L += ["", "The [run inventory](pdk-inputs.sha256) records SHA-256 hashes for the PDK archive,",
+          "SPICE model libraries and compiled OSDI modules. Verify from the repository root",
+          f"with `sha256sum -c sim/rx/records/{out.name}/pdk-inputs.sha256` against the run installation."]
+L += ["", "## Runs", "",
+      "With 1 V differential drive, the 90–110 Ω sizing window at 0.1 GHz corresponds to",
+      "1/110 ≤ |I_diff| ≤ 1/90 A. The 5 GHz point characterizes the loaded pad."]
+for name in (MAIN, WIN):
+    line = [l for l in codes if l.startswith(name + " exit=")]
+    r = reports[name]
+    L += ["", f"### {name}", "", f"- {line[0] if line else 'no exit code recorded'}"]
+    if r is None:
+        L.append("- NO REPORT: " + (main_err if name == MAIN else win_err)[:300])
+        continue
+    env = r["environment"]
+    rem = env.get("remote") or {}
+    backend = (env.get("backend") or {}).get("resolved")
+    if backend in ("batch", "local"):
+        options = '--backend local --pdk-root "$PDK_ROOT"' if backend == "local" else "--backend batch --wait-for-capacity 900"
+        L.append(f"- Reproduce with `cd sim/rx && klt sim {options} --format json {name}.request.json`.")
+    job = f", job `{rem['job_id']}`" if rem.get("job_id") else ""
+    provenance = r.get("provenance") or {}
+    version = (provenance.get("pdk") or {}).get("version") or "unreported"
+    L += [f"- Status **{r['status']}** ({r['passed']}/{r['corner_count']} corners pass, {r['errored']} errors).",
+          f"- [Run report]({name}.report.json) · {env.get('engine_host')} ngspice {env.get('engine_version')}{job}, "
+          f"klt {provenance.get('klt_version', 'unreported')}, PDK version field {version}."]
+    current = next((m for m in r["measurements"] if m["name"] == "pad_idiff_0p1g_a"), {})
+    limits = current.get("limits")
+    if limits:
+        L.append(f"- Reported 0.1 GHz current limits: {limits['min']:.9f}–{limits['max']:.9f} A. "
+                 f"Measurement verdict: **{current['status']}**.")
+    else:
+        L.append("- This report recorded the 0.1 GHz current without limits. "
+                 "Its run status describes execution only.")
+    for item in env.get("corner_section_libs") or []:
+        if item["name"] == "cornerRES.lib":
+            L.append(f"- Source cornerRES.lib SHA-256 `{item['sha256']}`.")
+    if backend == "batch":
+        worker = rem.get("worker_environment") or {}
+        for item in worker.get("model_inputs") or []:
+            if item["name"] == "resistors_mod.lib":
+                L.append(f"- Worker resistors_mod.lib SHA-256 `{item['sha256']}`.")
+        modules = rem.get("runner_osdi_preload") or []
+    else:
+        modules = env.get("osdi_preload") or []
+    r3 = next((item.get("sha256") for item in modules if item.get("name") == "r3_cmc.osdi"), None)
+    L.append(f"- r3_cmc.osdi SHA-256 `{r3}`." if r3 else "- The report omits the loaded r3_cmc.osdi digest.")
+
+L += ["", "## Bench",
+      "",
+      f"The two ideal 50 ohm legs of `design/rx/netlists/rx_term_pad.spice` are replaced by PDK",
+      f"`rppd` instances (r3_cmc OSDI via `osdi_preload`, as on the TX MOS benches): w={W_U},",
+      f"l={L_U}, m={M} parallel strips. The model's resistance is R_side = (2*rz + rsh*l/(w+0.012 um))/m,",
+      f"with the terminal resistance rz = 35 ohm·um / w = {RZ:.1f} ohm per contact (RCRPPD p.11, model",
+      f"`rzspec`), two contacts per strip, m strips in parallel,",
+      f"which gives {R_SIDE_TYP:.3f} ohm per side at rsh = 260 (first order),",
+      f"{2 * R_SIDE_TYP:.3f} ohm differential at rsh = 260. At the model's target contact",
+      f"resistance, the channel term is {100 * RSH_TYP * K / R_SIDE_TYP:.1f} % of the finished resistor, so a +-10 % rsh",
+      "move shifts it by about that fraction of 10 %. rc's own process spread is unquantified",
+      "(RCRPPD is Target-only on p.11), so this is not an as-built span claim. w = 2 um is the p.11 precision recommendation; the layout minimums (0.50 um",
+      "width and SalBlock length) are met. Everything else is the pad_ac bench as-is:",
+      "PLACEHOLDER 50 fF pad capacitance, ideal 4 ohm metal series stand-ins, ideal",
+      "CTLE-internal resistors, code-0 CTLE hanging on the pad. |Zdiff| = 1/|I_diff| for a",
+      "1 V differential AC drive. R9's DC limit still needs pad-level DC results over the specified corners.", "",
+      "### Grid over the RES library corners (27 points)", "",
+      "RES corner as the named process axis, ganged with the same-index HBT/CAP/DIO sections",
+      "(hbt_typ/bcs/wcs + cap_typ/bcs/wcs + dio_tt/ff/ss) x 1.08/1.2/1.32 V x -40/27/125 C.",
+      "First-look comparison with R9's draft target: 100 ohm differential +-10 %, i.e.",
+      "|Zdiff| in 90-110 ohm at the 0.1 GHz point.", "",
+      "| corner | \\|Zdiff\\| 0.1 GHz (ohm) | \\|Zdiff\\| 5 GHz (ohm) | R9 draft window (0.1 GHz) |",
+      "|---|---|---|---|"]
+if main_r:
+    zd = []
+    for c in main_r["corners"]:
+        z0, z5 = z(c, "pad_idiff_0p1g_a"), z(c, "pad_idiff_5g_a")
+        if z0 is not None:
+            zd.append((z0, c["corner_id"]))
+        ok = z0 is not None and 90.0 <= z0 <= 110.0
+        L.append(f"| {c['corner_id']} | {f(z0, '{:.1f}')} | {f(z5, '{:.1f}')} | {'in' if ok else 'OUT'} |")
+    if zd:
+        lo, hi = min(zd), max(zd)
+        z5s = [z(c, "pad_idiff_5g_a") for c in main_r["corners"]]
+        z5s = [v for v in z5s if v is not None]
+        L += ["",
+              f"- Corners inside the R9 draft window at 0.1 GHz: {len([1 for v, _ in zd if 90.0 <= v <= 110.0])} of {len(zd)}.",
+              f"- Span at 0.1 GHz: {lo[0]:.1f} ohm ({100 * (lo[0] / (2 * R_SIDE_TYP) - 1):+.1f} %) at {lo[1]} to {hi[0]:.1f} ohm ({100 * (hi[0] / (2 * R_SIDE_TYP) - 1):+.1f} %) at {hi[1]}.",
+              f"- Span at 5 GHz: {f(min(z5s), '{:.1f}')} to {f(max(z5s), '{:.1f}')} ohm." if z5s else "- Span at 5 GHz: no data."]
+L += ["", "### p.11 channel edges over temperature", "",
+      "Same circuit, typical ganged sections and nominal supply. Each edge pairs a p.11",
+      f"sheet limit with the opposite width limit (strip width {P11_W[0]:g} um at the low-sheet edge,",
+      f"{P11_W[1]:g} um at the high-sheet edge) and applies that width to BOTH series terms:",
+      f"the body is `rsh_rppd` = {RSH_LO:.3f} / {RSH_HI:.3f} ohm/sq (width delta folded, as in the",
+      "source note) and the contact term is the instance `rzspec` scaled so that",
+      "rz = 35 ohm·um / (edge width) (RCRPPD is per um of width). The shipped card fixes the",
+      "model's xw at 0.006 um across the library corners. Contact spread beyond that width",
+      "scaling and correlation of the sheet and width limits are unknown.", "",
+      "| corner | rsh_rppd (ohm/sq) | rz per contact (ohm) | \\|Zdiff\\| 0.1 GHz (ohm) | \\|Zdiff\\| 5 GHz (ohm) |",
+      "|---|---|---|---|---|"]
+if win_r:
+    typ_by_id = {c["corner_id"]: z(c, "pad_idiff_0p1g_a")
+                 for c in (main_r or {}).get("corners", [])}
+    hot_low_z = None
+    for c in win_r["corners"]:
+        rsh = sheet_resistance(c)
+        z0, z5 = z(c, "pad_idiff_0p1g_a"), z(c, "pad_idiff_5g_a")
+        rzc = 35.0 / P11_W[edge(c)]
+        L.append(f"| {c['corner_id']} | {rsh:.3f} | {rzc:.3f} | {f(z0, '{:.2f}')} | {f(z5, '{:.1f}')} |")
+        if edge(c) == 0 and c["temperature_c"] == 125:
+            hot_low_z = z0
+    if hot_low_z is not None:
+        dt = 125 - 27
+        tc3 = -950e-6
+        contact_hot = 2 * RZ_SIDE * (2.0 / P11_W[0]) * (1 + dt * tc3)
+        margin = hot_low_z - 90
+        result = f"At the hot, low-sheet edge the simulated 0.1 GHz result is {hot_low_z:.2f} Ω"
+        if margin > 0:
+            L += ["", f"{result}, {margin:.2f} Ω above the floor. The two legs contribute {contact_hot:.2f} Ω of",
+                  f"contact resistance at 125 °C (first order). Holding the channel and loading fixed, "
+                  f"a {100 * margin / contact_hot:.1f} % decrease in RCRPPD, or a",
+                  f"{100 * margin / (2 * RZ_SIDE * dt * abs(tc3)):.1f} % increase in the magnitude of "
+                  "the negative TC3NRPPD alone, consumes this margin. Both are target-only on p.11."]
+        else:
+            position = f"{-margin:.2f} Ω below the 90 Ω floor" if margin < 0 else "at the 90 Ω floor"
+            L += ["", f"{result}, {position}. The two legs contribute {contact_hot:.2f} Ω of",
+                  "contact resistance at 125 °C (first order). There is no positive margin for contact variation."]
+        L.append("The source note sizes 4 and 10 µm alternatives with nominal contact fractions of "
+                 "17.5 % and 7 %. Those geometries still need simulation and contact characterization.")
+    # Consistency guard: the override must have moved |Zdiff| by roughly the
+    # model-resistance ratio (rz terminal term included). If it did not, the
+    # numbers are typ-like, not window edges -- say so loudly instead of
+    # recording them as the window.
+    if typ_by_id:
+        L.append("")
+        for c in win_r["corners"]:
+            rsh = sheet_resistance(c)
+            z0 = z(c, "pad_idiff_0p1g_a")
+            temp = c["temperature_c"]
+            reference = f"res_typ/1.200V/{temp:g}C"
+            typ = typ_by_id.get(reference)
+            if z0 is None or typ is None:
+                continue
+            got = z0 / typ
+            # Page 11 nominal TCs applied to the channel and the contacts separately.
+            dt = temp - 27
+            channel = K * (1 + dt * (170e-6 + dt * 0.4e-6))
+            contact = RZ_SIDE * (1 - dt * 950e-6)
+            contact_edge = contact * 2.0 / P11_W[edge(c)]
+            want = (contact_edge + rsh * channel) / (contact + RSH_TYP * channel)
+            verdict = "ok" if abs(got / want - 1.0) <= 0.02 else ("**WARNING: override may not have applied**" if abs(got - 1.0) <= 0.02 else "unexpected (see the ratio)")
+            L.append(f"- rsh={rsh:g}: simulated 0.1 GHz |Zdiff| ratio to {reference} {got:.6f}, "
+                     f"first-order resistance ratio {want:.6f} (two contacts per strip), "
+                     f"relative difference {100 * (got / want - 1):+.4f} % — {verdict}.")
+
+# ---- statistical terms: local mismatch on the window edges, global sheet sigma
+MM, STAT = "pad_ac_rppd_mm", "pad_ac_rppd_stat"
+L += ["", "## Statistical terms", "",
+      "Monte Carlo over the pinned card's own statistical sections, graded against the same",
+      "90-110 Ω window at 0.1 GHz (|Zdiff| = 1/|I_diff|). `res_typ_mismatch` varies rsh, w and l per",
+      "instance (smm_rsh = 1.5, smm_w = smm_l = 0.01 um in the pinned card); `res_typ_stat` varies",
+      "the global sheet resistance (3.3 % sigma on rsh_rppd). The two are run separately: the window",
+      "edges override `rsh_rppd`, which would replace the global draw. Samples are seeded by klt",
+      "(request `monte_carlo.seed`). Nothing here is measured."]
+for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
+                    (STAT, "Global sheet-resistance sigma on the nominal deck (125 C)")):
+    r, err = rc.report_or_error(out, name)
+    line = [x for x in codes if x.startswith(name + " exit=")]
+    L += ["", f"### {title}", "", f"- {line[0] if line else 'no exit code recorded'}"]
+    if r is None:
+        L.append("- NO REPORT: " + err[:300])
+        continue
+    req = json.loads((rx / f"{name}.request.json").read_text())
+    mcr = req.get("monte_carlo") or {}
+    env = r["environment"]
+    rem = env.get("remote") or {}
+    job = f", job `{rem['job_id']}`" if rem.get("job_id") else ""
+    L += [f"- `monte_carlo` n={mcr.get('n')} seed={mcr.get('seed')} vary={mcr.get('vary')}; "
+          f"{r['passed']}/{r['corner_count']} samples pass the 90-110 Ω grade, {r['errored']} errors.",
+          f"- [Run report]({name}.report.json) · ngspice {env.get('engine_version')}{job}, "
+          f"klt {(r.get('provenance') or {}).get('klt_version', 'unreported')}.",
+          f"- Reproduce with `cd sim/rx && klt sim --backend batch --wait-for-capacity 900 --format json {name}.request.json`.",
+          "", "| group | n | mean (Ω) | sigma (Ω) | min (Ω) | max (Ω) | below 90 | above 110 |",
+          "|---|---|---|---|---|---|---|---|"]
+    groups = {}
+    for c in r["corners"]:
+        z0 = z(c, "pad_idiff_0p1g_a")
+        if z0 is None:
+            continue
+        key = re.sub(r"/mc\d+$", "", c["corner_id"])
+        groups.setdefault(key, []).append(z0)
+    for key, v in sorted(groups.items()):
+        n = len(v)
+        mean = sum(v) / n
+        sd = math.sqrt(sum((x - mean) ** 2 for x in v) / (n - 1)) if n > 1 else float("nan")
+        L.append(f"| {key} | {n} | {mean:.2f} | {sd:.3f} | {min(v):.2f} | {max(v):.2f} | "
+                 f"{sum(1 for x in v if x < 90.0)} | {sum(1 for x in v if x > 110.0)} |")
+    if not groups:
+        L.append("| (no sample returned a value) | | | | | | | |")
+L += ["", "A sample count of this size bounds the tail only coarsely; it shows whether the 90 Ω floor is",
+      "crossed inside the first few sigma, not a production yield."]
+
+L += ["", "## Not simulated",
+      "",
+      "- SDD11 / return loss to 5 GHz (R9's AC half, gate G4): not simulated; the pad",
+      "  capacitance is still the 50 fF placeholder, and grading needs the extracted pad (#24/#28).",
+      "- Everything else in design/rx still uses ideal resistors: the CTLE-internal resistors,",
+      "  the latch and clock-buffer loads, and the 4 ohm metal series stand-ins in this very",
+      "  bench (metal resistance, not rppd -- replacing them with poly would be the wrong physics).",
+      "- Contact (RCRPPD) process spread and the sheet/width correlation: p.11 gives targets only.",
+      "- Mismatch and global variation at the library BCS/WCS corners and across supply and",
+      "  temperature other than the cases named above (the Monte Carlo runs are 125 C, nominal supply).",
+      "- A trim ladder or impedance servo. The source note links the GF180 pull-up precedent",
+      "  for evaluating these options if the untrimmed termination misses R9 (#143).",
+      "- A measured (silicon) termination resistance: does not exist; nothing here is measured."]
+(out / "record.md").write_text("\n".join(L) + "\n")
+print(f"make_record_rppd.py: wrote {out / 'record.md'}")
