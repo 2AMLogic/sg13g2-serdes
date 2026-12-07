@@ -360,3 +360,12 @@ and the worst collector-to-ground voltage fell at each of the three drives.
 Because both the topology and simulator version changed, these sweeps cannot
 isolate the contribution of the series resistors to either observation.
 [DR-015 provenance correction](../../../../spec/decisions/DR-015-mux-clock-swing.md#erratum-2026-12-05-pr-315-review-collector-peak-figures-and-engine-confound) · [Correcting PR #315](https://github.com/2AMLogic/sg13g2-serdes/pull/315)
+
+## Erratum (2026-12-07, PR #315) — same-engine check at the failing point
+
+At 0.300 Vpp per input, `ss_wcs`, 1.320 V and −40 °C, ngspice 47 reproduced
+the larger collector peak of 1.32401 V with the November deck and 1.32032 V
+with the December deck. Changing both load returns accounts for the 3.69 mV
+reduction at this point. The December result still exceeds R3 by 0.32 mV.
+The historical comparison at the other 134 points still combines the load
+and engine changes. [Controlled runs](../20261207-090439-4c11c0e-mux-load-return/record.md)

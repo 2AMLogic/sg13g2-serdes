@@ -277,3 +277,22 @@ mux. End-to-end R4 verification at the cold corner is blocked by mux
 switching. Grading the 500 mVppd target requires steady-state PRBS-7 at the
 TX pads into 100 Ω differential with the R18 load across PVT-full.
 [November 23 pad and mux evidence](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md#headroom-cost-against-the-baseline-issue-265) · [R4 test conditions](../target-spec.md)
+
+## 2026-12-07 evidence for the clock waveform and collector margins (PR #315)
+
+The 0.400 Vpp/input switching test used 20 ps full-swing linear rise and fall
+times at the loaded clock pins. At that drive the ramp slew is 20 mV/ps.
+An ideal 5 GHz sinusoid of the same amplitude has a maximum slew of
+π × 5 GHz × 0.400 V = 6.28 mV/ps. The switching bracket applies to the
+trapezoid. A provider driving the mux with a different waveform still needs
+verification at the squarer inputs. The operator retained the 0.400 Vpp/input
+target, and #336 owns the cold-corner design failure.
+[Clock interface](../clock-requirement.md#required-clock) · [Cold-corner bench](../../sim/tx/records/20261203-192946-4dd9cdc-cold-ckswing/record.md)
+
+At the high-supply R3 failure (0.300 Vpp/input, `ss_wcs`, 1.320 V, −40 °C),
+paired ngspice 47 runs isolate the combined load-return change. The larger
+collector peak fell from 1.32401 V to 1.32032 V. On the current deck, changing
+only the resistor section gave 1.32006 V at `res_typ` and 1.31969 V at
+`res_bcs`. The 0.32 mV exceedance is specific to the original `res_wcs`
+pairing. Resistor mismatch and statistical spread remain unquantified.
+[Paired runs and resistor sensitivity](../../sim/tx/records/20261207-090439-4c11c0e-mux-load-return/record.md) · [R3 follow-up](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
