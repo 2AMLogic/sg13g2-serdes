@@ -2,6 +2,7 @@
 fit record : sim/rx/records/20261123-102613-14d2158/ctle_ac.report.json (27 corners; latch record carries q swing only - no sampler offset/noise statistics)
 link       : CH-A @ 10 Gb/s, pad swing 500 mVppd, CTLE code 7, PRBS-31 treated as independent symbols over +-24 cursors
 CDR loop   : KP=8 KI=1 FMAX=1023, integral 6 fractional bits updated every 16 words, from rtl/serdes_cdr_filter.v via rtl/tests/serdes_ref.CdrFilter; delay 7 digital (DR-007, cited) + 1 analog (UNFITTED ASSUMPTION, DR-007)
+UNFITTED ASSUMPTIONS (no transistor-level record): sampler noise 2.0 mV rms, sampler offset 5.0 mV 1-sigma, RJ 0.02 UI rms, DJ 0.0625 UIpp, PD decision noise 0.02 UI rms, CTLE >5 GHz roll-off, TX FFE off
 
 Lock/hold of the behavioural CDR from a 0.4 UI initial phase offset (lock = 64-word mean of e within 0.05 UI for the rest of the run)
 ppm     lock after (words)   hold: peak |e| UI   rms UI   slips   label

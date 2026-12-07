@@ -167,7 +167,7 @@ async def cdr_closed_loop_plus_300ppm(dut):
     # The loop carries 7 clocks of digital latency (issue #36: RX register 1,
     # phase detector 3, filter 3 to pi_code). With the DR-011 second-order filter
     # (KP 8, KI 1/64 LSB per vote every 16 words, #134) the loop settles: worst
-    # |err| after acquisition 614 LSB, mean integrator 39.3 (ideal 39). The former
+    # |err| after acquisition 616 LSB, mean integrator 39.3 (ideal 39). The former
     # KP 16 / KI 1 integer loop rang: 1618 LSB and 39.8; the 2-clock loop before
     # issue #36 measured 462 LSB. Half a UI = 4096 LSB is the no-slip bound the
     # bench enforces.

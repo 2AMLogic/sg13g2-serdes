@@ -54,6 +54,10 @@ def header(row, args, fits, rec_id):
         print(f"ARCH WHAT-IF (DR-011, model only; rtl/ is unchanged): gear {args.gear or 'off'} (kp_acq,ki_acq,words), "
               f"vote {args.vote}, digital delay {'7 (DR-007)' if args.digital_delay is None else args.digital_delay} words, "
               f"PI step 2^{args.pi_shift} LSB (1/{2 ** (13 - args.pi_shift)} UI)")
+    print("UNFITTED ASSUMPTIONS (no transistor-level record): "
+          f"sampler noise {A['sigma_noise_mv']} mV rms, sampler offset {A['sigma_offset_mv']} mV 1-sigma, "
+          f"RJ {A['rj_ui']} UI rms, DJ {A['dj_uipp']} UIpp, PD decision noise {args.vote_noise_ui} UI rms, "
+          f"CTLE >5 GHz roll-off, TX FFE off")
 
 
 def loop_kw(args):

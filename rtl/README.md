@@ -60,7 +60,7 @@ votes, loop-filter fixed-point arithmetic. Beyond the reference:
   filter input and again through PD + filter in the top. **This checks the filter arithmetic
   and tracking only. It is not the behavioural CDR model of DR-002 and is not link evidence.**
   On the top bench's 7-clock loop the second-order loop settles: worst phase error after
-  acquisition 614 LSB, mean integrator 39.3 (the former KP 16 / KI 1 integer loop rang at
+  acquisition 616 LSB, mean integrator 39.3 (the former KP 16 / KI 1 integer loop rang at
   1618 LSB and 39.8; half a UI = 4096 LSB is the no-slip bound the bench enforces). The loop
   analysis and the link-level grading are DR-007 / DR-010 / DR-011 (`sim/bench/`).
 - SPI: reset values, round trips, field masking, write-1 pulses, snapshot, aborted frames.

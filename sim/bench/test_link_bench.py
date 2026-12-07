@@ -78,7 +78,9 @@ def test_entry_points_run():
     for b in ("r8", "r11", "r12", "r13", "r15"):
         rc, out = run_bench(b, "--quick", "--corners", CORNER)
         assert rc in (0, 3), (b, rc)
-        assert "nothing below is measured" in out and "UNFITTED" in out, b
+        assert "nothing below is measured" in out, b
+        assert "UNFITTED ASSUMPTIONS (no transistor-level record): sampler noise" in out, b
+        assert "PD decision noise 0.02 UI rms, CTLE >5 GHz roll-off, TX FFE off" in out, b
         assert "measured)" not in out.replace("not measured", "").replace("nothing below is measured)", ""), b
 
 
@@ -206,7 +208,7 @@ def test_sensitivity_runs():
     with contextlib.redirect_stdout(buf):
         rc = ls.main(["--quick", "--section", "loop"])
     out = buf.getvalue()
-    assert rc == 0 and "KP=8 KI=0" in out and "UNFITTED" in out and "nothing below is measured" in out
+    assert rc == 0 and "KP=8 KI=0" in out and "ALL VARIED INPUTS ARE UNFITTED ASSUMPTIONS" in out and "nothing below is measured" in out
 
 
 if __name__ == "__main__":
