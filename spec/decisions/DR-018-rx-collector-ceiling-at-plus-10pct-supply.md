@@ -87,12 +87,17 @@ The limits are 1.320 V collector to ground, 1.4 V Vce and 1.0 V reverse Vbe.
 - Both latch polarities reached 0.10 V within 5.95–23.59 ps at every corner on the
   revised circuit. In the matched December runs, the count reaching 0.25 V on both
   edges within 100 ps rose from 17/27 to 18/27. Every December original crossing
-  survived, and hbt_wcs at 1.200 V and 27 °C gained both crossings. At the remaining nine
-  corners, on both polarities, the latch never reaches 0.25 V within the 100 ps
-  window. The request sets `on_unreached` to null, so the tool reports these as
-  `pass_partial` with no verdict. They are **recorded here as disclosed failures** of
-  the 100 ps decision-level requirement, not as absent verdicts. Eight of the nine sit
-  at the −10 % supply rail that R3 declares in range. Differential peak-to-peak swing
+  survived, and hbt_wcs at 1.200 V and 27 °C gained both crossings. That gain is a
+  swing change, not a timing one: the corner's peak |q| moved from 0.2375 V to
+  0.2549 V, 4.9 mV clear of the 0.25 V level, with crossings at 96.18 / 95.64 ps.
+  At the remaining nine corners, on both polarities, the latch output asymptotes
+  below the 0.25 V decision level (peak |q| 0.128-0.241 V) and never reaches it at any
+  time. The request sets `on_unreached` to null, so the tool reports these as
+  `pass_partial` with no verdict. They are **recorded here as disclosed swing
+  failures** of the 0.25 V decision level, not as timing failures and not as absent
+  verdicts. No corner in the grid crosses either level later than 100 ps (slowest
+  97.58 ps at hbt_typ/1.200V/-40C). Eight of the nine sit at the −10 % supply rail
+  that R3 declares in range. Differential peak-to-peak swing
   changed by −9.42% to +16.16%.
 - Against the November baseline named in #266, both edges still reach 0.10 V within
   100 ps at all 27 corners, with longer crossing times at every corner. The 0.25 V
