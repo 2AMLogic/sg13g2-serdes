@@ -50,6 +50,59 @@ For the latch comparison, an unloaded code-7 CTLE supplies the input common mode
 
 The transient reference spans 0.74168–1.04471 V. Its largest difference from the matched `ctle_op` DC reading was 3.655 mV at hbt_bcs/1.320V/125C. A separate replay drove the revised latch at each of the 27 recorded DC voltages (0.73803–1.04471 V). All 54 floor crossings occurred within 100 ps, 18/27 corners reached the decision level on both edges within 100 ps, and the highest clock or latch collector was 1.30691 V at hbt_bcs/1.320V/-40C.
 
+## Comparison with the November baseline
+
+Issue #266 names the [November latch report](../20261123-102613-14d2158/latch_regen.report.json)
+as its historical baseline. That run used the rail-return circuit with the data
+common mode fixed at `0.8167 × VDD` and no explicit transient maximum step.
+December uses the common mode of a quiescent code-7 CTLE and a 0.1 ps maximum
+step in both sizing runs. The two data pulses and the hold-edge crossing
+measurements stayed the same. The December original-to-revised table above uses
+matched stimuli to isolate the sizing change.
+
+Joining the November report to the revised December report by `corner_id`, all
+27 corners still reached the 0.10 V floor on both edges within 100 ps. Both floor
+crossings took longer at every corner in the historical comparison. At 0.25 V,
+the count fell from 21/27 to 18/27. The three corners that lost both crossings
+(hbt_typ/1.080V/125C, hbt_bcs/1.080V/27C and hbt_wcs/1.200V/-40C) also missed
+on the original circuit with the December stimulus. The largest slowdown among
+corners retaining both crossings was hbt_bcs/1.200V/-40C. Its rise/fall took
+22.02/18.38 ps in November, 29.16/26.42 ps on the matched December original,
+and 92.84/92.54 ps on the revised circuit. The matched December comparison
+went from 17/27 to 18/27 when hbt_wcs/1.200V/27C regained both crossings.
+
+Times are rise/fall from the hold edge. NR marks a missing threshold crossing.
+
+| Corner | 0.10 V (ps), November → revised December | 0.25 V (ps), November → revised December |
+|---|---|---|
+| hbt_typ/1.080V/-40C | 10.59/10.22 → 16.57/16.08 | NR/NR → NR/NR |
+| hbt_typ/1.080V/27C | 8.59/8.02 → 16.13/15.23 | NR/NR → NR/NR |
+| hbt_typ/1.080V/125C | 8.15/7.31 → 16.83/15.50 | 71.40/66.17 → NR/NR |
+| hbt_typ/1.200V/-40C | 4.99/4.66 → 9.07/8.70 | 85.78/84.50 → 97.58/97.32 |
+| hbt_typ/1.200V/27C | 4.67/4.21 → 10.65/10.01 | 19.26/18.50 → 32.79/30.55 |
+| hbt_typ/1.200V/125C | 4.86/4.36 → 11.88/10.96 | 13.75/13.13 → 21.99/20.82 |
+| hbt_typ/1.320V/-40C | 3.65/3.21 → 7.38/7.18 | 13.37/11.58 → 15.29/15.15 |
+| hbt_typ/1.320V/27C | 3.57/3.15 → 8.61/8.07 | 11.40/10.42 → 15.26/14.53 |
+| hbt_typ/1.320V/125C | 3.77/3.37 → 9.66/8.85 | 10.06/9.56 → 15.92/14.92 |
+| hbt_bcs/1.080V/-40C | 6.86/6.62 → 12.11/11.82 | NR/NR → NR/NR |
+| hbt_bcs/1.080V/27C | 5.33/4.96 → 12.23/11.64 | 92.49/92.29 → NR/NR |
+| hbt_bcs/1.080V/125C | 4.63/4.14 → 13.07/12.13 | 18.29/17.52 → 49.10/43.45 |
+| hbt_bcs/1.200V/-40C | 3.30/3.05 → 7.09/6.83 | 22.02/18.38 → 92.84/92.54 |
+| hbt_bcs/1.200V/27C | 2.74/2.37 → 8.43/8.00 | 13.48/12.17 → 19.32/18.57 |
+| hbt_bcs/1.200V/125C | 2.74/2.44 → 9.65/8.96 | 10.06/9.54 → 16.89/16.03 |
+| hbt_bcs/1.320V/-40C | 1.98/1.65 → 6.15/5.95 | 8.37/7.26 → 11.94/11.77 |
+| hbt_bcs/1.320V/27C | 1.82/1.55 → 7.12/6.74 | 7.72/6.99 → 12.10/11.59 |
+| hbt_bcs/1.320V/125C | 2.03/1.84 → 8.28/7.59 | 7.28/6.93 → 13.01/12.19 |
+| hbt_wcs/1.080V/-40C | 17.52/16.77 → 23.59/22.69 | NR/NR → NR/NR |
+| hbt_wcs/1.080V/27C | 14.12/13.11 → 21.68/20.27 | NR/NR → NR/NR |
+| hbt_wcs/1.080V/125C | 14.10/12.57 → 21.91/20.00 | NR/NR → NR/NR |
+| hbt_wcs/1.200V/-40C | 6.93/6.42 → 11.57/11.01 | 93.91/93.70 → NR/NR |
+| hbt_wcs/1.200V/27C | 6.95/6.31 → 13.32/12.43 | 67.72/50.08 → 96.18/95.64 |
+| hbt_wcs/1.200V/125C | 7.62/6.76 → 14.47/13.31 | 19.79/18.62 → 29.87/28.24 |
+| hbt_wcs/1.320V/-40C | 5.12/4.68 → 8.88/8.70 | 20.69/18.45 → 20.44/20.39 |
+| hbt_wcs/1.320V/27C | 5.19/4.70 → 9.99/9.87 | 15.30/14.33 → 18.93/18.91 |
+| hbt_wcs/1.320V/125C | 5.53/4.98 → 10.99/10.11 | 13.25/12.45 → 19.41/18.29 |
+
 ## Settled R20 clock quality
 
 The ideal quadrature sines drive identical I/Q chains with 20 fF per phase. The transient runs to 52 ns with a 0.1 ps maximum step. At the typical corner an early fine-step probe still measured the first B rise/fall after 1 ns at 1.06134/1.15921 ns. Allowing the two chains to settle matters independently of step size. The timing cards start counting at 50.04 ns with both pairs low and take each high interval from its own third rise to the following fall. Duty is 100 × high time / measured period. For quadrature the B rise and the preceding B fall lead the A rise by one and three quarter periods respectively.

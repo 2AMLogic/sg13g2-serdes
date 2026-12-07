@@ -330,3 +330,23 @@ Limits: collector <= 1.32 V, Vce <= 1.4 V (open-base BVCEO), reverse Vbe <= 1.0 
 - Sampler offset and noise (Monte Carlo, DR-002), CDR, link behaviour, clock duty/quadrature error (R20 +-1 %, +-2 deg) and mismatch: not simulated.
 - Full PVT-full grid (135 points): not run; only the 27-point HBT-family grid (MOS corners absent), `hbt_*` sections ganged with `cap_*` and `dio_*`. The spec's 7-point PVT-edge set is a subset of it.
 - Unconfirmed: the +-10 % supply tolerance is a proposal (DR-003); temperature -40/27/125 C is a proposal.
+
+## Erratum (2026-12-07, issue #266, PR #268)
+
+PR #268 revised the latch and quadrature buffer load returns and changed the
+latch bench from fixed data common mode to code-7 CTLE bias. The measurements
+above describe the as-run inputs listed below.
+The latch report used the intermediate 16 Ω latch return and the stage-2
+clock returns. The two R20 reports used separate inlined buffer decks and the
+short November transient.
+Use the [December sizing study](../20261207-rx-collector-ceiling/record.md)
+for the revised design. The new SHA-256 values below are from revision
+`5aae2223dd168d0182a3356ad77184ae2cd89e61`.
+
+| Report | Repository input | As-run SHA-256 | New SHA-256 |
+|---|---|---|---|
+| [latch_regen.report.json](latch_regen.report.json) | `sim/rx/latch_regen.sp` | `1876673e94d58746c71437a19aec166b726d6c2525b13ad23536e3f67a9a3d29` | `299c269ba2b857860e3d0ba13d8d15b3965c9140843752af074edb55acb5aaf1` |
+| [latch_regen.report.json](latch_regen.report.json) | `design/rx/netlists/latch_cml.spice` | `9255ce0bcc2ea4da9bab061a4d9ca18e8ceecf3040b81bc1e4a3883735ede3e7` | `1d0996da4c387373e1c9137ed3e46752df900dc9a7eb03498f0e7b38ccadc30c` |
+| [latch_regen.report.json](latch_regen.report.json) | `design/rx/netlists/clk_buf_quad.spice` | `23c3d7b1580fde564c88cf1c747ab6708567238fa7f3e2bb800ae0a6dbe3447b` | `aa4c0b4f7f73113c4439d82328939f69ae4d6c5ce19b04b29b2c662c71c3978c` |
+| [r20_original.report.json](r20_original.report.json) | `sim/bench/r20_clk_quality.sp` | `df8e6f1c56613994a6012093b235f3041aa911fd8d0b45215b04349c530e3f36` | `2fe48278127f5cc8acaaa7b58b632d6c6855451973ed075b998e1c5a4ea7e011` |
+| [r20_revised.report.json](r20_revised.report.json) | `sim/bench/r20_clk_quality.sp` | `87c5ec69fe8e586fd4b49787bea3c0a42eee8332cf93ac942b64053761dca5b6` | `2fe48278127f5cc8acaaa7b58b632d6c6855451973ed075b998e1c5a4ea7e011` |

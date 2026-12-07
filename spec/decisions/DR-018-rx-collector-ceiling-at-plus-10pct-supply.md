@@ -68,11 +68,23 @@ The limits are 1.320 V collector to ground, 1.4 V Vce and 1.0 V reverse Vbe.
 
 ## Consequences and prerequisites
 
-- Both latch polarities reached 0.10 V within 5.95–23.59 ps at every corner. At the
-  0.25 V decision level, 18/27 corners reached both polarities within 100 ps, up from
-  17/27. The weak 1.200 V, 27 °C corner gained a crossing. Each baseline crossing
-  survived. The remaining nine corners have no decision-level timing verdict. Compared
-  corner by corner, differential peak-to-peak swing changed by −9.42% to +16.16%.
+- Both latch polarities reached 0.10 V within 5.95–23.59 ps at every corner on the
+  revised circuit. In the matched December runs, the count reaching 0.25 V on both
+  edges within 100 ps rose from 17/27 to 18/27. Every December original crossing
+  survived, and hbt_wcs at 1.200 V and 27 °C gained both crossings. The remaining nine
+  corners have no decision-level timing verdict. Differential peak-to-peak swing
+  changed by −9.42% to +16.16%.
+- Against the November baseline named in #266, both edges still reach 0.10 V within
+  100 ps at all 27 corners, with longer crossing times at every corner. The 0.25 V
+  count fell from 21/27 to 18/27. Both crossings were lost at hbt_typ/1.080V/125C,
+  hbt_bcs/1.080V/27C and hbt_wcs/1.200V/-40C. The original circuit also missed both
+  crossings at those corners under the December stimulus. Both crossings survived
+  at hbt_bcs/1.200V/-40C, where rise/fall times went from 22.02/18.38 ps in November
+  to 92.84/92.54 ps on the revised circuit. November used a fixed `0.8167 × VDD`
+  data common mode with no explicit transient maximum step. Both December runs use
+  code-7 CTLE bias and a 0.1 ps maximum step. The
+  [historical timing table](../../sim/rx/records/20261207-rx-collector-ceiling/record.md#comparison-with-the-november-baseline)
+  gives both edges at both thresholds for all 27 corners.
 - With the ideal 5 GHz source and 20 fF per output, both original and revised clock
   pairs give 50.00% high duty. The 90° and 270° edges lead the reference rise by
   50.00 and 150.00 ps. These are direct settled crossings after 50 ns of warm-up
