@@ -1,6 +1,6 @@
 # RX collector ceiling at CTLE common mode and settled R20 clocks
 
-All values are schematic simulations. The same 27 HBT/CAP/DIO process, supply and temperature combinations were used for each design. The original design is the rail-return latch and buffer at `a2eac05`. The revised latch uses a 95 Ω shared return and 180 Ω loads. The clock buffer uses a 5 Ω shared return at each stage in each chain. [Design decision](../../../../spec/decisions/DR-016-rx-collector-ceiling-at-plus-10pct-supply.md)
+All values are schematic simulations. The same 27 HBT/CAP/DIO process, supply and temperature combinations were used for each design. The original design is the rail-return latch and buffer at `a2eac05`. The revised latch uses a 95 Ω shared return and 180 Ω loads. The clock buffer uses a 5 Ω shared return at each stage in each chain. [Design decision](../../../../spec/decisions/DR-018-rx-collector-ceiling-at-plus-10pct-supply.md)
 
 ## Collector stress and latch regeneration
 

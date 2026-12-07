@@ -1,13 +1,14 @@
-# DR-016: RX latch and clock-buffer collector nodes brought under R3's 1.32 V at +10 % supply
+# DR-018: RX latch and clock-buffer collector nodes brought under R3's 1.32 V at +10 % supply
 
 - **Status**: proposed (ratification is the operator's act on merge)
 - **Date**: 2026-11-23, revised 2026-12-07
 - **Decided by**: Builder agent, issue #266 (RX half of the operator ruling on #249)
 
 DR-NNN is the next unused number at merge time and is the permanent ID. This record was
-drafted as DR-015; `DR-015` has since merged as `DR-015-mux-clock-swing.md`, so it is
-numbered DR-016 provisionally. PR #47 also proposes DR-016. Whichever record lands
-second takes the next unused number at merge.
+drafted as DR-015, then DR-016; `DR-015` and `DR-016` have since merged as
+`DR-015-mux-clock-swing.md` and `DR-016-pinned-input-edits-owe-erratum.md`, and PR #47
+proposes DR-017, so it is numbered DR-018 provisionally. Whichever record lands second
+takes the next unused number at merge.
 
 ## Context
 
