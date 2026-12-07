@@ -116,19 +116,18 @@ marked **PDK**.
    convention gives 90.06–90.15 Ω, so the edge is indeterminate against the
    90 Ω floor as far as the width-convention artifact goes (±≈0.2 Ω; the W-plug
    contact term of appendix A.ae is not modelled). That ±≈0.2 Ω is **not** the
-   uncertainty of the edge: the ≈0.70 Ω first-order local-mismatch estimate and the
-   unbounded length delta (≈1.2 Ω differential per 10 nm: 2.0 % of a 29.4 Ω/side body at
-   l = 0.5015 µm, both sides) are each 4-6x larger, so the band to quote is **at least
-   ±1 Ω**. The requests also carry RES/HBT/CAP/DIO sections and **no MOS section**,
+   uncertainty of the edge: the unbounded length delta (≈1.2 Ω differential per 10 nm:
+   2.0 % of a 29.4 Ω/side body at l = 0.5015 µm, both sides) is about 6x larger and the
+   PDK matching bound (≈0.53 Ω, derived below) about 2.5x larger, so the band to quote is
+   **at least ±1 Ω**. The requests also carry RES/HBT/CAP/DIO sections and **no MOS section**,
    while the measurand is the loaded pad impedance with a code-0 CTLE on the pad
-   (worth ≈0.1 Ω, three times the 0.03 Ω margin of the withdrawn grade): the MOS
+   (worth ≈0.1 Ω, three times the 0.03 Ω margin of the withdrawn grade; the ≈0.1 Ω is reported by the EE key, not re-derived in this repository): the MOS
    corner axis is **not simulated**. `res_typ_stat` (100
    samples, nominal deck) stays within 92.9–103.3 Ω. It is the only valid
    statistic, and it describes the **hot nominal population**, not the window edge:
    all 100 samples are `res_typ_stat/novdd/125C` on the nominal deck (global sheet
    sigma only; mean 97.88 Ω, sample σ 2.358 Ω). The 90 Ω floor is 3.3σ below that
-   nominal mean (3.2σ with the 0.70 Ω local term added in quadrature, an independence
-   assumption). It is **not** margin at the hot low-sheet edge: the edge deck
+   nominal mean. It is **not** margin at the hot low-sheet edge: the edge deck
    (`p11x=0`, 89.97 Ω hot deterministic) has no valid differential mismatch
    distribution. Local
    mismatch is withdrawn and not yet replaced. The earlier local-mismatch
@@ -156,8 +155,8 @@ marked **PDK**.
    which A.ac covers): one resistor is then 1.50 % / √2 = 1.06 %; a leg of two parallel
    strips (2.006 µm²) is 0.75 % (0.37 Ω of a 50 Ω leg); the differential sum of two
    independent legs is `0.015 / sqrt(2.006) × 50 Ω` ≈ **0.53 Ω** (1σ, 100 Ω nominal).
-   That is the same order as, and about a quarter below, the card-derived ≈0.70 Ω
-   estimate. It is a first-order scale only: neither a worst-case process limit nor a
+   No card-derived analytic estimate is offered as a cross-check: an earlier ≈0.70 Ω
+   figure had no in-repository derivation and is not used. It is a first-order scale only: neither a worst-case process limit nor a
    differential yield measurement, and it leaves the length-delta term above
    unbounded. [Pinned PDF, p. 11 and p. 24](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.doc/doc/SG13G2_os_process_spec.pdf#page=24)
    The deterministic floor is therefore indeterminate at this geometry (not

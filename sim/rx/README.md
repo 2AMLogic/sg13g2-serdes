@@ -49,8 +49,8 @@ are in the 90–110 Ω window (`pad_ac_rppd` exit 0, 27/27); `pad_ac_rppd_p11win
 125 °C as built; under either self-consistent width convention it is 90.06–90.15 Ω, so the
 edge is **indeterminate against the 90 Ω floor at the pinned v0.3.0 width offset**: the
 ≈0.2 Ω spread is only the width-convention artifact; the honest band is **at least ±1 Ω**
-once the ≈0.70 Ω first-order local-mismatch estimate and the unbounded length delta
-(≈1.2 Ω differential per 10 nm, 2.0 %/10 nm of a 29.4 Ω/side body) are counted, and the
+once the unbounded length delta (≈1.2 Ω differential per 10 nm, 2.0 %/10 nm of a
+29.4 Ω/side body) and the PDK matching bound (≈0.53 Ω) are counted, and the
 MOS corner axis is unswept (simulated, not measured). The consistent-convention rerun
 that would settle the artifact (#345) has not been run. The global sheet-sigma run (`res_typ_stat`, 100 samples) spans
 92.88–103.26 Ω on the nominal deck (a hot nominal population, not margin at the low-sheet edge; PDK first-order
