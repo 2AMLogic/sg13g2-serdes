@@ -185,7 +185,7 @@
         "role": "hygiene",
         "path": "sim/bench/test_link_bench.py",
         "passed": true,
-        "content_hash": "sha256:bf39ce7f1d10db2e460db44caea40bc1ffd5eee886087501bcb29f0102968949"
+        "content_hash": "sha256:b0c5a04a8a3196eb053fb9d5c07a8cd44082aa2eac54eb551548f7ceadd6cbe2"
       },
       {
         "check": "present",
