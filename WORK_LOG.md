@@ -4,6 +4,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-07
+
+- **PR #326**: docs(spec): state that an edit to a hash-pinned input owes every citing record an Erratum (DR-016)
+- **Issue #323** (closed): No written convention says a byte change to a file a record pins by hash owes that record an Erratum
+
 ### 2026-12-06
 
 - **Issue #327** (closed): check-ci.sh decisions cannot detect a duplicate DR number: three open PRs each claim DR-016
