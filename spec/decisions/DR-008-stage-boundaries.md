@@ -3,7 +3,8 @@
 - **Status**: **ratified for decision 1 (B1)** by the operator ruling of 2026-12-06 on
   issue #253. The ruling applies at the head that carries current EE-key approval, and
   market-key approval where the procedure requires it ("Ratification" below). Decisions 2
-  to 4 are not changed by the ruling and bound what decision 1 establishes.
+  to 4 stay **proposed**: the ruling does not change them, and they bound what decision 1
+  establishes.
 - **Date**: 2026-11-02 (decision 1 ratified 2026-12-06)
 - **Decided by**: Builder agent, issue #2 (operator ruling 2026-10-19); decision 1 ratified
   by the operator, issue #253
@@ -36,7 +37,7 @@ twice the clock rate and a bit lasts half a clock period.
 | S1 | 625 MHz | 800 ps | 16 -> 8, 625 Mb/s -> 1.25 Gb/s | 16 -> 32, 1.25 Gb/s -> 625 Mb/s | HBT CML |
 | Word boundary | 625 MHz word clock | 1.6 ns | 16 CMOS-to-CML converters | 32 CML-to-CMOS converters | level converters (decision 3) |
 | Word, CMOS side | 625 MHz, one bit per wire per cycle | 1.6 ns | `tx_word[15:0]` | `rx_data_word[15:0]`, `rx_edge_word[15:0]` | CMOS |
-| Divider chain 5 -> 2.5 -> 1.25 -> 0.625 GHz | from the 5 GHz clock | n/a | clocks S4 to S1 and the word clock | same | HBT CML |
+| Divider chain 5 -> 2.5 -> 1.25 -> 0.625 GHz | from the 5 GHz clock | n/a | clocks S3 to S1 and the word clock; S4 takes the 5 GHz source directly | same | HBT CML |
 
 The clock rate is not the per-wire data rate. S1 is clocked at 625 MHz, but its
 input wires in the RX (its output wires in the TX) toggle at 1.25 Gb/s, one bit
@@ -47,9 +48,14 @@ the stage, and behind S1 the converter, has to pass.
 
 The RX has two pairs of sampler streams, two data and two edge, and each stream
 goes 1 -> 2 -> 4 -> 8 through its three 1:2 stages. The TX has no edge
-stream. With the post-cursor tap, `tx_top` feeds two S4 muxes, the main tap from
-`da`/`db` and the post-cursor tap from the same two streams delayed by one UI,
-so the TX S3 delivers four wires at 5 Gb/s (`design/tx/netlists/tx_top.spice`).
+stream. With the post-cursor tap, `tx_top` feeds two S4 muxes
+(`design/tx/netlists/tx_top.spice`): the main mux takes `da`/`db`, and the
+post-cursor mux takes `dpa`/`dpb`, a cross-map of the same two streams: `dpb` is
+`da` and `dpa` is `db` delayed by one 200 ps bit time, so the post-cursor line is
+the main line one UI later. TX S3 therefore still delivers two wires at 5 Gb/s,
+as the table says; the post-cursor pair is those two wires re-mapped, plus one
+retiming cell for the delay. Where that retiming cell sits is part of the TX
+rework, not of this record.
 
 ## Options
 
@@ -67,8 +73,10 @@ so the TX S3 delivers four wires at 5 Gb/s (`design/tx/netlists/tx_top.spice`).
 ## Decision
 
 1. **Adopt B1 (ratified 2026-12-06).** HBT CML for S4, S3, S2, S1 and the
-   5/2.5/1.25/0.625 GHz clock path; CMOS from the 625 MHz word boundary down.
-   The level converters therefore sit at the 625 MHz word boundary. On the TX
+   5/2.5/1.25/0.625 GHz clock path; CMOS from the word boundary down. The level
+   converters therefore sit at the word boundary, which today is the 625 MHz
+   word of the 16:1 row ("625 MHz" is that row's rate, still proposed: decision 2
+   and B3, not this decision, govern it). On the TX
    they carry the 16-bit 625 Mb/s-per-wire word. On the RX they carry 32 sample
    wires, 16 data and 16 edge, plus the word clock; the first draft of this item
    counted the 16 data wires only, and the ruling requires the edge samples in
@@ -129,8 +137,15 @@ option-digest=899f4e0726618a410ddde1bb93c78582deb047551ba209e83425e84bf3d19e7f
 scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
 ```
 
-1. **What is ratified.** Decision 1: the boundary and the stage and divider
-   assignment of B1, with the boundary count including the 16 edge-sample wires.
+1. **What is ratified.** Decision 1: the family assignment (the whole 2:1 tree
+   and the divider chain in CML), the rule that the converters sit at the word
+   boundary, and the boundary count including the 16 edge-sample wires. It is
+   **not** a ratification of the 625 MHz rate: the ruling's wording "at the
+   625 MHz word boundary" names the word of the proposed 16:1 row. The post-route
+   evidence misses that clock (decision 2), and B3 is still the recorded
+   fallback. If B3 is chosen, the boundary moves to 312.5 MHz under a superseding
+   record for the rate; the family assignment and the converters-at-the-word-
+   boundary rule of decision 1 stand, so choosing B3 does not supersede them.
 2. **Where it applies.** At a head carrying current EE-key approval, and
    market-key approval where the procedure requires it. Both keys are non-author
    reviews (`ratification/`); the author of the change that records the ruling
@@ -141,9 +156,27 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
    ratified requirement is relaxed or waived.
 4. **Costs stated with the ruling.** One more CML stage (S1) and a CML
    divide-by-2 from 1.25 to 0.625 GHz than DR-001's prose implied; more CML
-   power, not estimated (R16 has no device-level estimate); a larger HBT clock
+   power (bounded in "CML power bound" below); a larger HBT clock
    tree; and the rework of `design/rx/netlists/rx_top.spice`, which converts at
    5 Gb/s today.
+
+## CML power bound
+
+A first-order bound, not an estimate of the design: no latch, divider or S1 to
+S3 cell has been simulated here. B1 adds roughly 56 RX CML latches (4 streams x
+7 divide-by-2 stages x 2 latches), 12 to 13 TX muxes beyond the S4 muxes already
+in `tx_top` (S3 2, S2 4, S1 8, less the one already present) and three
+divide-by-2 CML dividers: about 70 cells. The only measured cell is
+`mux2to1_cml`: 8.083 mA at `tt_typ/1.200V/27C`
+(`sim/tx/records/20261110-224611-4092fc2-mos/record.md`, 5 GHz clock), 9.7 mW at
+1.2 V. Taking every cell at that figure gives about 680 mW, over four times R16's
+150 mW lane target. Even at a quarter of that tail current per cell (the slower
+stages need less, by an amount nobody has simulated) the figure is about 170 mW,
+still over R16 before the TX driver, the RX front end, the CDR and the pads. B1
+is therefore only consistent with R16 if the S3 to S1 cells and the dividers run
+at well under a quarter of the 5 GHz cell's tail current, or R16 is revisited
+through a decision record. The ratification does not retire this risk; measuring
+the cell currents is for the staged rework issues and G2.
 
 ## The 625 MHz boundary
 
@@ -186,7 +219,13 @@ streams. Let word k be the 16 line bits 16k to 16k + 15. Number each stream's
 samples in the cycle 0 to 7 in time order, taking `d0` as the data latch that
 samples the first bit of the word, `d180` as the other data latch, `e90` as the
 edge latch sampling half a unit interval after `d0`, and `e270` as the edge latch
-sampling half a unit interval after `d180`. Then for j = 0 to 7:
+sampling half a unit interval after `d180`. The `e270` stream's cycle is offset
+one 200 ps slot earlier than the other three: its sample 0 of word k is the one
+taken half a unit interval after the last `d180` sample of word k - 1, and its
+sample j is taken half a unit interval after `d180` sample j - 1 of word k. (In
+`d180`'s own frame, `e270` sample j would be the boundary after bit 16k + 2j + 1,
+which is `rx_edge_word[2j + 2]`; the table uses the offset frame so that `j` and
+the word-bit index agree.) Then for j = 0 to 7:
 
 | Word bit | Stream and sample | Line position |
 |---|---|---|
@@ -202,7 +241,8 @@ shifted by one bit swaps `d0` with `d180` and `e90` with `e270`.
 
 Sample j of a stream is taken in half-cycle a of the 625 MHz clock, half-cycle b
 of the 1.25 GHz clock and half-cycle c of the 2.5 GHz clock, counting the
-half-cycle that opens the word as 0, with j = 4a + 2b + c. That fixes which S1
+half-cycle that opens the word as 0 (for `e270`, the half-cycle that opens its
+offset frame, one 200 ps slot before the word), with j = 4a + 2b + c. That fixes which S1
 output of each tree holds which sample. The order in which a tree lays out its
 outputs is a property of its cells; the wiring to the boundary delivers them in
 the order of the table.
@@ -261,8 +301,9 @@ change that recorded decision 1, together with its 16:1 table row ("a 4-stage
 2:1 tree whose last two stages are CML") and one sentence added to decision 4
 naming the RX edge samples. What each edit replaced is tabulated in DR-001
 under "Reconciliation with DR-008"; DR-001's other decisions and rows are
-unchanged. target-spec R2 names the last 2:1 mux and defers the stage
-assignment to this record; its row is not changed by this reconciliation.
+unchanged. target-spec R2's pointer to this record is updated in the same change: R2 no
+longer calls this record a proposal for the stage assignment, and says the 625 MHz
+CMOS assumption stays proposed. The rest of R2 is unchanged.
 
 ## Revision history
 
