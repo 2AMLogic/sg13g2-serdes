@@ -3,7 +3,7 @@
 
 Models the word-rate (625 MHz) digital bang-bang loop of rtl/serdes_cdr_filter.v (DR-011
 second-order loop: KI counts 2^-FRAC LSB per vote, the integral path is updated every DECIM
-words and reaches the phase accumulator three clocks after the group-closing word):
+words and reaches the phase accumulator four clocks after the group-closing word):
     f[n+1] = sat(f[n] + KI*u[n]);  phi[n+1] = phi[n] + KP*u[n] + f[n]   (mod 2^14)
     pi_code = phi[13:7]  (applied phase = 128 * pi_code)
     u[n]    = corr measured D = L-1 words earlier, i.e. corr[n-(L-1)]
@@ -58,7 +58,7 @@ def stable_gain_max(D):
     (z-1)^2 z^D + g (KP (z-1) + KI_EFF z^-DI) = 0 inside the unit circle (D = extra delay)."""
     def stable(g):
         p = np.polymul(np.polymul([1, -1], [1, -1]), [1] + [0] * (D + DI))   # (z-1)^2 z^(D+DI)
-        q = g * np.array([KP, KI_EFF - KP] + [0.0] * DI)                    # g (KP (z-1) z^DI + KI_EFF)
+        q = g * np.array([KP, -KP] + [0.0] * (DI - 1) + [KI_EFF])           # g (KP (z-1) z^DI + KI_EFF)
         c = p.astype(float)
         c[len(c) - len(q):] += q
         return np.max(np.abs(np.roots(c))) < 1.0

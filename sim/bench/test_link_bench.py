@@ -57,6 +57,44 @@ def test_cdr_loop_analysis_reads_its_inputs_from_the_repo():
     assert ana.serdes_ref.CdrFilter is lc.serdes_ref.CdrFilter
 
 
+def test_stable_gain_max_models_the_integral_pipeline_latency():
+    """stable_gain_max() builds (z-1)^2 z^(D+DI) + g (KP (z-1) z^DI + KI_EFF) = 0.
+
+    The integral term must sit at z^0 (the latency), not be folded into the z^DI
+    coefficient: the latter factors as z^DI * (DI=0 polynomial), so DI cancels and the
+    bound is silently latency-blind. Check against the documented polynomial directly,
+    and that DI changes the answer.
+    """
+    import numpy as np
+    ana = lc.load_module("scripts/cdr-loop-analysis.py", "cdr_loop_analysis_poly")
+
+    def ref(D, DI):
+        def stable(g):
+            c = np.polymul(np.polymul([1, -1], [1, -1]), [1] + [0] * (D + DI)).astype(float)
+            q = g * np.polyadd(np.polymul([ana.KP, -ana.KP], [1] + [0] * DI), [ana.KI_EFF])
+            c[len(c) - len(q):] += q
+            return np.max(np.abs(np.roots(c))) < 1.0
+        lo, hi = 0.0, 1.0
+        while stable(hi):
+            hi *= 2
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if stable(mid) else (lo, mid)
+        return lo
+
+    for D in (1, 3, 7, 13):
+        assert abs(ana.stable_gain_max(D) - ref(D, ana.DI)) < 1e-9, D
+    saved = ana.DI
+    try:
+        vals = []
+        for di in (0, saved):
+            ana.DI = di
+            vals.append(ana.stable_gain_max(3))
+    finally:
+        ana.DI = saved
+    assert vals[0] != vals[1], "DI has no effect on stable_gain_max: latency not modelled"
+
+
 def test_cdr_constants_are_not_re_typed():
     """UI/HALF_UI/PPM_LSB/UI_PER_WORD are defined once, in loop_inputs.py (issue #167).
 
