@@ -23,7 +23,7 @@ collector-to-ground exceeded R3. The operator ruled on #249 (option `a`): keep R
 written and redesign the over-limit nodes. Option 3 of DR-005 (restate R3 on Vce stress)
 is therefore not taken, and R3 is unchanged.
 
-Cause of the latch overshoot, measured at hbt_bcs/1.32 V/125 C before choosing the fix:
+Cause of the latch overshoot, simulated at hbt_bcs/1.32 V/125 C before choosing the fix:
 when the clock hands current from one pair to the other, the cross-coupled hold pair's
 base-collector capacitance carries the 0.45 V swing of one collector (`qp`, 0.73 -> 1.18 V)
 into the other (`qn`, resting at the rail with no load current) and lifts it about 70 mV
@@ -68,7 +68,7 @@ The limits are 1.320 V collector to ground, 1.4 V Vce and 1.0 V reverse Vbe.
 
 ## Consequences and prerequisites
 
-- **Operating point (measured; see the record's addendum).** At hbt_bcs/1.320 V/125 C,
+- **Operating point (simulated; see the record's addendum).** At hbt_bcs/1.320 V/125 C,
   at the 0.742 V code-7 CTLE common mode, both clock-steering tails are saturated
   (`Qts` Vce average 0.105 V, base-collector +0.616 V; `Qth` Vce 0.427 V, +0.301 V) and
   1.048 mA of the 2.404 mA tail current (44 %) leaves as base current from the clock
