@@ -68,20 +68,30 @@ The limits are 1.320 V collector to ground, 1.4 V Vce and 1.0 V reverse Vbe.
 
 ## Consequences and prerequisites
 
-- **Operating point (simulated; see the record's addendum).** At hbt_bcs/1.320 V/125 C,
-  at the 0.742 V code-7 CTLE common mode, both clock-steering tails are saturated
-  (`Qts` Vce average 0.105 V, base-collector +0.616 V; `Qth` Vce 0.427 V, +0.301 V) and
-  1.048 mA of the 2.404 mA tail current (44 %) leaves as base current from the clock
-  buffer. Every stress and timing figure here, and the 95/180 ohm sizing itself, is an
-  outcome at that bias and is **provisional** on it. Raising the latch input common mode
-  and re-running the 27-corner sizing is an open prerequisite; the 1.048 mA load is also
-  absent from the 20 fF-only R20 duty and quadrature results. Saturated-tail charge
-  storage as the cause of the nine 0.25 V misses is untested.
-- **Mechanism.** The 2x2 over return (0/95 ohm) and load (100/180 ohm) gives collector
-  peaks of 1.41862 / 1.30255 V (load 100 ohm) and 1.50481 / 1.31076 V (load 180 ohm). The
-  return is the dominant lever and the 180 ohm load restores speed. The 9.24 mV latch
-  margin is insensitive to data edge rate (<0.01 mV) and grows with added capacitance.
-  Ganged +/-14 % resistor skew moves it to 7.07 mV (-14 %) and 11.63 mV (+14 %).
+- **Operating point (simulated; see the record's addendum and erratum).** At
+  hbt_bcs/1.320 V/125 C, at the 0.742 V code-7 CTLE common mode, both clock-steering
+  tails are saturated (`Qts` Vce average 0.105 V, base-collector +0.616 V; `Qth` Vce
+  0.427 V, +0.301 V). The tail-emitter current exceeds the current reaching the
+  collectors by 1.048 mA (the 2.404 mA tail current, 44 %): that is the deficit
+  (`ideficit_avg`, tail emitter minus shared load return), not a pin measurement. The
+  current entering the clock pins, sensed with 0 V sources, is 1.059 mA for the one
+  latch simulated (0.631 + 0.428 mA; 1.059 mA at the fixed-CM replay). With four latch
+  instances wired as in `rx_top` the I pair draws 1.293 mA. Every stress and timing
+  figure here, and the 95/180 ohm sizing itself, is an outcome at that bias and is
+  **provisional** on it. Raising the latch input common mode and re-running the
+  27-corner sizing is an open prerequisite; the pin current is also absent from the
+  20 fF-only R20 duty and quadrature results. Saturated-tail charge storage as the cause
+  of the nine 0.25 V misses is untested.
+- **Mechanism.** The 2x2 over return (0.001/95 ohm) and load (100/180 ohm), all with the
+  revised clock buffer, gives collector peaks of 1.41598 / 1.30255 V (load 100 ohm) and
+  1.50481 / 1.31076 V (load 180 ohm). The 95 ohm return changes the peak by -113.43 mV at
+  100 ohm and -194.05 mV at 180 ohm; the 180 ohm load adds 88.83 mV at the near-short
+  return. The return is the dominant lever and the 180 ohm load restores speed. The
+  earlier 1.41862 V cell came from the `before` design, whose clock loads return directly
+  to VDD, so it is valid only for the original whole-circuit comparison (-107.86 mV).
+  The 9.24 mV latch margin is insensitive to data edge rate (<0.01 mV) and grows with
+  added capacitance. Ganged +/-14 % resistor skew moves it to 7.07 mV (-14 %) and
+  11.63 mV (+14 %).
 - The Context's Cbc-injection mechanism describes the original design.
 
 - Both latch polarities reached 0.10 V within 5.95–23.59 ps at every corner on the

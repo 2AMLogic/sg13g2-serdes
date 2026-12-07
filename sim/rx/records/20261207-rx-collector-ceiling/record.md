@@ -203,3 +203,29 @@ Collector peak against return `Rsl` and load `RL` (revised circuit is 95 Ω / 18
 The 95 Ω return is the dominant lever (−116 mV at 100 Ω, −194 mV at 180 Ω); raising the load alone makes the peak worse (+86 mV), and 180 Ω is what restores speed. A static argument from `v(vl)` at its maximum (1.3072 V, about 13 mV across `Rsl`) understates the return's effect and should not be used to split the 107 mV.
 
 Sensitivity of the 9.24 mV margin: 5 ps or 80 ps data edges change the latch peak by under 0.01 mV; 40 fF on each clock input gives 13.41 mV; 20 fF on each latch output gives 21.85 mV. The bench's unloaded outputs are the worst case, and extra capacitance only adds margin.
+
+## Erratum 2026-12-07: matched return/load control and current attribution
+
+Appended in response to the Judge's changes-requested verdict at `8d79a86`; the text above is unchanged. Everything here is simulated, not measured. Archive: [`erratum-20261207.tar.gz`](erratum-20261207.tar.gz) (requests, decks, netlists, `report.json` and `klt sim` log per run, and `gen-pin-current.py`). All four runs are single-corner, hbt_bcs / 1.320 V / 125 °C, `klt sim --backend local`, ngspice 47, PDK v0.3.0, `client_klt_version` `0.10.1.dev1052+g88424a459fa7`. As with the first addendum this is off the `layout/toolchain.json` pin (klt 0.9.0) and was not repeated under the pinned venv.
+
+**1. The 1.41862 V entry is not a matched control for the return.** In the 2×2 table above, the `Rsl = 0 / RL = 100 Ω` cell (1.41862 V) comes from the `before` design, where the clock loads return directly to VDD. The `A`, `B` and revised cells all use four 5 Ω clock returns. The matched control takes archived `mechanism-2x2/A` (`Rsl` 0.001 Ω, `RL` 180 Ω) and changes only `RLp` and `RLn` to 100 Ω: `latch_xl_qs1_vc_max` = **1.41598 V** (`matched-control-RL100/`). Corrected 2×2, all cells with the revised clock buffer:
+
+| Rsl \ RL | 100 Ω | 180 Ω |
+|---|---:|---:|
+| 0.001 Ω | 1.41598 V (matched control) | 1.50481 V |
+| 95 Ω | 1.30255 V | 1.31076 V (revised) |
+
+Corrected differences: the 95 Ω return changes the peak by **−113.43 mV at 100 Ω** (the table above gave −116 mV) and −194.05 mV at 180 Ω (unchanged). Raising the load from 100 to 180 Ω at the near-short return adds **+88.83 mV** (the text above gave +86 mV); at the 95 Ω return it adds +8.21 mV. The 1.41862 V value remains valid only for the original whole-circuit comparison (`before` to revised, −107.86 mV), which also changes the clock-load return.
+
+**2. Which current the 1.048 mA is.** `ideficit_avg` is tail-emitter current minus shared load-return current, both averaged over 2–3 ns. It is not the current at the clock pins. A 0 V sense source between each clock output and its latch input, with the same 2–3 ns average, gives:
+
+| Run | `b0` pin | `b180` pin | Sum | `ideficit_avg` |
+|---|---:|---:|---:|---:|
+| `pin-ctle` (one latch, CTLE-driven; the `sensitivity/base` request) | 0.631408 mA | 0.427899 mA | **1.059307 mA** | 1.04784 mA |
+| `pin-fixed` (one latch, fixed 0.738026 V CM; the `bias-dc-replay/base` request) | 0.632507 mA | 0.426734 mA | **1.059241 mA** | 1.04779 mA |
+
+The deficit and the direct pin current differ by about 11 µA (1 %). The "Deficit (base current from the clock buffer)" row in the bias table above is the deficit; the pin current is the larger number and is the one the clock buffer actually supplies.
+
+**Fan-out.** Both runs above drive one latch. The assembled RX (`design/rx/netlists/rx_top.spice`) drives four, with each clock pair feeding two latches in opposite phases (`Xlat_d0` on `b0`/`b180`, `Xlat_d180` on `b180`/`b0`, and likewise for `b90`/`b270`). `fan4-ctle` wires four latch instances as in `rx_top`, with the CTLE-driven stimulus and the 20 fF clock capacitors retained and the level converters omitted. It gives 0.646064 mA at `b0`, 0.646789 mA at `b180`, 0.634829 mA at `b90` and 0.663297 mA at `b270`: **1.292853 mA** entering the I pair and 1.298126 mA entering the Q pair. The one-latch figures above therefore understate the I-pair loading of the assembled RX by about 0.23 mA (22 %). The R20 duty and quadrature results (20 fF per phase only) include none of this load, one-latch or four. Their re-run with the pin current as a load is open, as is the loaded-converter simulation.
+
+**Wording superseded by this erratum.** In the limits section, "simulated in the addendum as 1.048 mA" and, in the bias discussion, "The 1.048 mA is a base-current load" describe the one-latch deficit, not the direct pin current or the assembled-RX fan-out. Read them with the table above.
