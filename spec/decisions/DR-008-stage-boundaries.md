@@ -250,7 +250,7 @@ pins the production mux netlist (SHA-256 beginning `44e54544`). The
 gives `idd_avg = 0.00804005 A` at `tt_typ/1.200V/27C`. That is the average draw
 from the supply shared by the mux, its bias circuit and its predriver, so it
 overstates the mux alone by an amount the report does not break out. It is
-nevertheless the only measured CML cell in this repository, and it is 2.9
+nevertheless the only measured CML-cell supply-current figure in this repository, and it is 2.9
 times the two-latch-equivalent allowance of a TX 2:1 mux (8.04 / (2 x 1.39)).
 Taken at face value, 47
 such cells draw 47 x 8.04 mA x 1.2 V = 453.5 mW: 3.0 times the 150 mW target
@@ -461,12 +461,18 @@ result that shows the family cannot close at S4 is a finding against decision 1
 and goes to a superseding record. No requirement is relaxed to make these
 results pass.
 
-*Limitation: PDK revision.* Every TX report cited in this note records
-`provenance.pdk.version: null` with `ambiguous_sources: ["search root: ~/share/pdk"]`,
-so none pins a PDK revision. The S4 figures above are therefore evidence for
-the netlist hashes named in the records, under an unidentified IHP-Open-PDK
-checkout. Pinning the PDK by identity is owed to the next record that reruns
-these benches, and this note's figures are not re-run here.
+*Limitation: PDK revision in the JSON metadata.* The S4 evidence cited in
+this note is tied to the PDK release by its run records, not by the JSON
+reports. The
+[23 November S4 mux rerun record](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
+(line 6), like the 3 December switching and 4 December collector-voltage
+records, names IHP-Open-PDK v0.3.0 and the tarball SHA-256
+`f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc`, which
+matches [`sim/pdk.json`](../../sim/pdk.json). The JSON reports of the 23
+November S4 run, by contrast, record `provenance.pdk.version: null` with
+`ambiguous_sources: ["search root: ~/share/pdk"]`, so those reports alone do
+not pin the revision on their own. Where this note cites a 23 November figure,
+the release comes from the run record's stated pin. This note's figures are not re-run here.
 
 ## Reconciliation with DR-001
 
