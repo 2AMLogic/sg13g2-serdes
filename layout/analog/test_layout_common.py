@@ -318,7 +318,9 @@ def test_every_generator_calls_the_shared_rewrite():
 
 ROUTE_PLAN_RECORDS = [("tx", "tx_lvl_cml2cmos", "2026-11-23-4e3c174"),
                       ("tx", "ffe_en", "2026-12-05-d39b1a3"),
-                      ("rx", "lvl_cml2cmos", "2026-11-23-9f3e17c")]
+                      ("rx", "lvl_cml2cmos", "2026-11-23-9f3e17c"),
+                      ("tx", "bias", "2026-12-08-be27689"),
+                      ("tx", "predriver", "2026-12-08-be27689")]
 
 
 def committed_plan(part, cell, record):
@@ -338,7 +340,9 @@ def committed_plan(part, cell, record):
 #: (cell, record, assert_plan_is_netlist digest) of every committed TX record
 #: a routed cell's plan is read back from.
 NETLIST_PLAN_RECORDS = [("tx_lvl_cml2cmos", "2026-12-05-d39b1a3", {"devices": 9, "terminals": 26, "nets": 9, "ports": 5}),
-                        ("ffe_en", "2026-12-05-d39b1a3", {"devices": 12, "terminals": 33, "nets": 12, "ports": 9})]
+                        ("ffe_en", "2026-12-05-d39b1a3", {"devices": 12, "terminals": 33, "nets": 12, "ports": 9}),
+                        ("bias", "2026-12-08-be27689", {"devices": 4, "terminals": 9, "nets": 4, "ports": 3}),
+                        ("predriver", "2026-12-08-be27689", {"devices": 7, "terminals": 17, "nets": 10, "ports": 7})]
 
 
 def committed_full_plan(part, cell, record):

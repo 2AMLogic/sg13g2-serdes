@@ -13,6 +13,11 @@
 #   reference SHA-256 zeroed    : exit 1 twice (previously 0 then 1)
 #   power connectivity mismatch : exit 1 twice (previously 1 then 0)
 #   valid newer record published during LVS: the original mismatch exits 1
+# and, for the DRC-only HBT cells (ANALOG_DRC_CELLS, issue #127) on the newest
+# TX record through the same stub:
+#   committed reports           : exit 0 twice, digests unchanged, the LVS
+#                                 mismatch reported as informational
+#   DRC status `violations`     : exit 1 twice
 # Requires bash, jq and sha256sum. Exit 0 = the contract holds.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -116,5 +121,58 @@ run
 [ "$RC" = 0 ] || fail "concurrent record: next run rejected the valid record: $OUT"
 [[ "$OUT" == *"evidence already recorded and valid (record ${NEWER#"$R"/})"* ]] \
   || fail "concurrent record: expected the next run to validate the newer record: $OUT"
+
+# DRC-only cells (ANALOG_DRC_CELLS, issue #127): the same two-run contract on
+# the DRC half, for each HBT cell of the newest committed TX record. The other
+# cells of that record ride along as stored evidence so the script reaches the
+# cell under test. Its committed reports are accepted on the fresh write and on
+# the rerun with the stored evidence untouched; a DRC status of `violations`
+# is rejected on both.
+TREC="$(ls -d "$SRC/layout/analog/tx/records"/*/ | sort | tail -1)" || fail "no committed tx record"
+TREC="${TREC%/}"
+TREL="${TREC#"$SRC"/}"
+TREC="$R/$TREL"
+mkdir -p "$TREC" "$R/design/tx/netlists"
+for c in tx_lvl_cml2cmos ffe_en bias predriver; do
+  cp "$SRC/$TREL/$c.gds" "$TREC/" && cp -R "$SRC/$TREL/$c" "$TREC/" \
+    && cp "$SRC/design/tx/netlists/$c.spice" "$R/design/tx/netlists/" || fail "cannot stage $c"
+done
+
+run_tx() { # run_tx -- one analog-lvs-regen.sh tx pass; sets OUT and RC
+  OUT="$(cd "$R" && PATH="$TMP/bin:$PATH" PDK_ROOT="$TMP/pdk" \
+    bash scripts/analog-lvs-regen.sh tx 2>&1)"; RC=$?
+}
+
+for HBT in bias predriver; do
+  hbt_digests() { (cd "$TREC/$HBT" && sha256sum ./* 2>/dev/null | sort); }
+  cp "$SRC/$TREL/$HBT/drc.report.json" "$SRC/$TREL/$HBT/lvs.report.json" "$FIX/" || fail "cannot stage $HBT reports"
+  rm -rf "${TREC:?}/$HBT"
+  run_tx
+  [ "$RC" = 0 ] || fail "$HBT drc-only: first run: want exit 0, got $RC: $OUT"
+  [[ "$OUT" == *"$HBT: drc=clean (lvs=mismatch, informational"* ]] \
+    || fail "$HBT drc-only: first run does not report the DRC verdict with the LVS run as informational: $OUT"
+  d1="$(hbt_digests)"
+  [ -n "$d1" ] || fail "$HBT drc-only: first run wrote no reports: $OUT"
+  run_tx
+  [ "$RC" = 0 ] || fail "$HBT drc-only: rerun: want exit 0, got $RC: $OUT"
+  [[ "$OUT" == *"$HBT: evidence already recorded and valid"* ]] \
+    || fail "$HBT drc-only: rerun did not report the stored evidence as valid: $OUT"
+  d2="$(hbt_digests)"
+  [ "$d1" = "$d2" ] || fail "$HBT drc-only: rerun changed the stored evidence (append-only violated)"
+
+  jq '.status = "violations"' "$SRC/$TREL/$HBT/drc.report.json" >"$FIX/drc.report.json" \
+    || fail "cannot build $HBT drc-violations fixture"
+  rm -rf "${TREC:?}/$HBT"
+  run_tx
+  [ "$RC" = 1 ] || fail "$HBT drc-violations: first run: want exit 1, got $RC: $OUT"
+  run_tx
+  [ "$RC" = 1 ] || fail "$HBT drc-violations: rerun: want exit 1, got $RC: $OUT"
+  case "$OUT" in
+    *"$HBT/drc.report.json::analog-lvs-regen: DRC status is not clean"*) ;;
+    *) fail "$HBT drc-violations: failure does not name the DRC status: $OUT" ;;
+  esac
+  rm -rf "${TREC:?}/$HBT"
+  cp -R "$SRC/$TREL/$HBT" "$TREC/" || fail "cannot restore $HBT"
+done
 
 echo "test-analog-lvs-verdict: OK"
