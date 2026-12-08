@@ -1,7 +1,10 @@
 # sg13g2-serdes target specification
 
-**Status: PROPOSED — not ratified.** Ratification is the operator's act on
-merge; no agent marks it ratified. Every number is labelled by its basis:
+**Status: PROPOSED — not ratified**, except for one boundary decision: DR-008
+decision 1 (B1), ratified by the operator ruling of 2026-12-06 (issue #253) and
+recorded in R2's Target cell, as in [`README.md`](README.md). Its 625 MHz word-rate
+feasibility and every other number stay proposed. Ratification of the rest is
+the operator's act on merge; no agent marks it ratified. Every number is labelled by its basis:
 **PDK** (cited from a PDK document), **arith** (arithmetic written out in the
 cited record), **sibling** (a sibling's ratified target, cited at a commit) or
 **proposal** (an engineering judgement with reasoning in a decision record or

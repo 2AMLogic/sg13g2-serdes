@@ -69,19 +69,34 @@ rework, not of this record.
   power and give an opposite-edge DDR path 400 ps before clock uncertainty.
   DR-001's rejection of a 1.25 GHz word clock was an architectural judgment.
   The 625 MHz routed result in decision 2 sets the timing of the digital word domain.
-  A CMOS S2 feasibility study would need a defined S2 path, worst-corner
-  Liberty timing for clock-to-Q, the mux and setup, allowances for routing
-  and clock skew, and a budget for the converters at the seam. That study is
-  outside the scope of this decision record, and B1 is the chosen partition
-  without it. The reason is that the ruling settled the family assignment as an
-  architectural judgment, not as the result of a CMOS-versus-CML timing
-  comparison, and the choice stays reversible: B3 (below) is the recorded
-  fallback, so no quantified B2 is needed for B1 to stand. The nearest
-  same-class record (`gf180-tmds-tx` DR-0014) fixed its boundary against a
-  measured sequential floor. This repository has no equivalent sg13g2 bound, so
-  a future record that wants to move S2 into CMOS must supply one.
-- **B3**: 32:1 / 312.5 MHz word (DR-001 option), relaxing the CMOS budget at
-  the cost of a wider datapath. The recorded fallback (decision 4).
+  The tree has a conditional SG13G2 estimate, not a measured bound:
+  `spec/clock-domains.md` ("Conditional CMOS timing estimate for S2 and S3")
+  takes two `sg13g2_dfrbpq_1` flops in `slow_1p08V_125C` at the first table
+  entry (18.6 ps slews, 1 fF Q load, zero skew): clock-to-Q 0.241692 ns plus
+  setup 0.190725 ns is **0.432417 ns** before mux, wiring and skew. That
+  exceeds the 0.400 ns opposite-edge budget of a CMOS S2 (50 % duty) by 32.417
+  ps, and leaves +0.368 ns of a 0.800 ns same-edge S2 period (S3: -0.032 ns of
+  0.400 ns). It holds only for those cells, that slew, that load and that table
+  point; a stage assignment would need a mapped path at its actual slew and
+  load. A full CMOS S2 study (a defined S2 path, mux delay, routing and skew
+  allowances, a converter budget at the seam) is outside this record. B1 is
+  the chosen partition without it because the ruling settled the family
+  assignment as an architectural judgment, and the estimate above points the
+  same way. The nearest same-class record (`gf180-tmds-tx` DR-0014) fixed its
+  boundary against a measured sequential floor; this repository has the
+  conditional estimate only, so a record that moves S2 into CMOS must supply a
+  measured one.
+- **B3**: 32:1 / 312.5 MHz word (DR-001 option), relaxing the CMOS word-domain
+  budget at the cost of a wider datapath. The recorded fallback (decision 4).
+  It relaxes the 625 MHz word-domain overrun only. It is not a smaller B1: a
+  32:1 tree is a **five-stage** tree (a fifth 1:2 stage below S1, which decision 1's
+  S4-S1 text does not name), with a **fourth divider** (625 to 312.5 MHz) and a
+  converter allocation of 64 RX sample wires, 32 TX data wires and the word
+  clock at 312.5 MHz. On this record's counting basis a 32:1 CML tree is about
+  94 cells / 188 latch-equivalents (RX 4 x 15 cells, TX 2 + 30 muxes, 4
+  dividers) against B1's 45 / 90 added on top of S4, so it demonstrates no
+  solution to the R16 power risk below and worsens it. A superseding record for
+  B3 has to cover all of that.
 
 ## Decision
 
@@ -103,9 +118,16 @@ rework, not of this record.
    cover layout parasitics, skew, other PVT corners or the level converter. Those
    records' wording is not proof of feasibility.
 
-   *Post-route evidence (2026-12-07).* `layout/digital/records/2026-11-21-eec180f/`
-   reports six-corner post-route setup slack of -0.73221 ns at `slow_1p08V_125C`
-   (TNS -108.556 ns) on the 1.6 ns clock, with hold met in all six corners.
+   *Post-route evidence (2026-12-07, current record).*
+   `layout/digital/records/2026-12-07-be57ca9/` is the post-route record for the
+   netlist in this tree (`rtl/synth/serdes_digital_top_synth.v`, sha256
+   `90035638…`, the input hash that record names). It reports six-corner
+   post-route setup slack of -0.71411 ns at `slow_1p08V_125C` (TNS -97.139 ns,
+   385 violating endpoints) on the 1.6 ns clock, with hold met in all six
+   corners. Its predecessor, `layout/digital/records/2026-11-21-eec180f/`
+   (-0.73221 ns, TNS -108.556 ns, 394 endpoints), routed a superseded netlist
+   and is **historical**; the December record says its route no longer matches
+   the netlist. The sign and the open feasibility question are unchanged.
    The validation plan's G3 stop condition is negative slack after one
    restructure round, and DR-006 was that round. Whether G3 has stopped is for a
    G3 record to state (#241), not this one. Decision 1 fixes where the boundary
@@ -165,7 +187,9 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
    record for the rate; the family assignment, the converters-at-the-word-
    boundary rule and the one-edge-sample-per-data-bit count of decision 1 stand (the
    count becomes 64 sample wires at a 32-bit word), so choosing B3 does not
-   supersede them.
+   supersede the family rule or the converter-placement rule, though it adds a
+   fifth stage and a fourth divider that a superseding record must assign
+   (B3 in "Options").
 2. **Where it applies.** At a head carrying current EE-key approval, and
    market-key approval where the procedure requires it. Both keys are non-author
    reviews (`ratification/`); the author of the change that records the ruling
@@ -183,6 +207,12 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
    (S1)" without naming a baseline. It also calls out more CML power (bounded
    below) and rework of `design/rx/netlists/rx_top.spice`, which converts at
    5 Gb/s today. B1's added CML stages also enlarge the HBT clock tree.
+
+   The placement also changes the converter count, and the power table below
+   excludes the converters. The RX goes from 4 converters at 5 Gb/s
+   (`rx_top.spice` today) to 32 at 625 Mb/s; with the 16 TX word-data converters
+   and the clock converter the lane has 49 (boundary table below). Their power
+   and area are unstated here and owed to G2.
 
 ## CML power bound
 
@@ -226,6 +256,23 @@ Taken at face value, 47
 such cells draw 47 x 8.04 mA x 1.2 V = 453.5 mW: 3.0 times the 150 mW target
 and 1.8 times the 250 mW fallback. The record cannot show the true per-cell
 figure from what is measured today.
+
+**That figure is a typical-corner extrapolation, not a bound.** It uses the
+single `tt_typ/1.200V/27C` point, while R16 lists PVT-full corners. Applying the
+same `47 x I x V` formula to the `idd_avg` values of the same report (45
+corners) gives:
+
+| Point in the S4 report | `idd_avg` | 47 cells | Against 150 mW / 250 mW |
+|---|---|---|---|
+| `tt_typ/1.200V/27C` (above) | 8.04005 mA | 453.5 mW | 3.0x / 1.8x |
+| largest at the nominal 1.200 V rail: `ff_bcs/1.200V/-40C` | 10.0198 mA | 565.1 mW | 3.8x / 2.3x |
+| largest recorded, `ff_bcs/1.320V/-40C` (R3's +10 % supply) | 14.1982 mA | 880.9 mW | 5.9x / 3.5x |
+
+The report's shared-bias and predriver caveat above applies to every row, so
+each overstates the mux alone by an amount the report does not break out; the
+rows show how far the typical-corner figure sits from R16's corner set, not a
+measured lane power. The converters are excluded from all three rows ("Costs
+stated with the ruling", item 4, counts them).
 
 **Disposition.** Ratifying B1 does not claim that R16 is met, and it does not
 claim the per-stage tail current. The record states the following instead:
@@ -399,7 +446,16 @@ ratifies the family assignment and the converters-at-the-word-boundary rule
 only ("Ratification", item 1). It does not claim that the cell closes at any
 corner. #336 and #338 gate the S4 instance, and per-stage headroom and
 switching evidence for S3, S2, S1 and the dividers is owed in the per-stage
-records of the staged rework (G2 covers the converters at the seam). A fix for
+records of the staged rework (G2 covers the converters at the seam). The
+records also owe **S4 under its added load**: the 5 GHz divider is a new load on
+the net that drives S4's tail switches, and #336's measured cause is that net
+underdriving them (tail-gate swing 0.264 to 0.525 V, tail currents 7.21 and 6.76
+uA, 0 of 20 cycles at 0.400 Vpp). Checking the predecessor and the divider
+separately cannot show that the loaded S4 gets adequate drive, so the staged
+rework names two checks on the loaded S4: switching at `ss_wcs`/1.080 V/-40 C
+(the #336 corner) and the collector ceiling at `ss_wcs`/1.320 V/-40 C (the #338
+corner), each with the divider and its clock load attached. This record only
+states the obligation. A fix for
 either issue that changes the cell is not a change to this decision, but a
 result that shows the family cannot close at S4 is a finding against decision 1
 and goes to a superseding record. No requirement is relaxed to make these
@@ -457,3 +513,9 @@ reconciled DR-001 decision 3 is the partition reference for the rework.
   per-cell comparison to 2.9 times; rewrote the R2 Target cell in
   target-spec and described it under Reconciliation; stated B2's reason,
   the #336/#338 disposition and the PDK-revision limitation.
+- 2026-12-08 (third review round): cited the December post-route record
+  (-0.71411 ns, TNS -97.139 ns) and marked the November figures historical;
+  cited the conditional S2/S3 timing estimate in B2; stated what a 32:1 B3
+  must cover; labelled the 453.5 mW figure a typical-corner extrapolation and
+  gave its corner sensitivity (565.1 and 880.9 mW); stated the converter count;
+  named the loaded-S4 checks; corrected the PR #254 sequencing.
