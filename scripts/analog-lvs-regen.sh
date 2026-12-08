@@ -53,7 +53,7 @@ run_cell() {  # run_cell <partition> <cell> <reference-netlist> <lvs-options-jso
   [ -f "$rec/$cell.gds" ] || { echo "analog-lvs-regen: $rec/$cell.gds missing" >&2; exit 1; }
   if [ -f "$dir/lvs.report.json" ]; then
     # completed record: validate it, leave it untouched
-    analog_cell_verify "$ROOT" "$rec" "$cell" "${ref#../../../../../../}" "analog-lvs-regen" \
+    analog_cell_verify "$ROOT" "$rec" "$cell" "$ref" "analog-lvs-regen" \
       || { echo "analog-lvs-regen: $dir has evidence that fails validation (records are append-only; regenerate into a new record)" >&2; return 1; }
     echo "$cell: evidence already recorded and valid (record ${rec#"$ROOT"/}); skipped"
     return 0
@@ -76,7 +76,7 @@ EOF
   "schema": "klt.lvs.request/1",
   "engine": "klayout",
   "layout": {"file": "../$cell.gds", "deck": "sg13g2", "top": "$cell"},
-  "reference": {"netlist": "$ref", "top": "$cell", "form": "subckt-call", "deck": "sg13g2"},
+  "reference": {"netlist": "../../../../../../$ref", "top": "$cell", "form": "subckt-call", "deck": "sg13g2"},
   "options": $options
 }
 EOF
@@ -87,23 +87,24 @@ EOF
   lvs_s="$(jq -r .status "$dir/lvs.report.json")"
   power="$(jq -r .power_connectivity.status "$dir/lvs.report.json")"
   echo "$cell: drc=$drcs lvs=$lvs_s power=$power (record ${rec#"$ROOT"/})"
-  analog_cell_verify "$ROOT" "$rec" "$cell" "${ref#../../../../../../}" "analog-lvs-regen" \
+  analog_cell_verify "$ROOT" "$rec" "$cell" "$ref" "analog-lvs-regen" \
     || { echo "analog-lvs-regen: $cell evidence fails validation; reports kept for the record" >&2; return 1; }
   return 0
 }
 
 rc=0
+partitions="$(analog_cell_partitions)"
 parts=("$@")
-[ "${#parts[@]}" -gt 0 ] || parts=(rx tx)
+[ "${#parts[@]}" -gt 0 ] || read -ra parts <<<"$partitions"
 for p in "${parts[@]}"; do
-  case "$p" in
-    rx) run_cell rx lvl_cml2cmos "../../../../../../design/rx/netlists/lvl_cml2cmos.spice" \
-           '{"anchor_top_level_pins": true, "combine_devices": false}' || rc=1 ;;
-    tx) run_cell tx tx_lvl_cml2cmos "../../../../../../design/tx/netlists/tx_lvl_cml2cmos.spice" \
-           '{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rppd": ["W", "L"]}}' || rc=1
-        run_cell tx ffe_en "../../../../../../design/tx/netlists/ffe_en.spice" \
-           '{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}, "parameter_tolerance": 0.00002}' || rc=1 ;;
-    *) echo "usage: analog-lvs-regen.sh [rx|tx ...]" >&2; exit 2 ;;
+  case " $partitions " in
+    *" $p "*) ;;
+    *) echo "usage: analog-lvs-regen.sh [${partitions// /|} ...]" >&2; exit 2 ;;
   esac
+  for cell_spec in "${ANALOG_CELLS[@]}"; do
+    IFS=$'\t' read -r part cell options <<<"$cell_spec"
+    [ "$part" = "$p" ] || continue
+    run_cell "$part" "$cell" "$(analog_cell_ref "$part" "$cell")" "$options" || rc=1
+  done
 done
 exit "$rc"
