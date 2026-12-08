@@ -52,14 +52,14 @@
         "role": "hygiene",
         "path": "scripts/analog-cell-evidence-lib.sh",
         "passed": true,
-        "content_hash": "sha256:6c2a3c9fa9933d5b4170f7bed345f642512afbddfcab963d36e012216dde1618"
+        "content_hash": "sha256:ec2854dfc7baea3e2573c9a9ccb2b21a445ed893c43c41634fb7c38f1ddb254e"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:0582371849d2d3b18970eea96871eba7de52c0fd35980d8ccf08f543d184b4b6"
+        "content_hash": "sha256:e426b7c77619f9e5fb020f700df6ef0c17e497f4119d0cbebde28434b895abc1"
       },
       {
         "check": "present",
@@ -115,7 +115,7 @@
         "role": "hygiene",
         "path": "scripts/test-analog-lvs-verdict.sh",
         "passed": true,
-        "content_hash": "sha256:1af1195a0e6fcb0d9bcae391ca9872e04305c5a98b3620257389e7aa03fec4a6"
+        "content_hash": "sha256:8f2993d052cf12011c02e1055285e583e02998ead7ba828db31d5bbf1192b388"
       },
       {
         "check": "present",
@@ -143,7 +143,7 @@
         "role": "hygiene",
         "path": "scripts/test-reserve-record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:2dcf79ae4ef47d00a31334b71a3ab0de059a782552ef3ca8eeab4e20d5b1f12e"
+        "content_hash": "sha256:349d4f9d0d04e9c775608f1c3ed83e5b79f31532fb45184d1b4d5fa98c73fedf"
       },
       {
         "check": "present",
