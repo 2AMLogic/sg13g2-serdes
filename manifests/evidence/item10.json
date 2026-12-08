@@ -129,7 +129,7 @@
         "role": "hygiene",
         "path": "scripts/test-digital-lvs-verdict.sh",
         "passed": true,
-        "content_hash": "sha256:726b5e1d862f61aabdda328a514c0c992ff40bc9f14f8cac7494569a97c7f101"
+        "content_hash": "sha256:6b9f9519209f293f4c2e1810865979412d27f37d49a8ea075e19663febafcc8e"
       },
       {
         "check": "present",
