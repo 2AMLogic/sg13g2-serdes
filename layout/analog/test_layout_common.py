@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Validation tests for layout_common.scrub_host_paths (issue #289) and
-layout_common.assert_plan_followed (the explicit route-plan gate, issue #127).
+"""Validation tests for layout_common.scrub_host_paths (issue #289),
+layout_common.assert_plan_followed (the explicit route-plan gate, issue #127),
+assert_plan_is_netlist (the plan is the netlist) and the drawn-metal
+connectivity gates (assert_nets_connected, metal_components; issue #127).
 
     python3 -I layout/analog/test_layout_common.py
 
@@ -8,7 +10,10 @@ The RX, TX and pad generators all hand their output tree to that one rewrite,
 so the rewrite tests run it on a throwaway output tree inside a scratch
 checkout (layout_common.REPO is swapped for the scratch root): no committed
 record is touched. The route-plan tests replay committed compose requests and
-responses read-only and perturb them in memory only.
+responses read-only and perturb them in memory only. The connectivity gates
+read geometry through the few klayout.db calls metal_components makes, so they
+run here over a stand-in of rectangles; the tests that need klayout.db itself
+(the HBT bridges, the tie straps) run wherever it imports and say SKIP elsewhere.
 """
 import ast
 import json
@@ -24,6 +29,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import layout_common as lc
 
+try:
+    import klayout.db as kdb
+except ImportError:                                  # CI's harness runs on a bare python3
+    kdb = None
+
 HERE = pathlib.Path(__file__).resolve().parent
 GENERATORS = ["rx/gen_rx_cells.py", "tx/gen_tx_core.py", "pads/gen_pad_cells.py"]
 PR_GDS = "ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds"
@@ -32,6 +42,18 @@ CACHE = ".cache/pdk/other-pdk/x.gds"             # a checkout path that no PDK_R
 RELEASE = ".cache/pdk/IHP-Open-PDK-0.3.0"        # where scripts/setup-env.sh puts the PDK
 OUT_REL = "layout/analog/pads/records/2038-01-19-abc1234"
 ENV = object()                                   # pdk_root=ENV: called without it, so $PDK_ROOT is read
+
+
+def needs_klayout(fn):
+    """Run `fn` only where klayout.db imports (the repo venv: source scripts/env.sh);
+    say so otherwise instead of passing silently."""
+    def run():
+        if kdb is None:
+            print(f"SKIP {fn.__name__}: klayout.db is not importable (source scripts/env.sh)")
+            return
+        fn()
+    run.__name__, run.__doc__ = fn.__name__, fn.__doc__
+    return run
 
 
 def nested_text(gds, netlist, cache):
@@ -221,9 +243,10 @@ def test_filesystem_root_as_pdk():
         assert json.loads(record.read_text()) == [".", "$PDK_ROOT", "$PDK_ROOT/cells/gds", "0.001"]
 
 
+PORT_M2 = {"layer": 10, "datatype": 0}                  # a mos_array port's plane
 PFET = {"bbox_um": {"x0": -0.15, "y0": -0.15, "x1": 1.24, "y1": 2.07},
-        "ports": [{"name": "U0_G", "x_um": 0.545, "y_um": 1.71, "width_um": 0.42, "direction_deg": 90},
-                  {"name": "U0_D", "x_um": 0.88, "y_um": 0.5, "width_um": 1.0, "direction_deg": 0}]}
+        "ports": [{"name": "U0_G", "x_um": 0.545, "y_um": 1.71, "width_um": 0.42, "direction_deg": 90, "layer": PORT_M2},
+                  {"name": "U0_D", "x_um": 0.88, "y_um": 0.5, "width_um": 1.0, "direction_deg": 0, "layer": PORT_M2}]}
 
 
 def test_oriented_pin_and_bbox():
@@ -234,16 +257,42 @@ def test_oriented_pin_and_bbox():
     reports, origins = {"XMP": PFET}, {"XMP": {"x": 4.0, "y": 4.69}}
     pin = lambda o: lc.composed_pin("XMP", "U0_G", reports, origins, o)
     box = lambda o: lc.bbox_um(PFET, origins["XMP"], o)
-    assert pin("none") == {"x": 4.545, "y": 6.4, "width": 0.42, "dir": 90}
+    gate = {"x": 4.545, "y": 6.4, "width": 0.42, "dir": 90, "layer": (10, 0)}
+    assert pin("none") == gate
     assert box("none") == (3.85, 4.54, 5.24, 6.76)
-    assert pin("mirror_y") == {"x": 4.545, "y": 2.98, "width": 0.42, "dir": 270}
+    assert pin("mirror_y") == {**gate, "y": 2.98, "dir": 270}
     assert box("mirror_y") == (3.85, 2.62, 5.24, 4.84)
     assert lc.composed_pin("XMP", "U0_D", reports, origins, "mirror_x")["dir"] == 180
     assert box("mirror_x") == (2.76, 4.54, 4.15, 6.76)
-    assert pin("rotate_180") == {"x": 3.455, "y": 2.98, "width": 0.42, "dir": 270}
+    assert pin("rotate_180") == {**gate, "x": 3.455, "y": 2.98, "dir": 270}
     assert box("rotate_180") == (2.76, 2.62, 4.15, 4.84)
     assert lc.composed_pin("XMP", "U0_G", reports, origins) == pin("none")
     assert lc.bbox_um(PFET, origins["XMP"]) == box("none")
+    try:
+        lc.composed_pin("XMP", "U0_B", reports, origins)
+    except KeyError as error:
+        assert str(error) == "'XMP.U0_B'", error
+    else:
+        raise AssertionError("composed_pin invented a port")
+
+
+def test_bbox_origin_is_bbox_um_inverted():
+    """A plan that thinks in placed edges places a block through bbox_origin:
+    for every orientation, bbox_um(rep, bbox_origin(rep, x0, y0, o), o) has
+    (x0, y0) as its lower-left corner."""
+    assert lc.bbox_origin(PFET, 0.0, 0.0) == {"x": 0.15, "y": 0.15}
+    for o in ("none", "mirror_x", "mirror_y", "rotate_180"):
+        at = lc.bbox_origin(PFET, 3.0, -2.0, o)
+        assert lc.bbox_um(PFET, at, o)[:2] == (3.0, -2.0), o
+    # mirror_x hangs the block off the other side of its origin: the west
+    # pad (0.21 um from the origin) of a mirrored resistor is its east one
+    res = {"bbox_um": {"x0": 0.0, "y0": 0.0, "x1": 38.94, "y1": 12.8},
+           "ports": [{"name": "R0_A", "x_um": 0.21, "y_um": 2.0, "direction_deg": 180, "layer": PORT_M2},
+                     {"name": "R2_B", "x_um": 38.73, "y_um": 10.8, "direction_deg": 0, "layer": PORT_M2}]}
+    at = lc.bbox_origin(res, 10.0, 20.0, "mirror_x")
+    assert at == {"x": 48.94, "y": 20.0}
+    a, b = (lc.composed_pin("res", p, {"res": res}, {"res": at}, "mirror_x") for p in ("R0_A", "R2_B"))
+    assert (a["x"], a["dir"], b["x"], b["dir"]) == (48.73, 0, 10.21, 180)
 
 
 def test_repo_is_the_checkout_root():
@@ -284,6 +333,31 @@ def committed_plan(part, cell, record):
                       for lg in c.get("legs", [])]}
             for c in req["connectivity"] if c.get("legs")]
     return nets, res
+
+
+#: (cell, record, assert_plan_is_netlist digest) of every committed TX record
+#: a routed cell's plan is read back from.
+NETLIST_PLAN_RECORDS = [("tx_lvl_cml2cmos", "2026-12-05-d39b1a3", {"devices": 9, "terminals": 26, "nets": 9, "ports": 5}),
+                        ("ffe_en", "2026-12-05-d39b1a3", {"devices": 12, "terminals": 33, "nets": 12, "ports": 9})]
+
+
+def committed_full_plan(part, cell, record):
+    """(subckt, nets, pins) of a committed record, the way compose_routed_cell
+    saw the plan: the request's connectivity, plus -- from `pins` -- the
+    single-terminal nets it does not send to gen-compose; and the subckt as
+    design/<part>/netlists/<cell>.spice states it."""
+    rec = HERE / part / "records" / record / cell
+    req = json.loads((rec / "compose.request.json").read_text())
+    nets = [{"net": c["net"], "pins": [[p["block"], p["port"]] for p in c["pins"]],
+             "legs": [{"a": [lg["from_pin"]["block"], lg["from_pin"]["port"]],
+                       "b": [lg["to_pin"]["block"], lg["to_pin"]["port"]]}
+                      for lg in c.get("legs", [])]}
+            for c in req["connectivity"]]
+    routed = {n["net"] for n in nets}
+    nets += [{"net": p["net"], "pins": [[p["block"], p["port"]]], "legs": []}
+             for p in req["pins"] if p["net"] not in routed]
+    sub = lc.parse_subckts(str(HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"))[cell]
+    return {"ports": sub["ports"], "devs": [lc.call_nodes(t) for t in sub["devs"]]}, nets, req["pins"]
 
 
 def expect_plan_defect(cell, nets, res, *fragments):
@@ -380,6 +454,343 @@ def test_cli_normalizes_record_dir_idempotently():
                               str(pathlib.Path(tmp) / "missing")],
                              capture_output=True, text=True)
         assert bad.returncode != 0
+
+
+def expect_refusal(fn, prefix, *fragments):
+    try:
+        fn()
+    except AssertionError as error:
+        message = str(error)
+    else:
+        raise AssertionError(f"the gate accepted what it must refuse: {fragments}")
+    assert message.startswith(prefix), message
+    for fragment in fragments:
+        assert fragment in message, (fragment, message)
+    return message
+
+
+# bias, as design/tx/netlists/bias.spice states it and build_bias_routed plans
+# it: the smallest HBT cell, one of every device kind an HBT cell is made of.
+BIAS = {"ports": ["vdd", "vss", "vbn"],
+        "devs": [{"name": "XRref", "model": "rsil", "nodes": ["vdd", "vbn", "vss"]},
+                 {"name": "XQref", "model": "npn13G2", "nodes": ["vbn", "vbn", "er", "vss"]},
+                 {"name": "XRer", "model": "rsil", "nodes": ["er", "vss", "vss"]},
+                 {"name": "XCvbn", "model": "cap_cmim", "nodes": ["vbn", "vss"]}]}
+BIAS_NETS = [{"net": "vdd", "pins": [["XRref", "R0_A"]]},
+             {"net": "vbn", "pins": [["XRref", "R2_B"], ["XQref", "C_W"], ["XQref", "C_X"],
+                                     ["XQref", "B_W"], ["XCvbn", "C0_TOP"]]},
+             {"net": "er", "pins": [["XQref", "E_X"], ["XRer", "R0_A"]]},
+             {"net": "vss", "pins": [["TIE_VSS", "TAP"], ["XRer", "R0_B"], ["XCvbn", "C0_BOT"]]}]
+BIAS_PINS = [{"net": "vdd", "block": "XRref", "port": "R0_A"},
+             {"net": "vbn", "block": "XCvbn", "port": "C0_TOP"},
+             {"net": "vss", "block": "TIE_VSS", "port": "TAP"}]
+NOT_NETLIST = "bias: the route plan is not the netlist: "
+
+
+def bias_plan(nets=BIAS_NETS, pins=BIAS_PINS, devs=None, ports=None):
+    nets, pins = json.loads(json.dumps([nets, pins]))
+    return (lambda: lc.assert_plan_is_netlist(
+        "bias", BIAS["ports"] if ports is None else ports,
+        json.loads(json.dumps(BIAS["devs"])) if devs is None else devs, nets, pins), nets, pins)
+
+
+def test_port_terminal():
+    for model, port, terminal in (("rsil", "R0_A", "A"), ("rsil", "R7_B", "B"), ("rppd", "R1_B", "B"),
+                                  ("cap_cmim", "C0_TOP", "TOP"), ("cap_cmim", "C0_BOT", "BOT"),
+                                  ("sg13_lv_nmos", "U0_G", "G"), ("sg13_lv_pmos", "U0_S", "S"),
+                                  ("npn13G2", "C_W", "C"), ("npn13G2", "E_X", "E"), ("npn13G2", "B_S1", "B"),
+                                  ("npn13G2", "C_N0", "C")):
+        assert lc.port_terminal(model, port) == terminal, (model, port)
+
+
+def test_plan_is_netlist_accepts_the_bias_plan():
+    gate, nets, pins = bias_plan()
+    before = json.dumps([nets, pins])
+    # 3 HBT terminals, 2 per resistor, 2 on the capacitor; body and substrate nodes have no port
+    assert gate() == {"devices": 4, "terminals": 9, "nets": 4, "ports": 3}
+    assert json.dumps([nets, pins]) == before, "the gate must not edit its inputs"
+
+
+def test_plan_is_netlist_accepts_the_committed_records():
+    """Every committed TX routed cell's request is its netlist, terminal by
+    terminal, read back from the record and design/tx/netlists/<cell>.spice."""
+    for cell, record, digest in NETLIST_PLAN_RECORDS:
+        subckt, nets, pins = committed_full_plan("tx", cell, record)
+        assert lc.assert_plan_is_netlist(cell, **subckt, nets=nets, pins=pins) == digest, cell
+        # the cell pins the plan declares are the subckt's ports, once each
+        assert sorted(p["net"] for p in pins) == sorted(subckt["ports"]), cell
+
+
+def test_plan_is_netlist_refuses_a_pin_on_the_wrong_net():
+    """The defect the gate exists for: both other gates pass a plan whose pin
+    sits on the wrong net, because the metal is drawn to the plan."""
+    # XQref's emitter wired to vbn instead of er: a base-emitter short
+    gate, _, _ = bias_plan(nets=[{"net": "vdd", "pins": [["XRref", "R0_A"]]},
+                                 {"net": "vbn", "pins": [["XRref", "R2_B"], ["XQref", "E_X"], ["XCvbn", "C0_TOP"]]},
+                                 {"net": "er", "pins": [["XRer", "R0_A"]]},
+                                 {"net": "vss", "pins": [["TIE_VSS", "TAP"], ["XRer", "R0_B"], ["XCvbn", "C0_BOT"]]}])
+    expect_refusal(gate, NOT_NETLIST, "XQref.C is on vbn in the netlist and no plan pin lands on it",
+                   "XQref.E is planned on vbn, the netlist has it on er")
+    # the emitter resistor's near end lifted off er onto the rail
+    gate, _, _ = bias_plan(nets=[{"net": "vdd", "pins": [["XRref", "R0_A"], ["XRer", "R0_A"]]},
+                                 BIAS_NETS[1], {"net": "er", "pins": [["XQref", "E_X"]]}, BIAS_NETS[3]])
+    expect_refusal(gate, NOT_NETLIST, "XRer.A is planned on vdd, the netlist has it on er")
+    # one pin claimed by two nets
+    gate, _, _ = bias_plan(nets=BIAS_NETS[:2] + [{"net": "er", "pins": [["XQref", "E_X"], ["XRer", "R0_A"], ["XRref", "R2_B"]]},
+                                                 BIAS_NETS[3]])
+    expect_refusal(gate, NOT_NETLIST, "XRref.R2_B is planned on both vbn and er",
+                   "XRref.B is planned on er, the netlist has it on vbn")
+
+
+def test_plan_is_netlist_refuses_a_device_a_net_or_a_pin_left_out():
+    # a device the plan never places: its nets would shrink to what is placed
+    gate, _, _ = bias_plan(nets=[BIAS_NETS[0], BIAS_NETS[1], {"net": "er", "pins": [["XQref", "E_X"]]},
+                                 {"net": "vss", "pins": [["TIE_VSS", "TAP"], ["XCvbn", "C0_BOT"]]}])
+    expect_refusal(gate, NOT_NETLIST, "XRer is in the netlist and the plan places none of it",
+                   "XRer.A is on er in the netlist and no plan pin lands on it",
+                   "XRer.B is on vss in the netlist and no plan pin lands on it")
+    # a net renamed in the plan, a netlist net nobody pinned
+    gate, _, _ = bias_plan(nets=[BIAS_NETS[0], BIAS_NETS[1], {"net": "emit", "pins": BIAS_NETS[2]["pins"]}, BIAS_NETS[3]])
+    expect_refusal(gate, NOT_NETLIST, "emit is planned but is not a netlist net",
+                   "er is a netlist net with no plan pin")
+    # a port with no cell pin, and a cell pin on a net that is no port
+    gate, _, _ = bias_plan(pins=BIAS_PINS[:2])
+    expect_refusal(gate, NOT_NETLIST, "port vss has no cell pin")
+    gate, _, _ = bias_plan(pins=BIAS_PINS + [{"net": "er", "block": "XQref", "port": "E_X"}])
+    expect_refusal(gate, NOT_NETLIST, "XQref.E_X is a cell pin for er, a net that is not a subckt port")
+    # a cell pin anchored on a pin planned for another net
+    gate, _, _ = bias_plan(pins=[BIAS_PINS[0], {"net": "vbn", "block": "XRer", "port": "R0_A"}, BIAS_PINS[2]])
+    expect_refusal(gate, NOT_NETLIST, "cell pin vbn sits on XRer.R0_A, planned on er")
+    # a port that is no terminal of its device model
+    gate, _, _ = bias_plan(nets=[{"net": "vdd", "pins": [["XRref", "R0_A"]]},
+                                 {"net": "vbn", "pins": [["XRref", "R2_B"], ["XQref", "C_W"], ["XQref", "C_X"],
+                                                         ["XQref", "B_W"], ["XQref", "K_W"], ["XCvbn", "C0_TOP"]]},
+                                 BIAS_NETS[2], BIAS_NETS[3]])
+    expect_refusal(gate, NOT_NETLIST, "XQref.K_W is no terminal of a npn13G2")
+    # a device model nobody mapped: refused, never skipped
+    gate, _, _ = bias_plan(devs=BIAS["devs"] + [{"name": "XD", "model": "dantenna", "nodes": ["vss", "vss"]}])
+    try:
+        gate()
+    except ValueError as error:
+        assert str(error) == "XD: no terminal order for device model 'dantenna'", error
+    else:
+        raise AssertionError("an unmapped device model was not refused")
+
+
+def test_plan_is_netlist_refuses_a_tie_off_its_rail():
+    """The substrate strap is what puts every nfet body on vss and the well
+    strap every pfet body on vdd; off its rail it ties the bodies to a signal."""
+    gate, _, _ = bias_plan(nets=[{"net": "vdd", "pins": [["XRref", "R0_A"], ["TIE_VSS", "TAP"]]},
+                                 BIAS_NETS[1], BIAS_NETS[2],
+                                 {"net": "vss", "pins": [["XRer", "R0_B"], ["XCvbn", "C0_BOT"]]}])
+    expect_refusal(gate, NOT_NETLIST, "TIE_VSS is neither a netlist device nor a tie tapping its own rail")
+    gate, _, _ = bias_plan(nets=[BIAS_NETS[0], BIAS_NETS[1], BIAS_NETS[2],
+                                 {"net": "vss", "pins": [["TAP_VSS", "TAP"], ["XRer", "R0_B"], ["XCvbn", "C0_BOT"]]}])
+    expect_refusal(gate, NOT_NETLIST, "TAP_VSS is neither a netlist device nor a tie tapping its own rail")
+
+
+M1, M2, VIA1 = (8, 0), (10, 0), (19, 0)
+
+
+class Rect(tuple):
+    """klayout.db.Box stand-in: (x0, y0, x1, y1) in dbu, built from the tuple
+    or from the four bounds the way Box takes them."""
+    def __new__(cls, *args):
+        return super().__new__(cls, args[0] if len(args) == 1 else args)
+
+
+def _overlaps(a, b):
+    return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
+
+
+class RectKDB:
+    """The slice of klayout.db metal_components reads geometry through, over
+    rectangles: a layout is {cell: {(layer, datatype): [Rect, ...]}}, every
+    conductor is one rectangle and the caller hands them in already merged
+    (so a same-layer short, which klayout merges into one polygon before the
+    gate sees it, is not modelled here)."""
+    Box = Rect
+
+    def __init__(self, shapes):
+        self.shapes = shapes
+
+    def layer(self, layer, datatype):
+        return (layer, datatype)
+
+    class RecursiveShapeIterator:
+        def __init__(self, ly, cell, layer):
+            self.rects = ly.shapes[cell][layer]
+
+    class Region:
+        def __init__(self, arg=()):
+            if isinstance(arg, Rect):
+                self.rects = [arg]
+            elif isinstance(arg, (RectKDB.RecursiveShapeIterator, RectKDB.Region)):
+                self.rects = list(arg.rects)
+            else:
+                self.rects = list(arg)
+
+        def merged(self):
+            return self
+
+        def count(self):
+            return len(self.rects)
+
+        def each(self):
+            return iter(self.rects)
+
+        def overlapping(self, other):
+            return RectKDB.Region([r for r in self.rects if any(_overlaps(r, s) for s in other.rects)])
+
+
+def rect_kdb(cuts):
+    """Two metal1 pads (x 0..1 and 2..3 um) with a metal2 bar over both and a
+    third pad (x 5..6 um) aside: one net if the pads reach the bar, else none."""
+    shapes = {"c": {M1: [Rect((0, 0, 1000, 1000)), Rect((2000, 0, 3000, 1000)), Rect((5000, 0, 6000, 1000))],
+                    M2: [Rect((0, 0, 3000, 1000))], VIA1: list(cuts)}}
+    return RectKDB(shapes)
+
+
+def metal_roots(cuts):
+    kdb = rect_kdb(cuts)
+    fake = type(sys)("klayout")
+    fake.db = RectKDB
+    with patch.dict(sys.modules, {"klayout": fake, "klayout.db": RectKDB}):
+        return lc.metal_components(kdb, "c", metals=(M1, M2), vias=(VIA1,))
+
+
+def test_metal_components_joins_through_a_via_and_never_by_overlap_alone():
+    """The drawn-metal evidence rests on this: two wires that only cross in
+    XY stay two components, and a via cut joins exactly the conductors it
+    sits on."""
+    cut_w, cut_e = Rect((400, 400, 600, 600)), Rect((2400, 400, 2600, 600))
+    n, at = metal_roots([])
+    assert n == 4
+    assert len({at(M1, 0.5, 0.5), at(M1, 2.5, 0.5), at(M1, 5.5, 0.5), at(M2, 1.5, 0.5)}) == 4
+    assert at(M1, 0.5, 0.5) != at(M2, 0.5, 0.5), "a via-less overlap joined two planes"
+    n, at = metal_roots([cut_w])
+    assert n == 4
+    assert at(M1, 0.5, 0.5) == at(M2, 2.5, 0.5) != at(M1, 2.5, 0.5)
+    n, at = metal_roots([cut_w, cut_e])
+    assert at(M1, 0.5, 0.5) == at(M1, 2.5, 0.5) != at(M1, 5.5, 0.5)
+    assert at(M2, 5.5, 0.5) is None
+    assert at(M1, 4.0, 4.0) is None, "bare substrate is no component"
+    assert at(M1, -0.5, 0.5) is None
+    assert at(VIA1, 0.5, 0.5) is None, "a via layer is no conductor"
+    assert at((30, 0), 0.5, 0.5) is None, "a plane outside the stack is no conductor"
+
+
+def test_nets_connected_gate_refuses_an_open_a_short_and_a_pin_off_the_metal():
+    """pin_at / root_at as metal_components yields them, over a synthetic
+    component map: (block, port) -> component, None where no metal sits."""
+    P = lambda b, p: [b, p]
+    metal = {("A", "1"): 0, ("A", "2"): 0, ("B", "1"): 1, ("C", "1"): 2}
+    pin_at = lambda b, p: (b, p, M1)
+    root_at = lambda layer, b, p: metal.get((b, p)) if layer == M1 else None
+    gate = lambda nets: lc.assert_nets_connected("c", nets, pin_at, root_at)
+    ok = [{"net": "n1", "pins": [P("A", "1"), P("A", "2")]}, {"net": "n2", "pins": [P("B", "1")]},
+          {"net": "n3", "pins": [P("C", "1")]}]
+    before = json.dumps(ok)
+    assert gate(ok) == {"nets": 3, "pins": 4, "components": 3}
+    assert json.dumps(ok) == before, "the gate must not edit its inputs"
+    open_ = [ok[0], {"net": "n2", "pins": [P("B", "1"), P("C", "1")]}]
+    expect_refusal(lambda: gate(open_), "c: drawn metal does not match the net list: ",
+                   "n2: its 2 pins lie on 2 metal components")
+    short = [ok[0], {"net": "n2", "pins": [P("B", "1"), P("A", "2")]}]
+    expect_refusal(lambda: gate(short), "c: drawn metal does not match the net list: ",
+                   "n2 is shorted to n1 at A.2")
+    off = [ok[0], {"net": "n4", "pins": [P("D", "1")]}]
+    expect_refusal(lambda: gate(off), "c: drawn metal does not match the net list: ",
+                   "n4: D.1 sits on no (8, 0) polygon")
+
+
+@needs_klayout
+def test_hbt_terminal_bridges_tie_every_column_and_refuse_another_block():
+    """`klt gen bjt_array` (npn13G2) with hbt_terminal_bridges, at the pin: the
+    bridges are one chain per terminal across every column's foundry pad, the
+    emitter bars one Metal2 polygon, the ports as documented; and the same
+    pads erased or another bbox claimed is refused."""
+    import shutil
+    if not shutil.which("klt"):
+        print("SKIP test_hbt_terminal_bridges_tie_every_column_and_refuse_another_block: no klt on PATH (source scripts/env.sh)")
+        return
+    gen = lambda cols, gds, name: lc.run_klt(["klt", "gen", "bjt_array", "--pdk", "ihp-sg13g2", "--params",
+                                              json.dumps({"flavor": "npn13G2", "rows": 1, "cols": cols, "dummy": 0,
+                                                          "topology": "array", "add_collector_ring": False}),
+                                              "--cell-name", name, "-o", gds, "--format", "json"])
+    with tempfile.TemporaryDirectory() as tmp:
+        gds = f"{tmp}/q.gds"
+        rep = lc.hbt_terminal_bridges(gds, gen(4, gds, "q"), 4, north=(0, 2), south=(1,))
+        assert [p["name"] for p in rep["ports"]] == ["C_W", "C_X", "E_W", "E_X", "B_W", "B_X", "C_N0", "C_N2", "B_S1"]
+        assert rep["hbt_bridges"]["ports"] == [p["name"] for p in rep["ports"]]
+        ly = kdb.Layout()
+        ly.read(gds)
+        top = ly.top_cell()
+        region = lambda layer: kdb.Region(kdb.RecursiveShapeIterator(ly, top, ly.layer(*layer))).merged()
+        m1, m2 = region(lc.L_M1), region(lc.L_M2)
+        # one Metal2 polygon: the bridge over every emitter bar, the bars hanging below it
+        assert m2.count() == 1 and m2.bbox() == kdb.Box(400, 2545, 32400, 4100)
+        # Metal1: the C bridge with its two north stubs, the B bridge with its south stub, four emitter pads
+        boxes = sorted(p.bbox().to_s() for p in m1.each())
+        assert boxes == sorted(["(3000,2545;3700,4100)", "(11700,2545;12400,4100)", "(20400,2545;21100,4100)",
+                                "(29100,2545;29800,4100)", "(400,-1200;32400,2390)", "(400,4260;32400,8310)"]), boxes
+        um = lambda *v: kdb.Box(*(int(round(x * 1000)) for x in v))
+        for box in ((2.425, 4.34, 4.275, 4.58), (2.375, 2.07, 4.325, 2.31)):   # the foundry C and B pads
+            chains = [m1.interacting(kdb.Region(um(box[0] + lc.HBT_PITCH * k, box[1], box[2] + lc.HBT_PITCH * k, box[3])))
+                      for k in range(4)]
+            assert all(c.count() == 1 for c in chains), "a column's pad is not on one bridge"
+            assert len({c.bbox().to_s() for c in chains}) == 1, "a column's pad is off the bridge"
+        by_name = {p["name"]: p for p in rep["ports"]}
+        for t, layer in (("C", lc.L_M1), ("E", lc.L_M2), ("B", lc.L_M1)):
+            assert by_name[f"{t}_W"]["layer"] == {"layer": layer[0], "datatype": layer[1]}, t
+        assert (by_name["C_N0"]["x_um"], by_name["C_N0"]["y_um"], by_name["C_N0"]["direction_deg"]) == (7.7, 8.11, 90)
+        assert (by_name["B_S1"]["x_um"], by_name["B_S1"]["y_um"], by_name["B_S1"]["direction_deg"]) == (16.4, -1.0, 270)
+        # a gap outside the block, a bbox that is not the pattern, a block without its pads
+        try:
+            lc.hbt_terminal_bridges(gds, gen(4, gds, "q"), 4, north=(3,))
+        except ValueError as error:
+            assert str(error) == "hbt_terminal_bridges: gap 3 outside a 4-column block", error
+        else:
+            raise AssertionError("a stub outside the block was drawn")
+        rep = gen(4, gds, "q")
+        rep["bbox_um"]["y1"] = 7.0
+        expect_refusal(lambda: lc.hbt_terminal_bridges(gds, rep, 4), "hbt_terminal_bridges: block bbox ",
+                       "is not the 4-column npn13G2 pattern [0, 0, 32.8, 7.11]")
+        rep = gen(4, gds, "q")
+        ly = kdb.Layout()
+        ly.read(gds)
+        ly.delete_layer(ly.layer(*lc.L_M1))
+        ly.write(gds)
+        expect_refusal(lambda: lc.hbt_terminal_bridges(gds, rep, 4), "hbt_terminal_bridges: column 1 has no C pad at ")
+
+
+@needs_klayout
+def test_tie_straps_without_a_well_and_the_hbt_exclusion():
+    """An HBT-only cell carries the substrate strap alone, and the tie count
+    stays "straps drawn" with a foundry HBT's own full-cell pSD excluded --
+    while an HBT inside a well is still refused."""
+    with tempfile.TemporaryDirectory() as tmp:
+        blocks, order = lc.default_tie_blocks(tmp, "c", well=False)
+        assert [b["id"] for b in blocks] == order == ["TIE_VSS"]
+        assert all(b["cell"]["gds_path"].endswith("tie_vss.gds") for b in blocks)
+        blocks, order = lc.default_tie_blocks(tmp, "c")
+        assert [b["id"] for b in blocks] == order == ["TIE_VDD", "TIE_VSS"]
+    ly = kdb.Layout()
+    ly.dbu = 0.001
+    cell = ly.create_cell("c")
+    lc.draw_tie_strap(ly, cell, "sub", 0.0, 0.0, 1.5, 2.5, "vss", "TAP")
+    assert lc.assert_ties(ly, cell) == (1, 0)
+    hbt = kdb.Box(10000, 0, 16700, 7110)
+    for layer in (lc.L_ACTIV, lc.L_PSD):
+        cell.shapes(ly.layer(*layer)).insert(hbt)
+    assert lc.assert_ties(ly, cell) == (2, 0), "the foundry pSD reads as a tie unless excluded"
+    assert lc.assert_ties(ly, cell, kdb.Region(hbt)) == (1, 0)
+    cell.shapes(ly.layer(*lc.L_NWELL)).insert(hbt)
+    expect_refusal(lambda: lc.assert_ties(ly, cell, kdb.Region(hbt)),
+                   "substrate tie overlaps NWell (")
+    well = ly.create_cell("w")
+    lc.draw_tie_strap(ly, well, "well", 0.0, 0.0, 1.5, 3.0, "vdd", "TAP")
+    assert lc.assert_ties(ly, well) == (0, 1)
 
 
 if __name__ == "__main__":

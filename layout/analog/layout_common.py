@@ -116,22 +116,28 @@ def write_tie_block(path, cell_name, kind, w, h, net, port_name="TAP"):
     return port
 
 
-def default_tie_blocks(work, cell):
-    """The two body-tie straps every routed cell carries, as gen-compose blocks.
+def default_tie_blocks(work, cell, well=True):
+    """The body-tie straps a routed cell carries, as gen-compose blocks.
 
-    Writes tie_vdd.gds (well tie, 1.5 x 3.0 um, net vdd) and tie_vss.gds
-    (substrate tie, 1.5 x 2.5 um, net vss) under `work`. -> (blocks, order):
-    the two `blocks[].cell` entries and their ids, for the caller to extend
-    its device blocks and placement order with.
+    With well=True (a cell with pfets): tie_vdd.gds (well tie, 1.5 x 3.0 um,
+    net vdd) and tie_vss.gds (substrate tie, 1.5 x 2.5 um, net vss) under
+    `work`. With well=False (a cell without an NWell, the HBT-only cells): the
+    substrate tie alone -- a well tie there would be an NWell with no pfet in
+    it. -> (blocks, order): the `blocks[].cell` entries and their ids, for the
+    caller to extend its device blocks and placement order with.
     """
-    vdd_gds, vss_gds = os.path.join(work, "tie_vdd.gds"), os.path.join(work, "tie_vss.gds")
-    tie_vdd_port = write_tie_block(vdd_gds, f"{cell}_tie_vdd", "well", 1.5, 3.0, "vdd")
+    vss_gds = os.path.join(work, "tie_vss.gds")
     tie_vss_port = write_tie_block(vss_gds, f"{cell}_tie_vss", "sub", 1.5, 2.5, "vss")
-    blocks = [{"id": "TIE_VDD", "cell": {"gds_path": vdd_gds, "cell_name": f"{cell}_tie_vdd",
-                                         "ports": [tie_vdd_port]}},
-              {"id": "TIE_VSS", "cell": {"gds_path": vss_gds, "cell_name": f"{cell}_tie_vss",
+    blocks = [{"id": "TIE_VSS", "cell": {"gds_path": vss_gds, "cell_name": f"{cell}_tie_vss",
                                          "ports": [tie_vss_port]}}]
-    return blocks, ["TIE_VDD", "TIE_VSS"]
+    order = ["TIE_VSS"]
+    if well:
+        vdd_gds = os.path.join(work, "tie_vdd.gds")
+        tie_vdd_port = write_tie_block(vdd_gds, f"{cell}_tie_vdd", "well", 1.5, 3.0, "vdd")
+        blocks.insert(0, {"id": "TIE_VDD", "cell": {"gds_path": vdd_gds, "cell_name": f"{cell}_tie_vdd",
+                                                    "ports": [tie_vdd_port]}})
+        order.insert(0, "TIE_VDD")
+    return blocks, order
 
 
 def _region(ly, cell, layer):
@@ -155,7 +161,7 @@ def overlay_nwell_merge(ly, cell, extra_nwell):
     return _region(ly, cell, L_NWELL).count()
 
 
-def assert_ties(ly, cell):
+def assert_ties(ly, cell, exclude=None):
     """Assert the two tie invariants the whole body-tie scheme rests on.
 
     1. The substrate tie (pSD-marked Activ) lies outside every NWell: pSD
@@ -165,6 +171,14 @@ def assert_ties(ly, cell):
        well is an nfet S/D diffusion, not a well tie.
     Returns (n_sub_ties, n_well_ties) found, so a tie silently missing from
     the composed layout fails loudly too (0, 0 is always wrong here).
+
+    exclude: an optional kdb.Region (composed frame) removed from the
+    substrate-tie count first -- the placed `npn13G2` blocks. The foundry HBT
+    cell draws a full-cell pSD (14,0) over its n+ sub-collector, which this
+    derivation would otherwise count as one substrate tie per column; an HBT
+    has no body terminal to tie, and the exclusion is what keeps the count
+    meaning "tie straps drawn". The two invariants are checked before the
+    exclusion, so an HBT inside a well is still refused.
     """
     act, nw = _region(ly, cell, L_ACTIV), _region(ly, cell, L_NWELL)
     psd, nsd = _region(ly, cell, L_PSD), _region(ly, cell, L_NSD)
@@ -174,7 +188,170 @@ def assert_ties(ly, cell):
         raise AssertionError(f"substrate tie overlaps NWell ({stray_sub.area()} dbu^2)")
     if not stray_well.is_empty():
         raise AssertionError(f"well tie outside every NWell ({stray_well.area()} dbu^2)")
+    if exclude is not None:
+        sub = sub - exclude
     return sub.count(), well.count()
+
+
+# ---------------------------------------------------------------------------
+# npn13G2 terminal bridges (issue #127). `klt gen bjt_array` exposes each
+# column's C, B and E as a 0.16 um Metal1 port in one column, with the
+# emitter's own Metal2 bar 0.24 um from the C pad and 0.235 um from the B pad:
+# a router landing on C or B from Metal2 is a `metal2.space.1` marker, and the
+# one landing it does draw, onto E, drops a via into the foundry cell's via
+# array (layout/analog/hbt-landing/records/2026-12-05-f99fd49). What works
+# there is a generator-drawn Metal1 extension clear of the bar and the emitter
+# port on the bar itself. A multi-column block repeats the 1 x 1 cell at a
+# fixed pitch (read back and asserted below, never assumed), so one Metal1
+# bridge per rail (C, B) and one Metal2 bridge (E) tie every column and expose
+# each terminal where a route can land: at the block's west and east ends, and
+# -- between two columns, over bare substrate -- a north stub on C or a south
+# stub on B.
+# ---------------------------------------------------------------------------
+HBT_PITCH = 8.7                                # um between two columns of a bjt_array (npn13G2)
+HBT_H = 7.11                                   # the block's height, um
+HBT_Y = {"C": 4.46, "E": 3.325, "B": 2.19}     # terminal pad centre lines, block-local y (um)
+L_M2, L_V1 = (10, 0), (19, 0)
+#: the foundry pads a bridge lands on (terminal, layer, x0, y0, x1, y1), block-
+#: local um, for column k at dx = HBT_PITCH * k. Checked before anything is drawn.
+_HBT_PADS = (("C", L_M1, 2.425, 4.34, 4.275, 4.58), ("B", L_M1, 2.375, 2.07, 4.325, 2.31),
+             ("E", L_M1, 3.0, 2.545, 3.7, 4.1), ("E", L_M2, 2.425, 2.545, 4.275, 4.1))
+_HBT_EDGE = 0.4      # a bridge spans [0.4, W - 0.4]: clear of the block's own edge
+_HBT_ZONE = 2.0      # ... its end zones [0.4, 2.0] and [W - 2.0, W - 0.4] ...
+_HBT_TALL = 0.40     # ... are this tall, so the router's 0.19 um cut keeps 0.105 um
+_HBT_PAD_H = 0.24    # ... and over the columns a bridge keeps its pad's own height: the
+                     # emitter's Metal1 pad is 0.24 um away and metal1.space.1 is 0.18
+_HBT_PORT_X = 0.7    # the W / X ports sit this far inside the west / east edge
+_HBT_STUB = 1.2      # a north / south stub reaches HBT_H + 1.2 / -1.2; its port 0.2 short
+
+
+def hbt_width(cols):
+    """Width (um) of a `bjt_array` (npn13G2) block of `cols` columns."""
+    return round(6.7 + HBT_PITCH * (cols - 1), 3)
+
+
+def hbt_terminal_bridges(gds, rep, cols, north=(), south=()):
+    """Tie every column of a `klt gen bjt_array` (npn13G2) block; replace its ports.
+
+    Reads the block's own GDS (`rep["gds_path"]`), asserts that every column
+    carries the foundry pads the bridges land on, draws into the GDS and
+    rewrites it: a Metal1 bridge across the C pads, one across the B pads and
+    a Metal2 bridge across the emitter bars (the foundry via array joins each
+    bar to its E pad). `rep["ports"]` then names, per terminal t in C, E, B:
+
+        t_W, t_X     0.7 um in from the block's west / east edge on the
+                     terminal's centre line (Metal1 for C and B, the emitter's
+                     Metal2 for E), facing out of the block
+        C_N<j>       for each gap j in `north` (0-based, between column j and
+                     j+1): a Metal1 stub up from the C bridge to 1.2 um above
+                     the block, facing north
+        B_S<j>       for each gap j in `south`: a Metal1 stub down from the B
+                     bridge to 1.2 um below it, facing south
+
+    and `rep["hbt_bridges"]` records what was drawn. A plan routes to any
+    subset of the ports; an unused one is never routed to. Two ports of one
+    terminal are one node by the bridge between them, but gen-compose models
+    a block by its ports alone: a plan that routes to both ends of a C or B
+    bridge names a leg between them on layer_role "metal", which is drawn on
+    the bridge itself. A plan never routes to both E ends -- the foundry
+    emitter pads carry no port, so a leg over them is refused as a short, the
+    same reason the bridge cannot be left to the router.
+
+    Returns `rep`. Raises AssertionError when the block is not the pad pattern
+    the bridges are drawn for, or when a bridge or stub fails to merge with
+    every pad it must carry.
+    """
+    import klayout.db as kdb
+    north, south = tuple(north), tuple(south)
+    for j in north + south:
+        if not 0 <= j < cols - 1:
+            raise ValueError(f"hbt_terminal_bridges: gap {j} outside a {cols}-column block")
+    W = hbt_width(cols)
+    b = rep["bbox_um"]
+    if (b["x0"], b["y0"], b["x1"], b["y1"]) != (0.0, 0.0, W, HBT_H):
+        raise AssertionError(f"hbt_terminal_bridges: block bbox {b} is not the {cols}-column "
+                             f"npn13G2 pattern [0, 0, {W}, {HBT_H}]")
+    ly = kdb.Layout()
+    ly.read(gds)
+    tc = ly.top_cell()
+    m1, m2 = ly.layer(*L_M1), ly.layer(*L_M2)
+
+    def region(layer):
+        return kdb.Region(kdb.RecursiveShapeIterator(ly, tc, ly.layer(*layer))).merged()
+
+    def covered(reg, box):
+        return (reg & kdb.Region(box)).area() == kdb.Region(box).area()
+
+    # the foundry pads, column by column, before anything is drawn (the
+    # foundry cell sits on the 5 nm grid: no 10 nm snap on anything read back)
+    d = lambda v: int(round(v * DBU))
+    r1, r2 = region(L_M1), region(L_M2)
+    for k in range(cols):
+        dx = HBT_PITCH * k
+        for t, layer, x0, y0, x1, y1 in _HBT_PADS:
+            box = kdb.Box(d(x0 + dx), d(y0), d(x1 + dx), d(y1))
+            if not covered(r1 if layer == L_M1 else r2, box):
+                raise AssertionError(f"hbt_terminal_bridges: column {k + 1} has no {t} pad at "
+                                     f"{[x0 + dx, y0, x1 + dx, y1]} um on {layer}")
+
+    xs, xe, zw, ze = d(_HBT_EDGE), d(W - _HBT_EDGE), d(_HBT_ZONE), d(W - _HBT_ZONE)
+    tall, pad_h = d(_HBT_TALL), d(_HBT_PAD_H)
+    drawn = {L_M1: [], L_M2: []}
+    for t in ("C", "B"):
+        yc = d(HBT_Y[t])
+        for x0, y0, x1, y1 in ((xs, yc - tall // 2, zw, yc - tall // 2 + tall),
+                               (zw, yc - pad_h // 2, ze, yc - pad_h // 2 + pad_h),
+                               (ze, yc - tall // 2, xe, yc - tall // 2 + tall)):
+            tc.shapes(m1).insert(kdb.Box(x0, y0, x1, y1))
+            drawn[L_M1].append([v / DBU for v in (x0, y0, x1, y1)])
+    ye = d(HBT_Y["E"])
+    tc.shapes(m2).insert(kdb.Box(xs, ye - d(_HBT_TALL) // 2, xe, ye + d(_HBT_TALL) // 2))
+    drawn[L_M2].append([v / DBU for v in (xs, ye - d(_HBT_TALL) // 2, xe, ye + d(_HBT_TALL) // 2)])
+    ports = []
+    for t in ("C", "E", "B"):
+        layer, w = (L_M2, _HBT_TALL) if t == "E" else (L_M1, 0.16)
+        for side, x, deg in (("W", _HBT_PORT_X, 180), ("X", round(W - _HBT_PORT_X, 3), 0)):
+            ports.append({"name": f"{t}_{side}", "x_um": x, "y_um": HBT_Y[t], "width_um": w,
+                          "direction_deg": deg, "layer": {"layer": layer[0], "datatype": layer[1]}})
+    stub_w = d(_HBT_TALL)
+    # the centre of the gap between column j's pads and column j + 1's: the C
+    # pads end at 4.275 and restart at 11.125, the B pads at 4.325 / 11.075
+    gap_x = lambda j: round((4.325 + 2.375 + HBT_PITCH) / 2 + HBT_PITCH * j, 3)
+    for j in north:
+        x = gap_x(j)
+        box = kdb.Box(d(x) - stub_w // 2, d(HBT_Y["C"]) - pad_h // 2, d(x) + stub_w // 2, d(HBT_H + _HBT_STUB))
+        tc.shapes(m1).insert(box)
+        drawn[L_M1].append([v / DBU for v in (box.left, box.bottom, box.right, box.top)])
+        ports.append({"name": f"C_N{j}", "x_um": x, "y_um": round(HBT_H + _HBT_STUB - 0.2, 3), "width_um": _HBT_TALL,
+                      "direction_deg": 90, "layer": {"layer": L_M1[0], "datatype": L_M1[1]}})
+    for j in south:
+        x = gap_x(j)
+        box = kdb.Box(d(x) - stub_w // 2, d(-_HBT_STUB), d(x) + stub_w // 2, d(HBT_Y["B"]) + pad_h // 2)
+        tc.shapes(m1).insert(box)
+        drawn[L_M1].append([v / DBU for v in (box.left, box.bottom, box.right, box.top)])
+        ports.append({"name": f"B_S{j}", "x_um": x, "y_um": round(-_HBT_STUB + 0.2, 3), "width_um": _HBT_TALL,
+                      "direction_deg": 270, "layer": {"layer": L_M1[0], "datatype": L_M1[1]}})
+    # every bridge is one polygon carrying every pad it must, and every emitter
+    # pad reaches its Metal2 bar through the foundry via array
+    r1, r2, rv = region(L_M1), region(L_M2), region(L_V1)
+    for t in ("C", "B"):
+        yc = d(HBT_Y[t])
+        chain = r1.interacting(kdb.Region(kdb.Box(xs, yc - tall // 2, zw, yc + tall // 2)))
+        if chain.count() != 1 or chain.bbox().left != xs or chain.bbox().right != xe:
+            raise AssertionError(f"hbt_terminal_bridges: the {t} bridge is {chain.count()} polygon(s) "
+                                 f"spanning {chain.bbox()}, not one chain across [{_HBT_EDGE}, {W - _HBT_EDGE}]")
+    if r2.count() != 1 or r2.bbox().left != xs or r2.bbox().right != xe:
+        raise AssertionError(f"hbt_terminal_bridges: the E bridge is {r2.count()} polygon(s) spanning {r2.bbox()}")
+    for k in range(cols):
+        box = kdb.Region(kdb.Box(d(3.0 + HBT_PITCH * k), d(2.545), d(3.7 + HBT_PITCH * k), d(4.1)))
+        if rv.interacting(box).interacting(r2).is_empty():
+            raise AssertionError(f"hbt_terminal_bridges: column {k + 1}'s emitter pad has no via onto its Metal2 bar")
+    ly.write(gds)
+    rep["ports"] = ports
+    rep["hbt_bridges"] = {"cols": cols, "north": list(north), "south": list(south),
+                          "metal1_um": drawn[L_M1], "metal2_um": drawn[L_M2],
+                          "ports": [p["name"] for p in ports]}
+    return rep
 
 
 #: A block's gen-compose `orientation` (klt 0.9.0 `blocks[].orientation`) ->
@@ -191,10 +368,11 @@ _ORIENT = {
 
 
 def composed_pin(block, port, reports, origins, orientation="none"):
-    """Composed-frame (x, y, width, direction) of a placed block's port (um).
+    """Composed-frame (x, y, width, direction, layer) of a placed block's port (um).
 
     orientation is the block's gen-compose `orientation` (default "none"): the
-    port's own position is flipped about the block's origin first."""
+    port's own position is flipped about the block's origin first. layer is
+    the port's own (layer, datatype) pair as its block reports it."""
     rep, o = reports[block], origins[block]
     flip, turn = _ORIENT[orientation]
     for p in rep["ports"]:
@@ -202,7 +380,8 @@ def composed_pin(block, port, reports, origins, orientation="none"):
             x, y = flip(p["x_um"], p["y_um"])
             return {"x": round(o["x"] + x, 3), "y": round(o["y"] + y, 3),
                     "width": p.get("width_um", 0.2),
-                    "dir": turn.get(p.get("direction_deg", 90))}
+                    "dir": turn.get(p.get("direction_deg", 90)),
+                    "layer": (p["layer"]["layer"], p["layer"]["datatype"])}
     raise KeyError(f"{block}.{port}")
 
 
@@ -216,6 +395,19 @@ def bbox_um(rep, o, orientation="none"):
     x1, y1 = flip(b["x1"], b["y1"])
     return (round(o["x"] + min(x0, x1), 3), round(o["y"] + min(y0, y1), 3),
             round(o["x"] + max(x0, x1), 3), round(o["y"] + max(y0, y1), 3))
+
+
+def bbox_origin(rep, x0, y0, orientation="none"):
+    """The placement origin that puts a block's bbox lower-left at (x0, y0).
+
+    The inverse of bbox_um for the corner: a mirrored or rotated block hangs
+    off the other side of its origin (mirror_x occupies [x - x1, x - x0]), so
+    a plan that thinks in placed edges places through this."""
+    b = rep["bbox_um"]
+    flip = _ORIENT[orientation][0]
+    fx0, fy0 = flip(b["x0"], b["y0"])
+    fx1, fy1 = flip(b["x1"], b["y1"])
+    return {"x": round(x0 - min(fx0, fx1), 3), "y": round(y0 - min(fy0, fy1), 3)}
 
 
 def um(v):
@@ -245,6 +437,16 @@ def parse_subckts(path):
         elif cur is not None:
             cur["devs"].append(t)
     return cells
+
+
+def call_nodes(tokens):
+    """One subckt device line -> {name, model, nodes, kv}: the model is the
+    subckt named by the last positional token, `nodes` the nets ahead of it
+    in call order (the terminals assert_plan_is_netlist checks a plan
+    against) and `kv` the name=value parameters."""
+    nodes = [x for x in tokens[1:] if "=" not in x]
+    return {"name": tokens[0], "model": nodes[-1], "nodes": nodes[:-1],
+            "kv": dict(x.split("=") for x in tokens if "=" in x)}
 
 
 def run_klt(args, **kw):
@@ -323,7 +525,188 @@ def scrub_host_paths(out, pdk_root=None):
 # through caller-chosen waypoints (trunk lines and lanes in the free corridors
 # between device rows). Nothing is left to the automatic search except pins a
 # plan deliberately does not cover.
+#
+# Three gates read the plan and the result back instead of trusting flags:
+# assert_plan_is_netlist (before composing: the plan is the netlist, terminal
+# by terminal), assert_plan_followed (the legs drawn are the legs planned) and
+# assert_nets_connected (the drawn metal of every net is one component, and no
+# component carries two nets).
 # ---------------------------------------------------------------------------
+
+#: A subckt device's SPICE nodes in call order -> the terminal of its `klt gen`
+#: block that draws each one, or None where the block has no terminal for it
+#: (a resistor's body node, an HBT's substrate node, a MOS body -- tied by the
+#: tie straps, never a port).
+NETLIST_TERMINALS = {
+    "rsil": ("A", "B", None), "rppd": ("A", "B", None), "cap_cmim": ("TOP", "BOT"),
+    "npn13G2": ("C", "B", "E", None),
+    "sg13_lv_nmos": ("D", "G", "S", None), "sg13_lv_pmos": ("D", "G", "S", None),
+}
+
+
+def port_terminal(model, port):
+    """The NETLIST_TERMINALS[model] terminal a block port lands on: the device
+    generators suffix it (U0_D, C0_TOP, R0_A, R1_B) and the HBT bridges
+    prefix it (C_W, E_X, B_S1; hbt_terminal_bridges)."""
+    return port.split("_")[0] if model == "npn13G2" else port.rsplit("_", 1)[-1]
+
+
+def assert_plan_is_netlist(cell, ports, devs, nets, pins):
+    """Raise unless the route plan is the netlist, terminal by terminal.
+
+    An explicit plan routes the nets it names and nothing in gen-compose
+    reads the netlist: the leg gate proves the drawn metal is the plan and
+    the connectivity gate proves the plan's pins are joined, so a plan that
+    puts one pin on the wrong net routes, passes both and would be published.
+    LVS is what catches that where the engine extracts the devices, and none
+    at klt 0.9.0 extracts npn13G2 (layout/analog/hbt-recognition); this is
+    that check without an engine.
+
+    ports: the subckt's ports. devs: its devices, each {name, model, nodes}
+        with `nodes` in SPICE call order -- the block id is the device name.
+        nets / pins: the plan, in compose_routed_cell's shape.
+    1. every netlist device is placed and each of its drawn terminals sits on
+       the node the netlist gives it;
+    2. the plan names no net the netlist does not, and leaves no netlist net
+       without a pin;
+    3. each subckt port is a cell pin on its own net, and each cell pin is
+       a planned pin on that net;
+    4. a tie strap (a block named TIE_<rail>) taps that rail.
+    -> a digest for the record: {"devices", "terminals", "nets", "ports"}.
+    """
+    planned, bad = {}, []
+    for n in nets:
+        for b, p in n["pins"]:
+            if (b, p) in planned:
+                bad.append(f"{b}.{p} is planned on both {planned[(b, p)]} and {n['net']}")
+            planned[(b, p)] = n["net"]
+    netlist_nets, terminals = set(), 0
+    for d in devs:
+        b, m = d["name"], d["model"]
+        if m not in NETLIST_TERMINALS:
+            raise ValueError(f"{b}: no terminal order for device model {m!r}")
+        netlist_nets.update(d["nodes"])
+        mine = {p: net for (bb, p), net in planned.items() if bb == b}
+        want = {t: node for node, t in zip(d["nodes"], NETLIST_TERMINALS[m]) if t is not None}
+        if not mine:
+            bad.append(f"{b} is in the netlist and the plan places none of it")
+        for t, node in want.items():
+            terminals += 1
+            on = sorted({net for p, net in mine.items() if port_terminal(m, p) == t})
+            if not on:
+                bad.append(f"{b}.{t} is on {node} in the netlist and no plan pin lands on it")
+            bad += [f"{b}.{t} is planned on {net}, the netlist has it on {node}"
+                    for net in on if net != node]
+        bad += [f"{b}.{p} is no terminal of a {m}" for p in mine if port_terminal(m, p) not in want]
+    plan_nets = {n["net"] for n in nets}
+    bad += [f"{net} is planned but is not a netlist net" for net in sorted(plan_nets - netlist_nets)]
+    bad += [f"{net} is a netlist net with no plan pin" for net in sorted(netlist_nets - plan_nets)]
+    pin_nets = [p["net"] for p in pins]
+    bad += [f"port {net} has no cell pin" for net in sorted(set(ports) - set(pin_nets))]
+    bad += [f"{p['block']}.{p['port']} is a cell pin for {p['net']}, a net that is not a subckt port"
+            for p in pins if p["net"] not in ports]
+    bad += [f"pin {net} is planned twice" for net in sorted(set(pin_nets)) if pin_nets.count(net) > 1]
+    bad += [f"cell pin {p['net']} sits on {p['block']}.{p['port']}, planned on {planned.get((p['block'], p['port']))}"
+            for p in pins if planned.get((p['block'], p['port'])) != p["net"]]
+    devices = {d["name"] for d in devs}
+    bad += [f"{b} is neither a netlist device nor a tie tapping its own rail (TIE_<rail>)"
+            for b, _ in planned if b not in devices
+            and not (b.startswith("TIE_") and planned.get((b, "TAP")) == b[4:].lower())]
+    if bad:
+        raise AssertionError(f"{cell}: the route plan is not the netlist: " + "; ".join(bad))
+    return {"devices": len(devs), "terminals": terminals, "nets": len(netlist_nets), "ports": len(ports)}
+
+
+#: The curated sg13g2 deck's conductor and via stack (klayout_tools.decks.sg13g2
+#: `metals` / `vias` at klt 0.9.0): Metal1 .. Metal5, TopMetal1, TopMetal2 and
+#: the six vias between them -- every plane gen-compose draws on or drops
+#: through, the cap terminals' Metal5 and TopMetal1 ports included.
+SG13G2_METALS = ((8, 0), (10, 0), (30, 0), (50, 0), (67, 0), (126, 0), (134, 0))
+SG13G2_VIAS = ((19, 0), (29, 0), (49, 0), (66, 0), (125, 0), (133, 0))
+
+
+def metal_components(ly, cell, metals=SG13G2_METALS, vias=SG13G2_VIAS):
+    """Union-find over the drawn metal of `cell` -> (n_nodes, root_at).
+
+    Every merged conductor polygon on `metals` is a node; two nodes on
+    neighbouring metals are joined wherever a polygon on the via between them
+    overlaps both. Overlap in XY alone joins nothing, so a leg crossing
+    another net's wire on another plane stays two components, and a device's
+    own terminals (a resistor's two end pads, an HBT's C and E) stay separate
+    nodes until metal and vias join them. root_at(layer, x, y) -> the
+    component holding the polygon of `layer` (a (layer, datatype) pair) that
+    contains (x, y) um, or None when none does. Needs no deck: it reads the
+    stack as drawn, which is what makes it the connectivity evidence for a
+    cell whose devices no engine at the pin recognises (npn13G2, klt 0.9.0).
+    """
+    import klayout.db as kdb
+    regions = [kdb.Region(kdb.RecursiveShapeIterator(ly, cell, ly.layer(*m))).merged() for m in metals]
+    offsets, n = [], 0
+    for r in regions:
+        offsets.append(n)
+        n += r.count()
+    index = [{p: i for i, p in enumerate(r.each())} for r in regions]
+    parent = list(range(n))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for k, via_layer in enumerate(vias):
+        cuts = kdb.Region(kdb.RecursiveShapeIterator(ly, cell, ly.layer(*via_layer))).merged()
+        for v in cuts.each():
+            one = kdb.Region(v)
+            ends = ([offsets[k] + index[k][p] for p in regions[k].overlapping(one).each()],
+                    [offsets[k + 1] + index[k + 1][p] for p in regions[k + 1].overlapping(one).each()])
+            for a in ends[0]:
+                for b in ends[1]:
+                    ra, rb = find(a), find(b)
+                    if ra != rb:
+                        parent[rb] = ra
+
+    def root_at(layer, x, y):
+        if layer not in metals:
+            return None
+        li = metals.index(layer)
+        cx, cy = int(round(x * DBU)), int(round(y * DBU))
+        probe = kdb.Region(kdb.Box(cx - 2, cy - 2, cx + 3, cy + 3))
+        hits = [offsets[li] + index[li][p] for p in regions[li].overlapping(probe).each()]
+        return find(hits[0]) if hits else None
+
+    return n, root_at
+
+
+def assert_nets_connected(cell, nets, pin_at, root_at):
+    """Raise unless the drawn metal is the net list, net by net.
+
+    For every net: each of its pins sits on a conductor polygon (pin_at(block,
+    port) -> its composed (x, y, layer)), all of them on one component (an
+    open is a pin the plan listed but no drawn metal joins), and that
+    component carries no other net's pin (a short). A single-pin net checks
+    only that its pin lands on metal. -> a digest for the record:
+    {"nets", "pins", "components"}.
+    """
+    owner, bad = {}, []
+    for n in nets:
+        roots = set()
+        for b, p in n["pins"]:
+            x, y, layer = pin_at(b, p)
+            r = root_at(layer, x, y)
+            if r is None:
+                bad.append(f"{n['net']}: {b}.{p} sits on no {layer} polygon")
+                continue
+            roots.add(r)
+            other = owner.setdefault(r, n["net"])
+            if other != n["net"]:
+                bad.append(f"{n['net']} is shorted to {other} at {b}.{p}")
+        if len(roots) > 1:
+            bad.append(f"{n['net']}: its {len(n['pins'])} pins lie on {len(roots)} metal components")
+    if bad:
+        raise AssertionError(f"{cell}: drawn metal does not match the net list: " + "; ".join(bad))
+    return {"nets": len(nets), "pins": sum(len(n["pins"]) for n in nets), "components": len(owner)}
+
 
 def assert_plan_followed(cell, nets, res):
     """Raise unless the response draws exactly the legs the plan names.
@@ -366,30 +749,48 @@ def assert_plan_followed(cell, nets, res):
 
 def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
                         nwell_merge_boxes, default_route=None,
-                        expect_ties=(1, 1), expect_wells=1):
+                        expect_ties=(1, 1), expect_wells=1, subckt=None):
     """Compose one cell from an explicit plan; return (request, response).
 
     blocks: [{id, generator_report | cell}] -- device blocks are `klt gen`
         reports; tie straps are `blocks[].cell` entries (write_tie_block).
-    nets: [{net, layer_role, pins: [{block, port}], legs:
-        [{a: [block, port], b: [block, port], waypoints_um: [[x, y], ...]}]}]
+    nets: [{net, layer_role, pins: [[block, port], ...], legs:
+        [{a: [block, port], b: [block, port], waypoints_um: [[x, y] |
+        [x, y, "layer_role"], ...], layer_role (optional, per leg)}]}]
         -- every leg becomes one named gen-compose leg (from_pin/to_pin) with
-        the given waypoints; legs are seeded before the automatic search.
+        the given waypoints; legs are seeded before the automatic search. A
+        waypoint triple changes the leg's plane there (gen-compose #2930). A
+        net with one pin is a cell port on a single terminal: it is not sent
+        to gen-compose (nothing to route; its `pins` label declares it) but
+        its pin is still checked to land on metal.
     nwell_merge_boxes: [[x0, y0, x1, y1], ...] um boxes drawn into NWell after
         composition to merge the pfet wells and the well-tie strap into one
         region (a disjoint well would float its pfet bodies).
-    expect_ties: (substrate ties, well ties) the cell must contain;
+    expect_ties: (substrate ties, well ties) the cell must contain -- tie
+        straps only: a placed `bjt_array` block's own pSD (the foundry cell's
+        full-cell implant over its sub-collector) is excluded first;
     expect_wells: merged NWell polygon count the cell must contain (one well).
-    After gen-compose the NWell merge is applied and the tie / merged-well
-    invariants are enforced -- a count other than the expected one raises
-    BEFORE the composed GDS is rewritten, so a layout with a dropped tie or a
-    split well is never published; the GDS is then rewritten in place.
+    subckt: the cell's {ports, devs} as parsed from the netlist; when given,
+        assert_plan_is_netlist runs first, so a plan that is not the netlist
+        is refused before anything is composed.
+    After gen-compose two gates read the composed GDS back before it is
+    rewritten in place: the legs drawn are the legs planned
+    (assert_plan_followed), the tie / merged-well invariants hold with the
+    expected counts (a dropped tie or a split well is never published), and
+    the drawn metal is the net list (assert_nets_connected: no open, no
+    short). The response carries the netlist digest as `netlist_plan`, the
+    tie counts as `body_ties` and the connectivity digest as
+    `metal_connectivity`.
     """
     import klayout.db as kdb
+    plan_digest = assert_plan_is_netlist(cell, subckt["ports"], subckt["devs"], nets, pins) \
+        if subckt else None
     work = os.path.join(out, cell)
     os.makedirs(work, exist_ok=True)
     conn = []
     for n in nets:
+        if len(n["pins"]) < 2:
+            continue    # a cell port on one terminal: its `pins` label declares it, nothing to route
         e = {"net": n["net"],
              "pins": [{"block": b, "port": p} for b, p in n["pins"]],
              "layer_role": n["layer_role"]}
@@ -397,7 +798,8 @@ def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
             e["legs"] = [{"from_pin": {"block": lg["a"][0], "port": lg["a"][1]},
                           "to_pin": {"block": lg["b"][0], "port": lg["b"][1]},
                           **({"layer_role": lg["layer_role"]} if lg.get("layer_role") else {}),
-                          **({"waypoints_um": [[round(x, 3) for x in w] for w in lg["waypoints_um"]]}
+                          **({"waypoints_um": [[x if isinstance(x, str) else round(x, 3) for x in w]
+                                               for w in lg["waypoints_um"]]}
                              if lg.get("waypoints_um") else {})}
                          for lg in n["legs"]]
         conn.append(e)
@@ -410,6 +812,7 @@ def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
     rp = os.path.join(work, "compose.request.json")
     json.dump(req, open(rp, "w"), indent=1)
     res = run_klt(["klt", "gen-compose", rp, "--format", "json"])
+    res["netlist_plan"] = plan_digest
     json.dump(res, open(os.path.join(work, "compose.response.json"), "w"), indent=1)
     assert_plan_followed(cell, nets, res)
     gds = os.path.join(out, f"{cell}.gds")
@@ -417,17 +820,35 @@ def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
     ly.dbu = 0.001
     ly.read(gds)
     top = ly.cell(cell)
+    reports = {b["id"]: b.get("generator_report") or b["cell"] for b in blocks}
+    orient = {b["id"]: b.get("orientation", "none") for b in blocks}
     nwell_polys = overlay_nwell_merge(ly, top, nwell_merge_boxes)
-    n_sub, n_well = assert_ties(ly, top)
+    hbt = kdb.Region()
+    for b in blocks:
+        rep = b.get("generator_report")
+        if rep and rep.get("generator") == "bjt_array":
+            x0, y0, x1, y1 = bbox_um(rep, origins[b["id"]], orient[b["id"]])
+            hbt += kdb.Box(int(round(x0 * DBU)), int(round(y0 * DBU)),
+                           int(round(x1 * DBU)), int(round(y1 * DBU)))
+    n_sub, n_well = assert_ties(ly, top, hbt if not hbt.is_empty() else None)
     if (n_sub, n_well) != tuple(expect_ties):
         raise AssertionError(f"{cell}: body ties (substrate, well) = {(n_sub, n_well)}, "
                              f"expected {tuple(expect_ties)}")
     if nwell_polys != expect_wells:
         raise AssertionError(f"{cell}: merged NWell has {nwell_polys} polygon(s), "
                              f"expected {expect_wells} (a split well floats a pfet body)")
-    ly.write(gds)
+
+    def pin_at(block, port):
+        pos = composed_pin(block, port, reports, origins, orient[block])
+        return pos["x"], pos["y"], pos["layer"]
+
+    _, root_at = metal_components(ly, top)
     res["body_ties"] = {"substrate_ties": n_sub, "well_ties": n_well,
-                        "merged_nwell_polygons": nwell_polys}
+                        "merged_nwell_polygons": nwell_polys,
+                        "hbt_blocks_excluded": sum(1 for b in blocks
+                                                   if (b.get("generator_report") or {}).get("generator") == "bjt_array")}
+    res["metal_connectivity"] = assert_nets_connected(cell, nets, pin_at, root_at)
+    ly.write(gds)
     return req, res
 
 
@@ -451,11 +872,14 @@ def routed_cell_summary(cell, n_devices, nets, pins, res):
     the plan (`nets`, `pins`) and the compose_routed_cell response (`res`)."""
     return {"cell": cell, "devices": n_devices, "explicit_route_plan": True,
             "planes": {n["net"]: n["layer_role"] for n in nets},
+            "netlist_plan": res.get("netlist_plan"),
             "nets_routed": [n["net"] for n in res.get("nets", []) if n.get("routed")],
             "nets_unrouted": [{"net": n["net"], "status": n.get("status")}
                               for n in res.get("nets", []) if not n.get("routed")],
+            "nets_pin_only": [n["net"] for n in nets if len(n["pins"]) < 2],
             "legs": route_plan_summary(res),
             "body_ties": res.get("body_ties"),
+            "metal_connectivity": res.get("metal_connectivity"),
             "pins_labelled": [p["net"] for p in pins],
             "ports_without_pin": []}
 
