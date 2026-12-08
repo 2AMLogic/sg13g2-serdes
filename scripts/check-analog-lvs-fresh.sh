@@ -35,10 +35,10 @@ for a in "$@"; do
   esac
 done
 
-check_cell() {  # check_cell <partition> <cell> <reference-netlist>
-  local part="$1" cell="$2" ref="$3" rec dir rc=0 power engine
+check_cell() {  # check_cell <partition> <cell>
+  local part="$1" cell="$2" rec dir rc=0 power engine
   rec="$(latest_record_dir "$ROOT/layout/analog/$part/records")"
-  analog_cell_verify "$ROOT" "$rec" "$cell" "$ref" "check-analog-lvs-fresh" || rc=$?
+  analog_cell_verify "$ROOT" "$rec" "$cell" "$(analog_cell_ref "$part" "$cell")" "check-analog-lvs-fresh" || rc=$?
   case $rc in
     0) ;;
     3) STALE=1; return ;;
@@ -58,9 +58,10 @@ check_cell() {  # check_cell <partition> <cell> <reference-netlist>
 }
 
 FAIL=0 STALE=0
-check_cell rx lvl_cml2cmos design/rx/netlists/lvl_cml2cmos.spice
-check_cell tx tx_lvl_cml2cmos design/tx/netlists/tx_lvl_cml2cmos.spice
-check_cell tx ffe_en design/tx/netlists/ffe_en.spice
+for cell_spec in "${ANALOG_CELLS[@]}"; do
+  IFS=$'\t' read -r part cell _ <<<"$cell_spec"
+  check_cell "$part" "$cell"
+done
 # a hard failure outranks a stale verdict
 [ "$FAIL" = 0 ] || exit 1
 [ "$STALE" = 0 ] || exit 3

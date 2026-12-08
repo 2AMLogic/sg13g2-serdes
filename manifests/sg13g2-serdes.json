@@ -4,7 +4,7 @@
   "evidence": {
     "1": {
       "file": "manifests/evidence/item1.json",
-      "content_hash": "sha256:7e440e90000695e9ae8260332e334840b25d9e659276f0d5a8955f4f3a0c752d"
+      "content_hash": "sha256:50798d082e20f4a53e831f9113897e85b942dd9072d568c3d42d2c63b52f86dd"
     },
     "9": {
       "file": "manifests/evidence/item9.json",
@@ -16,15 +16,15 @@
     },
     "2.digital": {
       "file": "manifests/evidence/item2.json",
-      "content_hash": "sha256:2d781d749448a8b2607b2ca3fb576767b0fddd6a8f231715cd6306fc077c2182"
+      "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
     },
     "2.analog": {
       "file": "manifests/evidence/item2.analog-top.json",
       "content_hash": "sha256:17f981b294eb2daf015fc7abe249d07680a65c73c619aa57f2565aee2856985e"
     },
     "3.digital": {
-      "file": "layout/digital/records/2026-11-21-eec180f/drc.json",
-      "content_hash": "sha256:2d781d749448a8b2607b2ca3fb576767b0fddd6a8f231715cd6306fc077c2182"
+      "file": "layout/digital/records/2026-12-07-be57ca9/drc.json",
+      "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
     },
     "3.analog": {
       "file": "layout/analog/top/records/2026-11-12-0193777/drc.json",
@@ -32,20 +32,20 @@
     },
     "4.digital": {
       "file": "manifests/evidence/item4.json",
-      "content_hash": "sha256:2995f15b44717ebc7e625f0b1978fe5e17a28a26d34f0bd84dfe75ff8e2d6e30"
+      "content_hash": "sha256:bc0a6b1196bd04928f311065d97ce7a9e0839de9aa07b13430414a24a323dda8"
     },
     "11.digital": [
       {
-        "file": "layout/digital/erc-records/2026-11-23-51dde9f/erc.report.json",
-        "content_hash": "sha256:2d781d749448a8b2607b2ca3fb576767b0fddd6a8f231715cd6306fc077c2182"
+        "file": "layout/digital/erc-records/2026-12-07-5ff7b9d/erc.report.json",
+        "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
       },
       {
-        "file": "layout/digital/records/2026-11-21-eec180f/report.json",
-        "content_hash": "sha256:08b90805a96b63df1e768a0055cf664b94796e26108ff1ada66ba285d709c7d8"
+        "file": "layout/digital/records/2026-12-07-be57ca9/report.json",
+        "content_hash": "sha256:9003563840e4ab025f8edf577762173ae4079ddd6c362544e10cc28381655040"
       },
       {
         "file": "manifests/evidence/item4.json",
-        "content_hash": "sha256:2995f15b44717ebc7e625f0b1978fe5e17a28a26d34f0bd84dfe75ff8e2d6e30"
+        "content_hash": "sha256:bc0a6b1196bd04928f311065d97ce7a9e0839de9aa07b13430414a24a323dda8"
       }
     ]
   },

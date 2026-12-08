@@ -131,8 +131,8 @@ def head(title):
 
 
 DR009 = dict(kp=8, ki=0)
-A2 = dict(kp=8, ki=1)                                    # recommended: centre of the passing region (E2)
-ARCH2 = dict(frac=6, decim=16, fmax=1023)
+A2 = dict(kp=8, ki=1)                                    # DR-011 candidate 2 (the RTL since #134)
+ARCH2 = dict(frac=6, decim=16, fmax=1023)                # its integral path (the RTL's values)
 
 
 MASK_PTS = {f: lc.r12_mask(f) for f in (1e5, 3e5, 1e6, 3e6, 1e7)}   # the R12 mask, evaluated not re-typed
@@ -162,15 +162,17 @@ def arch_section(eye, n, quick):
     """DR-011: loop architectures on the unchanged benches. Every arch flag is a MODEL option; rtl/ is untouched."""
     print("\n== DR-011 loop architecture comparison ==  (simulated / extrapolated, nothing measured)")
     print("PI step 1/64 UI (pi_code), vote = sum of the word's PD decisions unless stated, delay 7 digital + 1 analog, "
-          "frac = integral accumulator fractional bits, decim = integral update every N words.")
+          "frac = integral accumulator fractional bits, decim = integral update every N words. The RTL since #134 is the "
+          "2nd-order loop; every other row is a model what-if.")
     ahead("E1. candidates (baseline inputs)")
-    arow(eye, n, "RTL KP=16 KI=1 (baseline)")
+    arow(eye, n, "RTL: 2nd-order KP=8 KI=1 frac6 decim16 (DR-011, recommended)")
+    arow(eye, n, "former RTL KP=16 KI=1, integer integrator (before #134)", kp=16, ki=1, frac=0, decim=1)
     arow(eye, n, "DR-009 KP=8 KI=0", **DR009)
-    arow(eye, n, "2nd-order KP=8 KI=1 frac6 decim16 (recommended)", arch=ARCH2, **A2)
     arow(eye, n, "2nd-order, decim 1 (integral every word)", arch=dict(ARCH2, decim=1), **A2)
     arow(eye, n, "2nd-order, decim 64", arch=dict(ARCH2, decim=64), **A2)
-    arow(eye, n, "KP=8 KI=1 frac0 decim16 (no fractional bits)", arch=dict(ARCH2, frac=0), **A2)
-    arow(eye, n, "RTL gain, digital delay 3 (shorter latency)", arch=dict(digital_delay=3))
+    arow(eye, n, "KP=8 KI=1 frac0 decim16 (no fractional bits; the RTL refuses it)", arch=dict(ARCH2, frac=0), **A2)
+    arow(eye, n, "former RTL KP=16 KI=1, digital delay 3 (shorter latency)", kp=16, ki=1, frac=0, decim=1,
+         arch=dict(digital_delay=3))
     arow(eye, n, "KP=16 KI=0, digital delay 3", arch=dict(digital_delay=3), kp=16, ki=0)
     arow(eye, n, "2nd-order, digital delay 4", arch=dict(ARCH2, digital_delay=4), **A2)
     for kp in (8, 16):
@@ -214,7 +216,8 @@ def main(argv=None):
     print("== CDR dither closure attribution (issue #102) ==  (nothing below is measured)")
     print(f"fit record : sim/rx/records/{eye.rec}/ctle_ac.report.json; {len(eye.pm)} corners; CH-A @ 10 Gb/s, "
           f"{SWING_MVPPD:g} mVppd, CTLE code {CTLE_CODE}")
-    print(f"baseline   : KP={p['KP']} KI={p['KI']} delay {d['digital']} digital + {d['analog_assumed']} analog; "
+    print(f"baseline   : KP={p['KP']} KI={p['KI']} (integral {p['FRAC']} fractional bits every {p['DECIM']} words) "
+          f"delay {d['digital']} digital + {d['analog_assumed']} analog; "
           f"PD noise {A['rj_ui']} UI, sampler {A['sigma_noise_mv']} mV rms (offset 0), RJ {A['rj_ui']} UI, DJ {A['dj_uipp']} UIpp")
     print("ALL VARIED INPUTS ARE UNFITTED ASSUMPTIONS (no record). labels: CDR rms/peak/slips = simulated "
           "(behavioural bang-bang); width = extrapolated (dual-Dirac Q-scale wall fit) over " + lc.label_fit(eye.rec))
@@ -244,7 +247,7 @@ def main(argv=None):
     if args.section in ("delay", "all"):
         head("D. DR-007 delay budget re-checked in THIS model (digital 7 + analog a; L = 7 + a)")
         for a in range(0, 8):
-            row(eye, n, f"RTL KP=16 KI=1, L={7 + a}", ad=a)
+            row(eye, n, f"RTL 2nd-order KP=8 KI=1, L={7 + a}", ad=a)
         for a in range(0, 8):
             row(eye, n, f"KP=8 KI=0, L={7 + a}", kp=8, ki=0, ad=a)
     if args.section in ("arch", "all"):

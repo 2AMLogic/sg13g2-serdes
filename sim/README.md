@@ -36,6 +36,16 @@ OSDI models and `cornerMOSlv.lib` sections `mos_tt/ff/ss/fs/sf`.
 Every record under `smoke/records/` and `rx/records/` traces to `pdk.json`; a bump to that file
 is a new decision, not an edit of an earlier record.
 
+## Pinned inputs
+
+A record that cites a file by sha256 pins that file's bytes. **Any byte change to a pinned file, a
+comment-only edit included, owes a dated `Erratum` paragraph, in the same PR, appended to every
+record that cites it**, naming the file, the cited hash, the new hash at a named revision and the
+correcting commit or PR. The editor finds citations using the file's pre-edit Git revision, even
+after committing the edit. A claim that the circuit is unchanged needs a comparison of the deck
+and all its included netlists. [DR-016](../spec/decisions/DR-016-pinned-input-edits-owe-erratum.md)
+gives the lookup command and the evidence to include (issue #323).
+
 ## Testbenches (T1 item 9)
 
 Graded against the PROPOSED draft rows (#2, not ratified) and DR-001 to DR-004; re-grade at ratification.
@@ -115,8 +125,10 @@ process, no fleet, no `-j`/`-n`); add `--quick` for a short configuration. The c
 Chain: `sim/rx/records/<newest>/ctle_ac.report.json` (per-corner CTLE gain at 0.1/2.5/5 GHz) -> piecewise CTLE
 model -> `spec/channel/channel_model.py` (R14) pulse response -> statistical eye (PRBS-31 as independent symbols)
 -> dual-Dirac Q-scale wall/amplitude fit to 1e-12. The time-domain CDR uses `rtl/tests/serdes_ref.CdrFilter`
-(bit-exact against the RTL) with KP/KI/FMAX parsed from `rtl/serdes_cdr_filter.v` and the delay parsed from
-DR-007; its recovered-clock error feeds the R15 eye. Every printed figure carries its DR-002 label and the record
+(bit-exact against the RTL) with KP/KI/FMAX/FRAC/DECIM parsed from `rtl/serdes_cdr_filter.v` (the DR-011
+second-order loop since #134; the 27-corner R11/R12/R13/R15 grading of the RTL's own values is
+`bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`) and the delay parsed from
+DR-007; its recovered-clock error feeds the R15 eye. `--kp/--ki/--frac/--decim` are model what-ifs. Every printed figure carries its DR-002 label and the record
 it is fitted to. **The latch records carry the q swing and regeneration times, but no sampler offset/noise statistics.**
 `sim/rx/records/20261114-050716-eb34d10` is the first latch record with no `error` corner: regeneration is measured
 to two fixed \|q\| levels, and every corner returns a time to the 0.10 V floor level (1.5-17.5 ps) plus either a
