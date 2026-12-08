@@ -73,14 +73,16 @@
   `mux2to1_cml`, `predriver`, `driver_ffe`, `tx_lvl_cml2cmos`), T1 item 2,
   Analog column. `gen_tx_core.py` builds one GDS per subckt (cell name = subckt
   name) from `design/tx/netlists/tx_top.spice`: `klt gen` device cells.
-  `tx_lvl_cml2cmos` (issue #199) and `ffe_en` (issue #127) compose from
-  explicit per-net route plans (see "Per-cell analog route plans" below) and
-  are DRC clean + LVS match per record; the other four cells are shelf-packed
-  with port-named Metal2 boundary pins — **placement and pins only, no
-  routing** (#26, #27). `records/<date>-<sha>/` is append-only;
-  `scripts/tx-core-regen.sh` re-runs into a new record and
-  `scripts/analog-lvs-regen.sh tx` adds the per-cell evidence. Attestation:
-  `manifests/evidence/item2.analog-tx-core.json`.
+  `tx_lvl_cml2cmos` (issue #199) and `ffe_en` (issue #127) — CMOS — and
+  `bias` and `predriver` (issue #127) — HBT — compose from explicit per-net
+  route plans (see "Per-cell analog route plans" below). All four are DRC
+  clean per record; the CMOS pair is also LVS match, the HBT pair has no LVS
+  verdict at the pin (no engine extracts `npn13G2`) and is held to the three
+  plan gates instead. The other two cells are shelf-packed with port-named
+  Metal2 boundary pins — **placement and pins only, no routing** (#26, #27).
+  `records/<date>-<sha>/` is append-only; `scripts/tx-core-regen.sh` re-runs
+  into a new record and `scripts/analog-lvs-regen.sh tx` adds the per-cell
+  evidence. Attestation: `manifests/evidence/item2.analog-tx-core.json`.
 - `analog/hbt-recognition/` — routing-independent `npn13G2` recognition
   probe (#196): `klt lvs` (curated deck and the pinned `klayout-runset`)
   and `klt extract` (curated) on the bare PDK cell and the smallest placed
@@ -115,19 +117,21 @@
 
 ## Per-cell analog route plans and per-cell LVS (issue #199, first split of #127)
 
-Three cells are routed end-to-end from a **hand-specified multi-layer plan**:
-RX `lvl_cml2cmos` (record `2026-11-23-9f3e17c`) and TX `tx_lvl_cml2cmos` and
-`ffe_en` (both in record `2026-12-05-d39b1a3`; `ffe_en` is issue #127, and the
-TX pair supersedes `2026-11-23-4e3c174`, which superseded `2026-11-21-4ff16d8`,
-whose `tl` and `out` legs the router had rejected and substituted). Per cell:
-every multi-terminal net drawn connected **by the planned legs**
-(`layout_common.assert_plan_followed` fails generation on a rejected or
-router-substituted leg even when the net reports `routed`; body-tie and
-merged-well counts are enforced the same way), `klt drc --deck sg13g2` `clean`,
-`klt lvs` against the cell's standalone subckt (`reference.form: subckt-call`,
-`options.anchor_top_level_pins: true`) `match` with the subckt's port set —
-both supplies included — anchored, and scratch negative controls (removed
-devices; a routing plane erased) yielding `mismatch`. The TX requests also
+Five cells are routed end-to-end from a **hand-specified multi-layer plan**:
+RX `lvl_cml2cmos` (record `2026-11-23-9f3e17c`) and TX `tx_lvl_cml2cmos`,
+`ffe_en`, `bias` and `predriver` (the TX four in record `2026-12-08-be27689`,
+which supersedes `2026-12-05-d39b1a3`, where `ffe_en` was first routed for
+issue #127; that superseded `2026-11-23-4e3c174`, which superseded
+`2026-11-21-4ff16d8`, whose `tl` and `out` legs the router had rejected and
+substituted). The three CMOS cells: every multi-terminal net drawn connected
+**by the planned legs** (`layout_common.assert_plan_followed` fails generation
+on a rejected or router-substituted leg even when the net reports `routed`;
+body-tie and merged-well counts are enforced the same way), `klt drc --deck
+sg13g2` `clean`, `klt lvs` against the cell's standalone subckt
+(`reference.form: subckt-call`, `options.anchor_top_level_pins: true`) `match`
+with the subckt's port set — both supplies included — anchored, and scratch
+negative controls (removed devices; a routing plane erased) yielding
+`mismatch`. The TX requests also
 compare the drawn resistor's W and L (`options.compare_parameters`; `ffe_en`
 adds `options.parameter_tolerance: 0.00002` for the 4 nm grid-snap shortfall of
 its 8-segment `rsil`). The resistance itself is not compared, and
@@ -145,6 +149,24 @@ the same newest-record selection and hash binding without klt
 `manifests/design-evidence-tiers.md` item 4, **not** a partition-level LVS
 claim: T1 item 4 (analog) stays with #128 and the unrouted cells stay with
 #127.
+
+The two HBT cells, `bias` and `predriver`, have **no LVS verdict at the pin**:
+no engine at klt 0.9.0 extracts `npn13G2` (`analog/hbt-recognition/`), so their
+`lvs.report.json` is a mismatch by construction, kept for information only,
+and `scripts/analog-cell-evidence-lib.sh` holds them (`ANALOG_DRC_CELLS`) to
+the DRC half alone — `clean`, bound to the record's GDS, in the newest TX
+record, checked by the same local gate and CI axis. What stands in for LVS is
+three gates the generator runs before publishing a GDS, the first of which
+also runs on the CMOS cells: `layout_common.assert_plan_is_netlist` (before
+composing: the plan is the netlist terminal by terminal — every device placed,
+each drawn terminal on its netlist node, no extra or missing net, each subckt
+port a cell pin, each tie on its rail; the other two gates read only the plan,
+so without this one a pin planned on the wrong net would route and pass),
+`assert_plan_followed`, and `assert_nets_connected` over
+`metal_components` (the composed GDS read back: every net's pins on one metal
+component, joined only through via cuts, and no component carrying two nets).
+`hbt_terminal_bridges` makes the terminals routable first (recipe step 2).
+The record carries scratch negative controls for both gates and for DRC.
 
 The recipe for the next cell (what worked, in order):
 
@@ -170,13 +192,28 @@ The recipe for the next cell (what worked, in order):
    markers). What works: before composition, extend the C and B pads with a
    Metal1 stub (0.40 um tall, so a 0.19 um via keeps its enclosure) to a port
    clear of the bar, and declare the emitter port on the bar's own Metal2;
-   all three legs then draw and the deck is `clean`. Probed on a 1 x 1 block
-   only; check the pad geometry of a multi-column block before relying on it.
+   all three legs then draw and the deck is `clean`. For a cell, use
+   `layout_common.hbt_terminal_bridges` (as `gen_tx_core.Plan` does): it
+   draws a Metal1 bridge across every column's C pads and B pads and a Metal2
+   bridge across the emitter bars (one node per terminal for the whole block,
+   asserted to be one chain over the foundry pads), and replaces the block's
+   ports with `C_W`/`C_X`, `B_W`/`B_X`, `E_W`/`E_X` at its west and east ends,
+   plus north stubs on C and south stubs on B between columns for a base or
+   collector pin. A leg leaves an end the way its terminal sits (C up, B
+   down, E sideways) so it crosses no other terminal's landing; a plan that
+   routes to both ends of a C or B bridge names that leg on `layer_role:
+   "metal"`, drawn on the bridge. An HBT-only cell carries the substrate strap
+   alone (`default_tie_blocks(well=False)`) and its tie count excludes the
+   foundry cell's own full-cell pSD (`assert_ties(exclude=...)`).
 3. **Plan**: every net gets `layer_role` + `legs[]` (`from_pin`/`to_pin`,
    `waypoints_um` through free corridors). Two planes suffice for these
    cells: put the nets whose trunks must *cross* row-spanning verticals on
    the other plane from them. Supply rails: one leg anchors the trunk (tie
-   strap → first device), every other device joins pin-to-trunk.
+   strap → first device), every other device joins pin-to-trunk. A net with
+   one terminal (a cell port on a single pin) is listed with no legs: nothing
+   to route, but the plan must name every netlist net. Pass the subckt
+   (`compose_routed_cell(..., subckt=spec)`) so the plan is checked against
+   the netlist before anything is composed (`assert_plan_is_netlist`).
    `layout_common.assert_plan_followed` fails the build unless the response
    draws exactly the planned legs: a rejected leg, a router-substituted leg
    and a planned leg missing from the response are all defects.
@@ -198,16 +235,21 @@ The recipe for the next cell (what worked, in order):
    ([comment](https://github.com/2AMLogic/klayout-tools/issues/1962#issuecomment-7054026274),
    2026-11-21).
 5. **Evidence**: run the partition's regen script (new dated record), then
-   `scripts/analog-lvs-regen.sh` (DRC + LVS into the record), then the
-   negative controls on scratch copies (never committed as evidence), then
-   `scripts/check-analog-lvs-fresh.sh`. Fold `options.combine_devices: true`
-   into the LVS request when the netlist uses `ng>1` fingers or drawn
-   resistors (they extract per-primitive), and `options.compare_parameters`
-   naming the drawn resistor's class (W, L): the default request pairs a
-   resistor on topology alone. A multi-segment `res_array` falls short of the
-   netlist length by its grid-snap remainder and so also needs an
-   `options.parameter_tolerance` just above it (the TX script's header has the
-   `ffe_en` arithmetic). The resistance is still not compared.
+   `scripts/analog-lvs-regen.sh` (DRC + LVS into the record; a cell listed in
+   `ANALOG_DRC_CELLS` -- an HBT cell, until an engine at the pin extracts
+   `npn13G2` -- is gated on DRC alone and keeps its LVS run for information),
+   then the negative controls on scratch copies (never committed as evidence),
+   then `scripts/check-analog-lvs-fresh.sh`. For a cell without an LVS
+   verdict, run the drawn-metal gate's negative controls on scratch copies
+   too (an open, a short) and read the extracted net count against the
+   reference. Fold `options.combine_devices: true` into the LVS request when
+   the netlist uses `ng>1` fingers or drawn resistors (they extract
+   per-primitive), and `options.compare_parameters` naming the drawn
+   resistor's class (W, L): the default request pairs a resistor on topology
+   alone. A multi-segment `res_array` falls short of the netlist length by its
+   grid-snap remainder and so also needs an `options.parameter_tolerance`
+   just above it (the TX script's header has the `ffe_en` arithmetic). The
+   resistance is still not compared.
 
 
 ## DRC, T1 item 3 (#26)

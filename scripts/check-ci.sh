@@ -220,9 +220,11 @@ check_harness() {
 #      canonical supply spec and the archived copy that signoff reads.
 #   7. the newest RX and TX routed analog cells' LVS records (lvl_cml2cmos,
 #      tx_lvl_cml2cmos, ffe_en) each report a match with power connectivity
-#      not mismatch.
+#      not mismatch, and the routed HBT cells' (tx bias, predriver -- no engine
+#      at the pin extracts npn13G2, so no LVS verdict) DRC records are clean.
 #   8. each routed cell's LVS report identifies the GDS in its record and
-#      the standalone reference subcircuit in design/ by their hashes.
+#      the standalone reference subcircuit in design/ by their hashes (each
+#      HBT cell's DRC report, its GDS).
 #   9. no Git-tracked JSON file embeds an absolute worktree path
 #      (`(/home|/Users)/.../.loom/worktrees/`) outside the seven historical
 #      occurrences frozen by issue #290, each pinned by tracked filename, JSON
@@ -544,11 +546,18 @@ check_fresh() {
   # carries DRC-clean + LVS-match evidence bound to that record's own GDS and
   # the standalone subckt reference (scripts/analog-cell-evidence-lib.sh; the
   # local gate scripts/check-analog-lvs-fresh.sh adds the klt-powered --check).
+  # The routed HBT cells (ANALOG_DRC_CELLS, issue #127) are bound the same way
+  # on DRC alone: no engine at the pin extracts npn13G2.
   local cell_spec cell_part cell cell_rec
   for cell_spec in "${ANALOG_CELLS[@]}"; do
     IFS=$'\t' read -r cell_part cell _ <<<"$cell_spec"
     cell_rec="$(latest_record_dir "layout/analog/$cell_part/records")"
     analog_cell_verify "$PWD" "$cell_rec" "$cell" "$(analog_cell_ref "$cell_part" "$cell")" "fresh axis 7-8 (analog $cell)" || rc=1
+  done
+  for cell_spec in "${ANALOG_DRC_CELLS[@]}"; do
+    IFS=$'\t' read -r cell_part cell _ <<<"$cell_spec"
+    cell_rec="$(latest_record_dir "layout/analog/$cell_part/records")"
+    analog_drc_verify "$PWD" "$cell_rec" "$cell" "fresh axis 7-8 (analog $cell)" || rc=1
   done
 
   # Axis 9: no new or changed absolute worktree paths in Git-tracked JSON.
