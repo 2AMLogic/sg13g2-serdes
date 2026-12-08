@@ -29,7 +29,7 @@
   "spef_path": null,
   "worst_slack_ns": 0.01392,
   "total_negative_slack_ns": 0,
-  "worst_hold_slack_ns": 0.19216,
+  "worst_hold_slack_ns": 0.19991,
   "total_negative_hold_slack_ns": 0,
   "fmax_mhz": 630.485,
   "timing_status": "constrained",
@@ -88,14 +88,14 @@
     "status": "ok",
     "check_type": "hold",
     "engine_check_role": "hold",
-    "startpoint": "u_chk/_2069_/Q",
-    "endpoint": "u_ctrl/_1918_/D",
-    "slack_ns": 0.19216,
+    "startpoint": "u_chk/_2072_/Q",
+    "endpoint": "u_ctrl/_1911_/D",
+    "slack_ns": 0.19991,
     "consistent_with_aggregate": true,
     "reason": null
   },
   "clock_skew_ns": 0,
-  "estimated_power_mw": 24.8077,
+  "estimated_power_mw": 26.4388,
   "power_basis": {
     "activity_source": "engine_default",
     "activity": null,
@@ -106,7 +106,7 @@
     "klt_version": "0.9.0",
     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
     "klt_reinstall_spec": "klayout-tools==0.9.0",
-    "klayout_version": "0.30.13",
+    "klayout_version": "0.30.14",
     "pdk": {
       "name": "ihp-sg13g2",
       "source": "PDK_ROOT environment variable",
@@ -125,7 +125,7 @@
       }
     },
     "input": {
-      "content_hash": "sha256:08b90805a96b63df1e768a0055cf664b94796e26108ff1ada66ba285d709c7d8",
+      "content_hash": "sha256:9003563840e4ab025f8edf577762173ae4079ddd6c362544e10cc28381655040",
       "role": "netlist"
     }
   },
@@ -134,13 +134,13 @@
   "sdf": null,
   "electrical_checks": null,
   "engine_log": {
-    "invocation_id": "a970956e25cc4ad6a44ae5f8cf1c0e3c",
+    "invocation_id": "44a34ee6c7d940d0ad774d925bf9ea1a",
     "script_name": "sta_serdes_digital_top_synth.tcl",
     "script_path": {
       "path": ".cache/sta/.klt/sta/sta_serdes_digital_top_synth.tcl",
       "scope": "repo"
     },
-    "script_sha256": "b7f9bf105195acbfb1b405c0910043d2c167acc79f65db73296c3951e58febbf",
+    "script_sha256": "b698ad15327079d7fcf486942c9f9a7cadfe5ea3a2dc838bc1102b22ea73d1c0",
     "metrics_path": {
       "path": ".cache/sta/.klt/sta/serdes_digital_top_synth_metrics.json",
       "scope": "repo"
@@ -148,19 +148,19 @@
     "outcome": "exited",
     "returncode": 0,
     "directory": {
-      "path": ".cache/sta/.klt/sta/openroad-logs/a970956e25cc4ad6a44ae5f8cf1c0e3c",
+      "path": ".cache/sta/.klt/sta/openroad-logs/44a34ee6c7d940d0ad774d925bf9ea1a",
       "scope": "repo"
     },
     "stdout_path": {
-      "path": ".cache/sta/.klt/sta/openroad-logs/a970956e25cc4ad6a44ae5f8cf1c0e3c/stdout.log",
+      "path": ".cache/sta/.klt/sta/openroad-logs/44a34ee6c7d940d0ad774d925bf9ea1a/stdout.log",
       "scope": "repo"
     },
     "stderr_path": {
-      "path": ".cache/sta/.klt/sta/openroad-logs/a970956e25cc4ad6a44ae5f8cf1c0e3c/stderr.log",
+      "path": ".cache/sta/.klt/sta/openroad-logs/44a34ee6c7d940d0ad774d925bf9ea1a/stderr.log",
       "scope": "repo"
     },
     "metadata_path": {
-      "path": ".cache/sta/.klt/sta/openroad-logs/a970956e25cc4ad6a44ae5f8cf1c0e3c/invocation.json",
+      "path": ".cache/sta/.klt/sta/openroad-logs/44a34ee6c7d940d0ad774d925bf9ea1a/invocation.json",
       "scope": "repo"
     },
     "retention_errors": []

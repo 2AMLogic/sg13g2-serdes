@@ -3,9 +3,20 @@
 # freshness checks. PDK-free: jq + sha256sum.
 #
 #   analog_cell_verify <repo-root> <record-dir> <cell> <reference-netlist> [tag]
+#   analog_cell_ref <partition> <cell>
+#   analog_cell_partitions
 #
-# The caller selects the newest generator record once. Check the evidence in
-# that directory, even if a newer record appears during generation or checking:
+# ANALOG_CELLS is the routed-cell list, defined once (issue #342) for all three
+# callers -- scripts/analog-lvs-regen.sh (the evidence),
+# scripts/check-analog-lvs-fresh.sh (the local gate) and scripts/check-ci.sh
+# fresh (CI). Each entry is <partition><TAB><cell><TAB><the cell's LVS request
+# options>. The list is explicit and never read from the records on disk, so a
+# cell whose evidence is missing fails the checks instead of leaving them; every
+# reference netlist is design/<partition>/netlists/<cell>.spice (analog_cell_ref).
+#
+# analog_cell_verify: the caller selects the newest generator record once.
+# Check the evidence in that directory, even if a newer record appears during
+# generation or checking:
 #   - <rec>/<cell>.gds exists (the routed GDS the generator wrote);
 #   - <rec>/<cell>/drc.report.json: status clean, and its
 #     .provenance.input.content_hash == sha256 of <rec>/<cell>.gds;
@@ -50,4 +61,23 @@ analog_cell_verify() {
   { [ -n "$want" ] && [ "$got" = "$want" ]; } \
     || { echo "::error file=$rec/$cell/lvs.report.json::$tag: LVS reference hash '${got}' is not $ref ($want)" >&2; rc=1; }
   return "$rc"
+}
+
+ANALOG_CELLS=(
+  $'rx\tlvl_cml2cmos\t{"anchor_top_level_pins": true, "combine_devices": false}'
+  $'tx\ttx_lvl_cml2cmos\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rppd": ["W", "L"]}}'
+  $'tx\tffe_en\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}, "parameter_tolerance": 0.00002}'
+)
+
+analog_cell_ref() {  # analog_cell_ref <partition> <cell> -- the standalone reference netlist, repo-relative
+  echo "design/$1/netlists/$2.spice"
+}
+
+analog_cell_partitions() {  # analog_cell_partitions -- the partitions holding routed cells, each once, in list order
+  local spec part out=""
+  for spec in "${ANALOG_CELLS[@]}"; do
+    part=${spec%%$'\t'*}
+    case " $out " in *" $part "*) ;; *) out="${out:+$out }$part" ;; esac
+  done
+  echo "$out"
 }

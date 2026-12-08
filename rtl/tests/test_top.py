@@ -164,11 +164,13 @@ async def cdr_closed_loop_plus_300ppm(dut):
     freq = freq - 0x10000 if freq & 0x8000 else freq
     fmean = st["fsum"] / st["fn"]
     code = int(dut.pi_code.value)
-    # The loop now carries 7 clocks of digital latency, was 2 (issue #36: RX register 1,
-    # phase detector 3, filter 3 to pi_code), so the bang-bang
-    # loop rings: the integrator is judged by its mean, the phase error against
-    # the R13 no-slip bound (half a UI = 4096 LSB). The old single-stage loop
-    # measured worst |err| 462 LSB and freq 39 on this bench.
+    # The loop carries 7 clocks of digital latency (issue #36: RX register 1,
+    # phase detector 3, filter 3 to pi_code). With the DR-011 second-order filter
+    # (KP 8, KI 1/64 LSB per vote every 16 words, #134) the loop settles: worst
+    # |err| after acquisition 616 LSB, mean integrator 39.3 (ideal 39). The former
+    # KP 16 / KI 1 integer loop rang: 1618 LSB and 39.8; the 2-clock loop before
+    # issue #36 measured 462 LSB. Half a UI = 4096 LSB is the no-slip bound the
+    # bench enforces.
     cocotb.log.info("closed loop +300 ppm: freq now %d, mean %.1f (ideal 39), worst |err| after acquisition %.0f LSB",
                     freq, fmean, worst)
     if abs(fmean - 39) > 10:
