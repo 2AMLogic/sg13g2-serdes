@@ -143,7 +143,7 @@
         "role": "hygiene",
         "path": "scripts/test-reserve-record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:2dcf79ae4ef47d00a31334b71a3ab0de059a782552ef3ca8eeab4e20d5b1f12e"
+        "content_hash": "sha256:349d4f9d0d04e9c775608f1c3ed83e5b79f31532fb45184d1b4d5fa98c73fedf"
       },
       {
         "check": "present",
