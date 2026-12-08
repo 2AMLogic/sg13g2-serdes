@@ -68,7 +68,7 @@ rework, not of this record.
 - **B2**: CML for S4 and S3 only; S2 in CMOS at 1.25 GHz. This would save CML
   power and give an opposite-edge DDR path 400 ps before clock uncertainty.
   DR-001's rejection of a 1.25 GHz word clock was an architectural judgment.
-  The 625 MHz routed result in decision 2 times the digital word domain.
+  The 625 MHz routed result in decision 2 sets the timing of the digital word domain.
   A CMOS S2 feasibility study would need a defined S2 path, worst-corner
   Liberty timing for clock-to-Q, the mux and setup, allowances for routing
   and clock skew, and a budget for the converters at the seam. That study is
@@ -220,8 +220,9 @@ pins the production mux netlist (SHA-256 beginning `44e54544`). The
 gives `idd_avg = 0.00804005 A` at `tt_typ/1.200V/27C`. That is the average draw
 from the supply shared by the mux, its bias circuit and its predriver, so it
 overstates the mux alone by an amount the report does not break out. It is
-nevertheless the only measured CML cell in this repository, and it is 5.8
-times the 1.39 mA allowance above (8.04 / 1.39). Taken at face value, 47
+nevertheless the only measured CML cell in this repository, and it is 2.9
+times the two-latch-equivalent allowance of a TX 2:1 mux (8.04 / (2 x 1.39)).
+Taken at face value, 47
 such cells draw 47 x 8.04 mA x 1.2 V = 453.5 mW: 3.0 times the 150 mW target
 and 1.8 times the 250 mW fallback. The record cannot show the true per-cell
 figure from what is measured today.
@@ -419,9 +420,16 @@ change that recorded decision 1, together with its 16:1 table row ("a 4-stage
 2:1 tree whose last two stages are CML") and one sentence added to decision 4
 naming the RX edge samples. What each edit replaced is tabulated in DR-001
 under "Reconciliation with DR-008"; DR-001's other decisions and rows are
-unchanged. target-spec R2's pointer to this record is updated in the same change: R2 no
-longer calls this record a proposal for the stage assignment, and says the 625 MHz
-CMOS assumption stays proposed. The rest of R2 is unchanged.
+unchanged. target-spec R2's Target cell is rewritten in the same change. The old wording
+"HBT CML for the last 2:1 mux, driver, RX front end, 4 sampling latches and
+5 GHz clock path; CMOS <= 625 MHz ... (stage assignment and the 625 MHz CMOS
+assumption: DR-008, which proposes CML for S1 and the divider chain down to
+625 MHz)" is replaced by the ratified partition: CML for the whole 2:1 tree
+(S4 to S1), the divider chain 5 -> 2.5 -> 1.25 -> 0.625 GHz, driver, RX front
+end, 4 sampling latches and 5 GHz clock path; level converters at the word
+boundary and CMOS from there down; stage assignment per decision 1 (ratified
+2026-12-06), the 625 MHz CMOS assumption still proposed (decisions 2 to 4).
+The rest of R2 is unchanged.
 
 Historical references to the first divided clock remain in the TX schematic
 generator (`design/tx/gen_schematics.py`, L187), its generated
@@ -444,3 +452,8 @@ reconciled DR-001 decision 3 is the partition reference for the rework.
   rate separately. Updated the R2 pointer and the cost baselines, derived the
   CML allocation from R16, cited the S4 simulation evidence and specified the
   RX capture alignment requirement.
+- 2026-12-08 (second review round): recounted the CML power bound on one
+  latch-equivalent basis (45 cells, 90 latch-equivalents) and corrected the
+  per-cell comparison to 2.9 times; rewrote the R2 Target cell in
+  target-spec and described it under Reconciliation; stated B2's reason,
+  the #336/#338 disposition and the PDK-revision limitation.
