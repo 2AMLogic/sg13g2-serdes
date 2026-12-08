@@ -229,3 +229,33 @@ The deficit and the direct pin current differ by about 11 µA (1 %). The "Defici
 **Fan-out.** Both runs above drive one latch. The assembled RX (`design/rx/netlists/rx_top.spice`) drives four, with each clock pair feeding two latches in opposite phases (`Xlat_d0` on `b0`/`b180`, `Xlat_d180` on `b180`/`b0`, and likewise for `b90`/`b270`). `fan4-ctle` wires four latch instances as in `rx_top`, with the CTLE-driven stimulus and the 20 fF clock capacitors retained and the level converters omitted. It gives 0.646064 mA at `b0`, 0.646789 mA at `b180`, 0.634829 mA at `b90` and 0.663297 mA at `b270`: **1.292853 mA** entering the I pair and 1.298126 mA entering the Q pair. The one-latch figures above therefore understate the I-pair loading of the assembled RX by about 0.23 mA (22 %). The R20 duty and quadrature results (20 fF per phase only) include none of this load, one-latch or four. Their re-run with the pin current as a load is open, as is the loaded-converter simulation.
 
 **Wording superseded by this erratum.** In the limits section, "simulated in the addendum as 1.048 mA" and, in the bias discussion, "The 1.048 mA is a base-current load" describe the one-latch deficit, not the direct pin current or the assembled-RX fan-out. Read them with the table above.
+
+## Erratum 2026-12-08: reverse Vbe maxima and binding corners per R3 limit
+
+Appended in response to the ratification EE-key request-changes verdict at `09b7a2a` (findings F1 and F2); the text above is unchanged. Everything here is read back from the archived `reports/*.report.json` in [`inputs-and-reports.tar.gz`](inputs-and-reports.tar.gz) (the `after/` and `before/` trees); no new simulation. Simulated, not measured.
+
+**Wrong row.** The "Latch or clock reverse Vbe" row of the 27-corner table (−0.30575 V original, −0.28420 V revised, governing corner hbt_bcs/1.320V/125C) is the value of one device, `latch_xl_qh1_vbe_rev_max`, at that one corner. It is not a maximum over the 27 corners. The same erratum applies to the "Across the latch and clock transistors … −0.28420 V" sentence in DR-018. The driven-CTLE figure of −0.33354 V has the same defect.
+
+**Corrected maxima (largest reverse Vbe magnitude over all devices and all 27 corners):**
+
+| Bench | Original (V) | Revised (V) | Revised device and corner | Margin to 1.0 V |
+|---|---:|---:|---|---:|
+| Clock buffer | −0.79656 | −0.79446 | `clk_xclk_qq2b_vbe_rev_max`, hbt_wcs/1.080V/−40C | 205.5 mV |
+| Latch | −0.73232 | −0.73241 | `latch_xl_qs2_vbe_rev_max`, hbt_wcs/1.080V/−40C | 267.6 mV |
+| Latch or clock (R3 limit) | −0.79656 | **−0.79446** | as clock buffer | **205.5 mV** |
+| Driven CTLE (`ctle_tran`) | n/a | **−0.89227** | `ctle_lo_c0_xdl0_q1_vbe_rev_max`, hbt_wcs/1.320V/−40C | **107.7 mV** |
+| CTLE operating point (`ctle_op`) | n/a | −0.89485 | `ctle_c0_xd0_q1_vbe_rev_max`, hbt_wcs/1.320V/−40C | 105.2 mV |
+
+For reference, `latch_xl_qh1` alone reaches −0.72425 V (original) and −0.69566 V (revised) at hbt_wcs/1.080V/−40C. The R3 reverse-Vbe limit is met at every corner, but with 206 mV (latch and clock) and 108 mV (CTLE) of margin, not 716 mV and 666 mV.
+
+**Binding corner per R3 limit (revised circuit, from the same reports).** The three limits do not bind at one corner, and the hbt_bcs/1.320V/125C corner that the summary tables are keyed to binds only the latch collector ceiling and latch Vce.
+
+| Limit | Latch | Clock buffer | Driven CTLE |
+|---|---|---|---|
+| Collector to ground ≤ 1.32 V | 1.31076 V, hbt_bcs/1.320V/125C | 1.30691 V, hbt_bcs/1.320V/−40C (stage 2); 1.30223 V, hbt_wcs/1.320V/−40C (stage 1) | 1.31451 V, hbt_wcs/1.320V/−40C |
+| Vce ≤ 1.4 V | 1.21923 V, hbt_bcs/1.320V/125C | 1.09498 V, hbt_wcs/1.320V/−40C | 1.30890 V, hbt_wcs/1.320V/−40C |
+| Reverse Vbe ≤ 1.0 V | 0.73241 V, hbt_wcs/1.080V/−40C | 0.79446 V, hbt_wcs/1.080V/−40C | 0.89227 V, hbt_wcs/1.320V/−40C |
+
+Reverse Vbe binds at the cold, weak-process corner (the low-supply rail for the latch and clock buffer, the high-supply rail for the CTLE). The collector ceiling and Vce bind at the high-supply rail. The corrected figures change no pass/fail result.
+
+**Not addressed here.** Finding F4 (a bound on the 9.24 mV margin at a de-saturated latch common mode) needs a new simulation and is still open; DR-018 keeps the 95/180 Ω sizing provisional on it.
