@@ -90,6 +90,7 @@ ANALOG_CELLS=(
 ANALOG_DRC_CELLS=(
   $'tx\tbias\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}}'
   $'tx\tpredriver\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}}'
+  $'tx\tdriver_ffe\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}}'
 )
 
 analog_cell_ref() {  # analog_cell_ref <partition> <cell> -- the standalone reference netlist, repo-relative

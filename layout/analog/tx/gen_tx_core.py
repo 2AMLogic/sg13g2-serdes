@@ -3,15 +3,15 @@
 
 One GDS per subckt (cell name == subckt name, plus tx_core_lib.gds holding all six) from design/tx/netlists/tx_top.spice:
 every device is a `klt gen` cell (mos_array / res_array / cap_array / bjt_array,
-SG13G2). tx_lvl_cml2cmos and ffe_en (CMOS) and bias and predriver (HBT) compose
-from explicit per-net route plans (issue #199, build_tx_lvl_routed; issue #127,
-build_ffe_en_routed, build_bias_routed, build_predriver_routed); the other two
-cells are shelf-packed into the subckt cell, each subckt port becoming a Metal2
-pin shape (10/0 + 10/2) with a 10/25 label on the cell boundary.
+SG13G2). tx_lvl_cml2cmos and ffe_en (CMOS) and bias, predriver and driver_ffe
+(HBT) compose from explicit per-net route plans (issue #199, build_tx_lvl_routed;
+issue #127, build_ffe_en_routed, build_bias_routed, build_predriver_routed,
+build_driver_ffe_routed); the other cell (mux2to1_cml) is shelf-packed into
+the subckt cell, each subckt port becoming a Metal2 pin shape (10/0 + 10/2) with a 10/25 label on the cell boundary.
 
-NOT drawn for the two shelf-packed cells: routing between devices, wells/taps
+NOT drawn for the shelf-packed cell: routing between devices, wells/taps
 beyond what the generators emit, pad/ESD. No DRC/LVS/extraction claim is made
-for them (#26, #27); each routed cell's evidence lives in its record.
+for it (#26, #27); each routed cell's evidence lives in its record.
 
 usage: gen_tx_core.py <netlist> <out-dir> [--klt PATH]   (needs PDK/PDK_ROOT env)
 """
@@ -648,6 +648,110 @@ def build_predriver_routed(subs, out, klt):
     return routed_cell_summary("predriver", len(pl.spec["devs"]), nets, pins, res)
 
 
+def build_driver_ffe_routed(subs, out, klt):
+    """Compose driver_ffe from the explicit plan (issue #127).
+
+    Floorplan: four predriver-style rows stacked south to north -- the main
+    pair (XQM1 outn / XQTM / XQM2 outp) and the three FFE taps (XQPkb outn /
+    XQTPk / XQPka outp), every row centred on one x -- each tail resistor
+    below its tail HBT, the two load resistors XRT2 (outn, mirror_x so its B
+    end faces west) and XRT1 (outp) above the rows, their vdd ends facing, the
+    substrate tie below the main row's resistor. Planes: metal2 = the output
+    lanes (outn west of the rows, outp east), the per-row emitter nets and
+    the leg to each output; metal3 = vdd between the loads, the pip / pin
+    lanes next to the output lanes (each tap's base leg joins its lane after
+    leaving its block, so no metal2 output leg runs into it) and vss, a
+    vertical east of every tail resistor with one leg at each resistor's B.
+    Row by row it is predriver's plan: E of the near pair HBT onto the tail's
+    C bridge, the tail's E down to its resistor.
+    """
+    klt_on_path(klt)
+    pl = Plan("driver_ffe", subs["driver_ffe"], out)
+    rows = [("XQM1", "XQTM", "XQM2", "XREM", "R0_B", "m"), ("XQP0b", "XQTP0", "XQP0a", "XREP0", "R1_B", "p0"),
+            ("XQP1b", "XQTP1", "XQP1a", "XREP1", "R1_B", "p1"), ("XQP2b", "XQTP2", "XQP2a", "XREP2", "R1_B", "p2")]
+    for qn, qt, qp, re, _, _ in rows:
+        for q in (qn, qt, qp):
+            pl.dev(q)
+        pl.dev(re)
+    pl.dev("XRT2", orient="mirror_x")
+    pl.dev("XRT1")
+    pl.ties(well=False)
+    xc, pitch, gap = 107.4, 24.0, 6.0
+    for k, (qn, qt, qp, re, _, _) in enumerate(rows):
+        w = pl.reports[qn]["bbox_um"]["x1"]
+        y = k * pitch
+        x0 = xc - (3 * w + 2 * gap) / 2
+        pl.place(qn, round(x0, 3), y)
+        pl.place(qt, round(x0 + w + gap, 3), y)
+        pl.place(qp, round(x0 + 2 * (w + gap), 3), y)
+        h = pl.reports[re]["bbox_um"]["y1"]
+        pl.place(re, round(pl.box(qt)[0] - 2.11, 3), round(y - 4.0 - h, 3))
+    x_w, x_e = pl.box("XQM1")[0], pl.box("XQM2")[2]
+    rt_y = round(pl.box("XQP2a")[3] + 12.0, 1)
+    rt = pl.reports["XRT1"]["bbox_um"]["x1"]
+    pl.place("XRT2", round(xc - 3.0 - rt, 3), rt_y)
+    pl.place("XRT1", round(xc + 3.0, 3), rt_y)
+    x_v = round(xc + 18.5, 3)
+    lane_n, lane_pn, lane_pp, lane_p = (round(x_w - 3.0, 3), round(x_w - 1.5, 3),
+                                        round(x_e + 1.5, 3), round(x_e + 3.0, 3))
+    pl.origins["TIE_VSS"] = {"x": round(x_v - 0.75, 3), "y": round(pl.box("XREM")[1] - 8.0, 3)}
+    b2, b1 = pl.pin("XRT2", "R2_B"), pl.pin("XRT1", "R2_B")
+    nets, outn_legs, outp_legs, vss_legs = [], [], [], []
+    vss_pins = [P("TIE_VSS", "TAP")]
+    for qn, qt, qp, re, reb, tag in rows:
+        et_lane = round(pl.box(qt)[0] - 0.9, 3)
+        e_w = round(pl.box(qn)[2] + 2.4, 3)
+        e_e = round(pl.box(qp)[0] - 2.4, 3)
+        enx, cqw, cqx, epw, etw = (pl.pin(b, p) for b, p in (
+            (qn, "E_X"), (qt, "C_W"), (qt, "C_X"), (qp, "E_W"), (qt, "E_W")))
+        re_a, re_b = pl.pin(re, "R0_A"), pl.pin(re, reb)
+        en, etn = ("em", "etm") if tag == "m" else (f"e{tag}", f"et{tag}")
+        nets += [
+            {"net": en, "layer_role": "metal2",
+             "pins": [P(qn, "E_X"), P(qt, "C_W"), P(qt, "C_X"), P(qp, "E_W")],
+             "legs": [{"a": P(qn, "E_X"), "b": P(qt, "C_W"), "waypoints_um": [[e_w, enx[1]], [e_w, cqw[1]]]},
+                      {"a": P(qt, "C_W"), "b": P(qt, "C_X"), "layer_role": "metal"},
+                      {"a": P(qt, "C_X"), "b": P(qp, "E_W"), "waypoints_um": [[e_e, cqx[1]], [e_e, epw[1]]]}]},
+            {"net": etn, "layer_role": "metal2", "pins": [P(qt, "E_W"), P(re, "R0_A")],
+             "legs": [{"a": P(qt, "E_W"), "b": P(re, "R0_A"),
+                       "waypoints_um": [[et_lane, etw[1]], [et_lane, re_a[1]]]}]}]
+        cn, cp = pl.pin(qn, "C_W"), pl.pin(qp, "C_X")
+        outn_legs.append({"a": P("XRT2", "R2_B"), "b": P(qn, "C_W"),
+                          "waypoints_um": [[lane_n, b2[1]], [lane_n, cn[1]]]})
+        outp_legs.append({"a": P("XRT1", "R2_B"), "b": P(qp, "C_X"),
+                          "waypoints_um": [[lane_p, b1[1]], [lane_p, cp[1]]]})
+        vss_pins.append(P(re, reb))
+        vss_legs.append({"a": P("TIE_VSS", "TAP"), "b": P(re, reb), "waypoints_um": [[x_v, re_b[1]]]})
+    nets += [
+        {"net": "outn", "layer_role": "metal2", "pins": [P("XRT2", "R2_B")] + [P(r[0], "C_W") for r in rows],
+         "legs": outn_legs},
+        {"net": "outp", "layer_role": "metal2", "pins": [P("XRT1", "R2_B")] + [P(r[2], "C_X") for r in rows],
+         "legs": outp_legs},
+        {"net": "vss", "layer_role": "metal3", "pins": vss_pins, "legs": vss_legs},
+        {"net": "vdd", "layer_role": "metal3", "pins": [P("XRT1", "R0_A"), P("XRT2", "R0_A")],
+         "legs": [{"a": P("XRT1", "R0_A"), "b": P("XRT2", "R0_A")}]}]
+    # the taps' base nets: one metal3 lane each, joined from every tap's own base port
+    for net, port, lane, side in (("pin", "B_W", lane_pn, 0), ("pip", "B_X", lane_pp, 2)):
+        blocks = [r[side] for r in rows[1:]]
+        ys = [pl.pin(b, port)[1] for b in blocks]
+        legs = [{"a": P(b, port), "b": P(blocks[0], port),
+                 "waypoints_um": [[lane, ys[i], "metal3"], [lane, ys[0], "metal2"]]} for i, b in enumerate(blocks) if i]
+        nets.append({"net": net, "layer_role": "metal2", "pins": [P(b, port) for b in blocks], "legs": legs})
+    nets += [{"net": "inp", "layer_role": "metal2", "pins": [P("XQM1", "B_W")], "legs": []},
+             {"net": "inn", "layer_role": "metal2", "pins": [P("XQM2", "B_X")], "legs": []},
+             {"net": "vbn", "layer_role": "metal2", "pins": [P("XQTM", "B_W")], "legs": []}]
+    nets += [{"net": f"vbp{k}", "layer_role": "metal2", "pins": [P(f"XQTP{k}", "B_W")], "legs": []}
+             for k in range(3)]
+    pins = [{"net": "inp", "block": "XQM1", "port": "B_W"}, {"net": "inn", "block": "XQM2", "port": "B_X"},
+            {"net": "pip", "block": "XQP0a", "port": "B_X"}, {"net": "pin", "block": "XQP0b", "port": "B_W"},
+            {"net": "vbn", "block": "XQTM", "port": "B_W"}, {"net": "outp", "block": "XQM2", "port": "C_X"},
+            {"net": "outn", "block": "XQM1", "port": "C_W"}, {"net": "vdd", "block": "XRT1", "port": "R0_A"},
+            {"net": "vss", "block": "TIE_VSS", "port": "TAP"}]
+    pins += [{"net": f"vbp{k}", "block": f"XQTP{k}", "port": "B_W"} for k in range(3)]
+    res = pl.compose(nets, pins, expect_ties=(1, 0), expect_wells=0)
+    return routed_cell_summary("driver_ffe", len(pl.spec["devs"]), nets, pins, res)
+
+
 def main():
     net, out = sys.argv[1], sys.argv[2]
     klt = sys.argv[sys.argv.index("--klt") + 1] if "--klt" in sys.argv else "klt"
@@ -655,7 +759,8 @@ def main():
     tmp = tempfile.mkdtemp(prefix="txcore-")
     summary = {}
     routed = {"tx_lvl_cml2cmos": build_tx_lvl_routed, "ffe_en": build_ffe_en_routed,
-              "bias": build_bias_routed, "predriver": build_predriver_routed}
+              "bias": build_bias_routed, "predriver": build_predriver_routed,
+              "driver_ffe": build_driver_ffe_routed}
     for cell in CELLS:
         if cell in routed:
             # issues #199 / #127: these cells compose from an explicit per-net

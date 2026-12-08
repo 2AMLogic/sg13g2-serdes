@@ -133,7 +133,7 @@ TREC="${TREC%/}"
 TREL="${TREC#"$SRC"/}"
 TREC="$R/$TREL"
 mkdir -p "$TREC" "$R/design/tx/netlists"
-for c in tx_lvl_cml2cmos ffe_en bias predriver; do
+for c in tx_lvl_cml2cmos ffe_en bias predriver driver_ffe; do
   cp "$SRC/$TREL/$c.gds" "$TREC/" && cp -R "$SRC/$TREL/$c" "$TREC/" \
     && cp "$SRC/design/tx/netlists/$c.spice" "$R/design/tx/netlists/" || fail "cannot stage $c"
 done
@@ -143,7 +143,7 @@ run_tx() { # run_tx -- one analog-lvs-regen.sh tx pass; sets OUT and RC
     bash scripts/analog-lvs-regen.sh tx 2>&1)"; RC=$?
 }
 
-for HBT in bias predriver; do
+for HBT in bias predriver driver_ffe; do
   hbt_digests() { (cd "$TREC/$HBT" && sha256sum ./* 2>/dev/null | sort); }
   cp "$SRC/$TREL/$HBT/drc.report.json" "$SRC/$TREL/$HBT/lvs.report.json" "$FIX/" || fail "cannot stage $HBT reports"
   rm -rf "${TREC:?}/$HBT"
