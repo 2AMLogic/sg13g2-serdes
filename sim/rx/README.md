@@ -3,6 +3,7 @@
 Sizing benches for the RX path in `design/rx/` (issue #22). **Sizing evidence,
 not spec results**: `spec/target-spec.md` is PROPOSED, resistors are ideal, the
 pad capacitance and the CTLE load are placeholders, the clock source is ideal.
+The MOS level converter has its own set and record (issue #241, below).
 
 | File | What |
 |---|---|
@@ -11,10 +12,11 @@ pad capacitance and the CTLE load are placeholders, the clock source is ideal.
 | `ctle_tran.sp` | 16 copies of `ctle` (8 codes x 2 input levels): transient max Vc, Vce and reverse Vbe per HBT over a driven run (both polarities of a settled long run, each followed by 5 GHz alternation) |
 | `latch_regen.sp` | clock buffer + latch at 5 GHz with a code-7 CTLE common-mode reference: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
-| `*.request.json` | `klt sim` requests: HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C |
-| `run_sizing.sh [vce]` | submits the five requests (batch fleet) and writes `records/<id>/`; `vce` suffixes the record id `-vce` (R3 per-device Vce pass, issue #242) |
+| `lvl_cml2cmos.sp` | the `latch_regen` deck with one `lvl_cml2cmos` on `qp`/`qn`: output levels, delays, edges, pulse widths and the converter's own supply current (PSP103 via `osdi_preload`) |
+| `*.request.json` | `klt sim` requests: the five HBT benches on HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; `lvl_cml2cmos` on 5 MOS corners (ganged with HBT/CAP/RES as in `sim/tx/make_tb.py`) x the same supplies and temperatures |
+| `run_sizing.sh` | submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/` |
 | `tools/gen_requests.py` | generates the `.sp` bodies and requests; the node-stress `.meas` cards follow the exported netlists |
-| `tools/make_record.py` | renders `record.md` from the reports |
+| `tools/make_record.py` / `tools/make_record_mos.py` | render `record.md` from the reports: HBT set / MOS set |
 
 Requests and bodies are generated: edit `tools/gen_requests.py`, rerun it,
 commit the output.
@@ -35,7 +37,7 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
-`records/20261123-102613-14d2158` is the newest record and the one the
+`records/20261123-102613-14d2158` is the newest HBT-set record and the one the
 behavioural link benches should fit to: it re-runs the four benches of
 `records/20261114-050716-eb34d10` (identical latch verdicts: 0 `error`
 corners, 12 `not_reached`, the nine 1.32 V collector findings unchanged) and
@@ -54,7 +56,9 @@ earliest directories are failed submissions, kept as found:
 
 The [December collector-ceiling study](records/20261207-rx-collector-ceiling/record.md) compares both latch edges and clock pairs on the corrected benches.
 
-## November low-supply regeneration study
+`records/20261123-025944-cd608e7-mos` is the MOS-set record (`run_sizing.sh mos`, issue #241), the first that simulates `lvl_cml2cmos`. The HBT records above say the converter is "not simulated"; that statement is superseded for that cell only.
+
+## Regeneration at low supply: swing, not speed
 
 **Sizing evidence from a simulation, never a measurement.** All figures below
 are read from `records/20261114-050716-eb34d10/latch_regen.report.json`
@@ -131,6 +135,47 @@ and otherwise clean still grades `pass` at the corner level: each of the six
 diagnostics. The unreached decision-level limits are therefore visible only in
 those diagnostics and in the 12 `skipped` coverage entries, never as a
 corner-level penalty -- read `coverage`, not the corner status, to see them.
+
+## Level converter at 5 Gb/s (MOS set, issue #241)
+
+**Sizing evidence from a simulation, never a measurement.** All figures are
+read from `records/20261123-025944-cd608e7-mos/lvl_cml2cmos.report.json`
+(45-corner MOS grid, `klt sim` on the batch fleet, `errored: 0`, request
+`exit=3`). The bench drives the `d0` latch input at **5 Gb/s** (200 ps/bit).
+Transitions occur during hold, giving the transparent latch a full sample
+aperture of settled data. Its 0.29–1.14 V differential swing drives one
+converter into 20 fF. At 10 Gb/s the data samplers close at the eye centres,
+about 50 ps after a crossing on alternating bits, and the Alexander edge
+samplers close at the crossings. The settled `d0` result is an optimistic
+bound on edge-sampler swing and settling margin. The 45 paired process,
+voltage and temperature points are a subset of the 135-point mixed-stage grid.
+
+The request declares two first-look bounds, neither a spec value (DR-008 item 3
+leaves the converter unspecified): the output reaches 90 % of vdd rising and
+10 % of vdd falling within 100 ps of the clock edge that closes the latch's
+sample phase. Against them:
+
+- 2 of 45 corners are inside both bounds with full levels at the archived
+  default timestep (historical; timestep-sensitive, numerically unverified and
+  inconclusive, see spec/clock-domains.md)
+  (`ff_bcs/1.320V/-40C`, `ff_bcs/1.320V/27C`); 0 of 15 at 1.080 V and 0 of 15
+  at 1.200 V.
+- At 14 corners the output never rises above vdd/2. Eleven are at 1.080 V,
+  three at 1.200 V. At ten of these corners neither latch extremum reaches
+  the ±0.25 V decision levels. At the other four both levels are present,
+  including `ss_wcs/1.200V/27C` where the latch swings 0.62 V and the
+  converter stops at 0.274 V.
+- At 4 more corners the rising edge stops under 90 % of vdd.
+- Of the 27 corners that reach 90 %, the hold edge to 90 % is 86.4 to 210.2 ps
+  and 24 are over 100 ps; of the 31 that switch high and then reach 10 %, the hold edge to 10 % is
+  66.7 to 185.8 ps and 18 are over 100 ps.
+- Typical, `tt_typ/1.200V/27C`: 158.4 ps to 90 % rising, 114.1 ps to 10 %
+  falling; the output is high for 158.7 ps and low for 241.2 ps where the input
+  is 200/200.
+
+This is a sizing finding for the cell (`design/rx/lvl_cml2cmos`, issue #22),
+not a spec relaxation: no limit was changed to produce it. The stage it sits
+in, and what keeps evidence gate G3 open, are in `spec/clock-domains.md`.
 
 ## CTLE transient node stress
 

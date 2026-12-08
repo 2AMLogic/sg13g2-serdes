@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 62/62 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 64/64 attestation checks passed (klt signoff --attest)",
   "source": "verification/testbench-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 62,
-    "passed_count": 62,
+    "check_count": 64,
+    "passed_count": 64,
     "checks": [
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/bench/benches.json",
         "passed": true,
-        "content_hash": "sha256:a3d4e580f31e1c26727a6dd53ae1d7c153905bfbc287767f1767d05b8841670c"
+        "content_hash": "sha256:868c54b848eaf1884df59e47641f7f9e0eb6d718f9de17bd509462527135f234"
       },
       {
         "check": "present",
@@ -137,6 +137,13 @@
         "path": "sim/rx/latch_regen.request.json",
         "passed": true,
         "content_hash": "sha256:e6c2a6c27ff2444c322b6b43b2a3f5ca253cf1733e957b969489104140393c31"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/lvl_cml2cmos.request.json",
+        "passed": true,
+        "content_hash": "sha256:ebdba186bc30f197e35b136e53ff29166d123d247216356dc690daf84ef7104a"
       },
       {
         "check": "present",
@@ -471,6 +478,21 @@
       {
         "check": "command",
         "role": "cold_start",
+        "testbench": "sim/rx/lvl_cml2cmos.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-mos-lvl-cml2cmos",
+          "--request",
+          "sim/rx/lvl_cml2cmos.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
         "testbench": "sim/rx/pad_ac.request.json",
         "argv": [
           "scripts/run-bench.sh",
@@ -681,7 +703,7 @@
         "path": "verification/testbench-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:96df56d06c0a07d3753763c97144b85b31d33ca382b7802bacd945493d1b8ca6"
+      "content_hash": "sha256:73e9761232dd5be7a77aaf76cc824635bb36f0c1852dd34ce986570f3bb6337b"
     }
   }
 }

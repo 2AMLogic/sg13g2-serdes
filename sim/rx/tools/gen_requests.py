@@ -20,11 +20,19 @@ NET = os.path.join(SIM, "..", "..", "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(SIM, "..", "tools"))
 from gen_common import ngspice_request, write_pair  # noqa: E402
-from hbt_corners import HBT_LIB, corner_axes  # noqa: E402
+from hbt_corners import CAP_LIB, HBT_LIB, corner_axes  # noqa: E402
 
 VC_MAX = 1.32   # DR-003: no HBT collector node above this
 VCE_MAX = 1.4   # DR-003: npn13G2 open-base BVCEO (target-spec HBT breakdown table), hard limit (issues #242, #256)
 VBE_REV = 1.0   # DR-003: no reverse Vbe above this
+
+MOS_LIB = "libs.tech/ngspice/models/cornerMOSlv.lib"
+RES_LIB = "libs.tech/ngspice/models/cornerRES.lib"
+OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/" + f
+        for f in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")]
+# (corner name, MOS section, HBT / CAP / RES section), the sim/tx/make_tb.py pairing
+MOS_PAIRING = (("tt_typ", "tt", "typ"), ("ff_bcs", "ff", "bcs"), ("ss_wcs", "ss", "wcs"),
+               ("fs_typ", "fs", "typ"), ("sf_typ", "sf", "typ"))
 
 # Differential input amplitudes of the ctle_tran bench (issue #256), as the
 # single-ended half-swing A of each source about vcm: each side swings +-A, so
@@ -107,9 +115,9 @@ def stress_meas(inst, cell, portmap, prefix, kind, vce=True, vce_first=False):
     return lines, out
 
 
-def request(netlist, analysis, measurements, corners, extra_options=None):
+def request(netlist, analysis, measurements, corners, extra_options=None, lib=HBT_LIB):
     opts = dict(extra_options or {})
-    return ngspice_request(netlist, HBT_LIB, corners, analysis, measurements,
+    return ngspice_request(netlist, lib, corners, analysis, measurements,
                            opts.pop("timeout_s", 120), **opts)
 
 
@@ -300,13 +308,22 @@ def pad_meas():
 
 
 # --------------------------------------------------------------- latch bench
-def latch_body(extra=()):
+def latch_body(extra=(), ctle_cm=True):
+    """ctle_cm=True: a quiescent code-7 CTLE sets the corner-specific data common mode
+    (the latch bench). ctle_cm=False: the fixed 0.8167 vdd common mode of main's
+    lvl_cml2cmos MOS record, so that record's deck is unchanged."""
     L = ["* Latch + clock-buffer sizing bench (issue #22). Sizing evidence, not a spec result.",
          "* Ideal 5 GHz clock source (the SG13G2 clock candidates do not meet R20, see",
          "* spec/clock-requirement.md): common mode 0.8333 vdd, +-150 mV per phase, ideal",
+         ] + ([
          "* quadrature and 50 % duty. Data: +-10 mV differential toggling every 200 ps",
          "* inside the hold phase. A quiescent code-7 CTLE supplies the corner-specific common mode.",
          ".include ../../design/rx/netlists/ctle.spice",
+         ] if ctle_cm else [
+         "* quadrature and 50 % duty. Opposite data legs swing +-10 mV about 0.8167 vdd",
+         "* (the CTLE output common mode): +-20 mV differential, 40 mV peak to peak.",
+         "* Transitions start every 200 ps inside the hold phase; the period is 400 ps.",
+         ]) + [
          ".include ../../design/rx/netlists/latch_cml.spice",
          ".include ../../design/rx/netlists/clk_buf_quad.spice",
          "Vdd vdd 0 1.2"]
@@ -315,14 +332,16 @@ def latch_body(extra=()):
                  % (n, n, ph))
     L += ["Xclk ck0 ck180 ck90 ck270 vdd 0 b0 b180 b90 b270 clk_buf_quad",
           "Cb0 b0 0 20f", "Cb1 b180 0 20f", "Cb2 b90 0 20f", "Cb3 b270 0 20f",
+          ] + ([
           "Bin_cm in_cm 0 V=0.7917*v(vdd)", "Bkl kl 0 V=v(vdd)-0.25",
           "Xref in_cm in_cm in_cm vdd 0 vdd kl vdd kl vdd kl op on ctle",
           "Bdcm dcm 0 V=(v(op)+v(on))/2",
+          ] if ctle_cm else ["Bdcm dcm 0 V=0.8167*v(vdd)"]) + [
           "Vdp dp dcm pulse(-0.01 0.01 250p 20p 20p 180p 400p)",
           "Vdn dn dcm pulse(0.01 -0.01 250p 20p 20p 180p 400p)",
           "Xl dp dn b0 b180 vdd 0 qp qn latch_cml",
           "Bck ck 0 V=v(b0)-v(b180)",
-          "Bqcm qcm 0 V=(v(qp)+v(qn))/2",
+          ] + (["Bqcm qcm 0 V=(v(qp)+v(qn))/2"] if ctle_cm else []) + [
           "Bq q 0 V=v(qp)-v(qn)"] + list(extra)
     return "\n".join(L) + "\n"
 
@@ -345,7 +364,7 @@ def latch_meas():
     # falling through 0) to |q| reaching a decision level. The hold pair
     # regenerates only during that phase. First-look limit for both levels: the
     # half period at 5 GHz (100 ps), after which the next sample phase opens.
-    # Cycle selection is by td= (data toggles at 250 ps + 400 ps k).
+    # Cycle selection is by td= (data rises at 250 ps + 400 ps k and falls 200 ps later).
     #
     # Two levels per edge, both plain `.meas` cards:
     #   *_up / *_dn      at DECISION_LEVEL_V, `on_unreached: "null"` so a
@@ -386,11 +405,110 @@ def latch_meas():
     return l1 + l2, m + m1 + m2
 
 
+# ----------------------------------------------------- level-converter bench
+# lvl_cml2cmos is thin-oxide MOS (PSP103 via OSDI), so it runs on the MOS set
+# of sim/tx/make_tb.py (issue #241, evidence gate G3): each MOS corner ganged
+# with an HBT / CAP / RES section, x 3 supplies x 3 temperatures, 45 corners.
+def mos_corner_axes(debug=False):
+    procs = []
+    for name, mos, other in MOS_PAIRING[:1] if debug else MOS_PAIRING:
+        procs.append({"name": name, "sections": [
+            {"lib": MOS_LIB, "section": "mos_" + mos},
+            {"lib": HBT_LIB, "section": "hbt_" + other},
+            {"lib": CAP_LIB, "section": "cap_" + other},
+            {"lib": RES_LIB, "section": "res_" + other}]})
+    return {
+        "process": procs,
+        "temperature_c": [27] if debug else [-40, 27, 125],
+        "supply_v": {"vdd": [1.2] if debug else [1.08, 1.2, 1.32]},
+    }
+
+
+# Half the 5 GHz clock period: from the hold edge that regenerates the bit to
+# the next sample phase opening, the latch_regen limit. NOT a spec value --
+# DR-008 item 3 leaves the converter unspecified -- it grades this record only.
+FIRST_LOOK_S = 100e-12
+LVL_LOAD_F = 20e-15   # d0 load; the CMOS deserializer behind it does not exist
+
+
+def lvl_body():
+    head = [
+        "* lvl_cml2cmos sizing bench, driven by the latch it loads in rx_top (issue #241,",
+        "* evidence gate G3). SIZING EVIDENCE, not a spec result.",
+        "* Half-rate sizing stimulus: dp/dn alternate every 200 ps (5 Gb/s, +-20 mV",
+        "* differential). Transitions occur during hold, before the d0 sample aperture.",
+        "* In rx_top the transparent latch sees the 10 Gb/s CTLE output (100 ps UI).",
+        "* At lock, d0/d180 close at eye centres; an alternating input gives about 50 ps",
+        "* from crossing to decision. Only the favourable b0/b180 path is simulated.",
+        "* On transitions the e90/e270 Alexander samplers close near zero differential:",
+        "* settled d0 drive is an optimistic bound on swing and settling margin for them.",
+        "* Load on d0: %gf to ground (assumption: the CMOS deserializer behind it does not"
+        % (LVL_LOAD_F * 1e15),
+        "* exist yet). The converter supply goes through the 0 V source Vddc so its current",
+        "* is read alone. Threshold nodes: vdd/2 (on), 90 % (n90) and 10 % (n10) of vdd.",
+    ]
+    return "\n".join(head) + "\n" + latch_body([
+        ".include ../../design/rx/netlists/lvl_cml2cmos.spice",
+        "Vddc vdd cdd dc 0",
+        "Xlvl qp qn cdd 0 d0 lvl_cml2cmos",
+        "Cd0 d0 0 %gf" % (LVL_LOAD_F * 1e15),
+        "Bon on 0 V=v(d0)-0.5*v(vdd)",
+        "Bn90 n90 0 V=v(d0)-0.9*v(vdd)",
+        "Bn10 n10 0 V=v(d0)-0.1*v(vdd)"], ctle_cm=False)
+
+
+def lvl_meas():
+    # Event times are absolute `when` crossings, combined in
+    # tools/make_record_mos.py: ngspice pairs a TRIG with the first TARG after
+    # TD, not after the trigger, so a late output edge pairs with the wrong
+    # edge in a TRIG/TARG card. Latch output: q rises at ~2.33 ns (sample
+    # phase), the hold edge (ck falling) is at 2.4146 ns, q falls at ~2.53 ns,
+    # the next hold edge at 2.6146 ns. Every crossing that a dead converter
+    # never makes is `not_reached`, never an error.
+    def when(name, node, edge, td):
+        return {"name": name, "unit": "s", "on_unreached": "null",
+                "spice": ".meas tran %s when v(%s)=0 %s=1 td=%s" % (name, node, edge, td)}
+
+    w = "from=2.1n to=2.95n"
+    return [
+        when("lvl_t_q_rise_s", "q", "rise", "2.25n"),
+        when("lvl_t_q_fall_s", "q", "fall", "2.45n"),
+        when("lvl_t_q_rise2_s", "q", "rise", "2.65n"),
+        when("lvl_t_out_rise_s", "on", "rise", "2.36n"),
+        when("lvl_t_out_fall_s", "on", "fall", "2.54n"),
+        when("lvl_t_out_rise2_s", "on", "rise", "2.74n"),
+        when("lvl_t_out_rise10_s", "n10", "rise", "2.36n"),
+        when("lvl_t_out_hi90_s", "n90", "rise", "2.36n"),
+        when("lvl_t_out_fall90_s", "n90", "fall", "2.54n"),
+        when("lvl_t_out_lo10_s", "n10", "fall", "2.54n"),
+        {"name": "lvl_tck_lh90_s", "unit": "s", "limits": {"max": FIRST_LOOK_S},
+         "on_unreached": "null",
+         "spice": ".meas tran lvl_tck_lh90_s trig v(ck) val=0 fall=1 td=2.35n "
+                   "targ v(n90) val=0 rise=1 td=2.35n"},
+        {"name": "lvl_tck_hl10_s", "unit": "s", "limits": {"max": FIRST_LOOK_S},
+         "on_unreached": "null",
+         "spice": ".meas tran lvl_tck_hl10_s trig v(ck) val=0 fall=1 td=2.55n "
+                   "targ v(n10) val=0 fall=1 td=2.55n"},
+        {"name": "lvl_out_hi_v", "unit": "V", "spice": ".meas tran lvl_out_hi_v max v(d0) " + w},
+        {"name": "lvl_out_lo_v", "unit": "V", "spice": ".meas tran lvl_out_lo_v min v(d0) " + w},
+        {"name": "lvl_hi_margin_v", "unit": "V", "limits": {"min": 0.0},
+         "spice": ".meas tran lvl_hi_margin_v max v(n90) " + w},
+        {"name": "lvl_lo_margin_v", "unit": "V", "limits": {"max": 0.0},
+         "spice": ".meas tran lvl_lo_margin_v min v(n10) " + w},
+        {"name": "lvl_q_max_v", "unit": "V", "spice": ".meas tran lvl_q_max_v max v(q) from=2n to=3n"},
+        {"name": "lvl_q_min_v", "unit": "V", "spice": ".meas tran lvl_q_min_v min v(q) from=2n to=3n"},
+        {"name": "lvl_qp_hi_v", "unit": "V", "spice": ".meas tran lvl_qp_hi_v max v(qp) from=2n to=3n"},
+        {"name": "lvl_qp_lo_v", "unit": "V", "spice": ".meas tran lvl_qp_lo_v min v(qp) from=2n to=3n"},
+        {"name": "lvl_idd_avg", "unit": "A", "spice": ".meas tran lvl_idd_avg avg i(vddc) from=2n to=3n"},
+    ]
+
+
 def main(argv):
     debug = len(argv) > 1 and argv[1] == "--debug"
     out = argv[2] if debug else SIM
     os.makedirs(out, exist_ok=True)
     units = corner_axes(debug)
+    mos_units = mos_corner_axes(debug)
     op_lines, op_meas = ctle_op_meas()
     tran_lines, tran_meas = ctle_tran_meas()
     lat_lines, lat_meas = latch_meas()
@@ -400,13 +518,18 @@ def main(argv):
         "ctle_tran": (ctle_tran_body(tran_lines), {"kind": "tran", "args": "2p 7.1n"}, tran_meas),
         "pad_ac": (pad_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas()),
         "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n 0 0.1p"}, lat_meas),
+        "lvl_cml2cmos": (lvl_body(), {"kind": "tran", "args": "2p 3n 0 0.5p"}, lvl_meas()),
     }
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than
     # latch_regen; give it a longer per-unit timeout than the default 120 s.
     timeouts = {"ctle_tran": {"timeout_s": 1800}}
     for name, (body, ana, meas) in files.items():
         rel = os.path.relpath(NET, out)
-        req = request(name + ".sp", ana, meas, units, timeouts.get(name))
+        if name == "lvl_cml2cmos":
+            req = request(name + ".sp", ana, meas, mos_units,
+                          {"timeout_s": 75, "osdi_preload": OSDI}, lib=MOS_LIB)
+        else:
+            req = request(name + ".sp", ana, meas, units, timeouts.get(name))
         write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
     return 0
 
