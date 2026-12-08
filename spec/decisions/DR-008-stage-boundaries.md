@@ -10,9 +10,8 @@
   by the operator, issue #253
 - **Clarifies**: DR-001 decision 3 and target-spec R2. Since decision 1 was ratified it
   supersedes the stage-assignment wording of DR-001 decision 3, which is reconciled in the
-  same change ("Reconciliation with DR-001" below). R2's Target cell still carries the
-  replaced wording ("HBT CML for the last 2:1 mux"); R2 points here and its Target cell
-  is corrected in PR #47.
+  same change ("Reconciliation with DR-001" below). R2's Target cell is rewritten in the
+  same change to match decision 1 (it read "HBT CML for the last 2:1 mux").
 
 ## Context (DR-001 as this record found it on 2026-11-02)
 
@@ -73,7 +72,14 @@ rework, not of this record.
   A CMOS S2 feasibility study would need a defined S2 path, worst-corner
   Liberty timing for clock-to-Q, the mux and setup, allowances for routing
   and clock skew, and a budget for the converters at the seam. That study is
-  outside the scope of this decision record. B1 is the chosen partition.
+  outside the scope of this decision record, and B1 is the chosen partition
+  without it. The reason is that the ruling settled the family assignment as an
+  architectural judgment, not as the result of a CMOS-versus-CML timing
+  comparison, and the choice stays reversible: B3 (below) is the recorded
+  fallback, so no quantified B2 is needed for B1 to stand. The nearest
+  same-class record (`gf180-tmds-tx` DR-0014) fixed its boundary against a
+  measured sequential floor. This repository has no equivalent sg13g2 bound, so
+  a future record that wants to move S2 into CMOS must supply one.
 - **B3**: 32:1 / 312.5 MHz word (DR-001 option), relaxing the CMOS budget at
   the cost of a wider datapath. The recorded fallback (decision 4).
 
@@ -180,24 +186,65 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
 
 ## CML power bound
 
-The first-order allocation from R16 counts 56 RX CML latches (four streams
-times seven 1:2 cells per stream, assuming two latches per cell), 14 TX muxes
-at S3, S2 and S1 (2 + 4 + 8), and six latches for the three divide-by-two
-clock dividers (assuming two per divider). That gives 76 elements before
-sizing the larger CML clock tree or adding any retiming and bias circuitry.
-The two existing TX S4 muxes are outside this count.
+This section bounds what B1 costs against R16. It does not grade R16: R16 is
+still "proposal, not derived from a device-level estimate yet" in
+`spec/target-spec.md`, and nothing here relaxes it.
 
-Giving those 76 elements all of [R16's 150 mW lane budget](../target-spec.md)
-would allow an average of about 1.97 mW per counted element, or 1.64 mA at
-1.2 V. Clock distribution, retiming, bias, converters and the rest of the lane
-all draw from the same budget and reduce the allowance. The staged rework and
-G2 need a current breakdown for the actual cells and their loads.
+**Counting basis.** One unit throughout: a CML latch-equivalent, meaning one
+differential pair stack with its tail switch. An RX 1:2 cell is two latches. A
+TX 2:1 mux has two tail-switched differential pairs sharing a load, so it is
+counted as two latch-equivalents as well. On that basis B1 adds:
 
-The [23 November S4 mux rerun](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
+| Group | Cells | Latch-equivalents |
+|---|---|---|
+| RX 1:2 cells (four streams times seven cells, two latches each) | 28 | 56 |
+| TX muxes at S3, S2 and S1 (2 + 4 + 8) | 14 | 28 |
+| Divide-by-two clock dividers (three, two latches each) | 3 | 6 |
+| **Total added by B1** | **45** | **90** |
+
+The two existing TX S4 muxes are outside this count (they are on `main`): with
+them the lane has 47 CML cells in the 2:1 tree and divider chain. The count is
+before sizing the larger CML clock tree or adding any retiming and bias
+circuitry.
+
+**Allowance.** Giving those 90 latch-equivalents all of
+[R16's 150 mW lane budget](../target-spec.md) would allow an average of about
+1.67 mW per latch-equivalent, or 1.39 mA at 1.2 V. Clock distribution,
+retiming, bias, converters and the rest of the lane draw from the same budget
+and reduce it.
+
+**The one measured cell is far above that allowance.** The
+[23 November S4 mux rerun](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
 pins the production mux netlist (SHA-256 beginning `44e54544`). The
 [5 GHz bench report](../../sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json)
-gives `idd_avg = 0.00804005 A` at `tt_typ/1.200V/27C`. That is the average
-draw from the supply shared by the mux, bias circuit and predriver.
+gives `idd_avg = 0.00804005 A` at `tt_typ/1.200V/27C`. That is the average draw
+from the supply shared by the mux, its bias circuit and its predriver, so it
+overstates the mux alone by an amount the report does not break out. It is
+nevertheless the only measured CML cell in this repository, and it is 5.8
+times the 1.39 mA allowance above (8.04 / 1.39). Taken at face value, 47
+such cells draw 47 x 8.04 mA x 1.2 V = 453.5 mW: 3.0 times the 150 mW target
+and 1.8 times the 250 mW fallback. The record cannot show the true per-cell
+figure from what is measured today.
+
+**Disposition.** Ratifying B1 does not claim that R16 is met, and it does not
+claim the per-stage tail current. The record states the following instead:
+
+- R16 stays ungraded by this record. `spec/validation-plan.md` has no gate for
+  R16: G2 covers the converter seam only. R16's own verification column is the
+  DC supply power "from block simulations summed", so the grading point is that
+  sum, once per-stage PVT records exist for S3, S2, S1, the dividers and the
+  converters (the staged rework of `design/rx/netlists/rx_top.spice` and G2).
+  Those records must break the supply current out per cell (mux, bias,
+  predriver). The missing validation-plan gate for R16 is a gap to be filed
+  against the plan, not settled here.
+- The per-stage tail current is to be derived there, not assumed here. In
+  first order `I_tail = swing / R_L`, and `R_L` is bounded above by the `R_L C_L`
+  time constant the stage rate allows (100 ps UI at S4, 200 ps at S3, 400 ps at
+  S2, 800 ps at S1), so the slower stages can run at lower tail current than
+  the 5 GHz S4 cell that was measured.
+- If that derivation puts the lane above 250 mW, that is a finding against B1
+  and the choice between B1, B2 and B3 is reopened by a superseding record. R16
+  is not relaxed to absorb it.
 
 In the [DR-005 load-return topology](DR-005-tx-collector-ceiling-at-plus-10pct-supply.md),
 the off-side collector approaches the common load-return voltage, which is
@@ -343,6 +390,26 @@ tested solver sensitivity at that drive and corner.
 
 The 2.5, 1.25 and 0.625 GHz CML stages and dividers still need their own
 headroom and switching evidence.
+
+*Disposition of #336 and #338.* Decision 1 replicates the S4 mux cell class
+across the 2:1 tree and adds a 5 GHz divider load to its clock net, while that
+cell has the two open measured failures above. Ratifying decision 1 therefore
+ratifies the family assignment and the converters-at-the-word-boundary rule
+only ("Ratification", item 1). It does not claim that the cell closes at any
+corner. #336 and #338 gate the S4 instance, and per-stage headroom and
+switching evidence for S3, S2, S1 and the dividers is owed in the per-stage
+records of the staged rework (G2 covers the converters at the seam). A fix for
+either issue that changes the cell is not a change to this decision, but a
+result that shows the family cannot close at S4 is a finding against decision 1
+and goes to a superseding record. No requirement is relaxed to make these
+results pass.
+
+*Limitation: PDK revision.* Every TX report cited in this note records
+`provenance.pdk.version: null` with `ambiguous_sources: ["search root: ~/share/pdk"]`,
+so none pins a PDK revision. The S4 figures above are therefore evidence for
+the netlist hashes named in the records, under an unidentified IHP-Open-PDK
+checkout. Pinning the PDK by identity is owed to the next record that reruns
+these benches, and this note's figures are not re-run here.
 
 ## Reconciliation with DR-001
 
