@@ -259,3 +259,34 @@ For reference, `latch_xl_qh1` alone reaches −0.72425 V (original) and −0.695
 Reverse Vbe binds at the cold, weak-process corner (the low-supply rail for the latch and clock buffer, the high-supply rail for the CTLE). The collector ceiling and Vce bind at the high-supply rail. The corrected figures change no pass/fail result.
 
 **Not addressed here.** Finding F4 (a bound on the 9.24 mV margin at a de-saturated latch common mode) needs a new simulation and is still open; DR-018 keeps the 95/180 Ω sizing provisional on it.
+
+## Erratum 2026-12-08 (second): sign convention of reverse Vbe; withdraws the reverse-Vbe claims of the erratum above
+
+Appended in response to the Judge's request-changes verdict at `3cf34478` (finding E1); the text above, including the erratum of the same date above this one, is unchanged. Everything here is read back from the archived `reports/*.report.json` in [`inputs-and-reports.tar.gz`](inputs-and-reports.tar.gz); no new simulation. Simulated, not measured.
+
+**Convention.** `sim/rx/latch_regen.sp` defines every `*_vbe_node` as `v(emitter) - v(base)`, and `latch_regen.request.json` measures `*_vbe_rev_max` as `max v(*_vbe_node)` against `limits.max = 1.0`. Reverse base-emitter bias on an NPN is `v(b) < v(e)`, so the node is **positive** under reverse bias. The worst case is the signed grid **maximum**; a negative value is forward bias, and the most negative value is the most forward-biased instant, which is the furthest point from the limit.
+
+**Withdrawn.** The "Wrong row" paragraph, the "Corrected maxima (largest reverse Vbe magnitude …)" table and its five rows, the "`latch_xl_qh1` alone reaches …" sentence, the "206 mV … not 716 mV and 666 mV" claim, the reverse-Vbe row of the binding-corner table and the reverse-Vbe sentence after it all selected the largest magnitude, which on an all-negative signal is the grid minimum. Each figure in them reproduces exactly as the **minimum** of its set; none is a maximum. The statement that the original "Latch or clock reverse Vbe" row "is not a maximum over the 27 corners" is withdrawn: −0.28420 V (revised) and −0.30575 V (original), at hbt_bcs/1.320V/125C on `latch_xl_qh1_vbe_rev_max`, are the maxima over all devices and all 27 corners, as are the original −0.33354 V for the driven CTLE and the DR-018 sentences citing them. The original text was right.
+
+**Reverse Vbe, signed grid maximum (the measured quantity) and grid minimum (what the erratum above reported), from `after/` unless stated.**
+
+| Set | n | Grid max (V) | Device and corner | Grid min (V) |
+|---|---:|---:|---|---:|
+| Latch and clock | 378 | **−0.284198** | `latch_xl_qh1`, hbt_bcs/1.320V/125C | −0.794462 (`clk_xclk_qq2b`, hbt_wcs/1.080V/−40C) |
+| Latch | 162 | −0.284198 | `latch_xl_qh1`, hbt_bcs/1.320V/125C | −0.732405 (`latch_xl_qs2`, hbt_wcs/1.080V/−40C) |
+| Clock buffer | 216 | −0.485082 | `clk_xclk_qq2a`, hbt_bcs/1.320V/125C | −0.794462 (`clk_xclk_qq2b`, hbt_wcs/1.080V/−40C) |
+| Driven CTLE (`ctle_tran`) | 9504 | **−0.333535** | `ctle_hi_c0_xdh0_spa2`, hbt_wcs/1.080V/125C | −0.892270 (`ctle_lo_c0_xdl0_q1`, hbt_wcs/1.320V/−40C) |
+| CTLE operating point (`ctle_op`) | 4752 | −0.472029 | `ctle_c7_xd7_snb2`, hbt_bcs/1.080V/125C | −0.894849 (`ctle_c0_xd0_q1`, hbt_wcs/1.320V/−40C) |
+| Latch and clock, `before/` | 378 | −0.305750 | `latch_xl_qh1`, hbt_bcs/1.320V/125C | −0.796562 (`clk_xclk_qq2b`, hbt_wcs/1.080V/−40C) |
+
+**Margin.** Against `limits.max = 1.0 V` on the signed quantity the margin is 1.284 V for the latch and clock and 1.334 V for the driven CTLE, not 205.5 mV and 107.7 mV. No base-emitter junction is reverse-biased anywhere on the grid: the worst case is 284 mV (latch and clock) and 334 mV (driven CTLE) forward. The 716 mV and 666 mV the 2026-12-08 erratum argued against were themselves a magnitude-only reading of the same minima and are not restored either; the signed margins above are the figures to cite.
+
+**Binding corner per R3 limit, corrected row.** The reverse-Vbe row of the binding-corner table above is replaced by this one; the collector-to-ground and Vce rows were correct and stand.
+
+| Limit | Latch | Clock buffer | Driven CTLE |
+|---|---|---|---|
+| Reverse Vbe ≤ 1.0 V (signed max) | −0.284198 V, hbt_bcs/1.320V/125C | −0.485082 V, hbt_bcs/1.320V/125C | −0.333535 V, hbt_wcs/1.080V/125C |
+
+The latch and clock reverse-Vbe limit therefore binds at hbt_bcs/1.320V/125C, the same corner as the latch collector ceiling and latch Vce. "Reverse Vbe binds at the cold, weak-process corner" is withdrawn; hbt_wcs/−40C is where the junction is most forward-biased. The corrected figures change no pass/fail result: all 378 latch and clock device-corners carry `status=pass` in both `before/` and `after/`.
+
+**Still open.** Findings F2/F4 of the ratification EE key (a bound on the 9.24 mV margin at a de-saturated latch common mode, and the R20 bench's 20 fF-only load) are unchanged by this erratum and remain open; DR-018 keeps the 95/180 Ω sizing provisional on them.
