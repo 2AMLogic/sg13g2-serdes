@@ -3,7 +3,7 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-08T17:12:27Z (snapshot; compare against live labels)_
+_Generated: 2026-12-09T17:28:31Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -30,7 +30,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#127**: T1 item 2 follow-up (layout, analog): route the placed analog cells so they can be LVS-checked
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -42,7 +42,6 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#127**: T1 item 2 follow-up (layout, analog): route the placed analog cells so they can be LVS-checked
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
 - **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249)
@@ -59,7 +58,6 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#47**: docs(spec): propose ratification of target spec with DR-017 scope record
 - **#268**: feat(rx): return latch and clk-buffer loads through series R below the rail — closes #266 *(held: champion ratification hold)*
 
 ## Proposed
@@ -97,11 +95,11 @@ _None._
 | Operator merge-risk holds | 1 |
 | Very important | 1 |
 | Important | 5 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 6 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| In Progress (`loom:building`) | 5 |
 | Held, no other bucket | 12 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 2 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 15 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
