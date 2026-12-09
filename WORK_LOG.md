@@ -6,6 +6,7 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-08
 
+- **PR #354**: feat(tx): route driver_ffe from an explicit plan with DRC evidence
 - **PR #352**: fix(ci): stop test-digital-lvs-verdict.sh reading an exported PDK
 - **Issue #351** (closed): test-digital-lvs-verdict.sh fails when PDK is exported, which scripts/env.sh does
 - **PR #350**: feat(layout): route TX bias and predriver HBT cells from explicit plans
