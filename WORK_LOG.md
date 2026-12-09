@@ -4,8 +4,21 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-08
+
+- **PR #354**: feat(tx): route driver_ffe from an explicit plan with DRC evidence
+- **PR #352**: fix(ci): stop test-digital-lvs-verdict.sh reading an exported PDK
+- **Issue #351** (closed): test-digital-lvs-verdict.sh fails when PDK is exported, which scripts/env.sh does
+- **PR #350**: feat(layout): route TX bias and predriver HBT cells from explicit plans
+- **PR #254**: feat: add the clock-domain stage list and a latch-driven RX converter record for gate G3
+- **Issue #241** (closed): spec: evidence gate G3 (R2): clock-domain list and PVT/post-layout record for CMOS stages at >= 1.25 GHz
+
 ### 2026-12-07
 
+- **PR #348**: refactor(scripts): define the routed analog cells once for evidence, freshness and CI
+- **Issue #342** (closed): Define the routed analog cells once for evidence generation and freshness checks
+- **PR #344**: feat(rtl): second-order CDR loop filter with a fractional integral path (DR-011)
+- **Issue #134** (closed): rtl: second-order CDR loop with fractional integral path (DR-011)
 - **PR #326**: docs(spec): state that an edit to a hash-pinned input owes every citing record an Erratum (DR-016)
 - **Issue #323** (closed): No written convention says a byte change to a file a record pins by hash owes that record an Erratum
 

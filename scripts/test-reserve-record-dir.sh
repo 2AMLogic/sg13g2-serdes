@@ -114,6 +114,7 @@ cat > "$TMP/bin/date" <<EOF
 #!/usr/bin/env bash
 case "\$*" in
   "-u +%Y-%m-%d" | "-u +%F") echo "$FIXED_DATE" ;;
+  "-u +%F-t%H%M%S") echo "$FIXED_DATE-t\$(cat "$TMP/tx-clock" 2>/dev/null || echo 120000)" ;;
   *) exec /usr/bin/date "\$@" ;;
 esac
 EOF
@@ -406,7 +407,7 @@ analog_wrapper_checks rx cafefe2
 echo "test-reserve-record-dir: PASS: rx/regen.sh (preflight, naming, sha arg, retry refused untouched, race: one writer)"
 
 TX_DIR="$TMP/repo/layout/analog/tx/records"
-TX_REC="$TX_DIR/$FIXED_DATE-$SHA"
+TX_REC="$TX_DIR/$FIXED_DATE-t120000-$SHA"
 : > "$GEN_LOG"
 awriter layout/analog/tx/scripts/tx-core-regen.sh >"$TMP/tx1.out" 2>"$TMP/tx1.err" \
   || fail "tx: first launch failed: $(cat "$TMP/tx1.err")"
@@ -423,6 +424,19 @@ grep -qx "tx-core-regen: $TX_REC exists (records are append-only)" "$TMP/tx2.err
   || fail "tx: relaunch diagnostic changed: $(cat "$TMP/tx2.err")"
 [ "$(tree_hash "$TX_REC")" = "$h0" ] || fail "tx: relaunch changed the saved record"
 [ "$(grep -c '^tx-gen ' "$GEN_LOG")" -eq 1 ] || fail "tx: relaunch reached the generator"
+
+# two generations on one UTC day: the later one must be the one latest_record_dir
+# selects, even when its short sha sorts below the earlier record's and below a
+# legacy <date>-<sha> record
+mkdir -p "$TX_DIR/$FIXED_DATE-ffffff0"
+echo 130000 >"$TMP/tx-clock"
+awriter layout/analog/tx/scripts/tx-core-regen.sh >"$TMP/tx5.out" 2>"$TMP/tx5.err" \
+  || fail "tx: second same-day generation failed: $(cat "$TMP/tx5.err")"
+TX_REC2="$TX_DIR/$FIXED_DATE-t130000-$SHA"
+[ -d "$TX_REC2" ] || fail "tx: second same-day generation reserved no record"
+( . "$TMP/repo/scripts/klt-lib.sh"; [ "$(latest_record_dir "$TX_DIR")" = "$TX_REC2" ] ) \
+  || fail "tx: latest_record_dir did not select the later same-day record"
+rm -rf "$TX_DIR/$FIXED_DATE-ffffff0" "$TX_REC2" "$TMP/tx-clock"
 
 # caller-supplied outdir: fresh, relative, trailing slash, missing parent
 ( cd "$TMP/repo" && bash layout/analog/tx/scripts/tx-core-regen.sh fresh/rel-out/ ) \
