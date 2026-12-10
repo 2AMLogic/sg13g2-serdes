@@ -44,8 +44,11 @@
   (`rx_core.gds` holds all four cells; per-cell GDS and compose requests/reports
   alongside). `lvl_cml2cmos` composes from an explicit per-net route plan
   (issue #199, see "Per-cell analog route plans" below) and is DRC clean +
-  LVS match per record; the HBT cells are placed and labelled, intra-cell
-  routing partial, nets with an HBT terminal left unrouted (#26). Evidence:
+  LVS match per record; `latch_cml` (issue #127) also composes from an
+  explicit plan: DRC clean, no LVS verdict at the pin (no engine extracts
+  `npn13G2`), held to the three plan gates instead. `ctle` and `clk_buf_quad`
+  are still placed and labelled, intra-cell routing partial, nets with an HBT
+  terminal left unrouted (#26). Evidence:
   `manifests/evidence/item2.rx.json`.
 - `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113):
   PDK bondpad/ESD-diode cells and `klt gen res_array` resistors, placed and

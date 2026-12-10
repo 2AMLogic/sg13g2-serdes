@@ -17,43 +17,11 @@ import klayout.db as db
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from layout_common import (write_tie_block, parse_subckts, call_nodes, run_klt, um, scrub_host_paths, composed_pin, bbox_um,
                            bbox_origin, default_tie_blocks, compose_routed_cell, routed_cell_summary,
-                           hbt_terminal_bridges)
+                           hbt_terminal_bridges, parse, gen_params, klt_on_path, Plan, P)
 
 CELLS = ["bias", "ffe_en", "mux2to1_cml", "predriver", "driver_ffe", "tx_lvl_cml2cmos"]
 GAP, ROW_W, PIN = 4.0, 120.0, 0.5
 M2, M2_PIN, M2_LBL = (10, 0), (10, 2), (10, 25)
-
-
-def parse(path):
-    """Shared subckt parse. Each X-prefixed device line becomes call_nodes'
-    {name, model, nodes, kv} (layout_common); a subckt is then {ports, devs}."""
-    subs = parse_subckts(path)
-    for sub in subs.values():
-        sub["devs"] = [call_nodes(t) for t in sub["devs"] if t[0].startswith("X")]
-    return subs
-
-
-def gen_params(d):
-    kv, m = d["kv"], d["model"]
-    if m in ("sg13_lv_nmos", "sg13_lv_pmos"):
-        ng = int(kv.get("ng", 1))
-        return "mos_array", {"w_um": um(kv["w"]) / ng, "l_um": um(kv["l"]), "fingers": ng, "rows": 1, "cols": 1,
-                             "dummy": 0, "topology": "array", "gate_contact": True,
-                             "flavor": "nfet" if m.endswith("nmos") else "pfet"}
-    if m in ("rsil", "rppd"):
-        total, w = um(kv["l"]), um(kv["w"])
-        n = max(1, math.ceil(total / 40.0))
-        return "res_array", {"length_um": total / n, "width_um": w, "num": n, "dummy": 0, "rows": n,
-                             "series": n > 1, "snap": True,
-                             # res_array has no rsil flavour on sg13g2 (generic/rhigh/rppd): rsil
-                             # bodies are drawn as the generic poly flavour (tool gap, see PR).
-                             "flavor": "rppd" if m == "rppd" else "generic"}
-    if m == "cap_cmim":
-        return "cap_array", {"plate_w_um": um(kv["w"]), "plate_h_um": um(kv["l"]), "num": 1}
-    if m == "npn13G2":
-        return "bjt_array", {"flavor": "npn13G2", "rows": 1, "cols": int(kv.get("Nx", 1)), "dummy": 0,
-                             "topology": "array", "add_collector_ring": False}
-    raise SystemExit(f"unsupported device model {m} ({d['name']})")
 
 
 # ---------------------------------------------------------------------------
@@ -77,12 +45,6 @@ def gen_params(d):
 TXL_COLS = [("XMNt", "TIE_VDD"), ("XMN1", "XMP1"), ("XMN2", "XMP2"),
             ("XMNb", None), ("XMN3", "XMP3")]
 TXL_GAP, TXL_WEST, TXL_CHANNEL = 5.0, 8.0, 6.0
-
-
-def klt_on_path(klt):
-    """compose_routed_cell resolves "klt" from PATH; the regen script passes
-    the repo venv binary explicitly, so put its directory first."""
-    os.environ["PATH"] = os.path.dirname(os.path.abspath(klt)) + os.pathsep + os.environ["PATH"]
 
 
 def build_tx_lvl_routed(subs, out, klt):
@@ -421,75 +383,6 @@ def build_ffe_en_routed(subs, out, klt):
 # gate on: what stands in for it is the plan-is-the-netlist gate (Plan.compose
 # -> assert_plan_is_netlist) followed by the leg and drawn-metal gates.
 # ---------------------------------------------------------------------------
-class Plan:
-    """One routed cell under construction: its device blocks and placement."""
-
-    def __init__(self, cell, spec, out):
-        self.cell, self.spec = cell, spec
-        self.work = os.path.join(out, cell)
-        os.makedirs(self.work, exist_ok=True)
-        self.reports, self.blocks, self.order, self.origins, self.orient = {}, [], [], {}, {}
-
-    def dev(self, name, orient=None, north=(), south=()):
-        """`klt gen` device `name` of the subckt (an HBT with its bridges)."""
-        d = next(d for d in self.spec["devs"] if d["name"] == name)
-        gen, params = gen_params(d)
-        gds = os.path.join(self.work, f"{name}.gds")
-        rep = run_klt(["klt", "gen", gen, "--pdk", "ihp-sg13g2", "--params", json.dumps(params),
-                       "--cell-name", f"{self.cell}_{name}", "-o", gds, "--format", "json"])
-        rep["gds_path"] = gds
-        if gen == "bjt_array":
-            hbt_terminal_bridges(gds, rep, int(d["kv"].get("Nx", 1)), north, south)
-        self.reports[name] = rep
-        if orient:
-            self.orient[name] = orient
-        self.blocks.append({"id": name, "generator_report": rep,
-                            **({"orientation": orient} if orient else {})})
-        self.order.append(name)
-        return rep
-
-    def place(self, name, x0, y0):
-        """Put block `name`'s bbox lower-left corner at (x0, y0), um."""
-        self.origins[name] = bbox_origin(self.reports[name], x0, y0, self.orient.get(name, "none"))
-
-    def ties(self, well=True):
-        """The cell's body-tie strap(s) (layout_common.default_tie_blocks)."""
-        tie_blocks, tie_order = default_tie_blocks(self.work, self.cell, well)
-        self.blocks += tie_blocks
-        self.order += tie_order
-        for b in tie_blocks:
-            self.reports[b["id"]] = b["cell"]
-
-    def well_tie(self, name):
-        """One more well-tie strap `name` (TIE_VDD_<tag>): a second NWell's tie."""
-        gds = os.path.join(self.work, f"{name.lower()}.gds")
-        port = write_tie_block(gds, f"{self.cell}_{name.lower()}", "well", 1.5, 3.0, "vdd")
-        self.blocks.append({"id": name, "cell": {"gds_path": gds, "cell_name": f"{self.cell}_{name.lower()}",
-                                                 "ports": [port]}})
-        self.order.append(name)
-        self.reports[name] = self.blocks[-1]["cell"]
-
-    def box(self, name):
-        """Placed bbox (x0, y0, x1, y1) of block `name`, um."""
-        return bbox_um(self.reports[name], self.origins[name], self.orient.get(name, "none"))
-
-    def pin(self, name, port):
-        """Composed [x, y] of a placed block's port, um."""
-        p = composed_pin(name, port, self.reports, self.origins, self.orient.get(name, "none"))
-        return [p["x"], p["y"]]
-
-    def compose(self, nets, pins, nwell_boxes=(), **checks):
-        """compose_routed_cell over this cell's blocks, the plan checked
-        against the subckt first (assert_plan_is_netlist)."""
-        _, res = compose_routed_cell(os.path.dirname(self.work), self.cell, "ihp-sg13g2",
-                                     self.blocks, self.order, self.origins, nets, pins,
-                                     list(nwell_boxes), subckt=self.spec, **checks)
-        return res
-
-
-P = lambda b, p: [b, p]
-
-
 def build_bias_routed(subs, out, klt):
     """Compose bias from the explicit plan (issue #127).
 
