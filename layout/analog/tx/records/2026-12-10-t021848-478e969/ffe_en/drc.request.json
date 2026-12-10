@@ -1,0 +1,7 @@
+{
+  "schema": "klt.drc.request/1",
+  "deck": "sg13g2",
+  "engine": "curated",
+  "file": "../ffe_en.gds",
+  "top": "ffe_en"
+}

@@ -1,0 +1,82 @@
+# TX core record, 2026-12-10 (source commit 478e969, directory `t021848`)
+
+Append-only. Re-run with `layout/analog/tx/scripts/tx-core-regen.sh` into a new
+dated directory, then `scripts/analog-lvs-regen.sh tx` for the per-cell
+evidence. Supersedes `2026-12-08-t1401-52523be` as the newest TX record. New
+here: `mux2to1_cml` (MOS + HBT + MIM caps + resistors) is routed from an
+explicit per-net route plan (issue #127, `gen_tx_core.build_mux_routed`), so
+every TX cell is now composed from a plan. The other five cells keep their
+plans; their DRC (+ LVS for the CMOS pair) evidence is re-run here, all clean.
+
+## `mux2to1_cml` (23 devices, 10 ports, 21 nets)
+
+The subckt carries the two CML mux halves plus the shared load group
+(`XRLn`, `XRLp`, `XRSm`, net `vlm`).
+
+Floorplan: two self-contained halves, `a` (`ckp`, `dap` / `dan`) and `b`
+(`ckn`, `dbp` / `dbn`), the same plan with `b` 32 um below `a`. One half, west
+to east: the coupling capacitor `XCc` (mirror_x, bottom plate east); inverter 1
+(`XMN1` with `XMP1` mirrored above it, gates joined, drains on a lane);
+inverter 2 (`XMN2` / `XMP2`); the NWell strip with its tie; then the HBT row
+`XQ1` (outn) | `XMT` (tail nfet) | `XQ2` (outp) with the tail resistor `XRs`
+(mirror_y, its vss end low) east of it. The feedback resistor `XRf` runs above
+the pfets: its `mid` end drops onto the inverter-1 drain lane, its `nc` end
+returns on a Metal3 run over it to the capacitor. The load group sits below
+half `b`: `XRLn` and `XRLp` (both mirror_x, B ends west) either side of the
+`outp` lane, `XRSm` east of both. Cell bbox `[-3.3, -74.6, 138.423, 21.22]` um.
+
+Planes: metal2 = the vertical lanes (`mid`, `sq`, `e`, `outn`, `outp`) and the
+tie risers of `vdd`; metal3 = the long runs (`vdd` trunk and its lane between
+the halves and down to `XRSm`, the `vss` trunks, `s`, `nc`, `vlm`). `sq`
+crosses the `outn` lane, so it runs its horizontal on Metal3 (plane change at
+both corners). One NWell per half, each with its own tie (`TIE_VDD`,
+`TIE_VDD_B`); one substrate tie (`TIE_VSS`) joined to both halves by the `vss`
+trunks and a vertical west of the cell. `ckp`, `ckn`, `dap`, `dan`, `dbp`,
+`dbn` are single-terminal nets labelled on their device port (nothing to
+route).
+
+| Item | `mux2to1_cml` |
+|---|---|
+| Nets / devices / ports | 21 / 23 / 10 |
+| Nets routed / pin-only | 15 / 6 |
+| Drawn-metal gate | 21 nets, 63 pins, 21 components (no open, no short) |
+| Substrate ties / well ties / merged NWell polygons | 1 / 2 / 2 |
+| DRC `klt drc --deck sg13g2` | `clean`, 0 violations (bound to the GDS by hash) |
+| LVS `klt lvs` | `mismatch`, informational (see below) |
+
+`mux2to1_cml.gds` sha256
+`66f1c1f32b51302c96e2bba8f5ba651b241f991a829c2cfb7b114edf4e71ebd0`.
+
+Generator change outside the plan: `layout_common.assert_plan_is_netlist` now
+accepts a second well-tie strap on a rail named `TIE_<rail>_<tag>`
+(`TIE_VDD_B`); it must still tap its own rail.
+
+## What stands in for an LVS match
+
+As for `bias`, `predriver` and `driver_ffe` (`2026-12-08-t1401-52523be`): no
+engine at the klt 0.9.0 pin extracts `npn13G2`, so
+`mux2to1_cml/lvs.report.json` is written for information only and gates
+nothing (`ANALOG_DRC_CELLS` lists the cell; `analog_drc_verify` is its gate).
+Stand-ins, in `compose_routed_cell`: `assert_plan_is_netlist` (23 devices,
+60 terminals, 21 nets, 10 ports checked terminal by terminal),
+`assert_plan_followed` (every planned leg drawn) and `metal_components` +
+`assert_nets_connected` on the composed GDS.
+
+## Negative controls (scratch copies of this record's GDS; not committed)
+
+`metal_components` count on `mux2to1_cml.gds`: 119 as drawn.
+
+- **Open.** Subtract a 2 x 1 um window from the Metal3 `vdd` lane east of the
+  cell (x about 138, y about -30): 120 components.
+- **Short.** Insert one Metal2 bar (x 14-30.5 um, y -14 um) across the `outn`
+  lane and half `b`'s `mid` lane: 118 components.
+
+## What is not routed here
+
+The three RX HBT cells, the pad cells, the top-level interconnect and the
+core-to-pad seam stay with #127; partition-level LVS stays with #128. No
+capacitance, parasitic or 5 GHz claim is made (#94). The item-2 attestations
+are not regenerated in this record.
+
+Provenance: klt 0.9.0 (the repo pin), KLayout 0.30.14 against the tested
+0.30.12 (`klayout_version_mismatch: true`; verdicts unaffected).
