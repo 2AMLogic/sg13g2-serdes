@@ -3,7 +3,7 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-09T17:28:31Z (snapshot; compare against live labels)_
+_Generated: 2026-12-10T07:12:46Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -30,7 +30,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#127**: T1 item 2 follow-up (layout, analog): route the placed analog cells so they can be LVS-checked
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -42,11 +42,14 @@ _None._
 
 Issues currently being built (`loom:building`).
 
+- **#127**: T1 item 2 follow-up (layout, analog): route the placed analog cells so they can be LVS-checked
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
 - **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249)
 - **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
+- **#359**: layout/analog: body-tie straps break two foundry rules the curated deck does not check (pSD.c1, Cnt.g2) in every routed analog cell
+- **#361**: latest_record_dir selects by name, but five record writers still name records <date>-<sha>: a same-day regeneration can keep CI attesting the older record
 
 ## PRs Awaiting Review
 
@@ -79,6 +82,8 @@ Issues carrying `loom:curated`.
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e) *(curated)*
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
+- **#359**: layout/analog: body-tie straps break two foundry rules the curated deck does not check (pSD.c1, Cnt.g2) in every routed analog cell *(curated)*
+- **#361**: latest_record_dir selects by name, but five record writers still name records <date>-<sha>: a same-day regeneration can keep CI attesting the older record *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -95,12 +100,12 @@ _None._
 | Operator merge-risk holds | 1 |
 | Very important | 1 |
 | Important | 5 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 5 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 8 |
 | Held, no other bucket | 12 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 15 |
+| Curated | 17 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
