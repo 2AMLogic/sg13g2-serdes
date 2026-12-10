@@ -21,7 +21,14 @@ Usage: gen_pad_cells.py OUTDIR   (source scripts/env.sh first)
 import json, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from layout_common import parse_subckts, run_klt as run, scrub_host_paths
+from layout_common import (
+    assert_blocks_disjoint,
+    assert_nets_connected,
+    metal_components,
+    parse_subckts,
+    run_klt as run,
+    scrub_host_paths,
+)
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 PDK = "ihp-sg13g2"
@@ -237,31 +244,36 @@ def strap_rx_nets(gds, top, legs, oy, y_pad_bus):
     return counts
 
 
-def check_pad_cell(gds, top, nets):
-    """Read the drawn metal back: every net in `nets` ({net: [(layer, x, y), ...]}) sits on
-    one metal component and no two nets share one (an open or a short raises
-    AssertionError). Returns {"nets": {net: points}, "components"} for the record."""
+def check_pad_cell(gds, top, nets, placed_blocks):
+    """Measure the routed GDS and check its placement and metal connectivity.
+
+    `nets` maps each net to its probes as (layer, x, y) tuples.
+    """
     import klayout.db as db
-    from layout_common import metal_components
+
     ly = db.Layout()
     ly.read(gds)
-    _, root_at = metal_components(ly, ly.cell(top))
-    owner, bad = {}, []
-    for net, pts in nets.items():
-        roots = set()
-        for lay, x, y in pts:
-            r = root_at(lay, x, y)
-            if r is None:
-                bad.append(f"{net}: ({x:.2f},{y:.2f}) sits on no {lay} polygon")
-                continue
-            roots.add(r)
-            if owner.setdefault(r, net) != net:
-                bad.append(f"{net} is shorted to {owner[r]} at ({x:.2f},{y:.2f})")
-        if len(roots) > 1:
-            bad.append(f"{net}: {len(pts)} points on {len(roots)} metal components")
-    if bad:
-        raise AssertionError(f"{top}: drawn metal does not match the net list: " + "; ".join(bad))
-    return {"nets": {n: len(p) for n, p in nets.items()}, "components": len(owner)}
+    cell = ly.cell(top)
+    bbox = cell.dbbox()
+    placed = {block["id"]: block["placed_cell_name"] for block in placed_blocks}
+    block_count = assert_blocks_disjoint(top, ly, cell, placed)
+
+    def pin_at(layer, point):
+        x, y = point
+        return x, y, layer
+
+    probe_nets = [{"net": net, "pins": [(layer, (x, y)) for layer, x, y in points]}
+                  for net, points in nets.items()]
+    _, root_at = metal_components(ly, cell)
+    connectivity = assert_nets_connected(top, probe_nets, pin_at, root_at)
+    return {
+        "metal_connectivity": {
+            "nets": {net: len(points) for net, points in nets.items()},
+            "components": connectivity["components"],
+        },
+        "bbox_um": {"x0": bbox.left, "y0": bbox.bottom, "x1": bbox.right, "y1": bbox.top},
+        "placement": {"blocks": block_count, "overlaps": 0},
+    }
 
 
 def inst_box(gds, top, prefix):
@@ -335,11 +347,10 @@ def build_pad_esd(out):
         nets[f"pad{l}"].append((TM2, x0 + 20.0, 76.0))
         x0_, y0_, x1_, y1_ = inst_box(gds, cell, f"Rs{l}__")
         nets[f"c{l}"] = [(M1, x0_ + 0.2, (y0_ + y1_) / 2)]     # seam resistor A: core side, own net
-    connectivity = check_pad_cell(gds, cell, nets)
     return {"cell": cell, "blocks": len(blocks), "pins": [p["net"] for p in pins],
             "routed": "pad nets (resistor B, both diode PAD spines, bondpad) + vdd/vss rails",
             "pad_stack_vias": strapped, "rail_vias": rails,
-            "metal_connectivity": connectivity, "bbox_um": res.get("bbox_um")}
+            **check_pad_cell(gds, cell, nets, res["blocks"])}
 
 
 def build_rx_term_pad(out):
@@ -375,11 +386,10 @@ def build_rx_term_pad(out):
         nets["vcm"].append((M1, x1_ - 0.2, (y0_ + y1_) / 2))
         x0_, y0_, x1_, y1_ = inst_box(gds, cell, f"Rs{l}__")
         nets[f"in{l}"] = [(M1, x1_ - 0.2, (y0_ + y1_) / 2)]    # series resistor B: its own net
-    connectivity = check_pad_cell(gds, cell, nets)
     return {"cell": cell, "blocks": len(blocks), "pins": [p["net"] for p in pins],
             "routed": "padp/padn, vcm, vdd, vss drawn; inp/inn are single-terminal cell ports",
             "pad_net_vias": pad_bus, "rail_vias": rails,
-            "metal_connectivity": connectivity, "bbox_um": res.get("bbox_um")}
+            **check_pad_cell(gds, cell, nets, res["blocks"])}
 
 
 def main():

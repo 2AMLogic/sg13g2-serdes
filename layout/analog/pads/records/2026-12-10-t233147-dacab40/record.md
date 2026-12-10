@@ -21,10 +21,15 @@ is now drawn connected.
 
 | Check | pad_esd | rx_term_pad |
 |---|---|---|
+| Hierarchical bbox from the routed GDS (x0, y0, x1, y1 in µm) | (−20.0, 0.0, 160.0, 137.055) | (−4.24, −2.0, 84.98, 67.05) |
+| Placed block overlap check | 8 disjoint blocks | 8 disjoint blocks |
 | Drawn metal read back from GDS (`check_pad_cell`) | 6 nets on 6 components, no open, no short | 7 nets on 7 components, no open, no short |
 | `klt drc --deck sg13g2` | clean, 0 violations | clean, 0 violations |
 | `klt extract --deck sg13g2` devices | 2 dantenna, 2 dpantenna, 2 rsil | 2 dantenna, 2 dpantenna, 4 rsil |
 | Extracted nets | dantenna a=`vss` c=`padp`/`padn`; dpantenna a=`padp`/`padn` c=`vdd`; rsil `cp-padp`, `cn-padn` | same diodes; rsil `padp-vcm`, `padn-vcm`, `padp-inp`, `padn-inn` |
+
+In `summary.json`, `metal_connectivity.nets` counts metal probe points per net. The
+extraction reports list the recognized device terminals and their nets.
 
 GDS SHA-256: `pad_esd.gds` `22bf1cdcc8b40a73178d27b2b69c63a05e870f0d4d8ef03c74f6e4fd91ef6491`,
 `rx_term_pad.gds` `f620fecd3b3a4632daff924ef275d9f5d50f747475de8bea0938e836ddeadc4c`.
@@ -34,6 +39,8 @@ GDS SHA-256: `pad_esd.gds` `22bf1cdcc8b40a73178d27b2b69c63a05e870f0d4d8ef03c74f6
 - LVS was **not run** (#27/#128 own it). The extraction table above is read against the
   netlists by hand, not an LVS verdict. The `vss` net is the substrate net in the deck's
   extraction.
+- Extraction reports two disconnected Metal1 clusters inside the `diodevss_2kv` instances
+  of each cell. Their bounds match the clusters in the 2026-11-12 record.
 - No capacitance or 5 GHz claim is made (#94). `extract-*.json` carry `--parasitics` totals
   for the whole cell now that the rails are drawn; they are not the pad-net figure of the
   2026-11-12 record and must not be compared with it.
