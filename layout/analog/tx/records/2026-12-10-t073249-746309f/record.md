@@ -16,10 +16,10 @@ box:
 |---|---|---|
 | `tx_lvl_cml2cmos` | `(0.5,-6.5;2.0,-4.0)` | `(0.47,-6.53;2.03,-3.97)` |
 | `ffe_en` | `(0.5,-6.5;2.0,-4.0)` | `(0.47,-6.53;2.03,-3.97)` |
-| `bias` | `(-5.0,-16.5;-3.5,-14.0)` | `(-5.05,-16.55;-3.45,-13.95)` |
-| `predriver` | `(-6.5,-18.75;-5.0,-16.25)` | `(-6.55,-18.8;-4.95,-16.2)` |
+| `bias` | `(-5.0,-16.5;-3.5,-14.0)` | `(-5.03,-16.53;-3.47,-13.97)` |
+| `predriver` | `(-6.5,-18.75;-5.0,-16.25)` | `(-6.53,-18.78;-4.97,-16.22)` |
 | `driver_ffe` | `(125.15,-28.0;126.65,-25.5)` | `(125.12,-28.03;126.68,-25.47)` |
-| `mux2to1_cml` | `(-3.25,-7.5;-1.75,-5.0)` | `(-3.3,-7.55;-1.7,-4.95)` |
+| `mux2to1_cml` | `(-3.25,-7.5;-1.75,-5.0)` | `(-3.28,-7.53;-1.72,-4.97)` |
 
 ## Body-tie strap (issue #359)
 
@@ -40,7 +40,7 @@ tie is unchanged: the same foundry run reports nothing on a bare one. The
 curated reports are unchanged too: every cell's `drc.report.json` and
 `lvs.report.json` equal the superseded record's modulo the input hashes, so the
 tie derivation reads the strap as before and `psd.space.1` (0.31 um) is clear:
-the nearest other implant, gate, diffusion or well is 3.97 um (`ffe_en`) to
+the nearest other implant, gate, diffusion or well is 4.43 um (`ffe_en`) to
 25.47 um (`driver_ffe`) from a strap's pSD.
 
 ## Evidence

@@ -14,7 +14,7 @@ it only the pSD box:
 | Cell | Strap Activ, um | Strap pSD, um |
 |---|---|---|
 | `lvl_cml2cmos` | `(0.5,-6.5;2.0,-4.0)` | `(0.47,-6.53;2.03,-3.97)` |
-| `latch_cml` | `(5.775,-12.42;5.925,-9.92)` | `(5.772,-12.45;5.928,-9.89)` |
+| `latch_cml` | `(57.75,-12.42;59.25,-9.92)` | `(57.72,-12.45;59.28,-9.89)` |
 | `clk_buf_quad` | `(20.05,-12.42;21.55,-9.92)` | `(20.02,-12.45;21.58,-9.89)` |
 
 `ctle.gds` carries no tie strap and is byte-identical to the superseded
