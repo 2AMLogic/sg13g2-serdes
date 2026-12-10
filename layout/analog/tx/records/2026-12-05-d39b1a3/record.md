@@ -125,7 +125,7 @@ and pins only, no routing, no DRC/LVS claim.
 and the core-to-pad seam stay with #127; partition-level LVS stays with #128.
 No claim that T1 item 4 (analog) is met.
 
-## Erratum (2026-12-10, issue #359)
+## Erratum (2026-12-10, PR #365)
 
 Every DRC `clean` above and in this record's `drc.report.json` files is a `klt
 drc --deck sg13g2` verdict and held only under that curated deck, which
@@ -139,7 +139,7 @@ overlap of Cont on pSD-Activ, 0.09 um; 2 markers): re-measured 2026-12-10, 4 +
 CMOS cells among them (`LU.b`), tracked in #363.
 
 The original text and the reports above are left as written. The strap now
-draws its pSD 0.03 um outside its Activ (commit 746309f), and the records
+draws its pSD 0.03 um outside its Activ (commit 746309f, PR #365), and the records
 `layout/analog/rx/records/2026-12-10-t073213-746309f` and
 `layout/analog/tx/records/2026-12-10-t073249-746309f` re-record these cells
 with a `foundry-drc.report.json` beside the curated reports: `pSD.c1` and
