@@ -35,18 +35,29 @@ _UM_SCALE = {"u": 1.0, "n": 1e-3, "m": 1e3, "": 1e6}   # suffix -> um per unit; 
 # tap_nplus nSD (7,0) on Activ inside an NWell is a well tie. These helpers
 # draw that geometry directly, on-grid, sized from the same curated-deck rules
 # `klt drc --deck sg13g2` checks.
+#
+# The curated deck does not check the implant against the diffusion it marks
+# (pSD.c1 / Cnt.g2 are among its "not transcribed" rules,
+# 2AMLogic/klayout-tools#7640), so a substrate strap drawn with its pSD
+# coincident with the Activ is `clean` there and fails both rules under the
+# foundry's own deck, IHP-Open-PDK v0.3.0 `run_drc.py` (issue #359). The strap
+# is sized from both decks, and the routed cells are run through the foundry
+# deck as well (scripts/analog-foundry-drc.sh).
 # ---------------------------------------------------------------------------
 DBU = 1000                                    # dbu per um (klt sg13g2 deck)
 L_ACTIV, L_CONT = (1, 0), (6, 0)
 L_PSD, L_NSD, L_NWELL = (14, 0), (7, 0), (31, 0)
 L_M1, L_M1_LBL = (8, 0), (8, 25)
-# Curated-deck rule floors (klayout_tools.decks.sg13g2.DECK at klt 0.9.0),
-# in um. The tie geometry is sized from these so `klt drc` sees legal shapes
-# by construction rather than by luck.
+# Rule floors in um. The tie geometry is sized from these so each deck sees
+# legal shapes by construction rather than by luck: the curated deck's
+# (klayout_tools.decks.sg13g2.DECK at klt 0.9.0) and, where it transcribes no
+# rule, the foundry deck's (IHP-Open-PDK v0.3.0 rule_decks/feol).
 R_CONT = 0.16              # cont.width.1: fixed square
 R_CONT_S = 0.18
 R_ACTIV_ENC_CONT = 0.07
 R_NWELL_ENC_NACT = 0.24    # nwell.enclosing.nactiv.1 (well tie)
+R_PSD_ENC_PACT = 0.03      # foundry pSD.c1: pSD enclosure of P+Activ in PWell (the foundry ptap's own value)
+R_PSD_ENC_CONT = 0.09      # foundry Cnt.g2: pSD overlap of Cont on pSD-Activ
 
 
 def _g(v):
@@ -62,8 +73,10 @@ def _d(v):
 def draw_tie_strap(ly, cell, kind, x0, y0, w, h, net, port_name):
     """Draw one body-tie strap into `cell` (a klayout.db layout, um coords).
 
-    kind "sub": Activ + pSD + Cont + Metal1 -- a substrate tie; the caller
-    must keep it outside every NWell (asserted later on the composed layout).
+    kind "sub": Activ + pSD + Cont + Metal1 -- a substrate tie, its pSD the
+    Activ box enlarged by R_PSD_ENC_PACT (the foundry pSD.c1 floor, which the
+    curated deck does not check); the caller must keep it outside every NWell
+    (asserted later on the composed layout).
     kind "well": Activ + nSD inside its own NWell + Cont + Metal1 -- a well
     tie; the caller merges this NWell with the pfet wells (overlay_nwell_merge).
 
@@ -79,14 +92,19 @@ def draw_tie_strap(ly, cell, kind, x0, y0, w, h, net, port_name):
         ("act", L_ACTIV), ("psd", L_PSD), ("nsd", L_NSD), ("nw", L_NWELL),
         ("cont", L_CONT), ("m1", L_M1), ("lbl", L_M1_LBL))}
     cell.shapes(lay["act"]).insert(act)
-    cell.shapes(lay["psd" if kind == "sub" else "nsd"]).insert(act)
-    if kind == "well":
+    if kind == "sub":
+        e = _d(R_PSD_ENC_PACT)
+        cell.shapes(lay["psd"]).insert(act.enlarged(e, e))
+    else:
+        cell.shapes(lay["nsd"]).insert(act)
         m = _g(R_NWELL_ENC_NACT + 0.01)
         cell.shapes(lay["nw"]).insert(act.enlarged(_d(m), _d(m)))
-    # Contact centres, one grid step inside the 0.07 um Activ enclosure floor
-    # on both ends, so the 10 nm snap can never shave the enclosure below it
-    # (activ.enclosing.cont.1; the first scratch build stuck out 10 nm).
-    m = R_ACTIV_ENC_CONT + 0.01
+    # Contact centres, one grid step inside the stricter of the two enclosure
+    # floors on both ends -- Activ around the Cont (activ.enclosing.cont.1,
+    # 0.07 um) and pSD around the Cont (foundry Cnt.g2, 0.09 um less the pSD
+    # overhang) -- so the 10 nm snap can never shave an enclosure below its
+    # floor (the first scratch build stuck out 10 nm).
+    m = max(R_ACTIV_ENC_CONT, R_PSD_ENC_CONT - R_PSD_ENC_PACT) + 0.01
     n = max(1, min(int((h - 2 * m - R_CONT) / (R_CONT + R_CONT_S + 0.02)) + 1, 12))
     if n > 1:
         step = (h - 2 * m - R_CONT) / (n - 1)

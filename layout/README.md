@@ -52,8 +52,11 @@
   analog route plans" below) and is DRC clean + LVS match per record;
   `latch_cml` and `clk_buf_quad` (issue #127) also compose from explicit
   plans: DRC clean, no LVS verdict at the pin (no engine extracts
-  `npn13G2`), held to the plan gates instead. `ctle` is still placed and
-  labelled, intra-cell routing partial, nets with an HBT terminal left
+  `npn13G2`), held to the plan gates instead. That `clean` is the curated
+  deck's verdict: from `records/2026-12-10-t073213-746309f/` each routed cell
+  also carries the IHP foundry deck's report (issue #359, see "The foundry
+  rule deck" below). `ctle` is still placed and labelled, intra-cell routing
+  partial, nets with an HBT terminal left
   unrouted (#26). Evidence:
   `manifests/evidence/item2.rx.json`.
 - `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113):
@@ -85,13 +88,15 @@
   `tx_lvl_cml2cmos` (issue #199) and `ffe_en` (issue #127) — CMOS — and
   `bias`, `predriver`, `driver_ffe` and `mux2to1_cml` (issue #127) — HBT —
   compose from explicit per-net route plans (see "Per-cell analog route
-  plans" below). All six are DRC clean per record; the CMOS pair is also LVS
-  match, the four HBT cells have no LVS verdict at the pin (no engine
-  extracts `npn13G2`) and are held to the three plan gates instead. Nothing
+  plans" below). All six are DRC clean per record under the curated deck (from
+  `records/2026-12-10-t073249-746309f/` each also carries the IHP foundry
+  deck's report, issue #359); the CMOS pair is also LVS match, the four HBT
+  cells have no LVS verdict at the pin (no engine extracts `npn13G2`) and are
+  held to the plan gates instead. Nothing
   is shelf-packed any more (#26, #27 own the partition-level checks).
-  `records/<date>-<sha>/` is append-only; `scripts/tx-core-regen.sh` re-runs
-  into a new record and `scripts/analog-lvs-regen.sh tx` adds the per-cell
-  evidence. Attestation: `manifests/evidence/item2.analog-tx-core.json`.
+  `records/<date>-t<HHMMSS>-<sha>/` is append-only; `scripts/tx-core-regen.sh`
+  re-runs into a new record and `scripts/analog-lvs-regen.sh tx` adds the
+  per-cell evidence. Attestation: `manifests/evidence/item2.analog-tx-core.json`.
 - `analog/hbt-recognition/` — routing-independent `npn13G2` recognition
   probe (#196): `klt lvs` (curated deck and the pinned `klayout-runset`)
   and `klt extract` (curated) on the bare PDK cell and the smallest placed
@@ -185,6 +190,28 @@ passed it.
 `hbt_terminal_bridges` makes the terminals routable first (recipe step 2).
 The record carries scratch negative controls for both gates and for DRC.
 
+### The foundry rule deck (issue #359)
+
+A per-cell `clean` above is a `klt drc --deck sg13g2` verdict. The curated deck
+derives a body tie from pSD on Activ and transcribes none of the foundry's
+implant-enclosure rules, so the substrate-tie strap was `clean` there with its
+pSD coincident with its Activ while the PDK's own deck (IHP-Open-PDK v0.3.0
+`libs.tech/klayout/tech/drc/run_drc.py`) failed it on `pSD.c1` (0.03 um pSD
+enclosure of P+Activ; 4 markers) and `Cnt.g2` (0.09 um pSD overlap of Cont; 2)
+-- in every earlier record that draws the strap, each of which now carries an
+`Erratum` (the last of them: `2026-12-10-t062418-3d7836c`, RX, and
+`2026-12-10-t021848-478e969`, TX). The strap draws its pSD 0.03 um outside its
+Activ, and `scripts/analog-foundry-drc.sh` runs the foundry deck on every
+routed cell (`run_drc.py --run_mode=flat --no_density --mp=1`) into
+`<cell>/foundry-drc.report.json`: each marker with its rule, deck and
+geometry, the main table and the `sg13g2_maximal` runset counted apart. The
+newest records, `2026-12-10-t073213-746309f` (RX) and
+`2026-12-10-t073249-746309f` (TX), show `pSD.c1` and `Cnt.g2` at 0 on all nine
+routed cells and are still not foundry-clean everywhere: the main table's
+`LU.b` (latch-up tie distance) and `3.1 <layer>_Offgrid` markers on the CMOS
+cells are tracked in #363. A foundry-deck report is bound to its GDS by hash
+inside the report; no freshness axis re-checks that binding.
+
 The recipe for the next cell (what worked, in order):
 
 1. **Floorplan**: two rows of `klt gen` device blocks in columns — nfets in
@@ -192,9 +219,11 @@ The recipe for the next cell (what worked, in order):
    trunk on each side of the rows; long passives above/below the trunks.
    Body ties: `layout_common.draw_tie_strap` draws the pSD/nSD-marked Activ
    the curated deck derives substrate/well ties from (mos_array has no bulk
-   port at klt 0.9.0), and `overlay_nwell_merge` merges the pfet wells with
-   the well-tie strap; `assert_ties` fails the build if a tie sits on the
-   wrong side of a well. An inverter's shared gate: `mos_array` draws the gate
+   port at klt 0.9.0), the substrate tie's pSD enclosing its Activ by 0.03 um
+   as the foundry deck requires (issue #359), and `overlay_nwell_merge` merges
+   the pfet wells with the well-tie strap; `assert_ties` fails the build if a
+   tie sits on the wrong side of a well. An inverter's shared gate: `mos_array`
+   draws the gate
    pad at the device top, so between an nfet and the pfet above it the gate
    net would have to detour around the pfet's S/D landings; place the pfet
    with gen-compose `orientation: mirror_y` (as `ffe_en` does) and the two
@@ -255,6 +284,8 @@ The recipe for the next cell (what worked, in order):
    `scripts/analog-lvs-regen.sh` (DRC + LVS into the record; a cell listed in
    `ANALOG_DRC_CELLS` -- an HBT cell, until an engine at the pin extracts
    `npn13G2` -- is gated on DRC alone and keeps its LVS run for information),
+   then `scripts/analog-foundry-drc.sh` (the IHP foundry deck per cell, into
+   the same record; exit 1 on a body-tie rule, `pSD.c1` or `Cnt.g2`),
    then the negative controls on scratch copies (never committed as evidence),
    then `scripts/check-analog-lvs-fresh.sh`. For a cell without an LVS
    verdict, run the drawn-metal gate's negative controls on scratch copies
@@ -271,7 +302,7 @@ The recipe for the next cell (what worked, in order):
 
 ## DRC, T1 item 3 (#26)
 
-`klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`, KLayout 0.30.13; the report records `klayout_version_mismatch: true`), curated engine, deck content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`, run on each partition's committed GDS. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement.
+`klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`, KLayout 0.30.13; the report records `klayout_version_mismatch: true`), curated engine, deck content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`, run on each partition's committed GDS. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement. The deck's coverage has known gaps: it transcribes no pSD-enclosure rule (`pSD.c1`, `Cnt.g2`; 2AMLogic/klayout-tools#7640), which let every routed cell's body-tie strap fail the PDK's own deck while its per-cell report read `clean` (issue #359, "The foundry rule deck" above).
 
 | Partition | Report | status | violations |
 |---|---|---|---|
