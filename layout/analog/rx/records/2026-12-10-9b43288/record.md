@@ -55,3 +55,23 @@ LVS is #128.
 Generator change outside the plan: `Plan`, `P`, `parse`, `gen_params` and
 `klt_on_path` moved from `tx/gen_tx_core.py` to `layout_common.py` so both
 generators share them; the TX cells are unchanged in behaviour.
+
+## Erratum (2026-12-10, issue #359)
+
+Every DRC `clean` above and in this record's `drc.report.json` files is a `klt
+drc --deck sg13g2` verdict and held only under that curated deck, which
+transcribes none of the foundry's implant-enclosure rules. Under the PDK's own
+deck (IHP-Open-PDK v0.3.0 `run_drc.py`, main table, `--run_mode=flat
+--no_density --mp=1`) the substrate-tie strap this record draws in `latch_cml`
+and `lvl_cml2cmos` -- pSD coincident with its Activ -- fails `pSD.c1` (min. pSD
+enclosure of P+Activ in PWell, 0.03 um; 4 markers) and `Cnt.g2` (min. pSD
+overlap of Cont on pSD-Activ, 0.09 um; 2 markers): re-measured 2026-12-10, 4 +
+2 on each cell named. The same run reports further main-table markers on the
+CMOS cells among them (`LU.b`), tracked in #363.
+
+The original text and the reports above are left as written. The strap now
+draws its pSD 0.03 um outside its Activ (commit 746309f), and the records
+`layout/analog/rx/records/2026-12-10-t073213-746309f` and
+`layout/analog/tx/records/2026-12-10-t073249-746309f` re-record these cells
+with a `foundry-drc.report.json` beside the curated reports: `pSD.c1` and
+`Cnt.g2` at 0.
