@@ -749,6 +749,55 @@ def assert_plan_followed(cell, nets, res):
         raise AssertionError(f"{cell}: explicit route plan not followed: " + "; ".join(bad))
 
 
+def assert_blocks_disjoint(cell, ly, top, placed):
+    """Raise unless no two placed blocks' drawn geometry overlaps; -> the block count.
+
+    Two device bodies drawn over each other are a short between whatever
+    nets they carry, and nothing else in the generator or the deck sees it:
+    the metal gate reads conductors only, and a resistor body sits on layers
+    the curated deck has no rule for (the first `clk_buf_quad` plan placed
+    two loads of different chains over each other; every gate, `klt drc` and
+    the PDK's own rule deck passed it). Read back from the composed GDS:
+    every direct child cell of `top` is one placed block (`placed`: block id
+    -> its placed cell name); on every drawing layer (datatype 0 -- pins and
+    labels are not geometry) the merged shapes of two blocks must not share
+    a positive area. Blocks of one net are not exempt: two devices never
+    share drawn geometry.
+    """
+    import klayout.db as kdb
+    index_of = {c.name: c.cell_index() for c in ly.each_cell()}
+    missing = sorted(name for name in placed.values() if name not in index_of)
+    if missing:
+        raise AssertionError(f"{cell}: no placed cell {missing} in the composed GDS")
+    by_index = {index_of[name]: b for b, name in placed.items()}
+    shapes, drawn = {}, {}
+    for inst in top.each_inst():
+        index = inst.cell_index
+        if index not in by_index or inst.is_regular_array() or inst.is_complex():
+            raise AssertionError(f"{cell}: a placed block is not one plain instance (cell index {index})")
+        trans = inst.trans
+        for li in ly.layer_indexes():
+            if ly.get_info(li).datatype != 0:
+                continue
+            if (index, li) not in shapes:
+                shapes[(index, li)] = kdb.Region(ly.cell(index).begin_shapes_rec(li)).merged()
+            if not shapes[(index, li)].is_empty():
+                drawn.setdefault(by_index[index], {})[ly.get_info(li)] = \
+                    shapes[(index, li)].transformed(trans)
+    bad = []
+    names = sorted(drawn)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            for info in sorted(set(drawn[a]) & set(drawn[b]), key=lambda i: (i.layer, i.datatype)):
+                overlap = drawn[a][info] & drawn[b][info]
+                if not overlap.is_empty():
+                    bad.append(f"{a} and {b} overlap on {info.layer}/{info.datatype} "
+                               f"over {overlap.area() * DBU ** -2:.3f} um^2")
+    if bad:
+        raise AssertionError(f"{cell}: placed blocks overlap: " + "; ".join(bad))
+    return len(placed)
+
+
 def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
                         nwell_merge_boxes, default_route=None,
                         expect_ties=(1, 1), expect_wells=1, subckt=None):
@@ -775,14 +824,15 @@ def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
     subckt: the cell's {ports, devs} as parsed from the netlist; when given,
         assert_plan_is_netlist runs first, so a plan that is not the netlist
         is refused before anything is composed.
-    After gen-compose two gates read the composed GDS back before it is
+    After gen-compose the gates read the composed GDS back before it is
     rewritten in place: the legs drawn are the legs planned
     (assert_plan_followed), the tie / merged-well invariants hold with the
-    expected counts (a dropped tie or a split well is never published), and
+    expected counts (a dropped tie or a split well is never published), no
+    two placed blocks' drawn geometry overlaps (assert_blocks_disjoint), and
     the drawn metal is the net list (assert_nets_connected: no open, no
     short). The response carries the netlist digest as `netlist_plan`, the
-    tie counts as `body_ties` and the connectivity digest as
-    `metal_connectivity`.
+    tie counts as `body_ties`, the block count as `placement` and the
+    connectivity digest as `metal_connectivity`.
     """
     import klayout.db as kdb
     plan_digest = assert_plan_is_netlist(cell, subckt["ports"], subckt["devs"], nets, pins) \
@@ -839,6 +889,8 @@ def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
     if nwell_polys != expect_wells:
         raise AssertionError(f"{cell}: merged NWell has {nwell_polys} polygon(s), "
                              f"expected {expect_wells} (a split well floats a pfet body)")
+    res["placement"] = {"blocks": assert_blocks_disjoint(
+        cell, ly, top, {b["id"]: b["placed_cell_name"] for b in res["blocks"]}), "overlaps": 0}
 
     def pin_at(block, port):
         pos = composed_pin(block, port, reports, origins, orient[block])
@@ -881,6 +933,7 @@ def routed_cell_summary(cell, n_devices, nets, pins, res):
             "nets_pin_only": [n["net"] for n in nets if len(n["pins"]) < 2],
             "legs": route_plan_summary(res),
             "body_ties": res.get("body_ties"),
+            "placement": res.get("placement"),
             "metal_connectivity": res.get("metal_connectivity"),
             "pins_labelled": [p["net"] for p in pins],
             "ports_without_pin": []}

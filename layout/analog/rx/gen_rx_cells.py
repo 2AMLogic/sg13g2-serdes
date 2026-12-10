@@ -3,30 +3,29 @@
 
 Netlist-driven: devices and nets are read from design/rx/netlists/rx_top.spice.
 Each device becomes a `klt gen` block (npn13G2 -> bjt_array, sg13_lv_* ->
-mos_array, plain R -> res_array, cap_cmim -> cap_array); each subckt is then
-placed with `klt gen-compose` (explicit placement), its internal nets are
-routed where gen-compose can route them, and each subckt port is labelled on a
-device terminal carrying that net (`pins[]`).
+mos_array, plain R -> res_array, cap_cmim -> cap_array). `latch_cml`,
+`clk_buf_quad` and `lvl_cml2cmos` compose from an explicit per-net route plan
+(issue #127); `ctle` is placed with `klt gen-compose` (explicit placement),
+its internal nets routed where gen-compose can route them. Each subckt port is
+labelled on a device terminal carrying that net (`pins[]`).
 
 Usage: gen_rx_cells.py OUTDIR      (needs `klt` + PDK on PATH/env: source scripts/env.sh)
 
 Nothing here claims DRC, LVS, extraction or matching verification.
 """
-import json, os, re, sys
+import json, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from layout_common import (parse_subckts, run_klt as run, um,
                            compose_routed_cell, default_tie_blocks, routed_cell_summary,
-                           bbox_um, scrub_host_paths, call_nodes, klt_on_path, Plan, P)
+                           bbox_um, scrub_host_paths, call_nodes, klt_on_path, Plan, P, hbt_width)
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 NETLIST = os.path.join(REPO, "design/rx/netlists/rx_top.spice")
 CELLS = ["ctle", "latch_cml", "clk_buf_quad", "lvl_cml2cmos"]
 PDK = "ihp-sg13g2"
-SPACING = 3.0      # um between placed device blocks
+SPACING = 3.0      # um between placed device blocks (the placed-only cell)
 ROUTE = {"layer_role": "metal3", "width_um": 0.2}
-# clk_buf_quad: row = one chain; Q chain is a pure translation of the I chain, and
-# the b half of each differential pair is the mirror_x image of the a half.
 
 
 def kv(tokens):
@@ -354,7 +353,123 @@ def build_latch_routed(spec, out):
     return routed_cell_summary("latch_cml", len(pl.spec["devs"]), nets, pins, res)
 
 
+CLK_GAP = 6.0         # um between the two HBTs of one pair
+CLK_PITCH = 14.0      # um between stage 1 and stage 2 of a chain
+CLK_CHAIN_GAP = 12.5  # um between the I chain's b blocks and the Q chain's a blocks
+CLK_LANE = 2.4        # um from an HBT row's outer edge to its m lane
+CLK_TAIL_DROP = 4.0   # um from a row's bottom to the top of its tail resistor
+CLK_TAIL_A = 1.0      # the emitter drop passes this far east of the tail's A pad
+CLK_VSS = 2.4         # um from a gap's centre to the vss vertical in it
+CLK_LOAD_RISE = 4.0   # um from stage 2's top to the bottom of the outer loads
+CLK_LOAD_TAP = 0.5    # um from a load's B pad to the vertical it joins
+CLK_LOAD_STEP = 1.2   # um between the outer load row and the inner one
+#: per chain: its letter in the device names, its two clock inputs and its
+#: two outputs (netlist port names; assert_plan_is_netlist checks them).
+CLK_CHAINS = (("i", "ck0", "ck180", "b180", "b0"), ("q", "ck90", "ck270", "b270", "b90"))
+
+
+def build_clk_buf_routed(spec, out):
+    """Compose clk_buf_quad from an explicit plan (issue #127).
+
+    Floorplan: two chains, I at the west and Q a pure translation of it at
+    the east; each is two rows of one differential pair (`XQa | XQb`), stage
+    1 below stage 2 and both centred on one x; each tail resistor below the
+    gap between its pair; the four loads above the rows, the outer pair
+    (`RL*1a`, `RL*1b`) beside the m lanes and the inner pair (`RL*2a`,
+    `RL*2b`) beside stage 2's collector verticals, the b side the mirror
+    image of the a side. Planes: metal2 = the emitter nets (the pair's
+    emitters joined across the gap, one drop to the tail), the m lanes (stage
+    1's collectors up to stage 2's bases and to their loads) and the stage 2
+    collectors (one node on the C bridge, up its north stub to the loads);
+    metal3 = vdd (one trunk through the loads' vdd pads) and vss (a vertical
+    in each chain's gap with one leg at every tail's vss pad). No two metal2
+    nets cross, and neither metal3 run meets another. The clock inputs are
+    single base terminals labelled on their device port; the outputs are
+    labelled on stage 2's west / east collector port, vdd on a load and vss
+    on the tie strap.
+    """
+    pl = Plan("clk_buf_quad", plan_spec(spec), out)
+    nd = {d["name"]: d["nodes"] for d in pl.spec["devs"]}
+    w = hbt_width(2)
+    for c, *_ in CLK_CHAINS:
+        for s in (1, 2):
+            qa, qb, rt, la, lb = (f"XQ{c}{s}a", f"XQ{c}{s}b", f"Rt{c}{s}", f"RL{c}{s}a", f"RL{c}{s}b")
+            assert nd[qa][2] == nd[qb][2] == nd[rt][0] and nd[rt][1] == "vss", (qa, qb, rt)
+            assert nd[la][0] == nd[lb][0] == "vdd" and nd[la][1] == nd[qa][0] and nd[lb][1] == nd[qb][0], (la, lb)
+            if s == 2:
+                assert nd[qa][1] == nd[f"XQ{c}1a"][0] and nd[qb][1] == nd[f"XQ{c}1b"][0], (qa, qb)
+            stubs = (0,) if s == 2 else ()
+            pl.dev(qa, north=stubs)
+            pl.dev(qb, north=stubs)
+            pl.dev(rt)
+            pl.dev(la)
+            pl.dev(lb, orient="mirror_x")
+    pl.ties(well=False)
+    r_rep = pl.reports["Rti1"]
+    rw, rh, ra = r_rep["bbox_um"]["x1"], r_rep["bbox_um"]["y1"], r_rep["ports"][0]["x_um"]
+    nets, vss_legs, vss_pins, vdd_legs, vdd_pins, pins = [], [], [P("TIE_VSS", "TAP")], [], [], []
+    for ci, (c, ck_a, ck_b, out_a, out_b) in enumerate(CLK_CHAINS):
+        X = round(ci * (2 * w + CLK_GAP + CLK_CHAIN_GAP), 3)
+        xc = round(X + w + CLK_GAP / 2, 3)
+        for s in (1, 2):
+            qa, qb, rt = f"XQ{c}{s}a", f"XQ{c}{s}b", f"Rt{c}{s}"
+            Y = (s - 1) * CLK_PITCH
+            pl.place(qa, X, Y)
+            pl.place(qb, round(X + w + CLK_GAP, 3), Y)
+            pl.place(rt, round(xc - ra - CLK_TAIL_A, 3), round(Y - CLK_TAIL_DROP - rh, 3))
+            e, t, b = pl.pin(qa, "E_X")[1], pl.pin(rt, "R0_A")[1], pl.pin(rt, "R0_B")[1]
+            nets.append({"net": nd[qa][2], "layer_role": "metal2",
+                         "pins": [P(qa, "E_X"), P(qb, "E_W"), P(rt, "R0_A")],
+                         "legs": [{"a": P(qa, "E_X"), "b": P(qb, "E_W")},
+                                  {"a": P(qa, "E_X"), "b": P(rt, "R0_A"),
+                                   "waypoints_um": [[xc, e], [xc, t]]}]})
+            vss_pins.append(P(rt, "R0_B"))
+            vss_legs.append({"a": P("TIE_VSS", "TAP"), "b": P(rt, "R0_B"),
+                             "waypoints_um": [[round(xc + CLK_VSS, 3), b]]})
+        q1a, q1b = f"XQ{c}1a", f"XQ{c}1b"
+        y1 = round(pl.box(f"XQ{c}2a")[3] + CLK_LOAD_RISE, 3)
+        y2 = round(y1 + CLK_LOAD_STEP, 3)
+        for sb, ln, c_end, b_end in (("a", round(X - CLK_LANE, 3), "C_W", "B_W"),
+                                     ("b", round(X + 2 * w + CLK_GAP + CLK_LANE, 3), "C_X", "B_X")):
+            q1, q2, rl1, rl2 = f"XQ{c}1{sb}", f"XQ{c}2{sb}", f"RL{c}1{sb}", f"RL{c}2{sb}"
+            x_end = pl.pin(q2, "C_N0")[0]
+            beside = lambda x: x - CLK_LOAD_TAP - rw if sb == "a" else x + CLK_LOAD_TAP
+            pl.place(rl1, round(beside(ln), 3), y1)
+            pl.place(rl2, round(beside(x_end), 3), y2)
+            c1, b2, l1, l2 = pl.pin(q1, c_end), pl.pin(q2, b_end), pl.pin(rl1, "R0_B"), pl.pin(rl2, "R0_B")
+            nets.append({"net": nd[q1][0], "layer_role": "metal2",
+                         "pins": [P(q1, c_end), P(q2, b_end), P(rl1, "R0_B")],
+                         "legs": [{"a": P(q1, c_end), "b": P(q2, b_end), "waypoints_um": [[ln, c1[1]], [ln, b2[1]]]},
+                                  {"a": P(rl1, "R0_B"), "b": P(q1, c_end), "waypoints_um": [[ln, l1[1]], [ln, c1[1]]]}]})
+            nets.append({"net": nd[q2][0], "layer_role": "metal2",
+                         "pins": [P(q2, c_end), P(q2, "C_N0"), P(rl2, "R0_B")],
+                         "legs": [{"a": P(q2, c_end), "b": P(q2, "C_N0"), "layer_role": "metal"},
+                                  {"a": P(rl2, "R0_B"), "b": P(q2, "C_N0"), "waypoints_um": [[x_end, l2[1]]]}]})
+            pins.append({"net": out_a if sb == "a" else out_b, "block": q2, "port": c_end})
+        nets += [{"net": ck_a, "layer_role": "metal2", "pins": [P(q1a, "B_W")], "legs": []},
+                 {"net": ck_b, "layer_role": "metal2", "pins": [P(q1b, "B_X")], "legs": []}]
+        pins += [{"net": ck_a, "block": q1a, "port": "B_W"}, {"net": ck_b, "block": q1b, "port": "B_X"}]
+        a1a, a2a, a2b, a1b = (pl.pin(f"RL{c}{s}{sb}", "R0_A") for s, sb in ((1, "a"), (2, "a"), (2, "b"), (1, "b")))
+        xa, xb = round(a1a[0] - 0.2, 3), round(a1b[0] + 0.2, 3)
+        vdd_legs += [{"a": P(f"RL{c}1a", "R0_A"), "b": P(f"RL{c}2a", "R0_A"), "waypoints_um": [[xa, a2a[1]]]},
+                     {"a": P(f"RL{c}2a", "R0_A"), "b": P(f"RL{c}2b", "R0_A")},
+                     {"a": P(f"RL{c}2b", "R0_A"), "b": P(f"RL{c}1b", "R0_A"),
+                      "waypoints_um": [[xb, a2b[1]], [xb, a1b[1]]]}]
+        if ci:
+            vdd_legs.append({"a": P("RLi1b", "R0_A"), "b": P(f"RL{c}1a", "R0_A")})
+        vdd_pins += [P(f"RL{c}{s}{sb}", "R0_A") for s in (1, 2) for sb in "ab"]
+    nets.append({"net": "vdd", "layer_role": "metal3", "pins": vdd_pins, "legs": vdd_legs})
+    pl.origins["TIE_VSS"] = {"x": round(w + CLK_GAP / 2 + CLK_VSS - 0.75, 3),
+                             "y": round(pl.box("Rti1")[1] - 8.0, 3)}
+    nets.append({"net": "vss", "layer_role": "metal3", "pins": vss_pins, "legs": vss_legs})
+    pins += [{"net": "vdd", "block": "RLi1a", "port": "R0_A"}, {"net": "vss", "block": "TIE_VSS", "port": "TAP"}]
+    res = pl.compose(nets, pins, expect_ties=(1, 0), expect_wells=0)
+    return routed_cell_summary("clk_buf_quad", len(pl.spec["devs"]), nets, pins, res)
+
+
 def build(cell, spec, out):
+    """Place and label a cell gen-compose cannot route (ctle): shelf-packed
+    rows, the nets without an HBT terminal left to its automatic search."""
     devs = [device(t) for t in spec["devs"]]
     work = os.path.join(out, cell)
     os.makedirs(work, exist_ok=True)
@@ -369,32 +484,18 @@ def build(cell, spec, out):
         order.append(name)
         for port, net in terms:
             nets.setdefault(net, []).append((name, port))
-    # placement: rows of devices; clk_buf_quad splits I / Q chains into two rows
-    if cell == "clk_buf_quad":
-        chain = lambda n: re.match(r"(?:XQ|RL|Rt)([iq])\d", n).group(1)
-        rows = [[n for n in order if chain(n) == c] for c in "iq"]
-    else:
-        rows, per = [], 6
-        rows = [order[i:i + per] for i in range(0, len(order), per)]
-    origins, orient, y = {}, {}, 0.0
+    # placement: rows of six device blocks
+    rows, per = [], 6
+    rows = [order[i:i + per] for i in range(0, len(order), per)]
+    origins, y = {}, 0.0
     for row in rows:
         x, h = 0.0, 0.0
         for n in row:
             bb = reports[n]["bbox_um"]
-            if cell == "clk_buf_quad" and n.endswith("b"):
-                # gen-compose "mirror_x" is the x -> -x flip (GDS m90), so the block
-                # occupies [origin - x1, origin - x0]; put the origin at the right edge
-                # of its slot, else the b device overlaps the a device (#26).
-                orient[n] = "mirror_x"
-                origins[n] = {"x": round(x + bb["x1"], 3), "y": round(y - bb["y0"], 3)}
-            else:
-                origins[n] = {"x": round(x - bb["x0"], 3), "y": round(y - bb["y0"], 3)}
+            origins[n] = {"x": round(x - bb["x0"], 3), "y": round(y - bb["y0"], 3)}
             x += bb["x1"] - bb["x0"] + SPACING
             h = max(h, bb["y1"] - bb["y0"])
         y += h + SPACING
-    for b in blocks:
-        if b["id"] in orient:
-            b["orientation"] = orient[b["id"]]
     port_nets = spec["ports"]
     conn, pins = [], []
     for net, pl in sorted(nets.items()):
@@ -416,7 +517,7 @@ def build(cell, spec, out):
     rp = os.path.join(work, "compose.request.json")
     json.dump(req, open(rp, "w"), indent=1)
     res = run(["klt", "gen-compose", rp, "--format", "json"])
-    return {"cell": cell, "devices": len(devs), "orientation": orient,
+    return {"cell": cell, "devices": len(devs), "orientation": {},
             "nets_routed": [n["net"] for n in res.get("nets", []) if n.get("routed")],
             "nets_unrouted": [{"net": n["net"], "reason": n.get("reason")}
                               for n in res.get("nets", []) if not n.get("routed")],
@@ -429,7 +530,8 @@ def main():
     os.makedirs(out, exist_ok=True)
     spice = parse_subckts(NETLIST)
     klt_on_path(os.path.join(os.path.dirname(sys.executable), "klt"))
-    routed = {"lvl_cml2cmos": build_lvl_routed, "latch_cml": build_latch_routed}
+    routed = {"lvl_cml2cmos": build_lvl_routed, "latch_cml": build_latch_routed,
+              "clk_buf_quad": build_clk_buf_routed}
     summary = [routed[c](spice[c], out) if c in routed else build(c, spice[c], out) for c in CELLS]
     # one stream holding all four cells (shared PDK sub-cells are merged by name)
     import klayout.db as kdb

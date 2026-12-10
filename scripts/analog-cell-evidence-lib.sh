@@ -15,7 +15,8 @@
 # cell whose evidence is missing fails the checks instead of leaving them; every
 # reference netlist is design/<partition>/netlists/<cell>.spice (analog_cell_ref).
 #
-# ANALOG_DRC_CELLS is the same for the routed HBT cells (issue #127): the same
+# ANALOG_DRC_CELLS is the same for the routed HBT cells (issue #127: tx bias,
+# predriver, driver_ffe, mux2to1_cml; rx latch_cml, clk_buf_quad): the same
 # entry shape, and analog_drc_verify instead of the LVS verdict, because `klt
 # lvs` at the pinned engine extracts no npn13G2 (layout/analog/hbt-recognition)
 # -- their LVS run is a mismatch by construction. It is still written into the
@@ -93,6 +94,7 @@ ANALOG_DRC_CELLS=(
   $'tx\tdriver_ffe\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}}'
   $'tx\tmux2to1_cml\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}}'
   $'rx\tlatch_cml\t{"anchor_top_level_pins": true, "combine_devices": true}'
+  $'rx\tclk_buf_quad\t{"anchor_top_level_pins": true, "combine_devices": true}'
 )
 
 analog_cell_ref() {  # analog_cell_ref <partition> <cell> -- the standalone reference netlist, repo-relative
