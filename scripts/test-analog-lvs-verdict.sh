@@ -43,7 +43,7 @@ cp "$CREC/$CELL.gds" "$REC/"
 cp "$SRC/design/rx/netlists/lvl_cml2cmos.spice" "$R/design/rx/netlists/"
 # the newest record's DRC-only cells (ANALOG_DRC_CELLS, issue #127) ride along as
 # stored evidence, so the rx pass reaches lvl_cml2cmos without regenerating them
-for RX_DRC_CELL in latch_cml clk_buf_quad; do
+for RX_DRC_CELL in ctle latch_cml clk_buf_quad; do
   cp "$CREC/$RX_DRC_CELL.gds" "$REC/" && cp -R "$CREC/$RX_DRC_CELL" "$REC/" \
     && cp "$SRC/design/rx/netlists/$RX_DRC_CELL.spice" "$R/design/rx/netlists/" || fail "cannot stage $RX_DRC_CELL"
 done

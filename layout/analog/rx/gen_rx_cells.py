@@ -3,11 +3,9 @@
 
 Netlist-driven: devices and nets are read from design/rx/netlists/rx_top.spice.
 Each device becomes a `klt gen` block (npn13G2 -> bjt_array, sg13_lv_* ->
-mos_array, plain R -> res_array, cap_cmim -> cap_array). `latch_cml`,
-`clk_buf_quad` and `lvl_cml2cmos` compose from an explicit per-net route plan
-(issue #127); `ctle` is placed with `klt gen-compose` (explicit placement),
-its internal nets routed where gen-compose can route them. Each subckt port is
-labelled on a device terminal carrying that net (`pins[]`).
+mos_array, plain R -> res_array, cap_cmim -> cap_array). Each cell composes
+from an explicit per-net route plan (issues #127 and #199). Each subckt port
+is labelled on a device terminal carrying that net (`pins[]`).
 
 Usage: gen_rx_cells.py OUTDIR      (needs `klt` + PDK on PATH/env: source scripts/env.sh)
 
@@ -24,8 +22,6 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 NETLIST = os.path.join(REPO, "design/rx/netlists/rx_top.spice")
 CELLS = ["ctle", "latch_cml", "clk_buf_quad", "lvl_cml2cmos"]
 PDK = "ihp-sg13g2"
-SPACING = 3.0      # um between placed device blocks (the placed-only cell)
-ROUTE = {"layer_role": "metal3", "width_um": 0.2}
 
 
 def kv(tokens):
@@ -467,62 +463,122 @@ def build_clk_buf_routed(spec, out):
     return routed_cell_summary("clk_buf_quad", len(pl.spec["devs"]), nets, pins, res)
 
 
-def build(cell, spec, out):
-    """Place and label a cell gen-compose cannot route (ctle): shelf-packed
-    rows, the nets without an HBT terminal left to its automatic search."""
-    devs = [device(t) for t in spec["devs"]]
-    work = os.path.join(out, cell)
-    os.makedirs(work, exist_ok=True)
-    reports, blocks, order, nets = {}, [], [], {}
-    for name, gen, params, terms in devs:
-        gds = os.path.join(work, f"{name}.gds")
-        rep = run(["klt", "gen", gen, "--pdk", PDK, "--params", json.dumps(params),
-                   "--cell-name", f"{cell}_{name}", "-o", gds, "--format", "json"])
-        rep["gds_path"] = gds
-        reports[name] = rep
-        blocks.append({"id": name, "generator_report": rep})
-        order.append(name)
-        for port, net in terms:
-            nets.setdefault(net, []).append((name, port))
-    # placement: rows of six device blocks
-    rows, per = [], 6
-    rows = [order[i:i + per] for i in range(0, len(order), per)]
-    origins, y = {}, 0.0
-    for row in rows:
-        x, h = 0.0, 0.0
-        for n in row:
-            bb = reports[n]["bbox_um"]
-            origins[n] = {"x": round(x - bb["x0"], 3), "y": round(y - bb["y0"], 3)}
-            x += bb["x1"] - bb["x0"] + SPACING
-            h = max(h, bb["y1"] - bb["y0"])
-        y += h + SPACING
-    port_nets = spec["ports"]
-    conn, pins = [], []
-    for net, pl in sorted(nets.items()):
-        # gen-compose routes onto an HBT terminal by dropping a via stack inside the
-        # PDK cell's own via1/metal1 array, 15 nm from existing vias (DRC: via1.space.1,
-        # metal1/2.space.1). Nets with an HBT terminal are therefore left unrouted
-        # (their pins stay labelled); intra-cell routing is partial by design (#26).
-        if len(pl) >= 2 and not any(b.startswith(("XQ", "XS")) for b, _ in pl):
-            conn.append({"net": net, "pins": [{"block": b, "port": p} for b, p in pl]})
-    for net in port_nets:
-        if net in nets:
-            b, p = nets[net][0]
-            pins.append({"net": net, "block": b, "port": p})
-    req = {"schema": "klt.gen_compose.request/1", "pdk": {"variant": PDK},
-           "blocks": blocks,
-           "placement": {"strategy": "explicit", "order": order, "origins_um": origins},
-           "connectivity": conn, "pins": pins, "routing": ROUTE,
-           "options": {"cell_name": cell, "output": os.path.join(out, f"{cell}.gds")}}
-    rp = os.path.join(work, "compose.request.json")
-    json.dump(req, open(rp, "w"), indent=1)
-    res = run(["klt", "gen-compose", rp, "--format", "json"])
-    return {"cell": cell, "devices": len(devs), "orientation": {},
-            "nets_routed": [n["net"] for n in res.get("nets", []) if n.get("routed")],
-            "nets_unrouted": [{"net": n["net"], "reason": n.get("reason")}
-                              for n in res.get("nets", []) if not n.get("routed")],
-            "pins_labelled": [p["net"] for p in pins],
-            "ports_without_pin": [p for p in port_nets if p not in nets]}
+def build_ctle_routed(spec, out):
+    """Route the broadband pair and the three current-steering bits of the CTLE.
+
+    The two halves face a central channel. Each HBT bridge reaches the channel
+    horizontally on Metal2. A Metal3 track joins successive taps of each net.
+    The east column is staggered so the two sides can reach both output tracks
+    without crossing on Metal2. Each emitter resistor sits beside its HBT.
+    """
+    pl = Plan("ctle", plan_spec(spec), out)
+    for dev in pl.spec["devs"]:
+        if dev["model"] == "npn13G2" and dev["nodes"][3:] != ["vss"]:
+            raise ValueError(f"ctle: {dev['name']} requires a vss substrate for the shared tie")
+    pl.ties(well=False)
+    pl.origins["TIE_VSS"] = {"x": -0.75, "y": -4.0}
+    # A tap is a device pin and the path from it to the net's vertical track.
+    tracks = {"vss": 0.0, "vdd": 1.0, "vcm": 1.0, "outn": -2.0, "outp": 2.0}
+    taps = {}
+    nets = []
+
+    def tap(net, block, port, approach=()):
+        y = approach[-1][1] if approach else pl.pin(block, port)[1]
+        taps.setdefault(net, []).append((P(block, port), approach, y))
+
+    tap("vss", "TIE_VSS", "TAP", [(0.0, 0.0)])
+    for side, sign, stagger, qin, inp, hp, out_net, cross_net in (
+        ("a", -1, 0.0, "XQ1", "inp", "hpp", "outn", "outp"),
+        ("b",  1, 5.0, "XQ2", "inn", "hpn", "outp", "outn"),
+    ):
+        # All dimensions below are um. Align the inner HBT edges at +/-12.
+        def place_device(name, inner, y, reverse=False, align_a=False):
+            mirror = (sign > 0) != reverse
+            pl.dev(name, orient="mirror_x" if mirror else None)
+            box = pl.reports[name]["bbox_um"]
+            width = box["x1"] - box["x0"]
+            x0 = inner if sign > 0 else -inner - width
+            if align_a:
+                port_a = next(p for p in pl.reports[name]["ports"] if p["name"] == "R0_A")
+                y -= port_a["y_um"] - box["y0"]
+            pl.place(name, round(x0, 3), round(y + stagger, 3))
+
+        # Loads and common-mode returns. The A pad faces away from the
+        # channel, so bring it around the end of its resistor one row lower.
+        for resistor, y, a_net, b_net in ((f"RL{side}", -30.0, "vdd", out_net),
+                                          (f"Rc{side}", -22.0, hp, "vcm")):
+            place_device(resistor, 12.0, y)
+            ax, ay = pl.pin(resistor, "R0_A")
+            outer = ax + sign * 1.2
+            tap(a_net, resistor, "R0_A", [(outer, ay), (outer, ay - 1.5)])
+            tap(b_net, resistor, "R0_B")
+
+        cap = f"XCc{side}"
+        place_device(cap, 12.0, -17.0, reverse=True)
+        cx, cy = pl.pin(cap, "C0_TOP")
+        tap(inp, cap, "C0_TOP", [(cx, cy + 2.0)])
+        tap(hp, cap, "C0_BOT")
+        tracks.update({inp: sign * 6.0, hp: sign * 4.5})
+
+        def emitter_resistor(q, r, net):
+            # Align the resistor's A pad with the HBT emitter bridge. Its B
+            # pad faces the channel and connects to the substrate return.
+            ey = pl.pin(q, "E_X")[1]
+            place_device(r, 7.0, ey - stagger, align_a=True)
+            a, b = P(q, "E_X"), P(r, "R0_A")
+            nets.append({"net": net, "layer_role": "metal2", "pins": [a, b],
+                         "legs": [{"a": a, "b": b}]})
+            tap("vss", r, "R0_B")
+
+        # Broadband and fixed high-pass branches.
+        for q, r, y, base, emitter in (
+            (qin, f"Rt1{side}", 0.0, inp, "e1" if side == "a" else "e2"),
+            (f"XQf{side}", f"Rf{side}", 12.0, hp, f"ef{side}"),
+        ):
+            place_device(q, 12.0, y)
+            tap(out_net, q, "C_X")
+            tap(base, q, "B_X")
+            emitter_resistor(q, r, emitter)
+
+        # One driver and its two steering switches per bit. Each local
+        # collector track ends at the second switch and is reused one bit up.
+        for bit in range(3):
+            tag = f"{side}{bit}"
+            y = 24.0 + 36.0 * bit
+            q, local = f"XQ{tag}", f"c{tag}"
+            tracks[local] = sign * 6.0
+            place_device(q, 12.0, y)
+            tap(local, q, "C_X")
+            tap(hp, q, "B_X")
+            emitter_resistor(q, f"R{tag}", f"e{tag}")
+            for switch, dy, steering, collector in (
+                (f"XSp{tag}", 12.0, f"c{bit}", out_net),
+                (f"XSn{tag}", 24.0, f"c{bit}b", cross_net),
+            ):
+                tracks[steering] = 1.0
+                place_device(switch, 12.0, y + dy)
+                tap(collector, switch, "C_X")
+                tap(steering, switch, "B_X")
+                tap(local, switch, "E_X")
+
+    # Walk each trunk in physical order. Between the two plane changes each
+    # leg is vertical on Metal3; its two pin approaches run on Metal2.
+    for net, contacts in taps.items():
+        contacts.sort(key=lambda contact: contact[2])
+        x = tracks[net]
+        legs = []
+        for (a, approach_a, ya), (b, approach_b, yb) in zip(contacts, contacts[1:]):
+            legs.append({"a": a, "b": b,
+                         "waypoints_um": [*approach_a, [x, ya, "metal3"],
+                                          [x, yb, "metal2"], *reversed(approach_b)]})
+        nets.append({"net": net, "layer_role": "metal2",
+                     "pins": [pin for pin, _, _ in contacts], "legs": legs})
+    pins = []
+    for net in spec["ports"]:
+        (block, port), _, _ = taps[net][0]
+        pins.append({"net": net, "block": block, "port": port})
+    res = pl.compose(nets, pins, expect_ties=(1, 0), expect_wells=0)
+    return routed_cell_summary("ctle", len(pl.spec["devs"]), nets, pins, res)
 
 
 def main():
@@ -530,9 +586,9 @@ def main():
     os.makedirs(out, exist_ok=True)
     spice = parse_subckts(NETLIST)
     klt_on_path(os.path.join(os.path.dirname(sys.executable), "klt"))
-    routed = {"lvl_cml2cmos": build_lvl_routed, "latch_cml": build_latch_routed,
+    routed = {"ctle": build_ctle_routed, "lvl_cml2cmos": build_lvl_routed, "latch_cml": build_latch_routed,
               "clk_buf_quad": build_clk_buf_routed}
-    summary = [routed[c](spice[c], out) if c in routed else build(c, spice[c], out) for c in CELLS]
+    summary = [routed[c](spice[c], out) for c in CELLS]
     # one stream holding all four cells (shared PDK sub-cells are merged by name)
     import klayout.db as kdb
     ly = kdb.Layout()
