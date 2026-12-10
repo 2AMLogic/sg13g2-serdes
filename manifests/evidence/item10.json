@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/erc-regen.sh",
         "passed": true,
-        "content_hash": "sha256:d1779e3c40b74aa4b694583043d55f708782554f32d789bfff913db53a914ccd"
+        "content_hash": "sha256:4c1936c1065dd53125da6b101fcb8c8a26e9206552612548c1755b318478e867"
       },
       {
         "check": "present",
@@ -87,7 +87,7 @@
         "role": "hygiene",
         "path": "scripts/lvs-regen.sh",
         "passed": true,
-        "content_hash": "sha256:1f86455b3fd84d5b9491a7195fb71c108207681260a06dd0eaf50632466f059f"
+        "content_hash": "sha256:27f6a67122b3d5dc221b6afa95711c52efb294ce2b2dcabb13af3b3d6af3db1a"
       },
       {
         "check": "present",
@@ -101,7 +101,7 @@
         "role": "hygiene",
         "path": "scripts/pnr-regen.sh",
         "passed": true,
-        "content_hash": "sha256:82eed2efba2d9ec33544fa37942f8db6d45a5d698e5a219d342590fd7549d78e"
+        "content_hash": "sha256:4196911fccf2cc834ae4b41ec11c55b0cc9bd4476e82f5abd1bc4c0b30372ae5"
       },
       {
         "check": "present",
@@ -143,7 +143,7 @@
         "role": "hygiene",
         "path": "scripts/test-reserve-record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:b1cb99ea3c6bec96a662296b44910c995d01871c870158bc04be27dd1324f613"
+        "content_hash": "sha256:7fe729881c69208d4660f34a790d74c30ba6e77ea685fc7d68c376f9e64620f0"
       },
       {
         "check": "present",
