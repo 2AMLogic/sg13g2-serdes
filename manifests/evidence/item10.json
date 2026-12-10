@@ -52,14 +52,14 @@
         "role": "hygiene",
         "path": "scripts/analog-cell-evidence-lib.sh",
         "passed": true,
-        "content_hash": "sha256:80efb47d2a08b1d03ea9fd8ce12442aece4b7310a8e0e8334f55acbc6e748e6c"
+        "content_hash": "sha256:bf26218e16442f48f912a71bbe82a91dd28163b93a33f49c1354fe9ebac838c2"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:583f847bbb6b91701b4e33bd45d7d985318dca4986dd94bb536f0cdf697d79b6"
+        "content_hash": "sha256:43c30339653f3ad5310c601e1387dc4a53162c39ed7345fc21f7ea3e19a59aa9"
       },
       {
         "check": "present",
@@ -115,7 +115,7 @@
         "role": "hygiene",
         "path": "scripts/test-analog-lvs-verdict.sh",
         "passed": true,
-        "content_hash": "sha256:2032cf43b7b58bbf0b35e3fdefe0957b805a38ab63fc10488e4be7852e78ac58"
+        "content_hash": "sha256:2f003e5b7209a014e5ac316332db43c124d4815750db1e1b2b707e0fa355c489"
       },
       {
         "check": "present",
