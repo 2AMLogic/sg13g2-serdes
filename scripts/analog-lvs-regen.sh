@@ -18,13 +18,13 @@
 #
 # For each routed cell in the newest layout/analog/{rx,tx}/records/*/<cell>/
 # dir -- ANALOG_CELLS (rx lvl_cml2cmos; tx tx_lvl_cml2cmos and, issue #127,
-# ffe_en):
+# ffe_en), both lists in scripts/analog-cell-evidence-lib.sh:
 #   drc.request.json + drc.report.json   klt drc --deck sg13g2 on the routed GDS
 #   lvs.request.json + lvs.report.json   klt lvs, layout extracted inline from
 #                                        the same GDS, reference = the cell's
 #                                        standalone subckt (reference.form
 #                                        subckt-call), anchor_top_level_pins on
-# and, under ANALOG_DRC_CELLS (issue #127: tx bias and predriver), the same two
+# and, under ANALOG_DRC_CELLS (issue #127: the routed HBT cells), the same two
 # reports, gated on DRC alone: no engine at the pin extracts npn13G2, so their
 # LVS report is a mismatch by construction and is written for information
 # (the record cites what it says), never as a verdict.

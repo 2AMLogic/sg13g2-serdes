@@ -220,8 +220,9 @@ check_harness() {
 #      canonical supply spec and the archived copy that signoff reads.
 #   7. the newest RX and TX routed analog cells' LVS records (lvl_cml2cmos,
 #      tx_lvl_cml2cmos, ffe_en) each report a match with power connectivity
-#      not mismatch, and the routed HBT cells' (tx bias, predriver, driver_ffe, mux2to1_cml; rx latch_cml -- no engine
-#      at the pin extracts npn13G2, so no LVS verdict) DRC records are clean.
+#      not mismatch, and the routed HBT cells' (ANALOG_DRC_CELLS: tx bias,
+#      predriver, driver_ffe, mux2to1_cml; rx latch_cml, clk_buf_quad -- no
+#      engine at the pin extracts npn13G2, so no LVS verdict) DRC records are clean.
 #   8. each routed cell's LVS report identifies the GDS in its record and
 #      the standalone reference subcircuit in design/ by their hashes (each
 #      HBT cell's DRC report, its GDS).

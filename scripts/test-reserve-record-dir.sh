@@ -27,8 +27,10 @@
 # mock record; the real python3 stays on PATH because the reservation itself
 # needs it -- only the generator scripts are stubbed):
 #   naming: the first launch reserves <records-root>/<date>-<short-sha> and
-#           writes its complete mock record there; an explicit <sha> argument
-#           (pads/top/rx) or a caller-supplied outdir (TX) is honoured;
+#           writes its complete mock record there (rx: <date>-t<HHMMSS>-<short-sha>,
+#           the TX convention, so a later same-day generation sorts newest); an
+#           explicit <sha> argument (pads/top/rx) or a caller-supplied outdir
+#           (TX) is honoured;
 #   preflight: top/rx exit 3 before reserving when their venv python is
 #           missing (a TX run also drives a fresh relative outdir ending in a
 #           slash under a missing parent);
@@ -114,7 +116,7 @@ cat > "$TMP/bin/date" <<EOF
 #!/usr/bin/env bash
 case "\$*" in
   "-u +%Y-%m-%d" | "-u +%F") echo "$FIXED_DATE" ;;
-  "-u +%F-t%H%M%S") echo "$FIXED_DATE-t\$(cat "$TMP/tx-clock" 2>/dev/null || echo 120000)" ;;
+  "-u +%F-t%H%M%S") echo "$FIXED_DATE-t\$(cat "$TMP/clock" 2>/dev/null || echo 120000)" ;;
   *) exec /usr/bin/date "\$@" ;;
 esac
 EOF
@@ -213,11 +215,11 @@ race_one_refusal() { # race_one_refusal <name> <out-prefix> -- exactly one stder
   [ "$(grep -l 'exists (records are append-only)' "$TMP/$2.a.err" "$TMP/$2.b.err" | wc -l)" -eq 1 ] \
     || fail "$1: race did not produce exactly one append-only refusal"
 }
-analog_wrapper_checks() { # analog_wrapper_checks <name> <explicit-sha> -- the pads/top/rx record contract
-  local name=$1 explicit=$2 rc h0
+analog_wrapper_checks() { # analog_wrapper_checks <name> <explicit-sha> [name-infix] -- the pads/top/rx record contract
+  local name=$1 explicit=$2 infix="${3:-}" rc h0
   local wrapper="layout/analog/$name/regen.sh" gen="^$name-gen "
   local dir="$TMP/repo/layout/analog/$name/records"
-  local rec="$dir/$FIXED_DATE-$SHA"
+  local rec="$dir/$FIXED_DATE$infix-$SHA"
   : > "$GEN_LOG"
   awriter "$wrapper" >"$TMP/${name}1.out" 2>"$TMP/${name}1.err" \
     || fail "$name: first launch failed: $(cat "$TMP/${name}1.err")"
@@ -237,7 +239,7 @@ analog_wrapper_checks() { # analog_wrapper_checks <name> <explicit-sha> -- the p
 
   awriter "$wrapper" "$explicit" >"$TMP/${name}3.out" 2>"$TMP/${name}3.err" \
     || fail "$name: explicit-sha launch failed: $(cat "$TMP/${name}3.err")"
-  [ -d "$dir/$FIXED_DATE-$explicit" ] || fail "$name: explicit sha lost from the record name"
+  [ -d "$dir/$FIXED_DATE$infix-$explicit" ] || fail "$name: explicit sha lost from the record name"
   [ "$(grep -c "$gen" "$GEN_LOG")" -eq 2 ] || fail "$name: explicit-sha launch did not reach the generator exactly once"
 
   rm -rf "$dir"
@@ -403,8 +405,21 @@ grep -q "regen.sh: $TMP/repo/.venv/bin/python missing; run scripts/setup-env.sh 
   || fail "rx: preflight diagnostic changed: $(cat "$TMP/rxpf.err")"
 [ ! -e "$RX_DIR" ] || fail "rx: preflight refusal reserved a record"
 
-analog_wrapper_checks rx cafefe2
+analog_wrapper_checks rx cafefe2 "-t120000"
 echo "test-reserve-record-dir: PASS: rx/regen.sh (preflight, naming, sha arg, retry refused untouched, race: one writer)"
+
+# two rx generations on one UTC day: the later one must be the one latest_record_dir
+# selects, even when its short sha sorts below the earlier record's and below a
+# legacy <date>-<sha> record
+mkdir -p "$RX_DIR/$FIXED_DATE-ffffff0"
+echo 130000 >"$TMP/clock"
+awriter layout/analog/rx/regen.sh >"$TMP/rx5.out" 2>"$TMP/rx5.err" \
+  || fail "rx: second same-day generation failed: $(cat "$TMP/rx5.err")"
+RX_REC2="$RX_DIR/$FIXED_DATE-t130000-$SHA"
+[ -d "$RX_REC2" ] || fail "rx: second same-day generation reserved no record"
+( . "$TMP/repo/scripts/klt-lib.sh"; [ "$(latest_record_dir "$RX_DIR")" = "$RX_REC2" ] ) \
+  || fail "rx: latest_record_dir did not select the later same-day record"
+rm -rf "$RX_DIR/$FIXED_DATE-ffffff0" "$RX_REC2" "$TMP/clock"
 
 TX_DIR="$TMP/repo/layout/analog/tx/records"
 TX_REC="$TX_DIR/$FIXED_DATE-t120000-$SHA"
@@ -429,14 +444,14 @@ grep -qx "tx-core-regen: $TX_REC exists (records are append-only)" "$TMP/tx2.err
 # selects, even when its short sha sorts below the earlier record's and below a
 # legacy <date>-<sha> record
 mkdir -p "$TX_DIR/$FIXED_DATE-ffffff0"
-echo 130000 >"$TMP/tx-clock"
+echo 130000 >"$TMP/clock"
 awriter layout/analog/tx/scripts/tx-core-regen.sh >"$TMP/tx5.out" 2>"$TMP/tx5.err" \
   || fail "tx: second same-day generation failed: $(cat "$TMP/tx5.err")"
 TX_REC2="$TX_DIR/$FIXED_DATE-t130000-$SHA"
 [ -d "$TX_REC2" ] || fail "tx: second same-day generation reserved no record"
 ( . "$TMP/repo/scripts/klt-lib.sh"; [ "$(latest_record_dir "$TX_DIR")" = "$TX_REC2" ] ) \
   || fail "tx: latest_record_dir did not select the later same-day record"
-rm -rf "$TX_DIR/$FIXED_DATE-ffffff0" "$TX_REC2" "$TMP/tx-clock"
+rm -rf "$TX_DIR/$FIXED_DATE-ffffff0" "$TX_REC2" "$TMP/clock"
 
 # caller-supplied outdir: fresh, relative, trailing slash, missing parent
 ( cd "$TMP/repo" && bash layout/analog/tx/scripts/tx-core-regen.sh fresh/rel-out/ ) \

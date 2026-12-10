@@ -5,8 +5,8 @@
 #
 #   scripts/check-analog-lvs-fresh.sh [--rerun]
 #
-# For each routed cell (rx lvl_cml2cmos, tx tx_lvl_cml2cmos, tx ffe_en --
-# issue #127) the NEWEST generator record layout/analog/<part>/records/*/ is
+# For each routed cell (ANALOG_CELLS in scripts/analog-cell-evidence-lib.sh)
+# the NEWEST generator record layout/analog/<part>/records/*/ is
 # selected first and must carry the cell's evidence
 # (scripts/analog-cell-evidence-lib.sh, the one verdict for statuses, power
 # rule and hash binding -- issue #281):
@@ -19,9 +19,9 @@
 #           <part> and commit.
 #   Exit 1: the newest evidence is not a match / not clean / power connectivity
 #           mismatch / bound to a different GDS or reference.
-# The routed HBT cells (ANALOG_DRC_CELLS: tx bias and predriver -- issue #127)
-# are held to the DRC half alone, same record selection and hash binding: no
-# engine at the pin extracts npn13G2, so there is no LVS match to require.
+# The routed HBT cells (ANALOG_DRC_CELLS, issue #127) are held to the DRC
+# half alone, same record selection and hash binding: no engine at the pin
+# extracts npn13G2, so there is no LVS match to require.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/klt-lib.sh

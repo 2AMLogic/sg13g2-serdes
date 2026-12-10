@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Validation tests for layout_common.scrub_host_paths (issue #289),
 layout_common.assert_plan_followed (the explicit route-plan gate, issue #127),
-assert_plan_is_netlist (the plan is the netlist) and the drawn-metal
-connectivity gates (assert_nets_connected, metal_components; issue #127).
+assert_plan_is_netlist (the plan is the netlist), the placement gate
+(assert_blocks_disjoint) and the drawn-metal connectivity gates
+(assert_nets_connected, metal_components; issue #127).
 
     python3 -I layout/analog/test_layout_common.py
 
@@ -591,6 +592,69 @@ def test_plan_is_netlist_refuses_a_tie_off_its_rail():
     gate, _, _ = bias_plan(nets=[BIAS_NETS[0], BIAS_NETS[1], BIAS_NETS[2],
                                  {"net": "vss", "pins": [["TAP_VSS", "TAP"], ["XRer", "R0_B"], ["XCvbn", "C0_BOT"]]}])
     expect_refusal(gate, NOT_NETLIST, "TAP_VSS is neither a netlist device nor a tie tapping its own rail")
+
+
+#: (partition, record, cells) of committed routed cells whose GDS the
+#: placement gate reads back.
+PLACEMENT_RECORDS = [("tx", "2026-12-10-t021848-478e969",
+                      ("bias", "driver_ffe", "ffe_en", "mux2to1_cml", "predriver", "tx_lvl_cml2cmos")),
+                     ("rx", "2026-12-10-9b43288", ("latch_cml", "lvl_cml2cmos"))]
+
+
+def committed_layout(part, record, cell):
+    """(layout, top cell, block id -> placed cell name) of a committed routed
+    cell: its GDS with the placement its compose response reports."""
+    rec = HERE / part / "records" / record
+    res = json.loads((rec / cell / "compose.response.json").read_text())
+    ly = kdb.Layout()
+    ly.read(str(rec / f"{cell}.gds"))
+    return ly, ly.cell(cell), {b["id"]: b["placed_cell_name"] for b in res["blocks"]}
+
+
+@needs_klayout
+def test_placement_gate_accepts_the_committed_records():
+    """No two blocks of a committed routed cell overlap on any drawing layer,
+    and the gate counts every block of the record."""
+    for part, record, cells in PLACEMENT_RECORDS:
+        for cell in cells:
+            ly, top, placed = committed_layout(part, record, cell)
+            assert lc.assert_blocks_disjoint(cell, ly, top, placed) == len(placed), cell
+
+
+@needs_klayout
+def test_placement_gate_refuses_overlapping_blocks():
+    """Two device bodies drawn over each other are refused on every drawing
+    layer they share, whatever the net; blocks that only abut pass; pins and
+    labels are not geometry; a block whose placed cell is missing, or an
+    instance that is not one plain placement, is refused."""
+    def layout(b_origin):
+        ly = kdb.Layout()
+        ly.dbu = 0.001
+        top = ly.create_cell("c")
+        placed = {}
+        for name, origin, layers in (("A", (0, 0), ((8, 0), (128, 0))), ("B", b_origin, ((8, 0), (128, 0))),
+                                     ("C", (500, 500), ((8, 25), (10, 2)))):
+            if origin is None:
+                continue
+            cell = ly.create_cell(f"{name}__c")
+            for layer in layers:
+                cell.shapes(ly.layer(*layer)).insert(kdb.Box(0, 0, 1000, 400))
+            top.insert(kdb.CellInstArray(cell.cell_index(), kdb.Trans(*origin)))
+            placed[name] = cell.name
+        return ly, top, placed
+    gate = lambda ly, top, placed: lc.assert_blocks_disjoint("c", ly, top, placed)
+    ly, top, placed = layout((500, 0))
+    expect_refusal(lambda: gate(ly, top, placed), "c: placed blocks overlap: ",
+                   "A and B overlap on 8/0 over 0.200 um^2", "A and B overlap on 128/0 over 0.200 um^2")
+    ly, top, placed = layout((1000, 0))
+    assert gate(ly, top, placed) == 3, "abutting blocks and a label or pin over a block are no overlap"
+    ly, top, placed = layout(None)
+    expect_refusal(lambda: gate(ly, top, placed | {"B": "B__c"}), "c: no placed cell ['B__c'] in the composed GDS")
+    ly, top, placed = layout((500, 0))
+    for inst in list(top.each_inst()):
+        top.erase(inst)
+    top.insert(kdb.CellInstArray(ly.cell("A__c").cell_index(), kdb.Trans(0, 0), kdb.Vector(2000, 0), kdb.Vector(0, 500), 2, 2))
+    expect_refusal(lambda: gate(ly, top, {"A": "A__c"}), "c: a placed block is not one plain instance (cell index ")
 
 
 M1, M2, VIA1 = (8, 0), (10, 0), (19, 0)
