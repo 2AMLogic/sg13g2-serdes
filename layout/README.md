@@ -74,12 +74,12 @@
   Analog column. `gen_tx_core.py` builds one GDS per subckt (cell name = subckt
   name) from `design/tx/netlists/tx_top.spice`: `klt gen` device cells.
   `tx_lvl_cml2cmos` (issue #199) and `ffe_en` (issue #127) — CMOS — and
-  `bias` and `predriver` (issue #127) — HBT — compose from explicit per-net
-  route plans (see "Per-cell analog route plans" below). All four are DRC
-  clean per record; the CMOS pair is also LVS match, the HBT pair has no LVS
-  verdict at the pin (no engine extracts `npn13G2`) and is held to the three
-  plan gates instead. The other two cells are shelf-packed with port-named
-  Metal2 boundary pins — **placement and pins only, no routing** (#26, #27).
+  `bias`, `predriver`, `driver_ffe` and `mux2to1_cml` (issue #127) — HBT —
+  compose from explicit per-net route plans (see "Per-cell analog route
+  plans" below). All six are DRC clean per record; the CMOS pair is also LVS
+  match, the four HBT cells have no LVS verdict at the pin (no engine
+  extracts `npn13G2`) and are held to the three plan gates instead. Nothing
+  is shelf-packed any more (#26, #27 own the partition-level checks).
   `records/<date>-<sha>/` is append-only; `scripts/tx-core-regen.sh` re-runs
   into a new record and `scripts/analog-lvs-regen.sh tx` adds the per-cell
   evidence. Attestation: `manifests/evidence/item2.analog-tx-core.json`.

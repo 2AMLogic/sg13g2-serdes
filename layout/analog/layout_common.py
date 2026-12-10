@@ -571,7 +571,8 @@ def assert_plan_is_netlist(cell, ports, devs, nets, pins):
        without a pin;
     3. each subckt port is a cell pin on its own net, and each cell pin is
        a planned pin on that net;
-    4. a tie strap (a block named TIE_<rail>) taps that rail.
+    4. a tie strap (a block named TIE_<rail>, or TIE_<rail>_<tag> for a
+       second strap on one rail, one per NWell) taps that rail.
     -> a digest for the record: {"devices", "terminals", "nets", "ports"}.
     """
     planned, bad = {}, []
@@ -611,7 +612,7 @@ def assert_plan_is_netlist(cell, ports, devs, nets, pins):
     devices = {d["name"] for d in devs}
     bad += [f"{b} is neither a netlist device nor a tie tapping its own rail (TIE_<rail>)"
             for b, _ in planned if b not in devices
-            and not (b.startswith("TIE_") and planned.get((b, "TAP")) == b[4:].lower())]
+            and not (b.startswith("TIE_") and planned.get((b, "TAP")) == b[4:].split("_")[0].lower())]
     if bad:
         raise AssertionError(f"{cell}: the route plan is not the netlist: " + "; ".join(bad))
     return {"devices": len(devs), "terminals": terminals, "nets": len(netlist_nets), "ports": len(ports)}
