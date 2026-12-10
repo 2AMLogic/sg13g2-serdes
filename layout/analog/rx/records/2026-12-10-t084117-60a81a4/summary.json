@@ -1,0 +1,879 @@
+[
+ {
+  "cell": "ctle",
+  "devices": 38,
+  "explicit_route_plan": true,
+  "planes": {
+   "e1": "metal2",
+   "efa": "metal2",
+   "ea0": "metal2",
+   "ea1": "metal2",
+   "ea2": "metal2",
+   "e2": "metal2",
+   "efb": "metal2",
+   "eb0": "metal2",
+   "eb1": "metal2",
+   "eb2": "metal2",
+   "vss": "metal2",
+   "vdd": "metal2",
+   "outn": "metal2",
+   "hpp": "metal2",
+   "vcm": "metal2",
+   "inp": "metal2",
+   "ca0": "metal2",
+   "c0": "metal2",
+   "outp": "metal2",
+   "c0b": "metal2",
+   "ca1": "metal2",
+   "c1": "metal2",
+   "c1b": "metal2",
+   "ca2": "metal2",
+   "c2": "metal2",
+   "c2b": "metal2",
+   "hpn": "metal2",
+   "inn": "metal2",
+   "cb0": "metal2",
+   "cb1": "metal2",
+   "cb2": "metal2"
+  },
+  "netlist_plan": {
+   "devices": 38,
+   "terminals": 98,
+   "nets": 31,
+   "ports": 13
+  },
+  "nets_routed": [
+   "e1",
+   "efa",
+   "ea0",
+   "ea1",
+   "ea2",
+   "e2",
+   "efb",
+   "eb0",
+   "eb1",
+   "eb2",
+   "vss",
+   "vdd",
+   "outn",
+   "hpp",
+   "vcm",
+   "inp",
+   "ca0",
+   "c0",
+   "outp",
+   "c0b",
+   "ca1",
+   "c1",
+   "c1b",
+   "ca2",
+   "c2",
+   "c2b",
+   "hpn",
+   "inn",
+   "cb0",
+   "cb1",
+   "cb2"
+  ],
+  "nets_unrouted": [],
+  "nets_pin_only": [],
+  "legs": [
+   {
+    "net": "e1",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQ1.E_X-Rt1a.R0_A=ok"
+    ]
+   },
+   {
+    "net": "efa",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQfa.E_X-Rfa.R0_A=ok"
+    ]
+   },
+   {
+    "net": "ea0",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQa0.E_X-Ra0.R0_A=ok"
+    ]
+   },
+   {
+    "net": "ea1",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQa1.E_X-Ra1.R0_A=ok"
+    ]
+   },
+   {
+    "net": "ea2",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQa2.E_X-Ra2.R0_A=ok"
+    ]
+   },
+   {
+    "net": "e2",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQ2.E_X-Rt1b.R0_A=ok"
+    ]
+   },
+   {
+    "net": "efb",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQfb.E_X-Rfb.R0_A=ok"
+    ]
+   },
+   {
+    "net": "eb0",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQb0.E_X-Rb0.R0_A=ok"
+    ]
+   },
+   {
+    "net": "eb1",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQb1.E_X-Rb1.R0_A=ok"
+    ]
+   },
+   {
+    "net": "eb2",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQb2.E_X-Rb2.R0_A=ok"
+    ]
+   },
+   {
+    "net": "vss",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "TIE_VSS.TAP-Rt1a.R0_B=ok",
+     "Rt1a.R0_B-Rt1b.R0_B=ok",
+     "Rt1b.R0_B-Rfa.R0_B=ok",
+     "Rfa.R0_B-Rfb.R0_B=ok",
+     "Rfb.R0_B-Ra0.R0_B=ok",
+     "Ra0.R0_B-Rb0.R0_B=ok",
+     "Rb0.R0_B-Ra1.R0_B=ok",
+     "Ra1.R0_B-Rb1.R0_B=ok",
+     "Rb1.R0_B-Ra2.R0_B=ok",
+     "Ra2.R0_B-Rb2.R0_B=ok"
+    ]
+   },
+   {
+    "net": "vdd",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "RLa.R0_A-RLb.R0_A=ok"
+    ]
+   },
+   {
+    "net": "outn",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "RLa.R0_B-XQ1.C_X=ok",
+     "XQ1.C_X-XQfa.C_X=ok",
+     "XQfa.C_X-XSpa0.C_X=ok",
+     "XSpa0.C_X-XSnb0.C_X=ok",
+     "XSnb0.C_X-XSpa1.C_X=ok",
+     "XSpa1.C_X-XSnb1.C_X=ok",
+     "XSnb1.C_X-XSpa2.C_X=ok",
+     "XSpa2.C_X-XSnb2.C_X=ok"
+    ]
+   },
+   {
+    "net": "hpp",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "Rca.R0_A-XCca.C0_BOT=ok",
+     "XCca.C0_BOT-XQfa.B_X=ok",
+     "XQfa.B_X-XQa0.B_X=ok",
+     "XQa0.B_X-XQa1.B_X=ok",
+     "XQa1.B_X-XQa2.B_X=ok"
+    ]
+   },
+   {
+    "net": "vcm",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "Rca.R0_B-Rcb.R0_B=ok"
+    ]
+   },
+   {
+    "net": "inp",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XCca.C0_TOP-XQ1.B_X=ok"
+    ]
+   },
+   {
+    "net": "ca0",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQa0.C_X-XSpa0.E_X=ok",
+     "XSpa0.E_X-XSna0.E_X=ok"
+    ]
+   },
+   {
+    "net": "c0",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XSpa0.B_X-XSpb0.B_X=ok"
+    ]
+   },
+   {
+    "net": "outp",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "RLb.R0_B-XQ2.C_X=ok",
+     "XQ2.C_X-XQfb.C_X=ok",
+     "XQfb.C_X-XSpb0.C_X=ok",
+     "XSpb0.C_X-XSna0.C_X=ok",
+     "XSna0.C_X-XSpb1.C_X=ok",
+     "XSpb1.C_X-XSna1.C_X=ok",
+     "XSna1.C_X-XSpb2.C_X=ok",
+     "XSpb2.C_X-XSna2.C_X=ok"
+    ]
+   },
+   {
+    "net": "c0b",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XSna0.B_X-XSnb0.B_X=ok"
+    ]
+   },
+   {
+    "net": "ca1",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQa1.C_X-XSpa1.E_X=ok",
+     "XSpa1.E_X-XSna1.E_X=ok"
+    ]
+   },
+   {
+    "net": "c1",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XSpa1.B_X-XSpb1.B_X=ok"
+    ]
+   },
+   {
+    "net": "c1b",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XSna1.B_X-XSnb1.B_X=ok"
+    ]
+   },
+   {
+    "net": "ca2",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQa2.C_X-XSpa2.E_X=ok",
+     "XSpa2.E_X-XSna2.E_X=ok"
+    ]
+   },
+   {
+    "net": "c2",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XSpa2.B_X-XSpb2.B_X=ok"
+    ]
+   },
+   {
+    "net": "c2b",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XSna2.B_X-XSnb2.B_X=ok"
+    ]
+   },
+   {
+    "net": "hpn",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "Rcb.R0_A-XCcb.C0_BOT=ok",
+     "XCcb.C0_BOT-XQfb.B_X=ok",
+     "XQfb.B_X-XQb0.B_X=ok",
+     "XQb0.B_X-XQb1.B_X=ok",
+     "XQb1.B_X-XQb2.B_X=ok"
+    ]
+   },
+   {
+    "net": "inn",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XCcb.C0_TOP-XQ2.B_X=ok"
+    ]
+   },
+   {
+    "net": "cb0",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQb0.C_X-XSpb0.E_X=ok",
+     "XSpb0.E_X-XSnb0.E_X=ok"
+    ]
+   },
+   {
+    "net": "cb1",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQb1.C_X-XSpb1.E_X=ok",
+     "XSpb1.E_X-XSnb1.E_X=ok"
+    ]
+   },
+   {
+    "net": "cb2",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQb2.C_X-XSpb2.E_X=ok",
+     "XSpb2.E_X-XSnb2.E_X=ok"
+    ]
+   }
+  ],
+  "body_ties": {
+   "substrate_ties": 1,
+   "well_ties": 0,
+   "merged_nwell_polygons": 0,
+   "hbt_blocks_excluded": 22
+  },
+  "placement": {
+   "blocks": 39,
+   "overlaps": 0
+  },
+  "metal_connectivity": {
+   "nets": 31,
+   "pins": 99,
+   "components": 31
+  },
+  "pins_labelled": [
+   "inp",
+   "inn",
+   "vcm",
+   "vdd",
+   "vss",
+   "c0",
+   "c0b",
+   "c1",
+   "c1b",
+   "c2",
+   "c2b",
+   "outp",
+   "outn"
+  ],
+  "ports_without_pin": []
+ },
+ {
+  "cell": "latch_cml",
+  "devices": 10,
+  "explicit_route_plan": true,
+  "planes": {
+   "es": "metal2",
+   "ets": "metal2",
+   "eh": "metal2",
+   "eth": "metal2",
+   "qn": "metal2",
+   "qp": "metal2",
+   "vss": "metal3",
+   "vdd": "metal3",
+   "dp": "metal2",
+   "dn": "metal2",
+   "clkp": "metal2",
+   "clkn": "metal2"
+  },
+  "netlist_plan": {
+   "devices": 10,
+   "terminals": 26,
+   "nets": 12,
+   "ports": 8
+  },
+  "nets_routed": [
+   "es",
+   "ets",
+   "eh",
+   "eth",
+   "qn",
+   "qp",
+   "vss",
+   "vdd"
+  ],
+  "nets_unrouted": [],
+  "nets_pin_only": [
+   "dp",
+   "dn",
+   "clkp",
+   "clkn"
+  ],
+  "legs": [
+   {
+    "net": "es",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQs1.E_X-XQts.C_W=ok",
+     "XQts.C_W-XQts.C_X=ok",
+     "XQts.C_X-XQs2.E_W=ok"
+    ]
+   },
+   {
+    "net": "ets",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQts.E_W-Rts.R0_A=ok"
+    ]
+   },
+   {
+    "net": "eh",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQh1.E_X-XQth.C_W=ok",
+     "XQth.C_W-XQth.C_X=ok",
+     "XQth.C_X-XQh2.E_W=ok"
+    ]
+   },
+   {
+    "net": "eth",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQth.E_W-Rth.R0_A=ok"
+    ]
+   },
+   {
+    "net": "qn",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "RLn.R0_B-XQs1.C_W=ok",
+     "RLn.R0_B-XQh1.C_W=ok",
+     "XQh2.B_X-XQh1.C_W=ok"
+    ]
+   },
+   {
+    "net": "qp",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "RLp.R0_B-XQs2.C_X=ok",
+     "RLp.R0_B-XQh2.C_X=ok",
+     "XQh1.B_W-XQh2.C_X=ok"
+    ]
+   },
+   {
+    "net": "vss",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "TIE_VSS.TAP-Rts.R0_B=ok",
+     "TIE_VSS.TAP-Rth.R0_B=ok"
+    ]
+   },
+   {
+    "net": "vdd",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "RLp.R0_A-RLn.R0_A=ok"
+    ]
+   }
+  ],
+  "body_ties": {
+   "substrate_ties": 1,
+   "well_ties": 0,
+   "merged_nwell_polygons": 0,
+   "hbt_blocks_excluded": 6
+  },
+  "placement": {
+   "blocks": 11,
+   "overlaps": 0
+  },
+  "metal_connectivity": {
+   "nets": 12,
+   "pins": 29,
+   "components": 12
+  },
+  "pins_labelled": [
+   "dp",
+   "dn",
+   "clkp",
+   "clkn",
+   "qp",
+   "qn",
+   "vdd",
+   "vss"
+  ],
+  "ports_without_pin": []
+ },
+ {
+  "cell": "clk_buf_quad",
+  "devices": 20,
+  "explicit_route_plan": true,
+  "planes": {
+   "ti1": "metal2",
+   "ti2": "metal2",
+   "min": "metal2",
+   "b180": "metal2",
+   "mip": "metal2",
+   "b0": "metal2",
+   "ck0": "metal2",
+   "ck180": "metal2",
+   "tq1": "metal2",
+   "tq2": "metal2",
+   "mqn": "metal2",
+   "b270": "metal2",
+   "mqp": "metal2",
+   "b90": "metal2",
+   "ck90": "metal2",
+   "ck270": "metal2",
+   "vdd": "metal3",
+   "vss": "metal3"
+  },
+  "netlist_plan": {
+   "devices": 20,
+   "terminals": 48,
+   "nets": 18,
+   "ports": 10
+  },
+  "nets_routed": [
+   "ti1",
+   "ti2",
+   "min",
+   "b180",
+   "mip",
+   "b0",
+   "tq1",
+   "tq2",
+   "mqn",
+   "b270",
+   "mqp",
+   "b90",
+   "vdd",
+   "vss"
+  ],
+  "nets_unrouted": [],
+  "nets_pin_only": [
+   "ck0",
+   "ck180",
+   "ck90",
+   "ck270"
+  ],
+  "legs": [
+   {
+    "net": "ti1",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQi1a.E_X-XQi1b.E_W=ok",
+     "XQi1a.E_X-Rti1.R0_A=ok"
+    ]
+   },
+   {
+    "net": "ti2",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQi2a.E_X-XQi2b.E_W=ok",
+     "XQi2a.E_X-Rti2.R0_A=ok"
+    ]
+   },
+   {
+    "net": "min",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQi1a.C_W-XQi2a.B_W=ok",
+     "RLi1a.R0_B-XQi1a.C_W=ok"
+    ]
+   },
+   {
+    "net": "b180",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQi2a.C_W-XQi2a.C_N0=ok",
+     "RLi2a.R0_B-XQi2a.C_N0=ok"
+    ]
+   },
+   {
+    "net": "mip",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQi1b.C_X-XQi2b.B_X=ok",
+     "RLi1b.R0_B-XQi1b.C_X=ok"
+    ]
+   },
+   {
+    "net": "b0",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQi2b.C_X-XQi2b.C_N0=ok",
+     "RLi2b.R0_B-XQi2b.C_N0=ok"
+    ]
+   },
+   {
+    "net": "tq1",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQq1a.E_X-XQq1b.E_W=ok",
+     "XQq1a.E_X-Rtq1.R0_A=ok"
+    ]
+   },
+   {
+    "net": "tq2",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQq2a.E_X-XQq2b.E_W=ok",
+     "XQq2a.E_X-Rtq2.R0_A=ok"
+    ]
+   },
+   {
+    "net": "mqn",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQq1a.C_W-XQq2a.B_W=ok",
+     "RLq1a.R0_B-XQq1a.C_W=ok"
+    ]
+   },
+   {
+    "net": "b270",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQq2a.C_W-XQq2a.C_N0=ok",
+     "RLq2a.R0_B-XQq2a.C_N0=ok"
+    ]
+   },
+   {
+    "net": "mqp",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQq1b.C_X-XQq2b.B_X=ok",
+     "RLq1b.R0_B-XQq1b.C_X=ok"
+    ]
+   },
+   {
+    "net": "b90",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XQq2b.C_X-XQq2b.C_N0=ok",
+     "RLq2b.R0_B-XQq2b.C_N0=ok"
+    ]
+   },
+   {
+    "net": "vdd",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "RLi1a.R0_A-RLi2a.R0_A=ok",
+     "RLi2a.R0_A-RLi2b.R0_A=ok",
+     "RLi2b.R0_A-RLi1b.R0_A=ok",
+     "RLq1a.R0_A-RLq2a.R0_A=ok",
+     "RLq2a.R0_A-RLq2b.R0_A=ok",
+     "RLq2b.R0_A-RLq1b.R0_A=ok",
+     "RLi1b.R0_A-RLq1a.R0_A=ok"
+    ]
+   },
+   {
+    "net": "vss",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "TIE_VSS.TAP-Rti1.R0_B=ok",
+     "TIE_VSS.TAP-Rti2.R0_B=ok",
+     "TIE_VSS.TAP-Rtq1.R0_B=ok",
+     "TIE_VSS.TAP-Rtq2.R0_B=ok"
+    ]
+   }
+  ],
+  "body_ties": {
+   "substrate_ties": 1,
+   "well_ties": 0,
+   "merged_nwell_polygons": 0,
+   "hbt_blocks_excluded": 8
+  },
+  "placement": {
+   "blocks": 21,
+   "overlaps": 0
+  },
+  "metal_connectivity": {
+   "nets": 18,
+   "pins": 53,
+   "components": 18
+  },
+  "pins_labelled": [
+   "b180",
+   "b0",
+   "ck0",
+   "ck180",
+   "b270",
+   "b90",
+   "ck90",
+   "ck270",
+   "vdd",
+   "vss"
+  ],
+  "ports_without_pin": []
+ },
+ {
+  "cell": "lvl_cml2cmos",
+  "devices": 9,
+  "explicit_route_plan": true,
+  "planes": {
+   "vdd": "metal3",
+   "vss": "metal2",
+   "tl": "metal3",
+   "op": "metal2",
+   "x": "metal2",
+   "y": "metal2",
+   "z": "metal2"
+  },
+  "netlist_plan": null,
+  "nets_routed": [
+   "vdd",
+   "vss",
+   "tl",
+   "op",
+   "x",
+   "y",
+   "z"
+  ],
+  "nets_unrouted": [],
+  "nets_pin_only": [],
+  "legs": [
+   {
+    "net": "vdd",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "TIE_VDD.TAP-XMp1.U0_S=ok",
+     "XMp2.U0_S-XMp1.U0_S=ok",
+     "XMpi1.U0_S-XMp1.U0_S=ok",
+     "XMpi2.U0_S-XMp1.U0_S=ok",
+     "XMnt.U0_G-TIE_VDD.TAP=ok"
+    ]
+   },
+   {
+    "net": "vss",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "TIE_VSS.TAP-XMnt.U0_S=ok",
+     "XMni1.U0_S-XMnt.U0_S=ok",
+     "XMni2.U0_S-XMnt.U0_S=ok"
+    ]
+   },
+   {
+    "net": "tl",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XMn1.U0_S-XMnt.U0_D=ok",
+     "XMn2.U0_S-XMn1.U0_S=ok"
+    ]
+   },
+   {
+    "net": "op",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XMni2.U0_D-XMpi2.U0_D=ok"
+    ]
+   },
+   {
+    "net": "x",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XMn1.U0_D-XMp1.U0_D=ok",
+     "XMp1.U0_G-XMp1.U0_D=ok",
+     "XMp2.U0_G-XMp1.U0_D=ok"
+    ]
+   },
+   {
+    "net": "y",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XMn2.U0_D-XMp2.U0_D=ok",
+     "XMni1.U0_G-XMn2.U0_D=ok",
+     "XMpi1.U0_G-XMn2.U0_D=ok"
+    ]
+   },
+   {
+    "net": "z",
+    "status": "routed",
+    "routed": true,
+    "legs": [
+     "XMni1.U0_D-XMpi1.U0_D=ok",
+     "XMpi2.U0_G-XMni2.U0_G=ok",
+     "XMni2.U0_G-XMni1.U0_D=ok"
+    ]
+   }
+  ],
+  "body_ties": {
+   "substrate_ties": 1,
+   "well_ties": 1,
+   "merged_nwell_polygons": 1,
+   "hbt_blocks_excluded": 0
+  },
+  "placement": {
+   "blocks": 11,
+   "overlaps": 0
+  },
+  "metal_connectivity": {
+   "nets": 7,
+   "pins": 27,
+   "components": 7
+  },
+  "pins_labelled": [
+   "ip",
+   "in",
+   "vdd",
+   "vss",
+   "op"
+  ],
+  "ports_without_pin": []
+ }
+]

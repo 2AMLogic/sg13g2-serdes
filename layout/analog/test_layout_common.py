@@ -322,7 +322,8 @@ ROUTE_PLAN_RECORDS = [("tx", "tx_lvl_cml2cmos", "2026-11-23-4e3c174"),
                       ("rx", "lvl_cml2cmos", "2026-11-23-9f3e17c"),
                       ("tx", "bias", "2026-12-08-be27689"),
                       ("tx", "predriver", "2026-12-08-be27689"),
-                      ("rx", "clk_buf_quad", "2026-12-10-t062418-3d7836c")]
+                      ("rx", "clk_buf_quad", "2026-12-10-t062418-3d7836c"),
+                      ("rx", "ctle", "2026-12-10-t084117-60a81a4")]
 
 
 def committed_plan(part, cell, record):
@@ -350,7 +351,8 @@ NETLIST_PLAN_RECORDS = [("tx_lvl_cml2cmos", "2026-12-05-d39b1a3", {"devices": 9,
 #: (cell, record, assert_plan_is_netlist digest) of every committed RX record
 #: an HBT cell's plan is read back from.
 RX_NETLIST_PLAN_RECORDS = [("latch_cml", "2026-12-10-9b43288", {"devices": 10, "terminals": 26, "nets": 12, "ports": 8}),
-                           ("clk_buf_quad", "2026-12-10-t062418-3d7836c", {"devices": 20, "terminals": 48, "nets": 18, "ports": 10})]
+                           ("clk_buf_quad", "2026-12-10-t062418-3d7836c", {"devices": 20, "terminals": 48, "nets": 18, "ports": 10}),
+                           ("ctle", "2026-12-10-t084117-60a81a4", {"devices": 38, "terminals": 98, "nets": 31, "ports": 13})]
 
 
 def committed_full_plan(part, cell, record):
@@ -619,7 +621,8 @@ def test_plan_is_netlist_refuses_a_tie_off_its_rail():
 PLACEMENT_RECORDS = [("tx", "2026-12-10-t021848-478e969",
                       ("bias", "driver_ffe", "ffe_en", "mux2to1_cml", "predriver", "tx_lvl_cml2cmos")),
                      ("rx", "2026-12-10-9b43288", ("latch_cml", "lvl_cml2cmos")),
-                     ("rx", "2026-12-10-t062418-3d7836c", ("clk_buf_quad",))]
+                     ("rx", "2026-12-10-t062418-3d7836c", ("clk_buf_quad",)),
+                     ("rx", "2026-12-10-t084117-60a81a4", ("ctle",))]
 
 
 def committed_layout(part, record, cell):
