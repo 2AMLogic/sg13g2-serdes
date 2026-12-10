@@ -4,6 +4,12 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-10
+
+- **PR #360**: feat(rx): route clk_buf_quad from an explicit plan; DRC evidence in a new RX record
+- **PR #358**: feat(rx): route latch_cml from an explicit plan; DRC evidence in a new RX record
+- **PR #357**: feat(tx): route mux2to1_cml from an explicit plan; DRC evidence in a new TX record
+
 ### 2026-12-08
 
 - **PR #354**: feat(tx): route driver_ffe from an explicit plan with DRC evidence
