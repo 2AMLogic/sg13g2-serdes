@@ -7,10 +7,11 @@
 #
 # Input:  layout/digital/place-and-route.request.json (floorplan, IO layers, PDN
 #         straps, clock, seed), which names rtl/synth/serdes_digital_top_synth.v.
-# Output: layout/digital/records/<date>-<short-sha>/{report.json, *.gds, *.def,
-#         *_postroute.v}; write record.md alongside. Run scripts/synth-regen.sh
-#         first if the RTL changed. Single-unit local run (OpenROAD, about 10
-#         minutes); the request is never fanned out as a grid.
+# Output: layout/digital/records/<date>-t<HHMMSS>-<short-sha>/{report.json,
+#         *.gds, *.def, *_postroute.v}; write record.md alongside. Run
+#         scripts/synth-regen.sh first if the RTL changed. Single-unit local
+#         run (OpenROAD, about 10 minutes); the request is never fanned out
+#         as a grid.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/klt-lib.sh
@@ -33,7 +34,7 @@ stage="$(jq -r .stage_reached "$TMP/report.json")"
 [ "$status" = ok ] || { echo "pnr-regen.sh: status=$status stage_reached=$stage" >&2; exit 1; }
 
 SHA="$(git -C "$ROOT" rev-parse --short=7 HEAD)"
-DEST="$PNR_RECORDS/$(date -u +%Y-%m-%d)-$SHA"
+DEST="$PNR_RECORDS/$(date -u +%Y-%m-%d-t%H%M%S)-$SHA"
 reserve_record_dir "$DEST" "pnr-regen.sh" || exit 1
 BUILD="$ROOT/layout/digital/.klt/place-and-route"
 cp "$BUILD/$TOP.gds" "$DEST/$TOP.gds"
