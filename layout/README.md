@@ -3,8 +3,12 @@
 - `digital/` — place-and-route of the digital partition (`serdes_digital_top`),
   T1 item 2, Digital column. `place-and-route.request.json` is the committed
   `klt place-and-route` request (input: `rtl/synth/serdes_digital_top_synth.v`;
-  PDN, floorplan, IO layers and clock in the request). `records/<date>-<sha>/`
-  holds the routed GDS, DEF, post-route netlist and report, append-only.
+  PDN, floorplan, IO layers and clock in the request).
+  `records/<date>-t<HHMMSS>-<sha>/` holds the routed GDS, DEF, post-route
+  netlist and report, append-only (the time infix keeps generation order
+  equal to name order, the TX/RX convention: the newest record is selected
+  by name, and a bare `<date>-<sha>` can sort below an older same-day
+  record, issue #361).
   - `scripts/pnr-regen.sh` re-runs the flow into a new dated record.
   - `scripts/check-pnr-fresh.sh` checks the newest record against the netlist
     (exit 3 = stale). Needs the PDK (`scripts/setup-env.sh`) and `openroad`, so
@@ -23,19 +27,19 @@
     Digital column, `4.digital`). `scripts/lvs-regen.sh` extracts the newest routed
     GDS with every standard cell abstracted (about 15 minutes, single process) and
     compares it to the post-route Verilog into a new dated, append-only
-    `lvs-records/<date>-<sha>/`. `scripts/check-lvs-fresh.sh` is the `klt lvs --check`
-    freshness gate (exit 3 = a newer place-and-route record or drifted inputs). Analog
-    LVS is #128.
+    `lvs-records/<date>-t<HHMMSS>-<sha>/`. `scripts/check-lvs-fresh.sh` is the
+    `klt lvs --check` freshness gate (exit 3 = a newer place-and-route record or
+    drifted inputs). Analog LVS is #128.
   - `erc/digital.erc.json` is the `klt erc` supply spec for the routed digital
     GDS (T1 item 11, Digital column, `11.digital`). `scripts/erc-regen.sh`
     runs `klt erc --findings-only --omit-antenna-tables --deck sg13g2` against
     the newest place-and-route record into a new dated, append-only
-    `erc-records/<date>-<sha>/`, with the spec copy it graded committed beside
-    the report (the document `klt signoff` re-reads). `scripts/check-erc-fresh.sh`
-    is the `klt erc --check` freshness gate (exit 3 = a newer place-and-route
-    record or drifted inputs). Neither needs the PDK or `openroad`; the
-    PDK-free hash axes are mirrored in `scripts/check-ci.sh`'s `fresh` mode.
-    Analog supply ERC stays on #29.
+    `erc-records/<date>-t<HHMMSS>-<sha>/`, with the spec copy it graded
+    committed beside the report (the document `klt signoff` re-reads).
+    `scripts/check-erc-fresh.sh` is the `klt erc --check` freshness gate
+    (exit 3 = a newer place-and-route record or drifted inputs). Neither needs
+    the PDK or `openroad`; the PDK-free hash axes are mirrored in
+    `scripts/check-ci.sh`'s `fresh` mode. Analog supply ERC stays on #29.
 - `analog/rx/` — RX core analog cells (`ctle`, `latch_cml`, `clk_buf_quad`,
   `lvl_cml2cmos`), T1 item 2, Analog column (#112, part of #24).
   `gen_rx_cells.py` reads `design/rx/netlists/rx_top.spice`, builds each device
@@ -115,9 +119,9 @@
   `stubs` — all three legs drawn, `klt drc --deck sg13g2` `clean`. So
   HBT-terminal nets are routable at the pin from an explicit plan (the
   "HBT terminals" step of the recipe below). `regen.sh` re-runs both modes into
-  a new dated, append-only `records/<date>-<sha>/` (`summary.json` digests
-  the legs, the DRC verdicts and the provenance); it needs the repo `.venv`
-  and `source scripts/env.sh`.
+  a new dated, append-only `records/<date>-t<HHMMSS>-<sha>/`
+  (`summary.json` digests the legs, the DRC verdicts and the provenance); it
+  needs the repo `.venv` and `source scripts/env.sh`.
 - `toolchain.json` pins klt; `tools.json` pins the RTL-flow tool versions.
 
 ## Per-cell analog route plans and per-cell LVS (issue #199, first split of #127)
