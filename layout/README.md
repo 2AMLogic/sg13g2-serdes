@@ -59,16 +59,19 @@
   is tracked in `manifests/evidence/item2.rx.json`.
 - `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113):
   PDK bondpad/ESD-diode cells and `klt gen res_array` resistors, placed and
-  net-labelled. The current record is `records/2026-11-12-fc8a7fa/`
-  (`regen.sh` writes a new dated, append-only record); per its `record.md`:
+  net-labelled. The newest record is `records/2026-12-10-t233147-dacab40/`
+  (#127): every net of both cells is drawn connected (pad nets, `vcm`, Metal3
+  `vdd`/`vss` rails), drawn-metal read-back shows no open or short, DRC `clean`, LVS not
+  run. The capacitance below is from `records/2026-11-12-fc8a7fa/record.md`
+  (`regen.sh` writes a new dated, append-only record):
   - `pad_esd`: the pad net is strapped — per leg, the seam-resistor pad-side
     terminal, both diode `PAD` pin boxes and a Metal2..TopMetal1 via stack
-    under the bondpad (the diode `VDD`/`VSS` rails are not) — and the `padp`
+    under the bondpad (2026-11-12; the 2026-12-10 record adds the `vdd`/`vss` rails) — and the `padp`
     capacitance is extracted (70.66 fF with bondpad,
     `klt extract --parasitics`: interconnect capacitance to substrate only, an
     extracted figure, never a measurement).
-  - `rx_term_pad`: placed and net-labelled only — its diode `PAD` terminals
-    and resistors are still unrouted, and its nets extract as isolated stubs.
+  - `rx_term_pad`: unrouted in 2026-11-12 (nets extracted as isolated stubs);
+    routed in 2026-12-10 (`padp`/`padn`, `vcm`, rails; `inp`/`inn` are single-terminal ports).
   - `klt drc --deck sg13g2` is `clean` (0 violations) on both cells, within
     the deck's scope only: it does not enforce `Pad.*` and `LU.*` rules
     (14 rules), so `clean` says nothing about pad spacing, latch-up or

@@ -1,0 +1,104 @@
+{
+ "pdk": "ihp-sg13g2",
+ "pr_gds": "libs.ref/sg13g2_pr/gds/sg13g2_pr.gds",
+ "claims": "placed and routed (pad nets, vcm, vdd/vss rails drawn; inp/inn single-terminal ports); no LVS run, no 5 GHz claim; extracted interconnect C only",
+ "cells": [
+  {
+   "cell": "pad_esd",
+   "blocks": 8,
+   "pins": [
+    "cp",
+    "padp",
+    "cn",
+    "padn"
+   ],
+   "routed": "pad nets (resistor B, both diode PAD spines, bondpad) + vdd/vss rails",
+   "pad_stack_vias": {
+    "p": {
+     "via1": 14,
+     "(29, 0)": 676,
+     "(49, 0)": 676,
+     "(66, 0)": 676,
+     "(125, 0)": 169,
+     "(133, 0)": 25
+    },
+    "n": {
+     "via1": 14,
+     "(29, 0)": 676,
+     "(49, 0)": 676,
+     "(66, 0)": 676,
+     "(125, 0)": 169,
+     "(133, 0)": 25
+    }
+   },
+   "rail_vias": {
+    "vdd_p": 28,
+    "vss_p": 28,
+    "vdd_n": 28,
+    "vss_n": 28
+   },
+   "metal_connectivity": {
+    "nets": {
+     "vdd": 2,
+     "vss": 2,
+     "padp": 4,
+     "padn": 4,
+     "cp": 1,
+     "cn": 1
+    },
+    "components": 6
+   },
+   "bbox_um": {
+    "x0": -20.0,
+    "y0": 0.0,
+    "x1": 160.0,
+    "y1": 137.055
+   }
+  },
+  {
+   "cell": "rx_term_pad",
+   "blocks": 8,
+   "pins": [
+    "padp",
+    "inp",
+    "vcm",
+    "padn",
+    "inn",
+    "vcm"
+   ],
+   "routed": "padp/padn, vcm, vdd, vss drawn; inp/inn are single-terminal cell ports",
+   "pad_net_vias": {
+    "p": {
+     "via1": 8
+    },
+    "n": {
+     "via1": 8
+    }
+   },
+   "rail_vias": {
+    "vdd_p": 28,
+    "vss_p": 28,
+    "vdd_n": 28,
+    "vss_n": 28
+   },
+   "metal_connectivity": {
+    "nets": {
+     "vdd": 2,
+     "vss": 2,
+     "padp": 4,
+     "padn": 4,
+     "vcm": 2,
+     "inp": 1,
+     "inn": 1
+    },
+    "components": 7
+   },
+   "bbox_um": {
+    "x0": -4.24,
+    "y0": 0.0,
+    "x1": 84.98,
+    "y1": 67.05000000000001
+   }
+  }
+ ]
+}
