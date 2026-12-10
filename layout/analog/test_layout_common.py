@@ -903,6 +903,38 @@ def test_tie_straps_without_a_well_and_the_hbt_exclusion():
     assert lc.assert_ties(ly, well) == (0, 1)
 
 
+@needs_klayout
+def test_substrate_strap_psd_encloses_its_activ_and_every_contact():
+    """The foundry rule deck (IHP-Open-PDK v0.3.0 `run_drc.py`), which the
+    curated deck's `clean` does not cover (issue #359): a substrate tie's pSD
+    encloses its Activ by the pSD.c1 floor, 0.03 um -- what the foundry's own
+    `ptap` draws -- and every Cont on it by the Cnt.g2 floor, 0.09 um. The
+    overhang leaves the tie derivation (pSD on Activ) and the well tie, which
+    draws no pSD, as they were."""
+    ly = kdb.Layout()
+    ly.dbu = 0.001
+    for k, (x0, y0, w, h) in enumerate(((0.0, 0.0, 1.5, 2.5), (10.37, -4.24, 1.5, 2.5), (0.0, 0.0, 1.5, 4.0))):
+        cell = ly.create_cell(f"sub_{k}")
+        lc.draw_tie_strap(ly, cell, "sub", x0, y0, w, h, "vss", "TAP")
+        region = lambda layer: kdb.Region(kdb.RecursiveShapeIterator(ly, cell, ly.layer(*layer))).merged()
+        act, psd, conts = region(lc.L_ACTIV), region(lc.L_PSD), region(lc.L_CONT)
+        assert act.count() == psd.count() == 1, (x0, y0, w, h)
+        assert psd.bbox() == act.bbox().enlarged(30, 30), \
+            f"pSD {psd.bbox()} is not the Activ box {act.bbox()} enlarged by 0.03 um"
+        assert conts.count() > 1
+        assert conts.inside(psd.sized(-90)).count() == conts.count(), "a Cont has under 0.09 um of pSD"
+        assert conts.inside(act.sized(-70)).count() == conts.count(), "a Cont has under 0.07 um of Activ"
+        assert lc.assert_ties(ly, cell) == (1, 0), "the overhang changed the tie derivation"
+    well = ly.create_cell("w")
+    lc.draw_tie_strap(ly, well, "well", 0.0, 0.0, 1.5, 3.0, "vdd", "TAP")
+    region = lambda layer: kdb.Region(kdb.RecursiveShapeIterator(ly, well, ly.layer(*layer))).merged()
+    act = region(lc.L_ACTIV)
+    assert act.count() == region(lc.L_NSD).count() == region(lc.L_NWELL).count() == 1
+    assert region(lc.L_PSD).is_empty()
+    assert region(lc.L_NSD).bbox() == act.bbox()
+    assert region(lc.L_NWELL).bbox() == act.bbox().enlarged(250, 250)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
