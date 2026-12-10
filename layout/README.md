@@ -49,16 +49,14 @@
   equal to name order, the TX convention; `rx_core.gds` holds all four cells;
   per-cell GDS and compose requests/reports alongside). `lvl_cml2cmos`
   composes from an explicit per-net route plan (issue #199, see "Per-cell
-  analog route plans" below) and is DRC clean + LVS match per record;
-  `latch_cml` and `clk_buf_quad` (issue #127) also compose from explicit
-  plans: DRC clean, no LVS verdict at the pin (no engine extracts
-  `npn13G2`), held to the plan gates instead. That `clean` is the curated
-  deck's verdict: from `records/2026-12-10-t073213-746309f/` each routed cell
-  also carries the IHP foundry deck's report (issue #359, see "The foundry
-  rule deck" below). `ctle` is still placed and labelled, intra-cell routing
-  partial, nets with an HBT terminal left
-  unrouted (#26). Evidence:
-  `manifests/evidence/item2.rx.json`.
+  analog route plans" below) and is DRC clean + LVS match per record.
+  The three HBT cells (`ctle`, `latch_cml`, and `clk_buf_quad`) also use
+  explicit route plans. Each plan is checked against the SPICE terminals and
+  the metal and vias in the generated GDS. All three cells pass the curated
+  DRC deck. HBT device-level LVS remains open because the pinned engine
+  cannot extract `npn13G2`. Each routed cell also carries the IHP foundry
+  deck's report (see "The foundry rule deck" below). The item-2 attestation
+  is tracked in `manifests/evidence/item2.rx.json`.
 - `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113):
   PDK bondpad/ESD-diode cells and `klt gen res_array` resistors, placed and
   net-labelled. The current record is `records/2026-11-12-fc8a7fa/`
@@ -205,7 +203,7 @@ Activ, and `scripts/analog-foundry-drc.sh` runs the foundry deck on every
 routed cell (`run_drc.py --run_mode=flat --no_density --mp=1`) into
 `<cell>/foundry-drc.report.json`: each marker with its rule, deck and
 geometry, the main table and the `sg13g2_maximal` runset counted apart. The
-newest records, `2026-12-10-t073213-746309f` (RX) and
+first records with this check, `2026-12-10-t073213-746309f` (RX) and
 `2026-12-10-t073249-746309f` (TX), show `pSD.c1` and `Cnt.g2` at 0 on all nine
 routed cells and are still not foundry-clean everywhere: the main table's
 `LU.b` (latch-up tie distance) and `3.1 <layer>_Offgrid` markers on the CMOS
@@ -313,7 +311,7 @@ The table is partition-level only (the digital and analog-top GDS): per-cell rep
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog** is `clean` on the same terms, but the top is placed only (devices placed and labelled, routing partial or absent), so it says only "no violations in the geometry that exists, under this deck". It does not claim routed, LVS-clean (#27) or extractable. Nets with an HBT terminal are left unrouted in the RX cells (see below), so there is less routing than before, not more.
+**Analog** is `clean` on the same terms, but the top is placed only (devices placed and labelled, routing partial or absent), so it says only "no violations in the geometry that exists, under this deck". It does not claim routed, LVS-clean (#27) or extractable. This November top record predates the per-cell RX routing described above.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).
