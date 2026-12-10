@@ -40,15 +40,17 @@
   `lvl_cml2cmos`), T1 item 2, Analog column (#112, part of #24).
   `gen_rx_cells.py` reads `design/rx/netlists/rx_top.spice`, builds each device
   with `klt gen` and composes each subckt with `klt gen-compose`;
-  `regen.sh` re-runs it into a new dated, append-only `records/<date>-<sha>/`
-  (`rx_core.gds` holds all four cells; per-cell GDS and compose requests/reports
-  alongside). `lvl_cml2cmos` composes from an explicit per-net route plan
-  (issue #199, see "Per-cell analog route plans" below) and is DRC clean +
-  LVS match per record; `latch_cml` (issue #127) also composes from an
-  explicit plan: DRC clean, no LVS verdict at the pin (no engine extracts
-  `npn13G2`), held to the three plan gates instead. `ctle` and `clk_buf_quad`
-  are still placed and labelled, intra-cell routing partial, nets with an HBT
-  terminal left unrouted (#26). Evidence:
+  `regen.sh` re-runs it into a new dated, append-only
+  `records/<date>-t<HHMMSS>-<sha>/` (the time infix keeps generation order
+  equal to name order, the TX convention; `rx_core.gds` holds all four cells;
+  per-cell GDS and compose requests/reports alongside). `lvl_cml2cmos`
+  composes from an explicit per-net route plan (issue #199, see "Per-cell
+  analog route plans" below) and is DRC clean + LVS match per record;
+  `latch_cml` and `clk_buf_quad` (issue #127) also compose from explicit
+  plans: DRC clean, no LVS verdict at the pin (no engine extracts
+  `npn13G2`), held to the plan gates instead. `ctle` is still placed and
+  labelled, intra-cell routing partial, nets with an HBT terminal left
+  unrouted (#26). Evidence:
   `manifests/evidence/item2.rx.json`.
 - `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113):
   PDK bondpad/ESD-diode cells and `klt gen res_array` resistors, placed and
@@ -168,6 +170,14 @@ so without this one a pin planned on the wrong net would route and pass),
 `assert_plan_followed`, and `assert_nets_connected` over
 `metal_components` (the composed GDS read back: every net's pins on one metal
 component, joined only through via cuts, and no component carrying two nets).
+A fourth gate on every routed cell, `assert_blocks_disjoint`, reads the placed
+blocks back from the composed GDS and fails on any two blocks' drawn geometry
+overlapping on a drawing layer: two device bodies of different nets drawn over
+each other are a short the metal gate cannot see (it reads conductors only)
+and no deck rule reports on a resistor body's layers. It exists because a
+`clk_buf_quad` plan draft placed two loads of different chains over each other
+and every other gate, `klt drc --deck sg13g2` and the PDK's own rule deck
+passed it.
 `hbt_terminal_bridges` makes the terminals routable first (recipe step 2).
 The record carries scratch negative controls for both gates and for DRC.
 

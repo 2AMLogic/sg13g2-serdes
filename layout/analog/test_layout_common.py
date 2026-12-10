@@ -321,7 +321,8 @@ ROUTE_PLAN_RECORDS = [("tx", "tx_lvl_cml2cmos", "2026-11-23-4e3c174"),
                       ("tx", "ffe_en", "2026-12-05-d39b1a3"),
                       ("rx", "lvl_cml2cmos", "2026-11-23-9f3e17c"),
                       ("tx", "bias", "2026-12-08-be27689"),
-                      ("tx", "predriver", "2026-12-08-be27689")]
+                      ("tx", "predriver", "2026-12-08-be27689"),
+                      ("rx", "clk_buf_quad", "2026-12-10-t062418-3d7836c")]
 
 
 def committed_plan(part, cell, record):
@@ -346,11 +347,19 @@ NETLIST_PLAN_RECORDS = [("tx_lvl_cml2cmos", "2026-12-05-d39b1a3", {"devices": 9,
                         ("predriver", "2026-12-08-be27689", {"devices": 7, "terminals": 17, "nets": 10, "ports": 7})]
 
 
+#: (cell, record, assert_plan_is_netlist digest) of every committed RX record
+#: an HBT cell's plan is read back from.
+RX_NETLIST_PLAN_RECORDS = [("latch_cml", "2026-12-10-9b43288", {"devices": 10, "terminals": 26, "nets": 12, "ports": 8}),
+                           ("clk_buf_quad", "2026-12-10-t062418-3d7836c", {"devices": 20, "terminals": 48, "nets": 18, "ports": 10})]
+
+
 def committed_full_plan(part, cell, record):
     """(subckt, nets, pins) of a committed record, the way compose_routed_cell
     saw the plan: the request's connectivity, plus -- from `pins` -- the
     single-terminal nets it does not send to gen-compose; and the subckt as
-    design/<part>/netlists/<cell>.spice states it."""
+    design/<part>/netlists/<cell>.spice states it, an X line through
+    call_nodes and a plain R line (the RX netlists) as model "R" with its two
+    nodes, the way both generators hand it to the gate."""
     rec = HERE / part / "records" / record / cell
     req = json.loads((rec / "compose.request.json").read_text())
     nets = [{"net": c["net"], "pins": [[p["block"], p["port"]] for p in c["pins"]],
@@ -362,7 +371,9 @@ def committed_full_plan(part, cell, record):
     nets += [{"net": p["net"], "pins": [[p["block"], p["port"]]], "legs": []}
              for p in req["pins"] if p["net"] not in routed]
     sub = lc.parse_subckts(str(HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"))[cell]
-    return {"ports": sub["ports"], "devs": [lc.call_nodes(t) for t in sub["devs"]]}, nets, req["pins"]
+    devs = [lc.call_nodes(t) if t[0].startswith("X") else {"name": t[0], "model": "R", "nodes": t[1:3], "kv": {}}
+            for t in sub["devs"]]
+    return {"ports": sub["ports"], "devs": devs}, nets, req["pins"]
 
 
 def expect_plan_defect(cell, nets, res, *fragments):
@@ -526,6 +537,15 @@ def test_plan_is_netlist_accepts_the_committed_records():
         assert sorted(p["net"] for p in pins) == sorted(subckt["ports"]), cell
 
 
+def test_plan_is_netlist_accepts_the_rx_hbt_cells():
+    """The committed RX HBT cells too, whose resistors are plain R lines:
+    each request is its netlist, terminal by terminal."""
+    for cell, record, digest in RX_NETLIST_PLAN_RECORDS:
+        subckt, nets, pins = committed_full_plan("rx", cell, record)
+        assert lc.assert_plan_is_netlist(cell, **subckt, nets=nets, pins=pins) == digest, cell
+        assert sorted(p["net"] for p in pins) == sorted(subckt["ports"]), cell
+
+
 def test_plan_is_netlist_refuses_a_pin_on_the_wrong_net():
     """The defect the gate exists for: both other gates pass a plan whose pin
     sits on the wrong net, because the metal is drawn to the plan."""
@@ -598,7 +618,8 @@ def test_plan_is_netlist_refuses_a_tie_off_its_rail():
 #: placement gate reads back.
 PLACEMENT_RECORDS = [("tx", "2026-12-10-t021848-478e969",
                       ("bias", "driver_ffe", "ffe_en", "mux2to1_cml", "predriver", "tx_lvl_cml2cmos")),
-                     ("rx", "2026-12-10-9b43288", ("latch_cml", "lvl_cml2cmos"))]
+                     ("rx", "2026-12-10-9b43288", ("latch_cml", "lvl_cml2cmos")),
+                     ("rx", "2026-12-10-t062418-3d7836c", ("clk_buf_quad",))]
 
 
 def committed_layout(part, record, cell):
@@ -655,6 +676,27 @@ def test_placement_gate_refuses_overlapping_blocks():
         top.erase(inst)
     top.insert(kdb.CellInstArray(ly.cell("A__c").cell_index(), kdb.Trans(0, 0), kdb.Vector(2000, 0), kdb.Vector(0, 500), 2, 2))
     expect_refusal(lambda: gate(ly, top, {"A": "A__c"}), "c: a placed block is not one plain instance (cell index ")
+
+
+@needs_klayout
+def test_placement_gate_refuses_two_resistor_bodies_drawn_over_each_other():
+    """The defect the gate exists for, on the committed cell: one load of the
+    Q chain where a draft put it, 1.02 um over a load of the I chain. Their
+    pads do not touch, so only the bodies overlap, on layers that carry no
+    rule in the curated deck; the gate names the block pair and the layers."""
+    ly, top, placed = committed_layout("rx", "2026-12-10-t062418-3d7836c", "clk_buf_quad")
+    assert lc.assert_blocks_disjoint("clk_buf_quad", ly, top, placed) == 21
+    insts = {i.cell_index: i for i in top.each_inst()}
+    over = ly.cell(placed["RLq1a"]).cell_index()
+    disp = insts[ly.cell(placed["RLi1b"]).cell_index()].trans.disp
+    top.erase(insts[over])
+    top.insert(kdb.CellInstArray(over, kdb.Trans(disp.x - 1820, disp.y)))
+    message = expect_refusal(lambda: lc.assert_blocks_disjoint("clk_buf_quad", ly, top, placed),
+                             "clk_buf_quad: placed blocks overlap: ",
+                             "RLi1b and RLq1a overlap on 24/0 over 0.412 um^2",
+                             "RLi1b and RLq1a overlap on 111/0 over 0.412 um^2",
+                             "RLi1b and RLq1a overlap on 128/0 over 0.412 um^2")
+    assert [m.split(" on ")[1].split(" ")[0] for m in message.split("; ")] == ["24/0", "111/0", "128/0"], message
 
 
 M1, M2, VIA1 = (8, 0), (10, 0), (19, 0)
