@@ -17,7 +17,7 @@ import json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from layout_common import (parse_subckts, run_klt as run, um,
                            compose_routed_cell, default_tie_blocks, routed_cell_summary,
-                           bbox_um, scrub_host_paths)
+                           bbox_um, scrub_host_paths, call_nodes, klt_on_path, Plan, P)
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 NETLIST = os.path.join(REPO, "design/rx/netlists/rx_top.spice")
@@ -244,6 +244,116 @@ def build_lvl_routed(spec, out):
     return routed_cell_summary(cell, len(devs), nets, pins, res)
 
 
+def plan_spec(spec):
+    """The subckt as Plan wants it: {ports, devs: [{name, model, nodes, kv}]}.
+    A plain R line (`Rts ets vss 40 m=1`) has the model "R" and no value node."""
+    return {"ports": spec["ports"],
+            "devs": [{"name": t[0], "model": "R", "nodes": t[1:3], "kv": {}} if t[0].startswith("R")
+                     else call_nodes(t) for t in spec["devs"]]}
+
+
+LATCH_PITCH = 24.0     # um between the sampling row and the hold row of latch_cml
+
+
+def build_latch_routed(spec, out):
+    """Compose latch_cml from an explicit route plan (issue #127).
+
+    Floorplan: two rows of three HBTs, south to north -- the sampling row
+    (XQs1 outn side / XQts tail / XQs2) and the hold row (XQh1 / XQth / XQh2),
+    each tail resistor below its tail, both centred on one x; the two load
+    resistors RLn (mirror_x, its qn end west) and RLp above the rows, their vdd
+    ends facing; the substrate tie below the sampling row's resistor. Planes:
+    metal2 = qn / qp lanes beside the rows, the per-row emitter nets, the legs
+    to each lane; metal3 = vdd between the loads, vss (a vertical east of every
+    tail resistor) and the hold pair's cross-coupling: XQh1.B (qp) rises on a
+    west metal3 lane and crosses above the row to the qp lane, XQh2.B (qn)
+    rises on an east metal3 lane and crosses on metal2 under it to the qn lane.
+    Row by row it is predriver's plan: E of the near pair HBT onto the tail's C
+    bridge, the tail's E down to its resistor. dp, dn, clkp, clkn are single
+    base terminals labelled on their device port.
+    """
+    pl = Plan("latch_cml", plan_spec(spec), out)
+    rows = [("XQs1", "XQts", "XQs2", "Rts", "es", "ets"), ("XQh1", "XQth", "XQh2", "Rth", "eh", "eth")]
+    for qn, qt, qp, re, _, _ in rows:
+        for q in (qn, qt, qp):
+            pl.dev(q)
+        pl.dev(re)
+    pl.dev("RLn", orient="mirror_x")
+    pl.dev("RLp")
+    pl.ties(well=False)
+    xc, gap = 40.0, 6.0
+    for k, (qn, qt, qp, re, _, _) in enumerate(rows):
+        w = pl.reports[qn]["bbox_um"]["x1"]
+        y = k * LATCH_PITCH
+        x0 = xc - (3 * w + 2 * gap) / 2
+        pl.place(qn, round(x0, 3), y)
+        pl.place(qt, round(x0 + w + gap, 3), y)
+        pl.place(qp, round(x0 + 2 * (w + gap), 3), y)
+        h = pl.reports[re]["bbox_um"]["y1"]
+        pl.place(re, round(pl.box(qt)[0] - 2.11, 3), round(y - 4.0 - h, 3))
+    x_w, x_e = pl.box("XQs1")[0], pl.box("XQs2")[2]
+    top = pl.box("XQh2")[3]
+    rl_y = round(top + 12.0, 1)
+    rl = pl.reports["RLp"]["bbox_um"]["x1"]
+    pl.place("RLn", round(xc - 3.0 - rl, 3), rl_y)
+    pl.place("RLp", round(xc + 3.0, 3), rl_y)
+    x_v = round(xc + 18.5, 3)
+    lane_n, lane_p = round(x_w - 3.0, 3), round(x_e + 3.0, 3)
+    cross_w, cross_e = round(x_w - 1.5, 3), round(x_e + 1.5, 3)
+    y_x2, y_x1 = round(top + 3.0, 1), round(top + 5.0, 1)    # qn crosses on metal2 under qp's metal3
+    pl.origins["TIE_VSS"] = {"x": round(x_v - 0.75, 3), "y": round(pl.box("Rts")[1] - 8.0, 3)}
+    bn, bp = pl.pin("RLn", "R0_B"), pl.pin("RLp", "R0_B")
+    nets, qn_legs, qp_legs, vss_legs = [], [], [], []
+    vss_pins = [P("TIE_VSS", "TAP")]
+    for qn, qt, qp, re, en, etn in rows:
+        et_lane = round(pl.box(qt)[0] - 0.9, 3)
+        e_w = round(pl.box(qn)[2] + 2.4, 3)
+        e_e = round(pl.box(qp)[0] - 2.4, 3)
+        enx, cqw, cqx, epw, etw = (pl.pin(b, p) for b, p in (
+            (qn, "E_X"), (qt, "C_W"), (qt, "C_X"), (qp, "E_W"), (qt, "E_W")))
+        re_a, re_b = pl.pin(re, "R0_A"), pl.pin(re, "R0_B")
+        nets += [
+            {"net": en, "layer_role": "metal2",
+             "pins": [P(qn, "E_X"), P(qt, "C_W"), P(qt, "C_X"), P(qp, "E_W")],
+             "legs": [{"a": P(qn, "E_X"), "b": P(qt, "C_W"), "waypoints_um": [[e_w, enx[1]], [e_w, cqw[1]]]},
+                      {"a": P(qt, "C_W"), "b": P(qt, "C_X"), "layer_role": "metal"},
+                      {"a": P(qt, "C_X"), "b": P(qp, "E_W"), "waypoints_um": [[e_e, cqx[1]], [e_e, epw[1]]]}]},
+            {"net": etn, "layer_role": "metal2", "pins": [P(qt, "E_W"), P(re, "R0_A")],
+             "legs": [{"a": P(qt, "E_W"), "b": P(re, "R0_A"),
+                       "waypoints_um": [[et_lane, etw[1]], [et_lane, re_a[1]]]}]}]
+        cn, cp = pl.pin(qn, "C_W"), pl.pin(qp, "C_X")
+        qn_legs.append({"a": P("RLn", "R0_B"), "b": P(qn, "C_W"),
+                        "waypoints_um": [[lane_n, bn[1]], [lane_n, cn[1]]]})
+        qp_legs.append({"a": P("RLp", "R0_B"), "b": P(qp, "C_X"),
+                        "waypoints_um": [[lane_p, bp[1]], [lane_p, cp[1]]]})
+        vss_pins.append(P(re, "R0_B"))
+        vss_legs.append({"a": P("TIE_VSS", "TAP"), "b": P(re, "R0_B"), "waypoints_um": [[x_v, re_b[1]]]})
+    # the hold pair's cross-coupling
+    b1, b2, c2x, c1w = pl.pin("XQh1", "B_W"), pl.pin("XQh2", "B_X"), pl.pin("XQh2", "C_X"), pl.pin("XQh1", "C_W")
+    qp_legs.append({"a": P("XQh1", "B_W"), "b": P("XQh2", "C_X"),
+                    "waypoints_um": [[cross_w, b1[1], "metal3"], [cross_w, y_x1], [lane_p, y_x1, "metal2"], [lane_p, c2x[1]]]})
+    qn_legs.append({"a": P("XQh2", "B_X"), "b": P("XQh1", "C_W"),
+                    "waypoints_um": [[cross_e, b2[1], "metal3"], [cross_e, y_x2, "metal2"], [lane_n, y_x2]]})
+    nets += [
+        {"net": "qn", "layer_role": "metal2",
+         "pins": [P("RLn", "R0_B")] + [P(r[0], "C_W") for r in rows] + [P("XQh2", "B_X")], "legs": qn_legs},
+        {"net": "qp", "layer_role": "metal2",
+         "pins": [P("RLp", "R0_B")] + [P(r[2], "C_X") for r in rows] + [P("XQh1", "B_W")], "legs": qp_legs},
+        {"net": "vss", "layer_role": "metal3", "pins": vss_pins, "legs": vss_legs},
+        {"net": "vdd", "layer_role": "metal3", "pins": [P("RLp", "R0_A"), P("RLn", "R0_A")],
+         "legs": [{"a": P("RLp", "R0_A"), "b": P("RLn", "R0_A")}]},
+        {"net": "dp", "layer_role": "metal2", "pins": [P("XQs1", "B_W")], "legs": []},
+        {"net": "dn", "layer_role": "metal2", "pins": [P("XQs2", "B_X")], "legs": []},
+        {"net": "clkp", "layer_role": "metal2", "pins": [P("XQts", "B_W")], "legs": []},
+        {"net": "clkn", "layer_role": "metal2", "pins": [P("XQth", "B_W")], "legs": []}]
+    pins = [{"net": "dp", "block": "XQs1", "port": "B_W"}, {"net": "dn", "block": "XQs2", "port": "B_X"},
+            {"net": "clkp", "block": "XQts", "port": "B_W"}, {"net": "clkn", "block": "XQth", "port": "B_W"},
+            {"net": "qp", "block": "XQs2", "port": "C_X"}, {"net": "qn", "block": "XQs1", "port": "C_W"},
+            {"net": "vdd", "block": "RLp", "port": "R0_A"}, {"net": "vss", "block": "TIE_VSS", "port": "TAP"}]
+    res = pl.compose(nets, pins, expect_ties=(1, 0), expect_wells=0)
+    return routed_cell_summary("latch_cml", len(pl.spec["devs"]), nets, pins, res)
+
+
 def build(cell, spec, out):
     devs = [device(t) for t in spec["devs"]]
     work = os.path.join(out, cell)
@@ -318,8 +428,9 @@ def main():
     out = os.path.abspath(sys.argv[1])
     os.makedirs(out, exist_ok=True)
     spice = parse_subckts(NETLIST)
-    summary = [build_lvl_routed(spice["lvl_cml2cmos"], out) if c == "lvl_cml2cmos"
-               else build(c, spice[c], out) for c in CELLS]
+    klt_on_path(os.path.join(os.path.dirname(sys.executable), "klt"))
+    routed = {"lvl_cml2cmos": build_lvl_routed, "latch_cml": build_latch_routed}
+    summary = [routed[c](spice[c], out) if c in routed else build(c, spice[c], out) for c in CELLS]
     # one stream holding all four cells (shared PDK sub-cells are merged by name)
     import klayout.db as kdb
     ly = kdb.Layout()

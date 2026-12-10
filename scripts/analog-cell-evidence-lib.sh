@@ -92,6 +92,7 @@ ANALOG_DRC_CELLS=(
   $'tx\tpredriver\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}}'
   $'tx\tdriver_ffe\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}}'
   $'tx\tmux2to1_cml\t{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}}'
+  $'rx\tlatch_cml\t{"anchor_top_level_pins": true, "combine_devices": true}'
 )
 
 analog_cell_ref() {  # analog_cell_ref <partition> <cell> -- the standalone reference netlist, repo-relative

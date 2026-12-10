@@ -41,6 +41,10 @@ cp "$SRC/scripts/analog-lvs-regen.sh" "$SRC/scripts/analog-cell-evidence-lib.sh"
 cp "$SRC/layout/toolchain.json" "$R/layout/"
 cp "$CREC/$CELL.gds" "$REC/"
 cp "$SRC/design/rx/netlists/lvl_cml2cmos.spice" "$R/design/rx/netlists/"
+# the newest record's DRC-only cell (ANALOG_DRC_CELLS, issue #127) rides along as stored
+# evidence, so the rx pass reaches lvl_cml2cmos without regenerating it
+cp "$CREC/latch_cml.gds" "$REC/" && cp -R "$CREC/latch_cml" "$REC/" \
+  && cp "$SRC/design/rx/netlists/latch_cml.spice" "$R/design/rx/netlists/" || fail "cannot stage latch_cml"
 
 # uvx stub: klt drc/lvs replay the fixture reports to stdout (cat at call
 # time, so swapping the fixture between cases retargets the stub).
