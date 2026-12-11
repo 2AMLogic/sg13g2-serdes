@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "layout/analog/test_layout_common.py",
         "passed": true,
-        "content_hash": "sha256:005e6cd4eb54377886dddf60f1cd3bd89f9a963db5d97dd447726b36ddea1b48"
+        "content_hash": "sha256:bd156e083a5cee3220c28999d8b4824b7276d261e4762142e64a1436a3e440ff"
       },
       {
         "check": "present",
@@ -52,7 +52,7 @@
         "role": "hygiene",
         "path": "scripts/analog-cell-evidence-lib.sh",
         "passed": true,
-        "content_hash": "sha256:fcc889130711793f549d56f884f08127cd06ae8e7ba618410ace2c9f04d91e4b"
+        "content_hash": "sha256:f5d394373ad6640854fd5a0b3e63973efcf7afe866137cb5e591cef8849b1c3c"
       },
       {
         "check": "present",

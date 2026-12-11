@@ -100,3 +100,9 @@ capacitance, parasitic or 5 GHz claim is made (#94).
 Provenance: klt 0.9.0 (the repo pin) with KLayout 0.30.14 for the curated
 reports, against the tested 0.30.12 (`klayout_version_mismatch: true`;
 verdicts unaffected); KLayout 0.30.12 for the foundry deck.
+
+## Erratum (2026-12-11, PR #378)
+
+The IHP-Open-PDK v0.3.0 main-table rerun confirmed 4 `LU.b` and 1,168 off-grid markers in `ffe_en`, 40 off-grid markers in `mux2to1_cml`, and 2 `LU.b` markers in `tx_lvl_cml2cmos`.
+The regenerated record clears these findings.
+[PR #378](https://github.com/2AMLogic/sg13g2-serdes/pull/378) · [Regenerated TX record](../2026-12-11-t043242-c1456fd/record.md)

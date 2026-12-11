@@ -76,3 +76,9 @@ draws its pSD 0.03 um outside its Activ (commit 746309f, PR #365), and the recor
 `layout/analog/tx/records/2026-12-10-t073249-746309f` re-record these cells
 with a `foundry-drc.report.json` beside the curated reports: `pSD.c1` and
 `Cnt.g2` at 0.
+
+## Erratum (2026-12-11, PR #378)
+
+The IHP-Open-PDK v0.3.0 main-table rerun confirmed 2 `LU.b` markers in `lvl_cml2cmos`.
+The regenerated record clears these findings.
+[PR #378](https://github.com/2AMLogic/sg13g2-serdes/pull/378) · [Regenerated RX record](../2026-12-11-t042836-0854904/record.md)

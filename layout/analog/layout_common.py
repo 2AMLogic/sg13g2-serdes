@@ -70,6 +70,14 @@ def _d(v):
     return int(round(_g(v) * DBU))
 
 
+def snap_up_to_drawing_grid(coordinate_um):
+    """Round a placement coordinate up to the SG13G2 5 nm grid."""
+    ticks_per_um = DBU // 5
+    ticks = round(coordinate_um * ticks_per_um)
+    snapped_um = ticks / ticks_per_um
+    return snapped_um if snapped_um >= coordinate_um else (ticks + 1) / ticks_per_um
+
+
 def draw_tie_strap(ly, cell, kind, x0, y0, w, h, net, port_name):
     """Draw one body-tie strap into `cell` (a klayout.db layout, um coords).
 
@@ -135,28 +143,27 @@ def write_tie_block(path, cell_name, kind, w, h, net, port_name="TAP"):
     return port
 
 
-def default_tie_blocks(work, cell, well=True):
+def default_tie_blocks(work, cell, well=True, *, extra_substrate_ties=()):
     """The body-tie straps a routed cell carries, as gen-compose blocks.
 
     With well=True (a cell with pfets): tie_vdd.gds (well tie, 1.5 x 3.0 um,
     net vdd) and tie_vss.gds (substrate tie, 1.5 x 2.5 um, net vss) under
     `work`. With well=False (a cell without an NWell, the HBT-only cells): the
-    substrate tie alone -- a well tie there would be an NWell with no pfet in
-    it. -> (blocks, order): the `blocks[].cell` entries and their ids, for the
-    caller to extend its device blocks and placement order with.
+    substrate tie alone by default. Each extra substrate tie id gets its own
+    block with the same geometry. Returns the blocks and their placement order.
     """
-    vss_gds = os.path.join(work, "tie_vss.gds")
-    tie_vss_port = write_tie_block(vss_gds, f"{cell}_tie_vss", "sub", 1.5, 2.5, "vss")
-    blocks = [{"id": "TIE_VSS", "cell": {"gds_path": vss_gds, "cell_name": f"{cell}_tie_vss",
-                                         "ports": [tie_vss_port]}}]
-    order = ["TIE_VSS"]
+    blocks = []
+    for name in ("TIE_VSS", *extra_substrate_ties):
+        gds = os.path.join(work, f"{name.lower()}.gds")
+        cell_name = f"{cell}_{name.lower()}"
+        port = write_tie_block(gds, cell_name, "sub", 1.5, 2.5, "vss")
+        blocks.append({"id": name, "cell": {"gds_path": gds, "cell_name": cell_name, "ports": [port]}})
     if well:
         vdd_gds = os.path.join(work, "tie_vdd.gds")
         tie_vdd_port = write_tie_block(vdd_gds, f"{cell}_tie_vdd", "well", 1.5, 3.0, "vdd")
         blocks.insert(0, {"id": "TIE_VDD", "cell": {"gds_path": vdd_gds, "cell_name": f"{cell}_tie_vdd",
                                                     "ports": [tie_vdd_port]}})
-        order.insert(0, "TIE_VDD")
-    return blocks, order
+    return blocks, [block["id"] for block in blocks]
 
 
 def _region(ly, cell, layer):
@@ -648,8 +655,8 @@ def assert_plan_is_netlist(cell, ports, devs, nets, pins):
        without a pin;
     3. each subckt port is a cell pin on its own net, and each cell pin is
        a planned pin on that net;
-    4. a tie strap (a block named TIE_<rail>, or TIE_<rail>_<tag> for a
-       second strap on one rail, one per NWell) taps that rail.
+    4. a tie strap (a block named TIE_<rail>, or TIE_<rail>_<tag> for an
+       additional strap on that rail) taps that rail.
     -> a digest for the record: {"devices", "terminals", "nets", "ports"}.
     """
     planned, bad = {}, []
@@ -1031,7 +1038,7 @@ def parse(path):
     return subs
 
 
-def gen_params(d):
+def gen_params(d, *, snap_resistor_length=False):
     kv, m = d["kv"], d["model"]
     if m in ("sg13_lv_nmos", "sg13_lv_pmos"):
         ng = int(kv.get("ng", 1))
@@ -1041,7 +1048,11 @@ def gen_params(d):
     if m in ("rsil", "rppd"):
         total, w = um(kv["l"]), um(kv["w"])
         n = max(1, math.ceil(total / 40.0))
-        return "res_array", {"length_um": total / n, "width_um": w, "num": n, "dummy": 0, "rows": n,
+        length = total / n
+        if snap_resistor_length:
+            # klt 0.9.0 snaps these bodies to 1 nm. The foundry requires 5 nm.
+            length = snap_up_to_drawing_grid(length)
+        return "res_array", {"length_um": length, "width_um": w, "num": n, "dummy": 0, "rows": n,
                              "series": n > 1, "snap": True,
                              # res_array has no rsil flavour on sg13g2 (generic/rhigh/rppd): rsil
                              # bodies are drawn as the generic poly flavour (tool gap, see PR).
@@ -1071,10 +1082,10 @@ class Plan:
         os.makedirs(self.work, exist_ok=True)
         self.reports, self.blocks, self.order, self.origins, self.orient = {}, [], [], {}, {}
 
-    def dev(self, name, orient=None, north=(), south=()):
+    def dev(self, name, orient=None, north=(), south=(), *, snap_resistor_length=False):
         """`klt gen` device `name` of the subckt (an HBT with its bridges)."""
         d = next(d for d in self.spec["devs"] if d["name"] == name)
-        gen, params = gen_params(d)
+        gen, params = gen_params(d, snap_resistor_length=snap_resistor_length)
         gds = os.path.join(self.work, f"{name}.gds")
         rep = run_klt(["klt", "gen", gen, "--pdk", "ihp-sg13g2", "--params", json.dumps(params),
                        "--cell-name", f"{self.cell}_{name}", "-o", gds, "--format", "json"])
