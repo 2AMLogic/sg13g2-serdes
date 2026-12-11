@@ -181,6 +181,9 @@ check_harness() {
   echo "harness: scripts/test-analog-lvs-verdict.sh"
   bash scripts/test-analog-lvs-verdict.sh || {
     echo "::error file=scripts/test-analog-lvs-verdict.sh::analog evidence one-verdict self-test failed" >&2; return 1; }
+  echo "harness: scripts/test-analog-top-layout-fresh.sh"
+  bash scripts/test-analog-top-layout-fresh.sh || {
+    echo "::error file=scripts/test-analog-top-layout-fresh.sh::analog layout freshness control failed" >&2; return 1; }
   echo "harness: scripts/test-digital-lvs-verdict.sh"
   bash scripts/test-digital-lvs-verdict.sh || {
     echo "::error file=scripts/test-digital-lvs-verdict.sh::digital LVS one-verdict self-test failed" >&2; return 1; }
@@ -200,7 +203,7 @@ check_harness() {
 }
 
 # check_fresh -- the committed evidence records still describe the committed
-# artifacts they name, on twelve axes that need only jq, sha256sum, cmp and
+# artifacts they name, on thirteen axes that need only jq, sha256sum, cmp and
 # python3 (no klt, no openroad, no yosys, nothing under PDK_ROOT):
 #   1. rtl/synth/<top>.synth.json .netlist_sha256 == sha256sum of the committed
 #      gate-level netlist (the want/got block check-synth-fresh.sh runs behind
@@ -243,6 +246,9 @@ check_harness() {
 #  11. 3.analog cites the drc.json of the newest analog top record, and that
 #      report binds to the record's GDS by path and sha256. A report that
 #      lists violations still binds: the grade is klt's, not this axis's.
+#  12. the ROADMAP T1 table matches the committed signoff record.
+#  13. the tracked 2.analog layout attestation identifies the newest analog
+#      top GDS by path and SHA-256, and the manifest pins that same hash.
 # This is the PDK-free subset of check-pnr-fresh.sh / check-lvs-fresh.sh /
 # check-erc-fresh.sh; they stay the full local gates (the liberty/deck axis
 # hashes a file under PDK_ROOT and remains local-only; the ERC local gate
@@ -433,10 +439,21 @@ sys.exit(rc)
 PY
 }
 
+# Select the directory first so a newer incomplete record fails both bindings.
+newest_analog_top_gds() {
+  local records=layout/analog/top/records record gds
+  record=$(git -C "$records" ls-files '*/*' | cut -d/ -f1 | LC_ALL=C sort -u | tail -1) || return 1
+  gds="$records/$record/serdes_analog_top.gds"
+  [ -n "$record" ] && [ -f "$gds" ] &&
+    git --literal-pathspecs ls-files --error-unmatch -- "$gds" >/dev/null || return 1
+  printf '%s\n' "$gds"
+}
+
 fresh_analog_top_lvs() {
   local top=layout/analog/top report=manifests/evidence/item4.analog.json
   local lvs="$top/lvs" ref=serdes_analog_top.cir request=top.request.json
-  local record layout gds layout_hash ref_hash
+  local gds=$1 layout_hash=$2 ref_hash
+  local layout="../${gds#"$top/"}"
 
   if ! python3 -I "$lvs/gen_reference.py" | cmp - "$lvs/$ref"; then
     echo "::error file=$lvs/$ref::fresh axis 10: regenerate the analog LVS reference from the TX/RX schematics"
@@ -447,15 +464,6 @@ fresh_analog_top_lvs() {
     return 1
   fi
 
-  # Select by record directory, so a newer incomplete record fails too.
-  record=$(git -C "$top/records" ls-files '*/*' | cut -d/ -f1 | LC_ALL=C sort -u | tail -1) || return 1
-  layout="../records/$record/serdes_analog_top.gds"
-  gds="$top/records/$record/serdes_analog_top.gds"
-  if [ -z "$record" ] || ! git ls-files --error-unmatch -- "$gds" >/dev/null; then
-    echo "::error file=$top/records::fresh axis 10: newest analog top record has no tracked serdes_analog_top.gds"
-    return 1
-  fi
-  layout_hash=$(sha256sum "$gds" | awk '{print $1}') || return 1
   ref_hash=$(sha256sum "$lvs/$ref" | awk '{print $1}') || return 1
   if ! jq -e --arg layout "$layout" --arg gds "$layout_hash" --arg ref "$ref" --arg hash "$ref_hash" \
       --slurpfile request "$lvs/$request" '
@@ -469,6 +477,26 @@ fresh_analog_top_lvs() {
   if ! jq -e --arg file "$report" --arg hash "sha256:$layout_hash" \
       '.evidence["4.analog"] | .file == $file and .content_hash == $hash' "$MANIFEST" >/dev/null; then
     echo "::error file=$MANIFEST::fresh axis 10: 4.analog must cite $report with the newest analog top GDS hash"
+    return 1
+  fi
+}
+
+fresh_analog_top_layout() {
+  local gds=$1 hash="sha256:$2" envelope
+  if ! envelope=$(jq -er '.evidence["2.analog"].file' "$MANIFEST") ||
+      [ ! -f "$envelope" ] || ! git --literal-pathspecs ls-files --error-unmatch -- "$envelope" >/dev/null 2>&1; then
+    echo "::error file=$MANIFEST::fresh axis 13: 2.analog requires a tracked attestation for $gds"
+    return 1
+  fi
+  if ! jq -se --arg gds "$gds" --arg hash "$hash" '
+      length == 1 and (.[0] | .t1_item == 2 and .attestation.producer == "klt signoff --attest" and
+        .source == $gds and .provenance.input.path.path == $gds and .provenance.input.content_hash == $hash)
+    ' "$envelope" >/dev/null; then
+    echo "::error file=$envelope::fresh axis 13: 2.analog attestation must identify $gds with $hash"
+    return 1
+  fi
+  if ! jq -e --arg hash "$hash" '.evidence["2.analog"].content_hash == $hash' "$MANIFEST" >/dev/null; then
+    echo "::error file=$MANIFEST::fresh axis 13: 2.analog manifest hash must match $gds ($hash)"
     return 1
   fi
 }
@@ -709,12 +737,19 @@ check_fresh() {
 
   # Axis 9: no new or changed absolute worktree paths in Git-tracked JSON.
   fresh_worktree_paths || rc=1
-  fresh_analog_top_lvs || rc=1
+  local gds gds_hash
   fresh_analog_top_drc || rc=1
+  if gds=$(newest_analog_top_gds) && gds_hash=$(sha256sum "$gds" | awk '{print $1}'); then
+    fresh_analog_top_lvs "$gds" "$gds_hash" || rc=1
+    fresh_analog_top_layout "$gds" "$gds_hash" || rc=1
+  else
+    echo "::error file=layout/analog/top/records::fresh axes 10 and 13: 4.analog and 2.analog require a readable tracked serdes_analog_top.gds in the newest record"
+    rc=1
+  fi
   fresh_roadmap_t1 || rc=1
 
   if [ "$rc" = 0 ]; then
-    echo "fresh: 12 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells and top LVS/DRC bound to newest records; ROADMAP T1 table matches signoff; worktree-path baseline verified)"
+    echo "fresh: 13 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells, top LVS/DRC and layout attestation bound to newest records; ROADMAP T1 table matches signoff; worktree-path baseline verified)"
   else
     echo "fresh: FAILED (pnr=$prec lvs=$lrec erc=$erec)" >&2
   fi
