@@ -143,67 +143,100 @@ remaining merged-label group. [Connectivity issue #388](https://github.com/2AMLo
 
 ## Verification on the rebuilt stream, 2026-12-11 (issue #388)
 
-This section checks the rebuilt routed top, record
-`2026-12-11-t071750-69fc7eb`, against the TX/RX schematic. It reads the
-committed `manifests/evidence/item4.analog.json` at the PR #391 merge and
-reruns nothing in KLayout. No layout change followed, so there is no new
-routed record and no new foundry LVS run. The sections above stay as written.
+The rebuilt foundry report contains **59 multi-label rows with 49 distinct
+label sets**. On the saved GDS, the metal and via stacks connect the expected
+schematic instance pins for all 59 components. The three matched rows also
+name the corresponding top-level schematic port. [Routed record](../records/2026-12-11-t071750-69fc7eb/record.md) ·
+[Foundry report](../../../../manifests/evidence/item4.analog.json)
 
-`check_merged_groups.py` flattens `serdes_analog_top.cir`. Each flat
-schematic net keeps every name it has at every hierarchy level. A layout
-group passes when one flat net carries all of its labels. A group no single
-net carries would join two schematic nets, so it fails. The test is necessary
-and not sufficient, because leaf label names repeat across instances. It
-assumes the extracted names are the labels the generator placed.
+To reproduce the trace with the KLayout Python bindings from the repository
+environment, run from the repository root. The checker prints one line per
+component, naming the label set, schematic net and probed pins.
 
 ```sh
 cd layout/analog/top/lvs
-python3 -I check_merged_groups.py ../../../../manifests/evidence/item4.analog.json serdes_analog_top.cir
+../../../../.venv/bin/python3 -I check_merged_groups.py ../../../../manifests/evidence/item4.analog.json serdes_analog_top.cir
+../../../../.venv/bin/python3 -I test_check_merged_groups.py
 ```
 
-It finds **49 groups (46 among unmatched nets, 3 among matched nets) and 0
-that join distinct schematic nets**. Exit status is 0.
+The checker verifies the GDS digest against the report and reloads the
+stream. For each partition and leaf port it binds the formal pin to the net
+on that instance's call in the supplied reference. It reads the placed leaf
+name from GDS instance property 1, transforms the drawn label coordinates
+into the assembly frame, and probes the connected metal there. Pins of one
+schematic net must reach one component, and separate schematic nets must
+reach separate components. The report and the GDS must have the same number
+of components for each label set. The 56 unmatched multi-label rows have a
+null reference. Where several rows have identical labels, the report gives
+their multiplicity and the GDS identifies the individual connections. Their
+order in the JSON carries no instance identity. [Checker](check_merged_groups.py) ·
+[Assembly reference](serdes_analog_top.cir)
 
-**Supply.** `mismatches[]` still holds one `net.unmatched` entry for
-`vdd` / `VDD`, and its layout side is the single label `vdd`. No signal label
-shares it, so VDD is separate from `tx_ckd_cmos`, `rx_d0`, `out` and the
-other signals of the original 25-label group. The entry says the paired nets'
-connectivity differs, which is consistent with the 316 `device.unmatched`
-entries still in the report. This section does not claim VDD connectivity is
-clean, only that no signal is merged into it.
+**Supply.** The only VDD entry in the report is the unmatched pair
+`vdd` / `VDD`. All drawn VDD pins reach the shared supply component. The
+signal pins, including `tx_ckd_cmos` and `rx_d0` from the original
+25-label group, reach different components.
 
-**Complementary clocks.** In `rx_top`, `b0`, `b180`, `b90` and `b270` each
-drive `clkp` of one latch and `clkn` of its partner. The report has no
-group containing two of the four `bN` names, so the four phases stay distinct.
+**Complementary clocks.** Each row below is one component. The RX paths
+start at `Xrx` and the TX paths at `Xtx`.
 
-| Net | `clkp` of | `clkn` of |
+| Schematic net | Source pin | Pins reached on the saved GDS |
 | --- | --- | --- |
-| `b0` | `Xlat_d0` | `Xlat_d180` |
-| `b180` | `Xlat_d180` | `Xlat_d0` |
-| `b90` | `Xlat_e90` | `Xlat_e270` |
-| `b270` | `Xlat_e270` | `Xlat_e90` |
+| `Xrx.b0` | `Xclk.b0` | `Xlat_d0.clkp`, `Xlat_d180.clkn` |
+| `Xrx.b180` | `Xclk.b180` | `Xlat_d180.clkp`, `Xlat_d0.clkn` |
+| `Xrx.b90` | `Xclk.b90` | `Xlat_e90.clkp`, `Xlat_e270.clkn` |
+| `Xrx.b270` | `Xclk.b270` | `Xlat_e270.clkp`, `Xlat_e90.clkn` |
+| `tx_ckp` | `Xtx.ckp` | `Xmux_main.ckp`, `Xmux_post.ckp` |
+| `tx_ckn` | `Xtx.ckn` | `Xmux_main.ckn`, `Xmux_post.ckn` |
 
-Inside every latch `clkp` and `clkn` land on different nets, so the groups
-`bN,clkn,clkp` are the intended phase fan-out and not a short. The TX clock
-inputs stay separate: `ckp,tx_ckp` and `ckn,tx_ckn` are two groups.
+For example, the three `b0` probes fall on GDS layer 8/0 at assembly
+coordinates (324.525, 361.820), (444.120, 345.370) and (585.580, 369.370) µm,
+in the order shown. On the same latch instances, the opposite pins at
+(444.120, 369.370) and (585.580, 345.370) µm reach `Xclk.b180`.
 
-**Disposition of every group.**
+**Repeated label sets.** Each positive and negative entry identifies a
+separate component. The RX latch and level-converter suffix names the
+placed instance under `Xrx`. All TX instances listed here are under `Xtx`.
 
-| Groups | Schematic net and instance ports |
-| --- | --- |
-| `b0/b90/b180/b270,clkn,clkp` (4) | RX clock phases, as in the table above |
-| `ck0/ck90/ck180/ck270,rx_*` (4), `c0…c2b,rx_*` (6), `rx_vcm,vcm` | RX port aliased to the assembly port at `Xrx` |
-| `ckp/ckn,tx_*`, `en0..2,tx_en*` (5), `d{a,b}{p,n},tx_d*` (4) | TX port aliased to the assembly port at `Xtx`, mux main inputs |
-| `d{a,b}{p,n},dp{a,b}{p,n},tx_dp*` (4) | TX post-cursor port `dpXY` and the `Xmux_post` input `dXY` |
-| `padp/padn,tx_pad*` and `padp/padn,rx_pad*` (4) | Four separate pad nets; TX and RX pads are not joined |
-| `d0/d180/e90/e270,op,rx_*` (4) | Output `op` of one `lvl_cml2cmos` and the RX port |
-| `ip,qp` and `in,qn` (four instances each) | One latch output and its `lvl_cml2cmos` input, per phase |
-| `dp,outp` and `dn,outn` | `ctle` outputs fanned out to the four latch data inputs |
-| `inp,outp` and `inn,outn` (three nets each) | `mp/mn` and `qp/qn` (mux output to predriver input) and `pp/pn` (predriver to driver) |
-| `outp,pip` and `outn,pin` | `Xpre_post` output to driver `pip`/`pin` |
-| `cp,outp` and `cn,outn` | Driver output to the `pad_esd` input |
-| `ckdp\|inp\|tx_ckdp`, `ckdn\|inn\|tx_ckdn`, `ckd_cmos\|out\|tx_ckd_cmos` | TX level converter inputs and output (matched) |
+| Instance suffix | `ip,qp` schematic net and pins | `in,qn` schematic net and pins |
+| --- | --- | --- |
+| `d0` | `qp_d0` = `Xlat_d0.qp` → `Xlvl_d0.ip` | `qn_d0` = `Xlat_d0.qn` → `Xlvl_d0.in` |
+| `d180` | `qp_d180` = `Xlat_d180.qp` → `Xlvl_d180.ip` | `qn_d180` = `Xlat_d180.qn` → `Xlvl_d180.in` |
+| `e90` | `qp_e90` = `Xlat_e90.qp` → `Xlvl_e90.ip` | `qn_e90` = `Xlat_e90.qn` → `Xlvl_e90.in` |
+| `e270` | `qp_e270` = `Xlat_e270.qp` → `Xlvl_e270.ip` | `qn_e270` = `Xlat_e270.qn` → `Xlvl_e270.in` |
 
-No group needs a correction. The report's `reference: null` on the
-unmatched entries reflects the neighbouring device and net differences, not a
-merge of two schematic nets. Whole-partition LVS signoff remains in #128.
+| TX stage | `inp,outp` schematic net and pins | `inn,outn` schematic net and pins |
+| --- | --- | --- |
+| Main mux | `mp` = `Xmux_main.outp` → `Xpre_main.inp` | `mn` = `Xmux_main.outn` → `Xpre_main.inn` |
+| Post mux | `qp` = `Xmux_post.outp` → `Xpre_post.inp` | `qn` = `Xmux_post.outn` → `Xpre_post.inn` |
+| Main predriver | `pp` = `Xpre_main.outp` → `Xdrv.inp` | `pn` = `Xpre_main.outn` → `Xdrv.inn` |
+
+**Matched groups.** The report reference on each row is checked against
+the assembly port reached through that instance's SPICE call.
+
+| Layout labels | Instance pin → partition pin | Report reference |
+| --- | --- | --- |
+| `ckdp\|inp\|tx_ckdp` | `Xtx/Xlvl.inp` → `Xtx.ckdp` | `TX_CKDP` |
+| `ckdn\|inn\|tx_ckdn` | `Xtx/Xlvl.inn` → `Xtx.ckdn` | `TX_CKDN` |
+| `ckd_cmos\|out\|tx_ckd_cmos` | `Xtx/Xlvl.out` → `Xtx.ckd_cmos` | `TX_CKD_CMOS` |
+
+**Other unmatched groups.** Each member of a family below is a separate
+component. The checker prints its full instance paths.
+
+| Schematic nets | Rows | Pins joined on each component |
+| --- | ---: | --- |
+| `rx_ck{0,90,180,270}` | 4 | Assembly and RX partition port to the same-named clock input of `Xrx/Xclk` |
+| `rx_c{0,0b,1,1b,2,2b}` | 6 | Assembly and RX partition port to the corresponding `Xrx/Xctle` control input |
+| `rx_vcm` | 1 | `Xrx.vcm`, `Xrx/Xpad.vcm` and `Xrx/Xctle.vcm` |
+| `tx_en{0,1,2}` | 3 | Assembly and TX partition port to the corresponding `Xtx/Xffe_en` input |
+| `tx_{dap,dan,dbp,dbn}` | 4 | Assembly and TX partition port to the corresponding `Xtx/Xmux_main` input |
+| `tx_{dpap,dpan,dpbp,dpbn}` | 4 | Assembly and TX partition port to `Xtx/Xmux_post.{dap,dan,dbp,dbn}`, respectively |
+| `{tx,rx}_{padp,padn}` | 4 | Assembly and partition port to that partition's `Xpad.padp` or `Xpad.padn` |
+| `rx_{d0,d180,e90,e270}` | 4 | Assembly and RX partition port to `Xrx/Xlvl_<suffix>.op` |
+| `Xrx.dp`, `Xrx.dn` | 2 | `Xctle.outp` or `Xctle.outn` and the corresponding `dp` or `dn` input of all four latches |
+| `Xtx.rp`, `Xtx.rn` | 2 | `Xpre_post.outp` → `Xdrv.pip` and `Xpre_post.outn` → `Xdrv.pin`, respectively |
+| `Xtx.cp`, `Xtx.cn` | 2 | `Xdrv.outp` → `Xpad.cp` and `Xdrv.outn` → `Xpad.cn`, respectively |
+
+The trace found no layout correction for these groups. The foundry result
+on this GDS remains `mismatch`, including resistor census differences.
+Whole-partition LVS signoff remains open in [#128](https://github.com/2AMLogic/sg13g2-serdes/issues/128).
