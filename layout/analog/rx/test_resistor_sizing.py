@@ -59,6 +59,16 @@ class RxResistorSizing(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Rsp"):
             physical_resistor("Rsp padp inp 1 m=1".split(), pad=True)
 
+    def test_bridged_rx_inputs_are_rejected(self):
+        from check_resistors import pad_net, require_distinct_core_nets
+
+        def ends(rsp_core, rsn_core):
+            return [(rsp_core, pad_net(rsp_core, "rx_padp")), (rsn_core, pad_net(rsn_core, "rx_padn"))]
+
+        require_distinct_core_nets(ends("\\$600", "\\$595"))  # committed assembly
+        with self.assertRaisesRegex(ValueError, "shorted"):
+            require_distinct_core_nets(ends("\\$595", "\\$595"))  # RX bridge
+
     def test_unsupported(self):
         with self.assertRaisesRegex(ValueError, "Rbad"):
             physical_resistor("Rbad padp inp 4 m=1".split(), pad=True)

@@ -48,6 +48,22 @@ def pad_net(label, other):
     raise ValueError(f"unexpected RX pad connection in assembly: {label}")
 
 
+def require_distinct_core_nets(ends):
+    """Reject a short between the RX inputs before their raw names are discarded.
+
+    `ends` holds (raw extracted label, bound schematic name) for every
+    anonymous core-side end. The polarity binding in `pad_net` renames them to
+    `inp`/`inn`, so a bridge that merges the two extracted nets would otherwise
+    still emit one passing row per input.
+    """
+    raw = {}
+    for label, bound in ends:
+        raw.setdefault(bound, set()).add(label)
+    shared = raw.get("inp", set()) & raw.get("inn", set())
+    if shared:
+        raise ValueError(f"RX inputs inp and inn are shorted: both extract as {sorted(shared)}")
+
+
 def extract(stream, cell, tech, work):
     run = work / cell
     subprocess.run(
@@ -67,6 +83,7 @@ def extract(stream, cell, tech, work):
         stdout=sys.stderr,
     )
     cards = {}
+    core_ends = []
     for line in (run / f"{stream.stem}_extracted.cir").read_text().splitlines():
         if line.startswith("R"):
             _, a, b, sub, model, *params = line.split()
@@ -75,11 +92,14 @@ def extract(stream, cell, tech, work):
                 # devices touching an external RX pad in the full flat run.
                 if {"rx_padp", "rx_padn"}.isdisjoint(a.split("|") + b.split("|")):
                     continue
+                raw = (a, b)
                 a, b = pad_net(a, b), pad_net(b, a)
+                core_ends.extend((r, n) for r, n in zip(raw, (a, b)) if ANONYMOUS.fullmatch(r))
             key = tuple(sorted((a, b)))  # the foundry may swap symmetric ends
             if key in cards:
                 raise ValueError(f"{cell}: ambiguous extracted resistor on {key}")
             cards[key] = (sub, model, dict(p.split("=") for p in params))
+    require_distinct_core_nets(core_ends)
     return cards
 
 
