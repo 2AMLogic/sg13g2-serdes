@@ -53,16 +53,20 @@ and the row of three contacts in each head is 0.20 µm from SalBlock.
 ## Checking a stream
 
 With the repository environment and the compiled `r3_cmc.osdi` installed,
-run the following from the repository root. Supply the dated RX core or
-assembled top GDS as the last argument.
+run the checker from the repository root with a dated `rx_core.gds` or
+`serdes_analog_top.gds`. This example checks the assembled RX leaves.
 
 ```sh
 source scripts/env.sh
-.venv/bin/python -I layout/analog/rx/check_resistors.py path/to/rx_core.gds
+.venv/bin/python -I layout/analog/rx/check_resistors.py \
+  layout/analog/top/records/2026-12-11-t100504-fc4b089/serdes_analog_top.gds
 ```
 
-The checker selects each resistor-bearing leaf from the GDS and runs the
-pinned foundry `run_lvs.py --net_only --no_simplify`. It pairs the extracted
+For an assembly, the checker writes each resistor-bearing leaf and its
+descendants to a temporary GDS with their local metal labels restored to
+the foundry LVS text datatype. This preserves the signal names and substrate
+ties for leaf extraction. The checker runs the pinned foundry
+`run_lvs.py --net_only --no_simplify` on each leaf. It pairs the extracted
 devices with the design by signal nets, checks substrate, model, L, W,
 bend count and multiplicity, and measures V/I at 1 mV using ngspice on
 the extracted dimensions. The CSV reports one row per schematic definition.

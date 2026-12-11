@@ -9,6 +9,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import klayout.db as kdb
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_rx_cells import (
     CELLS,
@@ -18,7 +20,31 @@ from gen_rx_cells import (
     parse_subckts,
     physical_resistor,
 )
-from layout_common import um
+from layout_common import SG13G2_METALS, um
+from top.gen_analog_top import LOCAL_LABEL, LVS_TEXT
+
+
+def leaf_stream(layout, name, stream, work):
+    """Expose the assembly's local net names only in the leaf being extracted."""
+    leaf = layout.cell(name)
+    if leaf is None:
+        raise ValueError(f"{stream}: missing resistor-bearing cell {name}")
+    if leaf.is_top():
+        return stream
+
+    # Substrate-tie cells below the leaf also carry supply labels.
+    hierarchy = [leaf] + [layout.cell(i) for i in leaf.called_cells()]
+    for layer, _ in SG13G2_METALS:
+        local = layout.find_layer(layer, LOCAL_LABEL)
+        if local is None:
+            continue
+        text = layout.layer(layer, LVS_TEXT)
+        for cell in hierarchy:
+            for shape in list(cell.shapes(local).each(kdb.Shapes.STexts)):
+                shape.layer = text
+    path = work / f"{name}.gds"
+    leaf.write(str(path))
+    return path
 
 
 def extract(stream, cell, tech, work):
@@ -68,6 +94,8 @@ def measure(rows, tech, work):
 def check(stream):
     netlist = parse_subckts(NETLIST)
     tech = Path(os.environ["PDK_ROOT"]).resolve() / PDK / "libs.tech"
+    layout = kdb.Layout()
+    layout.read(str(stream))
     rows = []
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
@@ -75,7 +103,7 @@ def check(stream):
             resistors = [t for t in netlist[cell]["devs"] if t[0].startswith("R")]
             if not resistors:
                 continue
-            cards = extract(stream, cell, tech, work)
+            cards = extract(leaf_stream(layout, cell, stream, work), cell, tech, work)
             for t in resistors:
                 ref = physical_resistor(t)
                 key = tuple(sorted(t[1:3]))
