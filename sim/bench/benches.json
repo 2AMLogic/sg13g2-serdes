@@ -200,7 +200,7 @@
         "pad_idiff_0p1g_a",
         "pad_idiff_5g_a"
       ],
-      "limitations": "Ideal resistors and a placeholder pad capacitance (PDK bondpad is empty); |Zdiff| only, SDD11 is not extracted, resistor corners not applied"
+      "limitations": "Two-point |Zdiff| with ideal resistors (resistor corners not applied) and PDK clamp diodes. Each pad shunt represents only the routed RX net's quasi-static metal-to-substrate capacitance. The bench omits rail coupling, bondpads and package parasitics. R9 SDD11 remains ungraded."
     },
     {
       "id": "rx-mos-lvl-cml2cmos",
