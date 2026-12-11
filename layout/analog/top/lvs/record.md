@@ -5,7 +5,7 @@ The SG13G2 foundry runset reports **mismatch** on the routed assembly from
 209 devices after the runset's default simplification, the TX/RX schematic
 contains 251, and seven devices compare equal.
 [Routed GDS record](../records/2026-12-11-t043017-847bf4a/record.md) ·
-[Full LVS report at ac72849](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json)
+[Full LVS report](../../../../manifests/evidence/item4.analog.json)
 
 | Device census after simplification | Layout | Reference |
 | --- | ---: | ---: |
@@ -100,4 +100,19 @@ a new digest alongside the report when rerunning with a changed request.
 [Grader fix #7050](https://github.com/2AMLogic/klayout-tools/pull/7050) ·
 [Correcting PR #385](https://github.com/2AMLogic/sg13g2-serdes/pull/385)
 
-The [PMOS repair record](../records/2026-12-11-t062542-2a928b2/record.md) supersedes this zero-PMOS baseline. Use revision `ac72849` to replay the original request above.
+**Erratum, 2026-12-11 (PR #391).** PR #391 regenerated the routed top with
+the PMOS implant, well and tie repair and re-ran LVS, which changed
+`layout/analog/top/lvs/top.request.json` (its `layout.file` now names the
+new routed GDS) and therefore `layout/analog/top/lvs/top.request.sha256`.
+The digest cited above, `top.request.sha256` as of this record
+(`d2d3a81252aeade8d6d27a0fc6d2feadd829dcc01415f3dab34101fff2c0b35d`),
+no longer matches the file in the tree. The file now holds
+`29d6dc17e4b6c1f0ce93aa4a7d7b927abfaab81cb6835a90f24619c7e29c7d66`,
+measured at the head of PR #391. The 209-device, zero-PMOS figures above
+describe the request as committed at `ac72849`, and
+`manifests/evidence/item4.analog.json` at that revision is the matching
+report; the relative "Full LVS report" link on line 8 now resolves to the
+later report and should be read at `ac72849`:
+<https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json>.
+The re-run on the repaired assembly is the
+[PMOS repair record](../records/2026-12-11-t062542-2a928b2/record.md).
