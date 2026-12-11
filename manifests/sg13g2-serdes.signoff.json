@@ -9,7 +9,7 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 12,
+  "t1_met_count": 10,
   "source_doc": "manifests/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:08dcbfd2c3f2df152868d86c0ad2aa6a43d393b1d266f0b1e914cd8f0a329c58",
   "build": {
@@ -38,13 +38,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:50798d082e20f4a53e831f9113897e85b942dd9072d568c3d42d2c63b52f86dd",
+        "content_hash": "sha256:e34f22a5aa5e485383d97275e2c014b76967fd01c26bb2f973d8279c83a80e50",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:50798d082e20f4a53e831f9113897e85b942dd9072d568c3d42d2c63b52f86dd",
+          "content_hash": "sha256:e34f22a5aa5e485383d97275e2c014b76967fd01c26bb2f973d8279c83a80e50",
           "input_verified": true,
           "members": [
             {
@@ -108,7 +108,7 @@
                 "path": "design/rx/lvl_cml2cmos.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:4cd8d6d6b4d77eb46d9fc212db69c852074268deae9936a21aa56826607ed1c7",
+              "content_hash": "sha256:c080d4ad3ff952e0c3d478945d45f6e2695382b0ddeb8c24183be1fc566459e6",
               "status": "verified"
             },
             {
@@ -148,7 +148,7 @@
                 "path": "design/rx/netlists/lvl_cml2cmos.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:802fe8bcc7f3bb904d6b716b04c920826d3ad6d0f53f5d9a2e7f9d8612226175",
+              "content_hash": "sha256:bf35af1ab41c1963d609a56333486401e582b6fdbfc6b15d0d7bd05072ebed35",
               "status": "verified"
             },
             {
@@ -164,7 +164,7 @@
                 "path": "design/rx/netlists/rx_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:ff21846d075e001cf722d291a4bb1ea9447c9f52230c2738933f5dee96f56fd3",
+              "content_hash": "sha256:9223869350821c241da533b6e23254826e11a7260d1b1f80f2689378d56a3f51",
               "status": "verified"
             },
             {
@@ -204,7 +204,7 @@
                 "path": "design/rx/tools/gen_schematics.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:f3767b8ca81efaa3a35ada2b2b0491d03d72affdb3423e85a258947965327520",
+              "content_hash": "sha256:dcc9d809b959e6ac73a4c14afc9f4b327dd9d0a36fd87ed76873e2e235f4c43a",
               "status": "verified"
             },
             {
@@ -539,13 +539,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:50798d082e20f4a53e831f9113897e85b942dd9072d568c3d42d2c63b52f86dd",
+        "content_hash": "sha256:e34f22a5aa5e485383d97275e2c014b76967fd01c26bb2f973d8279c83a80e50",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:50798d082e20f4a53e831f9113897e85b942dd9072d568c3d42d2c63b52f86dd",
+          "content_hash": "sha256:e34f22a5aa5e485383d97275e2c014b76967fd01c26bb2f973d8279c83a80e50",
           "input_verified": true,
           "members": [
             {
@@ -609,7 +609,7 @@
                 "path": "design/rx/lvl_cml2cmos.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:4cd8d6d6b4d77eb46d9fc212db69c852074268deae9936a21aa56826607ed1c7",
+              "content_hash": "sha256:c080d4ad3ff952e0c3d478945d45f6e2695382b0ddeb8c24183be1fc566459e6",
               "status": "verified"
             },
             {
@@ -649,7 +649,7 @@
                 "path": "design/rx/netlists/lvl_cml2cmos.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:802fe8bcc7f3bb904d6b716b04c920826d3ad6d0f53f5d9a2e7f9d8612226175",
+              "content_hash": "sha256:bf35af1ab41c1963d609a56333486401e582b6fdbfc6b15d0d7bd05072ebed35",
               "status": "verified"
             },
             {
@@ -665,7 +665,7 @@
                 "path": "design/rx/netlists/rx_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:ff21846d075e001cf722d291a4bb1ea9447c9f52230c2738933f5dee96f56fd3",
+              "content_hash": "sha256:9223869350821c241da533b6e23254826e11a7260d1b1f80f2689378d56a3f51",
               "status": "verified"
             },
             {
@@ -705,7 +705,7 @@
                 "path": "design/rx/tools/gen_schematics.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:f3767b8ca81efaa3a35ada2b2b0491d03d72affdb3423e85a258947965327520",
+              "content_hash": "sha256:dcc9d809b959e6ac73a4c14afc9f4b327dd9d0a36fd87ed76873e2e235f4c43a",
               "status": "verified"
             },
             {
@@ -1473,35 +1473,10 @@
       "partition_boundary": "design/tx and design/rx CML cells (HBT CML from the serial pad down to the 625 MHz word boundary, including the CML-to-CMOS level converter design/rx/lvl_cml2cmos and its TX counterpart); the pads and ESD",
       "text": "a README stating what the block is, its spec table, and how to reproduce every result; a license; CI that at minimum keeps the harness and evidence formats valid.",
       "notes": [],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "check_failed",
       "graded_by_build": true,
-      "citation": {
-        "file": "manifests/evidence/item10.json",
-        "command": null,
-        "kind": "generic",
-        "check_status": "pass",
-        "content_hash": "sha256:0cec0e56a5e6f790b6642c02ba9d65ae82f676c25b7552f47e7f84dab0917954",
-        "input_verified": true,
-        "exit_status": 0,
-        "artifact_binding": {
-          "t1_item": 10,
-          "path": {
-            "path": "manifests/evidence/item10.inventory.json",
-            "scope": "repo"
-          },
-          "content_hash": "sha256:0cec0e56a5e6f790b6642c02ba9d65ae82f676c25b7552f47e7f84dab0917954",
-          "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 33/33 attestation checks passed (klt signoff --attest)",
-          "source": "manifests/evidence/item10.inventory.json",
-          "attestation": {
-            "producer": "klt signoff --attest",
-            "inventory_schema_version": 1,
-            "check_count": 33,
-            "passed_count": 33
-          }
-        }
-      }
+      "citation": null
     },
     {
       "tier": "T1",
@@ -1511,35 +1486,10 @@
       "partition_boundary": "rtl/serdes_digital_top.v hierarchy (CMOS from the 625 MHz word boundary down): ports tx_word[15:0] (to the CML serialiser), rx_data_word[15:0], rx_edge_word[15:0] (from the CML deserialiser), pi_code, eye_ph_off, eye_smp_off, ser_lb, and the SPI/clk/rst_n pins. Seam per spec/decisions/DR-008-stage-boundaries.md; level conversion is unresolved there (DR-008 consequence 3).",
       "text": "a README stating what the block is, its spec table, and how to reproduce every result; a license; CI that at minimum keeps the harness and evidence formats valid.",
       "notes": [],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "check_failed",
       "graded_by_build": true,
-      "citation": {
-        "file": "manifests/evidence/item10.json",
-        "command": null,
-        "kind": "generic",
-        "check_status": "pass",
-        "content_hash": "sha256:0cec0e56a5e6f790b6642c02ba9d65ae82f676c25b7552f47e7f84dab0917954",
-        "input_verified": true,
-        "exit_status": 0,
-        "artifact_binding": {
-          "t1_item": 10,
-          "path": {
-            "path": "manifests/evidence/item10.inventory.json",
-            "scope": "repo"
-          },
-          "content_hash": "sha256:0cec0e56a5e6f790b6642c02ba9d65ae82f676c25b7552f47e7f84dab0917954",
-          "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 33/33 attestation checks passed (klt signoff --attest)",
-          "source": "manifests/evidence/item10.inventory.json",
-          "attestation": {
-            "producer": "klt signoff --attest",
-            "inventory_schema_version": 1,
-            "check_count": 33,
-            "passed_count": 33
-          }
-        }
-      }
+      "citation": null
     },
     {
       "tier": "T1",

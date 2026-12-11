@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "kind": "generic",
-  "status": "pass",
+  "status": "fail",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 33/33 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 32/33 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
     "check_count": 33,
-    "passed_count": 33,
+    "passed_count": 32,
     "checks": [
       {
         "check": "present",
@@ -115,7 +115,7 @@
         "role": "hygiene",
         "path": "scripts/test-analog-lvs-verdict.sh",
         "passed": true,
-        "content_hash": "sha256:de95c02a45451a11213fcc3882ae5e64fa8fefe00056dc1e14031b20c6035fad"
+        "content_hash": "sha256:22e77b9c46ddfe22b5e93626cf6c6a751f89712fe7998e599e61d5376c0aa335"
       },
       {
         "check": "present",
@@ -248,8 +248,9 @@
           "fresh"
         ],
         "cwd": ".",
-        "exit_status": 0,
-        "passed": true
+        "exit_status": 1,
+        "passed": false,
+        "output_tail": "::error file=layout/analog/rx/records/2026-12-10-t084117-60a81a4/lvl_cml2cmos/lvs.report.json::fresh axis 7-8 (analog lvl_cml2cmos): LVS reference hash '802fe8bcc7f3bb904d6b716b04c920826d3ad6d0f53f5d9a2e7f9d8612226175' is not design/rx/netlists/lvl_cml2cmos.spice (bf35af1ab41c1963d609a56333486401e582b6fdbfc6b15d0d7bd05072ebed35)\nfresh: FAILED (pnr=layout/digital/records/2026-12-07-be57ca9 lvs=layout/digital/lvs-records/2026-12-07-5ff7b9d erc=layout/digital/erc-records/2026-12-07-5ff7b9d)"
       },
       {
         "check": "command",

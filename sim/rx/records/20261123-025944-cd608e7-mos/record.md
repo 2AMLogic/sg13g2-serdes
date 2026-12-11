@@ -235,3 +235,5 @@ the archived step, inconclusive"; the full grid was not regraded. The original
 grades above are retained unchanged. The `spec/clock-domains.md` marginal
 voltage-crossing caveat understates this: the timing criterion itself flips
 while the output peak remains above 90 % of vdd.
+
+**Erratum (2026-12-11, commit 3e290fe).** This record pins `design/rx/netlists/lvl_cml2cmos.spice` at SHA-256 `802fe8bcc7f3bb904d6b716b04c920826d3ad6d0f53f5d9a2e7f9d8612226175`. The revised converter at `3e290fe` has SHA-256 `bf35af1ab41c1963d609a56333486401e582b6fdbfc6b15d0d7bd05072ebed35`. The original timing figures describe the all-MOS converter. The new schematic simulation is recorded separately in [the 68 Ω sizing record](../20261211-035025-3e290fe-mos-local/record.md).

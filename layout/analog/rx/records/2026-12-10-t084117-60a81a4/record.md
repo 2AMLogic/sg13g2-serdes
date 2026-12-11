@@ -55,3 +55,5 @@ Each deck's report records the hash of the input GDS.
 
 Pad routing, top-level interconnect, the core-to-pad seam and item-2
 attestation regeneration are tracked in #127. Partition LVS is tracked in #128.
+
+**Erratum (2026-12-11, commit 3e290fe).** This record pins `design/rx/netlists/lvl_cml2cmos.spice` at SHA-256 `802fe8bcc7f3bb904d6b716b04c920826d3ad6d0f53f5d9a2e7f9d8612226175`. The revised converter at `3e290fe` has SHA-256 `bf35af1ab41c1963d609a56333486401e582b6fdbfc6b15d0d7bd05072ebed35`. The LVS report compares the archived layout with the original MOS reference. The HBT pair, collector loads and CMOS inverter need a new layout and physical verification.

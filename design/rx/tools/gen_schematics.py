@@ -267,20 +267,19 @@ Sizing choice, not a result.
 
 def build_lvl():
     s = Sheet("lvl_cml2cmos", """
-lvl_cml2cmos: latch-to-CMOS conversion. NMOS differential pair with PMOS
-mirror load, then two inverters. Thin-oxide MOS only (spec R3). The PDK MOS
-models need OSDI, which the batch fleet cannot stage today (see sim/README.md),
-so this cell is NOT simulated in this change.
+lvl_cml2cmos: an npn13G2 pair steers current between matched collector loads.
+When ip rises above in, cp falls and the thin-oxide inverter drives op high.
+Rsl drops the collector supply below vdd. Sized on the latch-driven 20 fF
+schematic bench (issue #251).
 """)
-    s.mos("n", "Mn1", "x", "ip", "tl", "vss", 4, 0.13, 0, 0)
-    s.mos("n", "Mn2", "y", "in", "tl", "vss", 4, 0.13, 1, 0)
-    s.mos("n", "Mnt", "tl", "vdd", "vss", "vss", 2, 0.5, 2, 0)
-    s.mos("p", "Mp1", "x", "x", "vdd", "vdd", 4, 0.13, 0, 1)
-    s.mos("p", "Mp2", "y", "x", "vdd", "vdd", 4, 0.13, 1, 1)
-    s.mos("p", "Mpi1", "z", "y", "vdd", "vdd", 2, 0.13, 0, 2)
-    s.mos("n", "Mni1", "z", "y", "vss", "vss", 1, 0.13, 1, 2)
-    s.mos("p", "Mpi2", "op", "z", "vdd", "vdd", 4, 0.13, 2, 2)
-    s.mos("n", "Mni2", "op", "z", "vss", "vss", 2, 0.13, 3, 2)
+    s.npn("Qp", "cp", "ip", "et", 1, 0, 0)
+    s.npn("Qn", "cn", "in", "et", 1, 1, 0)
+    s.res("Rt", "et", "vss", 150, 2, 0)
+    s.res("Rsl", "vdd", "cl", 68, 0, 1)
+    s.res("RLp", "cl", "cp", 850, 1, 1)
+    s.res("RLn", "cl", "cn", 850, 2, 1)
+    s.mos("p", "Mpu", "op", "cp", "vdd", "vdd", 8, 0.13, 0, 2)
+    s.mos("n", "Mnd", "op", "cp", "vss", "vss", 5, 0.13, 1, 2)
     return s
 
 

@@ -1,6 +1,6 @@
 """Render record.md for a sim/rx/records/<id>-mos/ directory from its klt sim report.
 
-Covers the lvl_cml2cmos request (issue #241, evidence gate G3): the MOS level
+Covers the lvl_cml2cmos request (issue #241, evidence gate G3): the level
 converter driven by the latch it loads in design/rx/rx_top.spice. Reads only that
 directory, sim/rx/lvl_cml2cmos.request.json, sim/pdk.json, layout/toolchain.json
 and the exported netlists (for hashes); writes record.md beside the report.
@@ -51,8 +51,7 @@ deck_sha = recorded_hash.removeprefix("sha256:") if recorded_hash else sha(rx / 
 L = [f"# RX MOS-cell sizing record {out.name}", "",
      rc.SIZING_BANNER + " Simulated with schematic netlists, ideal clock and data sources,",
      "and an assumed lumped output load. No `spec/` row is graded here. The limits in the request are",
-     "first-look bounds that grade this record only; DR-008 item 3 leaves the converter unsized and",
-     "unspecified.", "",
+     "first-look bounds that grade this record only. DR-008 item 3 leaves the requirement open.", "",
      "## Pins and inputs",
      f"- PDK: {pdk['source']} {pdk['release_tag']} (sim/pdk.json), tarball sha256 `{pdk['tarball_sha256']}`",
      f"- klt: `{tool['klt_last_verified_commit']}` (layout/toolchain.json)",
@@ -79,7 +78,7 @@ L = [f"# RX MOS-cell sizing record {out.name}", "",
      "(tt_typ, ff_bcs, ss_wcs, fs_typ, sf_typ), a 45-point subset of the 135-point mixed-stage PVT-full grid. Mismatch and "
      "Monte Carlo are not run.",
      "- Models: MOS is PSP103 through `osdi_preload` (psp103, psp103_nqs, r3_cmc, mosvar); the HBT is "
-     "ngspice's built-in `npn13G2`; the latch and clock-buffer resistors are the ideal `res` of "
+     "`npn13G2` from the PDK's HBT section; schematic resistors are ideal `res` elements of "
      "`design/rx` (the CAP / RES sections are ganged for the TX pairing and act on nothing here).",
      "- Parasitics source: none. Schematic netlists, lumped load, no extracted or estimated interconnect.",
      "- Applicable requirement: none is defined for this cell (DR-008 item 3; R2 leaves the level "
@@ -89,14 +88,17 @@ L = [f"# RX MOS-cell sizing record {out.name}", "",
      ""]
 
 codes = [l for l in rc.exit_codes(out) if l.startswith(NAME)]
+backend = (rep or {}).get("environment", {}).get("backend", {}).get("resolved", "batch")
+flags = "--backend batch --format json --wait-for-capacity 900" if backend == "batch" else f"--backend {backend}"
 L += ["## Run",
-      f"- command: `cd sim/rx && klt sim --backend batch --format json --wait-for-capacity 900 --report-out "
+      f"- command: `cd sim/rx && klt sim {flags} --report-out "
       f"records/{out.name}/{NAME}.report.json {NAME}.request.json`",
-      f"- {codes[0] if codes else 'no exit code recorded'} (3 = a first-look limit failed; the report "
-      "is complete)"]
+      f"- {codes[0] if codes else 'no exit code recorded'}"]
+if (out / "sizing.md").is_file():
+    L.append("- [Operating points, design changes and baseline comparison](sizing.md)")
 if rep is None:
     L += [f"- NO REPORT: {msg}", ""]
-    (out / "record.md").write_text("\n".join(L) + "\n")
+    (out / "record.md").write_text("\n".join(L).rstrip("\n") + "\n")
     print(f"make_record_mos.py: wrote {out / 'record.md'} (no report)")
     sys.exit(0)
 
@@ -229,7 +231,9 @@ L += ["## Reading the grid", "",
       f"- Hold edge to {pct(HI)} LH, over the {len(reached_lh)} corners that reached it: {span(reached_lh)}.",
       f"- Hold edge to {pct(LO)} HL, over the {len(reached_hl)} corners with a valid high level and falling delay: {span(reached_hl)}."]
 for vdd in sorted(by_v):
-    L.append(f"- At {vdd:.2f} V: {sum(by_v[vdd])} of {len(by_v[vdd])} corners inside both first-look limits.")
+    count = sum(v == vdd for _, v, _, _, _ in rows)
+    L.append(f"- At {vdd:.2f} V: {sum(by_v[vdd])} of {count} corners inside both first-look limits "
+             f"({len(by_v[vdd])} graded).")
 L.append("")
 
 why_of = {c["corner_id"]: why for c, _, _, _, why in rows}
@@ -248,8 +252,8 @@ L.append(f"- {len(bad)} of {len(corners)} corners are graded other than `pass`; 
 L.append("")
 
 L += ["## What this record does not establish", "",
-      "- Post-layout timing. The [RX converter layout](../../../../layout/analog/rx/records/"
-      "2026-11-23-9f3e17c/record.md) has clean DRC and matching LVS. The timing bench uses schematic "
+      "- Post-layout timing. The [archived RX layout checks](../../../../layout/analog/rx/records/"
+      "2026-11-23-9f3e17c/record.md) apply to the reference circuit in that record. The timing bench uses schematic "
       "netlists without extracted parasitics, a wire or supply network model, or supply isolation.",
       f"- The bench assumes a {LOAD_F} output load. The deserializer that "
       "follows `d0`, `d180`, `e90`, `e270` is not implemented, so its input capacitance, its setup time "
@@ -261,5 +265,5 @@ L += ["## What this record does not establish", "",
       "swing; `q swing` shows it per corner so the cause stays visible.",
       "- Mismatch, Monte Carlo, sampler offset, noise, jitter or data patterns other than 1010 per wire.",
       ""]
-(out / "record.md").write_text("\n".join(L) + "\n")
+(out / "record.md").write_text("\n".join(L).rstrip("\n") + "\n")
 print(f"make_record_mos.py: wrote {out / 'record.md'}")
