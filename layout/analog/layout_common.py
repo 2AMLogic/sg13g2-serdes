@@ -1081,6 +1081,10 @@ def parse(path):
     return subs
 
 
+# Repository policy for segmenting rsil and rppd bodies, shared by TX and RX since #358.
+MAX_RESISTOR_STRIPE_LENGTH_UM = 40.0
+
+
 def gen_params(d, *, snap_resistor_length=False):
     kv, m = d["kv"], d["model"]
     if m in ("sg13_lv_nmos", "sg13_lv_pmos"):
@@ -1090,7 +1094,7 @@ def gen_params(d, *, snap_resistor_length=False):
                              "flavor": "nfet" if m.endswith("nmos") else "pfet"}
     if m in ("rsil", "rppd"):
         total, w = um(kv["l"]), um(kv["w"])
-        n = max(1, math.ceil(total / 40.0))
+        n = max(1, math.ceil(total / MAX_RESISTOR_STRIPE_LENGTH_UM))
         length = total / n
         if snap_resistor_length:
             # klt 0.9.0 snaps these bodies to 1 nm. The foundry requires 5 nm.
