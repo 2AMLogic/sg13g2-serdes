@@ -55,3 +55,12 @@ gate verifies the additional labelled supply pins directly.
   model and 5 GHz analysis are tracked in #94.
 - The `tx_top`, `rx_top` and `serdes_analog_top` interconnect, the core-to-pad
   seam and the item-2 attestations are tracked in #127.
+
+## Erratum (2026-12-11)
+
+The following values cover only interconnect capacitance to substrate,
+extracted from the routed `pad_esd` GDS by `klt extract --parasitics`.
+With the bondpad, `padp` is 67.976 fF and `padn` is 67.756 fF
+([with-bondpad extract](extract-pad_esd.json)).
+Without the bondpad, `padp` is 42.567 fF and `padn` is 42.347 fF
+([without-bondpad extract](extract-pad_esd_nobondpad.json)).
