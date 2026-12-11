@@ -144,6 +144,10 @@ comparison still reports `mismatch` (exit 3), so analog item 4 remains unmet
 identify intermediate requests that this merge replaced; the PR #387 erratum's
 figures describe its own assembly, which had no PMOS implants.
 
+**Follow-up, 2026-12-11 (PR #390, issue #388).** In the comparison before the
+RX resistor update, the merged supply group follows from the unrecognised
+PMOS (#382) and the clock groups are schematic aliases. [Merged-label trace](merged-nets.md)
+
 **Erratum, 2026-12-11 (PR #268).** Regenerating the TX/RX reference adds
 four 5 Ω clock-buffer returns (`Rsi1`, `Rsi2`, `Rsq1`, `Rsq2`) and one 95 Ω
 return (`Rsl`) in each of the four latch instances. The reference now has
