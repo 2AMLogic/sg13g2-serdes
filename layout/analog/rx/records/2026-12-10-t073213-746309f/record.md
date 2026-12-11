@@ -98,3 +98,9 @@ item-2 attestations are not regenerated in this record.
 Provenance: klt 0.9.0 (the repo pin) with KLayout 0.30.14 for the curated
 reports, against the tested 0.30.12 (`klayout_version_mismatch: true`;
 verdicts unaffected); KLayout 0.30.12 for the foundry deck.
+
+## Erratum (2026-12-11, PR #378)
+
+The IHP-Open-PDK v0.3.0 main-table rerun confirmed 2 `LU.b` markers in `lvl_cml2cmos`.
+The regenerated record clears these findings.
+[PR #378](https://github.com/2AMLogic/sg13g2-serdes/pull/378) · [Regenerated RX record](../2026-12-11-t042836-0854904/record.md)
