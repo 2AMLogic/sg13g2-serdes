@@ -39,3 +39,7 @@ klayout -b -r "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs" \
   -rd run_mode=flat -rd no_simplify=false -rd top_lvl_pins=false \
   -rd report="$scratch/leaf.lvsdb" -rd target_netlist="$scratch/extracted.cir"
 ```
+
+## Erratum, 2026-12-11
+
+The "Current LVS report" link above resolves to `manifests/evidence/item4.analog.json` at the head of the branch, which now describes the [t071750-69fc7eb](../2026-12-11-t071750-69fc7eb/record.md) stream (`6db85ac8…`), not the `6dd44802…` stream this record describes. This record's own figures (30 PMOS in layout and reference, 34/35/37 connectivity components) stand for its own stream. The record bound to the committed evidence is [t071750-69fc7eb](../2026-12-11-t071750-69fc7eb/record.md), added by the PR #391 review fix.
