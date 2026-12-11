@@ -250,6 +250,16 @@ PFET = {"bbox_um": {"x0": -0.15, "y0": -0.15, "x1": 1.24, "y1": 2.07},
                   {"name": "U0_D", "x_um": 0.88, "y_um": 0.5, "width_um": 1.0, "direction_deg": 0, "layer": PORT_M2}]}
 
 
+def test_snap_up_to_drawing_grid():
+    for coordinate, expected in ((36.552, 36.555), (134.323, 134.325),
+                                 (0.035, 0.035), (0.035001, 0.04),
+                                 (-1.003, -1.0), (-1.0, -1.0)):
+        snapped = lc.snap_up_to_drawing_grid(coordinate)
+        assert snapped == expected
+        assert snapped >= coordinate
+        assert lc.snap_up_to_drawing_grid(snapped) == snapped
+
+
 def test_oriented_pin_and_bbox():
     """A block the plan mirrors or rotates (gen-compose `blocks[].orientation`)
     has its ports and bbox flipped about its own local origin before the
@@ -904,6 +914,21 @@ def test_tie_straps_without_a_well_and_the_hbt_exclusion():
     well = ly.create_cell("w")
     lc.draw_tie_strap(ly, well, "well", 0.0, 0.0, 1.5, 3.0, "vdd", "TAP")
     assert lc.assert_ties(ly, well) == (0, 1)
+
+
+@needs_klayout
+def test_additional_substrate_straps():
+    with tempfile.TemporaryDirectory() as tmp:
+        blocks, order = lc.default_tie_blocks(tmp, "c", extra_substrate_ties=("TIE_VSS_1", "TIE_VSS_2"))
+        assert [b["id"] for b in blocks] == order == ["TIE_VDD", "TIE_VSS", "TIE_VSS_1", "TIE_VSS_2"]
+        assert len({b["cell"]["cell_name"] for b in blocks}) == len(blocks)
+        assert len({b["cell"]["gds_path"] for b in blocks}) == len(blocks)
+        for block in blocks[1:]:
+            entry = block["cell"]
+            ly = kdb.Layout()
+            ly.read(entry["gds_path"])
+            assert lc.assert_ties(ly, ly.cell(entry["cell_name"])) == (1, 0)
+            assert entry["ports"] == blocks[1]["cell"]["ports"]
 
 
 @needs_klayout
