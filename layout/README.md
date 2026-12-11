@@ -318,27 +318,27 @@ The recipe for the next cell (what worked, in order):
 
 ## DRC, T1 item 3 (#26)
 
-`klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`, KLayout 0.30.13; the report records `klayout_version_mismatch: true`), curated engine, deck content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`, run on each partition's committed GDS. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement. The deck's coverage has known gaps: it transcribes no pSD-enclosure rule (`pSD.c1`, `Cnt.g2`; 2AMLogic/klayout-tools#7640), which let every routed cell's body-tie strap fail the PDK's own deck while its per-cell report read `clean` (issue #359, "The foundry rule deck" above).
+`klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`) checked each partition's committed GDS using the curated deck with content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement. The deck's coverage has known gaps: it transcribes no pSD-enclosure rule (`pSD.c1`, `Cnt.g2`; 2AMLogic/klayout-tools#7640), which let every routed cell's body-tie strap fail the PDK's own deck while its per-cell report read `clean` (issue #359, "The foundry rule deck" above).
 
 | Partition | Report | status | violations |
 |---|---|---|---|
 | digital | `layout/digital/records/2026-11-14-d19ba10/drc.json` | `clean` | 0 |
-| analog | `layout/analog/top/records/2026-12-11-t043017-847bf4a/drc.json` | `violations` | 8 (`topmetal1.width.1`) |
+| analog | [2026-12-11-t071750-69fc7eb/drc.json](analog/top/records/2026-12-11-t071750-69fc7eb/drc.json) | `violations` | 13 (8 `topmetal1.width.1`, 4 `metal2.space.1`, 1 `metal3.space.1`) |
 | analog (superseded, placed-only top) | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
 
 The table is partition-level only (the digital and analog-top GDS): per-cell reports sit in their own records, e.g. the `pad_esd` and `rx_term_pad` DRC reports in `layout/analog/pads/records/2026-11-12-fc8a7fa/`, summarised in the `analog/pads/` entry above.
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog**: the routed assembly (2026-12-11 record, #389) has 8 `topmetal1.width.1` violations, so `3.analog` grades `unmet`; fixing them is tracked elsewhere (#363, #380). The superseded November report covers the placed-only top (devices placed and labelled, routing partial or absent). It predates the per-cell RX routing and the new top interconnect, so its verdict does not carry over to the routed assembly. It does not claim LVS-clean (#27) or extractable.
+**Analog.** The manifest pins `3.analog` to the routed assembly `2026-12-11-t071750-69fc7eb` (#389). Its 13 DRC markers leave the item `unmet`. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).
 2. `gen-compose` routing dropped via1/metal1 stubs inside the `npn13G2` cell's own via array, 15 nm from existing vias (826 `metal1/metal2/via1.space.1` markers, attributed to the foundry cell as `source_cell`). The same cells unrouted, and a single HBT device alone, are clean. Gap filed at `2AMLogic/klayout-tools#5398`, which closed as completed 2026-11-12 via upstream PR #5399 — first released in `v0.9.2`, above this repo's pinned `0.9.0`, so the fix is not in effect at the pin; the underlying routing gap remains open (`klayout-tools#1962`, as of 2026-11-15). This corrects the earlier "possible deck false positive" reading (`klayout-tools#5386`, closed with the cause unverified, measured 0 markers on bare foundry cells).
 
-**Negative control**: `drc-negative-control.json` beside the analog report re-runs the same deck with the previous analog top as the control layout; the deck finds its 830 violations (`gatpoly.space.1`, `metal1.space.1`, `metal2.space.1`, `via1.space.1`), so `clean` is not vacuous. The deck did not fail on the layers listed under `layers_in_stream_without_rules` below, which it has no rules for; those are uncovered, not clean.
+**Negative control.** The [November placed-only record's control](analog/top/records/2026-11-12-0193777/drc-negative-control.json) ran the same deck on the preceding analog top. It detected all 830 violations (`gatpoly.space.1`, `metal1.space.1`, `metal2.space.1`, `via1.space.1`).
 
-**KLayout version**: the reports record `klayout_version_mismatch: true` (KLayout 0.30.13 against the engine's tested version). Per `klayout-tools` docs (PR 5395) it changes no verdict; engine-dependent report details (deck hash, `rules_skipped`, category counts) may differ from the tested engine. We did not run the official engine, so no cross-engine comparison is claimed.
+**KLayout version.** The digital report used 0.30.13 and the current analog report used 0.30.14. Both record `klayout_version_mismatch: true`. Per the `klayout-tools` docs (PR 5395), engine-dependent report details such as `rules_skipped` and category counts can differ from those of the tested version.
 
 ### Coverage, quoted verbatim from each report
 
@@ -348,6 +348,6 @@ The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) w
 - `coverage.deck_scope`: `["Act", "Cnt", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "pSD"]`
 
 **analog**
-- `coverage.layers_in_stream_without_rules`: `["5/1", "7/21", "8/2", "8/25", "9/0", "10/2", "10/25", "24/0", "26/0", "28/0", "30/25", "33/0", "41/0", "51/0", "63/0", "99/30", "99/31", "111/0", "128/0", "129/0"]`
-- `coverage.rules_skipped`: `["nwell.enclosing.nactiv.1", "nwell.enclosing.nactiv.dig.1", "nwell.enclosing.nactiv.hv.1", "nwell.space.nactiv.1", "nwell.space.nactiv.dig.1", "nwell.space.nactiv.hv.1"]`
+- `coverage.layers_in_stream_without_rules`: `["7/21", "8/2", "8/25", "9/0", "10/2", "10/25", "24/0", "26/0", "28/0", "30/25", "33/0", "41/0", "51/0", "63/0", "67/25", "99/30", "99/31", "111/0", "126/25", "128/0", "129/0"]`
+- `coverage.rules_skipped`: `[]`
 - `coverage.deck_scope`: `["Act", "Cnt", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "pSD"]`

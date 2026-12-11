@@ -32,7 +32,6 @@ drawn-metal connections. Full analog LVS is tracked in #128.
 curated engine) on the GDS above: `status: violations`, 8 markers, all
 `topmetal1.width.1` on `serdes_analog_top`, the same count and rule as the
 2026-12-11-t043017-847bf4a record. The 2026-11-12 clean result described the
-pre-routing assembly and does not carry over. `3.analog` in
-`manifests/sg13g2-serdes.json` cites this report, so it grades unmet. Fixing the
-violations is out of scope here (#363, #380). `scripts/check-ci.sh fresh` axis 11
-binds the report to this record's GDS hash.
+pre-routing assembly. This report preserves the DRC result for the #128 LVS
+assembly. PR #392 pins `3.analog` to the
+[later routed assembly's report](../2026-12-11-t071750-69fc7eb/drc.json).

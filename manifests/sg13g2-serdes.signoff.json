@@ -1116,7 +1116,7 @@
         "critical_metric_blockers": [
           {
             "metric": "drc__error__count",
-            "value": 8,
+            "value": 13,
             "higher_is_better": false
           }
         ]

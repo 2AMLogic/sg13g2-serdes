@@ -46,7 +46,6 @@ performance claim. The item-2 attestation is a separate remaining slice.
 curated engine) on the GDS above: `status: violations`, 8 markers, all
 `topmetal1.width.1` on `serdes_analog_top` (four near each of two TopMetal1
 sites, x about 227-229 um and 389-391 um). The 2026-11-12 clean result
-described the pre-routing assembly and does not carry over. `3.analog` in
-`manifests/sg13g2-serdes.json` cites this report, so it grades unmet. Fixing the
-violations is out of scope here (#363, #380). `scripts/check-ci.sh fresh` axis 11
-binds the report to this record's GDS hash.
+described the pre-routing assembly. This report preserves the DRC result for
+the #127 routing slice. PR #392 pins `3.analog` to the
+[later routed assembly's report](../2026-12-11-t071750-69fc7eb/drc.json).
