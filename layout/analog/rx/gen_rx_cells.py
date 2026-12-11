@@ -17,9 +17,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from layout_common import (parse_subckts, run_klt as run, um,
+from layout_common import (parse_subckts, gen_part, um,
                            compose_routed_cell, default_tie_blocks, routed_cell_summary,
-                           bbox_um, scrub_host_paths, call_nodes, klt_on_path, Plan, P, hbt_width,
+                           bbox_um, composed_pin, scrub_host_paths, call_nodes, klt_on_path, Plan, P, hbt_width,
                            gen_params)
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -183,9 +183,7 @@ def build_lvl_routed(spec, out):
     reports, blocks, order = {}, [], []
     for name, gen, params, terms in devs:
         gds = os.path.join(work, f"{name}.gds")
-        rep = run(["klt", "gen", gen, "--pdk", PDK, "--params", json.dumps(params),
-                   "--cell-name", f"{cell}_{name}", "-o", gds, "--format", "json"])
-        rep["gds_path"] = gds
+        rep = gen_part(gen, params, f"{cell}_{name}", gds)
         if gen == "res_array":
             finish_resistor(gds, rep)
         reports[name] = rep
@@ -240,7 +238,7 @@ def build_lvl_routed(spec, out):
     z_4, vdd_4, vss_4 = g(3, 1.0), g(3, 2.0), g(3, 4.0)
     op_5 = g(4, 1.0)
     cx4 = round(col_cx[LVL_COLS[3][0]], 1)
-    cx5 = round(col_cx[LVL_COLS[4][0]], 1)
+    cx5 = composed_pin("XMni2", "U0_G", reports, origins)["x"]
     tie_w_cx = round(origins["TIE_VDD"]["x"] + 0.75, 1)
     tie_s_cx = round(origins["TIE_VSS"]["x"] + 0.75, 1)
     tie_e_cx = origins["TIE_VSS_E"]["x"] + 0.75

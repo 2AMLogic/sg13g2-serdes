@@ -1,0 +1,21 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 11/12/2026 06:26
+
+.SUBCKT tx_lvl_cml2cmos d1 inn inp o1 out s vbm vdd vss
+M$1 vss vbm vbm vss sg13_lv_nmos L=0.13u W=2u AS=0.96p AD=0.96p PS=4.96u
++ PD=4.96u rfmode=0
+M$2 vss o1 out vss sg13_lv_nmos L=0.13u W=2u AS=0.96p AD=0.96p PS=4.96u
++ PD=4.96u rfmode=0
+M$3 vss vbm s vss sg13_lv_nmos L=0.13u W=8u AS=3p AD=3p PS=13.5u PD=13.5u
++ rfmode=0
+M$5 s inp d1 vss sg13_lv_nmos L=0.13u W=8u AS=3p AD=3p PS=13.5u PD=13.5u
++ rfmode=0
+M$7 s inn o1 vss sg13_lv_nmos L=0.13u W=8u AS=3p AD=3p PS=13.5u PD=13.5u
++ rfmode=0
+M$9 vdd o1 out vdd sg13_lv_pmos L=0.13u W=4u AS=1.92p AD=1.92p PS=8.96u
++ PD=8.96u rfmode=0
+M$10 vdd d1 d1 vdd sg13_lv_pmos L=0.13u W=8u AS=3p AD=3p PS=13.5u PD=13.5u
++ rfmode=0
+M$12 vdd d1 o1 vdd sg13_lv_pmos L=0.13u W=8u AS=3p AD=3p PS=13.5u PD=13.5u
++ rfmode=0
+R$14 vdd vbm vss rppd w=0.5u l=19.23u ps=0u b=0 m=1
+.ENDS tx_lvl_cml2cmos

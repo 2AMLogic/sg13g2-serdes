@@ -1,0 +1,89 @@
+{
+ "schema_version": 1,
+ "schema": "sg13g2-serdes.foundry-drc.report/1",
+ "deck": {
+  "name": "ihp-sg13g2",
+  "engine": "foundry",
+  "source": "IHP-Open-PDK",
+  "release": "v0.3.0",
+  "runner": "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py",
+  "tables": [
+   "main",
+   "sg13g2_maximal"
+  ],
+  "content_hash": "sha256:e4c34a313727bba57565b2c2447544bcdeb37da8b3414b8be35af9253d274ff2"
+ },
+ "engine": {
+  "klayout": "KLayout 0.30.12"
+ },
+ "file": {
+  "path": "layout/analog/rx/records/2026-12-11-t062500-2a928b2/latch_cml.gds",
+  "scope": "repo"
+ },
+ "top": "latch_cml",
+ "run": {
+  "run_mode": "flat",
+  "no_density": true,
+  "mp": 1
+ },
+ "status": "violations",
+ "violation_count": 16,
+ "rule_counts": {
+  "main": {},
+  "sg13g2_maximal": {
+   "Rsil.a": 4,
+   "Rsil.e": 8,
+   "Rsil.f": 4
+  }
+ },
+ "violations": [
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Rsil.a",
+   "cell": "latch_cml",
+   "description": null,
+   "values": [
+    "edge-pair: (32.61,-4.42;30.61,-4.42)|(30.61,-4;32.61,-4)",
+    "edge-pair: (32.61,19.58;30.61,19.58)|(30.61,20;32.61,20)",
+    "edge-pair: (36.58,43.1;34.58,43.1)|(34.58,43.52;36.58,43.52)",
+    "edge-pair: (45.42,43.1;43.42,43.1)|(43.42,43.52;45.42,43.52)"
+   ]
+  },
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Rsil.e",
+   "cell": "latch_cml",
+   "description": null,
+   "values": [
+    "edge-pair: (30.61,-4;32.61,-4)/(30.61,-4;32.61,-4)",
+    "edge-pair: (30.61,20;32.61,20)/(30.61,20;32.61,20)",
+    "edge-pair: (32.61,-4.42;30.61,-4.42)/(32.61,-4.42;30.61,-4.42)",
+    "edge-pair: (32.61,19.58;30.61,19.58)/(32.61,19.58;30.61,19.58)",
+    "edge-pair: (34.58,43.52;36.58,43.52)/(34.58,43.52;36.58,43.52)",
+    "edge-pair: (36.58,43.1;34.58,43.1)/(36.58,43.1;34.58,43.1)",
+    "edge-pair: (43.42,43.52;45.42,43.52)/(43.42,43.52;45.42,43.52)",
+    "edge-pair: (45.42,43.1;43.42,43.1)/(45.42,43.1;43.42,43.1)"
+   ]
+  },
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Rsil.f",
+   "cell": "latch_cml",
+   "description": null,
+   "values": [
+    "edge-pair: (32.61,-4.42;30.61,-4.42)|(30.61,-4;32.61,-4)",
+    "edge-pair: (32.61,19.58;30.61,19.58)|(30.61,20;32.61,20)",
+    "edge-pair: (36.58,43.1;34.58,43.1)|(34.58,43.52;36.58,43.52)",
+    "edge-pair: (45.42,43.1;43.42,43.1)|(43.42,43.52;45.42,43.52)"
+   ]
+  }
+ ],
+ "provenance": {
+  "input": {
+   "path": "layout/analog/rx/records/2026-12-11-t062500-2a928b2/latch_cml.gds",
+   "scope": "repo",
+   "role": "layout",
+   "content_hash": "sha256:e2022bc00ad4f6884cd50a7dc8085bb6ce7eb4bedd6628d59a71814a0e66e96a"
+  }
+ }
+}

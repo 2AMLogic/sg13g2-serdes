@@ -45,7 +45,7 @@ _UM_SCALE = {"u": 1.0, "n": 1e-3, "m": 1e3, "": 1e6}   # suffix -> um per unit; 
 # deck as well (scripts/analog-foundry-drc.sh).
 # ---------------------------------------------------------------------------
 DBU = 1000                                    # dbu per um (klt sg13g2 deck)
-L_ACTIV, L_CONT = (1, 0), (6, 0)
+L_ACTIV, L_POLY, L_CONT = (1, 0), (5, 0), (6, 0)
 L_PSD, L_NSD, L_NWELL = (14, 0), (7, 0), (31, 0)
 L_M1, L_M1_LBL = (8, 0), (8, 25)
 # Rule floors in um. The tie geometry is sized from these so each deck sees
@@ -55,7 +55,7 @@ L_M1, L_M1_LBL = (8, 0), (8, 25)
 R_CONT = 0.16              # cont.width.1: fixed square
 R_CONT_S = 0.18
 R_ACTIV_ENC_CONT = 0.07
-R_NWELL_ENC_NACT = 0.24    # nwell.enclosing.nactiv.1 (well tie)
+R_NWELL_ENC_NACT = 0.31    # cover NW.d at reentrant corners where the well strap joins the bar
 R_PSD_ENC_PACT = 0.03      # foundry pSD.c1: pSD enclosure of P+Activ in PWell (the foundry ptap's own value)
 R_PSD_ENC_CONT = 0.09      # foundry Cnt.g2: pSD overlap of Cont on pSD-Activ
 
@@ -105,8 +105,7 @@ def draw_tie_strap(ly, cell, kind, x0, y0, w, h, net, port_name):
         cell.shapes(lay["psd"]).insert(act.enlarged(e, e))
     else:
         cell.shapes(lay["nsd"]).insert(act)
-        m = _g(R_NWELL_ENC_NACT + 0.01)
-        cell.shapes(lay["nw"]).insert(act.enlarged(_d(m), _d(m)))
+        cell.shapes(lay["nw"]).insert(act.enlarged(_d(R_NWELL_ENC_NACT)))
     # Contact centres, one grid step inside the stricter of the two enclosure
     # floors on both ends -- Activ around the Cont (activ.enclosing.cont.1,
     # 0.07 um) and pSD around the Cont (foundry Cnt.g2, 0.09 um less the pSD
@@ -143,7 +142,7 @@ def write_tie_block(path, cell_name, kind, w, h, net, port_name="TAP"):
     return port
 
 
-def default_tie_blocks(work, cell, well=True, *, extra_substrate_ties=()):
+def default_tie_blocks(work, cell, well=True, *, extra_substrate_ties=(), extra_well_ties=()):
     """The body-tie straps a routed cell carries, as gen-compose blocks.
 
     With well=True (a cell with pfets): tie_vdd.gds (well tie, 1.5 x 3.0 um,
@@ -153,16 +152,15 @@ def default_tie_blocks(work, cell, well=True, *, extra_substrate_ties=()):
     block with the same geometry. Returns the blocks and their placement order.
     """
     blocks = []
-    for name in ("TIE_VSS", *extra_substrate_ties):
-        gds = os.path.join(work, f"{name.lower()}.gds")
-        cell_name = f"{cell}_{name.lower()}"
-        port = write_tie_block(gds, cell_name, "sub", 1.5, 2.5, "vss")
-        blocks.append({"id": name, "cell": {"gds_path": gds, "cell_name": cell_name, "ports": [port]}})
+    straps = [("sub", "vss", 2.5, ("TIE_VSS", *extra_substrate_ties))]
     if well:
-        vdd_gds = os.path.join(work, "tie_vdd.gds")
-        tie_vdd_port = write_tie_block(vdd_gds, f"{cell}_tie_vdd", "well", 1.5, 3.0, "vdd")
-        blocks.insert(0, {"id": "TIE_VDD", "cell": {"gds_path": vdd_gds, "cell_name": f"{cell}_tie_vdd",
-                                                    "ports": [tie_vdd_port]}})
+        straps.insert(0, ("well", "vdd", 3.0, ("TIE_VDD", *extra_well_ties)))
+    for kind, net, height, names in straps:
+        for name in names:
+            gds = os.path.join(work, f"{name.lower()}.gds")
+            cell_name = f"{cell}_{name.lower()}"
+            port = write_tie_block(gds, cell_name, kind, 1.5, height, net)
+            blocks.append({"id": name, "cell": {"gds_path": gds, "cell_name": cell_name, "ports": [port]}})
     return blocks, [block["id"] for block in blocks]
 
 
@@ -190,9 +188,8 @@ def overlay_nwell_merge(ly, cell, extra_nwell):
 def assert_ties(ly, cell, exclude=None):
     """Assert the two tie invariants the whole body-tie scheme rests on.
 
-    1. The substrate tie (pSD-marked Activ) lies outside every NWell: pSD
-       inside a well is a pfet S/D diffusion, not a substrate tie, and it
-       would short the rail it names into the well.
+    1. Substrate ties (pSD-marked active without a gate) lie outside NWell.
+       Gate-crossed P+ active in NWell belongs to the PFETs.
     2. The well tie (nSD-marked Activ) lies inside an NWell: nSD outside a
        well is an nfet S/D diffusion, not a well tie.
     Returns (n_sub_ties, n_well_ties) found, so a tie silently missing from
@@ -208,8 +205,12 @@ def assert_ties(ly, cell, exclude=None):
     """
     act, nw = _region(ly, cell, L_ACTIV), _region(ly, cell, L_NWELL)
     psd, nsd = _region(ly, cell, L_PSD), _region(ly, cell, L_NSD)
-    sub, well = (psd & act) - nw, (nsd & act) & nw
-    stray_sub, stray_well = (psd & act) & nw, (nsd & act) - nw
+    # PFET diffusion now carries the same implant as a substrate tie.
+    # Only the gate-crossed active islands inside NWell belong to PFETs.
+    pfet = act.overlapping(_region(ly, cell, L_POLY)).inside(nw)
+    p_tap = (psd & act) - pfet
+    sub, well = p_tap - nw, (nsd & act) & nw
+    stray_sub, stray_well = p_tap & nw, (nsd & act) - nw
     if not stray_sub.is_empty():
         raise AssertionError(f"substrate tie overlaps NWell ({stray_sub.area()} dbu^2)")
     if not stray_well.is_empty():
@@ -543,6 +544,44 @@ def run_klt(args, **kw):
     if r.returncode not in (0, 3):
         sys.exit(f"{' '.join(args)} failed ({r.returncode}):\n{r.stderr}{r.stdout}")
     return json.loads(r.stdout)
+
+
+def gen_part(gen, params, cell_name, gds):
+    """Generate a routed device part and report its final placement bounds."""
+    rep = run_klt(["klt", "gen", gen, "--pdk", "ihp-sg13g2", "--params", json.dumps(params),
+                   "--cell-name", cell_name, "-o", gds, "--format", "json"])
+    rep["gds_path"] = gds
+    if gen == "mos_array" and params["flavor"] == "pfet":
+        # Backport the LV SG13G2 mos_array masks from klayout-tools#7535 to
+        # the pinned 0.9.0. These parts contain only the device (no ring).
+        import klayout.db as kdb
+        ly = kdb.Layout()
+        ly.read(gds)
+        cell = ly.cell(cell_name)
+        active = _region(ly, cell, L_ACTIV)
+        if active.is_empty():
+            raise ValueError(f"{cell_name}: empty PFET active")
+        # The pinned array has vertical gate stripes ending flush with active
+        # on one side. Extend only the channel stripes for Gat.c (end cap).
+        gate = active & _region(ly, cell, L_POLY)
+        cell.shapes(ly.layer(*L_POLY)).insert(gate.sized(0, round(0.18 / ly.dbu), 2))
+        # pSD.c requires 0.18 um around active, pSD.i needs 0.30 um
+        # around the gate. A single margin satisfies both on every finger.
+        implant = active.sized(round(0.30 / ly.dbu))
+        half_gap = round(0.31 / (2 * ly.dbu))  # close subminimum pSD.b gaps
+        cell.shapes(ly.layer(*L_PSD)).insert(implant.sized(half_gap).sized(-half_gap))
+        # Preserve the generator's well and enclose all LV diffusion (NW.c).
+        well = _region(ly, cell, L_NWELL).bbox() + active.sized(round(0.31 / ly.dbu)).bbox()
+        cell.shapes(ly.layer(*L_NWELL)).clear()
+        cell.shapes(ly.layer(*L_NWELL)).insert(well)
+        ly.write(gds)
+        box = cell.dbbox()
+        rep["bbox_um"] = dict(x0=box.left, y0=box.bottom, x1=box.right, y1=box.top)
+        hints = rep["drc_hints"]
+        hints["sd_implant_present"] = True
+        hints["notes"] = [n for n in hints["notes"] if "no implant mask was drawn" not in n]
+        hints["notes"].append("SG13G2 LV PFET pSD and NWell completed by layout_common.gen_part.")
+    return rep
 
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -1089,9 +1128,7 @@ class Plan:
         d = next(d for d in self.spec["devs"] if d["name"] == name)
         gen, params = gen_params(d, snap_resistor_length=snap_resistor_length)
         gds = os.path.join(self.work, f"{name}.gds")
-        rep = run_klt(["klt", "gen", gen, "--pdk", "ihp-sg13g2", "--params", json.dumps(params),
-                       "--cell-name", f"{self.cell}_{name}", "-o", gds, "--format", "json"])
-        rep["gds_path"] = gds
+        rep = gen_part(gen, params, f"{self.cell}_{name}", gds)
         if gen == "bjt_array":
             hbt_terminal_bridges(gds, rep, int(d["kv"].get("Nx", 1)), north, south)
         self.reports[name] = rep
