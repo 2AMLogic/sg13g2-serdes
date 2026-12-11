@@ -32,6 +32,8 @@
     "sim/tools/test-osdi-missing-dpkg-deb.sh",
     "sim/tools/record-dir.sh",
     "layout/analog/test_layout_common.py",
+    "layout/analog/layout_common.py",
+    "layout/analog/top/lvs/gen_reference.py",
     "package.json"
   ],
   "checks": [
