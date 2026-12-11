@@ -278,3 +278,28 @@ All 13 freshness checks passed. Signoff reproduced 11/22 items met and
 graded analog item 4 `unmet/check_failed`. The replay commands above use
 the updated request.
 [Signoff record](../../../../manifests/sg13g2-serdes.signoff.json)
+
+**RX pad sizing, 2026-12-11 (#404).** The current request names the top
+assembled with the resized RX pad. Its SHA-256 is
+`fd812f74c3de747f98508b9ae09c184d9de554291ca7e36c3e5235b4ddc164aa`
+for the request and `fe996ef81703bc4eb1bfdb3f94abe7fd2055991247c812d28302e9e82227870e` for the GDS. The full
+comparison reports `mismatch`. The separate unsimplified readback verifies
+the four physical RX pad resistors and their VSS substrate.
+[Assembly and measured resistances](../records/2026-12-11-t100727-d3594ce/record.md)
+
+**Re-derived on the label-localised top, 2026-12-11 (#404, merge of #405).**
+The request now names `../records/2026-12-11-t103428-d3594ce/serdes_analog_top.gds`
+(SHA-256 `d063fb3ba23513d54f92b043b90e83e6c4e42988819f2473ba53f7e33928545f`)
+and keeps `ignore_top_ports_mismatch=false`; the request SHA-256 is
+`a28f660969ac57da1002d2ae8cb1121ecec73588c8ee1ff637ab4a36ff38b791`. The comparison still
+reports `mismatch`. This supersedes the request and GDS hashes in the
+preceding "RX pad sizing" paragraph, which stays as written.
+[Assembly and measured resistances](../records/2026-12-11-t103428-d3594ce/record.md)
+
+**Erratum (2026-12-11, PR #408 after #406).** The strict LVS replay uses the
+t103428 GDS and request identified above, with the physical core reference
+from #406 (SHA-256 `e0f696a6737e995e02581203ae2c07b057f1797b0df82a8820ff067f4a2ae7f0`).
+At klt 0.10.0 it pairs 243 of 251 devices, 163 of 169 nets and 35 of 37 pins.
+The verdict is `mismatch` (exit 3). The production reference still has four
+ideal RX pad resistors. The separate pad readback verifies the resized devices.
+[Strict LVS report](../../../../manifests/evidence/item4.analog.json) · [Pad readback](../records/2026-12-11-t103428-d3594ce/rx-pad-resistors.csv)

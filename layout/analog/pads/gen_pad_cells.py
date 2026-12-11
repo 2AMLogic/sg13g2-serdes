@@ -24,6 +24,7 @@ from layout_common import (
     assert_blocks_disjoint,
     assert_nets_connected,
     assert_probes_are_netlist,
+    gen_params,
     metal_components,
     parse_subckts,
     subckt_nets,
@@ -31,12 +32,13 @@ from layout_common import (
     scrub_host_paths,
 )
 
+from rx_resistors import physical_resistor
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 PDK = "ihp-sg13g2"
 PR_GDS = os.path.join(PDK, "libs.ref/sg13g2_pr/gds/sg13g2_pr.gds")
 if os.environ.get("PDK_ROOT"):
     PR_GDS = os.path.abspath(os.path.join(os.environ["PDK_ROOT"], PR_GDS))
-RSIL_OHM_SQ = 7.0     # nominal rsil sheet resistance used only to size bodies (not verified)
 GAP = 5.0             # um between placed blocks
 
 
@@ -49,10 +51,10 @@ def netlist_nets(path, sub):
     return subckt_nets(s["ports"], s["devs"])
 
 
-def res_block(out, cell, name, w, l):
+def res_block(out, cell, name, params):
     gds = os.path.join(out, cell, f"{name}.gds")
     rep = run(["klt", "gen", "res_array", "--pdk", PDK, "--params",
-               json.dumps({"num": 1, "dummy": 0, "width_um": w, "length_um": l}),
+               json.dumps(params),
                "--cell-name", f"{cell}_{name}", "-o", gds, "--format", "json"])
     rep["gds_path"] = gds
     return {"id": name, "generator_report": rep}
@@ -396,7 +398,7 @@ def build_pad_esd(out):
     # one column per differential leg: seam resistor (core side) -> ESD pair -> bondpad
     for leg, (core, pad) in {"p": ("cp", "padp"), "n": ("cn", "padn")}.items():
         x0 = 0.0 if leg == "p" else 100.0   # 100 um pad pitch
-        rs = res_block(out, cell, f"Rs{leg}", 8.0, 4.571)
+        rs = res_block(out, cell, f"Rs{leg}", {"num": 1, "dummy": 0, "width_um": 8.0, "length_um": 4.571})
         blocks += [rs,
                    lib_block(f"Dh{leg}", "diodevdd_2kv", diode_ports("vdd")),
                    lib_block(f"Dl{leg}", "diodevss_2kv", diode_ports("vss")),
@@ -430,13 +432,17 @@ def build_rx_term_pad(out):
     nl = os.path.join(REPO, "design/rx/netlists/rx_term_pad.spice")
     devs = netlist_devices(nl, cell)
     assert {t[0] for t in devs if t[0].startswith("C")} == {"Cpad_p", "Cpad_n"}
+    resistors = {t[0]: physical_resistor(t, pad=True) for t in devs if t[0].startswith("R")}
     blocks, origins, pins = [], {}, []
     for leg, (pad, inp) in {"p": ("padp", "inp"), "n": ("padn", "inn")}.items():
         x0 = 0.0 if leg == "p" else 60.0
-        rt = res_block(out, cell, f"Rt{leg}", 1.0, round(50.0 / RSIL_OHM_SQ, 3))
-        rs = res_block(out, cell, f"Rs{leg}", 8.0, 4.571)
-        blocks += [rt, rs,
-                   lib_block(f"Du{leg}", "diodevdd_2kv", diode_ports("vdd")),
+        for name, end in ((f"Rt{leg}", "vcm"), (f"Rs{leg}", inp)):
+            ref = resistors[name]
+            if ref["nodes"] != [pad, end, "vss"]:
+                raise ValueError(f"{cell}.{name}: routing expects {pad}, {end}, vss")
+            _, params = gen_params(ref)
+            blocks.append(res_block(out, cell, name, params))
+        blocks += [lib_block(f"Du{leg}", "diodevdd_2kv", diode_ports("vdd")),
                    lib_block(f"Dd{leg}", "diodevss_2kv", diode_ports("vss"))]
         origins[f"Rt{leg}"] = {"x": x0, "y": 0.0}
         origins[f"Rs{leg}"] = {"x": x0, "y": 15.0}

@@ -12,7 +12,6 @@ Usage: gen_rx_cells.py OUTDIR      (needs `klt` + PDK on PATH/env: source script
 Nothing here claims DRC, LVS, extraction or matching verification.
 """
 import json
-import math
 import os
 import sys
 
@@ -22,44 +21,16 @@ from layout_common import (parse_subckts, gen_part, um,
                            bbox_um, composed_pin, scrub_host_paths, call_nodes, klt_on_path, Plan, P, hbt_width,
                            gen_params)
 
+from rx_resistors import physical_resistor
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 NETLIST = os.path.join(REPO, "design/rx/netlists/rx_top.spice")
 CELLS = ["ctle", "latch_cml", "clk_buf_quad", "lvl_cml2cmos"]
 PDK = "ihp-sg13g2"
-RESISTOR_REL_TOL = 0.0025
 
 
 def kv(tokens):
     return {k: v for k, _, v in (x.partition("=") for x in tokens if "=" in x)}
-
-
-def physical_resistor(t):
-    """Translate an RX ideal R to one SG13G2 three-terminal straight stripe.
-
-    In res_typ at 27 C the ends contribute 2*Rz/W. Both the SPICE
-    wrapper and r3_cmc apply the width correction (see resistor-sizing.md).
-    """
-    name, a, b, value, *options = t
-    try:
-        target = float(value)
-    except ValueError as e:
-        raise ValueError(f"{name}: expected numeric ohms, got {value!r}") from e
-    if not math.isfinite(target) or target <= 0 or options not in ([], ["m=1"]):
-        raise ValueError(f"{name}: expected a positive finite resistance and m=1: {t}")
-    if target < 200:
-        model, width, sheet, delta_w, rz = "rsil", 0.50, 7.0, 0.020, 4.5
-    else:
-        model, width, sheet, delta_w, rz = "rppd", 1.00, 260.0, 0.012, 35.0
-    ends = 2 * rz / width
-    ticks = round((target - ends) / sheet * (width + delta_w) * 200)
-    length = ticks / 200
-    realized = sheet * length / (width + delta_w) + ends
-    if not 0.5 <= length <= 40 or abs(realized - target) > RESISTOR_REL_TOL * target:
-        raise ValueError(
-            f"{name}: {target} ohms outside single-stripe sizing range "
-            f"or 0.25% tolerance ({model}, L={length}, W={width}, R={realized})"
-        )
-    return {"name": name, "model": model, "nodes": [a, b, "vss"], "kv": {"l": f"{length}u", "w": f"{width}u"}}
 
 
 def finish_resistor(gds, report):
