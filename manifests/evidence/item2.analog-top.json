@@ -4,7 +4,7 @@
   "status": "pass",
   "t1_item": 2,
   "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-  "source": "layout/analog/top/records/2026-11-12-0193777/serdes_analog_top.gds",
+  "source": "layout/analog/top/records/2026-12-11-t043017-847bf4a/serdes_analog_top.gds",
   "attestation": {
     "producer": "klt signoff --attest",
     "hash_algorithm": "sha256-raw-bytes",
@@ -15,7 +15,7 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:17f981b294eb2daf015fc7abe249d07680a65c73c619aa57f2565aee2856985e"
+        "content_hash": "sha256:61b2a882ddb8b4fc5e0c7b32212d6b6463a9ebce8b289c254c6069c02561d7f8"
       },
       {
         "check": "top_cell_non_empty",
@@ -35,15 +35,15 @@
   },
   "provenance": {
     "klt_version": "0.9.0",
-    "klayout_version": "0.30.13",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
       "path": {
-        "path": "layout/analog/top/records/2026-11-12-0193777/serdes_analog_top.gds",
+        "path": "layout/analog/top/records/2026-12-11-t043017-847bf4a/serdes_analog_top.gds",
         "scope": "repo"
       },
-      "content_hash": "sha256:17f981b294eb2daf015fc7abe249d07680a65c73c619aa57f2565aee2856985e"
+      "content_hash": "sha256:61b2a882ddb8b4fc5e0c7b32212d6b6463a9ebce8b289c254c6069c02561d7f8"
     }
   }
 }
