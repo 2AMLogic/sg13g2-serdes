@@ -57,19 +57,17 @@
   cannot extract `npn13G2`. Each routed cell also carries the IHP foundry
   deck's report (see "The foundry rule deck" below). The item-2 attestation
   is tracked in `manifests/evidence/item2.rx.json`.
-- `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113):
-  PDK bondpad/ESD-diode cells and `klt gen res_array` resistors, placed and
-  net-labelled. The newest record is `records/2026-12-11-t024451-9d0c761/`
-  (#127). The Metal3 `vdd` and `vss` rails reach both supply pins of every
-  diode. The drawn-metal check covers these pins, the pad nets and `vcm`.
-  The curated DRC reports zero violations. The capacitance below is from
-  `records/2026-11-12-fc8a7fa/record.md` (`regen.sh` writes a new dated record).
-  - `pad_esd`: the pad net is strapped — per leg, the seam-resistor pad-side
-    terminal, both diode `PAD` pin boxes and a Metal2..TopMetal1 via stack
-    under the bondpad (2026-11-12) — and the `padp`
-    capacitance is extracted (70.66 fF with bondpad,
-    `klt extract --parasitics`: interconnect capacitance to substrate only, an
-    extracted figure, never a measurement).
+- `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113)
+  use PDK bondpad/ESD-diode cells and `klt gen res_array` resistors. Both
+  cells route `padp` and `padn`, and their Metal3 `vdd` and `vss` rails
+  reach both supply pins of every diode (#127). The drawn-metal check covers
+  these pins, the pad nets and, in `rx_term_pad`, `vcm`. `regen.sh` writes
+  a new dated record.
+  - In `pad_esd`, each pad net connects the seam resistor's pad-side terminal,
+    both diode `PAD` pins and the via stack from Metal2 to TopMetal1 under the
+    bondpad. With the bondpad, the extracted interconnect capacitance to
+    substrate is 67.976 fF on `padp` and 67.756 fF on `padn`. Both bondpad
+    variants are documented in the [2026-12-11 record](analog/pads/records/2026-12-11-t024451-9d0c761/record.md#erratum-2026-12-11).
   - `rx_term_pad`: unrouted in 2026-11-12 (nets extracted as isolated stubs);
     routed in 2026-12-11 (`padp`/`padn`, `vcm`, rails; `inp`/`inn` are single-terminal ports).
   - `klt drc --deck sg13g2` is `clean` (0 violations) on both cells, within
