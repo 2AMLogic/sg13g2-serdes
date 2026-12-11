@@ -443,7 +443,9 @@ def parse_subckts(path):
     Comment (`*`) and continuation (`+`) lines are skipped; every other line
     inside a subckt is one device token list."""
     cells, cur = {}, None
-    for line in open(path):
+    with open(path) as stream:
+        lines = stream.readlines()
+    for line in lines:
         t = line.split()
         if not t or t[0].startswith(("*", "+")):
             continue
