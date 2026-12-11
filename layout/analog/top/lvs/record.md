@@ -1,5 +1,16 @@
 # Routed analog partition LVS, 2026-12-11
 
+## Assembly port names (#405)
+
+Strict SG13G2 LVS pairs all 37 schematic terminals by name on the dated
+2026-12-11-t100504-fc4b089 stream with the four diagnostic RX pad resistor cards.
+Exchanging only the `rx_c0` and `rx_d0` labels gives two port-name errors.
+The production schematic comparison still grades analog item 4 unmet.
+The record contains both diagnostic reports, hashes and replay commands.
+[Assembly port comparison](../records/2026-12-11-t100504-fc4b089/record.md)
+
+## Earlier routed comparisons
+
 The SG13G2 foundry runset reports **mismatch** on the routed assembly from
 #127. Analog item 4 grades **unmet** (`check_failed`). The layout contains
 209 devices after the runset's default simplification, the TX/RX schematic
@@ -155,3 +166,12 @@ for the request and `fe996ef81703bc4eb1bfdb3f94abe7fd2055991247c812d28302e9e8222
 comparison reports `mismatch`. The separate unsimplified readback verifies
 the four physical RX pad resistors and their VSS substrate.
 [Assembly and measured resistances](../records/2026-12-11-t100727-d3594ce/record.md)
+
+**Re-derived on the label-localised top, 2026-12-11 (#404, merge of #405).**
+The request now names `../records/2026-12-11-t103428-d3594ce/serdes_analog_top.gds`
+(SHA-256 `d063fb3ba23513d54f92b043b90e83e6c4e42988819f2473ba53f7e33928545f`)
+and keeps `ignore_top_ports_mismatch=false`; the request SHA-256 is
+`a28f660969ac57da1002d2ae8cb1121ecec73588c8ee1ff637ab4a36ff38b791`. The comparison still
+reports `mismatch`. This supersedes the request and GDS hashes in the
+preceding "RX pad sizing" paragraph, which stays as written.
+[Assembly and measured resistances](../records/2026-12-11-t103428-d3594ce/record.md)

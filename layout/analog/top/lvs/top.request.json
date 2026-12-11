@@ -1,9 +1,10 @@
 {
   "schema": "klt.lvs.request/1",
   "engine": "klayout-runset",
+  "deck_vars": {"ignore_top_ports_mismatch": false},
   "portable_paths": true,
   "layout": {
-    "file": "../records/2026-12-11-t100727-d3594ce/serdes_analog_top.gds",
+    "file": "../records/2026-12-11-t103428-d3594ce/serdes_analog_top.gds",
     "top": "serdes_analog_top"
   },
   "reference": {"netlist": "serdes_analog_top.cir", "top": "serdes_analog_top"},

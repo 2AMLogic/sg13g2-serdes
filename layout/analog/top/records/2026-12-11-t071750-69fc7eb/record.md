@@ -1,6 +1,6 @@
 # Routed analog partition after the PR #387 merge, 2026-12-11
 
-This is the record the committed signoff evidence binds to. [top.request.json](../../lvs/top.request.json) (SHA-256 `f433902552497eafd70a96ee653775f6ae2a2a112c8e938e238bfe8fe40ee11a`) names `serdes_analog_top.gds` here, and [item4.analog.json](../../../../../manifests/evidence/item4.analog.json) records its `layout_sha256`. It supersedes the [2a928b2 assembly record](../2026-12-11-t062542-2a928b2/record.md), which describes a different stream.
+PR #391 bound the production request to this stream (request SHA-256 `f433902552497eafd70a96ee653775f6ae2a2a112c8e938e238bfe8fe40ee11a`). Its foundry report is archived here for the #388 merged-label trace. [Foundry report](lvs.json) · [Earlier assembly record](../2026-12-11-t062542-2a928b2/record.md)
 
 Saved GDS SHA-256: `6db85ac894c766cc74b66d411c830eaedd1a775faa1203a6a0884cf7ac3f579f`.
 

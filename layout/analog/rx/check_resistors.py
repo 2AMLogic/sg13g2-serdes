@@ -21,8 +21,23 @@ ASSEMBLY = "serdes_analog_top"
 PAD = "rx_term_pad"
 
 
-def pad_net(label):
-    """Map a flat assembly net to its RX pad port, checking every joined label."""
+ANONYMOUS = re.compile(r"\\\$\d+")
+
+
+def pad_net(label, other):
+    """Map a flat assembly net to its RX pad port, checking every joined label.
+
+    The assembly names only its external nets in the flat extraction (nested
+    pin names are kept off the connected text layer), so a series resistor's
+    core-side end is anonymous. It is bound to `inp`/`inn` by the polarity of
+    the external pad net at its other end, and the sizing check then separates
+    the series devices from the terminations.
+    """
+    if ANONYMOUS.fullmatch(label):
+        pads = set(other.split("|")) & {"rx_padp", "rx_padn"}
+        if len(pads) == 1:
+            return "inp" if pads == {"rx_padp"} else "inn"
+        raise ValueError(f"unexpected RX pad connection in assembly: {label}")
     names = set(label.split("|"))
     for port in ("padp", "padn", "vcm"):
         external = f"rx_{port}"
@@ -60,7 +75,7 @@ def extract(stream, cell, tech, work):
                 # devices touching an external RX pad in the full flat run.
                 if {"rx_padp", "rx_padn"}.isdisjoint(a.split("|") + b.split("|")):
                     continue
-                a, b = pad_net(a), pad_net(b)
+                a, b = pad_net(a, b), pad_net(b, a)
             key = tuple(sorted((a, b)))  # the foundry may swap symmetric ends
             if key in cards:
                 raise ValueError(f"{cell}: ambiguous extracted resistor on {key}")
