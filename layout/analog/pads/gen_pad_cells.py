@@ -9,12 +9,11 @@ Geometry sources:
     install (the PDK's pycell4klayout-api submodule is absent from the release
     tarball), so the fixed GDS cells are the PDK's own source available here.
   * rsil series/termination resistors: `klt gen res_array` (poly rsil flavour).
-Cells are PLACED and net-labelled (`pins[]`). Diodes carry the Recog.diode marker
-(99/31) so they extract; pad_esd also straps the pad net (resistor B, both diode PAD
-pins, bondpad) through a Metal2..TopMetal1 stack (#131). No LVS and no 5 GHz claim is
-made (LVS #27, pad model #94); extracted capacitance is interconnect only. The
-Cpad_p/Cpad_n 50 fF elements of rx_term_pad are pad-capacitance model elements,
-not drawn devices, so they have no layout.
+Both cells route the pad nets and both supply pins of each ESD diode. Diodes
+carry the Recog.diode marker (99/31) so they extract. In pad_esd, the pad net
+connects to the bondpad through a Metal2..TopMetal1 stack (#131). The
+Cpad_p/Cpad_n 50 fF elements of rx_term_pad are pad-capacitance model elements
+with no drawn devices. LVS (#27) and the pad model (#94) are tracked separately.
 
 Usage: gen_pad_cells.py OUTDIR   (source scripts/env.sh first)
 """
@@ -163,6 +162,8 @@ def strap_pad_net(gds, top, legs):
 
 
 M3_LABEL, M1_LABEL = (30, 25), (8, 25)
+PDK_LABEL, M1_PIN = (63, 0), (8, 2)
+M1_SUPPLY_NET = {"diodevdd_2kv": "vss", "diodevss_2kv": "vdd"}
 # Diode M2 landing spines, relative to the placed diode origin, from the PDK cells' M2
 # polygons: comb spines are solid x-bands over the cell height. PAD is the left spine of
 # both cells; VDD is the right spine of diodevdd_2kv, VSS the right spine of diodevss_2kv.
@@ -175,12 +176,39 @@ def _text(cell, ly, lay, s, x, y):
     cell.shapes(ly.layer(*lay)).insert(db.DText(s, x, y))
 
 
-def strap_rails(gds, top, legs, oy, y_vdd, y_vss, via_inset=0.15):
-    """Draw the vdd and vss rails of a pad cell: per leg a Via2 array on the diodevdd
-    cathode (VDD) M2 spine and on the diodevss VSS M2 spine, joined across the legs by one
-    Metal3 bus each (2 um tall at y_vdd / y_vss), labelled `vdd` / `vss` on Metal3. legs:
-    {leg: x0_um}; the diodevdd origin is (x0-2.12, oy), the diodevss origin (x0+14, oy).
-    Returns the via counts."""
+def diode_m1_supplies(ly, cell):
+    """Find each PDK diode's labelled Metal1 supply pin in parent coordinates."""
+    import klayout.db as db
+
+    supplies = {}
+    for inst in cell.each_inst():
+        block, _, kind = inst.cell.name.partition("__")
+        if kind not in M1_SUPPLY_NET:
+            continue
+        net = M1_SUPPLY_NET[kind]
+        labels = [s.dtext for s in inst.cell.shapes(ly.layer(*PDK_LABEL)).each()
+                  if s.is_text() and s.dtext.string == net.upper()]
+        pins = [s.dbox for s in inst.cell.shapes(ly.layer(*M1_PIN)).each() if s.is_box()]
+        if len(labels) != 1 or len(pins) != 1:
+            raise RuntimeError(f"{cell.name}: expected one Metal1 pin and {net} label for {block}")
+        point = db.DPoint(labels[0].x, labels[0].y)
+        if not pins[0].contains(point):
+            raise RuntimeError(f"{cell.name}: {block} {net} label is outside its Metal1 pin")
+        key = (net, block[-1])
+        if key in supplies:
+            raise RuntimeError(f"{cell.name}: duplicate diode Metal1 supply {key}")
+        supplies[key] = pins[0].transformed(inst.dtrans), inst.dtrans * point
+    if supplies.keys() != {(net, leg) for net in ("vdd", "vss") for leg in ("p", "n")}:
+        raise RuntimeError(f"{cell.name}: expected a Metal1 pin for both supplies on each leg")
+    return supplies
+
+
+def strap_rails(gds, top, legs, y_vdd, y_vss, via_inset=0.15):
+    """Connect both diode supplies on each leg to the named Metal3 rails.
+
+    The Metal2 spines land directly through Via2. The opposite supply pins on
+    Metal1 reach the rails through Via1, a Metal2 riser and Via2. Return via counts.
+    """
     import klayout.db as db
     ly = db.Layout()
     ly.read(gds)
@@ -196,7 +224,24 @@ def strap_rails(gds, top, legs, oy, y_vdd, y_vss, via_inset=0.15):
             _box(tc, ly, M3, xa, y, xb, y + 2.0)
             xs[net] += [xa, xb]
             counts[f"{net}_{leg}"] = n
-    for net, y in (("vdd", y_vdd), ("vss", y_vss)):
+    rail_y = {"vdd": y_vdd, "vss": y_vss}
+    for (net, leg), (pin, point) in diode_m1_supplies(ly, tc).items():
+        y = rail_y[net]
+        # The M2 tracks run just right of the respective diode, clear of its
+        # own M2 and either PAD spine. Only the named rail gets a Via2 landing.
+        xa = pin.right + 1.8
+        xb = xa + 2.0
+        ya, yb = point.y - 0.5, point.y + 0.5
+        _box(tc, ly, M1, pin.right - 0.25, ya, xb, yb)
+        _box(tc, ly, M2, xa, min(ya, y), xb, max(yb, y + 2.0))
+        counts[f"{net}_{leg}_m1_via1"] = _via_array(
+            tc, ly, V1, 0.19, 0.41, xa + via_inset, ya + via_inset,
+            xb - via_inset, yb - via_inset)
+        counts[f"{net}_{leg}_m1_via2"] = _via_array(
+            tc, ly, V2, 0.19, 0.41, xa + via_inset, y + via_inset,
+            xb - via_inset, y + 2.0 - via_inset)
+        xs[net] += [xa, xb]
+    for net, y in rail_y.items():
         _box(tc, ly, M3, min(xs[net]), y, max(xs[net]), y + 2.0)
         _text(tc, ly, M3_LABEL, net, min(xs[net]) + 0.5, y + 1.0)
     ly.write(gds)
@@ -247,7 +292,8 @@ def strap_rx_nets(gds, top, legs, oy, y_pad_bus):
 def check_pad_cell(gds, top, nets, placed_blocks):
     """Measure the routed GDS and check its placement and metal connectivity.
 
-    `nets` maps each net to its probes as (layer, x, y) tuples.
+    `nets` maps each net to its probes as (layer, x, y) tuples. Add the diode
+    Metal1 supply and Metal3 rail probes from the labels in the GDS itself.
     """
     import klayout.db as db
 
@@ -257,6 +303,16 @@ def check_pad_cell(gds, top, nets, placed_blocks):
     bbox = cell.dbbox()
     placed = {block["id"]: block["placed_cell_name"] for block in placed_blocks}
     block_count = assert_blocks_disjoint(top, ly, cell, placed)
+
+    nets = {net: list(points) for net, points in nets.items()}
+    for (net, _leg), (_pin, point) in diode_m1_supplies(ly, cell).items():
+        nets[net].append((M1, point.x, point.y))
+    rail_labels = [s.dtext for s in cell.shapes(ly.layer(*M3_LABEL)).each()
+                   if s.is_text() and s.dtext.string in ("vdd", "vss")]
+    if sorted(label.string for label in rail_labels) != ["vdd", "vss"]:
+        raise RuntimeError(f"{top}: expected one Metal3 label per supply rail")
+    for label in rail_labels:
+        nets[label.string].append((M3, label.x, label.y))
 
     def pin_at(layer, point):
         x, y = point
@@ -341,7 +397,7 @@ def build_pad_esd(out):
     gds = os.path.join(out, f"{cell}.gds")
     legs = {"p": 0.0, "n": 100.0}
     strapped = strap_pad_net(gds, cell, legs)
-    rails = strap_rails(gds, cell, legs, oy=15.0, y_vdd=36.0, y_vss=40.0)
+    rails = strap_rails(gds, cell, legs, y_vdd=36.0, y_vss=40.0)
     nets = pad_cell_nets(gds, cell, legs, 15.0, {l: [(f"Rs{l}__", "B")] for l in legs})
     for l, x0 in legs.items():     # the bondpad plate (TM2) is on the pad net too
         nets[f"pad{l}"].append((TM2, x0 + 20.0, 76.0))
@@ -377,7 +433,7 @@ def build_rx_term_pad(out):
     gds = os.path.join(out, f"{cell}.gds")
     legs = {"p": 0.0, "n": 60.0}
     pad_bus = strap_rx_nets(gds, cell, legs, 30.0, 64.0)
-    rails = strap_rails(gds, cell, legs, oy=30.0, y_vdd=51.0, y_vss=55.0)
+    rails = strap_rails(gds, cell, legs, y_vdd=51.0, y_vss=55.0)
     nets = pad_cell_nets(gds, cell, legs, 30.0,
                          {l: [(f"Rt{l}__", "A"), (f"Rs{l}__", "A")] for l in legs})
     nets["vcm"] = []
