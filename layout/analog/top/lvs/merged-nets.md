@@ -1,11 +1,11 @@
 # Merged-label groups in the routed analog top LVS, 2026-12-11
 
-Traces the merged-label groups in the foundry LVS report of the routed
-assembly ([record](record.md), report `manifests/evidence/item4.analog.json`,
-GDS `../records/2026-12-11-t043017-847bf4a`). No generator change was made:
-the routed geometry has no drawn-metal short (the generator's per-net metal
-check passes), and the supply merge traces to the missing pSD on the PMOS
-leaves tracked in [#382](https://github.com/2AMLogic/sg13g2-serdes/issues/382).
+This trace uses the foundry LVS comparison of the routed assembly before the
+RX resistor update in PR #387. [Routed record](../records/2026-12-11-t043017-847bf4a/record.md) ·
+[LVS report](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json)
+
+The generator's per-net metal check passes, and the supply merge traces to
+missing pSD on the PMOS leaves. [PMOS follow-up #382](https://github.com/2AMLogic/sg13g2-serdes/issues/382)
 
 ## Method
 
@@ -32,12 +32,12 @@ top level is these four groups joined through the shared supply.
 
 ## Scratch control
 
-The routed column comes from the committed `item4.analog.json` report. For
+The routed column comes from the pinned `item4.analog.json` report. For
 the scratch column, `scratch_psd_control.py` added 30 pSD polygons to a copy
 of the routed GDS. Its 180 database units of growth correspond to the 0.18 µm
 pSD enclosure of P+ active in NWell (IHP rule `pSD.c`). Both comparisons used
-`top.request.json` with the same foundry deck, schematic and default
-comparison options.
+the pinned `top.request.json` with the same foundry deck, schematic and
+default comparison options. [LVS request](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/layout/analog/top/lvs/top.request.json)
 
 | | Routed record | Scratch with pSD |
 | --- | ---: | ---: |
@@ -47,9 +47,11 @@ comparison options.
 | Status | mismatch | mismatch (resistors, other items remain) |
 
 To reproduce the scratch column, start at the repository root with the
-klt 0.9.0 environment and IHP-Open-PDK v0.3.0 used in [the routed replay](record.md#reference-and-replay).
-Run `klt lvs` from the request directory and pass the modified request on
-standard input so its relative deck and reference paths resolve there.
+klt 0.9.0 environment and IHP-Open-PDK v0.3.0. Read the request and routed
+report from the pinned commit. Run `klt lvs` from the request directory and
+pass the modified request on standard input so its relative deck and
+reference paths resolve there. [Replay setup](record.md#reference-and-replay)
+
 Only the layout path changes. The observed LVS exit code is 3 (mismatch).
 The final query prints one object per report, routed first. It collects VDD
 labels from both matched pairs and unmatched-net entries. In these two
@@ -59,17 +61,20 @@ when the scratch layout name is just `vdd`.
 ```sh
 root=$(pwd)
 scratch=$(mktemp -d)
+baseline=ac7284951c75fe751816f7ba81675ed0a730ec3a
+git show "$baseline:layout/analog/top/lvs/top.request.json" > "$scratch/request.json"
+git show "$baseline:manifests/evidence/item4.analog.json" > "$scratch/routed.json"
 cd layout/analog/top/lvs
 "$root/.venv/bin/python3" -I scratch_psd_control.py \
-  "$(jq -r '.layout.file' top.request.json)" "$scratch/scratch.gds"
-jq --arg gds "$scratch/scratch.gds" '.layout.file = $gds' top.request.json |
+  "$(jq -r '.layout.file' "$scratch/request.json")" "$scratch/scratch.gds"
+jq --arg gds "$scratch/scratch.gds" '.layout.file = $gds' "$scratch/request.json" |
   "$root/.venv/bin/klt" lvs - --format json > "$scratch/report.json" || test "$?" -eq 3
 jq '{status, nets: .counts.nets, pmos_layout: (.device_census.layout.sg13_lv_pmos // 0),
      pmos_reference: .device_census.reference.sg13_lv_pmos,
      vdd_labels: [(.net_correspondence[] | select(.reference == "VDD") | .layout | split("|")[]),
                   (.mismatches[] | select(.category == "net.unmatched" and .net.reference == "VDD")
                    | .net.layout | split(",")[])]}' \
-  "$root/manifests/evidence/item4.analog.json" "$scratch/report.json"
+  "$scratch/routed.json" "$scratch/report.json"
 ```
 
 The scratch GDS is not evidence of a corrected design; it only attributes
@@ -80,7 +85,7 @@ the merge. The fix belongs to #382 (pSD in the leaf generators).
 The scratch report has **46 distinct multi-label groups among unmatched
 nets** in `mismatches[].net.layout` (comma-separated). Three more groups
 appear among matched nets in `net_correspondence[].layout` (pipe-separated).
-The committed routed report has 45 distinct multi-label groups among
+The pinned routed report has 45 distinct multi-label groups among
 unmatched nets and zero among matched nets.
 Each scratch group names one schematic net at several hierarchy levels.
 This query lists the unmatched groups first, then the matched groups, from

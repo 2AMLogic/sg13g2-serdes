@@ -100,6 +100,16 @@ a new digest alongside the report when rerunning with a changed request.
 [Grader fix #7050](https://github.com/2AMLogic/klayout-tools/pull/7050) ·
 [Correcting PR #385](https://github.com/2AMLogic/sg13g2-serdes/pull/385)
 
-**Follow-up, 2026-12-11 (#388).** The merged supply and clock-label groups
-are traced in [merged-nets.md](merged-nets.md): the supply group follows from
-the unrecognised PMOS (#382) and the clock groups are schematic aliases.
+**Erratum, 2026-12-11 (PR #387).** Repeating the foundry comparison on the
+[assembled top with sized RX resistors](../records/2026-12-11-t055719-ead173a/record.md)
+gives `mismatch` (exit 3). The extracted layout now contains 65 `rsil` and
+17 `rppd` devices after simplification. Seven of 209 layout devices match
+the 251-device reference. The runset reports 300 unmatched nets and 172
+unmatched pins, and analog item 4 remains unmet. The request, its SHA-256
+and the [current report](../../../../manifests/evidence/item4.analog.json)
+identify the new GDS. The 77 `rsil` and five `rppd` in the table above
+belong to the [preceding comparison](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json).
+
+**Follow-up, 2026-12-11 (PR #390, issue #388).** In the comparison before the
+RX resistor update, the merged supply group follows from the unrecognised
+PMOS (#382) and the clock groups are schematic aliases. [Merged-label trace](merged-nets.md)
