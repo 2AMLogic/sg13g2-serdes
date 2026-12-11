@@ -27,7 +27,7 @@ C {devices/lab_pin.sym} 280 60 2 0 {name=l8 sig_type=std_logic lab=vss}
 C {devices/res.sym} 420 60 0 0 {name=Rt value=150 m=1}
 C {devices/lab_pin.sym} 420 30 0 0 {name=l9 sig_type=std_logic lab=et}
 C {devices/lab_pin.sym} 420 90 0 0 {name=l10 sig_type=std_logic lab=vss}
-C {devices/res.sym} 100 190 0 0 {name=Rsl value=33 m=1}
+C {devices/res.sym} 100 190 0 0 {name=Rsl value=68 m=1}
 C {devices/lab_pin.sym} 100 160 0 0 {name=l11 sig_type=std_logic lab=vdd}
 C {devices/lab_pin.sym} 100 220 0 0 {name=l12 sig_type=std_logic lab=cl}
 C {devices/res.sym} 260 190 0 0 {name=RLp value=850 m=1}

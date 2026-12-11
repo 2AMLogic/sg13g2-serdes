@@ -275,7 +275,7 @@ schematic bench (issue #251).
     s.npn("Qp", "cp", "ip", "et", 1, 0, 0)
     s.npn("Qn", "cn", "in", "et", 1, 1, 0)
     s.res("Rt", "et", "vss", 150, 2, 0)
-    s.res("Rsl", "vdd", "cl", 33, 0, 1)
+    s.res("Rsl", "vdd", "cl", 68, 0, 1)
     s.res("RLp", "cl", "cp", 850, 1, 1)
     s.res("RLn", "cl", "cn", 850, 2, 1)
     s.mos("p", "Mpu", "op", "cp", "vdd", "vdd", 8, 0.13, 0, 2)
