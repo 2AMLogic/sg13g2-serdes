@@ -438,15 +438,31 @@ def um(v):
     return float(m.group(1)) * _UM_SCALE[m.group(2)]
 
 
+def _spice_statements(path):
+    """Yield tokens for each SPICE statement, including its continuation lines."""
+    pending = []
+    with open(path) as source:
+        for number, line in enumerate(source, start=1):
+            line = line.lstrip()
+            if not line or line.startswith("*"):
+                continue
+            if line.startswith("+"):
+                if not pending:
+                    raise ValueError(f"{path}:{number}: SPICE continuation has no preceding statement")
+                pending.extend(line[1:].split())
+                continue
+            if pending:
+                yield pending
+            pending = line.split()
+    if pending:
+        yield pending
+
+
 def parse_subckts(path):
     """-> {subckt: {"ports": [net, ...], "devs": [[token, ...], ...]}}.
-    Comment (`*`) and continuation (`+`) lines are skipped; every other line
-    inside a subckt is one device token list."""
+    Each statement inside a subckt is one device token list."""
     cells, cur = {}, None
-    for line in open(path):
-        t = line.split()
-        if not t or t[0].startswith(("*", "+")):
-            continue
+    for t in _spice_statements(path):
         d = t[0].lower()
         if d == ".subckt":
             cur = {"ports": t[2:], "devs": []}

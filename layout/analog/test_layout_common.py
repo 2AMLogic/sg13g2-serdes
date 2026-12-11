@@ -818,8 +818,7 @@ def test_nets_connected_gate_refuses_an_open_a_short_and_a_pin_off_the_metal():
 
 
 def test_probe_gate_binds_the_probe_set_to_the_pad_netlists():
-    """assert_probes_are_netlist, both directions, on the real pad netlists and
-    on a fixture net added to one (issue #368)."""
+    """Check probe coverage in both directions on the real pad netlists (#368)."""
     for rel, sub, want in (("design/tx/netlists/pad_esd.spice", "pad_esd",
                             {"vdd", "vss", "cp", "cn", "padp", "padn"}),
                            ("design/rx/netlists/rx_term_pad.spice", "rx_term_pad",
@@ -836,12 +835,42 @@ def test_probe_gate_binds_the_probe_set_to_the_pad_netlists():
         expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, [{**probes[0], "pins": []}] + probes[1:]),
                        f"{sub}: connectivity probes are not the netlist:",
                        f"{probes[0]['net']} is a netlist net with no probe")
-        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets | {"extra"}, probes),
-                       f"{sub}: connectivity probes are not the netlist:",
-                       "extra is a netlist net with no probe")
         expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, probes + [{"net": "ghost", "pins": [("M1", (0, 0))]}]),
                        f"{sub}: connectivity probes are not the netlist:",
                        "ghost is probed but is not a netlist net")
+
+
+def test_probe_gate_rejects_unprobed_nodes_on_spice_continuations():
+    """Run edited copies of both pad netlists through the generator's net parser."""
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    cases = (
+        ("tx", "pad_esd", "XDh0 vdd padp vss diodevdd_2kv m=1",
+         "XDh0 vdd padp\n+ guard_tx diodevdd_2kv\n+ m=1", "guard_tx"),
+        ("rx", "rx_term_pad", "Rtp padp vcm 50 m=1",
+         "Rtp padp\n+ guard_rx 50 m=1", "guard_rx"),
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell, original, continued, missing in cases:
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            nets = netlist_nets(path, cell)
+            probes = [{"net": net, "pins": [("M1", (0, 0))]} for net in sorted(nets)]
+            text = path.read_text()
+            assert text.count(original) == 1, (path, original)
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(text.replace(original, continued))
+            changed_nets = netlist_nets(fixture, cell)
+            expect_refusal(lambda: lc.assert_probes_are_netlist(cell, changed_nets, probes),
+                           f"{cell}: connectivity probes are not the netlist:",
+                           f"{missing} is a netlist net with no probe")
+
+
+def test_parse_subckts_preserves_ports_and_tokens_on_continuation_lines():
+    with tempfile.TemporaryDirectory() as tmp:
+        fixture = pathlib.Path(tmp) / "continued.spice"
+        fixture.write_text(".subckt cell a\n  +b\n+ c\nX1 a b\n+ c model\n+ m=1\n.ends\n")
+        assert lc.parse_subckts(fixture) == {
+            "cell": {"ports": ["a", "b", "c"], "devs": [["X1", "a", "b", "c", "model", "m=1"]]},
+        }
 
 
 @needs_klayout
