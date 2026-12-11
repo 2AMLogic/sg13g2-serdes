@@ -140,3 +140,70 @@ Analog item 4 remains unmet (#128). The rebuilt comparison still reports
 work in #388 is to verify supply and complementary-clock separation against
 the schematic on the rebuilt assembly and record a disposition for each
 remaining merged-label group. [Connectivity issue #388](https://github.com/2AMLogic/sg13g2-serdes/issues/388)
+
+## Verification on the rebuilt stream, 2026-12-11 (issue #388)
+
+This section checks the rebuilt routed top, record
+`2026-12-11-t071750-69fc7eb`, against the TX/RX schematic. It reads the
+committed `manifests/evidence/item4.analog.json` at the PR #391 merge and
+reruns nothing in KLayout. No layout change followed, so there is no new
+routed record and no new foundry LVS run. The sections above stay as written.
+
+`check_merged_groups.py` flattens `serdes_analog_top.cir`. Each flat
+schematic net keeps every name it has at every hierarchy level. A layout
+group passes when one flat net carries all of its labels. A group no single
+net carries would join two schematic nets, so it fails. The test is necessary
+and not sufficient, because leaf label names repeat across instances. It
+assumes the extracted names are the labels the generator placed.
+
+```sh
+cd layout/analog/top/lvs
+python3 -I check_merged_groups.py ../../../../manifests/evidence/item4.analog.json serdes_analog_top.cir
+```
+
+It finds **49 groups (46 among unmatched nets, 3 among matched nets) and 0
+that join distinct schematic nets**. Exit status is 0.
+
+**Supply.** `mismatches[]` still holds one `net.unmatched` entry for
+`vdd` / `VDD`, and its layout side is the single label `vdd`. No signal label
+shares it, so VDD is separate from `tx_ckd_cmos`, `rx_d0`, `out` and the
+other signals of the original 25-label group. The entry says the paired nets'
+connectivity differs, which is consistent with the 316 `device.unmatched`
+entries still in the report. This section does not claim VDD connectivity is
+clean, only that no signal is merged into it.
+
+**Complementary clocks.** In `rx_top`, `b0`, `b180`, `b90` and `b270` each
+drive `clkp` of one latch and `clkn` of its partner. The report has no
+group containing two of the four `bN` names, so the four phases stay distinct.
+
+| Net | `clkp` of | `clkn` of |
+| --- | --- | --- |
+| `b0` | `Xlat_d0` | `Xlat_d180` |
+| `b180` | `Xlat_d180` | `Xlat_d0` |
+| `b90` | `Xlat_e90` | `Xlat_e270` |
+| `b270` | `Xlat_e270` | `Xlat_e90` |
+
+Inside every latch `clkp` and `clkn` land on different nets, so the groups
+`bN,clkn,clkp` are the intended phase fan-out and not a short. The TX clock
+inputs stay separate: `ckp,tx_ckp` and `ckn,tx_ckn` are two groups.
+
+**Disposition of every group.**
+
+| Groups | Schematic net and instance ports |
+| --- | --- |
+| `b0/b90/b180/b270,clkn,clkp` (4) | RX clock phases, as in the table above |
+| `ck0/ck90/ck180/ck270,rx_*` (4), `c0…c2b,rx_*` (6), `rx_vcm,vcm` | RX port aliased to the assembly port at `Xrx` |
+| `ckp/ckn,tx_*`, `en0..2,tx_en*` (5), `d{a,b}{p,n},tx_d*` (4) | TX port aliased to the assembly port at `Xtx`, mux main inputs |
+| `d{a,b}{p,n},dp{a,b}{p,n},tx_dp*` (4) | TX post-cursor port `dpXY` and the `Xmux_post` input `dXY` |
+| `padp/padn,tx_pad*` and `padp/padn,rx_pad*` (4) | Four separate pad nets; TX and RX pads are not joined |
+| `d0/d180/e90/e270,op,rx_*` (4) | Output `op` of one `lvl_cml2cmos` and the RX port |
+| `ip,qp` and `in,qn` (four instances each) | One latch output and its `lvl_cml2cmos` input, per phase |
+| `dp,outp` and `dn,outn` | `ctle` outputs fanned out to the four latch data inputs |
+| `inp,outp` and `inn,outn` (three nets each) | `mp/mn` and `qp/qn` (mux output to predriver input) and `pp/pn` (predriver to driver) |
+| `outp,pip` and `outn,pin` | `Xpre_post` output to driver `pip`/`pin` |
+| `cp,outp` and `cn,outn` | Driver output to the `pad_esd` input |
+| `ckdp\|inp\|tx_ckdp`, `ckdn\|inn\|tx_ckdn`, `ckd_cmos\|out\|tx_ckd_cmos` | TX level converter inputs and output (matched) |
+
+No group needs a correction. The report's `reference: null` on the
+unmatched entries reflects the neighbouring device and net differences, not a
+merge of two schematic nets. Whole-partition LVS signoff remains in #128.
