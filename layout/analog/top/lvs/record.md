@@ -5,7 +5,7 @@ The SG13G2 foundry runset reports **mismatch** on the routed assembly from
 209 devices after the runset's default simplification, the TX/RX schematic
 contains 251, and seven devices compare equal.
 [Routed GDS record](../records/2026-12-11-t043017-847bf4a/record.md) ·
-[Full LVS report](../../../../manifests/evidence/item4.analog.json)
+[Full LVS report at ac72849](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json)
 
 | Device census after simplification | Layout | Reference |
 | --- | ---: | ---: |
@@ -99,3 +99,5 @@ a new digest alongside the report when rerunning with a changed request.
 [Connectivity follow-up #388](https://github.com/2AMLogic/sg13g2-serdes/issues/388) ·
 [Grader fix #7050](https://github.com/2AMLogic/klayout-tools/pull/7050) ·
 [Correcting PR #385](https://github.com/2AMLogic/sg13g2-serdes/pull/385)
+
+The [PMOS repair record](../records/2026-12-11-t062542-2a928b2/record.md) supersedes this zero-PMOS baseline. Use revision `ac72849` to replay the original request above.

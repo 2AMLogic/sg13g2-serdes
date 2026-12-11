@@ -3,7 +3,7 @@
   "engine": "klayout-runset",
   "portable_paths": true,
   "layout": {
-    "file": "../records/2026-12-11-t043017-847bf4a/serdes_analog_top.gds",
+    "file": "../records/2026-12-11-t062542-2a928b2/serdes_analog_top.gds",
     "top": "serdes_analog_top"
   },
   "reference": {"netlist": "serdes_analog_top.cir", "top": "serdes_analog_top"},
