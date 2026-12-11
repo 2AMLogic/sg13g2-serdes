@@ -190,6 +190,9 @@ check_harness() {
   echo "harness: scripts/test-analog-top-drc-fresh.sh"
   bash scripts/test-analog-top-drc-fresh.sh || {
     echo "::error file=scripts/test-analog-top-drc-fresh.sh::analog DRC freshness control failed" >&2; return 1; }
+  echo "harness: scripts/test-roadmap-t1-fresh.sh"
+  bash scripts/test-roadmap-t1-fresh.sh || {
+    echo "::error file=scripts/test-roadmap-t1-fresh.sh::roadmap T1 freshness control failed" >&2; return 1; }
   echo "harness: layout/analog/test_layout_common.py"
   python3 -I layout/analog/test_layout_common.py || {
     echo "::error file=layout/analog/test_layout_common.py::analog record host-path rewrite self-test failed" >&2; return 1; }
@@ -197,7 +200,7 @@ check_harness() {
 }
 
 # check_fresh -- the committed evidence records still describe the committed
-# artifacts they name, on eleven axes that need only jq, sha256sum, cmp and
+# artifacts they name, on twelve axes that need only jq, sha256sum, cmp and
 # python3 (no klt, no openroad, no yosys, nothing under PDK_ROOT):
 #   1. rtl/synth/<top>.synth.json .netlist_sha256 == sha256sum of the committed
 #      gate-level netlist (the want/got block check-synth-fresh.sh runs behind
@@ -500,6 +503,69 @@ fresh_analog_top_drc() {
   fi
 }
 
+# Axis 12: ROADMAP.md's T1 headline and per-item table must transcribe the
+# signoff record (t1_met_count / t1_item_count, and each item's status per
+# partition). Fails closed: an unparseable table row, a row with no signoff
+# item, or an item with no row is a failure. It reports disagreement and never
+# decides which side is right. Limit: only the headline and the table cells are
+# bound; the qualification bullets below the table are prose and are not
+# checked, so a green axis does not mean the prose is current. PDK-free:
+# python3 only.
+fresh_roadmap_t1() {
+  python3 -I - ROADMAP.md manifests/sg13g2-serdes.signoff.json <<'PY'
+import json, re, sys
+road, rec = sys.argv[1], sys.argv[2]
+rc = 0
+def err(f, msg):
+    global rc
+    print(f"::error file={f}::fresh axis 12 (roadmap T1): {msg}")
+    rc = 1
+try:
+    data = json.load(open(rec, encoding="utf-8"))
+    text = open(road, encoding="utf-8").read()
+except (OSError, ValueError) as exc:
+    print(f"::error file={rec}::fresh axis 12 (roadmap T1): cannot read inputs ({exc})")
+    sys.exit(1)
+want = {}
+for it in data.get("items", []):
+    if it.get("tier") == "T1" and isinstance(it.get("id"), int):
+        want[(it["id"], it.get("partition"))] = it.get("status")
+met, total = data.get("t1_met_count"), data.get("t1_item_count")
+heads = re.findall(r"\*\*(\d+) of (\d+) items met\*\*", text)
+if len(heads) != 1:
+    err(road, f"expected exactly one '**N of M items met**' headline, found {len(heads)}")
+elif (int(heads[0][0]), int(heads[0][1])) != (met, total):
+    err(road, f"headline says {heads[0][0]} of {heads[0][1]} items met; {rec} says {met} of {total}")
+lines = text.splitlines()
+start = next((i for i, l in enumerate(lines) if re.match(r"\|\s*Item\s*\|\s*Analog\s*\|\s*Digital\s*\|", l)), None)
+if start is None:
+    err(road, "T1 table (header '| Item | Analog | Digital |') not found")
+    sys.exit(1)
+got = {}
+for l in lines[start + 2:]:
+    if not l.startswith("|"):
+        break
+    cells = [c.strip() for c in l.strip().strip("|").split("|")]
+    m = re.match(r"(\d+)\b", cells[0]) if cells else None
+    if not m or len(cells) < 3 or cells[1] not in ("met", "unmet") or cells[2] not in ("met", "unmet"):
+        err(road, f"cannot parse T1 table row: {l[:80]}")
+        continue
+    n = int(m.group(1))
+    for part, cell in (("analog", cells[1]), ("digital", cells[2])):
+        if (n, part) in got:
+            err(road, f"duplicate row for item {n}")
+        got[(n, part)] = cell
+for key in sorted(set(got) | set(want)):
+    if key not in want:
+        err(road, f"item {key[0]} {key[1]} has a row but no T1 item in {rec}")
+    elif key not in got:
+        err(road, f"item {key[0]} {key[1]} is in {rec} but has no row")
+    elif got[key] != want[key]:
+        err(road, f"item {key[0]} {key[1]} reads {got[key]} but {rec} says {want[key]}")
+sys.exit(rc)
+PY
+}
+
 check_fresh() {
   local rc=0 top ok synth_report synth_netlist want got
   local prec prec_report rec_hash lrec lvs_report postroute layout_netlist ref_hash
@@ -645,9 +711,10 @@ check_fresh() {
   fresh_worktree_paths || rc=1
   fresh_analog_top_lvs || rc=1
   fresh_analog_top_drc || rc=1
+  fresh_roadmap_t1 || rc=1
 
   if [ "$rc" = 0 ]; then
-    echo "fresh: 11 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells and top LVS/DRC bound to newest records; worktree-path baseline verified)"
+    echo "fresh: 12 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells and top LVS/DRC bound to newest records; ROADMAP T1 table matches signoff; worktree-path baseline verified)"
   else
     echo "fresh: FAILED (pnr=$prec lvs=$lrec erc=$erec)" >&2
   fi
