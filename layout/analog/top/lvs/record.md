@@ -126,3 +126,20 @@ later report and should be read at `ac72849`:
 <https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json>.
 The re-run on the repaired assembly is the
 [PMOS repair record](../records/2026-12-11-t062542-2a928b2/record.md).
+
+**Erratum, 2026-12-11 (PR #391, merge with PR #387).** Merging the RX resistor
+sizing from PR #387 into the PMOS implant, well and tie repair of PR #391
+superseded the request digest in the PR #391 erratum above. The RX cells and
+the routed top were regenerated from the merged generators, and
+`layout/analog/top/lvs/top.request.json` now names the
+[regenerated routed top](../records/2026-12-11-t071750-69fc7eb/summary.json) built
+from the [regenerated RX cells](../../rx/records/2026-12-11-t071715-69fc7eb/summary.json).
+`top.request.sha256` now holds
+`f433902552497eafd70a96ee653775f6ae2a2a112c8e938e238bfe8fe40ee11a`, and
+`manifests/evidence/item4.analog.json` is the matching report. The foundry
+comparison still reports `mismatch` (exit 3), so analog item 4 remains unmet
+(#128). After simplification the extracted layout holds 30 `sg13_lv_pmos` and
+43 `sg13_lv_nmos` (both equal to the reference), 81 `npn13G2`, 65 `rsil` and
+17 `rppd`. The digests in the two errata above, `d2d3a812…` and `29d6dc17…`,
+identify intermediate requests that this merge replaced; the PR #387 erratum's
+figures describe its own assembly, which had no PMOS implants.
