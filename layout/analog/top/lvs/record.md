@@ -155,3 +155,18 @@ and 172 unmatched pins. Analog item 4 remains unmet.
 [Updated LVS report](../../../../manifests/evidence/item4.analog.json) ·
 [PR #387 comparison](https://github.com/2AMLogic/sg13g2-serdes/blob/b7e0c24936c5c4dc4a8f33cff52972fd92b27c25/manifests/evidence/item4.analog.json) ·
 [RX layout follow-up #278](https://github.com/2AMLogic/sg13g2-serdes/issues/278)
+
+**Erratum, 2026-12-11 (PR #268, merge with main).** Merging `main` (PRs #387,
+#391 and #392) into PR #268 superseded the request digests in the errata above.
+The RX cells and the routed top were regenerated from the merged generators, and
+`layout/analog/top/lvs/top.request.json` now names the
+[regenerated routed top](../records/2026-12-11-t084949-a12ce51/record.md) built
+from the [regenerated RX cells](../../rx/records/2026-12-11-t084914-a12ce51/record.md).
+`top.request.sha256` now holds
+`7b3ee994edc34d74200c323f2c7a19529203e0d1c3db2312e5359733992ed3bc`, and
+`manifests/evidence/item4.analog.json` is the matching report. The foundry
+comparison still reports `mismatch` (exit 3), so analog item 4 remains unmet
+(#128). After simplification the layout holds 30 `sg13_lv_pmos` and 43
+`sg13_lv_nmos` (both equal to the reference), 81 `npn13G2`, 73 `rsil` and 17
+`rppd`, against 54 ideal resistors, 31 `RSIL` and 5 `RPPD` in the reference. The
+figures in the PR #268 erratum above describe its own, pre-merge assembly.
