@@ -446,16 +446,14 @@ newest_analog_top_gds() {
   record=$(git -C "$records" ls-files '*/*' | cut -d/ -f1 | LC_ALL=C sort -u | tail -1) || return 1
   gds="$records/$record/serdes_analog_top.gds"
   [ -n "$record" ] && [ -f "$gds" ] &&
-    git --literal-pathspecs ls-files --error-unmatch -- "$gds" >/dev/null || return 1
+    git --literal-pathspecs ls-files --error-unmatch -- "$gds" >/dev/null 2>&1 || return 1
   printf '%s\n' "$gds"
 }
 
-fresh_analog_top_lvs() {
-  local top=layout/analog/top report=manifests/evidence/item4.analog.json
-  local lvs="$top/lvs" ref=serdes_analog_top.cir request=top.request.json
-  local gds=$1 layout_hash=$2 ref_hash
-  local layout="../${gds#"$top/"}"
-
+# Axis 10, self-contained half: needs no GDS record, so it runs even when the
+# newest record is unreadable and its diagnostics are never hidden.
+fresh_analog_top_lvs_inputs() {
+  local lvs=layout/analog/top/lvs ref=serdes_analog_top.cir request=top.request.json
   if ! python3 -I "$lvs/gen_reference.py" | cmp - "$lvs/$ref"; then
     echo "::error file=$lvs/$ref::fresh axis 10: regenerate the analog LVS reference from the TX/RX schematics"
     return 1
@@ -464,6 +462,14 @@ fresh_analog_top_lvs() {
     echo "::error file=$lvs/$request::fresh axis 10: analog LVS request differs from the recorded run"
     return 1
   fi
+}
+
+# Axis 10, binding half: ties the LVS report/request and manifest to the GDS.
+fresh_analog_top_lvs() {
+  local top=layout/analog/top report=manifests/evidence/item4.analog.json
+  local lvs="$top/lvs" ref=serdes_analog_top.cir request=top.request.json
+  local gds=$1 layout_hash=$2 ref_hash
+  local layout="../${gds#"$top/"}"
 
   ref_hash=$(sha256sum "$lvs/$ref" | awk '{print $1}') || return 1
   if ! jq -e --arg layout "$layout" --arg path "$gds" --arg gds "$layout_hash" \
@@ -493,7 +499,8 @@ fresh_analog_top_layout() {
   fi
   if ! jq -se --arg gds "$gds" --arg hash "$hash" '
       length == 1 and (.[0] | .t1_item == 2 and .attestation.producer == "klt signoff --attest" and
-        .source == $gds and .provenance.input.path.path == $gds and .provenance.input.content_hash == $hash)
+        .source == $gds and .provenance.input.path.path == $gds and .provenance.input.content_hash == $hash and
+        ([.attestation.checks[] | select(.check == "stream_readable") | .content_hash] == [$hash]))
     ' "$envelope" >/dev/null; then
     echo "::error file=$envelope::fresh axis 13: 2.analog attestation must identify $gds with $hash"
     return 1
@@ -742,6 +749,7 @@ check_fresh() {
   fresh_worktree_paths || rc=1
   local gds gds_hash
   fresh_analog_top_drc || rc=1
+  fresh_analog_top_lvs_inputs || rc=1
   if gds=$(newest_analog_top_gds) && gds_hash=$(sha256sum "$gds" | awk '{print $1}'); then
     fresh_analog_top_lvs "$gds" "$gds_hash" || rc=1
     fresh_analog_top_layout "$gds" "$gds_hash" || rc=1
