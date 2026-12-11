@@ -99,3 +99,7 @@ a new digest alongside the report when rerunning with a changed request.
 [Connectivity follow-up #388](https://github.com/2AMLogic/sg13g2-serdes/issues/388) ·
 [Grader fix #7050](https://github.com/2AMLogic/klayout-tools/pull/7050) ·
 [Correcting PR #385](https://github.com/2AMLogic/sg13g2-serdes/pull/385)
+
+**Follow-up, 2026-12-11 (#388).** The merged supply and clock-label groups
+are traced in [merged-nets.md](merged-nets.md): the supply group follows from
+the unrecognised PMOS (#382) and the clock groups are schematic aliases.
