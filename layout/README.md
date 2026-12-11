@@ -323,14 +323,14 @@ The recipe for the next cell (what worked, in order):
 | Partition | Report | status | violations |
 |---|---|---|---|
 | digital | `layout/digital/records/2026-11-14-d19ba10/drc.json` | `clean` | 0 |
-| analog | [2026-12-11-t103501-2988822/drc.json](analog/top/records/2026-12-11-t103501-2988822/drc.json) | `violations` | 13 (8 `topmetal1.width.1`, 4 `metal2.space.1`, 1 `metal3.space.1`) |
+| analog | [2026-12-11-t103428-d3594ce/drc.json](analog/top/records/2026-12-11-t103428-d3594ce/drc.json) | `violations` | 13 (8 `topmetal1.width.1`, 4 `metal2.space.1`, 1 `metal3.space.1`) |
 | analog (superseded, placed-only top) | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
 
 The table is partition-level only (the digital and analog-top GDS): per-cell reports sit in their own records, e.g. the `pad_esd` and `rx_term_pad` DRC reports in `layout/analog/pads/records/2026-11-12-fc8a7fa/`, summarised in the `analog/pads/` entry above.
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog.** The manifest pins `3.analog` to the routed assembly `2026-12-11-t103501-2988822`. Its 13 DRC markers leave the item `unmet`. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
+**Analog.** The manifest pins `3.analog` to the routed assembly `2026-12-11-t103428-d3594ce` (#404). Its 13 DRC markers leave the item `unmet`. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).

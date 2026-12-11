@@ -2,7 +2,7 @@
   "schema_version": 3,
   "engine": "klayout-runset",
   "layout": {
-    "path": "layout/analog/top/records/2026-12-11-t103501-2988822/serdes_analog_top.gds",
+    "path": "layout/analog/top/records/2026-12-11-t103428-d3594ce/serdes_analog_top.gds",
     "scope": "repo"
   },
   "reference": "serdes_analog_top.cir",
@@ -321,7 +321,7 @@
       "sg13_lv_nmos": 43,
       "sg13_lv_pmos": 30,
       "npn13G2": 81,
-      "rsil": 73,
+      "rsil": 65,
       "rppd": 17,
       "cap_cmim": 7,
       "diodevdd_2kv": 4,
@@ -331,7 +331,7 @@
       "sg13_lv_nmos": 43,
       "sg13_lv_pmos": 30,
       "NPN13G2": 81,
-      "RSIL": 69,
+      "RSIL": 61,
       "RPPD": 17,
       "CAP_CMIM": 7,
       "IDEAL_RESISTOR": 4,
@@ -357,14 +357,14 @@
   },
   "counts": {
     "nets": {
-      "layout": 177,
-      "reference": 177,
-      "matched": 171
+      "layout": 169,
+      "reference": 169,
+      "matched": 163
     },
     "devices": {
-      "layout": 259,
-      "reference": 259,
-      "matched": 251
+      "layout": 251,
+      "reference": 251,
+      "matched": 243
     },
     "pins": {
       "layout": 37,
@@ -422,8 +422,8 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "f6c3d0f6d963c0ffb4f9fd7f130f6e15b50b47cee9f4a6b105b642a2f1d642f7",
-    "reference_sha256": "2611ed8ad3711d9485ae64b3dbdfd58a6d3459112a18dad54155e021ca375eac",
+    "layout_sha256": "d063fb3ba23513d54f92b043b90e83e6c4e42988819f2473ba53f7e33928545f",
+    "reference_sha256": "e0f696a6737e995e02581203ae2c07b057f1797b0df82a8820ff067f4a2ae7f0",
     "extracted_netlist": null
   },
   "provenance": {
@@ -438,7 +438,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:f6c3d0f6d963c0ffb4f9fd7f130f6e15b50b47cee9f4a6b105b642a2f1d642f7",
+      "content_hash": "sha256:d063fb3ba23513d54f92b043b90e83e6c4e42988819f2473ba53f7e33928545f",
       "role": "layout"
     },
     "runset": {
@@ -454,11 +454,11 @@
       "xref_log": [
         {
           "severity": "error",
-          "message": "Net rx_padp is not matching any net from reference netlist"
+          "message": "Net rx_padn is not matching any net from reference netlist"
         },
         {
           "severity": "error",
-          "message": "Net rx_padn is not matching any net from reference netlist"
+          "message": "Net rx_padp is not matching any net from reference netlist"
         },
         {
           "severity": "error",
@@ -486,11 +486,11 @@
         },
         {
           "severity": "info",
-          "message": "Net vss may be shorting nets RX.INP and VSS from reference netlist (fuzziness 17 nodes)"
+          "message": "Net vss may be shorting nets RX.INN and VSS from reference netlist (fuzziness 17 nodes)"
         },
         {
           "severity": "info",
-          "message": "Net vss may be shorting nets RX.INN and VSS from reference netlist (fuzziness 17 nodes)"
+          "message": "Net vss may be shorting nets RX.INP and VSS from reference netlist (fuzziness 17 nodes)"
         },
         {
           "severity": "info",
@@ -498,11 +498,11 @@
         },
         {
           "severity": "info",
-          "message": "Connecting nets rx_padp and vss is making a better match to net VSS from reference netlist (fuzziness 13 nodes)"
+          "message": "Connecting nets rx_padn and vss is making a better match to net VSS from reference netlist (fuzziness 13 nodes)"
         },
         {
           "severity": "info",
-          "message": "Connecting nets rx_padn and vss is making a better match to net VSS from reference netlist (fuzziness 13 nodes)"
+          "message": "Connecting nets rx_padp and vss is making a better match to net VSS from reference netlist (fuzziness 13 nodes)"
         },
         {
           "severity": "info",
@@ -604,11 +604,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '254' (class 'diodevdd_2kv') has no counterpart",
+      "description": "layout device '246' (class 'diodevdd_2kv') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "254",
+        "layout": "246",
         "reference": null,
         "class": "diodevdd_2kv"
       },
@@ -624,11 +624,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '255' (class 'diodevdd_2kv') has no counterpart",
+      "description": "layout device '247' (class 'diodevdd_2kv') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "255",
+        "layout": "247",
         "reference": null,
         "class": "diodevdd_2kv"
       },
@@ -644,11 +644,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '258' (class 'diodevss_2kv') has no counterpart",
+      "description": "layout device '250' (class 'diodevss_2kv') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "258",
+        "layout": "250",
         "reference": null,
         "class": "diodevss_2kv"
       },
@@ -664,11 +664,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '259' (class 'diodevss_2kv') has no counterpart",
+      "description": "layout device '251' (class 'diodevss_2kv') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "259",
+        "layout": "251",
         "reference": null,
         "class": "diodevss_2kv"
       },
@@ -1167,7 +1167,7 @@
       "pin": false
     },
     {
-      "layout": "\\$838",
+      "layout": "\\$837",
       "reference": "RX_CLK_TI2",
       "pin": false
     },
@@ -1177,28 +1177,8 @@
       "pin": false
     },
     {
-      "layout": "\\$805",
+      "layout": "\\$838",
       "reference": "RX_CLK_TQ2",
-      "pin": false
-    },
-    {
-      "layout": "\\$940",
-      "reference": "RX_CLK_VI1",
-      "pin": false
-    },
-    {
-      "layout": "\\$945",
-      "reference": "RX_CLK_VI2",
-      "pin": false
-    },
-    {
-      "layout": "\\$941",
-      "reference": "RX_CLK_VQ1",
-      "pin": false
-    },
-    {
-      "layout": "\\$946",
-      "reference": "RX_CLK_VQ2",
       "pin": false
     },
     {
@@ -1207,27 +1187,27 @@
       "pin": false
     },
     {
-      "layout": "\\$1262",
+      "layout": "\\$1254",
       "reference": "RX_CTLE_CA1",
       "pin": false
     },
     {
-      "layout": "\\$1366",
+      "layout": "\\$1358",
       "reference": "RX_CTLE_CA2",
       "pin": false
     },
     {
-      "layout": "\\$1198",
+      "layout": "\\$1190",
       "reference": "RX_CTLE_CB0",
       "pin": false
     },
     {
-      "layout": "\\$1250",
+      "layout": "\\$1242",
       "reference": "RX_CTLE_CB1",
       "pin": false
     },
     {
-      "layout": "\\$1344",
+      "layout": "\\$1336",
       "reference": "RX_CTLE_CB2",
       "pin": false
     },
@@ -1237,47 +1217,47 @@
       "pin": false
     },
     {
-      "layout": "\\$944",
+      "layout": "\\$942",
       "reference": "RX_CTLE_E2",
       "pin": false
     },
     {
-      "layout": "\\$1188",
+      "layout": "\\$1180",
       "reference": "RX_CTLE_EA0",
       "pin": false
     },
     {
-      "layout": "\\$1234",
+      "layout": "\\$1226",
       "reference": "RX_CTLE_EA1",
       "pin": false
     },
     {
-      "layout": "\\$1314",
+      "layout": "\\$1306",
       "reference": "RX_CTLE_EA2",
       "pin": false
     },
     {
-      "layout": "\\$1196",
+      "layout": "\\$1188",
       "reference": "RX_CTLE_EB0",
       "pin": false
     },
     {
-      "layout": "\\$1247",
+      "layout": "\\$1239",
       "reference": "RX_CTLE_EB1",
       "pin": false
     },
     {
-      "layout": "\\$1339",
+      "layout": "\\$1331",
       "reference": "RX_CTLE_EB2",
       "pin": false
     },
     {
-      "layout": "\\$1091",
+      "layout": "\\$1087",
       "reference": "RX_CTLE_EFA",
       "pin": false
     },
     {
-      "layout": "\\$1151",
+      "layout": "\\$1130",
       "reference": "RX_CTLE_EFB",
       "pin": false
     },
@@ -1287,7 +1267,7 @@
       "pin": false
     },
     {
-      "layout": "\\$1090",
+      "layout": "\\$1086",
       "reference": "RX_CTLE_HPP",
       "pin": false
     },
@@ -1322,7 +1302,7 @@
       "pin": true
     },
     {
-      "layout": "\\$947",
+      "layout": "\\$943",
       "reference": "RX_LAT_D0_EH",
       "pin": false
     },
@@ -1332,7 +1312,7 @@
       "pin": false
     },
     {
-      "layout": "\\$948",
+      "layout": "\\$944",
       "reference": "RX_LAT_D0_ETH",
       "pin": false
     },
@@ -1342,12 +1322,7 @@
       "pin": false
     },
     {
-      "layout": "\\$1183",
-      "reference": "RX_LAT_D0_VL",
-      "pin": false
-    },
-    {
-      "layout": "\\$949",
+      "layout": "\\$945",
       "reference": "RX_LAT_D180_EH",
       "pin": false
     },
@@ -1357,7 +1332,7 @@
       "pin": false
     },
     {
-      "layout": "\\$950",
+      "layout": "\\$946",
       "reference": "RX_LAT_D180_ETH",
       "pin": false
     },
@@ -1367,12 +1342,7 @@
       "pin": false
     },
     {
-      "layout": "\\$1184",
-      "reference": "RX_LAT_D180_VL",
-      "pin": false
-    },
-    {
-      "layout": "\\$953",
+      "layout": "\\$949",
       "reference": "RX_LAT_E270_EH",
       "pin": false
     },
@@ -1382,7 +1352,7 @@
       "pin": false
     },
     {
-      "layout": "\\$954",
+      "layout": "\\$950",
       "reference": "RX_LAT_E270_ETH",
       "pin": false
     },
@@ -1392,12 +1362,7 @@
       "pin": false
     },
     {
-      "layout": "\\$1186",
-      "reference": "RX_LAT_E270_VL",
-      "pin": false
-    },
-    {
-      "layout": "\\$951",
+      "layout": "\\$947",
       "reference": "RX_LAT_E90_EH",
       "pin": false
     },
@@ -1407,18 +1372,13 @@
       "pin": false
     },
     {
-      "layout": "\\$952",
+      "layout": "\\$948",
       "reference": "RX_LAT_E90_ETH",
       "pin": false
     },
     {
       "layout": "\\$614",
       "reference": "RX_LAT_E90_ETS",
-      "pin": false
-    },
-    {
-      "layout": "\\$1185",
-      "reference": "RX_LAT_E90_VL",
       "pin": false
     },
     {
@@ -1542,7 +1502,7 @@
       "pin": false
     },
     {
-      "layout": "\\$54",
+      "layout": "\\$53",
       "reference": "TX_BIAS_ER",
       "pin": false
     },
@@ -1572,12 +1532,12 @@
       "pin": true
     },
     {
-      "layout": "\\$224",
+      "layout": "\\$223",
       "reference": "TX_CN",
       "pin": false
     },
     {
-      "layout": "\\$225",
+      "layout": "\\$224",
       "reference": "TX_CP",
       "pin": false
     },
@@ -1622,7 +1582,7 @@
       "pin": true
     },
     {
-      "layout": "\\$253",
+      "layout": "\\$252",
       "reference": "TX_DRV_EM",
       "pin": false
     },
@@ -1642,12 +1602,12 @@
       "pin": false
     },
     {
-      "layout": "\\$254",
+      "layout": "\\$253",
       "reference": "TX_DRV_ETM",
       "pin": false
     },
     {
-      "layout": "\\$396",
+      "layout": "\\$395",
       "reference": "TX_DRV_ETP0",
       "pin": false
     },
@@ -1677,17 +1637,17 @@
       "pin": true
     },
     {
-      "layout": "\\$13",
+      "layout": "\\$14",
       "reference": "TX_FFE_EN_ENB0",
       "pin": false
     },
     {
-      "layout": "\\$14",
+      "layout": "\\$15",
       "reference": "TX_FFE_EN_ENB1",
       "pin": false
     },
     {
-      "layout": "\\$15",
+      "layout": "\\$16",
       "reference": "TX_FFE_EN_ENB2",
       "pin": false
     },
@@ -1702,7 +1662,7 @@
       "pin": false
     },
     {
-      "layout": "\\$19",
+      "layout": "\\$20",
       "reference": "TX_LVL_S",
       "pin": false
     },
@@ -1717,37 +1677,37 @@
       "pin": false
     },
     {
-      "layout": "\\$2",
+      "layout": "\\$401",
       "reference": "TX_MP",
       "pin": false
     },
     {
-      "layout": "\\$501",
+      "layout": "\\$502",
       "reference": "TX_MUX_MAIN_EA",
       "pin": false
     },
     {
-      "layout": "\\$424",
+      "layout": "\\$425",
       "reference": "TX_MUX_MAIN_EB",
       "pin": false
     },
     {
-      "layout": "\\$498",
+      "layout": "\\$499",
       "reference": "TX_MUX_MAIN_MIDA",
       "pin": false
     },
     {
-      "layout": "\\$411",
+      "layout": "\\$412",
       "reference": "TX_MUX_MAIN_MIDB",
       "pin": false
     },
     {
-      "layout": "\\$526",
+      "layout": "\\$527",
       "reference": "TX_MUX_MAIN_NCA",
       "pin": false
     },
     {
-      "layout": "\\$428",
+      "layout": "\\$400",
       "reference": "TX_MUX_MAIN_NCB",
       "pin": false
     },
@@ -1757,52 +1717,52 @@
       "pin": false
     },
     {
-      "layout": "\\$399",
+      "layout": "\\$397",
       "reference": "TX_MUX_MAIN_SB",
       "pin": false
     },
     {
-      "layout": "\\$500",
+      "layout": "\\$501",
       "reference": "TX_MUX_MAIN_SQA",
       "pin": false
     },
     {
-      "layout": "\\$423",
+      "layout": "\\$424",
       "reference": "TX_MUX_MAIN_SQB",
       "pin": false
     },
     {
-      "layout": "\\$16",
+      "layout": "\\$17",
       "reference": "TX_MUX_MAIN_VLM",
       "pin": false
     },
     {
-      "layout": "\\$504",
+      "layout": "\\$505",
       "reference": "TX_MUX_POST_EA",
       "pin": false
     },
     {
-      "layout": "\\$426",
+      "layout": "\\$427",
       "reference": "TX_MUX_POST_EB",
       "pin": false
     },
     {
-      "layout": "\\$499",
+      "layout": "\\$500",
       "reference": "TX_MUX_POST_MIDA",
       "pin": false
     },
     {
-      "layout": "\\$413",
+      "layout": "\\$414",
       "reference": "TX_MUX_POST_MIDB",
       "pin": false
     },
     {
-      "layout": "\\$527",
+      "layout": "\\$490",
       "reference": "TX_MUX_POST_NCA",
       "pin": false
     },
     {
-      "layout": "\\$401",
+      "layout": "\\$402",
       "reference": "TX_MUX_POST_NCB",
       "pin": false
     },
@@ -1812,22 +1772,22 @@
       "pin": false
     },
     {
-      "layout": "\\$400",
+      "layout": "\\$398",
       "reference": "TX_MUX_POST_SB",
       "pin": false
     },
     {
-      "layout": "\\$503",
+      "layout": "\\$504",
       "reference": "TX_MUX_POST_SQA",
       "pin": false
     },
     {
-      "layout": "\\$425",
+      "layout": "\\$426",
       "reference": "TX_MUX_POST_SQB",
       "pin": false
     },
     {
-      "layout": "\\$18",
+      "layout": "\\$19",
       "reference": "TX_MUX_POST_VLM",
       "pin": false
     },
@@ -1842,17 +1802,17 @@
       "pin": true
     },
     {
-      "layout": "\\$57",
+      "layout": "\\$55",
       "reference": "TX_PN",
       "pin": false
     },
     {
-      "layout": "\\$58",
+      "layout": "\\$1",
       "reference": "TX_PP",
       "pin": false
     },
     {
-      "layout": "\\$115",
+      "layout": "\\$113",
       "reference": "TX_PRE_MAIN_E",
       "pin": false
     },
@@ -1862,12 +1822,12 @@
       "pin": false
     },
     {
-      "layout": "\\$279",
+      "layout": "\\$278",
       "reference": "TX_PRE_MAIN_VL",
       "pin": false
     },
     {
-      "layout": "\\$116",
+      "layout": "\\$114",
       "reference": "TX_PRE_POST_E",
       "pin": false
     },
@@ -1877,27 +1837,27 @@
       "pin": false
     },
     {
-      "layout": "\\$280",
+      "layout": "\\$279",
       "reference": "TX_PRE_POST_VL",
       "pin": false
     },
     {
-      "layout": "\\$1",
+      "layout": "\\$146",
       "reference": "TX_QN",
       "pin": false
     },
     {
-      "layout": "\\$402",
+      "layout": "\\$403",
       "reference": "TX_QP",
       "pin": false
     },
     {
-      "layout": "\\$59",
+      "layout": "\\$56",
       "reference": "TX_RN",
       "pin": false
     },
     {
-      "layout": "\\$60",
+      "layout": "\\$57",
       "reference": "TX_RP",
       "pin": false
     },
@@ -1907,7 +1867,7 @@
       "pin": false
     },
     {
-      "layout": "\\$21",
+      "layout": "\\$2",
       "reference": "TX_VBP0",
       "pin": false
     },

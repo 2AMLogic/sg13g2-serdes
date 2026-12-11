@@ -1,8 +1,10 @@
-# RX core resistor sizing
+# RX resistor sizing
+
+## Core leaves
 
 The design input is the resistance in ohms on each plain `R` line of
 `ctle`, `latch_cml`, and `clk_buf_quad` in `design/rx/netlists/rx_top.spice`.
-`physical_resistor` in `gen_rx_cells.py` produces the model, ordered nodes and
+`physical_resistor` in `layout/analog/rx_resistors.py` produces the model, ordered nodes and
 drawn dimensions for a physical reference using the netlist alone.
 
 | Target | SG13G2 model | klt `res_array` flavor | W (µm) | Sheet resistance (Ω/□) | Total width correction ΔW (µm) | Each end, Rz (Ω·µm) |
@@ -36,7 +38,7 @@ adds 0.010 µm (rsil) or 0.006 µm (rppd) to its width argument. The
 the same correction again. The tolerance describes nominal sizing error.
 Temperature, process spread and mismatch require separate analysis.
 
-## Terminals and reference cards
+## Core terminals and reference cards
 
 Connect the first two schematic nodes to `R0_A` and `R0_B` respectively.
 The third terminal is the common substrate connected through the leaf's
@@ -54,6 +56,38 @@ models enclose the poly and its heads in EXTBlock. For rppd, pSD encloses
 the heads by 0.18 µm, SalBlock extends 0.20 µm past each side of the body,
 and the row of three contacts in each head is 0.20 µm from SalBlock.
 
+## RX pad terminations and series resistors
+
+Read the four ideal resistor cards in `design/rx/netlists/rx_term_pad.spice`
+(or the same subcircuit in `rx_top.spice`). Use the rsil parameters above
+for all four. Keep the drawn width at 1 µm for each termination and 8 µm
+for each series resistor. At 8 µm the two ends contribute 1.125 Ω, leaving
+2.875 Ω of the 4 Ω target for the stripe.
+
+For schematic resistance R in ohms and drawn width W in µm, compute
+`L = round(200 × (R − 9/W) × (W + 0.020) / 7) / 200` in µm.
+The 5 nm length grid contributes at most half a step of rounding error,
+`7 × 0.0025 / (W + 0.020)` ohms. This is at most 0.035% of the 50 Ω
+target and 0.055% of the 4 Ω target. The generation and nominal V/I
+checks both enforce **±0.10%** for the pad at `res_typ`, 27 °C.
+Process, mismatch and return loss have separate acceptance criteria.
+
+For the foundry LVS reference, keep the two schematic signal nodes,
+append the common VSS substrate, and use one straight stripe (`b=0 m=1`).
+These cards follow from the schematic before generating or reading GDS.
+
+```spice
+Rtp padp vcm vss rsil l=5.975u w=1u b=0 m=1
+Rtn padn vcm vss rsil l=5.975u w=1u b=0 m=1
+Rsp padp inp vss rsil l=3.295u w=8u b=0 m=1
+Rsn padn inn vss rsil l=3.295u w=8u b=0 m=1
+```
+
+For ngspice, use the same terminals and dimensions with an X-prefixed
+subcircuit call. The standalone pad has a common substrate that the foundry
+extractor can name anonymously. Verify its connection to `vss` on the full
+flat assembly, where the substrate taps are present.
+
 ## Checking a stream
 
 With the repository environment and the compiled `r3_cmc.osdi` installed,
@@ -70,3 +104,13 @@ pinned foundry `run_lvs.py --net_only --no_simplify`. It pairs the extracted
 devices with the design by signal nets, checks substrate, model, L, W,
 bend count and multiplicity, and measures V/I at 1 mV using ngspice on
 the extracted dimensions. The CSV reports one row per schematic definition.
+
+For the pad, run the two checks below against the regenerated streams. Each
+pairs the four devices by signal nets and runs ngspice on their extracted
+dimensions. The assembled check selects resistors connected to the external
+`rx_padp` or `rx_padn` net and verifies all four VSS terminals.
+
+```sh
+.venv/bin/python -I layout/analog/rx/check_resistors.py --scope pad path/to/rx_term_pad.gds
+.venv/bin/python -I layout/analog/rx/check_resistors.py --scope assembled-pad path/to/serdes_analog_top.gds
+```

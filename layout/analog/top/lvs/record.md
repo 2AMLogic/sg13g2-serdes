@@ -1,9 +1,5 @@
 # Routed analog partition LVS, 2026-12-11
 
-The current production request points to the [combined PR #268 / #405 assembly](../records/2026-12-11-t103501-2988822/record.md).
-Its rerun retains strict port comparison and still reports a mismatch. The
-records below retain their original inputs and results.
-
 ## Assembly port names (#405)
 
 Strict SG13G2 LVS pairs all 37 schematic terminals by name on the dated
@@ -163,33 +159,6 @@ figures describe its own assembly, which had no PMOS implants.
 RX resistor update, the merged supply group follows from the unrecognised
 PMOS (#382) and the clock groups are schematic aliases. [Merged-label trace](merged-nets.md)
 
-**Erratum, 2026-12-11 (PR #268).** Regenerating the TX/RX reference adds
-four 5 Ω clock-buffer returns (`Rsi1`, `Rsi2`, `Rsq1`, `Rsq2`) and one 95 Ω
-return (`Rsl`) in each of the four latch instances. The reference now has
-54 ideal resistors (previously 46). The pinned foundry runset compared it
-against the same [routed GDS](../records/2026-12-11-t055719-ead173a/record.md)
-and reported `mismatch` (exit 3). Seven layout devices matched out of 209
-extracted and 259 reference devices. The run reported 308 unmatched nets
-and 172 unmatched pins. Analog item 4 remains unmet.
-[Updated LVS report](../../../../manifests/evidence/item4.analog.json) ·
-[PR #387 comparison](https://github.com/2AMLogic/sg13g2-serdes/blob/b7e0c24936c5c4dc4a8f33cff52972fd92b27c25/manifests/evidence/item4.analog.json) ·
-[RX layout follow-up #278](https://github.com/2AMLogic/sg13g2-serdes/issues/278)
-
-**Erratum, 2026-12-11 (PR #268, merge with main).** Merging `main` (PRs #387,
-#391 and #392) into PR #268 superseded the request digests in the errata above.
-The RX cells and the routed top were regenerated from the merged generators, and
-`layout/analog/top/lvs/top.request.json` now names the
-[regenerated routed top](../records/2026-12-11-t084949-a12ce51/record.md) built
-from the [regenerated RX cells](../../rx/records/2026-12-11-t084914-a12ce51/record.md).
-`top.request.sha256` now holds
-`7b3ee994edc34d74200c323f2c7a19529203e0d1c3db2312e5359733992ed3bc`, and
-`manifests/evidence/item4.analog.json` is the matching report. The foundry
-comparison still reports `mismatch` (exit 3), so analog item 4 remains unmet
-(#128). After simplification the layout holds 30 `sg13_lv_pmos` and 43
-`sg13_lv_nmos` (both equal to the reference), 81 `npn13G2`, 73 `rsil` and 17
-`rppd`, against 54 ideal resistors, 31 `RSIL` and 5 `RPPD` in the reference. The
-figures in the PR #268 erratum above describe its own, pre-merge assembly.
-
 ## Erratum (2026-12-11, issue #128, commit b72c090)
 
 **The strict foundry LVS on the latest routed assembly reports `mismatch`.**
@@ -310,30 +279,27 @@ graded analog item 4 `unmet/check_failed`. The replay commands above use
 the updated request.
 [Signoff record](../../../../manifests/sg13g2-serdes.signoff.json)
 
-## Erratum (2026-12-11, PR #268, merge with main at 828fff9)
+**RX pad sizing, 2026-12-11 (#404).** The current request names the top
+assembled with the resized RX pad. Its SHA-256 is
+`fd812f74c3de747f98508b9ae09c184d9de554291ca7e36c3e5235b4ddc164aa`
+for the request and `fe996ef81703bc4eb1bfdb3f94abe7fd2055991247c812d28302e9e82227870e` for the GDS. The full
+comparison reports `mismatch`. The separate unsimplified readback verifies
+the four physical RX pad resistors and their VSS substrate.
+[Assembly and measured resistances](../records/2026-12-11-t100727-d3594ce/record.md)
 
-Merging PR #406 into PR #268 superseded the reference and the report of both
-branches. The reference was regenerated with `gen_reference.py` from this PR's
-latch and clock-buffer netlists. It now carries the 5 Ω clock-buffer returns
-`Rsi1`, `Rsi2`, `Rsq1` and `Rsq2` and the 95 Ω latch return `Rsl`, each as
-physical `rsil` cards. Strict production LVS was replayed with klt 0.10.0 on
-this PR's routed assembly `2026-12-11-t103501-2988822`. The production verdict
-is `mismatch` (exit 3); analog item 4 remains unmet (#128).
+**Re-derived on the label-localised top, 2026-12-11 (#404, merge of #405).**
+The request now names `../records/2026-12-11-t103428-d3594ce/serdes_analog_top.gds`
+(SHA-256 `d063fb3ba23513d54f92b043b90e83e6c4e42988819f2473ba53f7e33928545f`)
+and keeps `ignore_top_ports_mismatch=false`; the request SHA-256 is
+`a28f660969ac57da1002d2ae8cb1121ecec73588c8ee1ff637ab4a36ff38b791`. The comparison still
+reports `mismatch`. This supersedes the request and GDS hashes in the
+preceding "RX pad sizing" paragraph, which stays as written.
+[Assembly and measured resistances](../records/2026-12-11-t103428-d3594ce/record.md)
 
-| Production input | SHA-256 |
-| --- | --- |
-| Routed `2026-12-11-t103501-2988822/serdes_analog_top.gds` | `f6c3d0f6d963c0ffb4f9fd7f130f6e15b50b47cee9f4a6b105b642a2f1d642f7` |
-| Generated `serdes_analog_top.cir` | `2611ed8ad3711d9485ae64b3dbdfd58a6d3459112a18dad54155e021ca375eac` |
-| IHP v0.3.0 `sg13g2.lvs` | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
-| Strict `top.request.json` | `5cbf057533bafd7ba47199355f8e99875e1046a10b5791827dad7d25859b3eb9` |
-
-The report pairs 251 of 259 devices, 171 of 177 nets and 35 of 37 pins, with
-24 errors (16 `device.unmatched`, 8 `net.unmatched`). The simplified layout
-holds 73 `rsil` and 17 `rppd` against 69 `RSIL`, 17 `RPPD` and 4
-`IDEAL_RESISTOR` (the RX pad resistors) in the reference. The remaining
-discrepancies are the same classes as the PR #406 erratum above: the four RX
-pad resistors and four ESD clamps. The 600-error count of this PR's earlier
-report and the 24-error count on assembly `74e6a706…` belong to their original
-inputs and are not comparable with this run. Both `klt lvs --check` and
-`--check --rerun` returned 0 on the new report.
-[Production report](../../../../manifests/evidence/item4.analog.json)
+**Erratum (2026-12-11, PR #408 after #406).** The strict LVS replay uses the
+t103428 GDS and request identified above, with the physical core reference
+from #406 (SHA-256 `e0f696a6737e995e02581203ae2c07b057f1797b0df82a8820ff067f4a2ae7f0`).
+At klt 0.10.0 it pairs 243 of 251 devices, 163 of 169 nets and 35 of 37 pins.
+The verdict is `mismatch` (exit 3). The production reference still has four
+ideal RX pad resistors. The separate pad readback verifies the resized devices.
+[Strict LVS report](../../../../manifests/evidence/item4.analog.json) · [Pad readback](../records/2026-12-11-t103428-d3594ce/rx-pad-resistors.csv)
