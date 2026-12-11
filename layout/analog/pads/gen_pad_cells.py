@@ -24,12 +24,14 @@ from layout_common import (
     assert_blocks_disjoint,
     assert_nets_connected,
     assert_probes_are_netlist,
+    call_nodes,
     gen_params,
     metal_components,
     parse_subckts,
     subckt_nets,
     run_klt as run,
     scrub_host_paths,
+    um,
 )
 
 from rx_resistors import physical_resistor
@@ -388,6 +390,22 @@ def compose(out, cell, blocks, origins, pins):
     return res
 
 
+def pad_esd_resistors(devs):
+    """Translate the two physical TX seam cards into one straight stripe per leg."""
+    for name, leg in (("XRs0", "p"), ("XRs1", "n")):
+        matches = [t for t in devs if t[0].lower() == name.lower()]
+        if len(matches) != 1:
+            raise ValueError(f"pad_esd: expected one {name} card, found {len(matches)}")
+        card = call_nodes(matches[0])
+        core, pad = f"c{leg}", f"pad{leg}"
+        if [node.lower() for node in card["nodes"]] != [core, pad, "vss"]:
+            raise ValueError(f"pad_esd.{name}: routing expects {core}, {pad}, vss")
+        kv = {key.lower(): value for key, value in card["kv"].items()}
+        if card["model"].lower() != "rsil" or float(kv.get("b", 0)) != 0 or float(kv.get("m", 1)) != 1:
+            raise ValueError(f"pad_esd.{name}: expected rsil with b=0 and m=1")
+        yield leg, core, pad, {"num": 1, "dummy": 0, "width_um": um(kv["w"]), "length_um": um(kv["l"])}
+
+
 def build_pad_esd(out):
     cell = "pad_esd"
     os.makedirs(os.path.join(out, cell), exist_ok=True)
@@ -396,9 +414,9 @@ def build_pad_esd(out):
     assert sum(t[0].startswith("XXPAD") for t in devs) == 2
     blocks, origins, pins = [], {}, []
     # one column per differential leg: seam resistor (core side) -> ESD pair -> bondpad
-    for leg, (core, pad) in {"p": ("cp", "padp"), "n": ("cn", "padn")}.items():
+    for leg, core, pad, params in pad_esd_resistors(devs):
         x0 = 0.0 if leg == "p" else 100.0   # 100 um pad pitch
-        rs = res_block(out, cell, f"Rs{leg}", {"num": 1, "dummy": 0, "width_um": 8.0, "length_um": 4.571})
+        rs = res_block(out, cell, f"Rs{leg}", params)
         blocks += [rs,
                    lib_block(f"Dh{leg}", "diodevdd_2kv", diode_ports("vdd")),
                    lib_block(f"Dl{leg}", "diodevss_2kv", diode_ports("vss")),

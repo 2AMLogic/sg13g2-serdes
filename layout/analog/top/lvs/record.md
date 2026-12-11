@@ -316,3 +316,16 @@ pins (24 errors); `klt lvs --check` and `--check --rerun` return 0. Analog item 
 remains unmet (#128). This supersedes the request and GDS hashes of the
 preceding paragraphs, which stay as written.
 [Production report](../../../../manifests/evidence/item4.analog.json)
+
+## Erratum (2026-12-11, PR #268, merge with main at efc8b74)
+
+Main's TX pad record (#409) changed the pad input, so the top was reassembled
+as `../records/2026-12-11-t120604-6820176/serdes_analog_top.gds` (SHA-256
+`fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d`); the request
+SHA-256 is `8b61eb2a39fc15182dd52b720a9d10160a3f2cdee0885841248dae63a05c6ba4`. The reference is unchanged
+(SHA-256 `2611ed8ad3711d9485ae64b3dbdfd58a6d3459112a18dad54155e021ca375eac`).
+Strict production LVS at klt 0.10.0 reports `mismatch` (exit 3), pairing 251 of
+259 devices with 24 errors, the same counts as the preceding replay. Analog
+item 4 remains unmet (#128). This supersedes the request and GDS hashes of the
+preceding paragraphs, which stay as written.
+[Production report](../../../../manifests/evidence/item4.analog.json)
