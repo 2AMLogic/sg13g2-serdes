@@ -11,8 +11,9 @@ leaves tracked in [#382](https://github.com/2AMLogic/sg13g2-serdes/issues/382).
 
 The foundry runset was run through KLayout batch mode on the routed GDS with
 the committed reference, and the extracted netlist inspected per subcircuit.
-Every `|`-joined name below is already merged inside a leaf subcircuit, not
-only at the top.
+The following extracted names show which labels already share a net inside
+each leaf. The routed report uses commas in `mismatches[].net.layout` for
+the combined top-level VDD group.
 
 | Leaf subcircuit | Merged extracted net |
 | --- | --- |
@@ -29,8 +30,10 @@ top level is these four groups joined through the shared supply.
 
 ## Scratch control
 
-`scratch_psd_control.py` adds pSD to a copy of the routed GDS (the record is
-unchanged) and the same request is rerun against it:
+The routed column comes from the committed `item4.analog.json` report. For
+the scratch column, `scratch_psd_control.py` added 30 pSD polygons to a copy
+of the routed GDS. Both comparisons used `top.request.json` with the same
+foundry deck, schematic and default comparison options.
 
 | | Routed record | Scratch with pSD |
 | --- | ---: | ---: |
@@ -39,22 +42,57 @@ unchanged) and the same request is rerun against it:
 | Layout / reference nets | 139 / 169 | 169 / 169 |
 | Status | mismatch | mismatch (resistors, other items remain) |
 
+To reproduce the scratch column, start at the repository root with the
+klt 0.9.0 environment and IHP-Open-PDK v0.3.0 used in [the routed replay](record.md#reference-and-replay).
+Run `klt lvs` from the request directory and pass the modified request on
+standard input so its relative deck and reference paths resolve there.
+Only the layout path changes. The observed LVS exit code is 3 (mismatch).
+
+```sh
+root=$(pwd)
+scratch=$(mktemp -d)
+cd layout/analog/top/lvs
+"$root/.venv/bin/python3" -I scratch_psd_control.py \
+  "$(jq -r '.layout.file' top.request.json)" "$scratch/scratch.gds"
+jq --arg gds "$scratch/scratch.gds" '.layout.file = $gds' top.request.json |
+  "$root/.venv/bin/klt" lvs - --format json > "$scratch/report.json" || test "$?" -eq 3
+jq '{status, nets: .counts.nets, pmos_layout: (.device_census.layout.sg13_lv_pmos // 0),
+     pmos_reference: .device_census.reference.sg13_lv_pmos,
+     vdd_labels: (.mismatches[] | select(.category == "net.unmatched" and .net.reference == "VDD")
+                  | .net.layout | split(","))}' \
+  "$root/manifests/evidence/item4.analog.json" "$scratch/report.json"
+```
+
 The scratch GDS is not evidence of a corrected design; it only attributes
 the merge. The fix belongs to #382 (pSD in the leaf generators).
 
 ## Disposition of remaining merged-label groups
 
-After the scratch control every remaining `|` name is a hierarchy alias of
-one schematic net, and no group joins two nets the schematic keeps apart:
+The scratch report has **46 distinct multi-label groups among unmatched
+nets** in `mismatches[].net.layout` (comma-separated). Three more groups
+appear among matched nets in `net_correspondence[].layout` (pipe-separated).
+Each group names one schematic net at several hierarchy levels. This query
+lists the unmatched groups first, then the matched groups, from the scratch report.
 
-- `b0|clkn|clkp`, `b90|…`, `b180|…`, `b270|…`: intentional. In
+```sh
+jq -r '([.mismatches[] | select(.category == "net.unmatched") | .net.layout // empty
+         | select(contains(","))] | unique[]),
+       ([.net_correspondence[].layout | select(contains("|"))] | unique[])' "$scratch/report.json"
+```
+
+- The groups `b0,clkn,clkp`, `b90,clkn,clkp`, `b180,clkn,clkp` and
+  `b270,clkn,clkp` follow the RX clock wiring. In
   `design/rx/netlists/rx_top.spice` each `bN` drives `clkp` of one latch and
   `clkn` of another (`Xlat_d0 … b0 b180`, `Xlat_d180 … b180 b0`, and the
   same for e90/e270). `clkp` and `clkn` are never joined to each other in a
   single latch, and `ckn`/`ckp` of the TX mux stay separate.
-- Port/instance aliases such as `inn|outn`, `ckdp|inp|tx_ckdp`,
-  `d0|op|rx_d0`, `dan|dpan|tx_dpan`, `padp|rx_padp`, `ip|qp`: one net named
-  at several hierarchy levels. `tx_dan` and `tx_dpan` remain distinct nets.
+- The other unmatched groups are port and instance aliases. For example,
+  `inn,outn` is TX net `pn`, which connects `Xpre_main.outn` to `Xdrv.inn`
+  in `design/tx/netlists/tx_top.spice`. The post-mux `dan,dpan,tx_dpan` and
+  main-mux `dan,tx_dan` remain separate.
+- The three matched groups are the TX level converter's two inputs and
+  output. `Xlvl` connects them to `ckdp`, `ckdn` and `ckd_cmos` in the same
+  TX netlist.
 
 The previously reported `clkp`/`clkn` groups are therefore not a
 connectivity defect; the report lists them as unmatched because the
@@ -64,10 +102,5 @@ phases are shorted.
 ## Not claimed
 
 This record does not close #128. The comparison still reports `mismatch`
-(devices and the resistor sizing). Reproduce the control with:
-
-```sh
-klayout -b -r <deck>/sg13g2.lvs -rd input=<scratch.gds> \
-  -rd topcell=serdes_analog_top -rd schematic=serdes_analog_top.cir \
-  -rd report=scratch.lvsdb -rd target_netlist=scratch.cir
-```
+(devices and the resistor sizing). Issue #388 still needs a rebuilt routed
+record after the leaf generators supply pSD.
