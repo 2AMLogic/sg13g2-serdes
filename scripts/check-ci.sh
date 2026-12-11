@@ -190,6 +190,7 @@ check_harness() {
   echo "harness: layout/analog/test_layout_common.py"
   python3 -I layout/analog/test_layout_common.py || {
     echo "::error file=layout/analog/test_layout_common.py::analog record host-path rewrite self-test failed" >&2; return 1; }
+  python3 -I layout/analog/rx/test_resistor_sizing.py || return 1
 }
 
 # check_fresh -- the committed evidence records still describe the committed
