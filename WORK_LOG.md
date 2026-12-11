@@ -6,6 +6,16 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-11
 
+- **PR #381**: fix(layout): fail foundry DRC on any main-table violation
+- **Issue #380** (closed): layout/analog: analog-foundry-drc.sh gates only pSD.c1/Cnt.g2, so an LU.b or offgrid regression cannot fail the script
+- **PR #373**: test(layout): bind the pad probe set to the netlist nets
+- **Issue #368** (closed): layout/pads: bind the drawn-metal probe set to the netlist, like assert_plan_is_netlist does
+- **PR #378**: fix(layout): clear main-table latch-up and grid violations
+- **Issue #363** (closed): layout/analog: routed CMOS cells still fail the foundry main table (LU.b tie distance, 3.1 offgrid)
+- **PR #377**: feat(layout): route the analog top and pad seams
+- **PR #379**: chore(manifests): re-attest analog item-2 streams on routed records
+- **PR #376**: docs(layout): attribute pad cont.ongrid.1 markers to res_array output
+- **Issue #369** (closed): layout/pads: 24 cont.ongrid.1 violations appear under a post-0.9.0 klt deck (pre-existing, blocks a pin bump)
 - **PR #371**: docs(layout): record routed pad capacitance with and without bondpads
 - **PR #367**: feat(layout): route the pad_esd rails and rx_term_pad nets
 - **Issue #370** (closed): layout/README + pads record: carry the routed padp capacitance, retire the unrouted 70.66 fF headline
