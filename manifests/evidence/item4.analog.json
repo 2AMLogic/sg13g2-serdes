@@ -2,7 +2,7 @@
   "schema_version": 3,
   "engine": "klayout-runset",
   "layout": {
-    "path": "layout/analog/top/records/2026-12-11-t103428-d3594ce/serdes_analog_top.gds",
+    "path": "layout/analog/top/records/2026-12-11-t114122-f595801/serdes_analog_top.gds",
     "scope": "repo"
   },
   "reference": "serdes_analog_top.cir",
@@ -422,7 +422,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "d063fb3ba23513d54f92b043b90e83e6c4e42988819f2473ba53f7e33928545f",
+    "layout_sha256": "7e1387a1c75f6661b494b0c94b0d453fb49d627fa5138b823c52c78c2b1978d3",
     "reference_sha256": "e0f696a6737e995e02581203ae2c07b057f1797b0df82a8820ff067f4a2ae7f0",
     "extracted_netlist": null
   },
@@ -438,7 +438,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:d063fb3ba23513d54f92b043b90e83e6c4e42988819f2473ba53f7e33928545f",
+      "content_hash": "sha256:7e1387a1c75f6661b494b0c94b0d453fb49d627fa5138b823c52c78c2b1978d3",
       "role": "layout"
     },
     "runset": {
