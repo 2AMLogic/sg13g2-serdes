@@ -1071,6 +1071,34 @@ def test_hbt_terminal_bridges_tie_every_column_and_refuse_another_block():
 
 
 @needs_klayout
+def test_routed_pfet_diffusions_have_implants_and_tied_wells():
+    """Inspect the saved leaves, including the mux's two distinct NWell tubs."""
+    for side, cells in (("tx", ("ffe_en", "mux2to1_cml", "tx_lvl_cml2cmos")), ("rx", ("lvl_cml2cmos",))):
+        record = max((HERE / side / "records").iterdir())
+        spice = lc.parse(HERE.parents[1] / "design" / side / "netlists" / f"{side}_top.spice")
+        for name in cells:
+            ly = kdb.Layout()
+            ly.read(str(record / f"{name}.gds"))
+            top = ly.cell(name)
+            implants = lc._region(ly, top, lc.L_PSD)
+            wells = lc._region(ly, top, lc.L_NWELL)
+            taps = lc._region(ly, top, lc.L_NSD) & lc._region(ly, top, lc.L_ACTIV)
+            tied_wells = wells.overlapping(taps)
+            parts = {inst.cell.name.split("__", 1)[0]: inst for inst in top.each_inst()}
+            for dev in spice[name]["devs"]:
+                if dev["model"] != "sg13_lv_pmos":
+                    continue
+                inst = parts[dev["name"]]
+                active = lc._region(ly, inst.cell, lc.L_ACTIV).transformed(inst.trans)
+                assert not active.is_empty()
+                gate = active & lc._region(ly, inst.cell, lc.L_POLY).transformed(inst.trans)
+                assert gate.count() == int(dev["kv"].get("ng", 1)), (name, dev["name"], "fingers")
+                assert (active.sized(round(0.18 / ly.dbu)) - implants).is_empty(), (name, dev["name"], "pSD.c")
+                assert (gate.sized(round(0.30 / ly.dbu)) - implants).is_empty(), (name, dev["name"], "pSD.i")
+                assert (active.sized(round(0.31 / ly.dbu)) - tied_wells).is_empty(), (name, dev["name"], "NWell")
+
+
+@needs_klayout
 def test_tie_straps_without_a_well_and_the_hbt_exclusion():
     """An HBT-only cell carries the substrate strap alone, and the tie count
     stays "straps drawn" with a foundry HBT's own full-cell pSD excluded --
@@ -1143,7 +1171,7 @@ def test_substrate_strap_psd_encloses_its_activ_and_every_contact():
     assert act.count() == region(lc.L_NSD).count() == region(lc.L_NWELL).count() == 1
     assert region(lc.L_PSD).is_empty()
     assert region(lc.L_NSD).bbox() == act.bbox()
-    assert region(lc.L_NWELL).bbox() == act.bbox().enlarged(250, 250)
+    assert region(lc.L_NWELL).bbox() == act.bbox().enlarged(310, 310)
 
 
 if __name__ == "__main__":

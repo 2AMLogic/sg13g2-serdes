@@ -15,7 +15,7 @@ import json, math, os, subprocess, sys, tempfile
 import klayout.db as db
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from layout_common import (write_tie_block, parse_subckts, call_nodes, run_klt, um, scrub_host_paths, composed_pin, bbox_um,
+from layout_common import (write_tie_block, parse_subckts, call_nodes, gen_part, um, scrub_host_paths, composed_pin, bbox_um,
                            bbox_origin, default_tie_blocks, compose_routed_cell, routed_cell_summary,
                            hbt_terminal_bridges, parse, gen_params, klt_on_path, snap_up_to_drawing_grid, Plan, P)
 
@@ -34,16 +34,16 @@ M2, M2_PIN, M2_LBL = (10, 0), (10, 2), (10, 25)
 #
 # Floorplan: five columns -- row A (y=0) nfets XMNt, XMN1, XMN2, XMNb, XMN3;
 # row B (above the channel) pfets XMP1, XMP2, XMP3 with the well-tie strap in
-# c1's row-B slot; the substrate-tie straps below row A; the rppd
-# bias resistor spans the width above the vdd trunk (west end into vdd, east
+# the XMNb row-B slot within 20 um of each PFET. The substrate ties sit
+# below row A. The rppd bias resistor spans the width above the vdd trunk (west end into vdd, east
 # end dropping to the vbm plane). Planes: metal2 = vss, s, d1, o1, out;
 # metal3 = vdd, vbm. Crossing structure: vbm's channel horizontal must cross
 # the d1 and o1 row-spanning verticals (metal2), so it rides metal3; the
 # resistor's east drop stays east of the vdd trunk's east end so the metal3
 # vertical never crosses it.
 # ---------------------------------------------------------------------------
-TXL_COLS = [("XMNt", "TIE_VDD"), ("XMN1", "XMP1"), ("XMN2", "XMP2"),
-            ("XMNb", None), ("XMN3", "XMP3")]
+TXL_COLS = [("XMNt", None), ("XMN1", "XMP1"), ("XMN2", "XMP2"),
+            ("XMNb", "TIE_VDD"), ("XMN3", "XMP3")]
 TXL_GAP, TXL_WEST, TXL_CHANNEL = 5.0, 8.0, 6.0
 
 
@@ -58,11 +58,7 @@ def build_tx_lvl_routed(subs, out, klt):
     for d in spec["devs"]:
         gen, params = gen_params(d)
         gds = os.path.join(work, f"{d['name']}.gds")
-        rep = run_klt(["klt", "gen", gen, "--pdk", "ihp-sg13g2",
-                       "--params", json.dumps(params),
-                       "--cell-name", f"{cell}_{d['name']}", "-o", gds,
-                       "--format", "json"])
-        rep["gds_path"] = gds
+        rep = gen_part(gen, params, f"{cell}_{d['name']}", gds)
         reports[d["name"]] = rep
         blocks.append({"id": d["name"], "generator_report": rep})
         order.append(d["name"])
@@ -121,7 +117,7 @@ def build_tx_lvl_routed(subs, out, klt):
     vdd_w = 6.0
     pin_x = lambda b, p: round(composed_pin(b, p, reports, origins)["x"], 2)
     pin_y = lambda b, p: round(composed_pin(b, p, reports, origins)["y"], 2)
-    tie_w_cx = round(origins["TIE_VDD"]["x"] + 0.75, 1)
+    tie_cx = origins["TIE_VDD"]["x"] + 0.75
     tie_s_cx = round(origins["TIE_VSS"]["x"] + 0.75, 1)
     tie_e_cx = origins["TIE_VSS_E"]["x"] + 0.75
     vdd_3, vdd_5 = pin_x("XMP2", "U0_S"), pin_x("XMP3", "U0_S")
@@ -137,7 +133,7 @@ def build_tx_lvl_routed(subs, out, klt):
     o_3 = pin_x("XMN2", "U0_D")
     o_5w, o_5g = g("XMN3", -0.9), pin_x("XMN3", "U0_G")
     v4 = g("XMNb", 0.55)
-    b_drop = round(rb[2] + 0.3, 1)       # east of the vdd trunk's east end
+    b_drop = round(rb[2] + 0.6, 1)       # east of the vdd trunk's east end
     a_drop = round(col_x0["XMN2"] - 0.9, 1)
     g1_x = pin_x("XMNt", "U0_G")
     # the out lane cannot ride the D pad centre: there it runs 0.02 um from
@@ -153,7 +149,7 @@ def build_tx_lvl_routed(subs, out, klt):
                   P("XRbm", "R0_A"), P("TIE_VDD", "TAP")],
          "legs": [
              {"a": P("TIE_VDD", "TAP"), "b": P("XMP1", "U0_S"),
-              "waypoints_um": [[tie_w_cx, vdd_y], [vdd_w, vdd_y]]},
+              "waypoints_um": [[tie_cx, vdd_y], [vdd_w, vdd_y]]},
              {"a": P("XMP2", "U0_S"), "b": P("XMP1", "U0_S"),
               "waypoints_um": [[vdd_3, vdd_y], [vdd_w, vdd_y]]},
              {"a": P("XMP3", "U0_S"), "b": P("XMP1", "U0_S"),
@@ -238,8 +234,8 @@ def build_tx_lvl_routed(subs, out, klt):
 # orientation mirror_y, so its gate pad faces the nfet's and `en` is one
 # straight vertical), the enable pull-down XMNd east of it, and the slice's
 # bias resistor XRb above the channel with both terminals on its west edge.
-# The pfet wells merge into one NWell strip under the vdd trunk; the well-tie
-# strap sits west of the first pfet, with one substrate tie below each slice.
+# The pfet wells merge into one NWell strip under the vdd trunk. Each slice
+# has a local well tie west of its pfet and a substrate tie below the nfet.
 # Planes: metal2 = vss, en*, enb*, vbp*; metal3 = vdd, vbn. Each vbp lane
 # (metal2) crosses both metal3 trunks on its way to its resistor's top-west
 # terminal, and vbn rides metal3 so its stubs into the resistors' bottom-west
@@ -266,9 +262,7 @@ def build_ffe_en_routed(subs, out, klt):
     for d in spec["devs"]:
         gen, params = gen_params(d, snap_resistor_length=True)
         gds = os.path.join(work, f"{d['name']}.gds")
-        rep = run_klt(["klt", "gen", gen, "--params", json.dumps(params),
-                       "--cell-name", f"{cell}_{d['name']}", "-o", gds, "--format", "json"])
-        rep["gds_path"] = gds
+        rep = gen_part(gen, params, f"{cell}_{d['name']}", gds)
         reports[d["name"]] = rep
         if d["model"] == "sg13_lv_pmos":
             # mos_array draws the gate pad at the device top: flipped, the
@@ -278,7 +272,9 @@ def build_ffe_en_routed(subs, out, klt):
                        **({"orientation": "mirror_y"} if d["name"] in orient else {})})
         order.append(d["name"])
     substrate_ties = ["TIE_VSS", *(f"TIE_VSS_{i}" for i in range(1, FFE_SLICES))]
-    tie_blocks, tie_order = default_tie_blocks(work, cell, extra_substrate_ties=substrate_ties[1:])
+    well_ties = ["TIE_VDD", *(f"TIE_VDD_{i}" for i in range(1, FFE_SLICES))]
+    tie_blocks, tie_order = default_tie_blocks(work, cell, extra_substrate_ties=substrate_ties[1:],
+                                               extra_well_ties=well_ties[1:])
     blocks += tie_blocks
     order += tie_order
 
@@ -300,14 +296,14 @@ def build_ffe_en_routed(subs, out, klt):
         origins[f"XMPi{i}"] = {"x": x, "y": y_pf}
         origins[f"XMNd{i}"] = {"x": round(x + FFE_ND_DX, 3), "y": 0.0}
         origins[substrate_ties[i]] = {"x": round(x - 3.5, 3), "y": -6.5}
-    x0 = origins["XMNi0"]["x"]
     o = lambda b: orient.get(b, "none")
     pin = lambda b, p: [composed_pin(b, p, reports, origins, o(b))[k] for k in ("x", "y")]
     box = lambda b: bbox_um(reports[b], origins[b], o(b))
-    # the NWell strip joins the three pfet wells and the well tie: clear of
+    # the NWell strip joins all three pfets and their local well ties: clear of
     # every nfet below it, so it starts above row A's tallest device
     nw_y0 = round(max(box(b)[3] for b in origins if b.startswith(("XMNi", "XMNd"))) + 0.3, 1)
-    origins["TIE_VDD"] = {"x": round(x0 - 3.0, 1), "y": round(nw_y0 - 0.8, 1)}
+    for i, tie in enumerate(well_ties):
+        origins[tie] = {"x": round(origins[f"XMPi{i}"]["x"] - 3.0, 3), "y": round(nw_y0 - 0.8, 1)}
     nwell_boxes = [[round(origins["TIE_VDD"]["x"] - 0.25, 1), nw_y0,
                     round(box(f"XMPi{FFE_SLICES - 1}")[2] + 0.3, 1), round(pfet_top - 0.2, 1)]]
 
@@ -317,7 +313,6 @@ def build_ffe_en_routed(subs, out, klt):
     vbn_y = round(res_y0 - 0.8, 1)          # metal3: vbn trunk below the resistors
     stub = 0.6                              # a vbn stub this far west of a resistor
     a_y, b_y = pin("XRb0", "R0_A")[1], pin("XRb0", "R7_B")[1]
-    tie_w_cx = round(origins["TIE_VDD"]["x"] + 0.75, 1)
     P = lambda b, p: [b, p]
     s_x = lambda i, b: pin(f"{b}{i}", "U0_S")[0]
     vss_legs = []
@@ -333,9 +328,10 @@ def build_ffe_en_routed(subs, out, klt):
                              "waypoints_um": [[s_x(i, "XMNi"), vss_y], [s_x(i - 1, "XMNd"), vss_y]]})
     nets = [
         {"net": "vdd", "layer_role": "metal3",
-         "pins": [P(f"XMPi{i}", "U0_S") for i in range(FFE_SLICES)] + [P("TIE_VDD", "TAP")],
-         "legs": [{"a": P("TIE_VDD", "TAP"), "b": P("XMPi0", "U0_S"),
-                   "waypoints_um": [[tie_w_cx, vdd_y], [s_x(0, "XMPi"), vdd_y]]}] +
+         "pins": [P(f"XMPi{i}", "U0_S") for i in range(FFE_SLICES)] + [P(tie, "TAP") for tie in well_ties],
+         "legs": [{"a": P(tie, "TAP"), "b": P(f"XMPi{i}", "U0_S"),
+                   "waypoints_um": [[origins[tie]["x"] + 0.75, vdd_y], [s_x(i, "XMPi"), vdd_y]]}
+                  for i, tie in enumerate(well_ties)] +
                   [{"a": P(f"XMPi{i}", "U0_S"), "b": P("XMPi0", "U0_S"),
                     "waypoints_um": [[s_x(i, "XMPi"), vdd_y], [s_x(0, "XMPi"), vdd_y]]}
                    for i in range(1, FFE_SLICES)]},
@@ -372,7 +368,7 @@ def build_ffe_en_routed(subs, out, klt):
         ]
         pins += [{"net": f"en{i}", "block": ni, "port": "U0_G"}, {"net": f"vbp{i}", "block": rb, "port": "R7_B"}]
     _, res_ = compose_routed_cell(out, cell, "ihp-sg13g2", blocks, order, origins,
-                                   nets, pins, nwell_boxes, expect_ties=(FFE_SLICES, 1), subckt=spec)
+                                   nets, pins, nwell_boxes, expect_ties=(FFE_SLICES, FFE_SLICES), subckt=spec)
     summary = routed_cell_summary(cell, len(spec["devs"]), nets, pins, res_)
     summary["block_orientation"] = orient
     return summary
@@ -693,7 +689,7 @@ def build_mux_routed(subs, out, klt):
     rep = pl.reports
     n1h, n2h = rep["XMN1a"]["bbox_um"]["y1"], rep["XMN2a"]["bbox_um"]["y1"]
     y_pf = round(n2h + 1.2 + rep["XMP1a"]["bbox_um"]["y1"], 3)       # a mirrored pfet's origin y
-    pfet_top = round(y_pf + 0.15, 3)
+    pfet_top = round(y_pf - rep["XMP1a"]["bbox_um"]["y0"], 3)
     nw_y0 = round(n2h + 0.3, 2)
     y_v = round(pfet_top + 1.0, 3)                                    # metal3: the vdd trunk
     y_r = round(y_v + 3.2, 3)                                         # the feedback resistor row
@@ -751,7 +747,7 @@ def build_mux_routed(subs, out, klt):
         mp1, mn1, mp2, mn2 = (f"{n}{s}" for n in ("XMP1", "XMN1", "XMP2", "XMN2"))
         t, r_s, qa, qb = f"XMT{s}", f"XRs{s}", f"XQ{s}1", f"XQ{s}2"
         yv, yr, yn = round(dy + y_v, 3), round(dy + y_r, 3), round(dy + y_n, 3)
-        nwell_boxes.append([round(pl.origins[mp1]["x"] - 0.15 - 0.3, 2), round(dy + nw_y0, 2),
+        nwell_boxes.append([round(pl.box(mp1)[0] - 0.3, 2), round(dy + nw_y0, 2),
                             round(pl.origins[tie]["x"] + 1.5 + 0.3, 2), round(dy + pfet_top - 0.2, 2)])
         # --- nc{s}: cap bottom plate, the inverter-1 gates, the feedback resistor's B end
         g_n, g_p = p(mn1, "U0_G"), p(mp1, "U0_G")

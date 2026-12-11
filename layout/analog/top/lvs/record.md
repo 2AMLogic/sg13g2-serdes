@@ -110,6 +110,40 @@ and the [current report](../../../../manifests/evidence/item4.analog.json)
 identify the new GDS. The 77 `rsil` and five `rppd` in the table above
 belong to the [preceding comparison](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json).
 
+**Erratum, 2026-12-11 (PR #391).** PR #391 regenerated the routed top with
+the PMOS implant, well and tie repair and re-ran LVS, which changed
+`layout/analog/top/lvs/top.request.json` (its `layout.file` now names the
+new routed GDS) and therefore `layout/analog/top/lvs/top.request.sha256`.
+The digest cited above, `top.request.sha256` as of this record
+(`d2d3a81252aeade8d6d27a0fc6d2feadd829dcc01415f3dab34101fff2c0b35d`),
+no longer matches the file in the tree. The file now holds
+`29d6dc17e4b6c1f0ce93aa4a7d7b927abfaab81cb6835a90f24619c7e29c7d66`,
+measured at the head of PR #391. The 209-device, zero-PMOS figures above
+describe the request as committed at `ac72849`, and
+`manifests/evidence/item4.analog.json` at that revision is the matching
+report; the relative "Full LVS report" link on line 8 now resolves to the
+later report and should be read at `ac72849`:
+<https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json>.
+The re-run on the repaired assembly is the
+[PMOS repair record](../records/2026-12-11-t062542-2a928b2/record.md).
+
+**Erratum, 2026-12-11 (PR #391, merge with PR #387).** Merging the RX resistor
+sizing from PR #387 into the PMOS implant, well and tie repair of PR #391
+superseded the request digest in the PR #391 erratum above. The RX cells and
+the routed top were regenerated from the merged generators, and
+`layout/analog/top/lvs/top.request.json` now names the
+[regenerated routed top](../records/2026-12-11-t071750-69fc7eb/summary.json) built
+from the [regenerated RX cells](../../rx/records/2026-12-11-t071715-69fc7eb/summary.json).
+`top.request.sha256` now holds
+`f433902552497eafd70a96ee653775f6ae2a2a112c8e938e238bfe8fe40ee11a`, and
+`manifests/evidence/item4.analog.json` is the matching report. The foundry
+comparison still reports `mismatch` (exit 3), so analog item 4 remains unmet
+(#128). After simplification the extracted layout holds 30 `sg13_lv_pmos` and
+43 `sg13_lv_nmos` (both equal to the reference), 81 `npn13G2`, 65 `rsil` and
+17 `rppd`. The digests in the two errata above, `d2d3a812…` and `29d6dc17…`,
+identify intermediate requests that this merge replaced; the PR #387 erratum's
+figures describe its own assembly, which had no PMOS implants.
+
 **Erratum, 2026-12-11 (PR #268).** Regenerating the TX/RX reference adds
 four 5 Ω clock-buffer returns (`Rsi1`, `Rsi2`, `Rsq1`, `Rsq2`) and one 95 Ω
 return (`Rsl`) in each of the four latch instances. The reference now has
