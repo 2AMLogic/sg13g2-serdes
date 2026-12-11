@@ -348,3 +348,5 @@ first-look bounds that grade this record only. DR-008 item 3 leaves the requirem
 - The latch's own limits. Where the latch does not regenerate enough swing (`latch_regen`, record 20261114-050716-eb34d10: six 1.080 V corners under 0.25 V peak |q|) the converter sees that swing; `q swing` shows it per corner so the cause stays visible.
 - Mismatch, Monte Carlo, sampler offset, noise, jitter or data patterns other than 1010 per wire.
 
+
+**Erratum (2026-12-11, commit 3e290fe).** This record pins `design/rx/netlists/lvl_cml2cmos.spice` at SHA-256 `b5b0683cc7226ce986d4d7b8a151f6ad5dd8de0767b31f7f0fde9f4ea4a9f4d3`. The revised converter at `3e290fe` has SHA-256 `bf35af1ab41c1963d609a56333486401e582b6fdbfc6b15d0d7bd05072ebed35`. The run above used the 33 Ω collector-supply resistor. See [the 68 Ω sizing record](../20261211-035025-3e290fe-mos-local/record.md) for the revised schematic.

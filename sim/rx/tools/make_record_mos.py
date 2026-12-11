@@ -98,7 +98,7 @@ if (out / "sizing.md").is_file():
     L.append("- [Operating points, design changes and baseline comparison](sizing.md)")
 if rep is None:
     L += [f"- NO REPORT: {msg}", ""]
-    (out / "record.md").write_text("\n".join(L) + "\n")
+    (out / "record.md").write_text("\n".join(L).rstrip("\n") + "\n")
     print(f"make_record_mos.py: wrote {out / 'record.md'} (no report)")
     sys.exit(0)
 
@@ -231,7 +231,9 @@ L += ["## Reading the grid", "",
       f"- Hold edge to {pct(HI)} LH, over the {len(reached_lh)} corners that reached it: {span(reached_lh)}.",
       f"- Hold edge to {pct(LO)} HL, over the {len(reached_hl)} corners with a valid high level and falling delay: {span(reached_hl)}."]
 for vdd in sorted(by_v):
-    L.append(f"- At {vdd:.2f} V: {sum(by_v[vdd])} of {len(by_v[vdd])} corners inside both first-look limits.")
+    count = sum(v == vdd for _, v, _, _, _ in rows)
+    L.append(f"- At {vdd:.2f} V: {sum(by_v[vdd])} of {count} corners inside both first-look limits "
+             f"({len(by_v[vdd])} graded).")
 L.append("")
 
 why_of = {c["corner_id"]: why for c, _, _, _, why in rows}
@@ -263,5 +265,5 @@ L += ["## What this record does not establish", "",
       "swing; `q swing` shows it per corner so the cause stays visible.",
       "- Mismatch, Monte Carlo, sampler offset, noise, jitter or data patterns other than 1010 per wire.",
       ""]
-(out / "record.md").write_text("\n".join(L) + "\n")
+(out / "record.md").write_text("\n".join(L).rstrip("\n") + "\n")
 print(f"make_record_mos.py: wrote {out / 'record.md'}")
