@@ -8,6 +8,7 @@ import klayout.db as kdb
 from gen_analog_top import (
     M4,
     M5,
+    REPO,
     SG13G2_METALS,
     SG13G2_VIAS,
     SUPPLY_X,
@@ -15,6 +16,7 @@ from gen_analog_top import (
     channel_tracks,
     generate,
     partition_spec,
+    pin_labels,
     verify,
 )
 
@@ -26,7 +28,7 @@ class RoutedTopTest(unittest.TestCase):
         cls.addClassCleanup(directory.cleanup)
         cls.out = Path(directory.name)
         cls.good = cls.out / f"{TOP}.gds"
-        generate(cls.out)
+        cls.sources = generate(cls.out)["sources"]
 
     def layout(self):
         ly = kdb.Layout()
@@ -37,6 +39,34 @@ class RoutedTopTest(unittest.TestCase):
         path = self.out / f"{name}.gds"
         ly.write(str(path))
         return path
+
+    def test_only_assembly_ports_name_nets_in_flat_lvs(self):
+        ly = self.layout()
+        terminals = [
+            (cell.name, shape.text.string)
+            for cell in ly.each_cell()
+            for layer, _ in SG13G2_METALS
+            for shape in cell.shapes(ly.layer(layer, 25)).each()
+            if shape.is_text()
+        ]
+        ports = {
+            port if port in SUPPLY_X else f"{side}_{port}"
+            for side in ("tx", "rx")
+            for port in partition_spec(side)[0]
+        }
+        self.assertCountEqual(terminals, [(TOP, port) for port in ports])
+
+    def test_leaf_pin_names_and_positions_survive_assembly(self):
+        ly = self.layout()
+        for source in self.sources:
+            leaf_stream = kdb.Layout()
+            leaf_stream.read(str(REPO / source["stream"]))
+            for name in source["top_cells"]:
+                with self.subTest(cell=name):
+                    self.assertEqual(
+                        pin_labels(ly, ly.cell(name)),
+                        pin_labels(leaf_stream, leaf_stream.cell(name)),
+                    )
 
     def test_hierarchy_and_all_nets(self):
         counts = verify(self.good)

@@ -1040,19 +1040,19 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:6db85ac894c766cc74b66d411c830eaedd1a775faa1203a6a0884cf7ac3f579f",
+        "content_hash": "sha256:74e6a706e809e28e403c799b7d2a1bf55dd322fc0194c2a5226293b9af6bff88",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 2,
           "path": {
-            "path": "layout/analog/top/records/2026-12-11-t071750-69fc7eb/serdes_analog_top.gds",
+            "path": "layout/analog/top/records/2026-12-11-t100504-fc4b089/serdes_analog_top.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:6db85ac894c766cc74b66d411c830eaedd1a775faa1203a6a0884cf7ac3f579f",
+          "content_hash": "sha256:74e6a706e809e28e403c799b7d2a1bf55dd322fc0194c2a5226293b9af6bff88",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-          "source": "layout/analog/top/records/2026-12-11-t071750-69fc7eb/serdes_analog_top.gds",
+          "source": "layout/analog/top/records/2026-12-11-t100504-fc4b089/serdes_analog_top.gds",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": null,
