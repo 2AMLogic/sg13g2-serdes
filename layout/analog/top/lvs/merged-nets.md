@@ -12,7 +12,9 @@ leaves tracked in [#382](https://github.com/2AMLogic/sg13g2-serdes/issues/382).
 The foundry runset was run through KLayout batch mode on the routed GDS with
 the committed reference, and the extracted netlist inspected per subcircuit.
 The following extracted names show which labels already share a net inside
-each leaf. The routed report uses commas in `mismatches[].net.layout` for
+each leaf. In the committed `serdes_analog_top.cir`, the drain and source
+nodes of the `sg13_lv_pmos` devices in each leaf give the same label set.
+The routed report uses commas in `mismatches[].net.layout` for
 the combined top-level VDD group.
 
 | Leaf subcircuit | Merged extracted net |
@@ -32,8 +34,10 @@ top level is these four groups joined through the shared supply.
 
 The routed column comes from the committed `item4.analog.json` report. For
 the scratch column, `scratch_psd_control.py` added 30 pSD polygons to a copy
-of the routed GDS. Both comparisons used `top.request.json` with the same
-foundry deck, schematic and default comparison options.
+of the routed GDS. Its 180 database units of growth correspond to the 0.18 µm
+pSD enclosure of P+ active in NWell (IHP rule `pSD.c`). Both comparisons used
+`top.request.json` with the same foundry deck, schematic and default
+comparison options.
 
 | | Routed record | Scratch with pSD |
 | --- | ---: | ---: |
@@ -47,6 +51,10 @@ klt 0.9.0 environment and IHP-Open-PDK v0.3.0 used in [the routed replay](record
 Run `klt lvs` from the request directory and pass the modified request on
 standard input so its relative deck and reference paths resolve there.
 Only the layout path changes. The observed LVS exit code is 3 (mismatch).
+The final query prints one object per report, routed first. It collects VDD
+labels from both matched pairs and unmatched-net entries. In these two
+reports VDD appears only in `mismatches[]` under `net.unmatched`, even
+when the scratch layout name is just `vdd`.
 
 ```sh
 root=$(pwd)
@@ -58,8 +66,9 @@ jq --arg gds "$scratch/scratch.gds" '.layout.file = $gds' top.request.json |
   "$root/.venv/bin/klt" lvs - --format json > "$scratch/report.json" || test "$?" -eq 3
 jq '{status, nets: .counts.nets, pmos_layout: (.device_census.layout.sg13_lv_pmos // 0),
      pmos_reference: .device_census.reference.sg13_lv_pmos,
-     vdd_labels: (.mismatches[] | select(.category == "net.unmatched" and .net.reference == "VDD")
-                  | .net.layout | split(","))}' \
+     vdd_labels: [(.net_correspondence[] | select(.reference == "VDD") | .layout | split("|")[]),
+                  (.mismatches[] | select(.category == "net.unmatched" and .net.reference == "VDD")
+                   | .net.layout | split(",")[])]}' \
   "$root/manifests/evidence/item4.analog.json" "$scratch/report.json"
 ```
 
@@ -71,8 +80,11 @@ the merge. The fix belongs to #382 (pSD in the leaf generators).
 The scratch report has **46 distinct multi-label groups among unmatched
 nets** in `mismatches[].net.layout` (comma-separated). Three more groups
 appear among matched nets in `net_correspondence[].layout` (pipe-separated).
-Each group names one schematic net at several hierarchy levels. This query
-lists the unmatched groups first, then the matched groups, from the scratch report.
+The committed routed report has 45 distinct multi-label groups among
+unmatched nets and zero among matched nets.
+Each scratch group names one schematic net at several hierarchy levels.
+This query lists the unmatched groups first, then the matched groups, from
+the scratch report.
 
 ```sh
 jq -r '([.mismatches[] | select(.category == "net.unmatched") | .net.layout // empty
