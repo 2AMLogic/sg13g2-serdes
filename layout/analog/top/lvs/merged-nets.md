@@ -240,3 +240,12 @@ component. The checker prints its full instance paths.
 The trace found no layout correction for these groups. The foundry result
 on this GDS remains `mismatch`, including resistor census differences.
 Whole-partition LVS signoff remains open in [#128](https://github.com/2AMLogic/sg13g2-serdes/issues/128).
+
+## Erratum (2026-12-11, issue #128, commit b72c090)
+
+The three matched and 56 unmatched multi-label rows above describe the
+[report at d453b92](https://github.com/2AMLogic/sg13g2-serdes/blob/d453b92d6fb3ec037b1b2b862fab79d37725615b/manifests/evidence/item4.analog.json).
+Replaying the trace on the revised reference still verifies 49 label sets
+on 59 metal components. The current report pairs 28 of those rows with
+reference nets, including internal names such as `TX_CN` for `Xtx.cn`.
+[Current comparison](record.md#erratum-2026-12-11-issue-128-commit-b72c090)
