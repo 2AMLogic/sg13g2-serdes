@@ -460,17 +460,20 @@ def _spice_statements(path):
 
 def parse_subckts(path):
     """-> {subckt: {"ports": [net, ...], "devs": [[token, ...], ...]}}.
-    Each statement inside a subckt is one device token list."""
-    cells, cur = {}, None
+    Each statement inside a subckt is one device token list.
+    Nested definitions are unsupported."""
+    cells, current = {}, None
     for t in _spice_statements(path):
         d = t[0].lower()
         if d == ".subckt":
-            cur = {"ports": t[2:], "devs": []}
-            cells[t[1]] = cur
+            if current is not None:
+                raise ValueError(f"{path}: nested SPICE subcircuit {t[1]!r} inside {current!r} is unsupported")
+            current = t[1]
+            cells[current] = {"ports": t[2:], "devs": []}
         elif d == ".ends":
-            cur = None
-        elif cur is not None:
-            cur["devs"].append(t)
+            current = None
+        elif current is not None:
+            cells[current]["devs"].append(t)
     return cells
 
 

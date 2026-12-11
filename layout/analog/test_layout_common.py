@@ -909,6 +909,55 @@ def test_probe_gate_accepts_inline_spice_comments_and_node_case():
             }
 
 
+def test_pad_netlist_rejects_nested_subckts_that_can_hide_unprobed_nets():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell in (("tx", "pad_esd"), ("rx", "rx_term_pad")):
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            text = path.read_text()
+            assert text.count(".ends") == 1, path
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(text.replace(".ends", ".subckt local_link a b\n"
+                                            "Rlink a b 1k\n.ends local_link\n"
+                                            f"Xtap padp guard_{part} local_link\n"
+                                            f"Rguard guard_{part} vss 1k\n.ends"))
+            try:
+                netlist_nets(fixture, cell)
+            except ValueError as error:
+                assert f"nested SPICE subcircuit 'local_link' inside '{cell}'" in str(error), error
+            else:
+                raise AssertionError(f"{cell}: nested subcircuit hid guard_{part}")
+
+
+@needs_klayout
+def test_pad_connectivity_checks_case_equivalent_probes_as_one_net():
+    pads = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))
+    check_pad_cell = pads["check_pad_cell"]
+    record = HERE / "pads/records/2026-12-11-t040844-b2863e7"
+    with tempfile.TemporaryDirectory() as tmp:
+        for cell, diode_y in (("pad_esd", 15.0), ("rx_term_pad", 30.0)):
+            ly = kdb.Layout()
+            ly.read(str(record / f"{cell}.gds"))
+            top = ly.cell(cell)
+            gds = str(pathlib.Path(tmp) / f"{cell}.gds")
+            top.shapes(ly.layer(*M1)).insert(kdb.DBox(200, 200, 201, 201))
+            ly.write(gds)
+            names = [inst.cell.name for inst in top.each_inst()]
+            blocks = [{"id": name.split("__", 1)[0], "placed_cell_name": name} for name in names]
+            diode = pads["diode_points"](0.0, diode_y)
+            probes = {"vdd": [], "vss": [], "padp": [(M2, *diode["pad_h"])]}
+            netlist_nets = set(probes)
+            split = {**probes, "PADP": [(M1, 200.5, 200.5)]}
+            expect_refusal(lambda: check_pad_cell(gds, cell, split, blocks, netlist_nets),
+                           f"{cell}: drawn metal does not match the net list:",
+                           "padp: its 2 pins lie on 2 metal components")
+
+            joined = {**probes, "PADP": [(M2, *diode["pad_l"])]}
+            connectivity = check_pad_cell(gds, cell, joined, blocks, netlist_nets)["metal_connectivity"]
+            assert connectivity["nets"]["padp"] == 2 and "PADP" not in connectivity["nets"]
+            assert connectivity["components"] == 3
+
+
 def test_parse_subckts_preserves_ports_and_tokens_on_continuation_lines():
     with tempfile.TemporaryDirectory() as tmp:
         fixture = pathlib.Path(tmp) / "continued.spice"

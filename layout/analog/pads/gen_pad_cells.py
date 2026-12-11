@@ -301,7 +301,9 @@ def check_pad_cell(gds, top, nets, placed_blocks, netlist_net_set):
 
     `nets` maps each net to its probes as (layer, x, y) tuples. Add the diode
     Metal1 supply and Metal3 rail probes from the labels in the GDS itself.
-    The probe set must be the subckt's nets, both ways (`netlist_net_set`).
+    Group probes by case-insensitive SPICE net name for both coverage and
+    metal connectivity. The probe set must be the subckt's nets, both ways
+    (`netlist_net_set`).
     """
     import klayout.db as db
 
@@ -312,28 +314,30 @@ def check_pad_cell(gds, top, nets, placed_blocks, netlist_net_set):
     placed = {block["id"]: block["placed_cell_name"] for block in placed_blocks}
     block_count = assert_blocks_disjoint(top, ly, cell, placed)
 
-    nets = {net: list(points) for net, points in nets.items()}
+    probes_by_net = {}
+    for net, points in nets.items():
+        probes_by_net.setdefault(net.lower(), []).extend(points)
     for (net, _leg), (_pin, point) in diode_m1_supplies(ly, cell).items():
-        nets[net].append((M1, point.x, point.y))
+        probes_by_net[net].append((M1, point.x, point.y))
     rail_labels = [s.dtext for s in cell.shapes(ly.layer(*M3_LABEL)).each()
                    if s.is_text() and s.dtext.string in ("vdd", "vss")]
     if sorted(label.string for label in rail_labels) != ["vdd", "vss"]:
         raise RuntimeError(f"{top}: expected one Metal3 label per supply rail")
     for label in rail_labels:
-        nets[label.string].append((M3, label.x, label.y))
+        probes_by_net[label.string].append((M3, label.x, label.y))
 
     def pin_at(layer, point):
         x, y = point
         return x, y, layer
 
     probe_nets = [{"net": net, "pins": [(layer, (x, y)) for layer, x, y in points]}
-                  for net, points in nets.items()]
+                  for net, points in probes_by_net.items()]
     probe_cover = assert_probes_are_netlist(top, netlist_net_set, probe_nets)
     _, root_at = metal_components(ly, cell)
     connectivity = assert_nets_connected(top, probe_nets, pin_at, root_at)
     return {
         "metal_connectivity": {
-            "nets": {net: len(points) for net, points in nets.items()},
+            "nets": {net: len(points) for net, points in probes_by_net.items()},
             "components": connectivity["components"],
             "probes_vs_netlist": probe_cover,
         },
