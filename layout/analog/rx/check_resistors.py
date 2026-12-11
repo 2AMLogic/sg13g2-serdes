@@ -1,24 +1,36 @@
 #!/usr/bin/env python3
 """Read back the RX resistors with the foundry extractor and the ngspice model."""
 
+import argparse
 import csv
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_rx_cells import (
-    CELLS,
-    NETLIST,
-    PDK,
-    RESISTOR_REL_TOL,
-    parse_subckts,
-    physical_resistor,
-)
+from gen_rx_cells import CELLS, NETLIST, PDK, parse_subckts
 from layout_common import um
+from rx_resistors import PAD_REL_TOL, RESISTOR_REL_TOL, physical_resistor
+
+
+ASSEMBLY = "serdes_analog_top"
+PAD = "rx_term_pad"
+
+
+def pad_net(label):
+    """Map a flat assembly net to its RX pad port, checking every joined label."""
+    names = set(label.split("|"))
+    for port in ("padp", "padn", "vcm"):
+        external = f"rx_{port}"
+        if external in names and names <= {port, external}:
+            return port
+    if label in ("inp", "inn"):
+        return label
+    raise ValueError(f"unexpected RX pad connection in assembly: {label}")
 
 
 def extract(stream, cell, tech, work):
@@ -43,6 +55,12 @@ def extract(stream, cell, tech, work):
     for line in (run / f"{stream.stem}_extracted.cir").read_text().splitlines():
         if line.startswith("R"):
             _, a, b, sub, model, *params = line.split()
+            if cell == ASSEMBLY:
+                # The TX pad also has local padp/padn labels. Select only
+                # devices touching an external RX pad in the full flat run.
+                if {"rx_padp", "rx_padn"}.isdisjoint(a.split("|") + b.split("|")):
+                    continue
+                a, b = pad_net(a), pad_net(b)
             key = tuple(sorted((a, b)))  # the foundry may swap symmetric ends
             if key in cards:
                 raise ValueError(f"{cell}: ambiguous extracted resistor on {key}")
@@ -53,7 +71,7 @@ def extract(stream, cell, tech, work):
 def measure(rows, tech, work):
     """Measure V/I at low bias for each extracted device in one operating point."""
     (work / "pdk").symlink_to(tech / "ngspice", target_is_directory=True)
-    lines = ["RX core nominal resistances", ".lib pdk/models/cornerRES.lib res_typ", ".temp 27"]
+    lines = ["RX nominal resistances", ".lib pdk/models/cornerRES.lib res_typ", ".temp 27"]
     for i, (_, _, _, _, _, _, model, length, width) in enumerate(rows):
         lines.extend([f"V{i} n{i} 0 1m", f"X{i} n{i} 0 0 {model} l={length}u w={width}u"])
     lines.extend([".control", "pre_osdi pdk/osdi/r3_cmc.osdi", "op", "set wr_singlescale", "set numdgt=12"])
@@ -65,31 +83,44 @@ def measure(rows, tech, work):
     return map(float, (work / "ohms.txt").read_text().split()[1:])  # omit scale
 
 
-def check(stream):
+def check(stream, scope="core"):
+    pad = scope != "core"
+    tolerance = PAD_REL_TOL if pad else RESISTOR_REL_TOL
     netlist = parse_subckts(NETLIST)
     tech = Path(os.environ["PDK_ROOT"]).resolve() / PDK / "libs.tech"
     rows = []
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
-        for cell in CELLS:
+        for cell in ([PAD] if pad else CELLS):
             resistors = [t for t in netlist[cell]["devs"] if t[0].startswith("R")]
             if not resistors:
                 continue
-            cards = extract(stream, cell, tech, work)
+            topcell = ASSEMBLY if scope == "assembled-pad" else cell
+            cards = extract(stream, topcell, tech, work)
+            substrates = set()
             for t in resistors:
-                ref = physical_resistor(t)
+                ref = physical_resistor(t, pad=pad)
                 key = tuple(sorted(t[1:3]))
+                if key not in cards:
+                    raise ValueError(f"{topcell}.{t[0]}: missing extracted resistor on {key}")
                 sub, model, p = cards.pop(key)
+                substrates.add(sub)
                 length, width = um(p["l"]), um(p["w"])
                 size_matches = all(math.isclose(um(p[k]), um(ref["kv"][k]), abs_tol=1e-9) for k in ("l", "w"))
                 if (
-                    (sub, model) != ("vss", ref["model"])
+                    model != ref["model"]
                     or not size_matches
                     or float(p["m"]) != 1
                     or float(p["b"]) != 0
                 ):
                     raise ValueError(f"{cell}.{t[0]}: extracted {sub} {model} {p}, expected {ref}")
-                rows.append((cell, t[0], float(t[3]), *t[1:3], sub, model, length, width))
+                rows.append((topcell, t[0], float(t[3]), *t[1:3], sub, model, length, width))
+            # In isolation the bulk can have a run-local anonymous net name.
+            # The complete assembly must resolve all four bodies to vss.
+            if substrates != {"vss"} and not (
+                scope == "pad" and len(substrates) == 1 and re.fullmatch(r"\\\$\d+", next(iter(substrates)))
+            ):
+                raise ValueError(f"{topcell}: unexpected substrate nets {substrates}")
             if cards:
                 raise ValueError(f"{cell}: extra resistors on {list(cards)}")
         out = csv.writer(sys.stdout, lineterminator="\n")
@@ -110,12 +141,14 @@ def check(stream):
         )
         for row, resistance in zip(rows, measure(rows, tech, work), strict=True):
             error = resistance / row[2] - 1
-            if not abs(error) <= RESISTOR_REL_TOL:
+            if not abs(error) <= tolerance:
                 raise ValueError(f"{row[0]}.{row[1]}: measured {resistance} ohm, error {error:.3%}")
             out.writerow((*row, f"{resistance:.6f}", f"{100 * error:+.6f}"))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(f"usage: {sys.argv[0]} <routed stream.gds>")
-    check(Path(sys.argv[1]).resolve())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scope", choices=("core", "pad", "assembled-pad"), default="core")
+    parser.add_argument("stream", type=Path)
+    args = parser.parse_args()
+    check(args.stream.resolve(), args.scope)
