@@ -20,7 +20,7 @@
     },
     "2.analog": {
       "file": "manifests/evidence/item2.analog-top.json",
-      "content_hash": "sha256:b82c5c2391cd8c047555835c0bb6165306ece2c04ff706341b618a2cc0805a7b"
+      "content_hash": "sha256:6db85ac894c766cc74b66d411c830eaedd1a775faa1203a6a0884cf7ac3f579f"
     },
     "3.digital": {
       "file": "layout/digital/records/2026-12-07-be57ca9/drc.json",
