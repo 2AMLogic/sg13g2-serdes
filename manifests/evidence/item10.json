@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:df53107b971de8e88776f548f33d778007a864d756dd15de64e73c5c507cd58e"
+        "content_hash": "sha256:470ed6edcfd0e756fde67dff2f9c9b9e04ead40ce725e26b01776f3de3d320cf"
       },
       {
         "check": "present",
@@ -136,7 +136,7 @@
         "role": "hygiene",
         "path": "scripts/test-analog-top-drc-fresh.sh",
         "passed": true,
-        "content_hash": "sha256:f330c03a0e088ccab0cb1a835fee0604d52cb8ec4e4eb13fd49a325b055db9b4"
+        "content_hash": "sha256:ad7625f980a30096a804ccd193dd410aea3a5ea0404f5be0249d2609815cda63"
       },
       {
         "check": "present",
