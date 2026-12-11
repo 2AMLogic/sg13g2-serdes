@@ -64,3 +64,33 @@ With the bondpad, `padp` is 67.976 fF and `padn` is 67.756 fF
 ([with-bondpad extract](extract-pad_esd.json)).
 Without the bondpad, `padp` is 42.567 fF and `padn` is 42.347 fF
 ([without-bondpad extract](extract-pad_esd_nobondpad.json)).
+
+## Erratum (2026-12-11, #369): `cont.ongrid.1` under the 0.9.2 curated deck
+
+Running the committed GDS under `klayout-tools==0.9.2` (throwaway `uvx`
+environment, curated `sg13g2` deck
+`sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9`)
+reports 8 `cont.ongrid.1` markers on `pad_esd` and 16 on `rx_term_pad`, and
+nothing else. The rule is absent from the 0.9.0 deck, so the "0 violations"
+row above stays true for that deck.
+
+**Source: `klt gen res_array` output generated at klt 0.9.0.** It is not the
+placement grid and not the fixed PDK cells. Every marker is in a generated
+resistor cell, 4 per resistor. Each is a far-end `Cont` (6/0) square whose
+vertex is 1 nm off the 5 nm grid. Marker origins (x, y in nm, top-cell frame):
+
+| Cell | Resistor | x | y |
+|---|---|---|---|
+| `pad_esd` | `Rsp` | 5121, 5281 | 3920, 4080 |
+| `pad_esd` | `Rsn` | 105121, 105281 | 3920, 4080 |
+| `rx_term_pad` | `Rsp` (`length_um` 4.571) | 5121, 5281 | 18920, 19080 |
+| `rx_term_pad` | `Rsn` (`length_um` 4.571) | 65121, 65281 | 18920, 19080 |
+| `rx_term_pad` | `Rtp` (`length_um` 7.143) | 7693, 7853 | 420, 580 |
+| `rx_term_pad` | `Rtn` (`length_um` 7.143) | 67693, 67853 | 420, 580 |
+
+The standalone resistor GDS (`pad_esd/Rsp.gds`, `pad_esd/Rsn.gds`,
+`rx_term_pad/Rtp.gds`) each show the same 4 markers before any placement.
+Regenerating `width_um` 8.0, `length_um` 4.571 with 0.9.2 draws the far-end
+contact at x = 5120 nm instead of 5121 nm and checks clean. The 0.9.2
+generator therefore already covers this, and no new upstream issue was filed.
+Re-checking the pads at the version the pin-bump issue selects is out of scope.

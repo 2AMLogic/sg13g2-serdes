@@ -74,6 +74,14 @@
     the deck's scope only: it does not enforce `Pad.*` and `LU.*` rules
     (14 rules), so `clean` says nothing about pad spacing, latch-up or
     ESD-structure rules.
+  - Known deck-scope limit (#369): both records are `clean` under the pinned
+    0.9.0 deck, which has no `cont.ongrid.1` rule. Under the
+    `klayout-tools==0.9.2` curated deck they report 8 (`pad_esd`) and 16
+    (`rx_term_pad`) `cont.ongrid.1` markers. All come from the `klt gen
+    res_array` resistor cells (`Rsp`, `Rsn`, `Rtp`, `Rtn`) generated at 0.9.0,
+    whose far-end `Cont` sits 1 nm off the 5 nm grid; the 0.9.2 generator
+    draws it on grid. Cell names, coordinates and attribution:
+    [2026-12-11 record erratum](analog/pads/records/2026-12-11-t024451-9d0c761/record.md#erratum-2026-12-11-369-contongrid1-under-the-092-curated-deck).
   - LVS **not run** (#27).
 - `analog/top/` — analog top `serdes_analog_top` (`tx_top` + `rx_top`: TX/RX
   core cells plus the pad cells), placed only, T1 item 2, Analog column (#113,
