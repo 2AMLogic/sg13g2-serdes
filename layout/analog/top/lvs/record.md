@@ -84,3 +84,18 @@ jq --arg ref "$scratch/removed.cir" '.reference.netlist = $ref' top.request.json
 jq '{status, layout: .device_census.layout.npn13G2,
      reference: .device_census.reference.NPN13G2}' "$scratch/removed.json"
 ```
+
+**Erratum, 2026-12-11 (PR #385).** A rerun after the PMOS and resistor fixes
+also needs to resolve the merged supply, signal and clock nets. The extracted
+net paired with VDD has 25 labels, and four extracted net names contain both
+`clkp` and `clkn`. A clean physical comparison would still leave a grading
+obstacle at klt 0.9.0. Its item 4 grader rejects the 35 unused runset classes
+in `declared_not_recognized` and treats `npn13G2` and `NPN13G2` as different
+device classes.
+To claim `met`, rerun on the corrected assembly and verify signoff with a
+toolchain pin that includes the upstream recognition fix. The byte digest in
+`top.request.sha256` identifies the request used for this comparison. Record
+a new digest alongside the report when rerunning with a changed request.
+[Connectivity follow-up #388](https://github.com/2AMLogic/sg13g2-serdes/issues/388) ·
+[Grader fix #7050](https://github.com/2AMLogic/klayout-tools/pull/7050) ·
+[Correcting PR #385](https://github.com/2AMLogic/sg13g2-serdes/pull/385)

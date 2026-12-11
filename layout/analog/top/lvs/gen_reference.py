@@ -26,9 +26,11 @@ ELEMENT = {
 def spice_cards(path):
     """Join SPICE continuation lines and discard schematic-editor comments."""
     cards = []
-    for line in path.read_text().splitlines():
+    for lineno, line in enumerate(path.read_text().splitlines(), start=1):
         line = line.strip()
         if line.startswith("+"):
+            if not cards:
+                raise ValueError(f"{path}:{lineno}: continuation without a SPICE card")
             cards[-1] += " " + line[1:].strip()
         elif line and not line.startswith("*"):
             cards.append(line)
@@ -75,6 +77,8 @@ def reference():
                         p if p in ("vdd", "vss") else f"{side}_{p}" for p in fields[2:]
                     ]
             lines.append(runset_card(circuit, fields))
+            if fields[0].lower() == ".ends":
+                circuit = None
         lines.append("")
 
     # The PDK defines this one-pin placeholder with no electrical elements
