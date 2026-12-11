@@ -63,7 +63,11 @@ def physical_resistor(t):
 
 
 def finish_resistor(gds, report):
-    """Enclose the klt 0.9.0 stripe and heads as required by the SG13G2 deck."""
+    """Enclose the klt 0.9.0 stripe and heads as required by the SG13G2 deck.
+
+    Works around a klt gap (`res_array` heads, contacts and masks incomplete
+    for the deck): klayout-tools#9799.
+    """
     import klayout.db as kdb
 
     ly = kdb.Layout()
