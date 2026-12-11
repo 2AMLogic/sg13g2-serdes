@@ -140,6 +140,21 @@ by the edit being correct or by the netlist being unchanged.
    #322 covered only the decks, so all six netlist citations still needed
    their own correction. PR #329 appended those Errata for issue #325.
 
+### Citation moves (added 2026-12-11, issue #396)
+
+The same obligation applies when an **evidence key is repointed** and an
+earlier record explicitly claims that key cites it (for example a table row or
+the sentence "This record is cited under `2.analog`"). This holds even when the
+old artifact's bytes are unchanged: the manifest stopped pointing at the
+record, so the record's claim became false. The PR that repoints the key
+appends a dated `Erratum`, in the same PR, to the end of each such record. It
+identifies the key, the new target, and the moving commit or PR, and leaves the
+original text intact. To find the claimants, grep the records for the key
+(`git grep -n 'cited under `2.analog`' -- '*/record.md'`) and compare with the
+record the manifest and envelope `source` now name. Records outside that
+intersection each owe an Erratum. Issue #396 appended the two November
+`layout/analog/top` errata for moves in #139 and #379.
+
 ## Consequences
 
 - `sim/README.md` carries the same rule in one paragraph and links here.
