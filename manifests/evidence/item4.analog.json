@@ -322,7 +322,7 @@
       "sg13_lv_nmos": 43,
       "sg13_lv_pmos": 30,
       "NPN13G2": 81,
-      "IDEAL_RESISTOR": 46,
+      "IDEAL_RESISTOR": 54,
       "CAP_CMIM": 7,
       "DIODEVDD_2KV": 4,
       "DIODEVSS_2KV": 4,
@@ -330,29 +330,29 @@
       "RSIL": 31
     }
   },
-  "mismatch_count": 894,
-  "error_count": 894,
+  "mismatch_count": 910,
+  "error_count": 910,
   "category_counts": {
     "device.property": 24,
-    "device.unmatched": 398,
-    "net.unmatched": 300,
+    "device.unmatched": 406,
+    "net.unmatched": 308,
     "pin.unmatched": 172
   },
   "category_error_counts": {
     "device.property": 24,
-    "device.unmatched": 398,
-    "net.unmatched": 300,
+    "device.unmatched": 406,
+    "net.unmatched": 308,
     "pin.unmatched": 172
   },
   "counts": {
     "nets": {
       "layout": 139,
-      "reference": 169,
+      "reference": 177,
       "matched": 2
     },
     "devices": {
       "layout": 209,
-      "reference": 251,
+      "reference": 259,
       "matched": 7
     },
     "pins": {
@@ -412,7 +412,7 @@
     "klayout_binary": "klayout",
     "netgen_binary": null,
     "layout_sha256": "b82c5c2391cd8c047555835c0bb6165306ece2c04ff706341b618a2cc0805a7b",
-    "reference_sha256": "33eb478bacda87fd5f5cf7eefc4880b96dac117e4230e8b3d3729f60d2ef1a6d",
+    "reference_sha256": "61ab4c4b927ba844664aed4c451231d4540cfb7ab54fb234c678749372668abc",
     "extracted_netlist": null
   },
   "provenance": {
@@ -443,12 +443,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_POST.CCB' (class 'CAP_CMIM') has no counterpart",
+      "description": "reference device 'TX.MUX_MAIN.CCB' (class 'CAP_CMIM') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.MUX_POST.CCB",
+        "reference": "TX.MUX_MAIN.CCB",
         "class": "CAP_CMIM"
       },
       "property": null,
@@ -503,12 +503,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_MAIN.CCB' (class 'CAP_CMIM') has no counterpart",
+      "description": "reference device 'TX.MUX_POST.CCB' (class 'CAP_CMIM') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.MUX_MAIN.CCB",
+        "reference": "TX.MUX_POST.CCB",
         "class": "CAP_CMIM"
       },
       "property": null,
@@ -583,12 +583,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PAD.DH0' (class 'DIODEVDD_2KV') has no counterpart",
+      "description": "reference device 'RX.PAD.DESD_NU' (class 'DIODEVDD_2KV') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PAD.DH0",
+        "reference": "RX.PAD.DESD_NU",
         "class": "DIODEVDD_2KV"
       },
       "property": null,
@@ -603,12 +603,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.PAD.DESD_NU' (class 'DIODEVDD_2KV') has no counterpart",
+      "description": "reference device 'TX.PAD.DH0' (class 'DIODEVDD_2KV') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.PAD.DESD_NU",
+        "reference": "TX.PAD.DH0",
         "class": "DIODEVDD_2KV"
       },
       "property": null,
@@ -663,12 +663,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.PAD.DESD_PD' (class 'DIODEVSS_2KV') has no counterpart",
+      "description": "reference device 'TX.PAD.DL0' (class 'DIODEVSS_2KV') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.PAD.DESD_PD",
+        "reference": "TX.PAD.DL0",
         "class": "DIODEVSS_2KV"
       },
       "property": null,
@@ -703,12 +703,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PAD.DL0' (class 'DIODEVSS_2KV') has no counterpart",
+      "description": "reference device 'RX.PAD.DESD_PD' (class 'DIODEVSS_2KV') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PAD.DL0",
+        "reference": "RX.PAD.DESD_PD",
         "class": "DIODEVSS_2KV"
       },
       "property": null,
@@ -763,12 +763,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E90.TH' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CLK.SQ1' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_E90.TH",
+        "reference": "RX.CLK.SQ1",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -783,12 +783,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E270.TH' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CLK.SI2' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_E270.TH",
+        "reference": "RX.CLK.SI2",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -803,12 +803,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_D180.TH' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CLK.SI1' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_D180.TH",
+        "reference": "RX.CLK.SI1",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -823,52 +823,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E90.TS' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CLK.SQ2' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_E90.TS",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D0.TH' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D0.TH",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D180.TS' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D180.TS",
+        "reference": "RX.CLK.SQ2",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -903,12 +863,132 @@
     {
       "category": "device.unmatched",
       "severity": "error",
+      "description": "reference device 'RX.LAT_D0.TH' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D0.TH",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_E270.TH' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_E270.TH",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
       "description": "reference device 'RX.LAT_E270.TS' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
         "reference": "RX.LAT_E270.TS",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_D180.TH' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D180.TH",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_D180.TS' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D180.TS",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_E90.TH' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_E90.TH",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_E90.TS' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_E90.TS",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -963,26 +1043,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CTLE.LB' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.LB",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'RX.CTLE.LA' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
@@ -1003,12 +1063,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CTLE.FB' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CTLE.LB' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CTLE.FB",
+        "reference": "RX.CTLE.LB",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1043,32 +1103,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CLK.TQ1' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CTLE.FB' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CLK.TQ1",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CLK.TI2' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CLK.TI2",
+        "reference": "RX.CTLE.FB",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1103,6 +1143,26 @@
     {
       "category": "device.unmatched",
       "severity": "error",
+      "description": "reference device 'RX.CLK.TQ1' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CLK.TQ1",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
       "description": "reference device 'RX.CLK.TQ2' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
@@ -1123,12 +1183,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E270.LP' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CLK.TI2' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_E270.LP",
+        "reference": "RX.CLK.TI2",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1143,12 +1203,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CLK.LQ1B' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.LAT_E270.SL' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CLK.LQ1B",
+        "reference": "RX.LAT_E270.SL",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1163,12 +1223,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E90.LP' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.LAT_D0.SL' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_E90.LP",
+        "reference": "RX.LAT_D0.SL",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1183,12 +1243,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E90.LN' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.LAT_D180.SL' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_E90.LN",
+        "reference": "RX.LAT_D180.SL",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1203,12 +1263,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_D180.LN' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.LAT_E90.SL' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_D180.LN",
+        "reference": "RX.LAT_E90.SL",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1223,52 +1283,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_D180.LP' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CLK.LI1B' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_D180.LP",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D0.LP' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D0.LP",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D0.LN' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D0.LN",
+        "reference": "RX.CLK.LI1B",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1323,52 +1343,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CLK.LI1B' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CLK.LQ1B' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CLK.LI1B",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_E270.LN' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_E270.LN",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.A2' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.A2",
+        "reference": "RX.CLK.LQ1B",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1403,52 +1383,192 @@
     {
       "category": "device.unmatched",
       "severity": "error",
+      "description": "reference device 'RX.CTLE.A2' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.A2",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_D0.LN' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D0.LN",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_D180.LP' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D180.LP",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_D0.LP' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D0.LP",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_E270.LP' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_E270.LP",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_E270.LN' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_E270.LN",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_E90.LN' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_E90.LN",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_E90.LP' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_E90.LP",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_D180.LN' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D180.LN",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
       "description": "reference device 'RX.CTLE.T1A' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
         "reference": "RX.CTLE.T1A",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.T1B' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.T1B",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.B1' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.B1",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1483,12 +1603,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CLK.LI2A' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CTLE.B1' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CLK.LI2A",
+        "reference": "RX.CTLE.B1",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1503,32 +1623,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CLK.LI2B' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CTLE.T1B' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CLK.LI2B",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CLK.LQ2B' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CLK.LQ2B",
+        "reference": "RX.CTLE.T1B",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1563,12 +1663,52 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CTLE.A0' (class 'IDEAL_RESISTOR') has no counterpart",
+      "description": "reference device 'RX.CLK.LI2A' (class 'IDEAL_RESISTOR') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CTLE.A0",
+        "reference": "RX.CLK.LI2A",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CLK.LQ2B' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CLK.LQ2B",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CLK.LI2B' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CLK.LI2B",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1589,6 +1729,26 @@
       "device": {
         "layout": null,
         "reference": "RX.CTLE.B0",
+        "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.A0' (class 'IDEAL_RESISTOR') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.A0",
         "class": "IDEAL_RESISTOR"
       },
       "property": null,
@@ -1630,6 +1790,106 @@
         "layout": null,
         "reference": "RX.CTLE.CA",
         "class": "IDEAL_RESISTOR"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.DRV.QP2A' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.DRV.QP2A",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.DRV.QTP1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.DRV.QTP1",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.QB0' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.QB0",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.SPA0' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.SPA0",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.SNA0' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.SNA0",
+        "class": "NPN13G2"
       },
       "property": null,
       "details": null,
@@ -1743,166 +2003,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.DRV.QTP1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.DRV.QTP1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'TX.DRV.QP2A' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.DRV.QP2A",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'TX.DRV.QP2B' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.DRV.QP2B",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'TX.DRV.QTP2' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.DRV.QTP2",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.QA0' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.QA0",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.QB0' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.QB0",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.SPA0' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.SPA0",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.SNA0' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.SNA0",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'RX.CTLE.SPB0' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
@@ -1943,12 +2043,52 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E90.QTH' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.CTLE.QA0' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_E90.QTH",
+        "reference": "RX.CTLE.QA0",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.DRV.QTP2' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.DRV.QTP2",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.DRV.QP2B' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.DRV.QP2B",
         "class": "NPN13G2"
       },
       "property": null,
@@ -1969,286 +2109,6 @@
       "device": {
         "layout": null,
         "reference": "RX.LAT_D180.QS1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D0.QTH' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D0.QTH",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_E270.QS1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_E270.QS1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.SNB1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.SNB1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.SPB1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.SPB1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.SNA1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.SNA1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.SPA1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.SPA1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.QB1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.QB1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_E90.QH1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_E90.QH1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D180.QS2' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D180.QS2",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D180.QH1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D180.QH1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D180.QH2' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D180.QH2",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D180.QTS' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D180.QTS",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_D180.QTH' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_D180.QTH",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_E90.QS1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_E90.QS1",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2303,26 +2163,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E90.QS2' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_E90.QS2",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'TX.MUX_POST.QA2' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
@@ -2363,26 +2203,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E270.QH1' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_E270.QH1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'RX.LAT_D0.QS1' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
@@ -2403,12 +2223,112 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LAT_E90.QH2' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.CTLE.QA1' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LAT_E90.QH2",
+        "reference": "RX.CTLE.QA1",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.QB1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.QB1",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.SPA1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.SPA1",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.SNA1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.SNA1",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.SPB1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.SPB1",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.SNB1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.SNB1",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2449,26 +2369,6 @@
       "device": {
         "layout": null,
         "reference": "RX.LAT_D0.QH1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.LAT_E90.QTS' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.LAT_E90.QTS",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2603,12 +2503,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CLK.QQ1B' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.LAT_D0.QTH' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CLK.QQ1B",
+        "reference": "RX.LAT_D0.QTH",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2623,12 +2523,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CTLE.Q2' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.LAT_E90.QTS' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CTLE.Q2",
+        "reference": "RX.LAT_E90.QTS",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2643,12 +2543,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CTLE.QA1' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.LAT_E90.QH1' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CTLE.QA1",
+        "reference": "RX.LAT_E90.QH1",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2663,52 +2563,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CTLE.Q1' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.LAT_E90.QS2' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CTLE.Q1",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CLK.QQ2B' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CLK.QQ2B",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CLK.QQ2A' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CLK.QQ2A",
+        "reference": "RX.LAT_E90.QS2",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2743,12 +2603,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CLK.QI2B' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.LAT_E90.QS1' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CLK.QI2B",
+        "reference": "RX.LAT_E90.QS1",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2763,12 +2623,72 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CLK.QI2A' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.CLK.QQ2A' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.CLK.QI2A",
+        "reference": "RX.CLK.QQ2A",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_E270.QS1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_E270.QS1",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CLK.QQ1B' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CLK.QQ1B",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CLK.QQ2B' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CLK.QQ2B",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2863,12 +2783,52 @@
     {
       "category": "device.unmatched",
       "severity": "error",
+      "description": "reference device 'RX.CTLE.Q1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.Q1",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
       "description": "reference device 'RX.LAT_E270.QH2' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
         "reference": "RX.LAT_E270.QH2",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_D180.QS2' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D180.QS2",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2903,12 +2863,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PRE_POST.QT' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.LAT_E270.QH1' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PRE_POST.QT",
+        "reference": "RX.LAT_E270.QH1",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2923,12 +2883,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PRE_POST.Q2' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.LAT_D180.QH1' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PRE_POST.Q2",
+        "reference": "RX.LAT_D180.QH1",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2943,12 +2903,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PRE_POST.Q1' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.LAT_D180.QH2' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PRE_POST.Q1",
+        "reference": "RX.LAT_D180.QH2",
         "class": "NPN13G2"
       },
       "property": null,
@@ -2963,12 +2923,152 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PRE_MAIN.QT' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.LAT_E90.QH2' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PRE_MAIN.QT",
+        "reference": "RX.LAT_E90.QH2",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_E90.QTH' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_E90.QTH",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CLK.QI2B' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CLK.QI2B",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_D180.QTS' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D180.QTS",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.LAT_D180.QTH' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.LAT_D180.QTH",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.Q2' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.Q2",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CLK.QI2A' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CLK.QI2A",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.PRE_MAIN.Q1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.PRE_MAIN.Q1",
         "class": "NPN13G2"
       },
       "property": null,
@@ -3003,12 +3103,52 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PRE_MAIN.Q1' (class 'NPN13G2') has no counterpart",
+      "description": "reference device 'RX.CTLE.SNB2' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PRE_MAIN.Q1",
+        "reference": "RX.CTLE.SNB2",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.PRE_POST.Q2' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.PRE_POST.Q2",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'RX.CTLE.SPB2' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "RX.CTLE.SPB2",
         "class": "NPN13G2"
       },
       "property": null,
@@ -3063,46 +3203,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.CTLE.SPB2' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.SPB2",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.CTLE.SNB2' (class 'NPN13G2') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.CTLE.SNB2",
-        "class": "NPN13G2"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'RX.CTLE.QB2' (class 'NPN13G2') has no counterpart",
       "side": "reference",
       "net": null,
@@ -3129,6 +3229,66 @@
       "device": {
         "layout": null,
         "reference": "RX.CTLE.QA2",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.PRE_MAIN.QT' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.PRE_MAIN.QT",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.PRE_POST.Q1' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.PRE_POST.Q1",
+        "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.PRE_POST.QT' (class 'NPN13G2') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.PRE_POST.QT",
         "class": "NPN13G2"
       },
       "property": null,
@@ -3243,52 +3403,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_POST.RFB' (class 'RPPD') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.MUX_POST.RFB",
-        "class": "RPPD"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'TX.MUX_MAIN.RFB' (class 'RPPD') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
         "reference": "TX.MUX_MAIN.RFB",
-        "class": "RPPD"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'TX.MUX_MAIN.RFA' (class 'RPPD') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.MUX_MAIN.RFA",
         "class": "RPPD"
       },
       "property": null,
@@ -3323,13 +3443,13 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.FFE_EN.RB2' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.MUX_POST.RFB' (class 'RPPD') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.FFE_EN.RB2",
-        "class": "RSIL"
+        "reference": "TX.MUX_POST.RFB",
+        "class": "RPPD"
       },
       "property": null,
       "details": null,
@@ -3343,12 +3463,32 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.FFE_EN.RB1' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.MUX_MAIN.RFA' (class 'RPPD') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.FFE_EN.RB1",
+        "reference": "TX.MUX_MAIN.RFA",
+        "class": "RPPD"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.FFE_EN.RB2' (class 'RSIL') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.FFE_EN.RB2",
         "class": "RSIL"
       },
       "property": null,
@@ -3383,32 +3523,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.DRV.REP2' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.FFE_EN.RB1' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.DRV.REP2",
-        "class": "RSIL"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'TX.DRV.REP1' (class 'RSIL') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.DRV.REP1",
+        "reference": "TX.FFE_EN.RB1",
         "class": "RSIL"
       },
       "property": null,
@@ -3443,12 +3563,32 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PAD.RS1' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.DRV.REP1' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PAD.RS1",
+        "reference": "TX.DRV.REP1",
+        "class": "RSIL"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.DRV.REP2' (class 'RSIL') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.DRV.REP2",
         "class": "RSIL"
       },
       "property": null,
@@ -3469,6 +3609,26 @@
       "device": {
         "layout": null,
         "reference": "TX.PAD.RS0",
+        "class": "RSIL"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.PAD.RS1' (class 'RSIL') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.PAD.RS1",
         "class": "RSIL"
       },
       "property": null,
@@ -3523,26 +3683,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PRE_POST.RS' (class 'RSIL') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.PRE_POST.RS",
-        "class": "RSIL"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'TX.PRE_MAIN.RS' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
@@ -3563,12 +3703,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PRE_POST.RE' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.PRE_POST.RS' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PRE_POST.RE",
+        "reference": "TX.PRE_POST.RS",
         "class": "RSIL"
       },
       "property": null,
@@ -3603,12 +3743,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PRE_MAIN.RL2' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.PRE_POST.RE' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PRE_MAIN.RL2",
+        "reference": "TX.PRE_POST.RE",
         "class": "RSIL"
       },
       "property": null,
@@ -3643,12 +3783,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.PRE_POST.RL1' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.MUX_MAIN.RSB' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.PRE_POST.RL1",
+        "reference": "TX.MUX_MAIN.RSB",
         "class": "RSIL"
       },
       "property": null,
@@ -3683,12 +3823,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_MAIN.RSB' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.PRE_POST.RL1' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.MUX_MAIN.RSB",
+        "reference": "TX.PRE_POST.RL1",
         "class": "RSIL"
       },
       "property": null,
@@ -3709,6 +3849,26 @@
       "device": {
         "layout": null,
         "reference": "TX.MUX_MAIN.RSA",
+        "class": "RSIL"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.PRE_MAIN.RL2' (class 'RSIL') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.PRE_MAIN.RL2",
         "class": "RSIL"
       },
       "property": null,
@@ -3763,26 +3923,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_MAIN.RLP' (class 'RSIL') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.MUX_MAIN.RLP",
-        "class": "RSIL"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'TX.MUX_MAIN.RLN' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
@@ -3809,6 +3949,26 @@
       "device": {
         "layout": null,
         "reference": "TX.MUX_POST.RLP",
+        "class": "RSIL"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.MUX_MAIN.RLP' (class 'RSIL') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.MUX_MAIN.RLP",
         "class": "RSIL"
       },
       "property": null,
@@ -3863,12 +4023,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.DRV.RT1' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.DRV.RT2' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.DRV.RT1",
+        "reference": "TX.DRV.RT2",
         "class": "RSIL"
       },
       "property": null,
@@ -3883,12 +4043,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.DRV.RT2' (class 'RSIL') has no counterpart",
+      "description": "reference device 'TX.DRV.RT1' (class 'RSIL') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.DRV.RT2",
+        "reference": "TX.DRV.RT1",
         "class": "RSIL"
       },
       "property": null,
@@ -4443,12 +4603,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LVL_D180.MP1' (class 'sg13_lv_pmos') has no counterpart",
+      "description": "reference device 'RX.LVL_E270.MPI2' (class 'sg13_lv_pmos') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LVL_D180.MP1",
+        "reference": "RX.LVL_E270.MPI2",
         "class": "sg13_lv_pmos"
       },
       "property": null,
@@ -4463,12 +4623,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'RX.LVL_E270.MPI2' (class 'sg13_lv_pmos') has no counterpart",
+      "description": "reference device 'RX.LVL_D180.MP1' (class 'sg13_lv_pmos') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "RX.LVL_E270.MPI2",
+        "reference": "RX.LVL_D180.MP1",
         "class": "sg13_lv_pmos"
       },
       "property": null,
@@ -4643,32 +4803,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_POST.MP1B' (class 'sg13_lv_pmos') has no counterpart",
+      "description": "reference device 'TX.MUX_MAIN.MP1A' (class 'sg13_lv_pmos') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.MUX_POST.MP1B",
-        "class": "sg13_lv_pmos"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'TX.MUX_POST.MP1A' (class 'sg13_lv_pmos') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "TX.MUX_POST.MP1A",
+        "reference": "TX.MUX_MAIN.MP1A",
         "class": "sg13_lv_pmos"
       },
       "property": null,
@@ -4703,12 +4843,32 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_MAIN.MP1A' (class 'sg13_lv_pmos') has no counterpart",
+      "description": "reference device 'TX.MUX_POST.MP1B' (class 'sg13_lv_pmos') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.MUX_MAIN.MP1A",
+        "reference": "TX.MUX_POST.MP1B",
+        "class": "sg13_lv_pmos"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "reference device 'TX.MUX_POST.MP1A' (class 'sg13_lv_pmos') has no counterpart",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": "TX.MUX_POST.MP1A",
         "class": "sg13_lv_pmos"
       },
       "property": null,
@@ -4763,12 +4923,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_MAIN.MP2B' (class 'sg13_lv_pmos') has no counterpart",
+      "description": "reference device 'TX.MUX_POST.MP2A' (class 'sg13_lv_pmos') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.MUX_MAIN.MP2B",
+        "reference": "TX.MUX_POST.MP2A",
         "class": "sg13_lv_pmos"
       },
       "property": null,
@@ -4783,12 +4943,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_POST.MP2A' (class 'sg13_lv_pmos') has no counterpart",
+      "description": "reference device 'TX.MUX_POST.MP2B' (class 'sg13_lv_pmos') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.MUX_POST.MP2A",
+        "reference": "TX.MUX_POST.MP2B",
         "class": "sg13_lv_pmos"
       },
       "property": null,
@@ -4823,12 +4983,12 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'TX.MUX_POST.MP2B' (class 'sg13_lv_pmos') has no counterpart",
+      "description": "reference device 'TX.MUX_MAIN.MP2B' (class 'sg13_lv_pmos') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
-        "reference": "TX.MUX_POST.MP2B",
+        "reference": "TX.MUX_MAIN.MP2B",
         "class": "sg13_lv_pmos"
       },
       "property": null,
@@ -9375,6 +9535,82 @@
     {
       "category": "net.unmatched",
       "severity": "error",
+      "description": "reference net 'RX.CLK.VI1' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "RX.CLK.VI1"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'RX.CLK.VI2' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "RX.CLK.VI2"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'RX.CLK.VQ1' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "RX.CLK.VQ1"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'RX.CLK.VQ2' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "RX.CLK.VQ2"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
       "description": "reference net 'RX.CTLE.CA0' has no counterpart",
       "side": "reference",
       "net": {
@@ -9869,6 +10105,25 @@
     {
       "category": "net.unmatched",
       "severity": "error",
+      "description": "reference net 'RX.LAT_D0.VL' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "RX.LAT_D0.VL"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
       "description": "reference net 'RX.LAT_D180.EH' has no counterpart",
       "side": "reference",
       "net": {
@@ -9931,6 +10186,25 @@
       "net": {
         "layout": null,
         "reference": "RX.LAT_D180.ETS"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'RX.LAT_D180.VL' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "RX.LAT_D180.VL"
       },
       "device": null,
       "property": null,
@@ -10021,6 +10295,25 @@
     {
       "category": "net.unmatched",
       "severity": "error",
+      "description": "reference net 'RX.LAT_E270.VL' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "RX.LAT_E270.VL"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
       "description": "reference net 'RX.LAT_E90.EH' has no counterpart",
       "side": "reference",
       "net": {
@@ -10083,6 +10376,25 @@
       "net": {
         "layout": null,
         "reference": "RX.LAT_E90.ETS"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'RX.LAT_E90.VL' has no counterpart",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "RX.LAT_E90.VL"
       },
       "device": null,
       "property": null,

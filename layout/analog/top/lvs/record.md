@@ -109,3 +109,15 @@ unmatched pins, and analog item 4 remains unmet. The request, its SHA-256
 and the [current report](../../../../manifests/evidence/item4.analog.json)
 identify the new GDS. The 77 `rsil` and five `rppd` in the table above
 belong to the [preceding comparison](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json).
+
+**Erratum, 2026-12-11 (PR #268).** Regenerating the TX/RX reference adds
+four 5 Ω clock-buffer returns (`Rsi1`, `Rsi2`, `Rsq1`, `Rsq2`) and one 95 Ω
+return (`Rsl`) in each of the four latch instances. The reference now has
+54 ideal resistors (previously 46). The pinned foundry runset compared it
+against the same [routed GDS](../records/2026-12-11-t055719-ead173a/record.md)
+and reported `mismatch` (exit 3). Seven layout devices matched out of 209
+extracted and 259 reference devices. The run reported 308 unmatched nets
+and 172 unmatched pins. Analog item 4 remains unmet.
+[Updated LVS report](../../../../manifests/evidence/item4.analog.json) ·
+[PR #387 comparison](https://github.com/2AMLogic/sg13g2-serdes/blob/b7e0c24936c5c4dc4a8f33cff52972fd92b27c25/manifests/evidence/item4.analog.json) ·
+[RX layout follow-up #278](https://github.com/2AMLogic/sg13g2-serdes/issues/278)

@@ -175,23 +175,27 @@ QSnb2 outn c2b cb2 vss npn13G2 Nx=4 we=0.07u le=0.90u
 QQi1a min ck0 ti1 vss npn13G2 Nx=2 we=0.07u le=0.90u
 QQi1b mip ck180 ti1 vss npn13G2 Nx=2 we=0.07u le=0.90u
 Rti1 ti1 vss 85 m=1 MODEL=ideal_resistor R=85
-RLi1a vdd min 100 m=1 MODEL=ideal_resistor R=100
-RLi1b vdd mip 100 m=1 MODEL=ideal_resistor R=100
+Rsi1 vdd vi1 5 m=1 MODEL=ideal_resistor R=5
+RLi1a vi1 min 100 m=1 MODEL=ideal_resistor R=100
+RLi1b vi1 mip 100 m=1 MODEL=ideal_resistor R=100
 QQi2a b180 min ti2 vss npn13G2 Nx=2 we=0.07u le=0.90u
 QQi2b b0 mip ti2 vss npn13G2 Nx=2 we=0.07u le=0.90u
 Rti2 ti2 vss 85 m=1 MODEL=ideal_resistor R=85
-RLi2a vdd b180 225 m=1 MODEL=ideal_resistor R=225
-RLi2b vdd b0 225 m=1 MODEL=ideal_resistor R=225
+Rsi2 vdd vi2 5 m=1 MODEL=ideal_resistor R=5
+RLi2a vi2 b180 225 m=1 MODEL=ideal_resistor R=225
+RLi2b vi2 b0 225 m=1 MODEL=ideal_resistor R=225
 QQq1a mqn ck90 tq1 vss npn13G2 Nx=2 we=0.07u le=0.90u
 QQq1b mqp ck270 tq1 vss npn13G2 Nx=2 we=0.07u le=0.90u
 Rtq1 tq1 vss 85 m=1 MODEL=ideal_resistor R=85
-RLq1a vdd mqn 100 m=1 MODEL=ideal_resistor R=100
-RLq1b vdd mqp 100 m=1 MODEL=ideal_resistor R=100
+Rsq1 vdd vq1 5 m=1 MODEL=ideal_resistor R=5
+RLq1a vq1 mqn 100 m=1 MODEL=ideal_resistor R=100
+RLq1b vq1 mqp 100 m=1 MODEL=ideal_resistor R=100
 QQq2a b270 mqn tq2 vss npn13G2 Nx=2 we=0.07u le=0.90u
 QQq2b b90 mqp tq2 vss npn13G2 Nx=2 we=0.07u le=0.90u
 Rtq2 tq2 vss 85 m=1 MODEL=ideal_resistor R=85
-RLq2a vdd b270 225 m=1 MODEL=ideal_resistor R=225
-RLq2b vdd b90 225 m=1 MODEL=ideal_resistor R=225
+Rsq2 vdd vq2 5 m=1 MODEL=ideal_resistor R=5
+RLq2a vq2 b270 225 m=1 MODEL=ideal_resistor R=225
+RLq2b vq2 b90 225 m=1 MODEL=ideal_resistor R=225
 .ends
 .subckt latch_cml dp dn clkp clkn vdd vss qp qn
 QQs1 qn dp es vss npn13G2 Nx=2 we=0.07u le=0.90u
@@ -202,8 +206,9 @@ QQts es clkp ets vss npn13G2 Nx=2 we=0.07u le=0.90u
 QQth eh clkn eth vss npn13G2 Nx=2 we=0.07u le=0.90u
 Rts ets vss 40 m=1 MODEL=ideal_resistor R=40
 Rth eth vss 40 m=1 MODEL=ideal_resistor R=40
-RLp vdd qp 100 m=1 MODEL=ideal_resistor R=100
-RLn vdd qn 100 m=1 MODEL=ideal_resistor R=100
+Rsl vdd vl 95 m=1 MODEL=ideal_resistor R=95
+RLp vl qp 180 m=1 MODEL=ideal_resistor R=180
+RLn vl qn 180 m=1 MODEL=ideal_resistor R=180
 .ends
 .subckt lvl_cml2cmos ip in vdd vss op
 MMn1 x ip tl vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
