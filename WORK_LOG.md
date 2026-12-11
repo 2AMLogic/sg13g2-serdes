@@ -4,8 +4,19 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-11
+
+- **PR #371**: docs(layout): record routed pad capacitance with and without bondpads
+- **PR #367**: feat(layout): route the pad_esd rails and rx_term_pad nets
+- **Issue #370** (closed): layout/README + pads record: carry the routed padp capacitance, retire the unrouted 70.66 fF headline
+
 ### 2026-12-10
 
+- **PR #366**: feat(layout): route and verify all 31 RX CTLE nets
+- **PR #365**: fix(layout): draw a substrate tie's pSD 0.03 um outside its Activ
+- **PR #364**: fix(scripts): name digital and analog records by generation order
+- **Issue #359** (closed): layout/analog: body-tie straps break two foundry rules the curated deck does not check (pSD.c1, Cnt.g2) in every routed analog cell
+- **Issue #361** (closed): latest_record_dir selects by name, but five record writers still name records <date>-<sha>: a same-day regeneration can keep CI attesting the older record
 - **PR #360**: feat(rx): route clk_buf_quad from an explicit plan; DRC evidence in a new RX record
 - **PR #358**: feat(rx): route latch_cml from an explicit plan; DRC evidence in a new RX record
 - **PR #357**: feat(tx): route mux2to1_cml from an explicit plan; DRC evidence in a new TX record
