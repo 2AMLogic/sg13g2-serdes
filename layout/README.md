@@ -90,8 +90,9 @@
   `vdd` and `vss` are shared. TX and RX pad ports remain distinct.
   `regen.sh` writes a dated, append-only record and checks the saved GDS
   against both SPICE hierarchies for opens and shorts. This is metal connectivity,
-  not a DRC, LVS, extraction, capacitance or 5 GHz result. The existing
-  `2.analog` attestation still points at the historical placed-only record.
+  not a DRC, LVS, extraction, capacitance or 5 GHz result. The `2.analog`
+  attestation (`manifests/evidence/item2.analog-top.json`) is bound to the
+  newest record's stream.
 - `analog/tx/` — analog layout of the TX CML core cells (`bias`, `ffe_en`,
   `mux2to1_cml`, `predriver`, `driver_ffe`, `tx_lvl_cml2cmos`), T1 item 2,
   Analog column. `gen_tx_core.py` builds one GDS per subckt (cell name = subckt
