@@ -24,3 +24,12 @@ The saved-stream check found one metal component per net: 34 on 34 TX nets, 35 o
 ## LVS
 
 The foundry runset reports **mismatch** on the whole partition, as before. Analog item 4 stays unmet and is tracked in #128. After the runset's default simplification the layout and the reference both hold 30 `sg13_lv_pmos` and 43 `sg13_lv_nmos`. The layout also holds 81 `npn13G2`, 65 `rsil`, 17 `rppd`, 7 `cap_cmim` and 4 + 4 ESD diodes. The reference lists 5 `RPPD`, 31 `RSIL` and 46 `IDEAL_RESISTOR`, so the resistor counts differ between layout and reference. The resistor sizing is tracked in #383 and the extracted net aliases in #388. The [LVS record](../../lvs/record.md) has the request history.
+
+## DRC addendum (#389)
+
+The [DRC report](drc.json) records 13 unwaived markers on the GDS identified
+above. The curated SG13G2 deck (klayout-tools 0.9.0, KLayout 0.30.14) found
+eight `topmetal1.width.1` markers, four in each of the two TX mux capacitor
+cores, four `metal2.space.1` markers in `lvl_cml2cmos`, and one
+`metal3.space.1` marker in `tx_lvl_cml2cmos`. PR #392 pins this report and
+the GDS SHA-256 for `3.analog`, which grades `unmet`.

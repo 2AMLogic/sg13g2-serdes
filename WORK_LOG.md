@@ -6,6 +6,14 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-11
 
+- **PR #391**: fix(layout): restore PMOS implants and verify all 30 routed devices
+- **PR #387**: fix(layout): size and verify routed RX core resistors
+- **PR #385**: test(layout): record foundry LVS on the routed analog partition
+- **PR #384**: fix(sim): use extracted RX pad capacitances for R9
+- **Issue #382** (closed): fix(layout): restore the PMOS implant in the routed analog partition
+- **Issue #383** (closed): fix(layout): size RX core resistors from their schematic values
+- **Issue #143** (closed): Re-point R9 rx-term-pad bench to the extracted RX pad model (after rx_term_pad routing)
+- **Issue #127** (closed): T1 item 2 follow-up (layout, analog): route the placed analog cells so they can be LVS-checked
 - **PR #381**: fix(layout): fail foundry DRC on any main-table violation
 - **Issue #380** (closed): layout/analog: analog-foundry-drc.sh gates only pSD.c1/Cnt.g2, so an LU.b or offgrid regression cannot fail the script
 - **PR #373**: test(layout): bind the pad probe set to the netlist nets

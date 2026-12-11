@@ -143,3 +143,7 @@ comparison still reports `mismatch` (exit 3), so analog item 4 remains unmet
 17 `rppd`. The digests in the two errata above, `d2d3a812…` and `29d6dc17…`,
 identify intermediate requests that this merge replaced; the PR #387 erratum's
 figures describe its own assembly, which had no PMOS implants.
+
+**Follow-up, 2026-12-11 (PR #390, issue #388).** In the comparison before the
+RX resistor update, the merged supply group follows from the unrecognised
+PMOS (#382) and the clock groups are schematic aliases. [Merged-label trace](merged-nets.md)

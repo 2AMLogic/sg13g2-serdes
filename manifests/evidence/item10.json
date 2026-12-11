@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 36/36 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 37/37 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 36,
-    "passed_count": 36,
+    "check_count": 37,
+    "passed_count": 37,
     "checks": [
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:c4d7e26908e909a282c8566f227d116c04b32a196cc799239511cb6e6ee3b704"
+        "content_hash": "sha256:56cd7ed9eb7a583d9c0ca7e30c64c248c638522552e8c9adb588d12b014ec8cd"
       },
       {
         "check": "present",
@@ -130,6 +130,13 @@
         "path": "scripts/test-analog-lvs-verdict.sh",
         "passed": true,
         "content_hash": "sha256:de95c02a45451a11213fcc3882ae5e64fa8fefe00056dc1e14031b20c6035fad"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "scripts/test-analog-top-drc-fresh.sh",
+        "passed": true,
+        "content_hash": "sha256:f330c03a0e088ccab0cb1a835fee0604d52cb8ec4e4eb13fd49a325b055db9b4"
       },
       {
         "check": "present",
@@ -296,7 +303,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:47e597bf0b94eb94acf5a6ea4a2962eb978755a7e8680c7bf0488e9ee21aaf57"
+      "content_hash": "sha256:5f9ae1110a6738a83274f99490616ede1a1ebefefdd0e9b2a801ec2b98e00341"
     }
   }
 }

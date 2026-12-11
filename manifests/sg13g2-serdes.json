@@ -12,7 +12,7 @@
     },
     "10": {
       "file": "manifests/evidence/item10.json",
-      "content_hash": "sha256:47e597bf0b94eb94acf5a6ea4a2962eb978755a7e8680c7bf0488e9ee21aaf57"
+      "content_hash": "sha256:5f9ae1110a6738a83274f99490616ede1a1ebefefdd0e9b2a801ec2b98e00341"
     },
     "2.digital": {
       "file": "manifests/evidence/item2.json",
@@ -27,8 +27,8 @@
       "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
     },
     "3.analog": {
-      "file": "layout/analog/top/records/2026-11-12-0193777/drc.json",
-      "content_hash": "sha256:17f981b294eb2daf015fc7abe249d07680a65c73c619aa57f2565aee2856985e"
+      "file": "layout/analog/top/records/2026-12-11-t071750-69fc7eb/drc.json",
+      "content_hash": "sha256:6db85ac894c766cc74b66d411c830eaedd1a775faa1203a6a0884cf7ac3f579f"
     },
     "4.digital": {
       "file": "manifests/evidence/item4.json",
