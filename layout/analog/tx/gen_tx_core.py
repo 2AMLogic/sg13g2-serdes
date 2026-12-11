@@ -264,7 +264,7 @@ def build_ffe_en_routed(subs, out, klt):
     os.makedirs(work, exist_ok=True)
     reports, blocks, order, orient = {}, [], [], {}
     for d in spec["devs"]:
-        gen, params = gen_params(d)
+        gen, params = gen_params(d, snap_resistor_length=True)
         gds = os.path.join(work, f"{d['name']}.gds")
         rep = run_klt(["klt", "gen", gen, "--params", json.dumps(params),
                        "--cell-name", f"{cell}_{d['name']}", "-o", gds, "--format", "json"])
@@ -687,7 +687,7 @@ def build_mux_routed(subs, out, klt):
         pl.dev(f"XQ{s}2")
         pl.dev(f"XRs{s}", orient="mirror_y")
     for n in ("XRLn", "XRLp", "XRSm"):
-        pl.dev(n, orient="mirror_x")
+        pl.dev(n, orient="mirror_x", snap_resistor_length=n == "XRSm")
     pl.ties(well=True)
     pl.well_tie("TIE_VDD_B")
     rep = pl.reports

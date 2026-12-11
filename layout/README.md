@@ -146,11 +146,10 @@ with the subckt's port set — both supplies included — anchored, and scratch
 negative controls (removed devices; a routing plane erased) yielding
 `mismatch`. The TX requests also
 compare the drawn resistor's W and L (`options.compare_parameters`; `ffe_en`
-adds `options.parameter_tolerance: 0.00002` for the 4 nm grid-snap shortfall of
-its 8-segment `rsil`). The resistance itself is not compared, and
-`combine_devices`' series fold is disclosed in the report
-(`device.series_fold_offset_absorbed`): read the TX record before quoting a
-resistor value. `scripts/analog-lvs-regen.sh` writes the DRC+LVS evidence
+adds `options.parameter_tolerance: 0.000071` for the 20 nm total increase from
+rounding its eight `rsil` segments up to the foundry's 5 nm grid). For resistance,
+see the TX record and the report's series-fold disclosure
+(`device.series_fold_offset_absorbed`). `scripts/analog-lvs-regen.sh` writes the DRC+LVS evidence
 into the newest record of each partition (`scripts/analog-lvs-regen.sh tx`
 or `rx` regenerates one partition; a partition already carrying valid evidence
 is validated and skipped, never rewritten); `scripts/check-analog-lvs-fresh.sh`

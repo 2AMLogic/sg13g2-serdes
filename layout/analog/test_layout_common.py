@@ -260,6 +260,17 @@ def test_snap_up_to_drawing_grid():
         assert lc.snap_up_to_drawing_grid(snapped) == snapped
 
 
+def test_resistor_segments_on_drawing_grid():
+    for length, segments, drawn_length in (("285.7u", 8, 35.715), ("9.143u", 1, 9.145)):
+        device = {"model": "rsil", "kv": {"l": length, "w": "2u"}}
+        generator, params = lc.gen_params(device, snap_resistor_length=True)
+        assert generator == "res_array"
+        assert params["length_um"] == drawn_length
+        assert params["width_um"] == 2.0
+        assert params["num"] == segments
+        assert lc.gen_params(device)[1]["length_um"] == lc.um(length) / segments
+
+
 def test_oriented_pin_and_bbox():
     """A block the plan mirrors or rotates (gen-compose `blocks[].orientation`)
     has its ports and bbox flipped about its own local origin before the

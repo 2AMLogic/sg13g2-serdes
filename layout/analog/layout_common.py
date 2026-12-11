@@ -980,7 +980,7 @@ def parse(path):
     return subs
 
 
-def gen_params(d):
+def gen_params(d, *, snap_resistor_length=False):
     kv, m = d["kv"], d["model"]
     if m in ("sg13_lv_nmos", "sg13_lv_pmos"):
         ng = int(kv.get("ng", 1))
@@ -990,7 +990,11 @@ def gen_params(d):
     if m in ("rsil", "rppd"):
         total, w = um(kv["l"]), um(kv["w"])
         n = max(1, math.ceil(total / 40.0))
-        return "res_array", {"length_um": total / n, "width_um": w, "num": n, "dummy": 0, "rows": n,
+        length = total / n
+        if snap_resistor_length:
+            # klt 0.9.0 snaps these bodies to 1 nm. The foundry requires 5 nm.
+            length = snap_up_to_drawing_grid(length)
+        return "res_array", {"length_um": length, "width_um": w, "num": n, "dummy": 0, "rows": n,
                              "series": n > 1, "snap": True,
                              # res_array has no rsil flavour on sg13g2 (generic/rhigh/rppd): rsil
                              # bodies are drawn as the generic poly flavour (tool gap, see PR).
@@ -1020,10 +1024,10 @@ class Plan:
         os.makedirs(self.work, exist_ok=True)
         self.reports, self.blocks, self.order, self.origins, self.orient = {}, [], [], {}, {}
 
-    def dev(self, name, orient=None, north=(), south=()):
+    def dev(self, name, orient=None, north=(), south=(), *, snap_resistor_length=False):
         """`klt gen` device `name` of the subckt (an HBT with its bridges)."""
         d = next(d for d in self.spec["devs"] if d["name"] == name)
-        gen, params = gen_params(d)
+        gen, params = gen_params(d, snap_resistor_length=snap_resistor_length)
         gds = os.path.join(self.work, f"{name}.gds")
         rep = run_klt(["klt", "gen", gen, "--pdk", "ihp-sg13g2", "--params", json.dumps(params),
                        "--cell-name", f"{self.cell}_{name}", "-o", gds, "--format", "json"])
