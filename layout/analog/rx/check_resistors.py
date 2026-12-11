@@ -11,13 +11,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-import klayout.db as kdb
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_rx_cells import CELLS, NETLIST, PDK, parse_subckts
 from layout_common import SG13G2_METALS, um
 from rx_resistors import PAD_REL_TOL, RESISTOR_REL_TOL, physical_resistor
-from top.gen_analog_top import LOCAL_LABEL, LVS_TEXT
 
 
 ASSEMBLY = "serdes_analog_top"
@@ -69,6 +66,11 @@ def require_distinct_core_nets(ends):
 
 def leaf_stream(layout, name, stream, work):
     """Expose the assembly's local net names only in the leaf being extracted."""
+    # Deferred: both modules need klayout, and the harness self-test imports
+    # this module without the PDK environment.
+    import klayout.db as kdb
+    from top.gen_analog_top import LOCAL_LABEL, LVS_TEXT
+
     leaf = layout.cell(name)
     if leaf is None:
         raise ValueError(f"{stream}: missing resistor-bearing cell {name}")
@@ -149,6 +151,8 @@ def check(stream, scope="core"):
     tolerance = PAD_REL_TOL if pad else RESISTOR_REL_TOL
     netlist = parse_subckts(NETLIST)
     tech = Path(os.environ["PDK_ROOT"]).resolve() / PDK / "libs.tech"
+    import klayout.db as kdb
+
     layout = kdb.Layout()
     layout.read(str(stream))
     rows = []
