@@ -83,11 +83,15 @@
     draws it on grid. Cell names, coordinates and attribution:
     [2026-12-11 record erratum](analog/pads/records/2026-12-11-t024451-9d0c761/record.md#erratum-2026-12-11-369-contongrid1-under-the-092-curated-deck).
   - LVS **not run** (#27).
-- `analog/top/` — analog top `serdes_analog_top` (`tx_top` + `rx_top`: TX/RX
-  core cells plus the pad cells), placed only, T1 item 2, Analog column (#113,
-  part of #24). `gen_analog_top.py` reads the newest `tx`/`rx`/`pads` records;
-  `regen.sh` writes a new dated, append-only record. Evidence:
-  `manifests/evidence/item2.analog-top.json`, cited as `2.analog`.
+- `analog/top/` — routed analog assembly `serdes_analog_top` (`tx_top`
+  and `rx_top`, including their pad cells). `gen_analog_top.py` places one
+  instance per SPICE call using the newest `tx`/`rx`/`pads` records and
+  connects the core-to-pad nets on Metal4/Metal5. At the assembly level, only
+  `vdd` and `vss` are shared. TX and RX pad ports remain distinct.
+  `regen.sh` writes a dated, append-only record and checks the saved GDS
+  against both SPICE hierarchies for opens and shorts. This is metal connectivity,
+  not a DRC, LVS, extraction, capacitance or 5 GHz result. The existing
+  `2.analog` attestation still points at the historical placed-only record.
 - `analog/tx/` — analog layout of the TX CML core cells (`bias`, `ffe_en`,
   `mux2to1_cml`, `predriver`, `driver_ffe`, `tx_lvl_cml2cmos`), T1 item 2,
   Analog column. `gen_tx_core.py` builds one GDS per subckt (cell name = subckt
@@ -320,7 +324,7 @@ The table is partition-level only (the digital and analog-top GDS): per-cell rep
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog** is `clean` on the same terms, but the top is placed only (devices placed and labelled, routing partial or absent), so it says only "no violations in the geometry that exists, under this deck". It does not claim routed, LVS-clean (#27) or extractable. This November top record predates the per-cell RX routing described above.
+**Analog** is `clean` on the same terms, but that November report covers the placed-only top (devices placed and labelled, routing partial or absent). It predates the per-cell RX routing and the new top interconnect, so its verdict does not carry over to the routed assembly. It does not claim LVS-clean (#27) or extractable.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).
