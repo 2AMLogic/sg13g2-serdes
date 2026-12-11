@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/bench/benches.json",
         "passed": true,
-        "content_hash": "sha256:868c54b848eaf1884df59e47641f7f9e0eb6d718f9de17bd509462527135f234"
+        "content_hash": "sha256:dbdbe055f0ab5bb3871507af388d0cd0059efebd1e4610f884cedd2fa800d56a"
       },
       {
         "check": "present",

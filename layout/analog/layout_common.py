@@ -11,6 +11,7 @@ The body-tie straps (issue #199) and the composed-route plan helpers below are
 shared by the RX and TX per-cell routed generators.
 """
 import json
+import math
 import os
 import re
 import subprocess
@@ -34,18 +35,29 @@ _UM_SCALE = {"u": 1.0, "n": 1e-3, "m": 1e3, "": 1e6}   # suffix -> um per unit; 
 # tap_nplus nSD (7,0) on Activ inside an NWell is a well tie. These helpers
 # draw that geometry directly, on-grid, sized from the same curated-deck rules
 # `klt drc --deck sg13g2` checks.
+#
+# The curated deck does not check the implant against the diffusion it marks
+# (pSD.c1 / Cnt.g2 are among its "not transcribed" rules,
+# 2AMLogic/klayout-tools#7640), so a substrate strap drawn with its pSD
+# coincident with the Activ is `clean` there and fails both rules under the
+# foundry's own deck, IHP-Open-PDK v0.3.0 `run_drc.py` (issue #359). The strap
+# is sized from both decks, and the routed cells are run through the foundry
+# deck as well (scripts/analog-foundry-drc.sh).
 # ---------------------------------------------------------------------------
 DBU = 1000                                    # dbu per um (klt sg13g2 deck)
 L_ACTIV, L_CONT = (1, 0), (6, 0)
 L_PSD, L_NSD, L_NWELL = (14, 0), (7, 0), (31, 0)
 L_M1, L_M1_LBL = (8, 0), (8, 25)
-# Curated-deck rule floors (klayout_tools.decks.sg13g2.DECK at klt 0.9.0),
-# in um. The tie geometry is sized from these so `klt drc` sees legal shapes
-# by construction rather than by luck.
+# Rule floors in um. The tie geometry is sized from these so each deck sees
+# legal shapes by construction rather than by luck: the curated deck's
+# (klayout_tools.decks.sg13g2.DECK at klt 0.9.0) and, where it transcribes no
+# rule, the foundry deck's (IHP-Open-PDK v0.3.0 rule_decks/feol).
 R_CONT = 0.16              # cont.width.1: fixed square
 R_CONT_S = 0.18
 R_ACTIV_ENC_CONT = 0.07
 R_NWELL_ENC_NACT = 0.24    # nwell.enclosing.nactiv.1 (well tie)
+R_PSD_ENC_PACT = 0.03      # foundry pSD.c1: pSD enclosure of P+Activ in PWell (the foundry ptap's own value)
+R_PSD_ENC_CONT = 0.09      # foundry Cnt.g2: pSD overlap of Cont on pSD-Activ
 
 
 def _g(v):
@@ -58,11 +70,21 @@ def _d(v):
     return int(round(_g(v) * DBU))
 
 
+def snap_up_to_drawing_grid(coordinate_um):
+    """Round a placement coordinate up to the SG13G2 5 nm grid."""
+    ticks_per_um = DBU // 5
+    ticks = round(coordinate_um * ticks_per_um)
+    snapped_um = ticks / ticks_per_um
+    return snapped_um if snapped_um >= coordinate_um else (ticks + 1) / ticks_per_um
+
+
 def draw_tie_strap(ly, cell, kind, x0, y0, w, h, net, port_name):
     """Draw one body-tie strap into `cell` (a klayout.db layout, um coords).
 
-    kind "sub": Activ + pSD + Cont + Metal1 -- a substrate tie; the caller
-    must keep it outside every NWell (asserted later on the composed layout).
+    kind "sub": Activ + pSD + Cont + Metal1 -- a substrate tie, its pSD the
+    Activ box enlarged by R_PSD_ENC_PACT (the foundry pSD.c1 floor, which the
+    curated deck does not check); the caller must keep it outside every NWell
+    (asserted later on the composed layout).
     kind "well": Activ + nSD inside its own NWell + Cont + Metal1 -- a well
     tie; the caller merges this NWell with the pfet wells (overlay_nwell_merge).
 
@@ -78,14 +100,19 @@ def draw_tie_strap(ly, cell, kind, x0, y0, w, h, net, port_name):
         ("act", L_ACTIV), ("psd", L_PSD), ("nsd", L_NSD), ("nw", L_NWELL),
         ("cont", L_CONT), ("m1", L_M1), ("lbl", L_M1_LBL))}
     cell.shapes(lay["act"]).insert(act)
-    cell.shapes(lay["psd" if kind == "sub" else "nsd"]).insert(act)
-    if kind == "well":
+    if kind == "sub":
+        e = _d(R_PSD_ENC_PACT)
+        cell.shapes(lay["psd"]).insert(act.enlarged(e, e))
+    else:
+        cell.shapes(lay["nsd"]).insert(act)
         m = _g(R_NWELL_ENC_NACT + 0.01)
         cell.shapes(lay["nw"]).insert(act.enlarged(_d(m), _d(m)))
-    # Contact centres, one grid step inside the 0.07 um Activ enclosure floor
-    # on both ends, so the 10 nm snap can never shave the enclosure below it
-    # (activ.enclosing.cont.1; the first scratch build stuck out 10 nm).
-    m = R_ACTIV_ENC_CONT + 0.01
+    # Contact centres, one grid step inside the stricter of the two enclosure
+    # floors on both ends -- Activ around the Cont (activ.enclosing.cont.1,
+    # 0.07 um) and pSD around the Cont (foundry Cnt.g2, 0.09 um less the pSD
+    # overhang) -- so the 10 nm snap can never shave an enclosure below its
+    # floor (the first scratch build stuck out 10 nm).
+    m = max(R_ACTIV_ENC_CONT, R_PSD_ENC_CONT - R_PSD_ENC_PACT) + 0.01
     n = max(1, min(int((h - 2 * m - R_CONT) / (R_CONT + R_CONT_S + 0.02)) + 1, 12))
     if n > 1:
         step = (h - 2 * m - R_CONT) / (n - 1)
@@ -116,28 +143,27 @@ def write_tie_block(path, cell_name, kind, w, h, net, port_name="TAP"):
     return port
 
 
-def default_tie_blocks(work, cell, well=True):
+def default_tie_blocks(work, cell, well=True, *, extra_substrate_ties=()):
     """The body-tie straps a routed cell carries, as gen-compose blocks.
 
     With well=True (a cell with pfets): tie_vdd.gds (well tie, 1.5 x 3.0 um,
     net vdd) and tie_vss.gds (substrate tie, 1.5 x 2.5 um, net vss) under
     `work`. With well=False (a cell without an NWell, the HBT-only cells): the
-    substrate tie alone -- a well tie there would be an NWell with no pfet in
-    it. -> (blocks, order): the `blocks[].cell` entries and their ids, for the
-    caller to extend its device blocks and placement order with.
+    substrate tie alone by default. Each extra substrate tie id gets its own
+    block with the same geometry. Returns the blocks and their placement order.
     """
-    vss_gds = os.path.join(work, "tie_vss.gds")
-    tie_vss_port = write_tie_block(vss_gds, f"{cell}_tie_vss", "sub", 1.5, 2.5, "vss")
-    blocks = [{"id": "TIE_VSS", "cell": {"gds_path": vss_gds, "cell_name": f"{cell}_tie_vss",
-                                         "ports": [tie_vss_port]}}]
-    order = ["TIE_VSS"]
+    blocks = []
+    for name in ("TIE_VSS", *extra_substrate_ties):
+        gds = os.path.join(work, f"{name.lower()}.gds")
+        cell_name = f"{cell}_{name.lower()}"
+        port = write_tie_block(gds, cell_name, "sub", 1.5, 2.5, "vss")
+        blocks.append({"id": name, "cell": {"gds_path": gds, "cell_name": cell_name, "ports": [port]}})
     if well:
         vdd_gds = os.path.join(work, "tie_vdd.gds")
         tie_vdd_port = write_tie_block(vdd_gds, f"{cell}_tie_vdd", "well", 1.5, 3.0, "vdd")
         blocks.insert(0, {"id": "TIE_VDD", "cell": {"gds_path": vdd_gds, "cell_name": f"{cell}_tie_vdd",
                                                     "ports": [tie_vdd_port]}})
-        order.insert(0, "TIE_VDD")
-    return blocks, order
+    return blocks, [block["id"] for block in blocks]
 
 
 def _region(ly, cell, layer):
@@ -419,23 +445,46 @@ def um(v):
     return float(m.group(1)) * _UM_SCALE[m.group(2)]
 
 
+def _spice_statements(path):
+    """Yield logical SPICE statements with comments removed before joining lines."""
+    pending = []
+    with open(path) as source:
+        for number, line in enumerate(source, start=1):
+            line = re.split(r"(?:^|\s)\$", line, maxsplit=1)[0].strip()
+            if not line or line.startswith("*"):
+                continue
+            if line.startswith("+"):
+                if not pending:
+                    raise ValueError(f"{path}:{number}: SPICE continuation has no preceding statement")
+                pending.extend(line[1:].split())
+                continue
+            if pending:
+                yield pending
+            pending = line.split()
+    if pending:
+        yield pending
+
+
 def parse_subckts(path):
     """-> {subckt: {"ports": [net, ...], "devs": [[token, ...], ...]}}.
-    Comment (`*`) and continuation (`+`) lines are skipped; every other line
-    inside a subckt is one device token list."""
-    cells, cur = {}, None
-    for line in open(path):
-        t = line.split()
-        if not t or t[0].startswith(("*", "+")):
-            continue
+    Each statement inside a subckt is one device token list.
+    Names must be unique ignoring case. Nested definitions are unsupported."""
+    cells, current = {}, None
+    seen_names = set()
+    for t in _spice_statements(path):
         d = t[0].lower()
         if d == ".subckt":
-            cur = {"ports": t[2:], "devs": []}
-            cells[t[1]] = cur
+            if current is not None:
+                raise ValueError(f"{path}: nested SPICE subcircuit {t[1]!r} inside {current!r} is unsupported")
+            current = t[1]
+            if current.lower() in seen_names:
+                raise ValueError(f"{path}: duplicate SPICE subcircuit {current!r}")
+            seen_names.add(current.lower())
+            cells[current] = {"ports": t[2:], "devs": []}
         elif d == ".ends":
-            cur = None
-        elif cur is not None:
-            cur["devs"].append(t)
+            current = None
+        elif current is not None:
+            cells[current]["devs"].append(t)
     return cells
 
 
@@ -447,6 +496,45 @@ def call_nodes(tokens):
     nodes = [x for x in tokens[1:] if "=" not in x]
     return {"name": tokens[0], "model": nodes[-1], "nodes": nodes[:-1],
             "kv": dict(x.split("=") for x in tokens if "=" in x)}
+
+
+def subckt_nets(ports, devs):
+    """-> the set of nets a parsed subckt names: its ports and every device node.
+    devs: parse_subckts token lists. An X line's nodes are the positional tokens
+    ahead of its model (call_nodes). R, C and L have two leading node tokens.
+    Raise for any other statement inside the subckt."""
+    nets = set(ports)
+    for tokens in devs:
+        name = tokens[0]
+        kind = name[0].upper()
+        if kind == "X":
+            nets.update(call_nodes(tokens)["nodes"])
+        elif kind in {"R", "C", "L"}:
+            nets.update(tokens[1:3])
+        else:
+            raise ValueError(f"unsupported SPICE statement {name!r} in pad net coverage")
+    return nets
+
+
+def assert_probes_are_netlist(cell, netlist_nets, probe_nets):
+    """Raise unless the connectivity probes cover the netlist, in both directions.
+
+    assert_nets_connected proves each probed net is one piece of metal, so its
+    digest counts the probe set; this ties that set to the netlist so an
+    unprobed net cannot read as a clean one (the assert_plan_is_netlist
+    contract, applied to probes).
+    netlist_nets: subckt_nets(...). probe_nets: the {"net", "pins"} list handed
+    to assert_nets_connected -- a net with no pins is no probe. Match SPICE
+    net names case-insensitively.
+    -> a digest for the record: {"netlist_nets", "probed_nets"}.
+    """
+    netlist_nets = {net.lower() for net in netlist_nets}
+    probed = {n["net"].lower() for n in probe_nets if n["pins"]}
+    bad = [f"{net} is probed but is not a netlist net" for net in sorted(probed - netlist_nets)]
+    bad += [f"{net} is a netlist net with no probe" for net in sorted(netlist_nets - probed)]
+    if bad:
+        raise AssertionError(f"{cell}: connectivity probes are not the netlist:\n  " + "\n  ".join(bad))
+    return {"netlist_nets": len(netlist_nets), "probed_nets": len(probed)}
 
 
 def run_klt(args, **kw):
@@ -538,7 +626,7 @@ def scrub_host_paths(out, pdk_root=None):
 #: (a resistor's body node, an HBT's substrate node, a MOS body -- tied by the
 #: tie straps, never a port).
 NETLIST_TERMINALS = {
-    "rsil": ("A", "B", None), "rppd": ("A", "B", None), "cap_cmim": ("TOP", "BOT"),
+    "rsil": ("A", "B", None), "rppd": ("A", "B", None), "R": ("A", "B"), "cap_cmim": ("TOP", "BOT"),
     "npn13G2": ("C", "B", "E", None),
     "sg13_lv_nmos": ("D", "G", "S", None), "sg13_lv_pmos": ("D", "G", "S", None),
 }
@@ -571,7 +659,8 @@ def assert_plan_is_netlist(cell, ports, devs, nets, pins):
        without a pin;
     3. each subckt port is a cell pin on its own net, and each cell pin is
        a planned pin on that net;
-    4. a tie strap (a block named TIE_<rail>) taps that rail.
+    4. a tie strap (a block named TIE_<rail>, or TIE_<rail>_<tag> for an
+       additional strap on that rail) taps that rail.
     -> a digest for the record: {"devices", "terminals", "nets", "ports"}.
     """
     planned, bad = {}, []
@@ -611,7 +700,7 @@ def assert_plan_is_netlist(cell, ports, devs, nets, pins):
     devices = {d["name"] for d in devs}
     bad += [f"{b} is neither a netlist device nor a tie tapping its own rail (TIE_<rail>)"
             for b, _ in planned if b not in devices
-            and not (b.startswith("TIE_") and planned.get((b, "TAP")) == b[4:].lower())]
+            and not (b.startswith("TIE_") and planned.get((b, "TAP")) == b[4:].split("_")[0].lower())]
     if bad:
         raise AssertionError(f"{cell}: the route plan is not the netlist: " + "; ".join(bad))
     return {"devices": len(devs), "terminals": terminals, "nets": len(netlist_nets), "ports": len(ports)}
@@ -747,6 +836,55 @@ def assert_plan_followed(cell, nets, res):
         raise AssertionError(f"{cell}: explicit route plan not followed: " + "; ".join(bad))
 
 
+def assert_blocks_disjoint(cell, ly, top, placed):
+    """Raise unless no two placed blocks' drawn geometry overlaps; -> the block count.
+
+    Two device bodies drawn over each other are a short between whatever
+    nets they carry, and nothing else in the generator or the deck sees it:
+    the metal gate reads conductors only, and a resistor body sits on layers
+    the curated deck has no rule for (the first `clk_buf_quad` plan placed
+    two loads of different chains over each other; every gate, `klt drc` and
+    the PDK's own rule deck passed it). Read back from the composed GDS:
+    every direct child cell of `top` is one placed block (`placed`: block id
+    -> its placed cell name); on every drawing layer (datatype 0 -- pins and
+    labels are not geometry) the merged shapes of two blocks must not share
+    a positive area. Blocks of one net are not exempt: two devices never
+    share drawn geometry.
+    """
+    import klayout.db as kdb
+    index_of = {c.name: c.cell_index() for c in ly.each_cell()}
+    missing = sorted(name for name in placed.values() if name not in index_of)
+    if missing:
+        raise AssertionError(f"{cell}: no placed cell {missing} in the composed GDS")
+    by_index = {index_of[name]: b for b, name in placed.items()}
+    shapes, drawn = {}, {}
+    for inst in top.each_inst():
+        index = inst.cell_index
+        if index not in by_index or inst.is_regular_array() or inst.is_complex():
+            raise AssertionError(f"{cell}: a placed block is not one plain instance (cell index {index})")
+        trans = inst.trans
+        for li in ly.layer_indexes():
+            if ly.get_info(li).datatype != 0:
+                continue
+            if (index, li) not in shapes:
+                shapes[(index, li)] = kdb.Region(ly.cell(index).begin_shapes_rec(li)).merged()
+            if not shapes[(index, li)].is_empty():
+                drawn.setdefault(by_index[index], {})[ly.get_info(li)] = \
+                    shapes[(index, li)].transformed(trans)
+    bad = []
+    names = sorted(drawn)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            for info in sorted(set(drawn[a]) & set(drawn[b]), key=lambda i: (i.layer, i.datatype)):
+                overlap = drawn[a][info] & drawn[b][info]
+                if not overlap.is_empty():
+                    bad.append(f"{a} and {b} overlap on {info.layer}/{info.datatype} "
+                               f"over {overlap.area() * DBU ** -2:.3f} um^2")
+    if bad:
+        raise AssertionError(f"{cell}: placed blocks overlap: " + "; ".join(bad))
+    return len(placed)
+
+
 def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
                         nwell_merge_boxes, default_route=None,
                         expect_ties=(1, 1), expect_wells=1, subckt=None):
@@ -773,14 +911,15 @@ def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
     subckt: the cell's {ports, devs} as parsed from the netlist; when given,
         assert_plan_is_netlist runs first, so a plan that is not the netlist
         is refused before anything is composed.
-    After gen-compose two gates read the composed GDS back before it is
+    After gen-compose the gates read the composed GDS back before it is
     rewritten in place: the legs drawn are the legs planned
     (assert_plan_followed), the tie / merged-well invariants hold with the
-    expected counts (a dropped tie or a split well is never published), and
+    expected counts (a dropped tie or a split well is never published), no
+    two placed blocks' drawn geometry overlaps (assert_blocks_disjoint), and
     the drawn metal is the net list (assert_nets_connected: no open, no
     short). The response carries the netlist digest as `netlist_plan`, the
-    tie counts as `body_ties` and the connectivity digest as
-    `metal_connectivity`.
+    tie counts as `body_ties`, the block count as `placement` and the
+    connectivity digest as `metal_connectivity`.
     """
     import klayout.db as kdb
     plan_digest = assert_plan_is_netlist(cell, subckt["ports"], subckt["devs"], nets, pins) \
@@ -837,6 +976,8 @@ def compose_routed_cell(out, cell, pdk, blocks, order, origins, nets, pins,
     if nwell_polys != expect_wells:
         raise AssertionError(f"{cell}: merged NWell has {nwell_polys} polygon(s), "
                              f"expected {expect_wells} (a split well floats a pfet body)")
+    res["placement"] = {"blocks": assert_blocks_disjoint(
+        cell, ly, top, {b["id"]: b["placed_cell_name"] for b in res["blocks"]}), "overlaps": 0}
 
     def pin_at(block, port):
         pos = composed_pin(block, port, reports, origins, orient[block])
@@ -879,6 +1020,7 @@ def routed_cell_summary(cell, n_devices, nets, pins, res):
             "nets_pin_only": [n["net"] for n in nets if len(n["pins"]) < 2],
             "legs": route_plan_summary(res),
             "body_ties": res.get("body_ties"),
+            "placement": res.get("placement"),
             "metal_connectivity": res.get("metal_connectivity"),
             "pins_labelled": [p["net"] for p in pins],
             "ports_without_pin": []}
@@ -888,3 +1030,117 @@ if __name__ == "__main__":
     if len(sys.argv) not in (2, 3) or not os.path.isdir(sys.argv[1]):
         sys.exit(f"usage: {sys.argv[0]} <record-dir> [pdk-root]")
     scrub_host_paths(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else None)
+
+
+# ---- shared by tx/gen_tx_core.py and rx/gen_rx_cells.py (issue #127) ----
+def parse(path):
+    """Shared subckt parse. Each X-prefixed device line becomes call_nodes'
+    {name, model, nodes, kv} (layout_common); a subckt is then {ports, devs}."""
+    subs = parse_subckts(path)
+    for sub in subs.values():
+        sub["devs"] = [call_nodes(t) for t in sub["devs"] if t[0].startswith("X")]
+    return subs
+
+
+def gen_params(d, *, snap_resistor_length=False):
+    kv, m = d["kv"], d["model"]
+    if m in ("sg13_lv_nmos", "sg13_lv_pmos"):
+        ng = int(kv.get("ng", 1))
+        return "mos_array", {"w_um": um(kv["w"]) / ng, "l_um": um(kv["l"]), "fingers": ng, "rows": 1, "cols": 1,
+                             "dummy": 0, "topology": "array", "gate_contact": True,
+                             "flavor": "nfet" if m.endswith("nmos") else "pfet"}
+    if m in ("rsil", "rppd"):
+        total, w = um(kv["l"]), um(kv["w"])
+        n = max(1, math.ceil(total / 40.0))
+        length = total / n
+        if snap_resistor_length:
+            # klt 0.9.0 snaps these bodies to 1 nm. The foundry requires 5 nm.
+            length = snap_up_to_drawing_grid(length)
+        return "res_array", {"length_um": length, "width_um": w, "num": n, "dummy": 0, "rows": n,
+                             "series": n > 1, "snap": True,
+                             # res_array has no rsil flavour on sg13g2 (generic/rhigh/rppd): rsil
+                             # bodies are drawn as the generic poly flavour (tool gap, see PR).
+                             "flavor": "rppd" if m == "rppd" else "generic"}
+    if m == "R":    # a plain R line (rx_top.spice): the value is not drawn, as in the unrouted RX cells
+        return "res_array", {"num": 1, "dummy": 0}
+    if m == "cap_cmim":
+        return "cap_array", {"plate_w_um": um(kv["w"]), "plate_h_um": um(kv["l"]), "num": 1}
+    if m == "npn13G2":
+        return "bjt_array", {"flavor": "npn13G2", "rows": 1, "cols": int(kv.get("Nx", 1)), "dummy": 0,
+                             "topology": "array", "add_collector_ring": False}
+    raise SystemExit(f"unsupported device model {m} ({d['name']})")
+
+
+def klt_on_path(klt):
+    """compose_routed_cell resolves "klt" from PATH; the regen script passes
+    the repo venv binary explicitly, so put its directory first."""
+    os.environ["PATH"] = os.path.dirname(os.path.abspath(klt)) + os.pathsep + os.environ["PATH"]
+
+
+class Plan:
+    """One routed cell under construction: its device blocks and placement."""
+
+    def __init__(self, cell, spec, out):
+        self.cell, self.spec = cell, spec
+        self.work = os.path.join(out, cell)
+        os.makedirs(self.work, exist_ok=True)
+        self.reports, self.blocks, self.order, self.origins, self.orient = {}, [], [], {}, {}
+
+    def dev(self, name, orient=None, north=(), south=(), *, snap_resistor_length=False):
+        """`klt gen` device `name` of the subckt (an HBT with its bridges)."""
+        d = next(d for d in self.spec["devs"] if d["name"] == name)
+        gen, params = gen_params(d, snap_resistor_length=snap_resistor_length)
+        gds = os.path.join(self.work, f"{name}.gds")
+        rep = run_klt(["klt", "gen", gen, "--pdk", "ihp-sg13g2", "--params", json.dumps(params),
+                       "--cell-name", f"{self.cell}_{name}", "-o", gds, "--format", "json"])
+        rep["gds_path"] = gds
+        if gen == "bjt_array":
+            hbt_terminal_bridges(gds, rep, int(d["kv"].get("Nx", 1)), north, south)
+        self.reports[name] = rep
+        if orient:
+            self.orient[name] = orient
+        self.blocks.append({"id": name, "generator_report": rep,
+                            **({"orientation": orient} if orient else {})})
+        self.order.append(name)
+        return rep
+
+    def place(self, name, x0, y0):
+        """Put block `name`'s bbox lower-left corner at (x0, y0), um."""
+        self.origins[name] = bbox_origin(self.reports[name], x0, y0, self.orient.get(name, "none"))
+
+    def ties(self, well=True):
+        """The cell's body-tie strap(s) (layout_common.default_tie_blocks)."""
+        tie_blocks, tie_order = default_tie_blocks(self.work, self.cell, well)
+        self.blocks += tie_blocks
+        self.order += tie_order
+        for b in tie_blocks:
+            self.reports[b["id"]] = b["cell"]
+
+    def well_tie(self, name):
+        """One more well-tie strap `name` (TIE_VDD_<tag>): a second NWell's tie."""
+        gds = os.path.join(self.work, f"{name.lower()}.gds")
+        port = write_tie_block(gds, f"{self.cell}_{name.lower()}", "well", 1.5, 3.0, "vdd")
+        self.blocks.append({"id": name, "cell": {"gds_path": gds, "cell_name": f"{self.cell}_{name.lower()}",
+                                                 "ports": [port]}})
+        self.order.append(name)
+        self.reports[name] = self.blocks[-1]["cell"]
+
+    def box(self, name):
+        """Placed bbox (x0, y0, x1, y1) of block `name`, um."""
+        return bbox_um(self.reports[name], self.origins[name], self.orient.get(name, "none"))
+
+    def pin(self, name, port):
+        """Composed [x, y] of a placed block's port, um."""
+        p = composed_pin(name, port, self.reports, self.origins, self.orient.get(name, "none"))
+        return [p["x"], p["y"]]
+
+    def compose(self, nets, pins, nwell_boxes=(), **checks):
+        """compose_routed_cell over this cell's blocks, the plan checked
+        against the subckt first (assert_plan_is_netlist)."""
+        _, res = compose_routed_cell(os.path.dirname(self.work), self.cell, "ihp-sg13g2",
+                                     self.blocks, self.order, self.origins, nets, pins,
+                                     list(nwell_boxes), subckt=self.spec, **checks)
+        return res
+
+
+P = lambda b, p: [b, p]

@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 33/33 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 33,
-    "passed_count": 33,
+    "check_count": 35,
+    "passed_count": 35,
     "checks": [
       {
         "check": "present",
@@ -36,9 +36,23 @@
       {
         "check": "present",
         "role": "hygiene",
+        "path": "layout/analog/layout_common.py",
+        "passed": true,
+        "content_hash": "sha256:679dabbcf9961a48ddb0ce45750402f291df708b2e9b5c055e9309c07cc0e0b8"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
         "path": "layout/analog/test_layout_common.py",
         "passed": true,
-        "content_hash": "sha256:aba9d03e8a4a07f468617c8a82f596c2db127aa81aa4319dccd87cd4b48e5d51"
+        "content_hash": "sha256:c653c317dc4e8f0ee85481556547b54ea4b84bd41f6a5b73f27a1bf79478e128"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "layout/analog/top/lvs/gen_reference.py",
+        "passed": true,
+        "content_hash": "sha256:5f3d9f18c66a7c1df6044c8a96de21b666433fec41f4bb78791fda67af8354a8"
       },
       {
         "check": "present",
@@ -52,14 +66,14 @@
         "role": "hygiene",
         "path": "scripts/analog-cell-evidence-lib.sh",
         "passed": true,
-        "content_hash": "sha256:ec2854dfc7baea3e2573c9a9ccb2b21a445ed893c43c41634fb7c38f1ddb254e"
+        "content_hash": "sha256:f5d394373ad6640854fd5a0b3e63973efcf7afe866137cb5e591cef8849b1c3c"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:e426b7c77619f9e5fb020f700df6ef0c17e497f4119d0cbebde28434b895abc1"
+        "content_hash": "sha256:03f2982bf17e75dc852f433721c6633456b8555bcfe83a4554a5140d3f4f00de"
       },
       {
         "check": "present",
@@ -73,7 +87,7 @@
         "role": "hygiene",
         "path": "scripts/erc-regen.sh",
         "passed": true,
-        "content_hash": "sha256:d1779e3c40b74aa4b694583043d55f708782554f32d789bfff913db53a914ccd"
+        "content_hash": "sha256:4c1936c1065dd53125da6b101fcb8c8a26e9206552612548c1755b318478e867"
       },
       {
         "check": "present",
@@ -87,7 +101,7 @@
         "role": "hygiene",
         "path": "scripts/lvs-regen.sh",
         "passed": true,
-        "content_hash": "sha256:1f86455b3fd84d5b9491a7195fb71c108207681260a06dd0eaf50632466f059f"
+        "content_hash": "sha256:27f6a67122b3d5dc221b6afa95711c52efb294ce2b2dcabb13af3b3d6af3db1a"
       },
       {
         "check": "present",
@@ -101,7 +115,7 @@
         "role": "hygiene",
         "path": "scripts/pnr-regen.sh",
         "passed": true,
-        "content_hash": "sha256:82eed2efba2d9ec33544fa37942f8db6d45a5d698e5a219d342590fd7549d78e"
+        "content_hash": "sha256:4196911fccf2cc834ae4b41ec11c55b0cc9bd4476e82f5abd1bc4c0b30372ae5"
       },
       {
         "check": "present",
@@ -115,7 +129,7 @@
         "role": "hygiene",
         "path": "scripts/test-analog-lvs-verdict.sh",
         "passed": true,
-        "content_hash": "sha256:8f2993d052cf12011c02e1055285e583e02998ead7ba828db31d5bbf1192b388"
+        "content_hash": "sha256:de95c02a45451a11213fcc3882ae5e64fa8fefe00056dc1e14031b20c6035fad"
       },
       {
         "check": "present",
@@ -143,7 +157,7 @@
         "role": "hygiene",
         "path": "scripts/test-reserve-record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:349d4f9d0d04e9c775608f1c3ed83e5b79f31532fb45184d1b4d5fa98c73fedf"
+        "content_hash": "sha256:7fe729881c69208d4660f34a790d74c30ba6e77ea685fc7d68c376f9e64620f0"
       },
       {
         "check": "present",
@@ -275,7 +289,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:0cec0e56a5e6f790b6642c02ba9d65ae82f676c25b7552f47e7f84dab0917954"
+      "content_hash": "sha256:970f0e1007ba962e9854b024e6533aa1cc466ad70f002b1f3ce4b9f3a86d4453"
     }
   }
 }

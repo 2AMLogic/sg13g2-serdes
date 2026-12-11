@@ -7,7 +7,7 @@
   (`evidence/item2.json`, made with `klt signoff --attest 2` on the pinned klt
   0.9.0, which has that subcommand, and graded by the same 0.9.0; earlier
   copies were produced with a throwaway 0.9.1 against the pinned 0.8.0, which
-  lacked it). Evidence `2.analog` is the analog top GDS attestation (`evidence/item2.analog-top.json`, issue #113).
+  lacked it). Evidence `2.analog` is the analog top GDS attestation (`evidence/item2.analog-top.json`, issue #113), re-attested on the routed assembly record (#127).
   Evidence `3.digital` and `4.digital` cite the digital DRC report and the
   gate-level LVS verdict beside the newest place-and-route record; refreshing
   them means a new `scripts/pnr-regen.sh` record, a `klt drc` beside it and a

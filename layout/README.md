@@ -3,8 +3,12 @@
 - `digital/` — place-and-route of the digital partition (`serdes_digital_top`),
   T1 item 2, Digital column. `place-and-route.request.json` is the committed
   `klt place-and-route` request (input: `rtl/synth/serdes_digital_top_synth.v`;
-  PDN, floorplan, IO layers and clock in the request). `records/<date>-<sha>/`
-  holds the routed GDS, DEF, post-route netlist and report, append-only.
+  PDN, floorplan, IO layers and clock in the request).
+  `records/<date>-t<HHMMSS>-<sha>/` holds the routed GDS, DEF, post-route
+  netlist and report, append-only (the time infix keeps generation order
+  equal to name order, the TX/RX convention: the newest record is selected
+  by name, and a bare `<date>-<sha>` can sort below an older same-day
+  record, issue #361).
   - `scripts/pnr-regen.sh` re-runs the flow into a new dated record.
   - `scripts/check-pnr-fresh.sh` checks the newest record against the netlist
     (exit 3 = stale). Needs the PDK (`scripts/setup-env.sh`) and `openroad`, so
@@ -23,66 +27,88 @@
     Digital column, `4.digital`). `scripts/lvs-regen.sh` extracts the newest routed
     GDS with every standard cell abstracted (about 15 minutes, single process) and
     compares it to the post-route Verilog into a new dated, append-only
-    `lvs-records/<date>-<sha>/`. `scripts/check-lvs-fresh.sh` is the `klt lvs --check`
-    freshness gate (exit 3 = a newer place-and-route record or drifted inputs). Analog
-    LVS is #128.
+    `lvs-records/<date>-t<HHMMSS>-<sha>/`. `scripts/check-lvs-fresh.sh` is the
+    `klt lvs --check` freshness gate (exit 3 = a newer place-and-route record or
+    drifted inputs). Analog LVS is #128.
   - `erc/digital.erc.json` is the `klt erc` supply spec for the routed digital
     GDS (T1 item 11, Digital column, `11.digital`). `scripts/erc-regen.sh`
     runs `klt erc --findings-only --omit-antenna-tables --deck sg13g2` against
     the newest place-and-route record into a new dated, append-only
-    `erc-records/<date>-<sha>/`, with the spec copy it graded committed beside
-    the report (the document `klt signoff` re-reads). `scripts/check-erc-fresh.sh`
-    is the `klt erc --check` freshness gate (exit 3 = a newer place-and-route
-    record or drifted inputs). Neither needs the PDK or `openroad`; the
-    PDK-free hash axes are mirrored in `scripts/check-ci.sh`'s `fresh` mode.
-    Analog supply ERC stays on #29.
+    `erc-records/<date>-t<HHMMSS>-<sha>/`, with the spec copy it graded
+    committed beside the report (the document `klt signoff` re-reads).
+    `scripts/check-erc-fresh.sh` is the `klt erc --check` freshness gate
+    (exit 3 = a newer place-and-route record or drifted inputs). Neither needs
+    the PDK or `openroad`; the PDK-free hash axes are mirrored in
+    `scripts/check-ci.sh`'s `fresh` mode. Analog supply ERC stays on #29.
 - `analog/rx/` — RX core analog cells (`ctle`, `latch_cml`, `clk_buf_quad`,
   `lvl_cml2cmos`), T1 item 2, Analog column (#112, part of #24).
   `gen_rx_cells.py` reads `design/rx/netlists/rx_top.spice`, builds each device
   with `klt gen` and composes each subckt with `klt gen-compose`;
-  `regen.sh` re-runs it into a new dated, append-only `records/<date>-<sha>/`
-  (`rx_core.gds` holds all four cells; per-cell GDS and compose requests/reports
-  alongside). `lvl_cml2cmos` composes from an explicit per-net route plan
-  (issue #199, see "Per-cell analog route plans" below) and is DRC clean +
-  LVS match per record; the HBT cells are placed and labelled, intra-cell
-  routing partial, nets with an HBT terminal left unrouted (#26). Evidence:
-  `manifests/evidence/item2.rx.json`.
-- `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113):
-  PDK bondpad/ESD-diode cells and `klt gen res_array` resistors, placed and
-  net-labelled. The current record is `records/2026-11-12-fc8a7fa/`
-  (`regen.sh` writes a new dated, append-only record); per its `record.md`:
-  - `pad_esd`: the pad net is strapped — per leg, the seam-resistor pad-side
-    terminal, both diode `PAD` pin boxes and a Metal2..TopMetal1 via stack
-    under the bondpad (the diode `VDD`/`VSS` rails are not) — and the `padp`
-    capacitance is extracted (70.66 fF with bondpad,
-    `klt extract --parasitics`: interconnect capacitance to substrate only, an
-    extracted figure, never a measurement).
-  - `rx_term_pad`: placed and net-labelled only — its diode `PAD` terminals
-    and resistors are still unrouted, and its nets extract as isolated stubs.
+  `regen.sh` re-runs it into a new dated, append-only
+  `records/<date>-t<HHMMSS>-<sha>/` (the time infix keeps generation order
+  equal to name order, the TX convention; `rx_core.gds` holds all four cells;
+  per-cell GDS and compose requests/reports alongside). `lvl_cml2cmos`
+  composes from an explicit per-net route plan (issue #199, see "Per-cell
+  analog route plans" below) and is DRC clean + LVS match per record.
+  The three HBT cells (`ctle`, `latch_cml`, and `clk_buf_quad`) also use
+  explicit route plans. Each plan is checked against the SPICE terminals and
+  the metal and vias in the generated GDS. All three cells pass the curated
+  DRC deck. HBT device-level LVS remains open because the pinned engine
+  cannot extract `npn13G2`. Each routed cell also carries the IHP foundry
+  deck's report (see "The foundry rule deck" below). The item-2 attestation
+  is tracked in `manifests/evidence/item2.rx.json`.
+- `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113)
+  use PDK bondpad/ESD-diode cells and `klt gen res_array` resistors. Both
+  cells route `padp` and `padn`, and their Metal3 `vdd` and `vss` rails
+  reach both supply pins of every diode (#127). The drawn-metal check covers
+  these pins, the pad nets and, in `rx_term_pad`, `vcm`. `regen.sh` writes
+  a new dated record.
+  - In `pad_esd`, each pad net connects the seam resistor's pad-side terminal,
+    both diode `PAD` pins and the via stack from Metal2 to TopMetal1 under the
+    bondpad. With the bondpad, the extracted interconnect capacitance to
+    substrate is 67.976 fF on `padp` and 67.756 fF on `padn`. Both bondpad
+    variants are documented in the [2026-12-11 record](analog/pads/records/2026-12-11-t024451-9d0c761/record.md#erratum-2026-12-11).
+  - `rx_term_pad`: unrouted in 2026-11-12 (nets extracted as isolated stubs);
+    routed in 2026-12-11 (`padp`/`padn`, `vcm`, rails; `inp`/`inn` are single-terminal ports).
   - `klt drc --deck sg13g2` is `clean` (0 violations) on both cells, within
     the deck's scope only: it does not enforce `Pad.*` and `LU.*` rules
     (14 rules), so `clean` says nothing about pad spacing, latch-up or
     ESD-structure rules.
+  - Known deck-scope limit (#369): both records are `clean` under the pinned
+    0.9.0 deck, which has no `cont.ongrid.1` rule. Under the
+    `klayout-tools==0.9.2` curated deck they report 8 (`pad_esd`) and 16
+    (`rx_term_pad`) `cont.ongrid.1` markers. All come from the `klt gen
+    res_array` resistor cells (`Rsp`, `Rsn`, `Rtp`, `Rtn`) generated at 0.9.0,
+    whose far-end `Cont` sits 1 nm off the 5 nm grid; the 0.9.2 generator
+    draws it on grid. Cell names, coordinates and attribution:
+    [2026-12-11 record erratum](analog/pads/records/2026-12-11-t024451-9d0c761/record.md#erratum-2026-12-11-369-contongrid1-under-the-092-curated-deck).
   - LVS **not run** (#27).
-- `analog/top/` — analog top `serdes_analog_top` (`tx_top` + `rx_top`: TX/RX
-  core cells plus the pad cells), placed only, T1 item 2, Analog column (#113,
-  part of #24). `gen_analog_top.py` reads the newest `tx`/`rx`/`pads` records;
-  `regen.sh` writes a new dated, append-only record. Evidence:
-  `manifests/evidence/item2.analog-top.json`, cited as `2.analog`.
+- `analog/top/` — routed analog assembly `serdes_analog_top` (`tx_top`
+  and `rx_top`, including their pad cells). `gen_analog_top.py` places one
+  instance per SPICE call using the newest `tx`/`rx`/`pads` records and
+  connects the core-to-pad nets on Metal4/Metal5. At the assembly level, only
+  `vdd` and `vss` are shared. TX and RX pad ports remain distinct.
+  `regen.sh` writes a dated, append-only record and checks the saved GDS
+  against both SPICE hierarchies for opens and shorts. This is metal connectivity,
+  not a DRC, LVS, extraction, capacitance or 5 GHz result. The `2.analog`
+  attestation (`manifests/evidence/item2.analog-top.json`) is bound to the
+  newest record's stream.
 - `analog/tx/` — analog layout of the TX CML core cells (`bias`, `ffe_en`,
   `mux2to1_cml`, `predriver`, `driver_ffe`, `tx_lvl_cml2cmos`), T1 item 2,
   Analog column. `gen_tx_core.py` builds one GDS per subckt (cell name = subckt
   name) from `design/tx/netlists/tx_top.spice`: `klt gen` device cells.
   `tx_lvl_cml2cmos` (issue #199) and `ffe_en` (issue #127) — CMOS — and
-  `bias` and `predriver` (issue #127) — HBT — compose from explicit per-net
-  route plans (see "Per-cell analog route plans" below). All four are DRC
-  clean per record; the CMOS pair is also LVS match, the HBT pair has no LVS
-  verdict at the pin (no engine extracts `npn13G2`) and is held to the three
-  plan gates instead. The other two cells are shelf-packed with port-named
-  Metal2 boundary pins — **placement and pins only, no routing** (#26, #27).
-  `records/<date>-<sha>/` is append-only; `scripts/tx-core-regen.sh` re-runs
-  into a new record and `scripts/analog-lvs-regen.sh tx` adds the per-cell
-  evidence. Attestation: `manifests/evidence/item2.analog-tx-core.json`.
+  `bias`, `predriver`, `driver_ffe` and `mux2to1_cml` (issue #127) — HBT —
+  compose from explicit per-net route plans (see "Per-cell analog route
+  plans" below). All six are DRC clean per record under the curated deck (from
+  `records/2026-12-10-t073249-746309f/` each also carries the IHP foundry
+  deck's report, issue #359); the CMOS pair is also LVS match, the four HBT
+  cells have no LVS verdict at the pin (no engine extracts `npn13G2`) and are
+  held to the plan gates instead. Nothing
+  is shelf-packed any more (#26, #27 own the partition-level checks).
+  `records/<date>-t<HHMMSS>-<sha>/` is append-only; `scripts/tx-core-regen.sh`
+  re-runs into a new record and `scripts/analog-lvs-regen.sh tx` adds the
+  per-cell evidence. Attestation: `manifests/evidence/item2.analog-tx-core.json`.
 - `analog/hbt-recognition/` — routing-independent `npn13G2` recognition
   probe (#196): `klt lvs` (curated deck and the pinned `klayout-runset`)
   and `klt extract` (curated) on the bare PDK cell and the smallest placed
@@ -110,9 +136,9 @@
   `stubs` — all three legs drawn, `klt drc --deck sg13g2` `clean`. So
   HBT-terminal nets are routable at the pin from an explicit plan (the
   "HBT terminals" step of the recipe below). `regen.sh` re-runs both modes into
-  a new dated, append-only `records/<date>-<sha>/` (`summary.json` digests
-  the legs, the DRC verdicts and the provenance); it needs the repo `.venv`
-  and `source scripts/env.sh`.
+  a new dated, append-only `records/<date>-t<HHMMSS>-<sha>/`
+  (`summary.json` digests the legs, the DRC verdicts and the provenance); it
+  needs the repo `.venv` and `source scripts/env.sh`.
 - `toolchain.json` pins klt; `tools.json` pins the RTL-flow tool versions.
 
 ## Per-cell analog route plans and per-cell LVS (issue #199, first split of #127)
@@ -133,11 +159,10 @@ with the subckt's port set — both supplies included — anchored, and scratch
 negative controls (removed devices; a routing plane erased) yielding
 `mismatch`. The TX requests also
 compare the drawn resistor's W and L (`options.compare_parameters`; `ffe_en`
-adds `options.parameter_tolerance: 0.00002` for the 4 nm grid-snap shortfall of
-its 8-segment `rsil`). The resistance itself is not compared, and
-`combine_devices`' series fold is disclosed in the report
-(`device.series_fold_offset_absorbed`): read the TX record before quoting a
-resistor value. `scripts/analog-lvs-regen.sh` writes the DRC+LVS evidence
+adds `options.parameter_tolerance: 0.000071` for the 20 nm total increase from
+rounding its eight `rsil` segments up to the foundry's 5 nm grid). For resistance,
+see the TX record and the report's series-fold disclosure
+(`device.series_fold_offset_absorbed`). `scripts/analog-lvs-regen.sh` writes the DRC+LVS evidence
 into the newest record of each partition (`scripts/analog-lvs-regen.sh tx`
 or `rx` regenerates one partition; a partition already carrying valid evidence
 is validated and skipped, never rewritten); `scripts/check-analog-lvs-fresh.sh`
@@ -165,8 +190,43 @@ so without this one a pin planned on the wrong net would route and pass),
 `assert_plan_followed`, and `assert_nets_connected` over
 `metal_components` (the composed GDS read back: every net's pins on one metal
 component, joined only through via cuts, and no component carrying two nets).
+A fourth gate on every routed cell, `assert_blocks_disjoint`, reads the placed
+blocks back from the composed GDS and fails on any two blocks' drawn geometry
+overlapping on a drawing layer: two device bodies of different nets drawn over
+each other are a short the metal gate cannot see (it reads conductors only)
+and no deck rule reports on a resistor body's layers. It exists because a
+`clk_buf_quad` plan draft placed two loads of different chains over each other
+and every other gate, `klt drc --deck sg13g2` and the PDK's own rule deck
+passed it.
 `hbt_terminal_bridges` makes the terminals routable first (recipe step 2).
 The record carries scratch negative controls for both gates and for DRC.
+
+### The foundry rule deck (issue #359)
+
+A per-cell `clean` above is a `klt drc --deck sg13g2` verdict. The curated deck
+derives a body tie from pSD on Activ and transcribes none of the foundry's
+implant-enclosure rules, so the substrate-tie strap was `clean` there with its
+pSD coincident with its Activ while the PDK's own deck (IHP-Open-PDK v0.3.0
+`libs.tech/klayout/tech/drc/run_drc.py`) failed it on `pSD.c1` (0.03 um pSD
+enclosure of P+Activ; 4 markers) and `Cnt.g2` (0.09 um pSD overlap of Cont; 2)
+-- in every earlier record that draws the strap, each of which now carries an
+`Erratum` (the last of them: `2026-12-10-t062418-3d7836c`, RX, and
+`2026-12-10-t021848-478e969`, TX). The strap draws its pSD 0.03 um outside its
+Activ, and `scripts/analog-foundry-drc.sh` runs the foundry deck on every
+routed cell (`run_drc.py --run_mode=flat --no_density --mp=1`) into
+`<cell>/foundry-drc.report.json`: each marker with its rule, deck and
+geometry, the main table and the `sg13g2_maximal` runset counted apart.
+The first records with this check, `2026-12-10-t073213-746309f` (RX) and
+`2026-12-10-t073249-746309f` (TX), show `pSD.c1` and `Cnt.g2` at 0 on all nine
+routed cells. Issue #363 cleared the remaining `LU.b` (latch-up tie distance)
+and `3.1 <layer>_Offgrid` markers on the CMOS cells.
+
+The script checks only the newest record of each selected partition. It reuses
+each existing report as-is and runs the deck only for cells missing a report.
+After recording any new reports, it exits 1 if any cell has a nonzero count
+in `rule_counts.main` and names the cell and the rules that fired. An empty
+or all-zero main table passes. The `sg13g2_maximal` counts are informational.
+A foundry-deck report records its GDS hash. Reusing it trusts that binding.
 
 The recipe for the next cell (what worked, in order):
 
@@ -175,9 +235,11 @@ The recipe for the next cell (what worked, in order):
    trunk on each side of the rows; long passives above/below the trunks.
    Body ties: `layout_common.draw_tie_strap` draws the pSD/nSD-marked Activ
    the curated deck derives substrate/well ties from (mos_array has no bulk
-   port at klt 0.9.0), and `overlay_nwell_merge` merges the pfet wells with
-   the well-tie strap; `assert_ties` fails the build if a tie sits on the
-   wrong side of a well. An inverter's shared gate: `mos_array` draws the gate
+   port at klt 0.9.0), the substrate tie's pSD enclosing its Activ by 0.03 um
+   as the foundry deck requires (issue #359), and `overlay_nwell_merge` merges
+   the pfet wells with the well-tie strap; `assert_ties` fails the build if a
+   tie sits on the wrong side of a well. An inverter's shared gate: `mos_array`
+   draws the gate
    pad at the device top, so between an nfet and the pfet above it the gate
    net would have to detour around the pfet's S/D landings; place the pfet
    with gen-compose `orientation: mirror_y` (as `ffe_en` does) and the two
@@ -238,6 +300,8 @@ The recipe for the next cell (what worked, in order):
    `scripts/analog-lvs-regen.sh` (DRC + LVS into the record; a cell listed in
    `ANALOG_DRC_CELLS` -- an HBT cell, until an engine at the pin extracts
    `npn13G2` -- is gated on DRC alone and keeps its LVS run for information),
+   then `scripts/analog-foundry-drc.sh` (the IHP foundry deck per cell, into
+   the same record, reusing existing reports and gating on every main-table rule),
    then the negative controls on scratch copies (never committed as evidence),
    then `scripts/check-analog-lvs-fresh.sh`. For a cell without an LVS
    verdict, run the drawn-metal gate's negative controls on scratch copies
@@ -254,7 +318,7 @@ The recipe for the next cell (what worked, in order):
 
 ## DRC, T1 item 3 (#26)
 
-`klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`, KLayout 0.30.13; the report records `klayout_version_mismatch: true`), curated engine, deck content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`, run on each partition's committed GDS. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement.
+`klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`, KLayout 0.30.13; the report records `klayout_version_mismatch: true`), curated engine, deck content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`, run on each partition's committed GDS. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement. The deck's coverage has known gaps: it transcribes no pSD-enclosure rule (`pSD.c1`, `Cnt.g2`; 2AMLogic/klayout-tools#7640), which let every routed cell's body-tie strap fail the PDK's own deck while its per-cell report read `clean` (issue #359, "The foundry rule deck" above).
 
 | Partition | Report | status | violations |
 |---|---|---|---|
@@ -265,7 +329,7 @@ The table is partition-level only (the digital and analog-top GDS): per-cell rep
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog** is `clean` on the same terms, but the top is placed only (devices placed and labelled, routing partial or absent), so it says only "no violations in the geometry that exists, under this deck". It does not claim routed, LVS-clean (#27) or extractable. Nets with an HBT terminal are left unrouted in the RX cells (see below), so there is less routing than before, not more.
+**Analog** is `clean` on the same terms, but that November report covers the placed-only top (devices placed and labelled, routing partial or absent). It predates the per-cell RX routing and the new top interconnect, so its verdict does not carry over to the routed assembly. It does not claim LVS-clean (#27) or extractable.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).

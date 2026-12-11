@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Validation tests for layout_common.scrub_host_paths (issue #289),
 layout_common.assert_plan_followed (the explicit route-plan gate, issue #127),
-assert_plan_is_netlist (the plan is the netlist) and the drawn-metal
-connectivity gates (assert_nets_connected, metal_components; issue #127).
+assert_plan_is_netlist (the plan is the netlist), the placement gate
+(assert_blocks_disjoint) and the drawn-metal connectivity gates
+(assert_nets_connected, metal_components; issue #127).
 
     python3 -I layout/analog/test_layout_common.py
 
@@ -249,6 +250,27 @@ PFET = {"bbox_um": {"x0": -0.15, "y0": -0.15, "x1": 1.24, "y1": 2.07},
                   {"name": "U0_D", "x_um": 0.88, "y_um": 0.5, "width_um": 1.0, "direction_deg": 0, "layer": PORT_M2}]}
 
 
+def test_snap_up_to_drawing_grid():
+    for coordinate, expected in ((36.552, 36.555), (134.323, 134.325),
+                                 (0.035, 0.035), (0.035001, 0.04),
+                                 (-1.003, -1.0), (-1.0, -1.0)):
+        snapped = lc.snap_up_to_drawing_grid(coordinate)
+        assert snapped == expected
+        assert snapped >= coordinate
+        assert lc.snap_up_to_drawing_grid(snapped) == snapped
+
+
+def test_resistor_segments_on_drawing_grid():
+    for length, segments, drawn_length in (("285.7u", 8, 35.715), ("9.143u", 1, 9.145)):
+        device = {"model": "rsil", "kv": {"l": length, "w": "2u"}}
+        generator, params = lc.gen_params(device, snap_resistor_length=True)
+        assert generator == "res_array"
+        assert params["length_um"] == drawn_length
+        assert params["width_um"] == 2.0
+        assert params["num"] == segments
+        assert lc.gen_params(device)[1]["length_um"] == lc.um(length) / segments
+
+
 def test_oriented_pin_and_bbox():
     """A block the plan mirrors or rotates (gen-compose `blocks[].orientation`)
     has its ports and bbox flipped about its own local origin before the
@@ -320,7 +342,9 @@ ROUTE_PLAN_RECORDS = [("tx", "tx_lvl_cml2cmos", "2026-11-23-4e3c174"),
                       ("tx", "ffe_en", "2026-12-05-d39b1a3"),
                       ("rx", "lvl_cml2cmos", "2026-11-23-9f3e17c"),
                       ("tx", "bias", "2026-12-08-be27689"),
-                      ("tx", "predriver", "2026-12-08-be27689")]
+                      ("tx", "predriver", "2026-12-08-be27689"),
+                      ("rx", "clk_buf_quad", "2026-12-10-t062418-3d7836c"),
+                      ("rx", "ctle", "2026-12-10-t084117-60a81a4")]
 
 
 def committed_plan(part, cell, record):
@@ -345,11 +369,20 @@ NETLIST_PLAN_RECORDS = [("tx_lvl_cml2cmos", "2026-12-05-d39b1a3", {"devices": 9,
                         ("predriver", "2026-12-08-be27689", {"devices": 7, "terminals": 17, "nets": 10, "ports": 7})]
 
 
+#: (cell, record, assert_plan_is_netlist digest) of every committed RX record
+#: an HBT cell's plan is read back from.
+RX_NETLIST_PLAN_RECORDS = [("latch_cml", "2026-12-10-9b43288", {"devices": 10, "terminals": 26, "nets": 12, "ports": 8}),
+                           ("clk_buf_quad", "2026-12-10-t062418-3d7836c", {"devices": 20, "terminals": 48, "nets": 18, "ports": 10}),
+                           ("ctle", "2026-12-10-t084117-60a81a4", {"devices": 38, "terminals": 98, "nets": 31, "ports": 13})]
+
+
 def committed_full_plan(part, cell, record):
     """(subckt, nets, pins) of a committed record, the way compose_routed_cell
     saw the plan: the request's connectivity, plus -- from `pins` -- the
     single-terminal nets it does not send to gen-compose; and the subckt as
-    design/<part>/netlists/<cell>.spice states it."""
+    design/<part>/netlists/<cell>.spice states it, an X line through
+    call_nodes and a plain R line (the RX netlists) as model "R" with its two
+    nodes, the way both generators hand it to the gate."""
     rec = HERE / part / "records" / record / cell
     req = json.loads((rec / "compose.request.json").read_text())
     nets = [{"net": c["net"], "pins": [[p["block"], p["port"]] for p in c["pins"]],
@@ -361,7 +394,9 @@ def committed_full_plan(part, cell, record):
     nets += [{"net": p["net"], "pins": [[p["block"], p["port"]]], "legs": []}
              for p in req["pins"] if p["net"] not in routed]
     sub = lc.parse_subckts(str(HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"))[cell]
-    return {"ports": sub["ports"], "devs": [lc.call_nodes(t) for t in sub["devs"]]}, nets, req["pins"]
+    devs = [lc.call_nodes(t) if t[0].startswith("X") else {"name": t[0], "model": "R", "nodes": t[1:3], "kv": {}}
+            for t in sub["devs"]]
+    return {"ports": sub["ports"], "devs": devs}, nets, req["pins"]
 
 
 def expect_plan_defect(cell, nets, res, *fragments):
@@ -525,6 +560,15 @@ def test_plan_is_netlist_accepts_the_committed_records():
         assert sorted(p["net"] for p in pins) == sorted(subckt["ports"]), cell
 
 
+def test_plan_is_netlist_accepts_the_rx_hbt_cells():
+    """The committed RX HBT cells too, whose resistors are plain R lines:
+    each request is its netlist, terminal by terminal."""
+    for cell, record, digest in RX_NETLIST_PLAN_RECORDS:
+        subckt, nets, pins = committed_full_plan("rx", cell, record)
+        assert lc.assert_plan_is_netlist(cell, **subckt, nets=nets, pins=pins) == digest, cell
+        assert sorted(p["net"] for p in pins) == sorted(subckt["ports"]), cell
+
+
 def test_plan_is_netlist_refuses_a_pin_on_the_wrong_net():
     """The defect the gate exists for: both other gates pass a plan whose pin
     sits on the wrong net, because the metal is drawn to the plan."""
@@ -591,6 +635,92 @@ def test_plan_is_netlist_refuses_a_tie_off_its_rail():
     gate, _, _ = bias_plan(nets=[BIAS_NETS[0], BIAS_NETS[1], BIAS_NETS[2],
                                  {"net": "vss", "pins": [["TAP_VSS", "TAP"], ["XRer", "R0_B"], ["XCvbn", "C0_BOT"]]}])
     expect_refusal(gate, NOT_NETLIST, "TAP_VSS is neither a netlist device nor a tie tapping its own rail")
+
+
+#: (partition, record, cells) of committed routed cells whose GDS the
+#: placement gate reads back.
+PLACEMENT_RECORDS = [("tx", "2026-12-10-t021848-478e969",
+                      ("bias", "driver_ffe", "ffe_en", "mux2to1_cml", "predriver", "tx_lvl_cml2cmos")),
+                     ("rx", "2026-12-10-9b43288", ("latch_cml", "lvl_cml2cmos")),
+                     ("rx", "2026-12-10-t062418-3d7836c", ("clk_buf_quad",)),
+                     ("rx", "2026-12-10-t084117-60a81a4", ("ctle",))]
+
+
+def committed_layout(part, record, cell):
+    """(layout, top cell, block id -> placed cell name) of a committed routed
+    cell: its GDS with the placement its compose response reports."""
+    rec = HERE / part / "records" / record
+    res = json.loads((rec / cell / "compose.response.json").read_text())
+    ly = kdb.Layout()
+    ly.read(str(rec / f"{cell}.gds"))
+    return ly, ly.cell(cell), {b["id"]: b["placed_cell_name"] for b in res["blocks"]}
+
+
+@needs_klayout
+def test_placement_gate_accepts_the_committed_records():
+    """No two blocks of a committed routed cell overlap on any drawing layer,
+    and the gate counts every block of the record."""
+    for part, record, cells in PLACEMENT_RECORDS:
+        for cell in cells:
+            ly, top, placed = committed_layout(part, record, cell)
+            assert lc.assert_blocks_disjoint(cell, ly, top, placed) == len(placed), cell
+
+
+@needs_klayout
+def test_placement_gate_refuses_overlapping_blocks():
+    """Two device bodies drawn over each other are refused on every drawing
+    layer they share, whatever the net; blocks that only abut pass; pins and
+    labels are not geometry; a block whose placed cell is missing, or an
+    instance that is not one plain placement, is refused."""
+    def layout(b_origin):
+        ly = kdb.Layout()
+        ly.dbu = 0.001
+        top = ly.create_cell("c")
+        placed = {}
+        for name, origin, layers in (("A", (0, 0), ((8, 0), (128, 0))), ("B", b_origin, ((8, 0), (128, 0))),
+                                     ("C", (500, 500), ((8, 25), (10, 2)))):
+            if origin is None:
+                continue
+            cell = ly.create_cell(f"{name}__c")
+            for layer in layers:
+                cell.shapes(ly.layer(*layer)).insert(kdb.Box(0, 0, 1000, 400))
+            top.insert(kdb.CellInstArray(cell.cell_index(), kdb.Trans(*origin)))
+            placed[name] = cell.name
+        return ly, top, placed
+    gate = lambda ly, top, placed: lc.assert_blocks_disjoint("c", ly, top, placed)
+    ly, top, placed = layout((500, 0))
+    expect_refusal(lambda: gate(ly, top, placed), "c: placed blocks overlap: ",
+                   "A and B overlap on 8/0 over 0.200 um^2", "A and B overlap on 128/0 over 0.200 um^2")
+    ly, top, placed = layout((1000, 0))
+    assert gate(ly, top, placed) == 3, "abutting blocks and a label or pin over a block are no overlap"
+    ly, top, placed = layout(None)
+    expect_refusal(lambda: gate(ly, top, placed | {"B": "B__c"}), "c: no placed cell ['B__c'] in the composed GDS")
+    ly, top, placed = layout((500, 0))
+    for inst in list(top.each_inst()):
+        top.erase(inst)
+    top.insert(kdb.CellInstArray(ly.cell("A__c").cell_index(), kdb.Trans(0, 0), kdb.Vector(2000, 0), kdb.Vector(0, 500), 2, 2))
+    expect_refusal(lambda: gate(ly, top, {"A": "A__c"}), "c: a placed block is not one plain instance (cell index ")
+
+
+@needs_klayout
+def test_placement_gate_refuses_two_resistor_bodies_drawn_over_each_other():
+    """The defect the gate exists for, on the committed cell: one load of the
+    Q chain where a draft put it, 1.02 um over a load of the I chain. Their
+    pads do not touch, so only the bodies overlap, on layers that carry no
+    rule in the curated deck; the gate names the block pair and the layers."""
+    ly, top, placed = committed_layout("rx", "2026-12-10-t062418-3d7836c", "clk_buf_quad")
+    assert lc.assert_blocks_disjoint("clk_buf_quad", ly, top, placed) == 21
+    insts = {i.cell_index: i for i in top.each_inst()}
+    over = ly.cell(placed["RLq1a"]).cell_index()
+    disp = insts[ly.cell(placed["RLi1b"]).cell_index()].trans.disp
+    top.erase(insts[over])
+    top.insert(kdb.CellInstArray(over, kdb.Trans(disp.x - 1820, disp.y)))
+    message = expect_refusal(lambda: lc.assert_blocks_disjoint("clk_buf_quad", ly, top, placed),
+                             "clk_buf_quad: placed blocks overlap: ",
+                             "RLi1b and RLq1a overlap on 24/0 over 0.412 um^2",
+                             "RLi1b and RLq1a overlap on 111/0 over 0.412 um^2",
+                             "RLi1b and RLq1a overlap on 128/0 over 0.412 um^2")
+    assert [m.split(" on ")[1].split(" ")[0] for m in message.split("; ")] == ["24/0", "111/0", "128/0"], message
 
 
 M1, M2, VIA1 = (8, 0), (10, 0), (19, 0)
@@ -708,6 +838,178 @@ def test_nets_connected_gate_refuses_an_open_a_short_and_a_pin_off_the_metal():
                    "n4: D.1 sits on no (8, 0) polygon")
 
 
+def test_probe_gate_binds_the_probe_set_to_the_pad_netlists():
+    """Check probe coverage in both directions on the real pad netlists (#368)."""
+    for rel, sub, want in (("design/tx/netlists/pad_esd.spice", "pad_esd",
+                            {"vdd", "vss", "cp", "cn", "padp", "padn"}),
+                           ("design/rx/netlists/rx_term_pad.spice", "rx_term_pad",
+                            {"padp", "padn", "vcm", "vdd", "vss", "inp", "inn"})):
+        s = lc.parse_subckts(str(HERE.parent.parent / rel))[sub]
+        nets = lc.subckt_nets(s["ports"], s["devs"])
+        assert nets == want, (sub, nets ^ want)
+        probes = [{"net": n, "pins": [("M1", (0, 0))]} for n in sorted(nets)]
+        assert lc.assert_probes_are_netlist(sub, nets, probes) == \
+            {"netlist_nets": len(nets), "probed_nets": len(nets)}
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, probes[1:]),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       f"{probes[0]['net']} is a netlist net with no probe")
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, [{**probes[0], "pins": []}] + probes[1:]),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       f"{probes[0]['net']} is a netlist net with no probe")
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, probes + [{"net": "ghost", "pins": [("M1", (0, 0))]}]),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       "ghost is probed but is not a netlist net")
+
+
+def test_probe_gate_rejects_unprobed_nodes_on_spice_continuations():
+    """Run edited copies of both pad netlists through the generator's net parser."""
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    cases = (
+        ("tx", "pad_esd", "XDh0 vdd padp vss diodevdd_2kv m=1",
+         "XDh0 vdd padp\n+ guard_tx diodevdd_2kv\n+ m=1", "guard_tx"),
+        ("rx", "rx_term_pad", "Rtp padp vcm 50 m=1",
+         "Rtp padp\n+ guard_rx 50 m=1", "guard_rx"),
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell, original, continued, missing in cases:
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            nets = netlist_nets(path, cell)
+            probes = [{"net": net, "pins": [("M1", (0, 0))]} for net in sorted(nets)]
+            text = path.read_text()
+            assert text.count(original) == 1, (path, original)
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(text.replace(original, continued))
+            changed_nets = netlist_nets(fixture, cell)
+            expect_refusal(lambda: lc.assert_probes_are_netlist(cell, changed_nets, probes),
+                           f"{cell}: connectivity probes are not the netlist:",
+                           f"{missing} is a netlist net with no probe")
+
+
+def test_probe_gate_checks_inductor_terminals_and_refuses_unknown_devices():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell in (("tx", "pad_esd"), ("rx", "rx_term_pad")):
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            nets = netlist_nets(path, cell)
+            probes = [{"net": net, "pins": [("M1", (0, 0))]} for net in sorted(nets)]
+            text = path.read_text()
+            assert text.count(".ends") == 1, path
+            fixture = pathlib.Path(tmp) / path.name
+            missing = f"guard_{part}"
+            fixture.write_text(text.replace(".ends", f"Lwire padp {missing} L=1n\n.ends"))
+            changed_nets = netlist_nets(fixture, cell)
+            expect_refusal(lambda: lc.assert_probes_are_netlist(cell, changed_nets, probes),
+                           f"{cell}: connectivity probes are not the netlist:",
+                           f"{missing} is a netlist net with no probe")
+
+            fixture.write_text(text.replace(".ends", f"Vguard padp {missing} DC 0\n.ends"))
+            try:
+                netlist_nets(fixture, cell)
+            except ValueError as error:
+                assert "unsupported SPICE statement 'Vguard'" in str(error), error
+            else:
+                raise AssertionError(f"{cell}: unsupported Vguard source passed net parsing")
+
+
+def test_probe_gate_accepts_inline_spice_comments_and_node_case():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    cases = (("tx", "pad_esd", "XDh0"), ("rx", "rx_term_pad", "XDesd_pu"))
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell, clamp in cases:
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            nets = netlist_nets(path, cell)
+            probes = [{"net": net, "pins": [("M1", (0, 0))]} for net in sorted(nets)]
+            text = path.read_text()
+            original = f"{clamp} vdd padp vss diodevdd_2kv m=1"
+            assert text.count(original) == 1, (path, original)
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(text.replace(original, f"{clamp} vdd PADP $ clamp\n"
+                                                      "+ vss diodevdd_2kv m=1\t$ continued"))
+            assert lc.assert_probes_are_netlist(cell, netlist_nets(fixture, cell), probes) == {
+                "netlist_nets": len(nets), "probed_nets": len(probes),
+            }
+
+
+def test_pad_netlist_rejects_nested_subckts_that_can_hide_unprobed_nets():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell in (("tx", "pad_esd"), ("rx", "rx_term_pad")):
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            text = path.read_text()
+            assert text.count(".ends") == 1, path
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(text.replace(".ends", ".subckt local_link a b\n"
+                                            "Rlink a b 1k\n.ends local_link\n"
+                                            f"Xtap padp guard_{part} local_link\n"
+                                            f"Rguard guard_{part} vss 1k\n.ends"))
+            try:
+                netlist_nets(fixture, cell)
+            except ValueError as error:
+                assert f"nested SPICE subcircuit 'local_link' inside '{cell}'" in str(error), error
+            else:
+                raise AssertionError(f"{cell}: nested subcircuit hid guard_{part}")
+
+
+def test_pad_netlist_rejects_duplicate_subckts_that_hide_an_unprobed_net():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell in (("tx", "pad_esd"), ("rx", "rx_term_pad")):
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            original = path.read_text()
+            guard = f"guard_{part}"
+            first = original.replace(".ends", f"Rguard1 padp {guard} 1k\nRguard2 {guard} vss 1k\n.ends")
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(first)
+            assert guard in netlist_nets(fixture, cell)
+            for first_name, second_name in ((cell, cell), (cell.upper(), cell), (cell, cell.upper())):
+                fixture.write_text(first.replace(f".subckt {cell} ", f".subckt {first_name} ")
+                                   + "\n" + original.replace(f".subckt {cell} ", f".subckt {second_name} "))
+                try:
+                    netlist_nets(fixture, cell)
+                except ValueError as error:
+                    assert f"duplicate SPICE subcircuit {second_name!r}" in str(error), error
+                else:
+                    raise AssertionError(f"{cell}: accepted duplicate definitions with {guard} only in the first")
+
+
+@needs_klayout
+def test_pad_connectivity_checks_case_equivalent_probes_as_one_net():
+    pads = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))
+    check_pad_cell = pads["check_pad_cell"]
+    record = HERE / "pads/records/2026-12-11-t040844-b2863e7"
+    with tempfile.TemporaryDirectory() as tmp:
+        for cell, diode_y in (("pad_esd", 15.0), ("rx_term_pad", 30.0)):
+            ly = kdb.Layout()
+            ly.read(str(record / f"{cell}.gds"))
+            top = ly.cell(cell)
+            gds = str(pathlib.Path(tmp) / f"{cell}.gds")
+            top.shapes(ly.layer(*M1)).insert(kdb.DBox(200, 200, 201, 201))
+            ly.write(gds)
+            names = [inst.cell.name for inst in top.each_inst()]
+            blocks = [{"id": name.split("__", 1)[0], "placed_cell_name": name} for name in names]
+            diode = pads["diode_points"](0.0, diode_y)
+            probes = {"vdd": [], "vss": [], "padp": [(M2, *diode["pad_h"])]}
+            netlist_nets = set(probes)
+            split = {**probes, "PADP": [(M1, 200.5, 200.5)]}
+            expect_refusal(lambda: check_pad_cell(gds, cell, split, blocks, netlist_nets),
+                           f"{cell}: drawn metal does not match the net list:",
+                           "padp: its 2 pins lie on 2 metal components")
+
+            joined = {**probes, "PADP": [(M2, *diode["pad_l"])]}
+            connectivity = check_pad_cell(gds, cell, joined, blocks, netlist_nets)["metal_connectivity"]
+            assert connectivity["nets"]["padp"] == 2 and "PADP" not in connectivity["nets"]
+            assert connectivity["components"] == 3
+
+
+def test_parse_subckts_preserves_ports_and_tokens_on_continuation_lines():
+    with tempfile.TemporaryDirectory() as tmp:
+        fixture = pathlib.Path(tmp) / "continued.spice"
+        fixture.write_text(".subckt cell a\n  +b\n+ c\nX1 a b\n+ c model\n+ m=1\n.ends\n")
+        assert lc.parse_subckts(fixture) == {
+            "cell": {"ports": ["a", "b", "c"], "devs": [["X1", "a", "b", "c", "model", "m=1"]]},
+        }
+
+
 @needs_klayout
 def test_hbt_terminal_bridges_tie_every_column_and_refuse_another_block():
     """`klt gen bjt_array` (npn13G2) with hbt_terminal_bridges, at the pin: the
@@ -795,6 +1097,53 @@ def test_tie_straps_without_a_well_and_the_hbt_exclusion():
     well = ly.create_cell("w")
     lc.draw_tie_strap(ly, well, "well", 0.0, 0.0, 1.5, 3.0, "vdd", "TAP")
     assert lc.assert_ties(ly, well) == (0, 1)
+
+
+@needs_klayout
+def test_additional_substrate_straps():
+    with tempfile.TemporaryDirectory() as tmp:
+        blocks, order = lc.default_tie_blocks(tmp, "c", extra_substrate_ties=("TIE_VSS_1", "TIE_VSS_2"))
+        assert [b["id"] for b in blocks] == order == ["TIE_VDD", "TIE_VSS", "TIE_VSS_1", "TIE_VSS_2"]
+        assert len({b["cell"]["cell_name"] for b in blocks}) == len(blocks)
+        assert len({b["cell"]["gds_path"] for b in blocks}) == len(blocks)
+        for block in blocks[1:]:
+            entry = block["cell"]
+            ly = kdb.Layout()
+            ly.read(entry["gds_path"])
+            assert lc.assert_ties(ly, ly.cell(entry["cell_name"])) == (1, 0)
+            assert entry["ports"] == blocks[1]["cell"]["ports"]
+
+
+@needs_klayout
+def test_substrate_strap_psd_encloses_its_activ_and_every_contact():
+    """The foundry rule deck (IHP-Open-PDK v0.3.0 `run_drc.py`), which the
+    curated deck's `clean` does not cover (issue #359): a substrate tie's pSD
+    encloses its Activ by the pSD.c1 floor, 0.03 um -- what the foundry's own
+    `ptap` draws -- and every Cont on it by the Cnt.g2 floor, 0.09 um. The
+    overhang leaves the tie derivation (pSD on Activ) and the well tie, which
+    draws no pSD, as they were."""
+    ly = kdb.Layout()
+    ly.dbu = 0.001
+    for k, (x0, y0, w, h) in enumerate(((0.0, 0.0, 1.5, 2.5), (10.37, -4.24, 1.5, 2.5), (0.0, 0.0, 1.5, 4.0))):
+        cell = ly.create_cell(f"sub_{k}")
+        lc.draw_tie_strap(ly, cell, "sub", x0, y0, w, h, "vss", "TAP")
+        region = lambda layer: kdb.Region(kdb.RecursiveShapeIterator(ly, cell, ly.layer(*layer))).merged()
+        act, psd, conts = region(lc.L_ACTIV), region(lc.L_PSD), region(lc.L_CONT)
+        assert act.count() == psd.count() == 1, (x0, y0, w, h)
+        assert psd.bbox() == act.bbox().enlarged(30, 30), \
+            f"pSD {psd.bbox()} is not the Activ box {act.bbox()} enlarged by 0.03 um"
+        assert conts.count() > 1
+        assert conts.inside(psd.sized(-90)).count() == conts.count(), "a Cont has under 0.09 um of pSD"
+        assert conts.inside(act.sized(-70)).count() == conts.count(), "a Cont has under 0.07 um of Activ"
+        assert lc.assert_ties(ly, cell) == (1, 0), "the overhang changed the tie derivation"
+    well = ly.create_cell("w")
+    lc.draw_tie_strap(ly, well, "well", 0.0, 0.0, 1.5, 3.0, "vdd", "TAP")
+    region = lambda layer: kdb.Region(kdb.RecursiveShapeIterator(ly, well, ly.layer(*layer))).merged()
+    act = region(lc.L_ACTIV)
+    assert act.count() == region(lc.L_NSD).count() == region(lc.L_NWELL).count() == 1
+    assert region(lc.L_PSD).is_empty()
+    assert region(lc.L_NSD).bbox() == act.bbox()
+    assert region(lc.L_NWELL).bbox() == act.bbox().enlarged(250, 250)
 
 
 if __name__ == "__main__":
