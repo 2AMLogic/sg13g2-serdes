@@ -43,6 +43,8 @@ VIA_HALF = (95, 95, 95, 95, 210)
 VIA_CLEARANCE = (230, 230, 230, 230, 430)
 SUPPLY_X = {"vdd": -6_000, "vss": -9_000}
 INSTANCE_NAME = 1  # integer GDS instance property key
+LVS_TEXT = 25  # SG13G2 Metal*.text, connected by the flat foundry runset
+LOCAL_LABEL = 1  # SG13G2 Metal*.label, for tracing pins inside the assembly
 # The mux cap plates have the same x span. Bias their landings toward
 # opposite edges so both drops fit within that common span.
 PREFERRED_X = {("mux2to1_cml", "ckp"): 3_600, ("mux2to1_cml", "ckn"): 4_600}
@@ -71,14 +73,27 @@ def box_hit(region_, box):
 
 def pin_labels(ly, cell):
     labels = {}
+    # Standalone leaves and older assembly records use Metal*.text throughout.
+    datatypes = (LVS_TEXT,) if cell.name == TOP else (LVS_TEXT, LOCAL_LABEL)
     for layer, _ in SG13G2_METALS:
-        for shape in cell.shapes(ly.layer(layer, 25)).each():
-            if shape.is_text():
+        for datatype in datatypes:
+            for shape in cell.shapes(ly.layer(layer, datatype)).each(kdb.Shapes.STexts):
                 label = shape.text
                 labels.setdefault(label.string, []).append(
                     ((layer, 0), kdb.Point(label.x, label.y))
                 )
     return labels
+
+
+def localize_child_labels(ly, top):
+    """Keep nested pin names and landing points without naming the flat LVS nets."""
+    for layer, _ in SG13G2_METALS:
+        text = ly.layer(layer, LVS_TEXT)
+        local = ly.layer(layer, LOCAL_LABEL)
+        for cell in ly.each_cell():
+            if cell != top:
+                for shape in list(cell.shapes(text).each(kdb.Shapes.STexts)):
+                    shape.layer = local
 
 
 def partition_spec(side):
@@ -216,7 +231,7 @@ class Leaf:
 
 
 def add_label(ly, cell, name, x, y):
-    cell.shapes(ly.layer(SG13G2_METALS[M5][0], 25)).insert(kdb.Text(name, x, y))
+    cell.shapes(ly.layer(SG13G2_METALS[M5][0], LVS_TEXT)).insert(kdb.Text(name, x, y))
 
 
 def draw(ly, cell, stack, shapes, trans):
@@ -470,6 +485,7 @@ def generate(out):
                 ly, top, SG13G2_VIAS, {M4: slab(x, y, x, y, VIA_HALF[M4])}, kdb.Trans()
             )
         add_label(ly, top, net, x, y1)
+    localize_child_labels(ly, top)
     out.mkdir(parents=True, exist_ok=True)
     stream = out / f"{TOP}.gds"
     ly.write(str(stream))

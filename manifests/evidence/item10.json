@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 36/36 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 38/38 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 36,
-    "passed_count": 36,
+    "check_count": 38,
+    "passed_count": 38,
     "checks": [
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:892230e0645535a378445aef8d0c1780665773e88f03db1522e4c6329d6b1fca"
+        "content_hash": "sha256:c124288a868a4162f5c70c051cfe7b825d526cbf06867f3a506609efd0f26dd9"
       },
       {
         "check": "present",
@@ -141,6 +141,13 @@
       {
         "check": "present",
         "role": "hygiene",
+        "path": "scripts/test-analog-top-layout-fresh.sh",
+        "passed": true,
+        "content_hash": "sha256:40f8055271b768fa3a3d304efac36e820aa890b724670c14480da7e36be2da92"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
         "path": "scripts/test-decisions-unique-number.sh",
         "passed": true,
         "content_hash": "sha256:04d8a70bcb3b7894636d4a72aa516d878d94398145cdcfa339cccb6f8f48d188"
@@ -165,6 +172,13 @@
         "path": "scripts/test-reserve-record-dir.sh",
         "passed": true,
         "content_hash": "sha256:7fe729881c69208d4660f34a790d74c30ba6e77ea685fc7d68c376f9e64620f0"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "scripts/test-roadmap-t1-fresh.sh",
+        "passed": true,
+        "content_hash": "sha256:5b05bafc3d5565d47cc8c20406bf992ad4bba45e7b93ff998577f4fd7a775e94"
       },
       {
         "check": "present",
@@ -296,7 +310,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:5ff9ae2eccb2b38b3f556f230cb70898e3625c8b100f554ae642691fb78c3536"
+      "content_hash": "sha256:26af1bfcce2a56eed043c36302c09652593aec47aaad4e05dfdc2716b8faa3f0"
     }
   }
 }
