@@ -25,4 +25,9 @@ git -C "$R" add -A
 [ "$(axis)" -ge 1 ] || fail "newer record with no drc.json did not fail"
 cp "$OLD/drc.json" "$NEW/drc.json"; git -C "$R" add -A
 [ "$(axis)" -ge 1 ] || fail "newer record with a drc.json bound to the old GDS did not fail"
+# a report bound to the new GDS but a 3.analog pin still on the old report must fail
+jq --arg g "$(sha256sum "$NEW/serdes_analog_top.gds" | cut -d' ' -f1)" --arg p "layout/analog/top/records/$(basename "$NEW")/serdes_analog_top.gds" \
+  '.file.path = $p | .provenance.input.content_hash = "sha256:" + $g' "$OLD/drc.json" > "$NEW/drc.json"
+git -C "$R" add -A
+[ "$(axis)" -ge 1 ] || fail "newer record with a bound drc.json but a stale 3.analog pin did not fail"
 echo "test-analog-top-drc-fresh: ok"
