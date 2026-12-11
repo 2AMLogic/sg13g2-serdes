@@ -38,6 +38,9 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
+The R9 pad record compares the 50 fF shunts with the routed RX capacitances
+at both frequencies over all 27 corners. [R9 comparison](records/20261211-053744-d08c0c7-r9-extracted-pad/record.md).
+
 `records/20261123-102613-14d2158` is the newest HBT-set record and the one the
 behavioural link benches should fit to: it re-runs the four benches of
 `records/20261114-050716-eb34d10` (identical latch verdicts: 0 `error`
