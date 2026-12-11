@@ -23,6 +23,7 @@
     "scripts/test-sta-paths-liberty.sh",
     "scripts/test-analog-lvs-verdict.sh",
     "scripts/test-decisions-unique-number.sh",
+    "scripts/test-analog-top-drc-fresh.sh",
     "scripts/test-digital-lvs-verdict.sh",
     "sim/bench/gen_inventory.py",
     "sim/bench/test_link_bench.py",

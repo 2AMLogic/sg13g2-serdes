@@ -323,13 +323,14 @@ The recipe for the next cell (what worked, in order):
 | Partition | Report | status | violations |
 |---|---|---|---|
 | digital | `layout/digital/records/2026-11-14-d19ba10/drc.json` | `clean` | 0 |
-| analog | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
+| analog | `layout/analog/top/records/2026-12-11-t043017-847bf4a/drc.json` | `violations` | 8 (`topmetal1.width.1`) |
+| analog (superseded, placed-only top) | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
 
 The table is partition-level only (the digital and analog-top GDS): per-cell reports sit in their own records, e.g. the `pad_esd` and `rx_term_pad` DRC reports in `layout/analog/pads/records/2026-11-12-fc8a7fa/`, summarised in the `analog/pads/` entry above.
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog** is `clean` on the same terms, but that November report covers the placed-only top (devices placed and labelled, routing partial or absent). It predates the per-cell RX routing and the new top interconnect, so its verdict does not carry over to the routed assembly. It does not claim LVS-clean (#27) or extractable.
+**Analog**: the routed assembly (2026-12-11 record, #389) has 8 `topmetal1.width.1` violations, so `3.analog` grades `unmet`; fixing them is tracked elsewhere (#363, #380). The superseded November report covers the placed-only top (devices placed and labelled, routing partial or absent). It predates the per-cell RX routing and the new top interconnect, so its verdict does not carry over to the routed assembly. It does not claim LVS-clean (#27) or extractable.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).
