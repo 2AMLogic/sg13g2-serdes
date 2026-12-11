@@ -7,12 +7,15 @@ drawn dimensions for a physical reference using the netlist alone.
 
 | Target | SG13G2 model | klt `res_array` flavor | W (µm) | Sheet resistance (Ω/□) | Total width correction ΔW (µm) | Each end, Rz (Ω·µm) |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| Below 200 Ω | rsil | generic | 0.50 | 7 | 0.020 | 4.5 |
+| Below the minimum realizable with a 0.50 µm wide stripe (24.73 Ω) | rsil | generic | 3.00 | 7 | 0.020 | 4.5 |
+| From that minimum to below 200 Ω | rsil | generic | 0.50 | 7 | 0.020 | 4.5 |
 | 200 Ω and above | rppd | rppd | 1.00 | 260 | 0.012 | 35 |
 
 The 200 Ω transition puts the shortest rppd stripe just above its 0.50 µm
 minimum length and keeps the 2 kΩ common-mode returns compact. Each resistor
 has one straight stripe, no bends, no dummies, and unit multiplicity.
+The four 5 Ω clock-buffer returns use the wider stripe. Its two ends
+contribute 3 Ω in total, and a 0.865 µm body supplies the remaining 2 Ω.
 
 1. For target R, compute the ideal length in µm as
    `(R − 2 Rz / W) × (W + ΔW) / Rsheet`.
