@@ -334,3 +334,17 @@ difference of the two source currents. Its
 [27-corner report](../20261211-053744-d08c0c7-r9-extracted-pad/pad_ac.report.json)
 supports the current impedance results at 0.1 and 5 GHz, not an R9 DC or
 SDD11 pass. The archived CTLE runs are unchanged.
+
+## Erratum 2026-12-11 (second) — capacitive-load sensitivity limited to the simulated cases
+
+Appended after the Judge's request-changes verdict at `170c7ef2`; the text above is unchanged. Nothing is re-simulated here. The Judge's replay with pinned klt 0.9.0 at `hbt_bcs/1.320 V/125 °C` reproduces the archived margins.
+
+The sentence "The bench's unloaded outputs are the worst case, and extra capacitance only adds margin" is withdrawn as a general statement. The sensitivity covers only these cases, all at `hbt_bcs/1.320 V/125 °C`:
+
+| Case | Latch collector peak | Margin to 1.320 V |
+|---|---:|---:|
+| Recorded loads (20 fF on each clock-buffer output) | 1.31076 V | 9.24 mV |
+| 40 fF on each clock-buffer output | 1.30659 V | 13.41 mV |
+| 20 fF added on each latch output (`vl`, `vlb`) | 1.29815 V | 21.85 mV |
+
+The worst-case margin across other loads and corners is unverified. The same limit applies to the corresponding statement in [DR-018](../../../../spec/decisions/DR-018-rx-collector-ceiling-at-plus-10pct-supply.md#erratum-2026-12-11-sixth-clock-stage-binding-corners-and-capacitive-load-scope), whose sixth erratum also corrects the clock-stage binding corners (stage 2: hbt_bcs/−40 °C; stage 1: hbt_wcs/−40 °C).

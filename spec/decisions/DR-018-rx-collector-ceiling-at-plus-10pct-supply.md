@@ -222,3 +222,11 @@ and sensed one leg's source current. It is historical for that bench. For
 the current pad model, see the [extracted-shunt run](../../sim/rx/records/20261211-053744-d08c0c7-r9-extracted-pad/record.md),
 which uses unequal shunts and half the difference of the two source currents.
 Its impedance magnitudes do not establish R9 DC or SDD11 compliance.
+
+## Erratum 2026-12-11 (sixth): clock-stage binding corners and capacitive-load scope
+
+Appended after the Judge's request-changes verdict at `170c7ef2`; the text above is unchanged. Nothing is re-simulated here; the figures are read from `after/reports/latch_regen.report.json` and the Judge's replay of the revised latch at `hbt_bcs/1.320 V/125 °C`.
+
+- **Clock-buffer binding corner (corrects the "Binding corners" bullet of the 2026-12-08 erratum and the line that carries it forward).** That bullet says the clock-buffer collector (1.30691 V) binds at "the cold weak-process corners". The per-stage maxima over all 27 corners are: stage 2, **1.30691 V on `QQ2a` at hbt_bcs/1.320 V/−40 °C** (best-case-speed, not weak, process); stage 1, **1.30223 V on `QQ1b` at hbt_wcs/1.320 V/−40 °C** (weak process). The table above (Revised transient stress) already lists these corners. Select each stage's corner from this erratum, not from a single "weak-process" label.
+- **Capacitive-load claim limited to the simulated cases.** "Grows with added capacitance" (Mechanism bullet) is established only at `hbt_bcs/1.320 V/125 °C` for these nodes and loads: recorded loads (20 fF on each clock-buffer output): 1.31076 V, 9.24 mV margin; **40 fF on each clock-buffer output** (clock inputs of the latch): 1.30659 V, 13.41 mV; **20 fF added on each latch output** (`vl` / `vlb`): 1.29815 V, 21.85 mV. The Judge's pinned-klt 0.9.0 replay reproduces these margins. No claim is made that unloaded latch outputs are the worst case, or that added capacitance adds margin at other loads or corners; the worst-case margin across other loads and corners is unverified.
+- **Unchanged.** The 1.320 V R3 ceiling, the 27-corner results, and the disclosed nine 0.25 V misses.
