@@ -147,3 +147,11 @@ figures describe its own assembly, which had no PMOS implants.
 **Follow-up, 2026-12-11 (PR #390, issue #388).** In the comparison before the
 RX resistor update, the merged supply group follows from the unrecognised
 PMOS (#382) and the clock groups are schematic aliases. [Merged-label trace](merged-nets.md)
+
+**RX pad sizing, 2026-12-11 (#404).** The current request names the top
+assembled with the resized RX pad. Its SHA-256 is
+`fd812f74c3de747f98508b9ae09c184d9de554291ca7e36c3e5235b4ddc164aa`
+for the request and `fe996ef81703bc4eb1bfdb3f94abe7fd2055991247c812d28302e9e82227870e` for the GDS. The full
+comparison reports `mismatch`. The separate unsimplified readback verifies
+the four physical RX pad resistors and their VSS substrate.
+[Assembly and measured resistances](../records/2026-12-11-t100727-d3594ce/record.md)

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "engine": "klayout-runset",
-  "layout": "../records/2026-12-11-t071750-69fc7eb/serdes_analog_top.gds",
+  "layout": "../records/2026-12-11-t100727-d3594ce/serdes_analog_top.gds",
   "reference": "serdes_analog_top.cir",
   "top": "serdes_analog_top",
   "reference_top": "serdes_analog_top",
@@ -413,7 +413,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "6db85ac894c766cc74b66d411c830eaedd1a775faa1203a6a0884cf7ac3f579f",
+    "layout_sha256": "fe996ef81703bc4eb1bfdb3f94abe7fd2055991247c812d28302e9e82227870e",
     "reference_sha256": "33eb478bacda87fd5f5cf7eefc4880b96dac117e4230e8b3d3729f60d2ef1a6d",
     "extracted_netlist": null
   },
@@ -429,7 +429,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:6db85ac894c766cc74b66d411c830eaedd1a775faa1203a6a0884cf7ac3f579f",
+      "content_hash": "sha256:fe996ef81703bc4eb1bfdb3f94abe7fd2055991247c812d28302e9e82227870e",
       "role": "layout"
     },
     "runset": {
@@ -6760,31 +6760,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '155' (class 'rsil') has no counterpart",
+      "description": "layout device '196' (class 'rsil') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "155",
-        "reference": null,
-        "class": "rsil"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '156' (class 'rsil') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "156",
+        "layout": "196",
         "reference": null,
         "class": "rsil"
       },
@@ -6820,11 +6800,31 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '196' (class 'rsil') has no counterpart",
+      "description": "layout device '155' (class 'rsil') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "196",
+        "layout": "155",
+        "reference": null,
+        "class": "rsil"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '156' (class 'rsil') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "156",
         "reference": null,
         "class": "rsil"
       },
@@ -6940,11 +6940,31 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '164' (class 'rsil') has no counterpart",
+      "description": "layout device '162' (class 'rsil') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "164",
+        "layout": "162",
+        "reference": null,
+        "class": "rsil"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '179' (class 'rsil') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "179",
         "reference": null,
         "class": "rsil"
       },
@@ -6980,51 +7000,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '170' (class 'rsil') has no counterpart",
+      "description": "layout device '175' (class 'rsil') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "170",
-        "reference": null,
-        "class": "rsil"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '171' (class 'rsil') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "171",
-        "reference": null,
-        "class": "rsil"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '172' (class 'rsil') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "172",
+        "layout": "175",
         "reference": null,
         "class": "rsil"
       },
@@ -7060,11 +7040,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '175' (class 'rsil') has no counterpart",
+      "description": "layout device '172' (class 'rsil') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "175",
+        "layout": "172",
         "reference": null,
         "class": "rsil"
       },
@@ -7080,11 +7060,31 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '179' (class 'rsil') has no counterpart",
+      "description": "layout device '171' (class 'rsil') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "179",
+        "layout": "171",
+        "reference": null,
+        "class": "rsil"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "serdes_analog_top",
+        "reference": "SERDES_ANALOG_TOP"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '170' (class 'rsil') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "170",
         "reference": null,
         "class": "rsil"
       },
@@ -7140,11 +7140,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '162' (class 'rsil') has no counterpart",
+      "description": "layout device '160' (class 'rsil') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "162",
+        "layout": "160",
         "reference": null,
         "class": "rsil"
       },
@@ -7180,11 +7180,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '160' (class 'rsil') has no counterpart",
+      "description": "layout device '165' (class 'rsil') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "160",
+        "layout": "165",
         "reference": null,
         "class": "rsil"
       },
@@ -7200,11 +7200,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '165' (class 'rsil') has no counterpart",
+      "description": "layout device '164' (class 'rsil') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "165",
+        "layout": "164",
         "reference": null,
         "class": "rsil"
       },

@@ -18,8 +18,8 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
 | 1 Design sources | met | met | `manifests/evidence/item1.json` re-attested against the current netlist `08b90805…`, 73/73 checks pass (#157) |
-| 2 Layout | met | met | `layout/analog/top/records/2026-11-12-0193777/`, `layout/digital/records/2026-11-14-d19ba10/` |
-| 3 DRC clean | unmet | met | The [routed analog DRC report](layout/analog/top/records/2026-12-11-t071750-69fc7eb/drc.json) records 13 markers. The digital report is clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
+| 2 Layout | met | met | `layout/analog/top/records/2026-12-11-t100727-d3594ce/`, `layout/digital/records/2026-11-14-d19ba10/` |
+| 3 DRC clean | unmet | met | The [routed analog DRC report](layout/analog/top/records/2026-12-11-t100727-d3594ce/drc.json) records 13 markers. The digital report is clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
 | 4 LVS clean | unmet | met | digital: `manifests/evidence/item4.json` (#136); analog: #128 |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
@@ -33,7 +33,7 @@ Three qualifications the table does not show:
 
 - **The analog DRC verdict follows the newest routed record.** The 2026-11-12
   placed-only record was DRC-clean, but the newest analog top record
-  (`2026-12-11-t071750-69fc7eb`) has eight TopMetal1 width markers, four
+  (`2026-12-11-t100727-d3594ce`) has eight TopMetal1 width markers, four
   Metal2 spacing markers, and one Metal3 spacing marker. Item 3 analog is
   unmet. The routing scope for nets with HBT terminals is documented in
   `layout/README.md` (#127). The per-cell foundry checks are tracked in #363 and #380.
