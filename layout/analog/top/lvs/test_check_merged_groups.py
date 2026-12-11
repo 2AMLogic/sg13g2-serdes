@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 LVS = Path(__file__).resolve().parent
 sys.path.insert(0, str(LVS))
-from check_merged_groups import compare, kdb, parse_subckts, trace_layout
+from check_merged_groups import compare, kdb, parse_subckts, report_layout, trace_layout
 
 
 class MergedGroupsTest(unittest.TestCase):
@@ -21,7 +21,7 @@ class MergedGroupsTest(unittest.TestCase):
             (LVS.parents[3] / "manifests/evidence/item4.analog.json").read_text()
         )
         cls.layout = kdb.Layout()
-        cls.layout.read(str(LVS / cls.report["layout"]))
+        cls.layout.read(str(report_layout(cls.report)))
         cls.ref = LVS / "serdes_analog_top.cir"
         cls.traced = trace_layout(cls.layout, parse_subckts(cls.ref))
 
