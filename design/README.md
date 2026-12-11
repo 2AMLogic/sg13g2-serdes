@@ -26,7 +26,7 @@ change: `source scripts/env.sh && design/check-netlists.sh --write`.
 | `ctle` | flat HBT pair plus an AC-coupled high-pass path of binary-weighted cells steered +/-; 3 control bits (8 peaking steps), constant total current |
 | `latch_cml` | HBT CML sampling latch, two-level stack (clocked tail HBTs) |
 | `clk_buf_quad` | CML buffers for the four clock phases (0/90/180/270), two chains of two stages |
-| `lvl_cml2cmos` | latch-to-CMOS conversion, thin-oxide MOS |
+| `lvl_cml2cmos` | resistively loaded `npn13G2` differential pair driving a thin-oxide CMOS inverter |
 | `rx_top` | pad -> CTLE -> four latches (data 0/180, edge 90/270) with clock buffers -> four converters |
 
 Cell names, pin names and file names are stable interfaces for #23, #24, #27
