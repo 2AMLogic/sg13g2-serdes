@@ -11,21 +11,114 @@ Usage: gen_rx_cells.py OUTDIR      (needs `klt` + PDK on PATH/env: source script
 
 Nothing here claims DRC, LVS, extraction or matching verification.
 """
-import json, os, sys
+import json
+import math
+import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from layout_common import (parse_subckts, gen_part, um,
                            compose_routed_cell, default_tie_blocks, routed_cell_summary,
-                           bbox_um, composed_pin, scrub_host_paths, call_nodes, klt_on_path, Plan, P, hbt_width)
+                           bbox_um, composed_pin, scrub_host_paths, call_nodes, klt_on_path, Plan, P, hbt_width,
+                           gen_params)
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 NETLIST = os.path.join(REPO, "design/rx/netlists/rx_top.spice")
 CELLS = ["ctle", "latch_cml", "clk_buf_quad", "lvl_cml2cmos"]
 PDK = "ihp-sg13g2"
+RESISTOR_REL_TOL = 0.0025
 
 
 def kv(tokens):
     return {k: v for k, _, v in (x.partition("=") for x in tokens if "=" in x)}
+
+
+def physical_resistor(t):
+    """Translate an RX ideal R to one SG13G2 three-terminal straight stripe.
+
+    In res_typ at 27 C the ends contribute 2*Rz/W. Both the SPICE
+    wrapper and r3_cmc apply the width correction (see resistor-sizing.md).
+    """
+    name, a, b, value, *options = t
+    try:
+        target = float(value)
+    except ValueError as e:
+        raise ValueError(f"{name}: expected numeric ohms, got {value!r}") from e
+    if not math.isfinite(target) or target <= 0 or options not in ([], ["m=1"]):
+        raise ValueError(f"{name}: expected a positive finite resistance and m=1: {t}")
+    if target < 200:
+        model, width, sheet, delta_w, rz = "rsil", 0.50, 7.0, 0.020, 4.5
+    else:
+        model, width, sheet, delta_w, rz = "rppd", 1.00, 260.0, 0.012, 35.0
+    ends = 2 * rz / width
+    ticks = round((target - ends) / sheet * (width + delta_w) * 200)
+    length = ticks / 200
+    realized = sheet * length / (width + delta_w) + ends
+    if not 0.5 <= length <= 40 or abs(realized - target) > RESISTOR_REL_TOL * target:
+        raise ValueError(
+            f"{name}: {target} ohms outside single-stripe sizing range "
+            f"or 0.25% tolerance ({model}, L={length}, W={width}, R={realized})"
+        )
+    return {"name": name, "model": model, "nodes": [a, b, "vss"], "kv": {"l": f"{length}u", "w": f"{width}u"}}
+
+
+def finish_resistor(gds, report):
+    """Enclose the klt 0.9.0 stripe and heads as required by the SG13G2 deck.
+
+    Works around a klt gap (`res_array` heads, contacts and masks incomplete
+    for the deck): klayout-tools#9799.
+    """
+    import klayout.db as kdb
+
+    ly = kdb.Layout()
+    ly.read(gds)
+    top = ly.top_cell()
+    body_layer = ly.layer(128, 0)
+    (stripe,) = (cell for cell in ly.each_cell() if not cell.shapes(body_layer).is_empty())
+    body = stripe.bbox_per_layer(body_layer)  # PolyRes spans the drawn L
+    heads = stripe.bbox_per_layer(ly.layer(5, 0))  # both GatPoly end pads
+
+    def db(um):
+        return round(um / ly.dbu)
+
+    def replace_mask(layer, box):
+        shapes = stripe.shapes(layer)
+        shapes.clear()
+        shapes.insert(box)
+
+    sal = ly.find_layer(28, 0)
+    if sal is not None:  # unsilicided rppd
+        # Sal.c/e: extend SalBlock across the width, with 0.20 um to each
+        # contact along the length. Extend each head to retain Cnt.d's
+        # 0.07 um of poly past the cut. Keep the Metal1 routing ports.
+        replace_mask(sal, body.enlarged(0, db(0.20)))
+        heads = heads.enlarged(db(0.01), 0)
+        poly = stripe.shapes(ly.layer(5, 0))
+        poly.clear()
+        poly.insert(kdb.Box(heads.left, heads.bottom, body.left, heads.top))
+        poly.insert(kdb.Box(body.right, heads.bottom, heads.right, heads.top))
+        contacts = stripe.shapes(ly.layer(6, 0))
+        contacts.clear()
+        # Three 0.16 um cuts at 0.18 um spacing across each 1 um head.
+        for x in (body.left - db(0.28), body.right + db(0.28)):
+            for dy in (-0.34, 0, 0.34):
+                y = body.center().y + db(dy)
+                contacts.insert(kdb.Box(x - db(0.08), y - db(0.08), x + db(0.08), y + db(0.08)))
+        replace_mask(ly.layer(14, 0), heads.enlarged(db(0.18)))  # pSD.n
+    replace_mask(ly.layer(111, 0), heads.enlarged(db(0.18)))  # EXTBlock
+    ly.write(gds)
+    b = top.dbbox()
+    report["bbox_um"] = dict(x0=b.left, y0=b.bottom, x1=b.right, y1=b.top)
+
+
+class RxPlan(Plan):
+    """Finish each RX stripe before the plan places or routes to its block."""
+
+    def dev(self, name, **kwargs):
+        rep = super().dev(name, **kwargs)
+        if rep["generator"] == "res_array":
+            finish_resistor(rep["gds_path"], rep)
+        return rep
 
 
 def device(t, gate_contact=False):
@@ -57,8 +150,8 @@ def device(t, gate_contact=False):
         return n, "cap_array", {"num": 1, "plate_w_um": 10, "plate_h_um": 10}, \
             [("C0_TOP", a), ("C0_BOT", b)]
     if n.startswith("R"):
-        a, b = rest[0:2]
-        return n, "res_array", {"num": 1, "dummy": 0}, [("R0_A", a), ("R0_B", b)]
+        gen, params = gen_params(physical_resistor(t))
+        return n, gen, params, [("R0_A", rest[0]), ("R0_B", rest[1])]
     raise SystemExit(f"unsupported device: {' '.join(t)}")
 
 
@@ -91,6 +184,8 @@ def build_lvl_routed(spec, out):
     for name, gen, params, terms in devs:
         gds = os.path.join(work, f"{name}.gds")
         rep = gen_part(gen, params, f"{cell}_{name}", gds)
+        if gen == "res_array":
+            finish_resistor(gds, rep)
         reports[name] = rep
         blocks.append({"id": name, "generator_report": rep})
         order.append(name)
@@ -243,9 +338,9 @@ def build_lvl_routed(spec, out):
 
 def plan_spec(spec):
     """The subckt as Plan wants it: {ports, devs: [{name, model, nodes, kv}]}.
-    A plain R line (`Rts ets vss 40 m=1`) has the model "R" and no value node."""
+    Plain resistors use the same physical model as the single-device path."""
     return {"ports": spec["ports"],
-            "devs": [{"name": t[0], "model": "R", "nodes": t[1:3], "kv": {}} if t[0].startswith("R")
+            "devs": [physical_resistor(t) if t[0].startswith("R")
                      else call_nodes(t) for t in spec["devs"]]}
 
 
@@ -269,7 +364,7 @@ def build_latch_routed(spec, out):
     bridge, the tail's E down to its resistor. dp, dn, clkp, clkn are single
     base terminals labelled on their device port.
     """
-    pl = Plan("latch_cml", plan_spec(spec), out)
+    pl = RxPlan("latch_cml", plan_spec(spec), out)
     rows = [("XQs1", "XQts", "XQs2", "Rts", "es", "ets"), ("XQh1", "XQth", "XQh2", "Rth", "eh", "eth")]
     for qn, qt, qp, re, _, _ in rows:
         for q in (qn, qt, qp):
@@ -353,7 +448,6 @@ def build_latch_routed(spec, out):
 
 CLK_GAP = 6.0         # um between the two HBTs of one pair
 CLK_PITCH = 14.0      # um between stage 1 and stage 2 of a chain
-CLK_CHAIN_GAP = 12.5  # um between the I chain's b blocks and the Q chain's a blocks
 CLK_LANE = 2.4        # um from an HBT row's outer edge to its m lane
 CLK_TAIL_DROP = 4.0   # um from a row's bottom to the top of its tail resistor
 CLK_TAIL_A = 1.0      # the emitter drop passes this far east of the tail's A pad
@@ -386,7 +480,7 @@ def build_clk_buf_routed(spec, out):
     labelled on stage 2's west / east collector port, vdd on a load and vss
     on the tie strap.
     """
-    pl = Plan("clk_buf_quad", plan_spec(spec), out)
+    pl = RxPlan("clk_buf_quad", plan_spec(spec), out)
     nd = {d["name"]: d["nodes"] for d in pl.spec["devs"]}
     w = hbt_width(2)
     for c, *_ in CLK_CHAINS:
@@ -403,17 +497,24 @@ def build_clk_buf_routed(spec, out):
             pl.dev(la)
             pl.dev(lb, orient="mirror_x")
     pl.ties(well=False)
-    r_rep = pl.reports["Rti1"]
-    rw, rh, ra = r_rep["bbox_um"]["x1"], r_rep["bbox_um"]["y1"], r_rep["ports"][0]["x_um"]
+    # The facing outer loads of the two chains need room on the same row.
+    def block_width(name):
+        box = pl.reports[name]["bbox_um"]
+        return box["x1"] - box["x0"]
+
+    chain_gap = block_width("RLi1b") + block_width("RLq1a") + 2 * (CLK_LANE + CLK_LOAD_TAP) + 1.0
     nets, vss_legs, vss_pins, vdd_legs, vdd_pins, pins = [], [], [P("TIE_VSS", "TAP")], [], [], []
     for ci, (c, ck_a, ck_b, out_a, out_b) in enumerate(CLK_CHAINS):
-        X = round(ci * (2 * w + CLK_GAP + CLK_CHAIN_GAP), 3)
+        X = round(ci * (2 * w + CLK_GAP + chain_gap), 3)
         xc = round(X + w + CLK_GAP / 2, 3)
         for s in (1, 2):
             qa, qb, rt = f"XQ{c}{s}a", f"XQ{c}{s}b", f"Rt{c}{s}"
             Y = (s - 1) * CLK_PITCH
             pl.place(qa, X, Y)
             pl.place(qb, round(X + w + CLK_GAP, 3), Y)
+            r = pl.reports[rt]
+            ra = next(p for p in r["ports"] if p["name"] == "R0_A")["x_um"] - r["bbox_um"]["x0"]
+            rh = r["bbox_um"]["y1"] - r["bbox_um"]["y0"]
             pl.place(rt, round(xc - ra - CLK_TAIL_A, 3), round(Y - CLK_TAIL_DROP - rh, 3))
             e, t, b = pl.pin(qa, "E_X")[1], pl.pin(rt, "R0_A")[1], pl.pin(rt, "R0_B")[1]
             nets.append({"net": nd[qa][2], "layer_role": "metal2",
@@ -431,9 +532,9 @@ def build_clk_buf_routed(spec, out):
                                      ("b", round(X + 2 * w + CLK_GAP + CLK_LANE, 3), "C_X", "B_X")):
             q1, q2, rl1, rl2 = f"XQ{c}1{sb}", f"XQ{c}2{sb}", f"RL{c}1{sb}", f"RL{c}2{sb}"
             x_end = pl.pin(q2, "C_N0")[0]
-            beside = lambda x: x - CLK_LOAD_TAP - rw if sb == "a" else x + CLK_LOAD_TAP
-            pl.place(rl1, round(beside(ln), 3), y1)
-            pl.place(rl2, round(beside(x_end), 3), y2)
+            for rl, x, y in ((rl1, ln, y1), (rl2, x_end, y2)):
+                left = x - CLK_LOAD_TAP - block_width(rl) if sb == "a" else x + CLK_LOAD_TAP
+                pl.place(rl, round(left, 3), y)
             c1, b2, l1, l2 = pl.pin(q1, c_end), pl.pin(q2, b_end), pl.pin(rl1, "R0_B"), pl.pin(rl2, "R0_B")
             nets.append({"net": nd[q1][0], "layer_role": "metal2",
                          "pins": [P(q1, c_end), P(q2, b_end), P(rl1, "R0_B")],
@@ -473,7 +574,7 @@ def build_ctle_routed(spec, out):
     The east column is staggered so the two sides can reach both output tracks
     without crossing on Metal2. Each emitter resistor sits beside its HBT.
     """
-    pl = Plan("ctle", plan_spec(spec), out)
+    pl = RxPlan("ctle", plan_spec(spec), out)
     for dev in pl.spec["devs"]:
         if dev["model"] == "npn13G2" and dev["nodes"][3:] != ["vss"]:
             raise ValueError(f"ctle: {dev['name']} requires a vss substrate for the shared tie")
@@ -493,7 +594,7 @@ def build_ctle_routed(spec, out):
         ("a", -1, 0.0, "XQ1", "inp", "hpp", "outn", "outp"),
         ("b",  1, 5.0, "XQ2", "inn", "hpn", "outp", "outn"),
     ):
-        # All dimensions below are um. Align the inner HBT edges at +/-12.
+        # All dimensions below are um. Leave room between the HBTs and tracks for the emitter resistors.
         def place_device(name, inner, y, reverse=False, align_a=False):
             mirror = (sign > 0) != reverse
             pl.dev(name, orient="mirror_x" if mirror else None)
@@ -537,7 +638,7 @@ def build_ctle_routed(spec, out):
             (qin, f"Rt1{side}", 0.0, inp, "e1" if side == "a" else "e2"),
             (f"XQf{side}", f"Rf{side}", 12.0, hp, f"ef{side}"),
         ):
-            place_device(q, 12.0, y)
+            place_device(q, 17.0, y)
             tap(out_net, q, "C_X")
             tap(base, q, "B_X")
             emitter_resistor(q, r, emitter)
@@ -549,7 +650,7 @@ def build_ctle_routed(spec, out):
             y = 24.0 + 36.0 * bit
             q, local = f"XQ{tag}", f"c{tag}"
             tracks[local] = sign * 6.0
-            place_device(q, 12.0, y)
+            place_device(q, 17.0, y)
             tap(local, q, "C_X")
             tap(hp, q, "B_X")
             emitter_resistor(q, f"R{tag}", f"e{tag}")
@@ -558,7 +659,7 @@ def build_ctle_routed(spec, out):
                 (f"XSn{tag}", 24.0, f"c{bit}b", cross_net),
             ):
                 tracks[steering] = 1.0
-                place_device(switch, 12.0, y + dy)
+                place_device(switch, 17.0, y + dy)
                 tap(collector, switch, "C_X")
                 tap(steering, switch, "B_X")
                 tap(local, switch, "E_X")

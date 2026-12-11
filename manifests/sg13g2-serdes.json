@@ -36,7 +36,7 @@
     },
     "4.analog": {
       "file": "manifests/evidence/item4.analog.json",
-      "content_hash": "sha256:6dd448026ecce8b73b69bb54be0e1c5c0d8b8d09e4d37f9a494c6d13fbe77019"
+      "content_hash": "sha256:b82c5c2391cd8c047555835c0bb6165306ece2c04ff706341b618a2cc0805a7b"
     },
     "11.digital": [
       {

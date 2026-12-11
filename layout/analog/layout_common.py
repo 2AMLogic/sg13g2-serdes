@@ -1100,8 +1100,6 @@ def gen_params(d, *, snap_resistor_length=False):
                              # res_array has no rsil flavour on sg13g2 (generic/rhigh/rppd): rsil
                              # bodies are drawn as the generic poly flavour (tool gap, see PR).
                              "flavor": "rppd" if m == "rppd" else "generic"}
-    if m == "R":    # a plain R line (rx_top.spice): the value is not drawn, as in the unrouted RX cells
-        return "res_array", {"num": 1, "dummy": 0}
     if m == "cap_cmim":
         return "cap_array", {"plate_w_um": um(kv["w"]), "plate_h_um": um(kv["l"]), "num": 1}
     if m == "npn13G2":
