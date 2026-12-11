@@ -864,6 +864,51 @@ def test_probe_gate_rejects_unprobed_nodes_on_spice_continuations():
                            f"{missing} is a netlist net with no probe")
 
 
+def test_probe_gate_checks_inductor_terminals_and_refuses_unknown_devices():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell in (("tx", "pad_esd"), ("rx", "rx_term_pad")):
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            nets = netlist_nets(path, cell)
+            probes = [{"net": net, "pins": [("M1", (0, 0))]} for net in sorted(nets)]
+            text = path.read_text()
+            assert text.count(".ends") == 1, path
+            fixture = pathlib.Path(tmp) / path.name
+            missing = f"guard_{part}"
+            fixture.write_text(text.replace(".ends", f"Lwire padp {missing} L=1n\n.ends"))
+            changed_nets = netlist_nets(fixture, cell)
+            expect_refusal(lambda: lc.assert_probes_are_netlist(cell, changed_nets, probes),
+                           f"{cell}: connectivity probes are not the netlist:",
+                           f"{missing} is a netlist net with no probe")
+
+            fixture.write_text(text.replace(".ends", f"Vguard padp {missing} DC 0\n.ends"))
+            try:
+                netlist_nets(fixture, cell)
+            except ValueError as error:
+                assert "unsupported SPICE statement 'Vguard'" in str(error), error
+            else:
+                raise AssertionError(f"{cell}: unsupported Vguard source passed net parsing")
+
+
+def test_probe_gate_accepts_inline_spice_comments_and_node_case():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    cases = (("tx", "pad_esd", "XDh0"), ("rx", "rx_term_pad", "XDesd_pu"))
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell, clamp in cases:
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            nets = netlist_nets(path, cell)
+            probes = [{"net": net, "pins": [("M1", (0, 0))]} for net in sorted(nets)]
+            text = path.read_text()
+            original = f"{clamp} vdd padp vss diodevdd_2kv m=1"
+            assert text.count(original) == 1, (path, original)
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(text.replace(original, f"{clamp} vdd PADP $ clamp\n"
+                                                      "+ vss diodevdd_2kv m=1\t$ continued"))
+            assert lc.assert_probes_are_netlist(cell, netlist_nets(fixture, cell), probes) == {
+                "netlist_nets": len(nets), "probed_nets": len(probes),
+            }
+
+
 def test_parse_subckts_preserves_ports_and_tokens_on_continuation_lines():
     with tempfile.TemporaryDirectory() as tmp:
         fixture = pathlib.Path(tmp) / "continued.spice"

@@ -439,11 +439,11 @@ def um(v):
 
 
 def _spice_statements(path):
-    """Yield tokens for each SPICE statement, including its continuation lines."""
+    """Yield logical SPICE statements with comments removed before joining lines."""
     pending = []
     with open(path) as source:
         for number, line in enumerate(source, start=1):
-            line = line.lstrip()
+            line = re.split(r"(?:^|\s)\$", line, maxsplit=1)[0].strip()
             if not line or line.startswith("*"):
                 continue
             if line.startswith("+"):
@@ -487,10 +487,18 @@ def call_nodes(tokens):
 def subckt_nets(ports, devs):
     """-> the set of nets a parsed subckt names: its ports and every device node.
     devs: parse_subckts token lists. An X line's nodes are the positional tokens
-    ahead of its model (call_nodes); an R or C line's are its first two."""
+    ahead of its model (call_nodes). R, C and L have two leading node tokens.
+    Raise for any other statement inside the subckt."""
     nets = set(ports)
-    for t in devs:
-        nets.update(t[1:3] if t[0][0].upper() in "RC" else call_nodes(t)["nodes"])
+    for tokens in devs:
+        name = tokens[0]
+        kind = name[0].upper()
+        if kind == "X":
+            nets.update(call_nodes(tokens)["nodes"])
+        elif kind in {"R", "C", "L"}:
+            nets.update(tokens[1:3])
+        else:
+            raise ValueError(f"unsupported SPICE statement {name!r} in pad net coverage")
     return nets
 
 
@@ -502,10 +510,12 @@ def assert_probes_are_netlist(cell, netlist_nets, probe_nets):
     unprobed net cannot read as a clean one (the assert_plan_is_netlist
     contract, applied to probes).
     netlist_nets: subckt_nets(...). probe_nets: the {"net", "pins"} list handed
-    to assert_nets_connected -- a net with no pins is no probe.
+    to assert_nets_connected -- a net with no pins is no probe. Match SPICE
+    net names case-insensitively.
     -> a digest for the record: {"netlist_nets", "probed_nets"}.
     """
-    probed = {n["net"] for n in probe_nets if n["pins"]}
+    netlist_nets = {net.lower() for net in netlist_nets}
+    probed = {n["net"].lower() for n in probe_nets if n["pins"]}
     bad = [f"{net} is probed but is not a netlist net" for net in sorted(probed - netlist_nets)]
     bad += [f"{net} is a netlist net with no probe" for net in sorted(netlist_nets - probed)]
     if bad:
