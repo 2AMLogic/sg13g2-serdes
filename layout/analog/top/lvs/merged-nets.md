@@ -4,8 +4,10 @@ This trace uses the foundry LVS comparison of the routed assembly before the
 RX resistor update in PR #387. [Routed record](../records/2026-12-11-t043017-847bf4a/record.md) ·
 [LVS report](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json)
 
-The generator's per-net metal check passes, and the supply merge traces to
-missing pSD on the PMOS leaves. [PMOS follow-up #382](https://github.com/2AMLogic/sg13g2-serdes/issues/382)
+The generator's per-net metal check passed on that assembly. The supply merge
+traced to missing pSD on the PMOS leaves, since repaired in PR #391.
+[PMOS implant issue #382](https://github.com/2AMLogic/sg13g2-serdes/issues/382) ·
+[Generator repair #391](https://github.com/2AMLogic/sg13g2-serdes/pull/391)
 
 ## Method
 
@@ -34,20 +36,22 @@ top level is these four groups joined through the shared supply.
 
 The routed column comes from the pinned `item4.analog.json` report. For
 the scratch column, `scratch_psd_control.py` added 30 pSD polygons to a copy
-of the routed GDS. Its 180 database units of growth correspond to the 0.18 µm
-pSD enclosure of P+ active in NWell (IHP rule `pSD.c`). Both comparisons used
+of the routed GDS. The script grows gated active by 180 database units (0.18 µm,
+the enclosure in IHP rule `pSD.c`), excludes nSD and clips the result to NWell.
+Clipping can reduce the enclosure at the well edge. Both comparisons used
 the pinned `top.request.json` with the same foundry deck, schematic and
 default comparison options. [LVS request](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/layout/analog/top/lvs/top.request.json)
 
 | | Routed record | Scratch with pSD |
 | --- | ---: | ---: |
 | `sg13_lv_pmos` extracted | 0 | 30 (reference 30) |
-| Extracted net paired with VDD | 25 labels | `vdd` only |
+| Layout labels in the unmatched VDD entry | 25 labels | `vdd` only |
 | Layout / reference nets | 139 / 169 | 169 / 169 |
 | Status | mismatch | mismatch (resistors, other items remain) |
 
-To reproduce the scratch column, start at the repository root with the
-klt 0.9.0 environment and IHP-Open-PDK v0.3.0. Read the request and routed
+To reproduce the scratch column, start at the repository root.
+`scripts/setup-env.sh` provisions klt 0.9.0 in `.venv` and IHP-Open-PDK
+v0.3.0 under `.cache/pdk`. Read the request and routed
 report from the pinned commit. Run `klt lvs` from the request directory and
 pass the modified request on standard input so its relative deck and
 reference paths resolve there. [Replay setup](record.md#reference-and-replay)
@@ -77,8 +81,17 @@ jq '{status, nets: .counts.nets, pmos_layout: (.device_census.layout.sg13_lv_pmo
   "$scratch/routed.json" "$scratch/report.json"
 ```
 
-The scratch GDS is not evidence of a corrected design; it only attributes
-the merge. The fix belongs to #382 (pSD in the leaf generators).
+The scratch GDS is not evidence of a corrected design. It isolates the effect
+of adding pSD to the original GDS.
+
+## Rebuilt assembly
+
+PR #391 rebuilt the routed top with the repaired PMOS leaves and the RX
+resistor changes from PR #387. Its foundry report confirms the scratch
+result. It extracts all 30 reference PMOS devices and counts 169 nets on
+each side. The unmatched VDD entry contains only `vdd`. The overall status
+is still `mismatch`. [Rebuilt routed record](../records/2026-12-11-t071750-69fc7eb/record.md) ·
+[LVS report at `dc81331`](https://github.com/2AMLogic/sg13g2-serdes/blob/dc81331ee82938a8c1c0aecf365f4c80cd4035b7/manifests/evidence/item4.analog.json)
 
 ## Disposition of remaining merged-label groups
 
@@ -89,7 +102,8 @@ The pinned routed report has 45 distinct multi-label groups among
 unmatched nets and zero among matched nets.
 Each scratch group names one schematic net at several hierarchy levels.
 This query lists the unmatched groups first, then the matched groups, from
-the scratch report.
+the scratch report. Running it on the linked `dc81331` report gives the
+same 46 unmatched and three matched multi-label strings.
 
 ```sh
 jq -r '([.mismatches[] | select(.category == "net.unmatched") | .net.layout // empty
@@ -107,17 +121,22 @@ jq -r '([.mismatches[] | select(.category == "net.unmatched") | .net.layout // e
   `inn,outn` is TX net `pn`, which connects `Xpre_main.outn` to `Xdrv.inn`
   in `design/tx/netlists/tx_top.spice`. The post-mux `dan,dpan,tx_dpan` and
   main-mux `dan,tx_dan` remain separate.
+- Four RX outputs that shared the original VDD entry now have separate groups,
+  `d0,op,rx_d0`, `d180,op,rx_d180`, `e90,op,rx_e90` and `e270,op,rx_e270`.
+  Each joins one RX level converter's `op` output to its RX port and the
+  corresponding assembly port. [RX and assembly reference](serdes_analog_top.cir)
 - The three matched groups are the TX level converter's two inputs and
   output. `Xlvl` connects them to `ckdp`, `ckdn` and `ckd_cmos` in the same
   TX netlist.
 
-The previously reported `clkp`/`clkn` groups are therefore not a
-connectivity defect; the report lists them as unmatched because the
-neighbouring RX resistors (#383) and PMOS differ, not because the clock
-phases are shorted.
+The four clock groups follow the schematic connections. The original routed
+report listed them as unmatched in a circuit with discrepancies in the
+neighbouring RX resistors (#383) and PMOS.
 
 ## Not claimed
 
-This record does not close #128. The comparison still reports `mismatch`
-(devices and the resistor sizing). Issue #388 still needs a rebuilt routed
-record after the leaf generators supply pSD.
+Analog item 4 remains unmet (#128). The rebuilt comparison still reports
+`mismatch`, including differences in the resistor census. The remaining
+work in #388 is to verify supply and complementary-clock separation against
+the schematic on the rebuilt assembly and record a disposition for each
+remaining merged-label group. [Connectivity issue #388](https://github.com/2AMLogic/sg13g2-serdes/issues/388)
