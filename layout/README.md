@@ -215,13 +215,18 @@ enclosure of P+Activ; 4 markers) and `Cnt.g2` (0.09 um pSD overlap of Cont; 2)
 Activ, and `scripts/analog-foundry-drc.sh` runs the foundry deck on every
 routed cell (`run_drc.py --run_mode=flat --no_density --mp=1`) into
 `<cell>/foundry-drc.report.json`: each marker with its rule, deck and
-geometry, the main table and the `sg13g2_maximal` runset counted apart. The
-first records with this check, `2026-12-10-t073213-746309f` (RX) and
+geometry, the main table and the `sg13g2_maximal` runset counted apart.
+The first records with this check, `2026-12-10-t073213-746309f` (RX) and
 `2026-12-10-t073249-746309f` (TX), show `pSD.c1` and `Cnt.g2` at 0 on all nine
-routed cells and are still not foundry-clean everywhere: the main table's
-`LU.b` (latch-up tie distance) and `3.1 <layer>_Offgrid` markers on the CMOS
-cells are tracked in #363. A foundry-deck report is bound to its GDS by hash
-inside the report; no freshness axis re-checks that binding.
+routed cells. Issue #363 cleared the remaining `LU.b` (latch-up tie distance)
+and `3.1 <layer>_Offgrid` markers on the CMOS cells.
+
+The script checks only the newest record of each selected partition. It reuses
+each existing report as-is and runs the deck only for cells missing a report.
+After recording any new reports, it exits 1 if any cell has a nonzero count
+in `rule_counts.main` and names the cell and the rules that fired. An empty
+or all-zero main table passes. The `sg13g2_maximal` counts are informational.
+A foundry-deck report records its GDS hash. Reusing it trusts that binding.
 
 The recipe for the next cell (what worked, in order):
 
@@ -296,7 +301,7 @@ The recipe for the next cell (what worked, in order):
    `ANALOG_DRC_CELLS` -- an HBT cell, until an engine at the pin extracts
    `npn13G2` -- is gated on DRC alone and keeps its LVS run for information),
    then `scripts/analog-foundry-drc.sh` (the IHP foundry deck per cell, into
-   the same record; exit 1 on a body-tie rule, `pSD.c1` or `Cnt.g2`),
+   the same record, reusing existing reports and gating on every main-table rule),
    then the negative controls on scratch copies (never committed as evidence),
    then `scripts/check-analog-lvs-fresh.sh`. For a cell without an LVS
    verdict, run the drawn-metal gate's negative controls on scratch copies
