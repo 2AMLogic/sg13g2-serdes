@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "layout/analog/layout_common.py",
         "passed": true,
-        "content_hash": "sha256:679dabbcf9961a48ddb0ce45750402f291df708b2e9b5c055e9309c07cc0e0b8"
+        "content_hash": "sha256:f0c3bc832172afd4fcbfcf8b5a50899043c8b645e8ab57c9c623854d6f745c7e"
       },
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:03f2982bf17e75dc852f433721c6633456b8555bcfe83a4554a5140d3f4f00de"
+        "content_hash": "sha256:3926460444e81ec74c5bc3cac9638b91cdb6d28890bcd7698d4c03d177cf6652"
       },
       {
         "check": "present",
