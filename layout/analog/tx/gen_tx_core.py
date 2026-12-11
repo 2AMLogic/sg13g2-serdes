@@ -17,7 +17,7 @@ import klayout.db as db
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from layout_common import (write_tie_block, parse_subckts, call_nodes, run_klt, um, scrub_host_paths, composed_pin, bbox_um,
                            bbox_origin, default_tie_blocks, compose_routed_cell, routed_cell_summary,
-                           hbt_terminal_bridges, parse, gen_params, klt_on_path, Plan, P)
+                           hbt_terminal_bridges, parse, gen_params, klt_on_path, snap_up_to_drawing_grid, Plan, P)
 
 CELLS = ["bias", "ffe_en", "mux2to1_cml", "predriver", "driver_ffe", "tx_lvl_cml2cmos"]
 GAP, ROW_W, PIN = 4.0, 120.0, 0.5
@@ -34,7 +34,7 @@ M2, M2_PIN, M2_LBL = (10, 0), (10, 2), (10, 25)
 #
 # Floorplan: five columns -- row A (y=0) nfets XMNt, XMN1, XMN2, XMNb, XMN3;
 # row B (above the channel) pfets XMP1, XMP2, XMP3 with the well-tie strap in
-# c1's row-B slot; the substrate-tie strap below row A's west end; the rppd
+# c1's row-B slot; the substrate-tie straps below row A; the rppd
 # bias resistor spans the width above the vdd trunk (west end into vdd, east
 # end dropping to the vbm plane). Planes: metal2 = vss, s, d1, o1, out;
 # metal3 = vdd, vbm. Crossing structure: vbm's channel horizontal must cross
@@ -66,7 +66,7 @@ def build_tx_lvl_routed(subs, out, klt):
         reports[d["name"]] = rep
         blocks.append({"id": d["name"], "generator_report": rep})
         order.append(d["name"])
-    tie_blocks, tie_order = default_tie_blocks(work, cell)
+    tie_blocks, tie_order = default_tie_blocks(work, cell, extra_substrate_ties=("TIE_VSS_E",))
     blocks += tie_blocks
     order += tie_order
 
@@ -98,6 +98,7 @@ def build_tx_lvl_routed(subs, out, klt):
             origins[cb] = {"x": round(origins[ca]["x"] + (nd - pd), 3),
                            "y": round(y_b - b["y0"], 3)}
     origins["TIE_VSS"] = {"x": 0.5, "y": -6.5}
+    origins["TIE_VSS_E"] = {"x": col_x0["XMNb"], "y": -6.5}
     row_b_top = max(bbox_um(reports[cb], origins[cb])[3] for _, cb in TXL_COLS if cb in reports)
     # the rppd body: above the vdd trunk, starting over column 3, so its east
     # pad clears the vdd trunk's east end (the vbm drop must not cross it)
@@ -122,6 +123,7 @@ def build_tx_lvl_routed(subs, out, klt):
     pin_y = lambda b, p: round(composed_pin(b, p, reports, origins)["y"], 2)
     tie_w_cx = round(origins["TIE_VDD"]["x"] + 0.75, 1)
     tie_s_cx = round(origins["TIE_VSS"]["x"] + 0.75, 1)
+    tie_e_cx = origins["TIE_VSS_E"]["x"] + 0.75
     vdd_3, vdd_5 = pin_x("XMP2", "U0_S"), pin_x("XMP3", "U0_S")
     vss_t = pin_x("XMNt", "U0_S")        # vss drops go straight down off each
     vss_b = pin_x("XMNb", "U0_S")        # S pad, then along the trunk: a drop
@@ -160,14 +162,16 @@ def build_tx_lvl_routed(subs, out, klt):
               "waypoints_um": [[a_drop, res_cy], [a_drop, vdd_y], [vdd_w, vdd_y]]}]},
         {"net": "vss", "layer_role": "metal2",
          "pins": [P("XMNt", "U0_S"), P("XMNb", "U0_S"), P("XMN3", "U0_S"),
-                  P("TIE_VSS", "TAP")],
+                  P("TIE_VSS", "TAP"), P("TIE_VSS_E", "TAP")],
          "legs": [
              {"a": P("TIE_VSS", "TAP"), "b": P("XMNt", "U0_S"),
               "waypoints_um": [[tie_s_cx, vss_y], [vss_t, vss_y]]},
              {"a": P("XMNb", "U0_S"), "b": P("XMNt", "U0_S"),
               "waypoints_um": [[vss_b, vss_y], [vss_t, vss_y]]},
              {"a": P("XMN3", "U0_S"), "b": P("XMNt", "U0_S"),
-              "waypoints_um": [[vss_o, vss_y], [vss_t, vss_y]]}]},
+              "waypoints_um": [[vss_o, vss_y], [vss_t, vss_y]]},
+             {"a": P("TIE_VSS_E", "TAP"), "b": P("XMN3", "U0_S"),
+              "waypoints_um": [[tie_e_cx, vss_y], [vss_o, vss_y]]}]},
         {"net": "s", "layer_role": "metal2",
          "pins": [P("XMNt", "U0_D"), P("XMN1", "U0_S"), P("XMN2", "U0_S")],
          "legs": [
@@ -223,7 +227,7 @@ def build_tx_lvl_routed(subs, out, klt):
     nwell_boxes = [[round(TXL_WEST - 0.5, 1), nw_y0, round(last_x1 + 0.3, 1),
                     round(nw_y0 + 1.0, 1)]]
     req, res_ = compose_routed_cell(out, cell, "ihp-sg13g2", blocks, order, origins,
-                                     nets, pins, nwell_boxes, subckt=spec)
+                                     nets, pins, nwell_boxes, expect_ties=(2, 1), subckt=spec)
     return routed_cell_summary(cell, len(spec["devs"]), nets, pins, res_)
 
 
@@ -235,7 +239,7 @@ def build_tx_lvl_routed(subs, out, klt):
 # straight vertical), the enable pull-down XMNd east of it, and the slice's
 # bias resistor XRb above the channel with both terminals on its west edge.
 # The pfet wells merge into one NWell strip under the vdd trunk; the well-tie
-# strap sits west of the first pfet, the substrate-tie strap below row A.
+# strap sits west of the first pfet, with one substrate tie below each slice.
 # Planes: metal2 = vss, en*, enb*, vbp*; metal3 = vdd, vbn. Each vbp lane
 # (metal2) crosses both metal3 trunks on its way to its resistor's top-west
 # terminal, and vbn rides metal3 so its stubs into the resistors' bottom-west
@@ -260,7 +264,7 @@ def build_ffe_en_routed(subs, out, klt):
     os.makedirs(work, exist_ok=True)
     reports, blocks, order, orient = {}, [], [], {}
     for d in spec["devs"]:
-        gen, params = gen_params(d)
+        gen, params = gen_params(d, snap_resistor_length=True)
         gds = os.path.join(work, f"{d['name']}.gds")
         rep = run_klt(["klt", "gen", gen, "--params", json.dumps(params),
                        "--cell-name", f"{cell}_{d['name']}", "-o", gds, "--format", "json"])
@@ -273,27 +277,30 @@ def build_ffe_en_routed(subs, out, klt):
         blocks.append({"id": d["name"], "generator_report": rep,
                        **({"orientation": "mirror_y"} if d["name"] in orient else {})})
         order.append(d["name"])
-    tie_blocks, tie_order = default_tie_blocks(work, cell)
+    substrate_ties = ["TIE_VSS", *(f"TIE_VSS_{i}" for i in range(1, FFE_SLICES))]
+    tie_blocks, tie_order = default_tie_blocks(work, cell, extra_substrate_ties=substrate_ties[1:])
     blocks += tie_blocks
     order += tie_order
 
     # placement: slice i's inverter column at x_i, its pull-down east of it
     # and its resistor above the channel
-    res_w = reports["XRb0"]["bbox_um"]["x1"] - reports["XRb0"]["bbox_um"]["x0"]
+    res_bounds = reports["XRb0"]["bbox_um"]
+    # Round the pitch up so each translated slice stays on grid and keeps its clearance.
+    res_pitch = snap_up_to_drawing_grid(round(res_bounds["x1"] - res_bounds["x0"] + FFE_GAP_R, 3))
     # the flipped pfet's NWell starts FFE_WELL_GAP above the inverter nfet
     y_pf = round(reports["XMNi0"]["bbox_um"]["y1"] + FFE_WELL_GAP + reports["XMPi0"]["bbox_um"]["y1"], 3)
     pfet_top = round(y_pf - reports["XMPi0"]["bbox_um"]["y0"], 3)
     res_y0 = round(pfet_top + FFE_CH2, 1)
     origins, res_x = {}, {}
     for i in range(FFE_SLICES):
-        res_x[i] = round(FFE_RES_X0 + i * (res_w + FFE_GAP_R), 3)
+        res_x[i] = round(FFE_RES_X0 + i * res_pitch, 3)
         x = round(res_x[i] - FFE_RES_DX, 3)
         origins[f"XRb{i}"] = {"x": res_x[i], "y": res_y0}
         origins[f"XMNi{i}"] = {"x": x, "y": 0.0}
         origins[f"XMPi{i}"] = {"x": x, "y": y_pf}
         origins[f"XMNd{i}"] = {"x": round(x + FFE_ND_DX, 3), "y": 0.0}
+        origins[substrate_ties[i]] = {"x": round(x - 3.5, 3), "y": -6.5}
     x0 = origins["XMNi0"]["x"]
-    origins["TIE_VSS"] = {"x": round(x0 - 3.5, 1), "y": -6.5}
     o = lambda b: orient.get(b, "none")
     pin = lambda b, p: [composed_pin(b, p, reports, origins, o(b))[k] for k in ("x", "y")]
     box = lambda b: bbox_um(reports[b], origins[b], o(b))
@@ -311,12 +318,13 @@ def build_ffe_en_routed(subs, out, klt):
     stub = 0.6                              # a vbn stub this far west of a resistor
     a_y, b_y = pin("XRb0", "R0_A")[1], pin("XRb0", "R7_B")[1]
     tie_w_cx = round(origins["TIE_VDD"]["x"] + 0.75, 1)
-    tie_s_cx = round(origins["TIE_VSS"]["x"] + 0.75, 1)
     P = lambda b, p: [b, p]
     s_x = lambda i, b: pin(f"{b}{i}", "U0_S")[0]
-    vss_legs = [{"a": P("TIE_VSS", "TAP"), "b": P("XMNi0", "U0_S"),
-                 "waypoints_um": [[tie_s_cx, vss_y], [s_x(0, "XMNi"), vss_y]]}]
-    for i in range(FFE_SLICES):
+    vss_legs = []
+    for i, tie in enumerate(substrate_ties):
+        tie_cx = origins[tie]["x"] + 0.75
+        vss_legs.append({"a": P(tie, "TAP"), "b": P(f"XMNi{i}", "U0_S"),
+                         "waypoints_um": [[tie_cx, vss_y], [s_x(i, "XMNi"), vss_y]]})
         # each S pad drops straight to the trunk, then runs along it
         vss_legs.append({"a": P(f"XMNd{i}", "U0_S"), "b": P(f"XMNi{i}", "U0_S"),
                          "waypoints_um": [[s_x(i, "XMNd"), vss_y], [s_x(i, "XMNi"), vss_y]]})
@@ -333,7 +341,7 @@ def build_ffe_en_routed(subs, out, klt):
                    for i in range(1, FFE_SLICES)]},
         {"net": "vss", "layer_role": "metal2",
          "pins": [P(f"{b}{i}", "U0_S") for i in range(FFE_SLICES) for b in ("XMNi", "XMNd")]
-                 + [P("TIE_VSS", "TAP")],
+                 + [P(tie, "TAP") for tie in substrate_ties],
          "legs": vss_legs},
         {"net": "vbn", "layer_role": "metal3",
          "pins": [P(f"XRb{i}", "R0_A") for i in range(FFE_SLICES)],
@@ -364,7 +372,7 @@ def build_ffe_en_routed(subs, out, klt):
         ]
         pins += [{"net": f"en{i}", "block": ni, "port": "U0_G"}, {"net": f"vbp{i}", "block": rb, "port": "R7_B"}]
     _, res_ = compose_routed_cell(out, cell, "ihp-sg13g2", blocks, order, origins,
-                                   nets, pins, nwell_boxes, subckt=spec)
+                                   nets, pins, nwell_boxes, expect_ties=(FFE_SLICES, 1), subckt=spec)
     summary = routed_cell_summary(cell, len(spec["devs"]), nets, pins, res_)
     summary["block_orientation"] = orient
     return summary
@@ -679,7 +687,7 @@ def build_mux_routed(subs, out, klt):
         pl.dev(f"XQ{s}2")
         pl.dev(f"XRs{s}", orient="mirror_y")
     for n in ("XRLn", "XRLp", "XRSm"):
-        pl.dev(n, orient="mirror_x")
+        pl.dev(n, orient="mirror_x", snap_resistor_length=n == "XRSm")
     pl.ties(well=True)
     pl.well_tie("TIE_VDD_B")
     rep = pl.reports
@@ -725,8 +733,12 @@ def build_mux_routed(subs, out, klt):
     lane_p = round(ctx["a"]["q2"][2] + 1.5, 3)
     pl.place("XRLn", round(lane_n + 1.5, 3), y_l)
     pl.place("XRLp", round(lane_p + 2.0, 3), y_l)
-    pl.place("XRSm", round(pl.box("XRLp")[2] + 4.0, 3), y_l)
-    x_e = round(pl.box("XRSm")[2] + 4.0, 3)            # metal3: the vdd lane between halves and loads
+    pl.place("XRSm", pl.box("XRLp")[2] + 4.0, y_l)
+    # Snap the mirror origin after converting from the left edge, so the
+    # off-grid reported width cannot move any drawn feature off the grid.
+    sm_origin = pl.origins["XRSm"]
+    sm_origin["x"] = snap_up_to_drawing_grid(sm_origin["x"])
+    x_e = snap_up_to_drawing_grid(round(pl.box("XRSm")[2] + 4.0, 3))  # metal3: the vdd lane
     tapv = pl.pin("TIE_VSS", "TAP")
     nwell_boxes = []
     outn_legs, outp_legs, vdd_legs, vss_legs = [], [], [], []

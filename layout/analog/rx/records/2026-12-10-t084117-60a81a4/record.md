@@ -55,3 +55,9 @@ Each deck's report records the hash of the input GDS.
 
 Pad routing, top-level interconnect, the core-to-pad seam and item-2
 attestation regeneration are tracked in #127. Partition LVS is tracked in #128.
+
+## Erratum (2026-12-11, PR #378)
+
+The IHP-Open-PDK v0.3.0 main-table rerun confirmed 2 `LU.b` markers in `lvl_cml2cmos`.
+The regenerated record clears these findings.
+[PR #378](https://github.com/2AMLogic/sg13g2-serdes/pull/378) · [Regenerated RX record](../2026-12-11-t042836-0854904/record.md)

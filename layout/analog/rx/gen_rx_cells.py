@@ -71,7 +71,7 @@ def device(t, gate_contact=False):
 #
 # Floorplan: five columns, nfets in row A (y=0), pfets in row B (above the
 # channel); the well-tie strap sits in row B's column-3 slot (XMnt has no
-# row-B twin), the substrate-tie strap below row A's west end. In-column
+# row-B twin), the substrate-tie straps below row A. In-column
 # vertical nets (x, z, op) are one lane in the gap beside their columns;
 # row-spanning nets (tl, y) run a channel trunk; supplies straddle everything
 # on their own planes (vdd metal3 above row B, vss metal2 below row A).
@@ -96,9 +96,9 @@ def build_lvl_routed(spec, out):
         reports[name] = rep
         blocks.append({"id": name, "generator_report": rep})
         order.append(name)
-    # tie straps: substrate tie under row A's west end (into vss), well tie in
+    # tie straps: substrate ties under row A (into vss), well tie in
     # row B column 3 (into vdd; its NWell merges with the pfet wells below)
-    tie_blocks, tie_order = default_tie_blocks(work, cell)
+    tie_blocks, tie_order = default_tie_blocks(work, cell, extra_substrate_ties=("TIE_VSS_E",))
     blocks += tie_blocks
     order += tie_order
 
@@ -127,6 +127,7 @@ def build_lvl_routed(spec, out):
             b = reports[cb]["bbox_um"]
             origins[cb] = {"x": round(col_x0[ca] - b["x0"], 3), "y": round(y_b - b["y0"], 3)}
     origins["TIE_VSS"] = {"x": 0.5, "y": -6.5}
+    origins["TIE_VSS_E"] = {"x": col_x0["XMni1"], "y": -6.5}
     row_b_top = max(bbox_um(reports[cb], origins[cb])[3] for _, cb in LVL_COLS if cb in reports)
 
     # free-corridor coordinates (um): channel trunks, supply rails, G jogs
@@ -147,6 +148,7 @@ def build_lvl_routed(spec, out):
     cx5 = round(col_cx[LVL_COLS[4][0]], 1)
     tie_w_cx = round(origins["TIE_VDD"]["x"] + 0.75, 1)
     tie_s_cx = round(origins["TIE_VSS"]["x"] + 0.75, 1)
+    tie_e_cx = origins["TIE_VSS_E"]["x"] + 0.75
     P = lambda b, p: [b, p]
     nets = [
         {"net": "vdd", "layer_role": "metal3",
@@ -166,14 +168,16 @@ def build_lvl_routed(spec, out):
                                [tie_w_cx, vdd_y]]}]},
         {"net": "vss", "layer_role": "metal2",
          "pins": [P("XMnt", "U0_S"), P("XMni1", "U0_S"), P("XMni2", "U0_S"),
-                  P("TIE_VSS", "TAP")],
+                  P("TIE_VSS", "TAP"), P("TIE_VSS_E", "TAP")],
          "legs": [
              {"a": P("TIE_VSS", "TAP"), "b": P("XMnt", "U0_S"),
               "waypoints_um": [[tie_s_cx, vss_y], [vss_2, vss_y]]},
              {"a": P("XMni1", "U0_S"), "b": P("XMnt", "U0_S"),
               "waypoints_um": [[vss_3, vss_y], [vss_2, vss_y]]},
              {"a": P("XMni2", "U0_S"), "b": P("XMnt", "U0_S"),
-              "waypoints_um": [[vss_4, vss_y], [vss_2, vss_y]]}]},
+              "waypoints_um": [[vss_4, vss_y], [vss_2, vss_y]]},
+             {"a": P("TIE_VSS_E", "TAP"), "b": P("XMni2", "U0_S"),
+              "waypoints_um": [[tie_e_cx, vss_y], [vss_4, vss_y]]}]},
         {"net": "tl", "layer_role": "metal3",
          "pins": [P("XMn1", "U0_S"), P("XMn2", "U0_S"), P("XMnt", "U0_D")],
          "legs": [
@@ -235,7 +239,7 @@ def build_lvl_routed(spec, out):
     nwell_boxes = [[round(LVL_WEST - 1.0, 1), nw_bar_y0,
                     round(last_x1 + 0.3, 1), round(nw_bar_y0 + 1.0, 1)]]
     req, res = compose_routed_cell(out, cell, PDK, blocks, order, origins, nets, pins,
-                                   nwell_boxes)
+                                   nwell_boxes, expect_ties=(2, 1))
     return routed_cell_summary(cell, len(devs), nets, pins, res)
 
 
