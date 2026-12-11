@@ -58,7 +58,7 @@ records are untouched:
 The newest pad record (`2026-11-12-fc8a7fa`) is also picked up by the generator,
 so this GDS differs from the old one for that reason too.
 
-## Erratum (2026-12-11, issue #396, PR #379)
+## Erratum (2026-12-11, issue #396, PR #397)
 
 The Attestation row above and the sentence "This record is cited under
 `2.analog`" are no longer true. PR #379 (`72ba77a`, 2026-12-11, issue #127)

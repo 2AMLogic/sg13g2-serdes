@@ -142,18 +142,25 @@ by the edit being correct or by the netlist being unchanged.
 
 ### Citation moves (added 2026-12-11, issue #396)
 
-The same obligation applies when an **evidence key is repointed** and an
-earlier record explicitly claims that key cites it (for example a table row or
-the sentence "This record is cited under `2.analog`"). This holds even when the
-old artifact's bytes are unchanged: the manifest stopped pointing at the
-record, so the record's claim became false. The PR that repoints the key
-appends a dated `Erratum`, in the same PR, to the end of each such record. It
-identifies the key, the new target, and the moving commit or PR, and leaves the
-original text intact. To find the claimants, grep the records for the key
-(`git grep -n 'cited under `2.analog`' -- '*/record.md'`) and compare with the
-record the manifest and envelope `source` now name. Records outside that
-intersection each owe an Erratum. Issue #396 appended the two November
-`layout/analog/top` errata for moves in #139 and #379.
+When an **evidence key is repointed**, the PR that moves it must append a dated
+`Erratum` to each earlier record whose claim of current coverage the move
+invalidates, even if the old artifact's bytes are unchanged. Leave the original
+text intact. Name the key, the new target, and the moving commit or PR in the
+Erratum body, and cite the correcting commit or PR using the convention above.
+
+Search `record.md` files for both the literal key and its envelope path. Include
+the previous envelope path if the manifest binding changed. For example, run
+
+```bash
+git grep -nF -e '2.analog' -e 'manifests/evidence/item2.analog-top.json' -- '*/record.md'
+```
+
+Inspect each match for a claim that the key cites that record, including claims
+made only in an Attestation row. Read any dated Errata for that claim, then
+resolve the current target through the manifest and the envelope's `source`.
+Append an Erratum only if the key points elsewhere and the claim of current
+coverage remains uncorrected. PR #397 appended the two November
+`layout/analog/top` Errata for moves in #139 and #379 (issue #396).
 
 ## Consequences
 

@@ -35,7 +35,7 @@ Re-running into a scratch directory gives a stream `klt diff` reports
 `equivalent` (bytes differ only by GDS write timestamps), and an identical
 `summary.json`. The attestation therefore records no `regeneration` hash.
 
-## Erratum (2026-12-11, issue #396, PR #139)
+## Erratum (2026-12-11, issue #396, PR #397)
 
 The Attestation row above and the sentence "This record is cited under
 `2.analog`" are no longer true. PR #139 (`fddcac0`, 2026-11-12) repointed the
