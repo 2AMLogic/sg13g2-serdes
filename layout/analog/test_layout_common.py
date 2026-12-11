@@ -838,6 +838,178 @@ def test_nets_connected_gate_refuses_an_open_a_short_and_a_pin_off_the_metal():
                    "n4: D.1 sits on no (8, 0) polygon")
 
 
+def test_probe_gate_binds_the_probe_set_to_the_pad_netlists():
+    """Check probe coverage in both directions on the real pad netlists (#368)."""
+    for rel, sub, want in (("design/tx/netlists/pad_esd.spice", "pad_esd",
+                            {"vdd", "vss", "cp", "cn", "padp", "padn"}),
+                           ("design/rx/netlists/rx_term_pad.spice", "rx_term_pad",
+                            {"padp", "padn", "vcm", "vdd", "vss", "inp", "inn"})):
+        s = lc.parse_subckts(str(HERE.parent.parent / rel))[sub]
+        nets = lc.subckt_nets(s["ports"], s["devs"])
+        assert nets == want, (sub, nets ^ want)
+        probes = [{"net": n, "pins": [("M1", (0, 0))]} for n in sorted(nets)]
+        assert lc.assert_probes_are_netlist(sub, nets, probes) == \
+            {"netlist_nets": len(nets), "probed_nets": len(nets)}
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, probes[1:]),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       f"{probes[0]['net']} is a netlist net with no probe")
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, [{**probes[0], "pins": []}] + probes[1:]),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       f"{probes[0]['net']} is a netlist net with no probe")
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, probes + [{"net": "ghost", "pins": [("M1", (0, 0))]}]),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       "ghost is probed but is not a netlist net")
+
+
+def test_probe_gate_rejects_unprobed_nodes_on_spice_continuations():
+    """Run edited copies of both pad netlists through the generator's net parser."""
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    cases = (
+        ("tx", "pad_esd", "XDh0 vdd padp vss diodevdd_2kv m=1",
+         "XDh0 vdd padp\n+ guard_tx diodevdd_2kv\n+ m=1", "guard_tx"),
+        ("rx", "rx_term_pad", "Rtp padp vcm 50 m=1",
+         "Rtp padp\n+ guard_rx 50 m=1", "guard_rx"),
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell, original, continued, missing in cases:
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            nets = netlist_nets(path, cell)
+            probes = [{"net": net, "pins": [("M1", (0, 0))]} for net in sorted(nets)]
+            text = path.read_text()
+            assert text.count(original) == 1, (path, original)
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(text.replace(original, continued))
+            changed_nets = netlist_nets(fixture, cell)
+            expect_refusal(lambda: lc.assert_probes_are_netlist(cell, changed_nets, probes),
+                           f"{cell}: connectivity probes are not the netlist:",
+                           f"{missing} is a netlist net with no probe")
+
+
+def test_probe_gate_checks_inductor_terminals_and_refuses_unknown_devices():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell in (("tx", "pad_esd"), ("rx", "rx_term_pad")):
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            nets = netlist_nets(path, cell)
+            probes = [{"net": net, "pins": [("M1", (0, 0))]} for net in sorted(nets)]
+            text = path.read_text()
+            assert text.count(".ends") == 1, path
+            fixture = pathlib.Path(tmp) / path.name
+            missing = f"guard_{part}"
+            fixture.write_text(text.replace(".ends", f"Lwire padp {missing} L=1n\n.ends"))
+            changed_nets = netlist_nets(fixture, cell)
+            expect_refusal(lambda: lc.assert_probes_are_netlist(cell, changed_nets, probes),
+                           f"{cell}: connectivity probes are not the netlist:",
+                           f"{missing} is a netlist net with no probe")
+
+            fixture.write_text(text.replace(".ends", f"Vguard padp {missing} DC 0\n.ends"))
+            try:
+                netlist_nets(fixture, cell)
+            except ValueError as error:
+                assert "unsupported SPICE statement 'Vguard'" in str(error), error
+            else:
+                raise AssertionError(f"{cell}: unsupported Vguard source passed net parsing")
+
+
+def test_probe_gate_accepts_inline_spice_comments_and_node_case():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    cases = (("tx", "pad_esd", "XDh0"), ("rx", "rx_term_pad", "XDesd_pu"))
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell, clamp in cases:
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            nets = netlist_nets(path, cell)
+            probes = [{"net": net, "pins": [("M1", (0, 0))]} for net in sorted(nets)]
+            text = path.read_text()
+            original = f"{clamp} vdd padp vss diodevdd_2kv m=1"
+            assert text.count(original) == 1, (path, original)
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(text.replace(original, f"{clamp} vdd PADP $ clamp\n"
+                                                      "+ vss diodevdd_2kv m=1\t$ continued"))
+            assert lc.assert_probes_are_netlist(cell, netlist_nets(fixture, cell), probes) == {
+                "netlist_nets": len(nets), "probed_nets": len(probes),
+            }
+
+
+def test_pad_netlist_rejects_nested_subckts_that_can_hide_unprobed_nets():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell in (("tx", "pad_esd"), ("rx", "rx_term_pad")):
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            text = path.read_text()
+            assert text.count(".ends") == 1, path
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(text.replace(".ends", ".subckt local_link a b\n"
+                                            "Rlink a b 1k\n.ends local_link\n"
+                                            f"Xtap padp guard_{part} local_link\n"
+                                            f"Rguard guard_{part} vss 1k\n.ends"))
+            try:
+                netlist_nets(fixture, cell)
+            except ValueError as error:
+                assert f"nested SPICE subcircuit 'local_link' inside '{cell}'" in str(error), error
+            else:
+                raise AssertionError(f"{cell}: nested subcircuit hid guard_{part}")
+
+
+def test_pad_netlist_rejects_duplicate_subckts_that_hide_an_unprobed_net():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell in (("tx", "pad_esd"), ("rx", "rx_term_pad")):
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            original = path.read_text()
+            guard = f"guard_{part}"
+            first = original.replace(".ends", f"Rguard1 padp {guard} 1k\nRguard2 {guard} vss 1k\n.ends")
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(first)
+            assert guard in netlist_nets(fixture, cell)
+            for first_name, second_name in ((cell, cell), (cell.upper(), cell), (cell, cell.upper())):
+                fixture.write_text(first.replace(f".subckt {cell} ", f".subckt {first_name} ")
+                                   + "\n" + original.replace(f".subckt {cell} ", f".subckt {second_name} "))
+                try:
+                    netlist_nets(fixture, cell)
+                except ValueError as error:
+                    assert f"duplicate SPICE subcircuit {second_name!r}" in str(error), error
+                else:
+                    raise AssertionError(f"{cell}: accepted duplicate definitions with {guard} only in the first")
+
+
+@needs_klayout
+def test_pad_connectivity_checks_case_equivalent_probes_as_one_net():
+    pads = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))
+    check_pad_cell = pads["check_pad_cell"]
+    record = HERE / "pads/records/2026-12-11-t040844-b2863e7"
+    with tempfile.TemporaryDirectory() as tmp:
+        for cell, diode_y in (("pad_esd", 15.0), ("rx_term_pad", 30.0)):
+            ly = kdb.Layout()
+            ly.read(str(record / f"{cell}.gds"))
+            top = ly.cell(cell)
+            gds = str(pathlib.Path(tmp) / f"{cell}.gds")
+            top.shapes(ly.layer(*M1)).insert(kdb.DBox(200, 200, 201, 201))
+            ly.write(gds)
+            names = [inst.cell.name for inst in top.each_inst()]
+            blocks = [{"id": name.split("__", 1)[0], "placed_cell_name": name} for name in names]
+            diode = pads["diode_points"](0.0, diode_y)
+            probes = {"vdd": [], "vss": [], "padp": [(M2, *diode["pad_h"])]}
+            netlist_nets = set(probes)
+            split = {**probes, "PADP": [(M1, 200.5, 200.5)]}
+            expect_refusal(lambda: check_pad_cell(gds, cell, split, blocks, netlist_nets),
+                           f"{cell}: drawn metal does not match the net list:",
+                           "padp: its 2 pins lie on 2 metal components")
+
+            joined = {**probes, "PADP": [(M2, *diode["pad_l"])]}
+            connectivity = check_pad_cell(gds, cell, joined, blocks, netlist_nets)["metal_connectivity"]
+            assert connectivity["nets"]["padp"] == 2 and "PADP" not in connectivity["nets"]
+            assert connectivity["components"] == 3
+
+
+def test_parse_subckts_preserves_ports_and_tokens_on_continuation_lines():
+    with tempfile.TemporaryDirectory() as tmp:
+        fixture = pathlib.Path(tmp) / "continued.spice"
+        fixture.write_text(".subckt cell a\n  +b\n+ c\nX1 a b\n+ c model\n+ m=1\n.ends\n")
+        assert lc.parse_subckts(fixture) == {
+            "cell": {"ports": ["a", "b", "c"], "devs": [["X1", "a", "b", "c", "model", "m=1"]]},
+        }
+
+
 @needs_klayout
 def test_hbt_terminal_bridges_tie_every_column_and_refuse_another_block():
     """`klt gen bjt_array` (npn13G2) with hbt_terminal_bridges, at the pin: the
