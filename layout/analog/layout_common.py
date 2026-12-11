@@ -468,6 +468,35 @@ def call_nodes(tokens):
             "kv": dict(x.split("=") for x in tokens if "=" in x)}
 
 
+def subckt_nets(ports, devs):
+    """-> the set of nets a parsed subckt names: its ports and every device node.
+    devs: parse_subckts token lists. An X line's nodes are the positional tokens
+    ahead of its model (call_nodes); an R or C line's are its first two."""
+    nets = set(ports)
+    for t in devs:
+        nets.update(t[1:3] if t[0][0].upper() in "RC" else call_nodes(t)["nodes"])
+    return nets
+
+
+def assert_probes_are_netlist(cell, netlist_nets, probe_nets):
+    """Raise unless the connectivity probes cover the netlist, in both directions.
+
+    assert_nets_connected proves each probed net is one piece of metal, so its
+    digest counts the probe set; this ties that set to the netlist so an
+    unprobed net cannot read as a clean one (the assert_plan_is_netlist
+    contract, applied to probes).
+    netlist_nets: subckt_nets(...). probe_nets: the {"net", "pins"} list handed
+    to assert_nets_connected -- a net with no pins is no probe.
+    -> a digest for the record: {"netlist_nets", "probed_nets"}.
+    """
+    probed = {n["net"] for n in probe_nets if n["pins"]}
+    bad = [f"{net} is probed but is not a netlist net" for net in sorted(probed - netlist_nets)]
+    bad += [f"{net} is a netlist net with no probe" for net in sorted(netlist_nets - probed)]
+    if bad:
+        raise AssertionError(f"{cell}: connectivity probes are not the netlist:\n  " + "\n  ".join(bad))
+    return {"netlist_nets": len(netlist_nets), "probed_nets": len(probed)}
+
+
 def run_klt(args, **kw):
     """Run a klt command, parse its JSON stdout. Exit 0 or 3 is OK, else exit."""
     r = subprocess.run(args, capture_output=True, text=True, **kw)

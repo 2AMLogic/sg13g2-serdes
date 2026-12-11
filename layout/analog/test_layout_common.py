@@ -817,6 +817,33 @@ def test_nets_connected_gate_refuses_an_open_a_short_and_a_pin_off_the_metal():
                    "n4: D.1 sits on no (8, 0) polygon")
 
 
+def test_probe_gate_binds_the_probe_set_to_the_pad_netlists():
+    """assert_probes_are_netlist, both directions, on the real pad netlists and
+    on a fixture net added to one (issue #368)."""
+    for rel, sub, want in (("design/tx/netlists/pad_esd.spice", "pad_esd",
+                            {"vdd", "vss", "cp", "cn", "padp", "padn"}),
+                           ("design/rx/netlists/rx_term_pad.spice", "rx_term_pad",
+                            {"padp", "padn", "vcm", "vdd", "vss", "inp", "inn"})):
+        s = lc.parse_subckts(str(HERE.parent.parent / rel))[sub]
+        nets = lc.subckt_nets(s["ports"], s["devs"])
+        assert nets == want, (sub, nets ^ want)
+        probes = [{"net": n, "pins": [("M1", (0, 0))]} for n in sorted(nets)]
+        assert lc.assert_probes_are_netlist(sub, nets, probes) == \
+            {"netlist_nets": len(nets), "probed_nets": len(nets)}
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, probes[1:]),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       f"{probes[0]['net']} is a netlist net with no probe")
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, [{**probes[0], "pins": []}] + probes[1:]),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       f"{probes[0]['net']} is a netlist net with no probe")
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets | {"extra"}, probes),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       "extra is a netlist net with no probe")
+        expect_refusal(lambda: lc.assert_probes_are_netlist(sub, nets, probes + [{"net": "ghost", "pins": [("M1", (0, 0))]}]),
+                       f"{sub}: connectivity probes are not the netlist:",
+                       "ghost is probed but is not a netlist net")
+
+
 @needs_klayout
 def test_hbt_terminal_bridges_tie_every_column_and_refuse_another_block():
     """`klt gen bjt_array` (npn13G2) with hbt_terminal_bridges, at the pin: the
