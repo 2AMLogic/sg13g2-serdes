@@ -4,7 +4,7 @@
   "status": "pass",
   "t1_item": 2,
   "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-  "source": "layout/analog/tx/records/2026-11-11-835e58e/tx_core_lib.gds",
+  "source": "layout/analog/tx/records/2026-12-10-t073249-746309f/tx_core_lib.gds",
   "attestation": {
     "producer": "klt signoff --attest",
     "hash_algorithm": "sha256-raw-bytes",
@@ -15,7 +15,7 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:1096ecdd79959309b51bd7f1727b81ac3d9731f01b65bc4f557785d03d209602"
+        "content_hash": "sha256:fb1fbab0b847230ac00fa0c6ac0e1b5d429310ff85a73aff504303d17e03ed1d"
       },
       {
         "check": "top_cell_non_empty",
@@ -40,15 +40,15 @@
   },
   "provenance": {
     "klt_version": "0.9.0",
-    "klayout_version": "0.30.13",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
       "path": {
-        "path": "layout/analog/tx/records/2026-11-11-835e58e/tx_core_lib.gds",
+        "path": "layout/analog/tx/records/2026-12-10-t073249-746309f/tx_core_lib.gds",
         "scope": "repo"
       },
-      "content_hash": "sha256:1096ecdd79959309b51bd7f1727b81ac3d9731f01b65bc4f557785d03d209602"
+      "content_hash": "sha256:fb1fbab0b847230ac00fa0c6ac0e1b5d429310ff85a73aff504303d17e03ed1d"
     }
   }
 }
