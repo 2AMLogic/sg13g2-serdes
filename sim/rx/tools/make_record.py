@@ -83,8 +83,8 @@ def f(x, spec="{:.2f}", none="n/a"):
 
 L = [f"# RX sizing record {out.name}", "",
      "**Sizing evidence, not a spec result.** Nothing here is measured. `spec/target-spec.md` is PROPOSED;",
-     "rows R8-R10, R20 are used as draft targets only. Passives are ideal, the pad capacitance is a",
-     "placeholder, the clock source is ideal, the CTLE load is a placeholder 80 fF, and the MOS level",
+     "rows R8-R10, R20 are used as draft targets only. Resistors and the clock source are ideal,",
+     "the CTLE load is a placeholder 80 fF, and the MOS level",
      "converter is not simulated. The grid is the HBT-family PVT set: hbt_typ/bcs/wcs x 1.08/1.2/1.32 V x -40/27/125 C (27 points).", "",
      "## Pins",
      f"- PDK: {pdk['source']} {pdk['release_tag']}, tarball sha256 `{pdk['tarball_sha256']}` (sim/pdk.json)",
@@ -266,7 +266,7 @@ if lr:
     latch_summary = (nr, slow, slow_lo)
 pad = reports["pad_ac"]
 if pad:
-    L += ["", "## Termination + pad first-look |Zdiff| (ohm, placeholder 50 fF pads)", "", "| corner | 0.1 GHz | 5 GHz |", "|---|---|---|"]
+    L += ["", "## Termination + pad first-look |Zdiff| (ohm)", "", "| corner | 0.1 GHz | 5 GHz |", "|---|---|---|"]
     for c in pad["corners"]:
         L.append(f"| {c['corner_id']} | {f(z(c,'pad_idiff_0p1g_a'),'{:.1f}')} | {f(z(c,'pad_idiff_5g_a'),'{:.1f}')} |")
 
@@ -371,7 +371,7 @@ L += ["", "## Not simulated",
           "- CTLE large-signal/transient node stress: not simulated -- `ctle_op` is a zero-input DC "
           "operating point, so the `ctle.*` R3 rows above are quiescent-only. Tracked in #256."]),
       "- PDK resistors `rsil`/`rppd` (`r3_cmc` OSDI): not simulated; every resistor in design/rx is an ideal `res` for that reason, so resistor corners (`res_*`) are not exercised.",
-      "- Pad/ESD capacitance at 5 GHz, SDD11 (R9) and the core-to-pad seam: not simulated beyond the placeholder |Zdiff| above; owned by #24/#28.",
+      "- The pad bench reports |Zdiff| at two frequencies. SDD11 (R9) and the core-to-pad seam remain open.",
       "- Sampler offset and noise (Monte Carlo, DR-002), CDR, link behaviour, clock duty/quadrature error (R20 +-1 %, +-2 deg) and mismatch: not simulated.",
       "- Full PVT-full grid (135 points): not run; only the 27-point HBT-family grid (MOS corners absent), `hbt_*` sections ganged with `cap_*` and `dio_*`. The spec's 7-point PVT-edge set is a subset of it.",
       "- Unconfirmed: the +-10 % supply tolerance is a proposal (DR-003); temperature -40/27/125 C is a proposal."]

@@ -2,7 +2,8 @@
 
 Sizing benches for the RX path in `design/rx/` (issue #22). **Sizing evidence,
 not spec results**: `spec/target-spec.md` is PROPOSED, resistors are ideal, the
-pad capacitance and the CTLE load are placeholders, the clock source is ideal.
+pad shunts use extracted RX metal capacitance, the CTLE load is a placeholder,
+and the clock source is ideal.
 The MOS level converter has its own set and record (issue #241, below).
 
 | File | What |

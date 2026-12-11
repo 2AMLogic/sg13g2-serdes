@@ -12,6 +12,7 @@ max Vce (against BVCEO 1.4 V, issue #242) and max reverse Vbe of every HBT.
 Everything measured here is sizing evidence, not a spec result.
 """
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,7 +20,7 @@ SIM = os.path.join(HERE, "..")
 NET = os.path.join(SIM, "..", "..", "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(SIM, "..", "tools"))
-from gen_common import ngspice_request, write_pair  # noqa: E402
+from gen_common import inline, ngspice_request, write_pair  # noqa: E402
 from hbt_corners import CAP_LIB, HBT_LIB, corner_axes  # noqa: E402
 
 VC_MAX = 1.32   # DR-003: no HBT collector node above this
@@ -279,11 +280,18 @@ def ctle_tran_meas():
 
 # ----------------------------------------------------------- pad/term bench
 def pad_body():
-    L = ["* Termination + pad first-look bench (issue #22). PLACEHOLDER pad capacitance",
-         "* (Cpad in rx_term_pad), ideal resistors, ESD from the PDK diode models, the CTLE",
-         "* (code 0) hanging on the pad. NOT a return-loss result: R9 SDD11 is graded on",
-         "* extracted layout in #24/#28. Only |Zdiff| at low frequency and at 5 GHz.",
-         ".include ../../design/rx/netlists/rx_term_pad.spice",
+    # Substitute only the two schematic shunts in the R9 bench (as in the R6 pad deck).
+    pad = inline(NET, "rx_term_pad")
+    for leg, cap_ff in (("p", "26.284768"), ("n", "26.064676")):
+        pattern = rf"^(Cpad_{leg}\s+pad{leg}\s+vss\s+)\S+"
+        pad, count = re.subn(pattern, rf"\g<1>{cap_ff}f", pad, flags=re.MULTILINE)
+        if count != 1:
+            raise ValueError(f"expected one Cpad_{leg} shunt from pad{leg} to vss")
+    L = ["* R9 termination + pad + CTLE (code 0), |Zdiff| at 0.1 and 5 GHz.",
+         "* Cpad_p/n use parasitics.nets[].capacitance_ff for padp/n (metal to substrate):",
+         "* layout/analog/pads/records/2026-12-11-t024451-9d0c761/extract-rx_term_pad.json",
+         "* RX cell without bondpads; ideal resistors, PDK clamp diodes, rail coupling omitted.",
+         pad.rstrip(),
          ".include ../../design/rx/netlists/ctle.spice",
          "Vdd vdd 0 1.2",
          "Bvcm vcm 0 V=0.7917*v(vdd)",
@@ -294,13 +302,13 @@ def pad_body():
          "Bkl kl 0 V=v(vdd)-0.25",
          "Bklb klb 0 V=v(vdd)",
          "Clp op 0 80f", "Cln on 0 80f",
-         "Hip iz 0 Vip 1"]
+         "* The two shunts differ. Sense differential current as (I(Vip)-I(Vin))/2.",
+         "Hip iz izn Vip 0.5", "Hin izn 0 Vin -0.5"]
     return "\n".join(L) + "\n"
 
 
 def pad_meas():
-    """Differential drive current for 1 V differential (Hip: 1 ohm
-    transresistance, so vm(iz) is |I| in A); |Zdiff| = 1/|I| in the record."""
+    """For 1 V differential drive, vm(iz) is |Idiff| in A and |Zdiff| = 1/|Idiff|."""
     return [
         {"name": "pad_idiff_0p1g_a", "unit": "A", "spice": ".meas ac pad_idiff_0p1g_a find vm(iz) at=1e8"},
         {"name": "pad_idiff_5g_a", "unit": "A", "spice": ".meas ac pad_idiff_5g_a find vm(iz) at=5e9"},
