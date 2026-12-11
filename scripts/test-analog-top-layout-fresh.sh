@@ -40,6 +40,13 @@ git add -- "$gds" "$envelope"
 expect_error "attestation must identify $gds"
 
 hash="sha256:$(sha256sum "$gds" | cut -d' ' -f1)"
+# Half-refreshed envelope: provenance bumped, stream_readable left stale.
+jq --arg hash "$hash" '.provenance.input.content_hash = $hash' \
+  "$envelope" >"$scratch/envelope"
+cp "$scratch/envelope" "$envelope"
+git add -- "$envelope"
+expect_error "attestation must identify $gds"
+
 jq --arg hash "$hash" '.provenance.input.content_hash = $hash |
   (.attestation.checks[] | select(.check == "stream_readable").content_hash) = $hash' \
   "$envelope" >"$scratch/envelope"
