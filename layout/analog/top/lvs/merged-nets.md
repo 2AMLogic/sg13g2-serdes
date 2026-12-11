@@ -147,7 +147,7 @@ The rebuilt foundry report contains **59 multi-label rows with 49 distinct
 label sets**. On the saved GDS, the metal and via stacks connect the expected
 schematic instance pins for all 59 components. The three matched rows also
 name the corresponding top-level schematic port. [Routed record](../records/2026-12-11-t071750-69fc7eb/record.md) ·
-[Foundry report](../../../../manifests/evidence/item4.analog.json)
+[Foundry report](../records/2026-12-11-t071750-69fc7eb/lvs.json)
 
 To reproduce the trace with the KLayout Python bindings from the repository
 environment, run from the repository root. The checker prints one line per
@@ -155,7 +155,7 @@ component, naming the label set, schematic net and probed pins.
 
 ```sh
 cd layout/analog/top/lvs
-../../../../.venv/bin/python3 -I check_merged_groups.py ../../../../manifests/evidence/item4.analog.json serdes_analog_top.cir
+../../../../.venv/bin/python3 -I check_merged_groups.py ../records/2026-12-11-t071750-69fc7eb/lvs.json serdes_analog_top.cir
 ../../../../.venv/bin/python3 -I test_check_merged_groups.py
 ```
 

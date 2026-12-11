@@ -1,5 +1,16 @@
 # Routed analog partition LVS, 2026-12-11
 
+## Assembly port names (#405)
+
+Strict SG13G2 LVS pairs all 37 schematic terminals by name on the dated
+2026-12-11-t100504-fc4b089 stream with the four diagnostic RX pad resistor cards.
+Exchanging only the `rx_c0` and `rx_d0` labels gives two port-name errors.
+The production schematic comparison still grades analog item 4 unmet.
+The record contains both diagnostic reports, hashes and replay commands.
+[Assembly port comparison](../records/2026-12-11-t100504-fc4b089/record.md)
+
+## Earlier routed comparisons
+
 The SG13G2 foundry runset reports **mismatch** on the routed assembly from
 #127. Analog item 4 grades **unmet** (`check_failed`). The layout contains
 209 devices after the runset's default simplification, the TX/RX schematic
@@ -236,3 +247,34 @@ pin=$(jq -er .klt_signoff_install layout/toolchain.json)
 scripts/check-ci.sh fresh
 scripts/check-ci.sh signoff
 ```
+
+## Erratum (2026-12-11, PR #406, routed assembly from #407)
+
+Strict foundry LVS pairs 243 of 251 devices, 163 of 169 nets and 35 of 37
+pins on the 10:05 assembly. The production verdict is `mismatch` (exit 3).
+The 109-device result above used the 07:17 GDS. On the 10:05 GDS, the
+earlier reference used by #407 paired 85 devices.
+[07:17 report with physical core cards](https://github.com/2AMLogic/sg13g2-serdes/blob/6f288762106ef74b5bdbb17b8871a46b7f638bb8/manifests/evidence/item4.analog.json) ·
+[10:05 report before the reference update](https://github.com/2AMLogic/sg13g2-serdes/blob/adf799230af84ba3a1703f741b32cad71a348aa5/manifests/evidence/item4.analog.json)
+
+| Production input | SHA-256 |
+| --- | --- |
+| Routed `2026-12-11-t100504-fc4b089/serdes_analog_top.gds` | `74e6a706e809e28e403c799b7d2a1bf55dd322fc0194c2a5226293b9af6bff88` |
+| Generated `serdes_analog_top.cir` | `e0f696a6737e995e02581203ae2c07b057f1797b0df82a8820ff067f4a2ae7f0` |
+| IHP v0.3.0 `sg13g2.lvs` | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
+| Strict `top.request.json` | `bc90903841083bf8203003ef2c708eb4fff9336d93ee2dec2250449c55c796b2` |
+
+The report counts 81 HBTs on each side. Four RX pad resistors and four ESD
+clamps on each side remain unpaired. The report assigns its 24 errors to
+devices (16) and nets (8). The four unmatched pin entries are warnings
+on the two RX pad signals. The separate diagnostic reference with drawn
+pad sizes pairs all 37 ports on this stream. The independent pad-sizing
+work remains open in #404.
+[Production report](../../../../manifests/evidence/item4.analog.json) ·
+[Diagnostic port comparison](../records/2026-12-11-t100504-fc4b089/ports.lvs.json)
+
+With klt 0.10.0, both `klt lvs --check` and `--check --rerun` returned 0.
+All 13 freshness checks passed. Signoff reproduced 11/22 items met and
+graded analog item 4 `unmet/check_failed`. The replay commands above use
+the updated request.
+[Signoff record](../../../../manifests/sg13g2-serdes.signoff.json)
