@@ -35,12 +35,20 @@
     "vdd_p": 28,
     "vss_p": 28,
     "vdd_n": 28,
-    "vss_n": 28
+    "vss_n": 28,
+    "vss_p_m1_via1": 8,
+    "vss_p_m1_via2": 16,
+    "vdd_p_m1_via1": 8,
+    "vdd_p_m1_via2": 16,
+    "vss_n_m1_via1": 8,
+    "vss_n_m1_via2": 16,
+    "vdd_n_m1_via1": 8,
+    "vdd_n_m1_via2": 16
    },
    "metal_connectivity": {
     "nets": {
-     "vdd": 2,
-     "vss": 2,
+     "vdd": 5,
+     "vss": 5,
      "padp": 4,
      "padn": 4,
      "cp": 1,
@@ -83,12 +91,20 @@
     "vdd_p": 28,
     "vss_p": 28,
     "vdd_n": 28,
-    "vss_n": 28
+    "vss_n": 28,
+    "vss_p_m1_via1": 8,
+    "vss_p_m1_via2": 16,
+    "vdd_p_m1_via1": 8,
+    "vdd_p_m1_via2": 16,
+    "vss_n_m1_via1": 8,
+    "vss_n_m1_via2": 16,
+    "vdd_n_m1_via1": 8,
+    "vdd_n_m1_via2": 16
    },
    "metal_connectivity": {
     "nets": {
-     "vdd": 2,
-     "vss": 2,
+     "vdd": 5,
+     "vss": 5,
      "padp": 4,
      "padn": 4,
      "vcm": 2,
@@ -100,7 +116,7 @@
    "bbox_um": {
     "x0": -4.24,
     "y0": -2.0,
-    "x1": 84.98,
+    "x1": 87.52,
     "y1": 67.05
    },
    "placement": {
