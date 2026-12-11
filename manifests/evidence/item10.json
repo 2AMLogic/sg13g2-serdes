@@ -136,7 +136,7 @@
         "role": "hygiene",
         "path": "scripts/test-analog-top-drc-fresh.sh",
         "passed": true,
-        "content_hash": "sha256:2d109d2f18b3e0d76f98d6d46137e2ded317e7532d52030e546520abcb2c80ee"
+        "content_hash": "sha256:f330c03a0e088ccab0cb1a835fee0604d52cb8ec4e4eb13fd49a325b055db9b4"
       },
       {
         "check": "present",
