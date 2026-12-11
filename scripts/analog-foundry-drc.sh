@@ -18,12 +18,11 @@
 # .lyrdb files stay in a scratch directory that is removed: they embed host
 # paths, and a record must not.
 #
-# Exit 1 once a body-tie rule fires (TIE_RULES below: the two rules
-# layout_common.draw_tie_strap's pSD is sized for), after every report is
-# written; the other foundry-only markers are reported and never gated (out of
-# scope of #359). A cell whose record already carries the report is skipped:
-# records are append-only. Naming one or more partitions restricts the run to
-# them. Single-unit local run: about 15 seconds per cell, one process.
+# Check each cell in the newest record of each selected partition. Reuse an
+# existing report as-is or run the deck and write the report before checking
+# it. Exit 1 if any main-table rule has a nonzero count, after checking all
+# selected cells. An empty main table passes. The sg13g2_maximal counts are
+# informational. Generating a report takes about 15 seconds per cell.
 #
 # Needs PDK_ROOT (source scripts/env.sh), the repo .venv (its python imports
 # klayout.db for the runner) and the KLayout binary on PATH, >= 0.29.11:
@@ -47,8 +46,6 @@ DRC="$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc"
 require_pdk_file "ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py"
 KAYOUT="$(klayout -v)"
 RUN=(--run_mode=flat --no_density --mp=1)
-TIE_RULES=(pSD.c1 Cnt.g2)
-RULES_JSON="$(printf '%s\n' "${TIE_RULES[@]}" | jq -R . | jq -s .)"
 
 report() {  # report <main-only lyrdb> <full lyrdb> <gds> <gds repo-relative> <cell> <drc dir> <release> <klayout> <out json>
   python3 -I - "$@" <<'PY'
@@ -137,16 +134,8 @@ foundry_run() {  # foundry_run <run_dir> <gds> <cell> [runner args...] -> the ru
   find "$run_dir" -name '*.lyrdb' 2>/dev/null
 }
 
-run_cell() {  # run_cell <partition> <cell>
-  local part="$1" cell="$2" rec report scratch main_db full_db main_dbs full_dbs failed=0
-  rec="$(latest_record_dir "$ROOT/layout/analog/$part/records")"
-  [ -n "$rec" ] || { echo "analog-foundry-drc: no $part record (run the $part regen script)" >&2; return 3; }
-  [ -f "$rec/$cell.gds" ] || { echo "analog-foundry-drc: $rec/$cell.gds missing" >&2; return 3; }
-  report="$rec/$cell/foundry-drc.report.json"
-  if [ -f "$report" ]; then
-    echo "$cell: foundry evidence already recorded (record ${rec#"$ROOT"/}); skipped"
-    return 0
-  fi
+generate_report() {
+  local rec="$1" cell="$2" report="$3" scratch main_db full_db main_dbs full_dbs failed=0
   scratch="$(mktemp -d)" || return 1
   # the default run merges both decks into one report, so the main table is
   # also run alone (the runner keeps a single deck's report unmerged)
@@ -164,14 +153,33 @@ run_cell() {  # run_cell <partition> <cell>
   if [ "$failed" = 0 ]; then
     rm -rf "$scratch"
     echo "$cell: foundry main $(jq -c '.rule_counts.main' "$report"), sg13g2_maximal $(jq -c '.rule_counts.sg13g2_maximal' "$report") (record ${rec#"$ROOT"/})"
-    jq -e --argjson rules "$RULES_JSON" \
-      '[.rule_counts.main | to_entries[] | select(.key as $k | $rules | index($k)) | .value] | add // 0 | . == 0' "$report" >/dev/null \
-      || { echo "analog-foundry-drc: $cell: a body-tie rule fired (${TIE_RULES[*]}); report kept for the record" >&2; return 1; }
     return 0
   fi
   cat "$scratch/main.log" "$scratch/full.log" >&2 2>/dev/null
   echo "analog-foundry-drc: $cell: the foundry runner failed or wrote no single report per run (logs under $scratch)" >&2
   return 1
+}
+
+run_cell() {  # run_cell <partition> <cell>
+  local part="$1" cell="$2" rec report fired
+  rec="$(latest_record_dir "$ROOT/layout/analog/$part/records")"
+  [ -n "$rec" ] || { echo "analog-foundry-drc: no $part record (run the $part regen script)" >&2; return 3; }
+  [ -f "$rec/$cell.gds" ] || { echo "analog-foundry-drc: $rec/$cell.gds missing" >&2; return 3; }
+  report="$rec/$cell/foundry-drc.report.json"
+  if [ -f "$report" ]; then
+    echo "$cell: reusing foundry evidence (record ${rec#"$ROOT"/})"
+  else
+    generate_report "$rec" "$cell" "$report" || return 1
+  fi
+
+  fired="$(jq -ce '.rule_counts.main | with_entries(select(.value != 0))' "$report")" || {
+    echo "analog-foundry-drc: $cell: could not read main-table counts from $report" >&2
+    return 1
+  }
+  if [ "$fired" != '{}' ]; then
+    echo "analog-foundry-drc: $cell: main-table violations: $fired" >&2
+    return 1
+  fi
 }
 
 FAIL=0 GAP=0
