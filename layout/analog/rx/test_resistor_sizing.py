@@ -60,6 +60,8 @@ class RxResistorSizing(unittest.TestCase):
             physical_resistor("Rsp padp inp 1 m=1".split(), pad=True)
 
     def test_unsupported(self):
+        with self.assertRaisesRegex(ValueError, "Rbad"):
+            physical_resistor("Rbad padp inp 4 m=1".split(), pad=True)
         for rest in ("1", "0", "-50", "nan", "1e9", "200.4", "85 m=2"):
             with self.subTest(rest=rest), self.assertRaisesRegex(ValueError, "Rbad"):
                 device(f"Rbad a b {rest}".split())

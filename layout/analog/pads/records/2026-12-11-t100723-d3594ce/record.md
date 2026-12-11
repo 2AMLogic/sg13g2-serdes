@@ -29,3 +29,9 @@ source scripts/env.sh
 python3 -I layout/analog/rx/check_resistors.py --scope pad \
   layout/analog/pads/records/2026-12-11-t100723-d3594ce/rx_term_pad.gds
 ```
+
+**Erratum (2026-12-11, PR #408).** The assembly with localised pin labels
+supersedes the t100727 assembly cited above. Its flat extraction resolves all
+four RX resistor substrates to `vss`. The nominal readback gives 50.004902 Ω
+for each termination and 4.000935 Ω for each series resistor.
+[Assembly record](../../../top/records/2026-12-11-t103428-d3594ce/record.md) · [Four-device readback](../../../top/records/2026-12-11-t103428-d3594ce/rx-pad-resistors.csv)

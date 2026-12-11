@@ -133,7 +133,7 @@ def check(stream, scope="core"):
             # In isolation the bulk can have a run-local anonymous net name.
             # The complete assembly must resolve all four bodies to vss.
             if substrates != {"vss"} and not (
-                scope == "pad" and len(substrates) == 1 and re.fullmatch(r"\\\$\d+", next(iter(substrates)))
+                scope == "pad" and len(substrates) == 1 and ANONYMOUS.fullmatch(next(iter(substrates)))
             ):
                 raise ValueError(f"{topcell}: unexpected substrate nets {substrates}")
             if cards:

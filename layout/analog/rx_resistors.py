@@ -23,7 +23,9 @@ def physical_resistor(t, *, pad=False):
     tolerance = PAD_REL_TOL if pad else RESISTOR_REL_TOL
     if pad or target < 200:
         model, sheet, delta_w, rz = "rsil", 7.0, 0.020, 4.5
-        width = PAD_WIDTH_UM[name] if pad else 0.50
+        width = PAD_WIDTH_UM.get(name) if pad else 0.50
+        if width is None:
+            raise ValueError(f"{name}: no RX pad stripe width defined")
     else:
         model, width, sheet, delta_w, rz = "rppd", 1.00, 260.0, 0.012, 35.0
     ends = 2 * rz / width

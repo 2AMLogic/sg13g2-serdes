@@ -348,6 +348,6 @@ The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) w
 - `coverage.deck_scope`: `["Act", "Cnt", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "pSD"]`
 
 **analog**
-- `coverage.layers_in_stream_without_rules`: `["7/21", "8/2", "8/25", "9/0", "10/2", "10/25", "24/0", "26/0", "28/0", "30/25", "33/0", "41/0", "51/0", "63/0", "67/25", "99/30", "99/31", "111/0", "126/25", "128/0", "129/0"]`
+- `coverage.layers_in_stream_without_rules`: `["7/21", "8/1", "8/2", "9/0", "10/1", "10/2", "24/0", "26/0", "28/0", "30/1", "33/0", "41/0", "51/0", "63/0", "67/1", "67/25", "99/30", "99/31", "111/0", "126/1", "128/0", "129/0"]`
 - `coverage.rules_skipped`: `[]`
 - `coverage.deck_scope`: `["Act", "Cnt", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "pSD"]`
