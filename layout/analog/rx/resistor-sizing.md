@@ -40,12 +40,13 @@ Temperature, process spread and mismatch require separate analysis.
 
 Connect the first two schematic nodes to `R0_A` and `R0_B` respectively.
 The third terminal is the common substrate connected through the leaf's
-`vss` strap. For example, `RLi2a vdd b180 225 m=1` gives the following
+`vss` strap. For example, `RLi2a vi2 b180 225 m=1` gives the following
 foundry LVS reader card and ngspice subcircuit call, respectively.
+Node `vi2` is downstream of the 5 Ω return `Rsi2`.
 
 ```spice
-RLi2a vdd b180 vss rppd l=0.605u w=1u b=0 m=1
-XLi2a vdd b180 vss rppd l=0.605u w=1u b=0 m=1
+RLi2a vi2 b180 vss rppd l=0.605u w=1u b=0 m=1
+XLi2a vi2 b180 vss rppd l=0.605u w=1u b=0 m=1
 ```
 
 The klt stripe supplies the PolyRes body and the Metal1 end pads. Both

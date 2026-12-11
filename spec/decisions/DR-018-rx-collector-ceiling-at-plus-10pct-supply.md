@@ -193,3 +193,32 @@ Appended under the operator's scoped ruling on PR #268 (2026-12-09), after the r
 
 - **Citation corrections to the fourth erratum and the first erratum.** "DR-005" in the fourth erratum's F4 bullet means `spec/decisions/DR-005-tx-collector-ceiling-at-plus-10pct-supply.md` (the TX collector-ceiling record). A second file, `DR-005-digital-timing-budget.md`, shares the number and is not the one cited. "DR-0013" in the first and second errata is the **sibling repository's** decision, gf180-tmds-tx `decisions/0013`; it is not this repository's `DR-013-r19-extracted-clamp-iv.md`. This repository's own requirement is R3's "PVT-full" Corners column (`spec/target-spec.md`, row R3 and the PVT-full definition), which gangs the resistor corner to the process index; the 27-corner grid runs ideal `res` and so does not cover that declared set. The fourth erratum's "F1-F4" are the EE key's findings at `f40f6244`; the first erratum's "still open (F4)" is an earlier round's numbering.
 - **Connected-receiver qualification of the nine 0.25 V misses.** At nine of 27 corners (eight at the 1.080 V rail, the ninth hbt_wcs/1.200 V/−40 °C) the latch output never reaches the 0.25 V decision level. That is a result of the one-latch bench with an ideal clock source and the CTLE-common-mode input. It is **not** a result for the connected receiver. With the converter, the clock path and the CTLE connected, this record does not establish whether R8 (50 mVppd at the pad, BER ≤ 1e-12 after the R14 channel) or R12 (jitter tolerance) is met at those corners, nor whether the converter's decision level is 0.25 V. Whether the misses are acceptable is open and needs connected-receiver evidence or an operator ruling. Merging this record does not accept them. All values are schematic simulations, not measurements.
+
+## Erratum 2026-12-11 — implemented RX resistor geometry and pad AC provenance
+
+The “no resistor geometry is selected yet” statement describes the archived
+sizing run, not the implemented RX layout. The
+[sizing rule](../../layout/analog/rx/resistor-sizing.md) and
+[extracted resistor table](../../layout/analog/rx/records/2026-12-11-t073802-437fd65/resistors.csv)
+give these nominal values and drawn single-stripe dimensions:
+
+| Devices | Nominal | PDK model | L × W (µm) |
+| --- | ---: | --- | --- |
+| Latch return `Rsl` | 95 Ω | `rsil` | 5.720 × 0.500 |
+| Latch loads `RLp/RLn` | 180 Ω | `rsil` | 12.035 × 0.500 |
+| Four clock returns `Rsi1/Rsi2/Rsq1/Rsq2` | 5 Ω | `rsil` | 0.865 × 3.000 |
+| Four clock stage-2 loads `RLi2a/RLi2b/RLq2a/RLq2b` | 225 Ω | `rppd` | 0.605 × 1.000 |
+
+The 9.24 mV latch collector margin is still an **ideal-resistor schematic**
+result on the 27 HBT/CAP/DIO corners. Selecting and extracting the geometry
+does not extend that claim to the physical devices. Recheck collector-to-ground
+against the unchanged 1.320 V R3 ceiling, and Vce and signed reverse Vbe
+against their separate limits, with the implemented PDK models across PVT
+and resistor corners. Independent local resistor mismatch and Monte Carlo
+remain open. The ganged ideal-resistance skew is not a substitute.
+
+The archived December pad AC result used 50 fF placeholders on both legs
+and sensed one leg's source current. It is historical for that bench. For
+the current pad model, see the [extracted-shunt run](../../sim/rx/records/20261211-053744-d08c0c7-r9-extracted-pad/record.md),
+which uses unequal shunts and half the difference of the two source currents.
+Its impedance magnitudes do not establish R9 DC or SDD11 compliance.
