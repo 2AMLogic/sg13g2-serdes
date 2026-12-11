@@ -1,0 +1,2113 @@
+{
+ "schema": "klt.gen_compose.request/1",
+ "pdk": {
+  "variant": "ihp-sg13g2"
+ },
+ "blocks": [
+  {
+   "id": "XQs1",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "bjt_array",
+    "cell_name": "latch_cml_XQs1",
+    "gds_path": "./latch_cml/XQs1.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 15.4,
+     "y1": 7.11
+    },
+    "device_count": 2,
+    "ports": [
+     {
+      "name": "C_W",
+      "x_um": 0.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "C_X",
+      "x_um": 14.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_W",
+      "x_um": 0.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_X",
+      "x_um": 14.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_W",
+      "x_um": 0.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_X",
+      "x_um": 14.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 2.0,
+     "matched_group_id": "bjt_array:1x2:npn13G2",
+     "snapped_to_grid": false,
+     "notes": [
+      "sg13g2 HBT: 2 instance(s) of the PDK cell 'npn13G2' read from $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds; params emitter_um, topology, dummy, add_collector_ring do not apply to the PDK-authored HBT and are ignored (no ring, dummies or common-centroid pairing is drawn)",
+      "extraction/LVS recognition of npn13G2 is not claimed by this generator (tracked by #4397)"
+     ]
+    },
+    "warnings": [],
+    "hbt": {
+     "flavor": "npn13G2",
+     "cell": "npn13G2",
+     "source_gds": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds",
+     "count": 2
+    },
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    },
+    "hbt_bridges": {
+     "cols": 2,
+     "north": [],
+     "south": [],
+     "metal1_um": [
+      [
+       0.4,
+       4.26,
+       2.0,
+       4.66
+      ],
+      [
+       2.0,
+       4.34,
+       13.4,
+       4.58
+      ],
+      [
+       13.4,
+       4.26,
+       15.0,
+       4.66
+      ],
+      [
+       0.4,
+       1.99,
+       2.0,
+       2.39
+      ],
+      [
+       2.0,
+       2.07,
+       13.4,
+       2.31
+      ],
+      [
+       13.4,
+       1.99,
+       15.0,
+       2.39
+      ]
+     ],
+     "metal2_um": [
+      [
+       0.4,
+       3.125,
+       15.0,
+       3.525
+      ]
+     ],
+     "ports": [
+      "C_W",
+      "C_X",
+      "E_W",
+      "E_X",
+      "B_W",
+      "B_X"
+     ]
+    }
+   }
+  },
+  {
+   "id": "XQts",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "bjt_array",
+    "cell_name": "latch_cml_XQts",
+    "gds_path": "./latch_cml/XQts.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 15.4,
+     "y1": 7.11
+    },
+    "device_count": 2,
+    "ports": [
+     {
+      "name": "C_W",
+      "x_um": 0.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "C_X",
+      "x_um": 14.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_W",
+      "x_um": 0.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_X",
+      "x_um": 14.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_W",
+      "x_um": 0.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_X",
+      "x_um": 14.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 2.0,
+     "matched_group_id": "bjt_array:1x2:npn13G2",
+     "snapped_to_grid": false,
+     "notes": [
+      "sg13g2 HBT: 2 instance(s) of the PDK cell 'npn13G2' read from $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds; params emitter_um, topology, dummy, add_collector_ring do not apply to the PDK-authored HBT and are ignored (no ring, dummies or common-centroid pairing is drawn)",
+      "extraction/LVS recognition of npn13G2 is not claimed by this generator (tracked by #4397)"
+     ]
+    },
+    "warnings": [],
+    "hbt": {
+     "flavor": "npn13G2",
+     "cell": "npn13G2",
+     "source_gds": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds",
+     "count": 2
+    },
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    },
+    "hbt_bridges": {
+     "cols": 2,
+     "north": [],
+     "south": [],
+     "metal1_um": [
+      [
+       0.4,
+       4.26,
+       2.0,
+       4.66
+      ],
+      [
+       2.0,
+       4.34,
+       13.4,
+       4.58
+      ],
+      [
+       13.4,
+       4.26,
+       15.0,
+       4.66
+      ],
+      [
+       0.4,
+       1.99,
+       2.0,
+       2.39
+      ],
+      [
+       2.0,
+       2.07,
+       13.4,
+       2.31
+      ],
+      [
+       13.4,
+       1.99,
+       15.0,
+       2.39
+      ]
+     ],
+     "metal2_um": [
+      [
+       0.4,
+       3.125,
+       15.0,
+       3.525
+      ]
+     ],
+     "ports": [
+      "C_W",
+      "C_X",
+      "E_W",
+      "E_X",
+      "B_W",
+      "B_X"
+     ]
+    }
+   }
+  },
+  {
+   "id": "XQs2",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "bjt_array",
+    "cell_name": "latch_cml_XQs2",
+    "gds_path": "./latch_cml/XQs2.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 15.4,
+     "y1": 7.11
+    },
+    "device_count": 2,
+    "ports": [
+     {
+      "name": "C_W",
+      "x_um": 0.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "C_X",
+      "x_um": 14.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_W",
+      "x_um": 0.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_X",
+      "x_um": 14.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_W",
+      "x_um": 0.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_X",
+      "x_um": 14.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 2.0,
+     "matched_group_id": "bjt_array:1x2:npn13G2",
+     "snapped_to_grid": false,
+     "notes": [
+      "sg13g2 HBT: 2 instance(s) of the PDK cell 'npn13G2' read from $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds; params emitter_um, topology, dummy, add_collector_ring do not apply to the PDK-authored HBT and are ignored (no ring, dummies or common-centroid pairing is drawn)",
+      "extraction/LVS recognition of npn13G2 is not claimed by this generator (tracked by #4397)"
+     ]
+    },
+    "warnings": [],
+    "hbt": {
+     "flavor": "npn13G2",
+     "cell": "npn13G2",
+     "source_gds": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds",
+     "count": 2
+    },
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    },
+    "hbt_bridges": {
+     "cols": 2,
+     "north": [],
+     "south": [],
+     "metal1_um": [
+      [
+       0.4,
+       4.26,
+       2.0,
+       4.66
+      ],
+      [
+       2.0,
+       4.34,
+       13.4,
+       4.58
+      ],
+      [
+       13.4,
+       4.26,
+       15.0,
+       4.66
+      ],
+      [
+       0.4,
+       1.99,
+       2.0,
+       2.39
+      ],
+      [
+       2.0,
+       2.07,
+       13.4,
+       2.31
+      ],
+      [
+       13.4,
+       1.99,
+       15.0,
+       2.39
+      ]
+     ],
+     "metal2_um": [
+      [
+       0.4,
+       3.125,
+       15.0,
+       3.525
+      ]
+     ],
+     "ports": [
+      "C_W",
+      "C_X",
+      "E_W",
+      "E_X",
+      "B_W",
+      "B_X"
+     ]
+    }
+   }
+  },
+  {
+   "id": "Rts",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "res_array",
+    "cell_name": "latch_cml_Rts",
+    "gds_path": "./latch_cml/Rts.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": -0.18,
+     "y0": -0.18,
+     "x1": 2.6550000000000002,
+     "y1": 0.68
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "R0_A",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 180
+     },
+     {
+      "name": "R0_B",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 2.265,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 0
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.5,
+     "foreign_clearance_um": 0.4,
+     "matched_group_id": "res_array:1",
+     "snapped_to_grid": false,
+     "notes": []
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "XQh1",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "bjt_array",
+    "cell_name": "latch_cml_XQh1",
+    "gds_path": "./latch_cml/XQh1.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 15.4,
+     "y1": 7.11
+    },
+    "device_count": 2,
+    "ports": [
+     {
+      "name": "C_W",
+      "x_um": 0.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "C_X",
+      "x_um": 14.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_W",
+      "x_um": 0.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_X",
+      "x_um": 14.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_W",
+      "x_um": 0.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_X",
+      "x_um": 14.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 2.0,
+     "matched_group_id": "bjt_array:1x2:npn13G2",
+     "snapped_to_grid": false,
+     "notes": [
+      "sg13g2 HBT: 2 instance(s) of the PDK cell 'npn13G2' read from $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds; params emitter_um, topology, dummy, add_collector_ring do not apply to the PDK-authored HBT and are ignored (no ring, dummies or common-centroid pairing is drawn)",
+      "extraction/LVS recognition of npn13G2 is not claimed by this generator (tracked by #4397)"
+     ]
+    },
+    "warnings": [],
+    "hbt": {
+     "flavor": "npn13G2",
+     "cell": "npn13G2",
+     "source_gds": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds",
+     "count": 2
+    },
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    },
+    "hbt_bridges": {
+     "cols": 2,
+     "north": [],
+     "south": [],
+     "metal1_um": [
+      [
+       0.4,
+       4.26,
+       2.0,
+       4.66
+      ],
+      [
+       2.0,
+       4.34,
+       13.4,
+       4.58
+      ],
+      [
+       13.4,
+       4.26,
+       15.0,
+       4.66
+      ],
+      [
+       0.4,
+       1.99,
+       2.0,
+       2.39
+      ],
+      [
+       2.0,
+       2.07,
+       13.4,
+       2.31
+      ],
+      [
+       13.4,
+       1.99,
+       15.0,
+       2.39
+      ]
+     ],
+     "metal2_um": [
+      [
+       0.4,
+       3.125,
+       15.0,
+       3.525
+      ]
+     ],
+     "ports": [
+      "C_W",
+      "C_X",
+      "E_W",
+      "E_X",
+      "B_W",
+      "B_X"
+     ]
+    }
+   }
+  },
+  {
+   "id": "XQth",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "bjt_array",
+    "cell_name": "latch_cml_XQth",
+    "gds_path": "./latch_cml/XQth.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 15.4,
+     "y1": 7.11
+    },
+    "device_count": 2,
+    "ports": [
+     {
+      "name": "C_W",
+      "x_um": 0.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "C_X",
+      "x_um": 14.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_W",
+      "x_um": 0.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_X",
+      "x_um": 14.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_W",
+      "x_um": 0.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_X",
+      "x_um": 14.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 2.0,
+     "matched_group_id": "bjt_array:1x2:npn13G2",
+     "snapped_to_grid": false,
+     "notes": [
+      "sg13g2 HBT: 2 instance(s) of the PDK cell 'npn13G2' read from $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds; params emitter_um, topology, dummy, add_collector_ring do not apply to the PDK-authored HBT and are ignored (no ring, dummies or common-centroid pairing is drawn)",
+      "extraction/LVS recognition of npn13G2 is not claimed by this generator (tracked by #4397)"
+     ]
+    },
+    "warnings": [],
+    "hbt": {
+     "flavor": "npn13G2",
+     "cell": "npn13G2",
+     "source_gds": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds",
+     "count": 2
+    },
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    },
+    "hbt_bridges": {
+     "cols": 2,
+     "north": [],
+     "south": [],
+     "metal1_um": [
+      [
+       0.4,
+       4.26,
+       2.0,
+       4.66
+      ],
+      [
+       2.0,
+       4.34,
+       13.4,
+       4.58
+      ],
+      [
+       13.4,
+       4.26,
+       15.0,
+       4.66
+      ],
+      [
+       0.4,
+       1.99,
+       2.0,
+       2.39
+      ],
+      [
+       2.0,
+       2.07,
+       13.4,
+       2.31
+      ],
+      [
+       13.4,
+       1.99,
+       15.0,
+       2.39
+      ]
+     ],
+     "metal2_um": [
+      [
+       0.4,
+       3.125,
+       15.0,
+       3.525
+      ]
+     ],
+     "ports": [
+      "C_W",
+      "C_X",
+      "E_W",
+      "E_X",
+      "B_W",
+      "B_X"
+     ]
+    }
+   }
+  },
+  {
+   "id": "XQh2",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "bjt_array",
+    "cell_name": "latch_cml_XQh2",
+    "gds_path": "./latch_cml/XQh2.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 15.4,
+     "y1": 7.11
+    },
+    "device_count": 2,
+    "ports": [
+     {
+      "name": "C_W",
+      "x_um": 0.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "C_X",
+      "x_um": 14.7,
+      "y_um": 4.46,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_W",
+      "x_um": 0.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "E_X",
+      "x_um": 14.7,
+      "y_um": 3.325,
+      "width_um": 0.4,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 10,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_W",
+      "x_um": 0.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 180,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     },
+     {
+      "name": "B_X",
+      "x_um": 14.7,
+      "y_um": 2.19,
+      "width_um": 0.16,
+      "direction_deg": 0,
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      }
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 2.0,
+     "matched_group_id": "bjt_array:1x2:npn13G2",
+     "snapped_to_grid": false,
+     "notes": [
+      "sg13g2 HBT: 2 instance(s) of the PDK cell 'npn13G2' read from $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds; params emitter_um, topology, dummy, add_collector_ring do not apply to the PDK-authored HBT and are ignored (no ring, dummies or common-centroid pairing is drawn)",
+      "extraction/LVS recognition of npn13G2 is not claimed by this generator (tracked by #4397)"
+     ]
+    },
+    "warnings": [],
+    "hbt": {
+     "flavor": "npn13G2",
+     "cell": "npn13G2",
+     "source_gds": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds",
+     "count": 2
+    },
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    },
+    "hbt_bridges": {
+     "cols": 2,
+     "north": [],
+     "south": [],
+     "metal1_um": [
+      [
+       0.4,
+       4.26,
+       2.0,
+       4.66
+      ],
+      [
+       2.0,
+       4.34,
+       13.4,
+       4.58
+      ],
+      [
+       13.4,
+       4.26,
+       15.0,
+       4.66
+      ],
+      [
+       0.4,
+       1.99,
+       2.0,
+       2.39
+      ],
+      [
+       2.0,
+       2.07,
+       13.4,
+       2.31
+      ],
+      [
+       13.4,
+       1.99,
+       15.0,
+       2.39
+      ]
+     ],
+     "metal2_um": [
+      [
+       0.4,
+       3.125,
+       15.0,
+       3.525
+      ]
+     ],
+     "ports": [
+      "C_W",
+      "C_X",
+      "E_W",
+      "E_X",
+      "B_W",
+      "B_X"
+     ]
+    }
+   }
+  },
+  {
+   "id": "Rth",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "res_array",
+    "cell_name": "latch_cml_Rth",
+    "gds_path": "./latch_cml/Rth.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": -0.18,
+     "y0": -0.18,
+     "x1": 2.6550000000000002,
+     "y1": 0.68
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "R0_A",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 180
+     },
+     {
+      "name": "R0_B",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 2.265,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 0
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.5,
+     "foreign_clearance_um": 0.4,
+     "matched_group_id": "res_array:1",
+     "snapped_to_grid": false,
+     "notes": []
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "RLn",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "res_array",
+    "cell_name": "latch_cml_RLn",
+    "gds_path": "./latch_cml/RLn.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": -0.18,
+     "y0": -0.18,
+     "x1": 13.055,
+     "y1": 0.68
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "R0_A",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 180
+     },
+     {
+      "name": "R0_B",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 12.665,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 0
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.5,
+     "foreign_clearance_um": 0.4,
+     "matched_group_id": "res_array:1",
+     "snapped_to_grid": false,
+     "notes": []
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    }
+   },
+   "orientation": "mirror_x"
+  },
+  {
+   "id": "RLp",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "res_array",
+    "cell_name": "latch_cml_RLp",
+    "gds_path": "./latch_cml/RLp.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": -0.18,
+     "y0": -0.18,
+     "x1": 13.055,
+     "y1": 0.68
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "R0_A",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 180
+     },
+     {
+      "name": "R0_B",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 12.665,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 0
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.5,
+     "foreign_clearance_um": 0.4,
+     "matched_group_id": "res_array:1",
+     "snapped_to_grid": false,
+     "notes": []
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "Rsl",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "res_array",
+    "cell_name": "latch_cml_Rsl",
+    "gds_path": "./latch_cml/Rsl.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": -0.18,
+     "y0": -0.18,
+     "x1": 6.74,
+     "y1": 0.68
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "R0_A",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 180
+     },
+     {
+      "name": "R0_B",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 6.35,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 0
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.5,
+     "foreign_clearance_um": 0.4,
+     "matched_group_id": "res_array:1",
+     "snapped_to_grid": false,
+     "notes": []
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+       "search root: ~/share/pdk"
+      ]
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "TIE_VSS",
+   "cell": {
+    "gds_path": "./latch_cml/tie_vss.gds",
+    "cell_name": "latch_cml_tie_vss",
+    "ports": [
+     {
+      "name": "TAP",
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      },
+      "x_um": 0.75,
+      "y_um": 1.25,
+      "width_um": 1.5,
+      "direction_deg": 90
+     }
+    ]
+   }
+  }
+ ],
+ "placement": {
+  "strategy": "explicit",
+  "order": [
+   "XQs1",
+   "XQts",
+   "XQs2",
+   "Rts",
+   "XQh1",
+   "XQth",
+   "XQh2",
+   "Rth",
+   "RLn",
+   "RLp",
+   "Rsl",
+   "TIE_VSS"
+  ],
+  "origins_um": {
+   "XQs1": {
+    "x": 10.9,
+    "y": 0.0
+   },
+   "XQts": {
+    "x": 32.3,
+    "y": 0.0
+   },
+   "XQs2": {
+    "x": 53.7,
+    "y": 0.0
+   },
+   "Rts": {
+    "x": 30.37,
+    "y": -4.5
+   },
+   "XQh1": {
+    "x": 10.9,
+    "y": 24.0
+   },
+   "XQth": {
+    "x": 32.3,
+    "y": 24.0
+   },
+   "XQh2": {
+    "x": 53.7,
+    "y": 24.0
+   },
+   "Rth": {
+    "x": 30.37,
+    "y": 19.5
+   },
+   "RLn": {
+    "x": 37.0,
+    "y": 43.28
+   },
+   "RLp": {
+    "x": 43.18,
+    "y": 43.28
+   },
+   "Rsl": {
+    "x": 37.18,
+    "y": 46.28
+   },
+   "TIE_VSS": {
+    "x": 57.75,
+    "y": -12.68
+   }
+  }
+ },
+ "connectivity": [
+  {
+   "net": "es",
+   "pins": [
+    {
+     "block": "XQs1",
+     "port": "E_X"
+    },
+    {
+     "block": "XQts",
+     "port": "C_W"
+    },
+    {
+     "block": "XQts",
+     "port": "C_X"
+    },
+    {
+     "block": "XQs2",
+     "port": "E_W"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XQs1",
+      "port": "E_X"
+     },
+     "to_pin": {
+      "block": "XQts",
+      "port": "C_W"
+     },
+     "waypoints_um": [
+      [
+       28.7,
+       3.325
+      ],
+      [
+       28.7,
+       4.46
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XQts",
+      "port": "C_W"
+     },
+     "to_pin": {
+      "block": "XQts",
+      "port": "C_X"
+     },
+     "layer_role": "metal"
+    },
+    {
+     "from_pin": {
+      "block": "XQts",
+      "port": "C_X"
+     },
+     "to_pin": {
+      "block": "XQs2",
+      "port": "E_W"
+     },
+     "waypoints_um": [
+      [
+       51.3,
+       4.46
+      ],
+      [
+       51.3,
+       3.325
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "ets",
+   "pins": [
+    {
+     "block": "XQts",
+     "port": "E_W"
+    },
+    {
+     "block": "Rts",
+     "port": "R0_A"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XQts",
+      "port": "E_W"
+     },
+     "to_pin": {
+      "block": "Rts",
+      "port": "R0_A"
+     },
+     "waypoints_um": [
+      [
+       31.4,
+       3.325
+      ],
+      [
+       31.4,
+       -4.25
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "eh",
+   "pins": [
+    {
+     "block": "XQh1",
+     "port": "E_X"
+    },
+    {
+     "block": "XQth",
+     "port": "C_W"
+    },
+    {
+     "block": "XQth",
+     "port": "C_X"
+    },
+    {
+     "block": "XQh2",
+     "port": "E_W"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XQh1",
+      "port": "E_X"
+     },
+     "to_pin": {
+      "block": "XQth",
+      "port": "C_W"
+     },
+     "waypoints_um": [
+      [
+       28.7,
+       27.325
+      ],
+      [
+       28.7,
+       28.46
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XQth",
+      "port": "C_W"
+     },
+     "to_pin": {
+      "block": "XQth",
+      "port": "C_X"
+     },
+     "layer_role": "metal"
+    },
+    {
+     "from_pin": {
+      "block": "XQth",
+      "port": "C_X"
+     },
+     "to_pin": {
+      "block": "XQh2",
+      "port": "E_W"
+     },
+     "waypoints_um": [
+      [
+       51.3,
+       28.46
+      ],
+      [
+       51.3,
+       27.325
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "eth",
+   "pins": [
+    {
+     "block": "XQth",
+     "port": "E_W"
+    },
+    {
+     "block": "Rth",
+     "port": "R0_A"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XQth",
+      "port": "E_W"
+     },
+     "to_pin": {
+      "block": "Rth",
+      "port": "R0_A"
+     },
+     "waypoints_um": [
+      [
+       31.4,
+       27.325
+      ],
+      [
+       31.4,
+       19.75
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "qn",
+   "pins": [
+    {
+     "block": "RLn",
+     "port": "R0_B"
+    },
+    {
+     "block": "XQs1",
+     "port": "C_W"
+    },
+    {
+     "block": "XQh1",
+     "port": "C_W"
+    },
+    {
+     "block": "XQh2",
+     "port": "B_X"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "RLn",
+      "port": "R0_B"
+     },
+     "to_pin": {
+      "block": "XQs1",
+      "port": "C_W"
+     },
+     "waypoints_um": [
+      [
+       7.9,
+       43.53
+      ],
+      [
+       7.9,
+       4.46
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "RLn",
+      "port": "R0_B"
+     },
+     "to_pin": {
+      "block": "XQh1",
+      "port": "C_W"
+     },
+     "waypoints_um": [
+      [
+       7.9,
+       43.53
+      ],
+      [
+       7.9,
+       28.46
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XQh2",
+      "port": "B_X"
+     },
+     "to_pin": {
+      "block": "XQh1",
+      "port": "C_W"
+     },
+     "waypoints_um": [
+      [
+       70.6,
+       26.19,
+       "metal3"
+      ],
+      [
+       70.6,
+       34.1,
+       "metal2"
+      ],
+      [
+       7.9,
+       34.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "qp",
+   "pins": [
+    {
+     "block": "RLp",
+     "port": "R0_B"
+    },
+    {
+     "block": "XQs2",
+     "port": "C_X"
+    },
+    {
+     "block": "XQh2",
+     "port": "C_X"
+    },
+    {
+     "block": "XQh1",
+     "port": "B_W"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "RLp",
+      "port": "R0_B"
+     },
+     "to_pin": {
+      "block": "XQs2",
+      "port": "C_X"
+     },
+     "waypoints_um": [
+      [
+       72.1,
+       43.53
+      ],
+      [
+       72.1,
+       4.46
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "RLp",
+      "port": "R0_B"
+     },
+     "to_pin": {
+      "block": "XQh2",
+      "port": "C_X"
+     },
+     "waypoints_um": [
+      [
+       72.1,
+       43.53
+      ],
+      [
+       72.1,
+       28.46
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XQh1",
+      "port": "B_W"
+     },
+     "to_pin": {
+      "block": "XQh2",
+      "port": "C_X"
+     },
+     "waypoints_um": [
+      [
+       9.4,
+       26.19,
+       "metal3"
+      ],
+      [
+       9.4,
+       36.1
+      ],
+      [
+       72.1,
+       36.1,
+       "metal2"
+      ],
+      [
+       72.1,
+       28.46
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "vss",
+   "pins": [
+    {
+     "block": "TIE_VSS",
+     "port": "TAP"
+    },
+    {
+     "block": "Rts",
+     "port": "R0_B"
+    },
+    {
+     "block": "Rth",
+     "port": "R0_B"
+    }
+   ],
+   "layer_role": "metal3",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "TIE_VSS",
+      "port": "TAP"
+     },
+     "to_pin": {
+      "block": "Rts",
+      "port": "R0_B"
+     },
+     "waypoints_um": [
+      [
+       58.5,
+       -4.25
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "TIE_VSS",
+      "port": "TAP"
+     },
+     "to_pin": {
+      "block": "Rth",
+      "port": "R0_B"
+     },
+     "waypoints_um": [
+      [
+       58.5,
+       19.75
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "vl",
+   "pins": [
+    {
+     "block": "RLp",
+     "port": "R0_A"
+    },
+    {
+     "block": "RLn",
+     "port": "R0_A"
+    },
+    {
+     "block": "Rsl",
+     "port": "R0_B"
+    }
+   ],
+   "layer_role": "metal3",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "RLp",
+      "port": "R0_A"
+     },
+     "to_pin": {
+      "block": "RLn",
+      "port": "R0_A"
+     }
+    },
+    {
+     "from_pin": {
+      "block": "Rsl",
+      "port": "R0_B"
+     },
+     "to_pin": {
+      "block": "RLp",
+      "port": "R0_A"
+     }
+    }
+   ]
+  }
+ ],
+ "pins": [
+  {
+   "net": "dp",
+   "block": "XQs1",
+   "port": "B_W"
+  },
+  {
+   "net": "dn",
+   "block": "XQs2",
+   "port": "B_X"
+  },
+  {
+   "net": "clkp",
+   "block": "XQts",
+   "port": "B_W"
+  },
+  {
+   "net": "clkn",
+   "block": "XQth",
+   "port": "B_W"
+  },
+  {
+   "net": "qp",
+   "block": "XQs2",
+   "port": "C_X"
+  },
+  {
+   "net": "qn",
+   "block": "XQs1",
+   "port": "C_W"
+  },
+  {
+   "net": "vdd",
+   "block": "Rsl",
+   "port": "R0_A"
+  },
+  {
+   "net": "vss",
+   "block": "TIE_VSS",
+   "port": "TAP"
+  }
+ ],
+ "routing": {
+  "layer_role": "metal3",
+  "width_um": 0.2
+ },
+ "options": {
+  "cell_name": "latch_cml",
+  "output": "./latch_cml.gds"
+ }
+}

@@ -303,3 +303,16 @@ At klt 0.10.0 it pairs 243 of 251 devices, 163 of 169 nets and 35 of 37 pins.
 The verdict is `mismatch` (exit 3). The production reference still has four
 ideal RX pad resistors. The separate pad readback verifies the resized devices.
 [Strict LVS report](../../../../manifests/evidence/item4.analog.json) · [Pad readback](../records/2026-12-11-t103428-d3594ce/rx-pad-resistors.csv)
+
+## Erratum (2026-12-11, PR #268, merge with main at 5fa1207)
+
+The reference was regenerated with `gen_reference.py` and is byte-identical to
+the committed `serdes_analog_top.cir` (SHA-256 `2611ed8ad3711d9485ae64b3dbdfd58a6d3459112a18dad54155e021ca375eac`).
+The request now names `../records/2026-12-11-t113715-a832d64/serdes_analog_top.gds`
+(SHA-256 `b8c149279325ecc366325fdea2a89a70f1ebcfea3a19c0eac3602cee28203abd`); the request SHA-256 is
+`b19e9132ab6ddac4a7d63c396eb539359cb3d27e47e57bd150f90b7da4f19ac7`. Strict production LVS at klt 0.10.0 reports
+`mismatch` (exit 3), pairing 251 of 259 devices, 171 of 177 nets and 35 of 37
+pins (24 errors); `klt lvs --check` and `--check --rerun` return 0. Analog item 4
+remains unmet (#128). This supersedes the request and GDS hashes of the
+preceding paragraphs, which stay as written.
+[Production report](../../../../manifests/evidence/item4.analog.json)
