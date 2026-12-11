@@ -12,11 +12,12 @@ cd "$(dirname "$0")/.." || exit 1
 . scripts/analog-cell-evidence-lib.sh
 # shellcheck source=scripts/klt-lib.sh
 . scripts/klt-lib.sh
-# The klt pin lives in exactly one place: layout/toolchain.json's klt_install.
+# Existing attestation envelopes and their replays use the generation toolchain.
 KLT_VERSION=$(jq -r '.klt_install // empty' layout/toolchain.json)
 KLT_VERSION=${KLT_VERSION#klayout-tools==}
 [ -n "$KLT_VERSION" ] \
   || { echo "::error file=layout/toolchain.json::klt_install missing or empty" >&2; exit 1; }
+SIGNOFF_KLT=$(jq -er '.klt_signoff_install | select(test("^klayout-tools==[0-9]"))' layout/toolchain.json) || exit 1
 
 MANIFEST=manifests/sg13g2-serdes.json
 TIERS=manifests/design-evidence-tiers.md
@@ -29,7 +30,7 @@ ITEM1_INVENTORY=design/inventory.item1.json
 ITEM1_ENVELOPE=manifests/evidence/item1.json
 
 klt_signoff() {
-  uvx --from "klayout-tools==${KLT_VERSION}" klt signoff \
+  uvx --from "$SIGNOFF_KLT" klt signoff \
     --manifest "$MANIFEST" --tiers-doc "$TIERS" --format json
 }
 
@@ -471,13 +472,15 @@ fresh_analog_top_lvs() {
   local layout="../${gds#"$top/"}"
 
   ref_hash=$(sha256sum "$lvs/$ref" | awk '{print $1}') || return 1
-  if ! jq -e --arg layout "$layout" --arg gds "$layout_hash" --arg ref "$ref" --arg hash "$ref_hash" \
+  if ! jq -e --arg layout "$layout" --arg path "$gds" --arg gds "$layout_hash" \
+      --arg ref "$ref" --arg hash "$ref_hash" --arg pin "$SIGNOFF_KLT" \
       --slurpfile request "$lvs/$request" '
-        .layout == $layout and $request[0].layout.file == $layout and
+        .engine == "klayout-runset" and .provenance.klt_reinstall_spec == $pin and
+        .layout == {path: $path, scope: "repo"} and $request[0].layout.file == $layout and
         .environment.layout_sha256 == $gds and .provenance.input.content_hash == ("sha256:" + $gds) and
         .reference == $ref and $request[0].reference.netlist == $ref and .environment.reference_sha256 == $hash
       ' "$report" >/dev/null; then
-    echo "::error file=$report::fresh axis 10: analog LVS report and request must identify $gds and $lvs/$ref with current report hashes"
+    echo "::error file=$report::fresh axis 10: analog LVS report must use the pinned foundry engine and identify $gds and $lvs/$ref with current report hashes"
     return 1
   fi
   if ! jq -e --arg file "$report" --arg hash "sha256:$layout_hash" \
@@ -767,7 +770,7 @@ check_fresh() {
 check_signoff() {
   local fresh rc=0
   fresh=$(mktemp)
-  uvx --from "klayout-tools==${KLT_VERSION}" klt --version || return 1
+  uvx --from "$SIGNOFF_KLT" klt --version || return 1
   klt_signoff > "$fresh" || rc=$?
   # 0 = all T1 items met; 3 = grader ran clean with unmet items. Anything else is a hard error.
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
@@ -775,12 +778,12 @@ check_signoff() {
     return 1
   fi
   if ! cmp -s "$fresh" "$RECORD"; then
-    echo "::error::fresh klt signoff differs from $RECORD (klt pinned at ${KLT_VERSION} in layout/toolchain.json)"
+    echo "::error::fresh klt signoff differs from $RECORD ($SIGNOFF_KLT in layout/toolchain.json)"
     echo "Regenerate in the same PR: scripts/check-ci.sh --regen"
     diff <(python3 -m json.tool "$fresh") <(python3 -m json.tool "$RECORD") || true
     return 1
   fi
-  echo "signoff: committed record matches klt ${KLT_VERSION}"
+  echo "signoff: committed record matches $SIGNOFF_KLT"
   # Item 10 re-attests the hygiene inventory, which lists this script. Its checks
   # must therefore not call `signoff` or `all` (that would recurse).
   uvx --from "klayout-tools==${KLT_VERSION}" klt signoff \

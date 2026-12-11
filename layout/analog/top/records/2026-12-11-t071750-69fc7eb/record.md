@@ -33,3 +33,13 @@ eight `topmetal1.width.1` markers, four in each of the two TX mux capacitor
 cores, four `metal2.space.1` markers in `lvl_cml2cmos`, and one
 `metal3.space.1` marker in `tx_lvl_cml2cmos`. PR #392 pins this report and
 the GDS SHA-256 for `3.analog`, which grades `unmet`.
+
+## Erratum (2026-12-11, issue #128, commit b72c090)
+
+The request digest `f433902552497eafd70a96ee653775f6ae2a2a112c8e938e238bfe8fe40ee11a`
+and the 46 ideal reference resistors above describe the [previous comparison](https://github.com/2AMLogic/sg13g2-serdes/blob/d453b92d6fb3ec037b1b2b862fab79d37725615b/manifests/evidence/item4.analog.json).
+On this GDS, the revised reference supplies 42 physical RX core resistors
+and four ideal pad resistors. Request SHA-256 is now
+`b01d133edb0113c6e65c453ba219a00b31a1fd22eac39a65b58ef9e0eaceb3a8`.
+The strict foundry comparison pairs 109 of 251 devices and grades analog
+item 4 unmet. [Replay and outstanding discrepancies](../../lvs/record.md#erratum-2026-12-11-issue-128-commit-b72c090)

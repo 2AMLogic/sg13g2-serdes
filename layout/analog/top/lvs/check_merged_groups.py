@@ -15,6 +15,15 @@ from gen_analog_top import INSTANCE_NAME, TOP, pin_labels, sole_root
 from layout_common import DBU, call_nodes, metal_components, parse_subckts
 
 
+def report_layout(report):
+    layout = report["layout"]
+    if isinstance(layout, str):  # klt 0.9.0, relative to the request
+        return TOP_DIR / "lvs" / layout
+    if layout["scope"] == "repo":
+        return TOP_DIR.parents[2] / layout["path"]
+    raise ValueError(f"expected repository layout path, found {layout!r}")
+
+
 def trace_layout(layout, circuits):
     """Bind physical assembly, partition and leaf labels to the supplied SPICE calls."""
     top = layout.top_cell()
@@ -119,7 +128,8 @@ def compare(report, traced):
             raise ValueError(
                 f"{group}: {len(refs)} report rows for {len(nets)} traced components"
             )
-        available = {net.upper() for net in nets}
+        # Flat SPICE names the internal Xtx.cn net TX_CN in the report.
+        available = {net.removeprefix("X").replace(".", "_").upper() for net in nets}
         for ref in refs:
             if ref is not None:
                 if ref.upper() not in available:
@@ -140,7 +150,7 @@ def main():
     )
     args = parser.parse_args()
     report = json.loads(args.report.read_text())
-    stream = TOP_DIR / "lvs" / report["layout"]
+    stream = report_layout(report)
     digest = "sha256:" + hashlib.sha256(stream.read_bytes()).hexdigest()
     if digest != report["provenance"]["input"]["content_hash"]:
         raise ValueError(f"{stream}: saved GDS hash differs from the report")

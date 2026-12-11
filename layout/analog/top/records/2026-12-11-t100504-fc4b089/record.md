@@ -74,3 +74,12 @@ jq -e '.error_count == 2 and .category_error_counts["port.name_mismatch"] == 2' 
 uvx --from klayout-tools==0.10.0 --with klayout==0.30.14 klt lvs --check "$record/ports.lvs.json" --rerun
 uvx --from klayout-tools==0.10.0 --with klayout==0.30.14 klt lvs --check "$record/swapped.lvs.json" --rerun
 ```
+
+## Erratum (2026-12-11, PR #406)
+
+The 85/251 production result above used reference `33eb478b…`.
+With the physical RX core reference `e0f696a6…`, strict foundry LVS
+pairs 243/251 devices, 163/169 nets and 35/37 pins on this GDS.
+Analog item 4 grades `unmet/check_failed`. The 37/37 port result used
+the four pad substitutions in `diagnostic.cir`.
+[Production replay and input hashes](../../lvs/record.md#erratum-2026-12-11-pr-406-routed-assembly-from-407)
