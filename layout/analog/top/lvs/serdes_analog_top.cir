@@ -1,0 +1,226 @@
+* Generated from design/{tx,rx}/netlists/{tx,rx}_top.spice
+.subckt tx_top vdd vss ckp ckn dap dan dbp dbn dpap dpan dpbp dpbn en0 en1 en2 ckdp ckdn ckd_cmos padp padn
+Xbias vdd vss vbn bias
+Xffe_en vdd vss vbn en0 en1 en2 vbp0 vbp1 vbp2 ffe_en
+Xmux_main vdd vss ckp ckn dap dan dbp dbn mp mn mux2to1_cml
+Xmux_post vdd vss ckp ckn dpap dpan dpbp dpbn qp qn mux2to1_cml
+Xpre_main vdd vss mp mn vbn pp pn predriver
+Xpre_post vdd vss qp qn vbn rp rn predriver
+Xdrv vdd vss pp pn rp rn vbn vbp0 vbp1 vbp2 cp cn driver_ffe
+Xpad vdd vss cp cn padp padn pad_esd
+Xlvl vdd vss ckdp ckdn ckd_cmos tx_lvl_cml2cmos
+.ends
+.subckt bias vdd vss vbn
+RRref vdd vbn vss rsil w=4u l=114.3u m=1 b=0
+QQref vbn vbn er vss npn13G2 Nx=1 we=0.07u le=0.90u
+RRer er vss vss rsil w=4u l=36.57u m=1 b=0
+CCvbn vbn vss cap_cmim w=7u l=7u m=1
+.ends
+.subckt ffe_en vdd vss vbn en0 en1 en2 vbp0 vbp1 vbp2
+MMPi0 enb0 en0 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+MMNi0 enb0 en0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+RRb0 vbn vbp0 vss rsil w=2u l=285.7u m=1 b=0
+MMNd0 vbp0 enb0 vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+MMPi1 enb1 en1 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+MMNi1 enb1 en1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+RRb1 vbn vbp1 vss rsil w=2u l=285.7u m=1 b=0
+MMNd1 vbp1 enb1 vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+MMPi2 enb2 en2 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+MMNi2 enb2 en2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+RRb2 vbn vbp2 vss rsil w=2u l=285.7u m=1 b=0
+MMNd2 vbp2 enb2 vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+.ends
+.subckt mux2to1_cml vdd vss ckp ckn dap dan dbp dbn outp outn
+CCca ckp nca cap_cmim w=7u l=7u m=1
+RRfa mida nca vss rppd w=0.5u l=38.46u m=1 b=0
+MMP1a mida nca vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2 m=1
+MMN1a mida nca vss vss sg13_lv_nmos w=4u l=0.13u ng=2 m=1
+MMP2a sqa mida vdd vdd sg13_lv_pmos w=16u l=0.13u ng=4 m=1
+MMN2a sqa mida vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+CCcb ckn ncb cap_cmim w=7u l=7u m=1
+RRfb midb ncb vss rppd w=0.5u l=38.46u m=1 b=0
+MMP1b midb ncb vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2 m=1
+MMN1b midb ncb vss vss sg13_lv_nmos w=4u l=0.13u ng=2 m=1
+MMP2b sqb midb vdd vdd sg13_lv_pmos w=16u l=0.13u ng=4 m=1
+MMN2b sqb midb vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+QQa1 outn dap ea vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQa2 outp dan ea vss npn13G2 Nx=2 we=0.07u le=0.90u
+MMTa ea sqa sa vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1
+RRsa sa vss vss rsil w=8u l=68.57u m=1 b=0
+QQb1 outn dbp eb vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQb2 outp dbn eb vss npn13G2 Nx=2 we=0.07u le=0.90u
+MMTb eb sqb sb vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1
+RRsb sb vss vss rsil w=8u l=68.57u m=1 b=0
+RRSm vdd vlm vss rsil w=8u l=9.143u m=1 b=0
+RRLp vlm outp vss rsil w=8u l=114.3u m=1 b=0
+RRLn vlm outn vss rsil w=8u l=114.3u m=1 b=0
+.ends
+.subckt predriver vdd vss inp inn vbn outp outn
+QQ1 outn inp e vss npn13G2 Nx=4 we=0.07u le=0.90u
+QQ2 outp inn e vss npn13G2 Nx=4 we=0.07u le=0.90u
+QQt e vbn et vss npn13G2 Nx=4 we=0.07u le=0.90u
+RRe et vss vss rsil w=8u l=18.29u m=1 b=0
+RRS vdd vl vss rsil w=8u l=11.43u m=1 b=0
+RRL1 vl outp vss rsil w=8u l=68.57u m=1 b=0
+RRL2 vl outn vss rsil w=8u l=68.57u m=1 b=0
+.ends
+.subckt driver_ffe vdd vss inp inn pip pin vbn vbp0 vbp1 vbp2 outp outn
+QQM1 outn inp em vss npn13G2 Nx=8 we=0.07u le=0.90u
+QQM2 outp inn em vss npn13G2 Nx=8 we=0.07u le=0.90u
+QQTM em vbn etm vss npn13G2 Nx=8 we=0.07u le=0.90u
+RREM etm vss vss rsil w=16u l=18.29u m=1 b=0
+RRT1 vdd outp vss rsil w=16u l=114.3u m=1 b=0
+RRT2 vdd outn vss rsil w=16u l=114.3u m=1 b=0
+QQP0a outp pip ep0 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QQP0b outn pin ep0 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QQTP0 ep0 vbp0 etp0 vss npn13G2 Nx=1 we=0.07u le=0.90u
+RREP0 etp0 vss vss rsil w=4u l=41.14u m=1 b=0
+QQP1a outp pip ep1 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QQP1b outn pin ep1 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QQTP1 ep1 vbp1 etp1 vss npn13G2 Nx=1 we=0.07u le=0.90u
+RREP1 etp1 vss vss rsil w=4u l=41.14u m=1 b=0
+QQP2a outp pip ep2 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QQP2b outn pin ep2 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QQTP2 ep2 vbp2 etp2 vss npn13G2 Nx=1 we=0.07u le=0.90u
+RREP2 etp2 vss vss rsil w=4u l=41.14u m=1 b=0
+.ends
+.subckt pad_esd vdd vss cp cn padp padn
+RRs0 cp padp vss rsil w=8u l=4.571u m=1 b=0
+DDh0 vdd padp vss diodevdd_2kv m=1
+DDl0 vdd padp vss diodevss_2kv m=1
+XXPAD0 padp bondpad size=80u shape=0 padtype=0
+RRs1 cn padn vss rsil w=8u l=4.571u m=1 b=0
+DDh1 vdd padn vss diodevdd_2kv m=1
+DDl1 vdd padn vss diodevss_2kv m=1
+XXPAD1 padn bondpad size=80u shape=0 padtype=0
+.ends
+.subckt tx_lvl_cml2cmos vdd vss inp inn out
+MMN1 d1 inp s vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+MMN2 o1 inn s vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+MMP1 d1 d1 vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2 m=1
+MMP2 o1 d1 vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2 m=1
+MMNt s vbm vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+MMNb vbm vbm vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+RRbm vdd vbm vss rppd w=0.5u l=19.23u m=1 b=0
+MMP3 out o1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+MMN3 out o1 vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+.ends
+
+.subckt rx_top padp padn vcm ck0 ck180 ck90 ck270 c0 c0b c1 c1b c2 c2b vdd vss d0 d180 e90 e270
+Xpad padp padn vcm vdd vss inp inn rx_term_pad
+Xctle inp inn vcm vdd vss c0 c0b c1 c1b c2 c2b dp dn ctle
+Xclk ck0 ck180 ck90 ck270 vdd vss b0 b180 b90 b270 clk_buf_quad
+Xlat_d0 dp dn b0 b180 vdd vss qp_d0 qn_d0 latch_cml
+Xlvl_d0 qp_d0 qn_d0 vdd vss d0 lvl_cml2cmos
+Xlat_d180 dp dn b180 b0 vdd vss qp_d180 qn_d180 latch_cml
+Xlvl_d180 qp_d180 qn_d180 vdd vss d180 lvl_cml2cmos
+Xlat_e90 dp dn b90 b270 vdd vss qp_e90 qn_e90 latch_cml
+Xlvl_e90 qp_e90 qn_e90 vdd vss e90 lvl_cml2cmos
+Xlat_e270 dp dn b270 b90 vdd vss qp_e270 qn_e270 latch_cml
+Xlvl_e270 qp_e270 qn_e270 vdd vss e270 lvl_cml2cmos
+.ends
+.subckt rx_term_pad padp padn vcm vdd vss inp inn
+Rtp padp vcm 50 m=1 MODEL=ideal_resistor R=50
+Rtn padn vcm 50 m=1 MODEL=ideal_resistor R=50
+* Model-only pad capacitance: Cpad_p padp vss 50f m=1
+* Model-only pad capacitance: Cpad_n padn vss 50f m=1
+DDesd_pu vdd padp vss diodevdd_2kv m=1
+DDesd_pd vdd padp vss diodevss_2kv m=1
+DDesd_nu vdd padn vss diodevdd_2kv m=1
+DDesd_nd vdd padn vss diodevss_2kv m=1
+Rsp padp inp 4 m=1 MODEL=ideal_resistor R=4
+Rsn padn inn 4 m=1 MODEL=ideal_resistor R=4
+.ends
+.subckt ctle inp inn vcm vdd vss c0 c0b c1 c1b c2 c2b outp outn
+QQ1 outn inp e1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQ2 outp inn e2 vss npn13G2 Nx=2 we=0.07u le=0.90u
+Rt1a e1 vss 220 m=1 MODEL=ideal_resistor R=220
+Rt1b e2 vss 220 m=1 MODEL=ideal_resistor R=220
+RLa vdd outn 60 m=1 MODEL=ideal_resistor R=60
+RLb vdd outp 60 m=1 MODEL=ideal_resistor R=60
+CCca inp hpp cap_cmim w=10u l=10u m=1
+CCcb inn hpn cap_cmim w=10u l=10u m=1
+Rca hpp vcm 2000 m=1 MODEL=ideal_resistor R=2000
+Rcb hpn vcm 2000 m=1 MODEL=ideal_resistor R=2000
+QQfa outn hpp efa vss npn13G2 Nx=7 we=0.07u le=0.90u
+QQfb outp hpn efb vss npn13G2 Nx=7 we=0.07u le=0.90u
+Rfa efa vss 62.86 m=1 MODEL=ideal_resistor R=62.86
+Rfb efb vss 62.86 m=1 MODEL=ideal_resistor R=62.86
+QQa0 ca0 hpp ea0 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QQb0 cb0 hpn eb0 vss npn13G2 Nx=1 we=0.07u le=0.90u
+Ra0 ea0 vss 440 m=1 MODEL=ideal_resistor R=440
+Rb0 eb0 vss 440 m=1 MODEL=ideal_resistor R=440
+QSpa0 outn c0 ca0 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QSna0 outp c0b ca0 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QSpb0 outp c0 cb0 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QSnb0 outn c0b cb0 vss npn13G2 Nx=1 we=0.07u le=0.90u
+QQa1 ca1 hpp ea1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQb1 cb1 hpn eb1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+Ra1 ea1 vss 220 m=1 MODEL=ideal_resistor R=220
+Rb1 eb1 vss 220 m=1 MODEL=ideal_resistor R=220
+QSpa1 outn c1 ca1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QSna1 outp c1b ca1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QSpb1 outp c1 cb1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QSnb1 outn c1b cb1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQa2 ca2 hpp ea2 vss npn13G2 Nx=4 we=0.07u le=0.90u
+QQb2 cb2 hpn eb2 vss npn13G2 Nx=4 we=0.07u le=0.90u
+Ra2 ea2 vss 110 m=1 MODEL=ideal_resistor R=110
+Rb2 eb2 vss 110 m=1 MODEL=ideal_resistor R=110
+QSpa2 outn c2 ca2 vss npn13G2 Nx=4 we=0.07u le=0.90u
+QSna2 outp c2b ca2 vss npn13G2 Nx=4 we=0.07u le=0.90u
+QSpb2 outp c2 cb2 vss npn13G2 Nx=4 we=0.07u le=0.90u
+QSnb2 outn c2b cb2 vss npn13G2 Nx=4 we=0.07u le=0.90u
+.ends
+.subckt clk_buf_quad ck0 ck180 ck90 ck270 vdd vss b0 b180 b90 b270
+QQi1a min ck0 ti1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQi1b mip ck180 ti1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+Rti1 ti1 vss 85 m=1 MODEL=ideal_resistor R=85
+RLi1a vdd min 100 m=1 MODEL=ideal_resistor R=100
+RLi1b vdd mip 100 m=1 MODEL=ideal_resistor R=100
+QQi2a b180 min ti2 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQi2b b0 mip ti2 vss npn13G2 Nx=2 we=0.07u le=0.90u
+Rti2 ti2 vss 85 m=1 MODEL=ideal_resistor R=85
+RLi2a vdd b180 225 m=1 MODEL=ideal_resistor R=225
+RLi2b vdd b0 225 m=1 MODEL=ideal_resistor R=225
+QQq1a mqn ck90 tq1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQq1b mqp ck270 tq1 vss npn13G2 Nx=2 we=0.07u le=0.90u
+Rtq1 tq1 vss 85 m=1 MODEL=ideal_resistor R=85
+RLq1a vdd mqn 100 m=1 MODEL=ideal_resistor R=100
+RLq1b vdd mqp 100 m=1 MODEL=ideal_resistor R=100
+QQq2a b270 mqn tq2 vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQq2b b90 mqp tq2 vss npn13G2 Nx=2 we=0.07u le=0.90u
+Rtq2 tq2 vss 85 m=1 MODEL=ideal_resistor R=85
+RLq2a vdd b270 225 m=1 MODEL=ideal_resistor R=225
+RLq2b vdd b90 225 m=1 MODEL=ideal_resistor R=225
+.ends
+.subckt latch_cml dp dn clkp clkn vdd vss qp qn
+QQs1 qn dp es vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQs2 qp dn es vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQh1 qn qp eh vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQh2 qp qn eh vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQts es clkp ets vss npn13G2 Nx=2 we=0.07u le=0.90u
+QQth eh clkn eth vss npn13G2 Nx=2 we=0.07u le=0.90u
+Rts ets vss 40 m=1 MODEL=ideal_resistor R=40
+Rth eth vss 40 m=1 MODEL=ideal_resistor R=40
+RLp vdd qp 100 m=1 MODEL=ideal_resistor R=100
+RLn vdd qn 100 m=1 MODEL=ideal_resistor R=100
+.ends
+.subckt lvl_cml2cmos ip in vdd vss op
+MMn1 x ip tl vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+MMn2 y in tl vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+MMnt tl vdd vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+MMp1 x x vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+MMp2 y x vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+MMpi1 z y vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+MMni1 z y vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+MMpi2 op z vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+MMni2 op z vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+.ends
+
+.subckt bondpad PAD size=80u shape=0 padtype=0
+.ends
+
+.subckt serdes_analog_top vdd vss tx_ckp tx_ckn tx_dap tx_dan tx_dbp tx_dbn tx_dpap tx_dpan tx_dpbp tx_dpbn tx_en0 tx_en1 tx_en2 tx_ckdp tx_ckdn tx_ckd_cmos tx_padp tx_padn rx_padp rx_padn rx_vcm rx_ck0 rx_ck180 rx_ck90 rx_ck270 rx_c0 rx_c0b rx_c1 rx_c1b rx_c2 rx_c2b rx_d0 rx_d180 rx_e90 rx_e270
+Xtx vdd vss tx_ckp tx_ckn tx_dap tx_dan tx_dbp tx_dbn tx_dpap tx_dpan tx_dpbp tx_dpbn tx_en0 tx_en1 tx_en2 tx_ckdp tx_ckdn tx_ckd_cmos tx_padp tx_padn tx_top
+Xrx rx_padp rx_padn rx_vcm rx_ck0 rx_ck180 rx_ck90 rx_ck270 rx_c0 rx_c0b rx_c1 rx_c1b rx_c2 rx_c2b vdd vss rx_d0 rx_d180 rx_e90 rx_e270 rx_top
+.ends

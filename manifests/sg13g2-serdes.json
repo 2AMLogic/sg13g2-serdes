@@ -34,6 +34,10 @@
       "file": "manifests/evidence/item4.json",
       "content_hash": "sha256:bc0a6b1196bd04928f311065d97ce7a9e0839de9aa07b13430414a24a323dda8"
     },
+    "4.analog": {
+      "file": "manifests/evidence/item4.analog.json",
+      "content_hash": "sha256:61b2a882ddb8b4fc5e0c7b32212d6b6463a9ebce8b289c254c6069c02561d7f8"
+    },
     "11.digital": [
       {
         "file": "layout/digital/erc-records/2026-12-07-5ff7b9d/erc.report.json",
