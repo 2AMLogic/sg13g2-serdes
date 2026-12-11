@@ -1,0 +1,111 @@
+# Routed analog partition LVS, 2026-12-11
+
+The SG13G2 foundry runset reports **mismatch** on the routed assembly from
+#127. Analog item 4 grades **unmet** (`check_failed`). The layout contains
+209 devices after the runset's default simplification, the TX/RX schematic
+contains 251, and seven devices compare equal.
+[Routed GDS record](../records/2026-12-11-t043017-847bf4a/record.md) ·
+[Full LVS report](../../../../manifests/evidence/item4.analog.json)
+
+| Device census after simplification | Layout | Reference |
+| --- | ---: | ---: |
+| npn13G2 | 81 | 81 |
+| sg13_lv_nmos | 31 | 43 |
+| sg13_lv_pmos | 0 | 30 |
+| rsil | 77 | 31 |
+| Ideal two-terminal resistor | 0 | 46 |
+| rppd | 5 | 5 |
+| cap_cmim | 7 | 7 |
+| diodevdd_2kv / diodevss_2kv | 4 / 4 | 4 / 4 |
+
+**HBT recognition.** The `device_census` entries are `npn13G2` in the layout
+and `NPN13G2` in the reference. Neither spelling appears in
+`coverage.declared_not_recognized`. That field lists 35 other classes
+declared by the runset, including `npn13G2l` and `npn13G2v`. The report
+also records 300 net errors and 172 pin errors. The extracted net paired
+with VDD carries several signal labels, including `tx_ckd_cmos` and `rx_d0`.
+The HBT census establishes recognition only. The earlier single-device probe
+documents the curated deck's HBT gap and the foundry Q-card dialect.
+[Recognition probe](../../hbt-recognition/records/2026-11-20-9f98e1e/record.md)
+
+**Physical discrepancies.** In the routed GDS, the TX `XMPi0__ffe_en_XMPi0`
+cell has 1.09 µm² of active inside NWell with zero pSD overlap. Adding pSD
+to that cell alone in a scratch copy changed the unsimplified foundry PMOS
+census from zero to one. On RX, the runset reads 85, 100 and 225 Ω from the
+clock-buffer reference for Rti1, RLi1a and RLi2a. The routed tail on `ti1`
+and load on `b180` both extract as 2 × 0.42 µm `rsil`. Re-run the comparison
+on a new assembly after correcting the leaves. The present report also
+retains all other device and connectivity findings.
+[PMOS implant #382](https://github.com/2AMLogic/sg13g2-serdes/issues/382) ·
+[RX resistor sizing #383](https://github.com/2AMLogic/sg13g2-serdes/issues/383)
+
+## Reference and replay
+
+`gen_reference.py` reads both item-1 top SPICE files. The assembly shares
+`vdd` and `vss` and prefixes the other ports by partition. The Q cards
+preserve C/B/E/S and `Nx` and supply the standard emitter dimensions
+(`we=0.07u le=0.90u`). The generic resistor cards carry their schematic
+resistances. The RX schematic identifies `Cpad_p` and `Cpad_n` as pad
+parasitic placeholders, so their source lines appear as comments. The PDK
+defines the TX bondpad as an empty one-pin electrical subcircuit.
+[TX schematic netlist](../../../../design/tx/netlists/tx_top.spice) ·
+[RX schematic netlist](../../../../design/rx/netlists/rx_top.spice) ·
+[RX pad model](../../../../design/rx/rx_term_pad.sch)
+
+Run the following from the repository root after provisioning the pinned klt
+0.9.0 and IHP-Open-PDK v0.3.0. The standalone KLayout application was
+0.30.12. The request selects `klayout-runset` with its default port and
+device checks. The deck hash matches the entry in
+`klt signoff --describe-grader` for PDK commit `5cccb161f749`.
+
+```sh
+root=$(pwd)
+klt="$root/.venv/bin/klt"
+cd layout/analog/top/lvs
+python3 -I gen_reference.py | cmp - serdes_analog_top.cir
+"$klt" lvs top.request.json --format json > "$root/.cache/analog-lvs-replay.json"
+# LVS exits 3 for the observed mismatch. Freshness checks all three input hashes.
+"$klt" lvs --check "$root/manifests/evidence/item4.analog.json"
+cd "$root"
+"$klt" signoff --manifest manifests/sg13g2-serdes.json --tiers-doc manifests/design-evidence-tiers.md
+```
+
+**Removed-device control.** From `layout/analog/top/lvs`, with `klt` on PATH,
+the following changes only the scratch reference. Both comparisons report
+`mismatch` (exit 3). Removing the single TX bias HBT changes its reference
+census from 81 to 80 while the layout stays at 81. A clean-to-failing
+transition still needs a passing baseline.
+
+```sh
+scratch=$(mktemp -d)
+sed '/^QQref /d' serdes_analog_top.cir > "$scratch/removed.cir"
+jq --arg ref "$scratch/removed.cir" '.reference.netlist = $ref' top.request.json |
+  klt lvs - --format json > "$scratch/removed.json"
+jq '{status, layout: .device_census.layout.npn13G2,
+     reference: .device_census.reference.NPN13G2}' "$scratch/removed.json"
+```
+
+**Erratum, 2026-12-11 (PR #385).** A rerun after the PMOS and resistor fixes
+also needs to resolve the merged supply, signal and clock nets. The extracted
+net paired with VDD has 25 labels, and four extracted net names contain both
+`clkp` and `clkn`. A clean physical comparison would still leave a grading
+obstacle at klt 0.9.0. Its item 4 grader rejects the 35 unused runset classes
+in `declared_not_recognized` and treats `npn13G2` and `NPN13G2` as different
+device classes.
+To claim `met`, rerun on the corrected assembly and verify signoff with a
+toolchain pin that includes the upstream recognition fix. The byte digest in
+`top.request.sha256` identifies the request used for this comparison. Record
+a new digest alongside the report when rerunning with a changed request.
+[Connectivity follow-up #388](https://github.com/2AMLogic/sg13g2-serdes/issues/388) ·
+[Grader fix #7050](https://github.com/2AMLogic/klayout-tools/pull/7050) ·
+[Correcting PR #385](https://github.com/2AMLogic/sg13g2-serdes/pull/385)
+
+**Erratum, 2026-12-11 (PR #387).** Repeating the foundry comparison on the
+[assembled top with sized RX resistors](../records/2026-12-11-t055719-ead173a/record.md)
+gives `mismatch` (exit 3). The extracted layout now contains 65 `rsil` and
+17 `rppd` devices after simplification. Seven of 209 layout devices match
+the 251-device reference. The runset reports 300 unmatched nets and 172
+unmatched pins, and analog item 4 remains unmet. The request, its SHA-256
+and the [current report](../../../../manifests/evidence/item4.analog.json)
+identify the new GDS. The 77 `rsil` and five `rppd` in the table above
+belong to the [preceding comparison](https://github.com/2AMLogic/sg13g2-serdes/blob/ac7284951c75fe751816f7ba81675ed0a730ec3a/manifests/evidence/item4.analog.json).

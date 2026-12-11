@@ -1,0 +1,11 @@
+{
+  "schema": "klt.lvs.request/1",
+  "engine": "klayout-runset",
+  "portable_paths": true,
+  "layout": {
+    "file": "../records/2026-12-11-t055719-ead173a/serdes_analog_top.gds",
+    "top": "serdes_analog_top"
+  },
+  "reference": {"netlist": "serdes_analog_top.cir", "top": "serdes_analog_top"},
+  "deck_file": "../../../../.cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs"
+}

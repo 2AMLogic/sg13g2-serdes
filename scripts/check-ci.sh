@@ -194,7 +194,7 @@ check_harness() {
 }
 
 # check_fresh -- the committed evidence records still describe the committed
-# artifacts they name, on nine axes that need only jq, sha256sum, cmp and
+# artifacts they name, on ten axes that need only jq, sha256sum, cmp and
 # python3 (no klt, no openroad, no yosys, nothing under PDK_ROOT):
 #   1. rtl/synth/<top>.synth.json .netlist_sha256 == sha256sum of the committed
 #      gate-level netlist (the want/got block check-synth-fresh.sh runs behind
@@ -231,6 +231,9 @@ check_harness() {
 #      (`(/home|/Users)/.../.loom/worktrees/`) outside the seven historical
 #      occurrences frozen by issue #290, each pinned by tracked filename, JSON
 #      field (including array index) and SHA-256 of its original string value.
+#  10. the analog top LVS reference matches its TX/RX generator, and the
+#      cited comparison uses that reference, the newest assembly and the
+#      recorded request. A fresh comparison can legitimately report mismatch.
 # This is the PDK-free subset of check-pnr-fresh.sh / check-lvs-fresh.sh /
 # check-erc-fresh.sh; they stay the full local gates (the liberty/deck axis
 # hashes a file under PDK_ROOT and remains local-only; the ERC local gate
@@ -421,6 +424,46 @@ sys.exit(rc)
 PY
 }
 
+fresh_analog_top_lvs() {
+  local top=layout/analog/top report=manifests/evidence/item4.analog.json
+  local lvs="$top/lvs" ref=serdes_analog_top.cir request=top.request.json
+  local record layout gds layout_hash ref_hash
+
+  if ! python3 -I "$lvs/gen_reference.py" | cmp - "$lvs/$ref"; then
+    echo "::error file=$lvs/$ref::fresh axis 10: regenerate the analog LVS reference from the TX/RX schematics"
+    return 1
+  fi
+  if ! (cd "$lvs" && sha256sum "$request" | cmp - top.request.sha256); then
+    echo "::error file=$lvs/$request::fresh axis 10: analog LVS request differs from the recorded run"
+    return 1
+  fi
+
+  # Select by record directory, so a newer incomplete record fails too.
+  record=$(git -C "$top/records" ls-files '*/*' | cut -d/ -f1 | LC_ALL=C sort -u | tail -1) || return 1
+  layout="../records/$record/serdes_analog_top.gds"
+  gds="$top/records/$record/serdes_analog_top.gds"
+  if [ -z "$record" ] || ! git ls-files --error-unmatch -- "$gds" >/dev/null; then
+    echo "::error file=$top/records::fresh axis 10: newest analog top record has no tracked serdes_analog_top.gds"
+    return 1
+  fi
+  layout_hash=$(sha256sum "$gds" | awk '{print $1}') || return 1
+  ref_hash=$(sha256sum "$lvs/$ref" | awk '{print $1}') || return 1
+  if ! jq -e --arg layout "$layout" --arg gds "$layout_hash" --arg ref "$ref" --arg hash "$ref_hash" \
+      --slurpfile request "$lvs/$request" '
+        .layout == $layout and $request[0].layout.file == $layout and
+        .environment.layout_sha256 == $gds and .provenance.input.content_hash == ("sha256:" + $gds) and
+        .reference == $ref and $request[0].reference.netlist == $ref and .environment.reference_sha256 == $hash
+      ' "$report" >/dev/null; then
+    echo "::error file=$report::fresh axis 10: analog LVS report and request must identify $gds and $lvs/$ref with current report hashes"
+    return 1
+  fi
+  if ! jq -e --arg file "$report" --arg hash "sha256:$layout_hash" \
+      '.evidence["4.analog"] | .file == $file and .content_hash == $hash' "$MANIFEST" >/dev/null; then
+    echo "::error file=$MANIFEST::fresh axis 10: 4.analog must cite $report with the newest analog top GDS hash"
+    return 1
+  fi
+}
+
 check_fresh() {
   local rc=0 top ok synth_report synth_netlist want got
   local prec prec_report rec_hash lrec lvs_report postroute layout_netlist ref_hash
@@ -564,9 +607,10 @@ check_fresh() {
 
   # Axis 9: no new or changed absolute worktree paths in Git-tracked JSON.
   fresh_worktree_paths || rc=1
+  fresh_analog_top_lvs || rc=1
 
   if [ "$rc" = 0 ]; then
-    echo "fresh: 9 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells bound to newest records; worktree-path baseline verified)"
+    echo "fresh: 10 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells and top LVS bound to newest records; worktree-path baseline verified)"
   else
     echo "fresh: FAILED (pnr=$prec lvs=$lrec erc=$erec)" >&2
   fi
