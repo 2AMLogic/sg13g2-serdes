@@ -348,3 +348,7 @@ The sentence "The bench's unloaded outputs are the worst case, and extra capacit
 | 20 fF added on each latch output (`vl`, `vlb`) | 1.29815 V | 21.85 mV |
 
 The worst-case margin across other loads and corners is unverified. The same limit applies to the corresponding statement in [DR-018](../../../../spec/decisions/DR-018-rx-collector-ceiling-at-plus-10pct-supply.md#erratum-2026-12-11-sixth-clock-stage-binding-corners-and-capacitive-load-scope), whose sixth erratum also corrects the clock-stage binding corners (stage 2: hbt_bcs/−40 °C; stage 1: hbt_wcs/−40 °C).
+
+## Erratum 2026-12-11 (seventh): latch-output capacitance nodes
+
+Appended after the ratification EE-key request-changes verdict at `d943f9e2` (finding F1); the text above is unchanged. Nothing is re-simulated. In the table of the sixth erratum above, the row "20 fF added on each latch output (`vl`, `vlb`)" names the wrong nodes. `vl` is the shared load return after `Rsl`, and the latch has no `vlb`. The deck archived at `addendum/sensitivity/cq20f` (`sim/rx/latch_regen.sp`) adds `Cqp qp 0 20f` and `Cqn qn 0 20f`, so the capacitance sits from each collector output `qp`, `qn` to ground. The 1.29815 V peak and 21.85 mV margin stand. The DR's [seventh erratum](../../../../spec/decisions/DR-018-rx-collector-ceiling-at-plus-10pct-supply.md#erratum-2026-12-11-seventh-latch-output-capacitance-nodes) carries the same correction.
