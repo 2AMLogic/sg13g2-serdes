@@ -950,6 +950,28 @@ def test_pad_netlist_rejects_nested_subckts_that_can_hide_unprobed_nets():
                 raise AssertionError(f"{cell}: nested subcircuit hid guard_{part}")
 
 
+def test_pad_netlist_rejects_duplicate_subckts_that_hide_an_unprobed_net():
+    netlist_nets = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))["netlist_nets"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for part, cell in (("tx", "pad_esd"), ("rx", "rx_term_pad")):
+            path = HERE.parent.parent / "design" / part / "netlists" / f"{cell}.spice"
+            original = path.read_text()
+            guard = f"guard_{part}"
+            first = original.replace(".ends", f"Rguard1 padp {guard} 1k\nRguard2 {guard} vss 1k\n.ends")
+            fixture = pathlib.Path(tmp) / path.name
+            fixture.write_text(first)
+            assert guard in netlist_nets(fixture, cell)
+            for first_name, second_name in ((cell, cell), (cell.upper(), cell), (cell, cell.upper())):
+                fixture.write_text(first.replace(f".subckt {cell} ", f".subckt {first_name} ")
+                                   + "\n" + original.replace(f".subckt {cell} ", f".subckt {second_name} "))
+                try:
+                    netlist_nets(fixture, cell)
+                except ValueError as error:
+                    assert f"duplicate SPICE subcircuit {second_name!r}" in str(error), error
+                else:
+                    raise AssertionError(f"{cell}: accepted duplicate definitions with {guard} only in the first")
+
+
 @needs_klayout
 def test_pad_connectivity_checks_case_equivalent_probes_as_one_net():
     pads = runpy.run_path(str(HERE / "pads/gen_pad_cells.py"))
