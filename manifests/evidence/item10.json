@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 37/37 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 38/38 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 37,
-    "passed_count": 37,
+    "check_count": 38,
+    "passed_count": 38,
     "checks": [
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:56cd7ed9eb7a583d9c0ca7e30c64c248c638522552e8c9adb588d12b014ec8cd"
+        "content_hash": "sha256:1cd2423ce6c1e9f993989d070523e9650a14bbd0f86194ca6d9fa1e5f31d7955"
       },
       {
         "check": "present",
@@ -172,6 +172,13 @@
         "path": "scripts/test-reserve-record-dir.sh",
         "passed": true,
         "content_hash": "sha256:7fe729881c69208d4660f34a790d74c30ba6e77ea685fc7d68c376f9e64620f0"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "scripts/test-roadmap-t1-fresh.sh",
+        "passed": true,
+        "content_hash": "sha256:5b05bafc3d5565d47cc8c20406bf992ad4bba45e7b93ff998577f4fd7a775e94"
       },
       {
         "check": "present",
@@ -303,7 +310,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:5f9ae1110a6738a83274f99490616ede1a1ebefefdd0e9b2a801ec2b98e00341"
+      "content_hash": "sha256:26af1bfcce2a56eed043c36302c09652593aec47aaad4e05dfdc2716b8faa3f0"
     }
   }
 }
