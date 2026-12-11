@@ -11,7 +11,7 @@ The MOS level converter has its own set and record (issue #241, below).
 | `ctle_ac.sp` | 8 copies of `ctle`, one per peaking code; AC gain at 0.1, 2.5, 5 GHz |
 | `ctle_op.sp` | same circuit at its operating point: output common mode, max collector V and reverse Vbe per HBT |
 | `ctle_tran.sp` | 16 copies of `ctle` (8 codes x 2 input levels): transient max Vc, Vce and reverse Vbe per HBT over a driven run (both polarities of a settled long run, each followed by 5 GHz alternation) |
-| `latch_regen.sp` | clock buffer + latch at 5 GHz: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
+| `latch_regen.sp` | clock buffer + latch at 5 GHz with a code-7 CTLE common-mode reference: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
 | `lvl_cml2cmos.sp` | the `latch_regen` deck with one `lvl_cml2cmos` on `qp`/`qn`: output levels, delays, edges, pulse widths and the converter's own supply current (PSP103 via `osdi_preload`) |
 | `*.request.json` | `klt sim` requests: the five HBT benches on HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; `lvl_cml2cmos` on 5 MOS corners (ganged with HBT/CAP/RES as in `sim/tx/make_tb.py`) x the same supplies and temperatures |
@@ -57,6 +57,8 @@ earliest directories are failed submissions, kept as found:
 - `20261027-015751-ace29de`: client `klt 0.8.1.dev` against a `0.7.0` fleet runner (`batch_runner_version_mismatch`). Use the pinned client from `layout/toolchain.json` (repo-local `.venv`).
 - `20261027-020212-ace29de`: `corners.units` silently ignored by the `0.7.0` runner; one default corner ran with no models (klayout-tools#4215).
 - `20261027-020651-dc25cd0`: `measurements[].expr` jobs exit 2 with no diagnostic (klayout-tools#4217); the requests use plain `.meas` cards since.
+
+The [December collector-ceiling study](records/20261207-rx-collector-ceiling/record.md) compares both latch edges and clock pairs on the corrected benches.
 
 `records/20261123-025944-cd608e7-mos` is the MOS-set record (`run_sizing.sh mos`, issue #241), the first that simulates `lvl_cml2cmos`. The HBT records above say the converter is "not simulated"; that statement is superseded for that cell only.
 
@@ -216,4 +218,4 @@ by an Erratum in that record. The 5 mV collector margin is a sizing finding for 
 
 - `.meas` cards only (see above). Operating-point values use a two-point dummy dc sweep (`Vdmy`), differences go through `B` sources (ngspice caps `par()` at 99 calls per deck, klayout-tools#4218).
 - **No swing-relative threshold.** A `.meas` card cannot reference an earlier `.meas` result: `.meas tran vpk max v(q)` followed by `.meas tran t when v(q)='0.5*vpk'` fails with `Undefined parameter [vpk]` and aborts the whole deck (verified on ngspice 47), and `measurements[].expr` is refused by the fleet runner (klayout-tools#4217). Regeneration levels are therefore fixed absolute volts, with a floor level low enough that every corner crosses it.
-- The PDK resistors (`rsil`, `rppd`) are `r3_cmc` OSDI models and the PSP103 MOS models need OSDI. klt 0.8.0 cleared the batch `.osdi` blocker (klayout-tools#3818), so the MOS converter runs in the MOS set with `osdi_preload` like the TX MOS-cell benches; every resistor in `design/rx` is still an ideal `res`, so the HBT benches exercise no resistor corner.
+- The PDK resistors (`rsil`, `rppd`) are `r3_cmc` OSDI models and simulate with `osdi_preload` (klayout-tools#3818 is fixed, see `sim/README.md`). The `design/rx` sizing benches still instantiate ideal resistors, so `res_*` corners do not affect them. The [RX layout sizing rule](../../layout/analog/rx/resistor-sizing.md) assigns drawn geometries from the schematic values. Device-stress simulations with those PDK models and resistor variation are separate work.

@@ -26,6 +26,9 @@ def physical_resistor(t, *, pad=False):
         width = PAD_WIDTH_UM.get(name) if pad else 0.50
         if width is None:
             raise ValueError(f"{name}: no RX pad stripe width defined")
+        # A 0.5 um stripe's two ends alone exceed the clock return's 5 ohms.
+        if not pad and target < sheet * 0.5 / (width + delta_w) + 2 * rz / width:
+            width = 3.0
     else:
         model, width, sheet, delta_w, rz = "rppd", 1.00, 260.0, 0.012, 35.0
     ends = 2 * rz / width

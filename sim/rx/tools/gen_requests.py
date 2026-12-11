@@ -316,13 +316,22 @@ def pad_meas():
 
 
 # --------------------------------------------------------------- latch bench
-def latch_body(extra=()):
+def latch_body(extra=(), ctle_cm=True):
+    """ctle_cm=True: a quiescent code-7 CTLE sets the corner-specific data common mode
+    (the latch bench). ctle_cm=False: the fixed 0.8167 vdd common mode of main's
+    lvl_cml2cmos MOS record, so that record's deck is unchanged."""
     L = ["* Latch + clock-buffer sizing bench (issue #22). Sizing evidence, not a spec result.",
          "* Ideal 5 GHz clock source (the SG13G2 clock candidates do not meet R20, see",
          "* spec/clock-requirement.md): common mode 0.8333 vdd, +-150 mV per phase, ideal",
+         ] + ([
+         "* quadrature and 50 % duty. Data: +-10 mV differential toggling every 200 ps",
+         "* inside the hold phase. A quiescent code-7 CTLE supplies the corner-specific common mode.",
+         ".include ../../design/rx/netlists/ctle.spice",
+         ] if ctle_cm else [
          "* quadrature and 50 % duty. Opposite data legs swing +-10 mV about 0.8167 vdd",
          "* (the CTLE output common mode): +-20 mV differential, 40 mV peak to peak.",
          "* Transitions start every 200 ps inside the hold phase; the period is 400 ps.",
+         ]) + [
          ".include ../../design/rx/netlists/latch_cml.spice",
          ".include ../../design/rx/netlists/clk_buf_quad.spice",
          "Vdd vdd 0 1.2"]
@@ -331,11 +340,16 @@ def latch_body(extra=()):
                  % (n, n, ph))
     L += ["Xclk ck0 ck180 ck90 ck270 vdd 0 b0 b180 b90 b270 clk_buf_quad",
           "Cb0 b0 0 20f", "Cb1 b180 0 20f", "Cb2 b90 0 20f", "Cb3 b270 0 20f",
-          "Bdcm dcm 0 V=0.8167*v(vdd)",
+          ] + ([
+          "Bin_cm in_cm 0 V=0.7917*v(vdd)", "Bkl kl 0 V=v(vdd)-0.25",
+          "Xref in_cm in_cm in_cm vdd 0 vdd kl vdd kl vdd kl op on ctle",
+          "Bdcm dcm 0 V=(v(op)+v(on))/2",
+          ] if ctle_cm else ["Bdcm dcm 0 V=0.8167*v(vdd)"]) + [
           "Vdp dp dcm pulse(-0.01 0.01 250p 20p 20p 180p 400p)",
           "Vdn dn dcm pulse(0.01 -0.01 250p 20p 20p 180p 400p)",
           "Xl dp dn b0 b180 vdd 0 qp qn latch_cml",
           "Bck ck 0 V=v(b0)-v(b180)",
+          ] + (["Bqcm qcm 0 V=(v(qp)+v(qn))/2"] if ctle_cm else []) + [
           "Bq q 0 V=v(qp)-v(qn)"] + list(extra)
     return "\n".join(L) + "\n"
 
@@ -346,20 +360,10 @@ def latch_body(extra=()):
 # parameter" and aborts the whole deck -- and `measurements[].expr` is not
 # usable on the fleet runner, klayout-tools#4217. See sim/rx/README.md).
 #
-# DECISION_LEVEL_V is the level the link benches care about: the sampler
-# decision threshold the downstream CMOS stage needs. It is NOT a fixed
-# fraction of the swing -- peak |q| over this grid runs 0.148 V to 0.569 V, so
-# 0.25 V is 96 % of peak |q| at the weakest corner that reaches it and 44 % at
-# the strongest. At the six 1.080 V corners peak |q| never reaches it at all,
-# which `on_unreached: "null"` records as `not_reached` rather than an error.
+# The converter interface uses 0.25 V. A missing crossing has no timing verdict.
 DECISION_LEVEL_V = 0.25
-# FLOOR_LEVEL_V is a low fixed level every corner in the grid crosses, so a
-# regeneration *speed* is returned even where the decision level is not
-# reached. Chosen against the measured worst-case peak |q| in the 27-point grid
-# (0.1482 V at hbt_wcs/1.080V/-40C, record 20261110-222737-506b37e), which
-# leaves ~1.5x margin; validated at both grid extremes (hbt_wcs/1.080V/-40C and
-# hbt_bcs/1.320V/125C) to cross after the trigger edge, inside the intended
-# hold phase.
+# The independent floor checks regeneration speed at weaker corners. A missed
+# floor fails the bench even if the decision-level miss is recorded as null.
 FLOOR_LEVEL_V = 0.10
 
 
@@ -393,6 +397,10 @@ def latch_meas():
         {"name": "latch_t_regen_dn_lo", "unit": "s",
          "spice": ".meas tran latch_t_regen_dn_lo trig v(ck) val=0 fall=1 td=2.55n targ v(q) val=%g fall=1 td=2.55n" % -FLOOR_LEVEL_V,
          "limits": {"max": 100e-12}},
+        {"name": "latch_input_cm_v", "unit": "V",
+         "spice": ".meas tran latch_input_cm_v find v(dcm) at=2n"},
+        {"name": "latch_output_cm_v", "unit": "V",
+         "spice": ".meas tran latch_output_cm_v avg v(qcm) from=2n to=3n"},
         {"name": "latch_q_max_v", "unit": "V", "spice": ".meas tran latch_q_max_v max v(q) from=2n to=3n"},
         {"name": "latch_q_min_v", "unit": "V", "spice": ".meas tran latch_q_min_v min v(q) from=2n to=3n"},
     ]
@@ -454,7 +462,7 @@ def lvl_body():
         "Cd0 d0 0 %gf" % (LVL_LOAD_F * 1e15),
         "Bon on 0 V=v(d0)-0.5*v(vdd)",
         "Bn90 n90 0 V=v(d0)-0.9*v(vdd)",
-        "Bn10 n10 0 V=v(d0)-0.1*v(vdd)"])
+        "Bn10 n10 0 V=v(d0)-0.1*v(vdd)"], ctle_cm=False)
 
 
 def lvl_meas():
@@ -517,7 +525,7 @@ def main(argv):
         "ctle_op": (ctle_op_body(op_lines), {"kind": "dc", "args": "Vdmy 0 1m 1m"}, op_meas),
         "ctle_tran": (ctle_tran_body(tran_lines), {"kind": "tran", "args": "2p 7.1n"}, tran_meas),
         "pad_ac": (pad_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas()),
-        "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n"}, lat_meas),
+        "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n 0 0.1p"}, lat_meas),
         "lvl_cml2cmos": (lvl_body(), {"kind": "tran", "args": "2p 3n 0 0.5p"}, lvl_meas()),
     }
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than

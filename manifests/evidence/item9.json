@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/bench/benches.json",
         "passed": true,
-        "content_hash": "sha256:823290a735109e261574a9e8cdceb2f1432e3a3063d416314281a5d5f0d3a264"
+        "content_hash": "sha256:dbdbe055f0ab5bb3871507af388d0cd0059efebd1e4610f884cedd2fa800d56a"
       },
       {
         "check": "present",
@@ -101,7 +101,7 @@
         "role": "testbench",
         "path": "sim/bench/r20_clk_quality.request.json",
         "passed": true,
-        "content_hash": "sha256:a5c36478affaff530d55f541f977fc8420d987178fcdede22b227408e6aae7c8"
+        "content_hash": "sha256:b34dc1d0b63c78a359f199028b4ff0ee2c765443d498fae717d5ccb65a3b4499"
       },
       {
         "check": "present",
@@ -136,7 +136,7 @@
         "role": "testbench",
         "path": "sim/rx/latch_regen.request.json",
         "passed": true,
-        "content_hash": "sha256:3bc719ae931929102053a5500216c0f554fd5045d9142e22a57f721f9e54fb69"
+        "content_hash": "sha256:e6c2a6c27ff2444c322b6b43b2a3f5ca253cf1733e957b969489104140393c31"
       },
       {
         "check": "present",

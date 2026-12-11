@@ -175,23 +175,27 @@ QSnb2 outn c2b cb2 vss npn13G2 we=0.07u le=0.90u m=4
 QQi1a min ck0 ti1 vss npn13G2 we=0.07u le=0.90u m=2
 QQi1b mip ck180 ti1 vss npn13G2 we=0.07u le=0.90u m=2
 Rti1 ti1 vss vss rsil l=4.975u w=0.5u b=0 m=1
-RLi1a vdd min vss rsil l=6.09u w=0.5u b=0 m=1
-RLi1b vdd mip vss rsil l=6.09u w=0.5u b=0 m=1
+Rsi1 vdd vi1 vss rsil l=0.865u w=3.0u b=0 m=1
+RLi1a vi1 min vss rsil l=6.09u w=0.5u b=0 m=1
+RLi1b vi1 mip vss rsil l=6.09u w=0.5u b=0 m=1
 QQi2a b180 min ti2 vss npn13G2 we=0.07u le=0.90u m=2
 QQi2b b0 mip ti2 vss npn13G2 we=0.07u le=0.90u m=2
 Rti2 ti2 vss vss rsil l=4.975u w=0.5u b=0 m=1
-RLi2a vdd b180 vss rppd l=0.605u w=1.0u b=0 m=1
-RLi2b vdd b0 vss rppd l=0.605u w=1.0u b=0 m=1
+Rsi2 vdd vi2 vss rsil l=0.865u w=3.0u b=0 m=1
+RLi2a vi2 b180 vss rppd l=0.605u w=1.0u b=0 m=1
+RLi2b vi2 b0 vss rppd l=0.605u w=1.0u b=0 m=1
 QQq1a mqn ck90 tq1 vss npn13G2 we=0.07u le=0.90u m=2
 QQq1b mqp ck270 tq1 vss npn13G2 we=0.07u le=0.90u m=2
 Rtq1 tq1 vss vss rsil l=4.975u w=0.5u b=0 m=1
-RLq1a vdd mqn vss rsil l=6.09u w=0.5u b=0 m=1
-RLq1b vdd mqp vss rsil l=6.09u w=0.5u b=0 m=1
+Rsq1 vdd vq1 vss rsil l=0.865u w=3.0u b=0 m=1
+RLq1a vq1 mqn vss rsil l=6.09u w=0.5u b=0 m=1
+RLq1b vq1 mqp vss rsil l=6.09u w=0.5u b=0 m=1
 QQq2a b270 mqn tq2 vss npn13G2 we=0.07u le=0.90u m=2
 QQq2b b90 mqp tq2 vss npn13G2 we=0.07u le=0.90u m=2
 Rtq2 tq2 vss vss rsil l=4.975u w=0.5u b=0 m=1
-RLq2a vdd b270 vss rppd l=0.605u w=1.0u b=0 m=1
-RLq2b vdd b90 vss rppd l=0.605u w=1.0u b=0 m=1
+Rsq2 vdd vq2 vss rsil l=0.865u w=3.0u b=0 m=1
+RLq2a vq2 b270 vss rppd l=0.605u w=1.0u b=0 m=1
+RLq2b vq2 b90 vss rppd l=0.605u w=1.0u b=0 m=1
 .ends
 .subckt latch_cml dp dn clkp clkn vdd vss qp qn
 QQs1 qn dp es vss npn13G2 we=0.07u le=0.90u m=2
@@ -202,8 +206,9 @@ QQts es clkp ets vss npn13G2 we=0.07u le=0.90u m=2
 QQth eh clkn eth vss npn13G2 we=0.07u le=0.90u m=2
 Rts ets vss vss rsil l=1.635u w=0.5u b=0 m=1
 Rth eth vss vss rsil l=1.635u w=0.5u b=0 m=1
-RLp vdd qp vss rsil l=6.09u w=0.5u b=0 m=1
-RLn vdd qn vss rsil l=6.09u w=0.5u b=0 m=1
+Rsl vdd vl vss rsil l=5.72u w=0.5u b=0 m=1
+RLp vl qp vss rsil l=12.035u w=0.5u b=0 m=1
+RLn vl qn vss rsil l=12.035u w=0.5u b=0 m=1
 .ends
 .subckt lvl_cml2cmos ip in vdd vss op
 MMn1 x ip tl vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1

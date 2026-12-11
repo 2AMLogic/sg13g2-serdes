@@ -324,10 +324,10 @@ def build_latch_routed(spec, out):
     Floorplan: two rows of three HBTs, south to north -- the sampling row
     (XQs1 outn side / XQts tail / XQs2) and the hold row (XQh1 / XQth / XQh2),
     each tail resistor below its tail, both centred on one x; the two load
-    resistors RLn (mirror_x, its qn end west) and RLp above the rows, their vdd
-    ends facing; the substrate tie below the sampling row's resistor. Planes:
+    resistors RLn (mirror_x, its qn end west) and RLp above the rows, their vl
+    ends facing. Rsl feeds vl from above. The substrate tie is below Rts. Planes:
     metal2 = qn / qp lanes beside the rows, the per-row emitter nets, the legs
-    to each lane; metal3 = vdd between the loads, vss (a vertical east of every
+    to each lane; metal3 = vl between the loads, vss (a vertical east of every
     tail resistor) and the hold pair's cross-coupling: XQh1.B (qp) rises on a
     west metal3 lane and crosses above the row to the qp lane, XQh2.B (qn)
     rises on an east metal3 lane and crosses on metal2 under it to the qn lane.
@@ -343,6 +343,7 @@ def build_latch_routed(spec, out):
         pl.dev(re)
     pl.dev("RLn", orient="mirror_x")
     pl.dev("RLp")
+    pl.dev("Rsl")
     pl.ties(well=False)
     xc, gap = 40.0, 6.0
     for k, (qn, qt, qp, re, _, _) in enumerate(rows):
@@ -360,6 +361,7 @@ def build_latch_routed(spec, out):
     rl = pl.reports["RLp"]["bbox_um"]["x1"]
     pl.place("RLn", round(xc - 3.0 - rl, 3), rl_y)
     pl.place("RLp", round(xc + 3.0, 3), rl_y)
+    pl.place("Rsl", xc - 3.0, rl_y + 3.0)
     x_v = round(xc + 18.5, 3)
     lane_n, lane_p = round(x_w - 3.0, 3), round(x_e + 3.0, 3)
     cross_w, cross_e = round(x_w - 1.5, 3), round(x_e + 1.5, 3)
@@ -403,8 +405,10 @@ def build_latch_routed(spec, out):
         {"net": "qp", "layer_role": "metal2",
          "pins": [P("RLp", "R0_B")] + [P(r[2], "C_X") for r in rows] + [P("XQh1", "B_W")], "legs": qp_legs},
         {"net": "vss", "layer_role": "metal3", "pins": vss_pins, "legs": vss_legs},
-        {"net": "vdd", "layer_role": "metal3", "pins": [P("RLp", "R0_A"), P("RLn", "R0_A")],
-         "legs": [{"a": P("RLp", "R0_A"), "b": P("RLn", "R0_A")}]},
+        {"net": "vl", "layer_role": "metal3", "pins": [P("RLp", "R0_A"), P("RLn", "R0_A"), P("Rsl", "R0_B")],
+         "legs": [{"a": P("RLp", "R0_A"), "b": P("RLn", "R0_A")},
+                  {"a": P("Rsl", "R0_B"), "b": P("RLp", "R0_A")}]},
+        {"net": "vdd", "layer_role": "metal3", "pins": [P("Rsl", "R0_A")], "legs": []},
         {"net": "dp", "layer_role": "metal2", "pins": [P("XQs1", "B_W")], "legs": []},
         {"net": "dn", "layer_role": "metal2", "pins": [P("XQs2", "B_X")], "legs": []},
         {"net": "clkp", "layer_role": "metal2", "pins": [P("XQts", "B_W")], "legs": []},
@@ -412,7 +416,7 @@ def build_latch_routed(spec, out):
     pins = [{"net": "dp", "block": "XQs1", "port": "B_W"}, {"net": "dn", "block": "XQs2", "port": "B_X"},
             {"net": "clkp", "block": "XQts", "port": "B_W"}, {"net": "clkn", "block": "XQth", "port": "B_W"},
             {"net": "qp", "block": "XQs2", "port": "C_X"}, {"net": "qn", "block": "XQs1", "port": "C_W"},
-            {"net": "vdd", "block": "RLp", "port": "R0_A"}, {"net": "vss", "block": "TIE_VSS", "port": "TAP"}]
+            {"net": "vdd", "block": "Rsl", "port": "R0_A"}, {"net": "vss", "block": "TIE_VSS", "port": "TAP"}]
     res = pl.compose(nets, pins, expect_ties=(1, 0), expect_wells=0)
     return routed_cell_summary("latch_cml", len(pl.spec["devs"]), nets, pins, res)
 
@@ -444,11 +448,11 @@ def build_clk_buf_routed(spec, out):
     emitters joined across the gap, one drop to the tail), the m lanes (stage
     1's collectors up to stage 2's bases and to their loads) and the stage 2
     collectors (one node on the C bridge, up its north stub to the loads);
-    metal3 = vdd (one trunk through the loads' vdd pads) and vss (a vertical
+    metal3 = each stage's load-return trunk, vdd above the loads, and vss (a vertical
     in each chain's gap with one leg at every tail's vss pad). No two metal2
     nets cross, and neither metal3 run meets another. The clock inputs are
     single base terminals labelled on their device port; the outputs are
-    labelled on stage 2's west / east collector port, vdd on a load and vss
+    labelled on stage 2's west / east collector port, vdd on a series return and vss
     on the tie strap.
     """
     pl = RxPlan("clk_buf_quad", plan_spec(spec), out)
@@ -458,13 +462,16 @@ def build_clk_buf_routed(spec, out):
         for s in (1, 2):
             qa, qb, rt, la, lb = (f"XQ{c}{s}a", f"XQ{c}{s}b", f"Rt{c}{s}", f"RL{c}{s}a", f"RL{c}{s}b")
             assert nd[qa][2] == nd[qb][2] == nd[rt][0] and nd[rt][1] == "vss", (qa, qb, rt)
-            assert nd[la][0] == nd[lb][0] == "vdd" and nd[la][1] == nd[qa][0] and nd[lb][1] == nd[qb][0], (la, lb)
+            rs = f"Rs{c}{s}"
+            assert nd[rs][:2] == ["vdd", nd[la][0]] and nd[lb][0] == nd[la][0], (rs, la, lb)
+            assert nd[la][1] == nd[qa][0] and nd[lb][1] == nd[qb][0], (la, lb)
             if s == 2:
                 assert nd[qa][1] == nd[f"XQ{c}1a"][0] and nd[qb][1] == nd[f"XQ{c}1b"][0], (qa, qb)
             stubs = (0,) if s == 2 else ()
             pl.dev(qa, north=stubs)
             pl.dev(qb, north=stubs)
             pl.dev(rt)
+            pl.dev(rs)
             pl.dev(la)
             pl.dev(lb, orient="mirror_x")
     pl.ties(well=False)
@@ -519,20 +526,27 @@ def build_clk_buf_routed(spec, out):
         nets += [{"net": ck_a, "layer_role": "metal2", "pins": [P(q1a, "B_W")], "legs": []},
                  {"net": ck_b, "layer_role": "metal2", "pins": [P(q1b, "B_X")], "legs": []}]
         pins += [{"net": ck_a, "block": q1a, "port": "B_W"}, {"net": ck_b, "block": q1b, "port": "B_X"}]
-        a1a, a2a, a2b, a1b = (pl.pin(f"RL{c}{s}{sb}", "R0_A") for s, sb in ((1, "a"), (2, "a"), (2, "b"), (1, "b")))
-        xa, xb = round(a1a[0] - 0.2, 3), round(a1b[0] + 0.2, 3)
-        vdd_legs += [{"a": P(f"RL{c}1a", "R0_A"), "b": P(f"RL{c}2a", "R0_A"), "waypoints_um": [[xa, a2a[1]]]},
-                     {"a": P(f"RL{c}2a", "R0_A"), "b": P(f"RL{c}2b", "R0_A")},
-                     {"a": P(f"RL{c}2b", "R0_A"), "b": P(f"RL{c}1b", "R0_A"),
-                      "waypoints_um": [[xb, a2b[1]], [xb, a1b[1]]]}]
-        if ci:
-            vdd_legs.append({"a": P("RLi1b", "R0_A"), "b": P(f"RL{c}1a", "R0_A")})
-        vdd_pins += [P(f"RL{c}{s}{sb}", "R0_A") for s in (1, 2) for sb in "ab"]
+        # Each stage has its own Metal3 trunk between the two load A pads.
+        # Drop from the series resistor on Metal2 and change planes at that trunk.
+        for s, offset in ((1, -4.0), (2, 2.0)):
+            rs, la, lb = f"Rs{c}{s}", f"RL{c}{s}a", f"RL{c}{s}b"
+            pl.place(rs, xc + offset, y2 + 3.0)
+            bx = pl.pin(rs, "R0_B")[0]
+            ay = pl.pin(la, "R0_A")[1]
+            a, b, ret = P(la, "R0_A"), P(lb, "R0_A"), P(rs, "R0_B")
+            nets.append({"net": nd[rs][1], "layer_role": "metal3", "pins": [a, b, ret],
+                         "legs": [{"a": a, "b": b},
+                                  {"a": ret, "b": a, "layer_role": "metal2",
+                                   "waypoints_um": [[bx, ay, "metal3"]]}]})
+            supply = P(rs, "R0_A")
+            if vdd_pins:
+                vdd_legs.append({"a": vdd_pins[-1], "b": supply})
+            vdd_pins.append(supply)
     nets.append({"net": "vdd", "layer_role": "metal3", "pins": vdd_pins, "legs": vdd_legs})
     pl.origins["TIE_VSS"] = {"x": round(w + CLK_GAP / 2 + CLK_VSS - 0.75, 3),
                              "y": round(pl.box("Rti1")[1] - 8.0, 3)}
     nets.append({"net": "vss", "layer_role": "metal3", "pins": vss_pins, "legs": vss_legs})
-    pins += [{"net": "vdd", "block": "RLi1a", "port": "R0_A"}, {"net": "vss", "block": "TIE_VSS", "port": "TAP"}]
+    pins += [{"net": "vdd", "block": "Rsi1", "port": "R0_A"}, {"net": "vss", "block": "TIE_VSS", "port": "TAP"}]
     res = pl.compose(nets, pins, expect_ties=(1, 0), expect_wells=0)
     return routed_cell_summary("clk_buf_quad", len(pl.spec["devs"]), nets, pins, res)
 
