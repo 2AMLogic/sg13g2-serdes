@@ -1,5 +1,16 @@
 # Routed analog partition LVS, 2026-12-11
 
+## Assembly port names (#405)
+
+Strict SG13G2 LVS pairs all 37 schematic terminals by name on the dated
+2026-12-11-t100504-fc4b089 stream with the four diagnostic RX pad resistor cards.
+Exchanging only the `rx_c0` and `rx_d0` labels gives two port-name errors.
+The production schematic comparison still grades analog item 4 unmet.
+The record contains both diagnostic reports, hashes and replay commands.
+[Assembly port comparison](../records/2026-12-11-t100504-fc4b089/record.md)
+
+## Earlier routed comparisons
+
 The SG13G2 foundry runset reports **mismatch** on the routed assembly from
 #127. Analog item 4 grades **unmet** (`check_failed`). The layout contains
 209 devices after the runset's default simplification, the TX/RX schematic

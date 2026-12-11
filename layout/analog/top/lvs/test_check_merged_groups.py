@@ -17,9 +17,9 @@ from check_merged_groups import compare, kdb, parse_subckts, trace_layout
 class MergedGroupsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.report = json.loads(
-            (LVS.parents[3] / "manifests/evidence/item4.analog.json").read_text()
-        )
+        # The #388 controls exercise the pre-#405 stream's merged label groups.
+        record = LVS.parent / "records/2026-12-11-t071750-69fc7eb"
+        cls.report = json.loads((record / "lvs.json").read_text())
         cls.layout = kdb.Layout()
         cls.layout.read(str(LVS / cls.report["layout"]))
         cls.ref = LVS / "serdes_analog_top.cir"
