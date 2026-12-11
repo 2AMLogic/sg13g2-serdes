@@ -23,8 +23,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from layout_common import (
     assert_blocks_disjoint,
     assert_nets_connected,
+    assert_probes_are_netlist,
     metal_components,
     parse_subckts,
+    subckt_nets,
     run_klt as run,
     scrub_host_paths,
 )
@@ -40,6 +42,11 @@ GAP = 5.0             # um between placed blocks
 
 def netlist_devices(path, sub):
     return parse_subckts(path)[sub]["devs"]
+
+
+def netlist_nets(path, sub):
+    s = parse_subckts(path)[sub]
+    return subckt_nets(s["ports"], s["devs"])
 
 
 def res_block(out, cell, name, w, l):
@@ -289,11 +296,14 @@ def strap_rx_nets(gds, top, legs, oy, y_pad_bus):
     return counts
 
 
-def check_pad_cell(gds, top, nets, placed_blocks):
+def check_pad_cell(gds, top, nets, placed_blocks, netlist_net_set):
     """Measure the routed GDS and check its placement and metal connectivity.
 
     `nets` maps each net to its probes as (layer, x, y) tuples. Add the diode
     Metal1 supply and Metal3 rail probes from the labels in the GDS itself.
+    Group probes by case-insensitive SPICE net name for both coverage and
+    metal connectivity. The probe set must be the subckt's nets, both ways
+    (`netlist_net_set`).
     """
     import klayout.db as db
 
@@ -304,28 +314,32 @@ def check_pad_cell(gds, top, nets, placed_blocks):
     placed = {block["id"]: block["placed_cell_name"] for block in placed_blocks}
     block_count = assert_blocks_disjoint(top, ly, cell, placed)
 
-    nets = {net: list(points) for net, points in nets.items()}
+    probes_by_net = {}
+    for net, points in nets.items():
+        probes_by_net.setdefault(net.lower(), []).extend(points)
     for (net, _leg), (_pin, point) in diode_m1_supplies(ly, cell).items():
-        nets[net].append((M1, point.x, point.y))
+        probes_by_net[net].append((M1, point.x, point.y))
     rail_labels = [s.dtext for s in cell.shapes(ly.layer(*M3_LABEL)).each()
                    if s.is_text() and s.dtext.string in ("vdd", "vss")]
     if sorted(label.string for label in rail_labels) != ["vdd", "vss"]:
         raise RuntimeError(f"{top}: expected one Metal3 label per supply rail")
     for label in rail_labels:
-        nets[label.string].append((M3, label.x, label.y))
+        probes_by_net[label.string].append((M3, label.x, label.y))
 
     def pin_at(layer, point):
         x, y = point
         return x, y, layer
 
     probe_nets = [{"net": net, "pins": [(layer, (x, y)) for layer, x, y in points]}
-                  for net, points in nets.items()]
+                  for net, points in probes_by_net.items()]
+    probe_cover = assert_probes_are_netlist(top, netlist_net_set, probe_nets)
     _, root_at = metal_components(ly, cell)
     connectivity = assert_nets_connected(top, probe_nets, pin_at, root_at)
     return {
         "metal_connectivity": {
-            "nets": {net: len(points) for net, points in nets.items()},
+            "nets": {net: len(points) for net, points in probes_by_net.items()},
             "components": connectivity["components"],
+            "probes_vs_netlist": probe_cover,
         },
         "bbox_um": {"x0": bbox.left, "y0": bbox.bottom, "x1": bbox.right, "y1": bbox.top},
         "placement": {"blocks": block_count, "overlaps": 0},
@@ -375,7 +389,8 @@ def compose(out, cell, blocks, origins, pins):
 def build_pad_esd(out):
     cell = "pad_esd"
     os.makedirs(os.path.join(out, cell), exist_ok=True)
-    devs = netlist_devices(os.path.join(REPO, "design/tx/netlists/pad_esd.spice"), cell)
+    nl = os.path.join(REPO, "design/tx/netlists/pad_esd.spice")
+    devs = netlist_devices(nl, cell)
     assert sum(t[0].startswith("XXPAD") for t in devs) == 2
     blocks, origins, pins = [], {}, []
     # one column per differential leg: seam resistor (core side) -> ESD pair -> bondpad
@@ -406,13 +421,14 @@ def build_pad_esd(out):
     return {"cell": cell, "blocks": len(blocks), "pins": [p["net"] for p in pins],
             "routed": "pad nets (resistor B, both diode PAD spines, bondpad) + vdd/vss rails",
             "pad_stack_vias": strapped, "rail_vias": rails,
-            **check_pad_cell(gds, cell, nets, res["blocks"])}
+            **check_pad_cell(gds, cell, nets, res["blocks"], netlist_nets(nl, cell))}
 
 
 def build_rx_term_pad(out):
     cell = "rx_term_pad"
     os.makedirs(os.path.join(out, cell), exist_ok=True)
-    devs = netlist_devices(os.path.join(REPO, "design/rx/netlists/rx_term_pad.spice"), cell)
+    nl = os.path.join(REPO, "design/rx/netlists/rx_term_pad.spice")
+    devs = netlist_devices(nl, cell)
     assert {t[0] for t in devs if t[0].startswith("C")} == {"Cpad_p", "Cpad_n"}
     blocks, origins, pins = [], {}, []
     for leg, (pad, inp) in {"p": ("padp", "inp"), "n": ("padn", "inn")}.items():
@@ -445,7 +461,7 @@ def build_rx_term_pad(out):
     return {"cell": cell, "blocks": len(blocks), "pins": [p["net"] for p in pins],
             "routed": "padp/padn, vcm, vdd, vss drawn; inp/inn are single-terminal cell ports",
             "pad_net_vias": pad_bus, "rail_vias": rails,
-            **check_pad_cell(gds, cell, nets, res["blocks"])}
+            **check_pad_cell(gds, cell, nets, res["blocks"], netlist_nets(nl, cell))}
 
 
 def main():

@@ -445,25 +445,46 @@ def um(v):
     return float(m.group(1)) * _UM_SCALE[m.group(2)]
 
 
+def _spice_statements(path):
+    """Yield logical SPICE statements with comments removed before joining lines."""
+    pending = []
+    with open(path) as source:
+        for number, line in enumerate(source, start=1):
+            line = re.split(r"(?:^|\s)\$", line, maxsplit=1)[0].strip()
+            if not line or line.startswith("*"):
+                continue
+            if line.startswith("+"):
+                if not pending:
+                    raise ValueError(f"{path}:{number}: SPICE continuation has no preceding statement")
+                pending.extend(line[1:].split())
+                continue
+            if pending:
+                yield pending
+            pending = line.split()
+    if pending:
+        yield pending
+
+
 def parse_subckts(path):
     """-> {subckt: {"ports": [net, ...], "devs": [[token, ...], ...]}}.
-    Comment (`*`) and continuation (`+`) lines are skipped; every other line
-    inside a subckt is one device token list."""
-    cells, cur = {}, None
-    with open(path) as stream:
-        lines = stream.readlines()
-    for line in lines:
-        t = line.split()
-        if not t or t[0].startswith(("*", "+")):
-            continue
+    Each statement inside a subckt is one device token list.
+    Names must be unique ignoring case. Nested definitions are unsupported."""
+    cells, current = {}, None
+    seen_names = set()
+    for t in _spice_statements(path):
         d = t[0].lower()
         if d == ".subckt":
-            cur = {"ports": t[2:], "devs": []}
-            cells[t[1]] = cur
+            if current is not None:
+                raise ValueError(f"{path}: nested SPICE subcircuit {t[1]!r} inside {current!r} is unsupported")
+            current = t[1]
+            if current.lower() in seen_names:
+                raise ValueError(f"{path}: duplicate SPICE subcircuit {current!r}")
+            seen_names.add(current.lower())
+            cells[current] = {"ports": t[2:], "devs": []}
         elif d == ".ends":
-            cur = None
-        elif cur is not None:
-            cur["devs"].append(t)
+            current = None
+        elif current is not None:
+            cells[current]["devs"].append(t)
     return cells
 
 
@@ -475,6 +496,45 @@ def call_nodes(tokens):
     nodes = [x for x in tokens[1:] if "=" not in x]
     return {"name": tokens[0], "model": nodes[-1], "nodes": nodes[:-1],
             "kv": dict(x.split("=") for x in tokens if "=" in x)}
+
+
+def subckt_nets(ports, devs):
+    """-> the set of nets a parsed subckt names: its ports and every device node.
+    devs: parse_subckts token lists. An X line's nodes are the positional tokens
+    ahead of its model (call_nodes). R, C and L have two leading node tokens.
+    Raise for any other statement inside the subckt."""
+    nets = set(ports)
+    for tokens in devs:
+        name = tokens[0]
+        kind = name[0].upper()
+        if kind == "X":
+            nets.update(call_nodes(tokens)["nodes"])
+        elif kind in {"R", "C", "L"}:
+            nets.update(tokens[1:3])
+        else:
+            raise ValueError(f"unsupported SPICE statement {name!r} in pad net coverage")
+    return nets
+
+
+def assert_probes_are_netlist(cell, netlist_nets, probe_nets):
+    """Raise unless the connectivity probes cover the netlist, in both directions.
+
+    assert_nets_connected proves each probed net is one piece of metal, so its
+    digest counts the probe set; this ties that set to the netlist so an
+    unprobed net cannot read as a clean one (the assert_plan_is_netlist
+    contract, applied to probes).
+    netlist_nets: subckt_nets(...). probe_nets: the {"net", "pins"} list handed
+    to assert_nets_connected -- a net with no pins is no probe. Match SPICE
+    net names case-insensitively.
+    -> a digest for the record: {"netlist_nets", "probed_nets"}.
+    """
+    netlist_nets = {net.lower() for net in netlist_nets}
+    probed = {n["net"].lower() for n in probe_nets if n["pins"]}
+    bad = [f"{net} is probed but is not a netlist net" for net in sorted(probed - netlist_nets)]
+    bad += [f"{net} is a netlist net with no probe" for net in sorted(netlist_nets - probed)]
+    if bad:
+        raise AssertionError(f"{cell}: connectivity probes are not the netlist:\n  " + "\n  ".join(bad))
+    return {"netlist_nets": len(netlist_nets), "probed_nets": len(probed)}
 
 
 def run_klt(args, **kw):
