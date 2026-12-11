@@ -189,3 +189,151 @@ comparison still reports `mismatch` (exit 3), so analog item 4 remains unmet
 `sg13_lv_nmos` (both equal to the reference), 81 `npn13G2`, 73 `rsil` and 17
 `rppd`, against 54 ideal resistors, 31 `RSIL` and 5 `RPPD` in the reference. The
 figures in the PR #268 erratum above describe its own, pre-merge assembly.
+
+## Erratum (2026-12-11, issue #128, commit b72c090)
+
+**The strict foundry LVS on the latest routed assembly reports `mismatch`.**
+The run pairs 109 of 251 devices, 77 of 169 nets and 20 of 37 reference
+pins. The reproducible analog item 4 grade is `unmet/check_failed`.
+[Current LVS report](../../../../manifests/evidence/item4.analog.json) ·
+[Graded manifest](../../../../manifests/sg13g2-serdes.signoff.json)
+
+| Input | SHA-256 |
+| --- | --- |
+| Routed `serdes_analog_top.gds` | `6db85ac894c766cc74b66d411c830eaedd1a775faa1203a6a0884cf7ac3f579f` |
+| Generated `serdes_analog_top.cir` | `e0f696a6737e995e02581203ae2c07b057f1797b0df82a8820ff067f4a2ae7f0` |
+| IHP v0.3.0 `sg13g2.lvs` | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
+| Strict `top.request.json` | `b01d133edb0113c6e65c453ba219a00b31a1fd22eac39a65b58ef9e0eaceb3a8` |
+
+At `d453b92`, the same GDS used request `f4339025…` and reference
+`33eb478b…`. The 13-device match and 46 ideal resistors belong to that
+comparison. [Previous report](https://github.com/2AMLogic/sg13g2-serdes/blob/d453b92d6fb3ec037b1b2b862fab79d37725615b/manifests/evidence/item4.analog.json)
+
+The reference now applies the nominal sizing rule to 30 RX core definitions,
+giving 42 instantiated resistors with A/B terminals and VSS substrate.
+The TX FFE enable resistors and mux XRSm follow the documented per-stripe
+5 nm rounding. HBT cards use the PDK xschem symbol's LVS convention
+`m=Nx`, with four terminals and 0.07 × 0.90 µm unit emitters.
+[RX sizing rule](../../rx/resistor-sizing.md) ·
+[TX grid rule](../../tx/records/2026-12-11-t043242-c1456fd/record.md)
+
+| Simplified device class | Layout | Schematic |
+| --- | ---: | ---: |
+| npn13G2 | 81 | 81 |
+| NMOS / PMOS | 43 / 30 | 43 / 30 |
+| rsil / rppd | 65 / 17 | 61 / 17 |
+| Ideal RX pad resistors | 0 | 4 |
+| cap_cmim | 7 | 7 |
+| diodevdd_2kv / diodevss_2kv | 4 / 4 | 4 / 4 |
+
+The engine is `klayout-runset` at klt 0.10.0, with KLayout application
+0.30.12 and Python bindings 0.30.14. The report discloses 35 unused runset
+classes. Its independent `device_census.reference_source` is null. The
+source reader rejects the PDK's three-terminal D card for either ESD clamp.
+On a matching scratch comparison this produced the separate item 4 refusal
+`runset_unrecognised_device`. [Grader reproduction](https://github.com/2AMLogic/klayout-tools/issues/9814)
+
+### RX pads and strict port names
+
+Foundry extraction of the RX pad and ngspice V/I at 1 mV, 27 °C and
+`res_typ` gave the following values for each leg. Both measurements use
+the v0.3.0 `r3_cmc` model and ngspice 47. The production reference retains
+the schematic targets pending a verified physical pad sizing rule.
+[Pad sizing issue](https://github.com/2AMLogic/sg13g2-serdes/issues/404)
+
+| Devices | Schematic | Extracted rsil L × W (µm) | Simulated |
+| --- | ---: | ---: | ---: |
+| Rtp / Rtn | 50 Ω | 7.143 × 1 | 58.020588 Ω |
+| Rsp / Rsn | 4 Ω | 4.571 × 8 | 5.114651 Ω |
+
+In a diagnostic reference only, assigning these four resistors their
+documented drawn sizes and VSS substrate paired all 251 devices and all
+169 nets on the routed GDS. The foundry runset still reported 35 strict
+port-name errors, including `c0,rx_c0` against `RX_C0`. Removing the 221
+nested datatype-25 text labels in a scratch GDS produced a strict match
+with 37/37 ports. Removing only the TX bias Q card from that diagnostic
+pair changed the verdict to `mismatch` (exit 3, 81 layout and 80 reference
+HBTs). Removing it from the production reference also gave 81/80 and exit
+3. The production clean-to-failing control remains open.
+[Port-label issue](https://github.com/2AMLogic/sg13g2-serdes/issues/405)
+
+### Replay from the repository root
+
+Provision the PDK with `scripts/setup-env.sh`. The shell below reads the
+same LVS and grading pin as CI. The comparison exits 3 on this record.
+Both input-hash verification and full replay of the saved verdict exit 0.
+
+```sh
+pin=$(jq -er .klt_signoff_install layout/toolchain.json)
+(
+  cd layout/analog/top/lvs || exit 1
+  python3 -I gen_reference.py | cmp - serdes_analog_top.cir || exit 1
+  sha256sum -c top.request.sha256 || exit 1
+  uvx --from "$pin" klt lvs top.request.json --format json > ../../../../.cache/analog-lvs.json
+  test "$?" -eq 3 || exit 1
+  report=../../../../manifests/evidence/item4.analog.json
+  uvx --from "$pin" klt lvs --check "$report" &&
+    uvx --from "$pin" klt lvs --check "$report" --rerun
+)
+scripts/check-ci.sh fresh
+scripts/check-ci.sh signoff
+```
+
+## Erratum (2026-12-11, PR #406, routed assembly from #407)
+
+Strict foundry LVS pairs 243 of 251 devices, 163 of 169 nets and 35 of 37
+pins on the 10:05 assembly. The production verdict is `mismatch` (exit 3).
+The 109-device result above used the 07:17 GDS. On the 10:05 GDS, the
+earlier reference used by #407 paired 85 devices.
+[07:17 report with physical core cards](https://github.com/2AMLogic/sg13g2-serdes/blob/6f288762106ef74b5bdbb17b8871a46b7f638bb8/manifests/evidence/item4.analog.json) ·
+[10:05 report before the reference update](https://github.com/2AMLogic/sg13g2-serdes/blob/adf799230af84ba3a1703f741b32cad71a348aa5/manifests/evidence/item4.analog.json)
+
+| Production input | SHA-256 |
+| --- | --- |
+| Routed `2026-12-11-t100504-fc4b089/serdes_analog_top.gds` | `74e6a706e809e28e403c799b7d2a1bf55dd322fc0194c2a5226293b9af6bff88` |
+| Generated `serdes_analog_top.cir` | `e0f696a6737e995e02581203ae2c07b057f1797b0df82a8820ff067f4a2ae7f0` |
+| IHP v0.3.0 `sg13g2.lvs` | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
+| Strict `top.request.json` | `bc90903841083bf8203003ef2c708eb4fff9336d93ee2dec2250449c55c796b2` |
+
+The report counts 81 HBTs on each side. Four RX pad resistors and four ESD
+clamps on each side remain unpaired. The report assigns its 24 errors to
+devices (16) and nets (8). The four unmatched pin entries are warnings
+on the two RX pad signals. The separate diagnostic reference with drawn
+pad sizes pairs all 37 ports on this stream. The independent pad-sizing
+work remains open in #404.
+[Production report](../../../../manifests/evidence/item4.analog.json) ·
+[Diagnostic port comparison](../records/2026-12-11-t100504-fc4b089/ports.lvs.json)
+
+With klt 0.10.0, both `klt lvs --check` and `--check --rerun` returned 0.
+All 13 freshness checks passed. Signoff reproduced 11/22 items met and
+graded analog item 4 `unmet/check_failed`. The replay commands above use
+the updated request.
+[Signoff record](../../../../manifests/sg13g2-serdes.signoff.json)
+
+## Erratum (2026-12-11, PR #268, merge with main at 828fff9)
+
+Merging PR #406 into PR #268 superseded the reference and the report of both
+branches. The reference was regenerated with `gen_reference.py` from this PR's
+latch and clock-buffer netlists. It now carries the 5 Ω clock-buffer returns
+`Rsi1`, `Rsi2`, `Rsq1` and `Rsq2` and the 95 Ω latch return `Rsl`, each as
+physical `rsil` cards. Strict production LVS was replayed with klt 0.10.0 on
+this PR's routed assembly `2026-12-11-t103501-2988822`. The production verdict
+is `mismatch` (exit 3); analog item 4 remains unmet (#128).
+
+| Production input | SHA-256 |
+| --- | --- |
+| Routed `2026-12-11-t103501-2988822/serdes_analog_top.gds` | `f6c3d0f6d963c0ffb4f9fd7f130f6e15b50b47cee9f4a6b105b642a2f1d642f7` |
+| Generated `serdes_analog_top.cir` | `2611ed8ad3711d9485ae64b3dbdfd58a6d3459112a18dad54155e021ca375eac` |
+| IHP v0.3.0 `sg13g2.lvs` | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
+| Strict `top.request.json` | `5cbf057533bafd7ba47199355f8e99875e1046a10b5791827dad7d25859b3eb9` |
+
+The report pairs 251 of 259 devices, 171 of 177 nets and 35 of 37 pins, with
+24 errors (16 `device.unmatched`, 8 `net.unmatched`). The simplified layout
+holds 73 `rsil` and 17 `rppd` against 69 `RSIL`, 17 `RPPD` and 4
+`IDEAL_RESISTOR` (the RX pad resistors) in the reference. The remaining
+discrepancies are the same classes as the PR #406 erratum above: the four RX
+pad resistors and four ESD clamps. The 600-error count of this PR's earlier
+report and the 24-error count on assembly `74e6a706…` belong to their original
+inputs and are not comparable with this run. Both `klt lvs --check` and
+`--check --rerun` returned 0 on the new report.
+[Production report](../../../../manifests/evidence/item4.analog.json)

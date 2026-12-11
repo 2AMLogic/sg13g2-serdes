@@ -6,7 +6,8 @@ from pathlib import Path
 
 ANALOG = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ANALOG))
-from layout_common import call_nodes
+from layout_common import call_nodes, gen_params
+from rx.gen_rx_cells import physical_resistor
 
 # PDK primitive X calls in the simulation netlists use the same terminal order
 # as these runset cards. Keep the instance name after the element prefix so
@@ -46,18 +47,38 @@ def runset_card(circuit, fields):
             raise ValueError(f"review pad model before projecting {' '.join(fields)}")
         return "* Model-only pad capacitance: " + " ".join(fields)
     if name[0].upper() == "R":
+        if circuit in ("ctle", "latch_cml", "clk_buf_quad"):
+            # The RX core's sizing rule takes only the schematic card as input.
+            device = physical_resistor(fields)
+            size = device["kv"]
+            return " ".join((name, *device["nodes"], device["model"],
+                             f"l={size['l']}", f"w={size['w']}", "b=0", "m=1"))
         # klt's census requires a named class. The runset reads the resistance
         # of a generic two-terminal resistor from its R parameter.
         if any("=" not in param for param in fields[4:]):
             raise ValueError(f"expected a value-only resistor: {' '.join(fields)}")
         fields = [*fields, "MODEL=ideal_resistor", f"R={fields[3]}"]
     elif name[0].upper() == "X":
-        model = call_nodes(fields)["model"].lower()
+        device = call_nodes(fields)
+        model = device["model"].lower()
         if model in ELEMENT:
             fields = [ELEMENT[model] + name[1:], *fields[1:]]
             if model == "npn13g2":
-                # Emitter dimensions in the PDK's npn13G2.cdl, per #196.
-                fields.extend(("we=0.07u", "le=0.90u"))
+                # The PDK's npn13G2.sym writes Nx in SPICE and m in LVS.
+                params = {k.lower(): v for k, v in device["kv"].items()}
+                if len(device["nodes"]) != 4 or params.keys() - {"nx"}:
+                    raise ValueError(f"unsupported npn13G2 call: {' '.join(fields)}")
+                fields = [fields[0], *device["nodes"], device["model"],
+                          "we=0.07u", "le=0.90u", f"m={params.get('nx', '1')}"]
+            elif model in ("rsil", "rppd") and (
+                circuit == "ffe_en" or (circuit == "mux2to1_cml" and name == "XRSm")
+            ):
+                # #363 rounds each stripe up to the 5 nm grid. The runset
+                # combines series stripes before comparing the total length.
+                _, stripe = gen_params(device, snap_resistor_length=True)
+                length = stripe["num"] * stripe["length_um"]
+                fields = [f"l={length:.12g}u" if param.startswith("l=") else param
+                          for param in fields]
     return " ".join(fields)
 
 
