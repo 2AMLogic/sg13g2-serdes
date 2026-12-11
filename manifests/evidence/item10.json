@@ -115,7 +115,7 @@
         "role": "hygiene",
         "path": "scripts/test-analog-lvs-verdict.sh",
         "passed": true,
-        "content_hash": "sha256:de95c02a45451a11213fcc3882ae5e64fa8fefe00056dc1e14031b20c6035fad"
+        "content_hash": "sha256:22e77b9c46ddfe22b5e93626cf6c6a751f89712fe7998e599e61d5376c0aa335"
       },
       {
         "check": "present",
