@@ -24,7 +24,7 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
 | 7 Post-layout verification | unmet | unmet | not started |
-| 8 Characterization report | unmet | unmet | not started |
+| 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins the current `verification/testbench-inventory.json`, 66/66 checks pass (#157) |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
 | 11 Power delivery | unmet | met | digital: `layout/digital/erc-records/2026-11-20-9f98e1e/` (#198); analog: #29 |

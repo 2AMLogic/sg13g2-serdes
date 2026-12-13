@@ -62,7 +62,7 @@ check_json() {
   while IFS= read -r f; do
     n=$((n + 1))
     jq empty "$f" 2>/dev/null || { echo "::error file=$f::invalid JSON"; rc=1; }
-  done < <(git ls-files 'sim/*.json' 'sim/**/*.json' 'manifests/*.json' \
+  done < <(git ls-files 'sim/*.json' 'sim/**/*.json' 'manifests/*.json' 'verification/*.json' \
              reuse.lock.json layout/toolchain.json 2>/dev/null | sort -u)
   echo "json: validated $n file(s)"
   return $rc
@@ -155,6 +155,11 @@ check_harness() {
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
+  echo "harness: verification/test_gen_evidence_map.py"
+  python3 -I verification/test_gen_evidence_map.py || {
+    echo "::error file=verification/test_gen_evidence_map.py::item 8 evidence-map self-test failed" >&2; return 1; }
+  python3 -I verification/gen_evidence_map.py --check || {
+    echo "::error file=verification/evidence-map.md::item 8 evidence map differs from verification/evidence-map.json, or a pinned report is missing or incompatible (regenerate: python3 -I verification/gen_evidence_map.py)" >&2; return 1; }
   echo "harness: sim/rx/tools/test_make_record_mos.py"
   python3 -I sim/rx/tools/test_make_record_mos.py || {
     echo "::error file=sim/rx/tools/test_make_record_mos.py::RX record rendering failed" >&2; return 1; }
