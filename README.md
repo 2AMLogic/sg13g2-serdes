@@ -102,7 +102,7 @@ satisfies is in the signoff record cited above, not here.
 ```
 spec/          target spec (PROPOSED, issue #2) + decision records
 rtl/           PRBS, serializer/deserializer control, CDR logic; cocotb benches in tests/
-verification/  T1 item 9 testbench inventory (generated from sim/bench/benches.json)
+verification/  T1 item 9 testbench inventory and T1 item 8 evidence map (generated; see verification/README.md)
 design/        analog schematics (CML stages, driver, CTLE, latches)
 sim/           testbenches + PVT corner results (ngspice), link-level eye studies
 layout/        GDS + DRC/LVS reports, including the pad cells
@@ -136,6 +136,11 @@ smoke grid is run on the `klt sim` batch fleet instead (see
 ## Reproduce
 
 Each recorded result appends the exact command that reproduces it here.
+
+The T1 item 8 evidence map, [`verification/evidence-map.md`](verification/evidence-map.md), maps the
+committed TX and RX simulation records to the PROPOSED spec rows. It regenerates from a clean
+checkout with `python3 -I verification/gen_evidence_map.py`; CI fails when it drifts from its pinned
+reports ([what it covers](verification/README.md)).
 
 Run `npm run check:ci` for JSON validity, README links and signoff drift.
 `scripts/check-ci.sh` reads the attestation and grading pins from `layout/toolchain.json`.
