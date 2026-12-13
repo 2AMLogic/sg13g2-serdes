@@ -31,7 +31,6 @@ FREQ_LABEL = {"1m": "1 MHz", "0p1g": "0.1 GHz", "1g": "1 GHz", "2p5g": "2.5 GHz"
 FREQS = tuple(gen.R9_FREQS)
 # spec/target-spec.md row R9 (PROPOSED): target, fallback and stretch.
 R9_FALLBACK_DB = -8.0
-R9_ZMIN, R9_ZMAX = 90.0, 110.0
 R9_FALLBACK_ZMIN, R9_FALLBACK_ZMAX = 85.0, 115.0
 TYP = "hbt_typ/1.200V/27C"
 # The earlier two-point |Zdiff| record of the same network, for the cross-check.
@@ -127,85 +126,88 @@ L += [f"- status **{rep['status']}** ({rep['passed']}/{rep['corner_count']} corn
          if fleet else "") + ".", ""]
 
 corners = sorted(rep["corners"], key=lambda k: k["corner_id"])
-ran = [c for c in corners if val(c, MAX5) is not None]
-if not ran:
-    L += ["## No corner ran", "",
-          "The report carries no measurement value. The cause klt reported, once per batch job:",
-          ""]
+
+
+def readings(name):
+    """Return (value, corner) pairs with a result for this measurement."""
+    values = []
+    for corner in corners:
+        value = val(corner, name)
+        if value is not None:
+            values.append((value, corner))
+    return values
+
+
+def coverage(count):
+    return f"{count} with values, {rep['corner_count'] - count} missing"
+
+
+def verdict(count, failures, failure_label):
+    if not count:
+        return "ungraded"
+    if failures:
+        return f"NOT met: {failures} of {count} corners with values {failure_label}"
+    return f"met in simulation at {count} of {count} corners with values"
+
+
+def return_loss_row(clause, band, limit, values):
+    peak, corner = max(values, key=lambda result: result[0], default=(None, None))
+    where = "n/a"
+    if corner is not None:
+        corner_id = corner["corner_id"].split("/params:")[0]
+        where = f"{corner_id}, {row_label[scale(corner)]} resistor"
+    count = len(values)
+    grade = verdict(count, sum(value > limit for value, _ in values), f"over {limit:g} dB")
+    return (f"| Termination return loss, {clause} | SDD11 <= {limit:g} dB to {band} | "
+            f"{f(peak, '{:.2f} dB')} | {where} | {coverage(count)} | {grade} |")
+
+
+max5, max75 = readings(MAX5), readings(MAX75)
+tgt = max((value for value, _ in max5), default=None)
+z1 = readings(ZDIFF[0][1])
+z1_by_row = {r: [value for value, c in z1 if scale(c) == r] for r in rows}
+z1_ranges = (", ".join(f"{row_label[r]} {span(z1_by_row[r], '{:.3f}')}" for r in rows) + " ohm"
+             if z1 else "n/a")
+z1_where = "1 MHz" if z1 else "n/a"
+z1_target = "1 MHz proxy with ideal resistor rows" if z1 else "ungraded"
+z1_failures = sum(not R9_FALLBACK_ZMIN <= value <= R9_FALLBACK_ZMAX for value, _ in z1)
+L += ["## Result against R9", "",
+      "`max to 5 GHz` is the largest SDD11 from 1 MHz to 5 GHz at a corner; `max to 7.5 GHz` "
+      "the same to 7.5 GHz. Each row counts only values for its own measurement.", "",
+      "| R9 clause | Limit | Worst or range | Where | Coverage (corners) | Verdict |",
+      "|---|---|---|---|---|---|",
+      return_loss_row("target", "5 GHz", graded_limit, max5),
+      return_loss_row("fallback", "5 GHz", R9_FALLBACK_DB, max5),
+      return_loss_row("stretch", "7.5 GHz", graded_limit, max75),
+      f"| Termination resistance, target | 100 ohm +-10 % at DC | {z1_ranges} | {z1_where} | "
+      f"{coverage(len(z1))} | {z1_target} |",
+      f"| Termination resistance, fallback | 100 ohm +-15 % at DC | {z1_ranges} | {z1_where} | "
+      f"{coverage(len(z1))} | {verdict(len(z1), z1_failures, 'outside the window at 1 MHz')} |",
+      "",
+      "The request declares only the 5 GHz target limit. Margin to the target at the worst "
+      f"corner: {f(graded_limit - tgt if tgt is not None else None, '{:.2f} dB')}.",
+      "",
+      "The resistance rows use the 1 MHz impedance magnitude as a proxy for DC. "
+      "The resistors are ideal and the rows are "
+      "defined as 0.9, 1.0 and 1.1 of 50 ohm, so the -10 % and +10 % rows sit on the target's "
+      "edges by construction (the hundredths of an ohm away from 90 and 110 are the CTLE input "
+      "conductance and the pad shunts). Whether a physical termination stays inside the window "
+      "is a tolerance question (evidence gate G1, issue #240); the PDK sheet-resistance corners "
+      "are not in this bench.", ""]
+
+if not any(m.get("value") is not None for c in corners for m in c.get("measurements", [])):
+    L += ["## No simulation values", "",
+          "The report carries no measurement value. Diagnostic messages from klt:", ""]
     seen = set()
     for c in corners:
         for d in c.get("diagnostics") or []:
             if d.get("message") and d["message"] not in seen:
                 seen.add(d["message"])
                 L.append(f"- {c['corner_id']}: `{d.get('code')}` {d['message']}")
-    L += ["", "Nothing is graded. The bench is unchanged; the rerun is the next record "
-          "directory.", ""]
+    L += ["", "Nothing is graded. Use the next record directory for a rerun.", ""]
     (out / "record.md").write_text("\n".join(L) + "\n")
-    print(f"make_record_r9.py: wrote {out / 'record.md'} (no corner ran)")
+    print(f"make_record_r9.py: wrote {out / 'record.md'} (no simulation values)")
     sys.exit(0)
-
-
-def worst(name, pick):
-    """(value, corner) of the corner of `ran` whose `name` value is the pick (min or max)."""
-    have = [(val(c, name), c) for c in ran if val(c, name) is not None]
-    return pick(have, key=lambda t: t[0]) if have else (None, None)
-
-
-def at(c):
-    return f"{c['corner_id'].split('/params:')[0]}, {row_label[scale(c)]} resistor"
-
-
-def by_row(name, pick):
-    return {r: pick([val(c, name) for c in ran if scale(c) == r], default=None) for r in rows}
-
-
-tgt, tgt_c = worst(MAX5, max)
-str_, str_c = worst(MAX75, max)
-over_target = [c for c in ran if val(c, MAX5) > graded_limit]
-over_fallback = [c for c in ran if val(c, MAX5) > R9_FALLBACK_DB]
-over_stretch = [c for c in ran if val(c, MAX75) is not None and val(c, MAX75) > graded_limit]
-ungraded = [c for c in corners if c not in ran]
-
-
-def verdict(over, limit_label):
-    if not over:
-        return f"met in simulation at {len(ran)} of {len(ran)} corners"
-    return f"NOT met: {len(over)} of {len(ran)} corners over {limit_label}"
-
-
-nominal = [c for c in ran if scale(c) == 1]
-z1 = {r: [val(c, ZDIFF[0][1]) for c in ran if scale(c) == r] for r in rows}
-L += ["## Result against R9", "",
-      "`max to 5 GHz` is the largest SDD11 from 1 MHz to 5 GHz at a corner; `max to 7.5 GHz` "
-      "the same to 7.5 GHz. \"Worst\" is the largest over the corners that ran.", "",
-      "| R9 clause | Limit | Worst | Where | Verdict |", "|---|---|---|---|---|",
-      f"| Termination return loss, target | SDD11 <= {graded_limit:g} dB to 5 GHz | {f(tgt)} dB | "
-      f"{at(tgt_c) if tgt_c else 'n/a'} | {verdict(over_target, f'{graded_limit:g} dB')} |",
-      f"| Termination return loss, fallback | SDD11 <= {R9_FALLBACK_DB:g} dB to 5 GHz | {f(tgt)} dB | "
-      f"{at(tgt_c) if tgt_c else 'n/a'} | {verdict(over_fallback, f'{R9_FALLBACK_DB:g} dB')} |",
-      f"| Termination return loss, stretch | SDD11 <= {graded_limit:g} dB to 7.5 GHz | {f(str_)} dB | "
-      f"{at(str_c) if str_c else 'n/a'} | {verdict(over_stretch, f'{graded_limit:g} dB')} |",
-      f"| Termination resistance, target | 100 ohm +-10 % at DC | "
-      + ", ".join(f"{row_label[r]} {span(z1[r], '{:.3f}')}" for r in rows)
-      + " ohm at 1 MHz | all corners | nominal row inside; the +-10 % rows are its edges (below) |",
-      f"| Termination resistance, fallback | 100 ohm +-15 % at DC | same | all corners | "
-      + ("inside at every corner" if all(R9_FALLBACK_ZMIN <= v <= R9_FALLBACK_ZMAX
-                                         for r in rows for v in z1[r] if v is not None)
-         else "NOT met") + " |",
-      "",
-      f"Corners that ran: {len(ran)} of {len(corners)}. "
-      + (f"{len(ungraded)} carry no value and are not graded: "
-         + ", ".join(c["corner_id"] for c in ungraded) + "." if ungraded else
-         "Every corner carries a value.")
-      + f" The request declares the target limit only, so its exit code follows that row. "
-      f"Margin to the target at the worst corner: {f(graded_limit - tgt) if tgt is not None else 'n/a'} dB.",
-      "",
-      "The resistance clause is read, not graded. The resistors are ideal and the rows are "
-      "defined as 0.9, 1.0 and 1.1 of 50 ohm, so the -10 % and +10 % rows sit on the target's "
-      "edges by construction (the hundredths of an ohm away from 90 and 110 are the CTLE input "
-      "conductance and the pad shunts). Whether a physical termination stays inside the window "
-      "is a tolerance question (evidence gate G1, issue #240); the PDK sheet-resistance corners "
-      "are not in this bench.", ""]
 
 L += ["## By resistor row", "",
       "Min .. max over the PVT corners of each row, then the typical corner "
@@ -214,7 +216,7 @@ L += ["## By resistor row", "",
       + " | ".join(ZCELL.format(t) for t, _ in ZDIFF) + " | typical: max to 5 GHz (dB) |",
       "|---|---|---|" + "---|" * (len(ZDIFF) + 1)]
 for r in rows:
-    cs = [c for c in ran if scale(c) == r]
+    cs = [c for c in corners if scale(c) == r]
     typ = next((c for c in cs if c["corner_id"].split("/params:")[0] == TYP), None)
     L.append(f"| {row_label[r]} | " + " | ".join(span([val(c, n) for c in cs]) for n in (MAX5, MAX75))
              + " | " + " | ".join(span([val(c, n) for c in cs], "{:.3f}") for _, n in ZDIFF)
@@ -224,13 +226,14 @@ L += ["", "## SDD11 by frequency", "",
       "| Resistor row | " + " | ".join(FREQ_LABEL[t] for t, _ in FREQS) + " |",
       "|---|" + "---|" * len(FREQS)]
 for r in rows:
-    cs = [c for c in ran if scale(c) == r]
+    cs = [c for c in corners if scale(c) == r]
     L.append(f"| {row_label[r]} | " + " | ".join(span([val(c, f"r9_sdd11_{t}_db") for c in cs])
                                               for t, _ in FREQS) + " |")
 L.append("")
 
 old = json.loads(PAD_AC.read_text())["corners"]
 old_by = {c["corner_id"]: c for c in old}
+nominal = [c for c in corners if scale(c) == 1]
 L += ["## Why a new deck", "",
       "`pad_ac.sp` is not extended; it is left as recorded. It drives the pad with an ideal "
       "1 V differential source and reports the current at two frequencies, so it has no port "
@@ -279,7 +282,7 @@ if info:
           + "), at every resistor row of: "
           + ", ".join(sorted({cid.split("/params:")[0] for cid, _ in info}))
           + ("" if len({cid.split("/params:")[0] for cid, _ in info}) * len(rows) == len(info)
-             else " (some rows only)") + ". They still carry a value and are graded.", ""]
+             else " (some rows only)") + ".", ""]
 
 L += ["## What this record does not establish", "",
       "- A measurement. Every figure is a simulation of schematic devices and a quasi-static "
