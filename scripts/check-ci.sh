@@ -158,6 +158,9 @@ check_harness() {
   echo "harness: sim/rx/tools/test_make_record_mos.py"
   python3 -I sim/rx/tools/test_make_record_mos.py || {
     echo "::error file=sim/rx/tools/test_make_record_mos.py::RX record rendering failed" >&2; return 1; }
+  echo "harness: sim/rx/tools/test_make_record_r9.py"
+  python3 -I sim/rx/tools/test_make_record_r9.py || {
+    echo "::error file=sim/rx/tools/test_make_record_r9.py::R9 record rendering failed" >&2; return 1; }
   echo "harness: sim/tools/test-record-dir.sh"
   bash sim/tools/test-record-dir.sh || {
     echo "::error file=sim/tools/test-record-dir.sh::record-dir reservation self-test failed" >&2; return 1; }
