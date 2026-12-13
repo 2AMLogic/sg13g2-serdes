@@ -8,11 +8,11 @@
     },
     "9": {
       "file": "manifests/evidence/item9.json",
-      "content_hash": "sha256:73e9761232dd5be7a77aaf76cc824635bb36f0c1852dd34ce986570f3bb6337b"
+      "content_hash": "sha256:3def42df2c73f4bfaccb6de9f2aa83a24101f4da2f4ccdbeffa233d61fc645c6"
     },
     "10": {
       "file": "manifests/evidence/item10.json",
-      "content_hash": "sha256:26af1bfcce2a56eed043c36302c09652593aec47aaad4e05dfdc2716b8faa3f0"
+      "content_hash": "sha256:bb71c789b2ac4d5b4be9619c06add7c5b6608f16d1617cb4f31abb6d9da732b8"
     },
     "2.digital": {
       "file": "manifests/evidence/item2.json",
