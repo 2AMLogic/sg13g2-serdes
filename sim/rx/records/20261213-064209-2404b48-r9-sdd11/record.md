@@ -56,6 +56,10 @@ Min .. max over the PVT corners of each row, in dB.
 | nominal | -88.31 .. -66.95 | -49.45 .. -47.93 | -33.35 .. -31.93 | -26.75 .. -25.00 | -21.04 .. -19.22 | -17.64 .. -15.82 |
 | +10 % | -26.53 .. -26.45 | -26.59 .. -26.49 | -26.74 .. -26.41 | -24.21 .. -23.09 | -20.01 .. -18.42 | -16.97 .. -15.29 |
 
+## Why a new deck
+
+`pad_ac.sp` is not extended; it is left as recorded. It drives the pad with an ideal 1 V differential source and reports the current at two frequencies, so it has no port and no reflection coefficient, and giving it one would change a deck that earlier records pin by hash (`20261123-102613-14d2158`, `20261211-053744-d08c0c7-r9-extracted-pad`). `r9_sdd11.sp` carries the same network twice and reads SDD11 and |Zdiff| as node voltages, which a plain `.meas` card can report and grade. The cross-check below is the tie between the two.
+
 ## Cross-check with the pad_ac record
 
 `20261211-053744-d08c0c7-r9-extracted-pad/record.md` measured the differential impedance magnitude of the same network as the reciprocal of the reported current under a 1 V differential drive. Here the nominal resistor row reads it as a voltage under a 1 A drive. Largest absolute difference over the 27 corners the two records share:

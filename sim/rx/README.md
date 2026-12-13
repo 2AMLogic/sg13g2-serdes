@@ -62,6 +62,8 @@ earliest directories are failed submissions, kept as found:
 The R9 return loss record grades the termination + routed pad + CTLE input against R9
 (evidence gate G4, issue #243): SDD11 from a 100 ohm differential port, 27 PVT corners x three
 resistor rows. [R9 return loss](records/20261213-064209-2404b48-r9-sdd11/record.md).
+`pad_ac.sp` is not extended: it is a recorded bench driven by an ideal source, with no port
+and so no reflection coefficient. The SDD11 bench is a new deck with the same network.
 `records/20261213-063645-2404b48-r9-sdd11` is the failed submission just before it, kept as
 found: every corner errored because the pinned klt 0.9.0 client met a 0.10.0 fleet runner
 (`batch_runner_version_mismatch`). The run record was submitted from klt 0.10.0.
