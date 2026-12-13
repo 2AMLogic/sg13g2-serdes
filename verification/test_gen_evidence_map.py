@@ -155,6 +155,19 @@ def test_failed_and_missing_measurements_are_kept():
     assert "measurement not_reached" in e["source_status"]
 
 
+def test_r3_reports_the_worst_latch_collector_voltage():
+    res = build_with()
+    tid = "rx-r3-latch-qs1-vc-bcs"
+    e = trace(res, tid)
+    assert (e["source"], e["corner"]) == ("rx-latch-14d2158", "hbt_bcs/1.320V/125C")
+    assert (e["metric"], e["value"]) == ("latch_xl_qs1_vc_max = 1.39012 V", 1.39012)
+    assert (e["row"], e["coverage"]) == ("R3", "failed")
+    assert e["source_status"] == ("report fail (18/27 corners); corner fail; measurement fail; "
+                                  "limit max 1.32 V; margin -0.07012 V")
+    summary = next(line for line in gm.render(res).splitlines() if line.startswith("| R3 |"))
+    assert "| failed |" in summary and f"{tid} (failed, 1.39012 V)" in summary
+
+
 def test_a_declared_limit_and_margin_are_reported_in_the_trace_unit():
     res = build_with()
     assert trace(res, "tx-r3-vc-pre-main-ffe1-wcs")["source_status"].endswith(
@@ -280,7 +293,7 @@ def test_every_proposed_row_and_gate_is_listed_and_an_untraced_one_is_missing():
     assert list(res["rows"]) == [f"R{i}" for i in range(1, 23)]
     assert list(res["gates"]) == [f"G{i}" for i in range(1, 7)]
     assert [(r, c) for r, c in res["row_coverage"].items() if c != "missing"] == [
-        ("R3", "partial"), ("R4", "failed"), ("R7", "partial"), ("R9", "partial"),
+        ("R3", "failed"), ("R4", "failed"), ("R7", "partial"), ("R9", "partial"),
         ("R10", "partial"), ("R16", "partial"), ("R18", "partial"), ("R19", "partial")]
     assert [(g, c) for g, c in res["gate_coverage"].items() if c != "missing"] == [
         ("G2", "partial"), ("G4", "partial"), ("G5", "partial")]
@@ -300,6 +313,7 @@ def test_row_thresholds_and_pad_target_miss_are_visible():
     legend = {line.split("|")[1].strip(): line for line in text.splitlines() if line.startswith("| `")}
     assert "meets the proposed fallback but misses the target" in legend["`partial`"]
     assert "falls outside" in legend["`failed`"] and "fallback" in legend["`failed`"]
+    assert "limit for the simulated device" in legend["`failed`"]
     assert "| 500 mVppd | 300 mVppd | failed |" in text
     assert "| ≤ 100 fF | ≤ 150 fF | partial |" in text
     pad = trace(res, "tx-r18-padcap-typ")

@@ -9,8 +9,8 @@ Coverage classifies what a trace establishes for its row or gate. The source res
 | Class | Meaning |
 |---|---|
 | `available` | The evidence the row's verification method asks for, over the row's corners, with limits |
-| `partial` | The result meets the proposed fallback but misses the target, or the trace gives incomplete evidence without establishing a fallback violation |
-| `failed` | The recorded result falls outside the row's applicable numeric fallback |
+| `partial` | The result meets the proposed fallback but misses the target, or the trace gives incomplete evidence without establishing a violation of an applicable row limit |
+| `failed` | The recorded result falls outside the row's applicable numeric fallback or violates an explicit limit for the simulated device |
 | `missing` | No value at the traced corner, or no trace for the row |
 
 `unknown` marks a condition the source cannot establish and `n/a` one that does not apply. A revision is the short commit in the record directory name (`sim/tools/record-dir.sh`).
@@ -32,6 +32,7 @@ Coverage classifies what a trace establishes for its row or gate. The source res
 | rx-r9-zdiff-0p1g-typ | rx | component | R9 | — | partial | pad_idiff_0p1g_a = 0.0100106 A | 99.8941 Ω | report pass (27/27 corners); corner pass; measurement pass; no limit declared | sim/rx/records/20261211-053744-d08c0c7-r9-extracted-pad/pad_ac.report.json | d08c0c7 | hbt_typ/1.200V/27C | hbt_typ | 27 °C | vdd 1.2 V | 100 Ω differential (2 x 50 Ω ideal to vcm) | unknown |
 | rx-r10-ctle-c7-typ | rx | component | R10 | — | partial | ctle_c7_g5g_db = 1.24103 dB; ctle_c7_g0p1g_db = -8.82776 dB | 10.0688 dB | report pass (27/27 corners); corner pass; measurement pass; no limit declared | sim/rx/records/20261123-102613-14d2158/ctle_ac.report.json | 14d2158 | hbt_typ/1.200V/27C | hbt_typ | 27 °C | vdd 1.2 V | n/a (ideal voltage drive, 80 fF placeholder load) | unknown |
 | rx-r3-ctle-vc-typ | rx | component | R3 | — | partial | ctle_c0_xd0_q1_vc_max = 0.939986 V | 0.939986 V | report pass (27/27 corners); corner pass; measurement pass; limit max 1.32 V; margin 0.380014 V | sim/rx/records/20261123-102613-14d2158/ctle_op.report.json | 14d2158 | hbt_typ/1.200V/27C | hbt_typ | 27 °C | vdd 1.2 V | n/a (ideal DC source) | n/a |
+| rx-r3-latch-qs1-vc-bcs | rx | component | R3 | — | failed | latch_xl_qs1_vc_max = 1.39012 V | 1.39012 V | report fail (18/27 corners); corner fail; measurement fail; limit max 1.32 V; margin -0.07012 V | sim/rx/records/20261123-102613-14d2158/latch_regen.report.json | 14d2158 | hbt_bcs/1.320V/125C | hbt_bcs | 125 °C | vdd 1.32 V | n/a (ideal source drive) | unknown |
 | rx-latch-regen-up-typ | rx | component | — | G4 | partial | latch_t_regen_up = 1.92623e-11 s | 19.2623 ps | report fail (18/27 corners); corner pass; measurement pass; limit max 100 ps; margin 80.7377 ps | sim/rx/records/20261123-102613-14d2158/latch_regen.report.json | 14d2158 | hbt_typ/1.200V/27C | hbt_typ | 27 °C | vdd 1.2 V | n/a (ideal source drive) | unknown |
 | rx-latch-regen-up-wcs | rx | component | — | G4 | missing | latch_t_regen_up: no value (not_reached) | none | report fail (18/27 corners); corner pass; measurement not_reached; limit max 100 ps | sim/rx/records/20261123-102613-14d2158/latch_regen.report.json | 14d2158 | hbt_wcs/1.080V/-40C | hbt_wcs | -40 °C | vdd 1.08 V | n/a (ideal source drive) | unknown |
 | rx-lvl-tck-cd608e7 | rx | component | — | G2 | partial | lvl_tck_lh90_s = 1.58417e-10 s | 158.417 ps | report fail (2/45 corners); corner fail; measurement fail; limit max 100 ps; margin -58.417 ps | sim/rx/records/20261123-025944-cd608e7-mos/lvl_cml2cmos.report.json | cd608e7 | tt_typ/1.200V/27C | tt_typ | 27 °C | vdd 1.2 V | n/a (20 fF CMOS load) | 5 Gb/s |
@@ -51,6 +52,7 @@ Why each trace carries its coverage class:
 - `rx-r9-zdiff-0p1g-typ` (partial): The same bench at 0.1 GHz: an AC magnitude near DC, not the R9 DC resistance check; ideal resistors, no resistor corners.
 - `rx-r10-ctle-c7-typ` (partial): Peaking of code 7 at one corner: gain at 5 GHz minus gain at 0.1 GHz for the schematic CTLE with an 80 fF placeholder load. The combined channel+FFE+CTLE pulse response is not simulated.
 - `rx-r3-ctle-vc-typ` (partial): Collector maximum of one CTLE HBT against the bench's 1.32 V limit at nominal supply; a DC operating point on the 27-point HBT grid, not PVT-full.
+- `rx-r3-latch-qs1-vc-bcs` (failed): The simulated npn13G2 collector exceeds the proposed R3 ceiling of 1.32 V by 70.12 mV. QS1 and QH1 share the highest reading. The latch bench records 35 over-limit readings across six nodes and nine corners. The R3 fallback uses a different device and rail.
 - `rx-latch-regen-up-typ` (partial): Regeneration time to the fixed 0.25 V decision level under an ideal 5 GHz clock at one corner; a fit input for the behavioural latch model, with no held-out validation (DR-002 step 3).
 - `rx-latch-regen-up-wcs` (missing): The latch output never reaches the 0.25 V decision level at this corner: recorded `not_reached`, a swing limit rather than a speed limit. Kept as a missing measurement.
 - `rx-lvl-tck-cd608e7` (partial): Fails the bench's first-look 100 ps bound at the typical corner. The bound is not a spec value (DR-008 item 3), and the record is numerically unverified and inconclusive (2 of 45 corners inside both bounds).
@@ -106,6 +108,7 @@ A result range is printed only across traces that share one lane rate and one te
 | RX R9 differential impedance magnitude at 0.1 and 5 GHz (`rx-r9-zdiff`) | rx-r9-zdiff-5g-typ, rx-r9-zdiff-0p1g-typ | unknown | 100 Ω differential (2 x 50 Ω ideal to vcm) | 96.4888 to 99.8941 Ω |
 | RX R10 CTLE peaking, code 7 (`rx-r10-ctle`) | rx-r10-ctle-c7-typ | unknown | n/a (ideal voltage drive, 80 fF placeholder load) | 10.0688 dB |
 | RX R3 CTLE collector maximum (`rx-r3-ctle`) | rx-r3-ctle-vc-typ | n/a | n/a (ideal DC source) | 0.939986 V |
+| RX R3 latch collector maximum (`rx-r3-latch`) | rx-r3-latch-qs1-vc-bcs | unknown | n/a (ideal source drive) | 1.39012 V |
 | RX latch regeneration time to the 0.25 V level (`rx-latch-regen`) | rx-latch-regen-up-typ, rx-latch-regen-up-wcs | unknown | n/a (ideal source drive) | 19.2623 ps |
 | RX level-converter delay from the latch hold edge (`rx-lvl-tck`) | rx-lvl-tck-cd608e7 | 5 Gb/s | n/a (20 fF CMOS load) | 158.417 ps |
 
@@ -117,8 +120,8 @@ Targets and fallbacks are quoted from the proposed parameter table. Both are pro
 |---|---|---|---|---|---|
 | R1 | Line rate | 10 Gb/s | 5 Gb/s (full-rate, same 5 GHz clock) | missing | none |
 | R2 | Architecture | half-rate TX and RX at 5 GHz; 4-phase RX; HBT CML for the last 2:1 mux, driver, RX front end, 4 sampling latches and 5 GHz clock path; CMOS ≤ 625 MHz; **16:1, 16-bit word @ 625 MHz** (stage assignment and the 625 MHz CMOS assumption: DR-008, which proposes CML for S1 and the divider chain down to 625 MHz) | full-rate at 5 Gb/s | missing | none |
-| R3 | Supplies and device flavours | CML 1.2 V ±10 % with `npn13G2` and thin-oxide MOS bias; digital 1.2 V thin-oxide; IO ring 3.3 V thick-oxide only; no HBT collector node > 1.32 V; no reverse Vbe > 1.0 V | `npn13G2V` on ~1.8–2.0 V CML rail | partial | rx-r3-ctle-vc-typ, tx-r3-vc-pre-main-ffe1-wcs |
-| R4 | TX differential output swing into 100 Ω | 500 mVppd | 300 mVppd | failed | tx-r4-steady-ffe0-typ, tx-r4-steady-ffe0-wcs |
+| R3 | Supplies and device flavours | CML 1.2 V ±10 % with `npn13G2` and thin-oxide MOS bias; digital 1.2 V thin-oxide; IO ring 3.3 V thick-oxide only; no HBT collector node > 1.32 V; no reverse Vbe > 1.0 V | `npn13G2V` on ~1.8–2.0 V CML rail | failed | rx-r3-ctle-vc-typ, rx-r3-latch-qs1-vc-bcs (failed, 1.39012 V), tx-r3-vc-pre-main-ffe1-wcs |
+| R4 | TX differential output swing into 100 Ω | 500 mVppd | 300 mVppd | failed | tx-r4-steady-ffe0-typ, tx-r4-steady-ffe0-wcs (failed, 194.138 mVppd) |
 | R5 | TX FFE | 2 taps (main + 1 post-cursor); post-cursor de-emphasis 0–6 dB in ≥ 4 steps | no FFE | missing | none |
 | R6 | TX output return loss (SDD22, 100 Ω) | ≤ −10 dB from DC to 5 GHz | ≤ −8 dB to 5 GHz | missing | none |
 | R7 | TX rise/fall (20–80 %) | ≤ 30 ps (0.3 UI) | ≤ 50 ps (0.25 UI at 5 Gb/s) | partial | tx-mux-rise-ss-wcs, tx-r7-rise-ffe0-typ |

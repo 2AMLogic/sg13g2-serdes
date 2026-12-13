@@ -345,8 +345,9 @@ def render(res):
         "|---|---|",
         "| `available` | The evidence the row's verification method asks for, over the row's corners, with limits |",
         "| `partial` | The result meets the proposed fallback but misses the target, or the trace"
-        " gives incomplete evidence without establishing a fallback violation |",
-        "| `failed` | The recorded result falls outside the row's applicable numeric fallback |",
+        " gives incomplete evidence without establishing a violation of an applicable row limit |",
+        "| `failed` | The recorded result falls outside the row's applicable numeric fallback or"
+        " violates an explicit limit for the simulated device |",
         "| `missing` | No value at the traced corner, or no trace for the row |",
         "",
         "`unknown` marks a condition the source cannot establish and `n/a` one that does not apply."
@@ -432,8 +433,10 @@ def render(res):
     ]
     for r, (name, target, fallback) in res["rows"].items():
         ids = sorted(t["id"] for t in dec["traces"] if t.get("row") == r)
+        labels = [f"{tid} (failed, {ev[tid]['result']})" if ev[tid].get("coverage") == "failed" else tid
+                  for tid in ids]
         L.append(f"| {r} | {cell(name)} | {cell(target)} | {cell(fallback)} | {res['row_coverage'][r]} |"
-                 f" {', '.join(ids) or 'none'} |")
+                 f" {', '.join(labels) or 'none'} |")
     L += [
         "",
         "## Coverage by validation-plan gate",

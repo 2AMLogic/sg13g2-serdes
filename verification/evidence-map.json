@@ -282,6 +282,18 @@
       "why": "Collector maximum of one CTLE HBT against the bench's 1.32 V limit at nominal supply; a DC operating point on the 27-point HBT grid, not PVT-full."
     },
     {
+      "id": "rx-r3-latch-qs1-vc-bcs",
+      "source": "rx-latch-14d2158",
+      "corner": "hbt_bcs/1.320V/125C",
+      "metrics": ["latch_xl_qs1_vc_max"],
+      "derive": {"op": "identity"},
+      "unit": "V",
+      "row": "R3",
+      "gate": null,
+      "coverage": "failed",
+      "why": "The simulated npn13G2 collector exceeds the proposed R3 ceiling of 1.32 V by 70.12 mV. QS1 and QH1 share the highest reading. The latch bench records 35 over-limit readings across six nodes and nine corners. The R3 fallback uses a different device and rail."
+    },
+    {
       "id": "rx-latch-regen-up-typ",
       "source": "rx-latch-14d2158",
       "corner": "hbt_typ/1.200V/27C",
@@ -330,6 +342,7 @@
     {"id": "rx-r9-zdiff", "label": "RX R9 differential impedance magnitude at 0.1 and 5 GHz", "traces": ["rx-r9-zdiff-5g-typ", "rx-r9-zdiff-0p1g-typ"]},
     {"id": "rx-r10-ctle", "label": "RX R10 CTLE peaking, code 7", "traces": ["rx-r10-ctle-c7-typ"]},
     {"id": "rx-r3-ctle", "label": "RX R3 CTLE collector maximum", "traces": ["rx-r3-ctle-vc-typ"]},
+    {"id": "rx-r3-latch", "label": "RX R3 latch collector maximum", "traces": ["rx-r3-latch-qs1-vc-bcs"]},
     {"id": "rx-latch-regen", "label": "RX latch regeneration time to the 0.25 V level", "traces": ["rx-latch-regen-up-typ", "rx-latch-regen-up-wcs"]},
     {"id": "rx-lvl-tck", "label": "RX level-converter delay from the latch hold edge", "traces": ["rx-lvl-tck-cd608e7"]}
   ],
