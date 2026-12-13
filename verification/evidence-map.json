@@ -135,7 +135,7 @@
       "row": "R4",
       "gate": null,
       "coverage": "partial",
-      "why": "Settled high and low levels of the static preamble (12 ones, then 12 zeros) at a 100 ps UI, not a PRBS-7 eye; 54-point HBT grid instead of PVT-full; no limit declared; the pad model is the 4 ohm stand-in, 70.66 fF and the PDK clamps."
+      "why": "The settled swing clears the proposed 300 mVppd fallback and falls short of the 500 mVppd target. The bench uses a static preamble (12 ones, then 12 zeros) at a 100 ps UI on the 54-point HBT grid. It declares no limit and models the pad with a 4 ohm stand-in, 70.66 fF and the PDK clamps. R4 calls for PRBS-7 over PVT-full."
     },
     {
       "id": "tx-r4-steady-ffe0-wcs",
@@ -219,7 +219,7 @@
       "row": "R18",
       "gate": "G5",
       "coverage": "partial",
-      "why": "Total pad-leg capacitance at 5 GHz from lumped quasi-static pad metal plus PDK clamp diodes, at one corner; no bondwire, package, coupling or distributed effect; no limit declared."
+      "why": "At the typical corner, the simulated 122.509 fF per pad leg at 5 GHz exceeds the proposed 100 fF target and stays within the 150 fF fallback. The bench declares no limit. Its lower-bound model includes lumped pad metal and PDK clamp diodes. [DR-012](../spec/decisions/DR-012-pad-cap-extracted-r18.md)"
     },
     {
       "id": "tx-r19-clamp-p1p8-typ",
@@ -365,7 +365,8 @@
     {
       "id": "pads",
       "rows": ["R18", "R19"],
-      "text": "R18 and R19 rest on quasi-static extracted pad metal and PDK clamp models: no bondwire, package, pad-to-pad coupling or distributed 5 GHz effect; the diode models are reverse-bias fits, so forward clamp current is a lower bound; no ESD level is claimed."
+      "gates": ["G5"],
+      "text": "Across 27 simulated corners, pad-leg capacitance ranges from 119.5 to 125.9 fF at 5 GHz. Every corner exceeds the R18 target and stays below the G5 fallback trigger. The model omits bondwire, package, pad-to-pad coupling and distributed effects at 5 GHz. For R19, the reverse-bias diode fits give a lower bound on forward clamp current. The ESD level remains unverified. [DR-012](../spec/decisions/DR-012-pad-cap-extracted-r18.md)"
     },
     {
       "id": "post-layout",

@@ -39,7 +39,7 @@ UNKNOWN = "unknown"
 NOT_APPLICABLE = "n/a"
 OPS = {"identity": 1, "reciprocal": 1, "capacitance": 1, "difference": 2}
 RECORD_REVISION = re.compile(r"^\d{8}-\d{6}-([0-9a-f]{7})(?:-|$)")
-ROW = re.compile(r"^\| (R\d+) \| ([^|]+?) \| ([^|]+?) \|")
+ROW = re.compile(r"^\| (R\d+) \| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|")
 GATE = re.compile(r"^\| (G\d+) \| ([^|]+?) \| ([^|]+?) \|")
 
 
@@ -55,11 +55,11 @@ def load_json(repo, rel):
 
 
 def table(text, pattern, rel):
-    """{id: (first cell, second cell)} for every table row the pattern matches."""
+    """Map each row ID to the cells captured after it by the pattern."""
     rows = {}
     for m in map(pattern.match, text.splitlines()):
         if m:
-            rows[m.group(1)] = (m.group(2).strip(), m.group(3).strip())
+            rows[m.group(1)] = tuple(value.strip() for value in m.groups()[1:])
     if not rows:
         fail(f"no table rows matched in {rel}")
     return rows
@@ -159,25 +159,24 @@ def read_report(repo, s):
 
 
 def request_path(deck):
-    return deck[: -len(pathlib.PurePosixPath(deck).suffix)] + ".request.json"
+    return str(pathlib.PurePosixPath(deck).with_suffix(".request.json"))
 
 
-def analysis_kind(repo, rep):
-    """analysis.kind of the committed `klt sim` request beside the deck the report names."""
-    net = rep.get("netlist") or {}
-    if net.get("scope") != "repo" or not net.get("path"):
-        return None, None
-    rel = request_path(net["path"])
-    if not (repo / rel).is_file():
-        return None, rel
+def check_conditions(repo, s, rep):
+    """Check the declared lane rate against the analysis requested for the recorded deck."""
+    net = rep.get("netlist")
+    if not isinstance(net, dict) or net.get("scope") != "repo" or not isinstance(net.get("path"), str):
+        fail(f"source {s['id']}: {s['report']} must name a repository netlist")
+    deck = pathlib.PurePosixPath(net["path"])
+    if not deck.name or deck.is_absolute() or ".." in deck.parts:
+        fail(f"source {s['id']}: invalid repository netlist path {net['path']!r}")
+    req = request_path(deck)
     try:
-        return json.loads((repo / rel).read_text(encoding="utf-8"))["analysis"]["kind"], rel
-    except (ValueError, KeyError, TypeError, OSError):
-        return None, rel
-
-
-def check_conditions(s, kind, req):
-    """A probe frequency is not a lane rate, and a DC analysis has none."""
+        kind = json.loads((repo / req).read_text(encoding="utf-8"))["analysis"]["kind"]
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        fail(f"source {s['id']}: cannot read analysis.kind from {req}: {exc}")
+    if kind not in ("ac", "dc", "tran"):
+        fail(f"source {s['id']}: unsupported analysis.kind {kind!r} in {req}")
     if kind == "ac" and s["lane_rate"] != UNKNOWN:
         fail(f"source {s['id']}: an AC probe ({req}) does not establish a lane rate; "
              f"lane_rate must be '{UNKNOWN}', not {s['lane_rate']!r}")
@@ -292,10 +291,8 @@ def build(repo):
     sources, _ = validate(dec, rows, gates)
     for s in sources.values():
         s["_state"] = read_report(repo, s)
-    for s in sources.values():
         if s["_state"]["input"] == "ok":
-            kind, req = analysis_kind(repo, s["_state"]["report"])
-            check_conditions(s, kind, req)
+            check_conditions(repo, s, s["_state"]["report"])
     for g in dec["groups"]:
         for field in ("lane_rate", "termination"):
             values = {sources[traces_of(dec, tid)][field] for tid in g["traces"]}
@@ -347,8 +344,9 @@ def render(res):
         "| Class | Meaning |",
         "|---|---|",
         "| `available` | The evidence the row's verification method asks for, over the row's corners, with limits |",
-        "| `partial` | A related component result exists; corners, stimulus, model or limits fall short of the row |",
-        "| `failed` | A recorded value is outside the row's proposed threshold (kept, not dropped) |",
+        "| `partial` | The result meets the proposed fallback but misses the target, or the trace"
+        " gives incomplete evidence without establishing a fallback violation |",
+        "| `failed` | The recorded result falls outside the row's applicable numeric fallback |",
         "| `missing` | No value at the traced corner, or no trace for the row |",
         "",
         "`unknown` marks a condition the source cannot establish and `n/a` one that does not apply."
@@ -366,7 +364,7 @@ def render(res):
             L.append("| " + " | ".join(cell(x) for x in (
                 t["id"], by_id[t["source"]]["direction"], by_id[t["source"]]["scope"],
                 t.get("row") or "—", t.get("gate") or "—", "", "", f"**{e['input']}**",
-                cell(e["reason"]), by_id[t["source"]]["report"], "", "", "", "", "", "", "", "")) + " |")
+                e["reason"], by_id[t["source"]]["report"], "", "", "", "", "", "", "")) + " |")
             continue
         L.append("| " + " | ".join(cell(x) for x in (
             e["id"], e["direction"], e["scope"], e["row"] or "—", e["gate"] or "—", e["coverage"],
@@ -410,7 +408,7 @@ def render(res):
         members = [ev[tid] for tid in g["traces"]]
         src = by_id[traces_of(dec, g["traces"][0])]
         units = {t["unit"] for t in dec["traces"] if t["id"] in g["traces"]}
-        vals = sorted(m["value"] for m in members if m["value"] is not None)
+        vals = sorted(m["value"] for m in members if m.get("value") is not None)
         if any(m["input"] != "ok" for m in members):
             span = "not comparable: an input is missing or incompatible"
         elif len(units) != 1 or not vals:
@@ -426,15 +424,15 @@ def render(res):
         "",
         "## Coverage by proposed spec row",
         "",
-        "The target is quoted verbatim from the PROPOSED parameter table and is provisional. A row"
+        "Targets and fallbacks are quoted from the proposed parameter table. Both are provisional. A row"
         " with no trace is `missing` from this table, whether or not a bench exists for it.",
         "",
-        "| Row | Parameter | Proposed target (provisional) | Coverage | Traces |",
-        "|---|---|---|---|---|",
+        "| Row | Parameter | Proposed target | Proposed fallback | Coverage | Traces |",
+        "|---|---|---|---|---|---|",
     ]
-    for r, (name, target) in res["rows"].items():
-        ids = sorted(tid for tid, e in ev.items() if e["row"] == r)
-        L.append(f"| {r} | {cell(name)} | {cell(target)} | {res['row_coverage'][r]} |"
+    for r, (name, target, fallback) in res["rows"].items():
+        ids = sorted(t["id"] for t in dec["traces"] if t.get("row") == r)
+        L.append(f"| {r} | {cell(name)} | {cell(target)} | {cell(fallback)} | {res['row_coverage'][r]} |"
                  f" {', '.join(ids) or 'none'} |")
     L += [
         "",
@@ -444,7 +442,7 @@ def render(res):
         "|---|---|---|---|",
     ]
     for g, (question, _evidence) in res["gates"].items():
-        ids = sorted(tid for tid, e in ev.items() if e["gate"] == g)
+        ids = sorted(t["id"] for t in dec["traces"] if t.get("gate") == g)
         L.append(f"| {g} | {cell(question)} | {res['gate_coverage'][g]} | {', '.join(ids) or 'none'} |")
     L += ["", "## Remaining item 8 gaps", ""]
     for g in dec["gaps"]:

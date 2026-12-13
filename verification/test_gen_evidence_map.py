@@ -236,6 +236,29 @@ def test_a_dc_analysis_has_no_lane_rate():
                 "lane rate", "'n/a', not 'unknown'")
 
 
+def test_lane_rate_check_requires_a_readable_request_with_a_supported_analysis():
+    request = "sim/rx/pad_ac.request.json"
+    for payload in (None, "{", "{}", '{"analysis":{"kind":"other"}}'):
+        def change(root):
+            path = root / request
+            if payload is None:
+                path.unlink()
+            else:
+                path.write_text(payload, encoding="utf-8")
+        expect_exit(change, "source rx-padac-d08c0c7", request)
+
+
+def test_lane_rate_check_requires_a_repo_netlist():
+    def change(root):
+        path = root / PAD_AC
+        report = json.loads(path.read_bytes())
+        report["netlist"]["scope"] = "external"
+        path.write_text(json.dumps(report), encoding="utf-8")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        edit(lambda dec: source(dec, "rx-padac-d08c0c7").__setitem__("sha256", digest))(root)
+    expect_exit(change, "source rx-padac-d08c0c7", "netlist")
+
+
 def test_a_valued_trace_cannot_be_classed_missing():
     expect_exit(edit(lambda dec: trace_dec(dec, "tx-r7-rise-ffe0-typ").__setitem__("coverage", "missing")),
                 "trace tx-r7-rise-ffe0-typ: records a value at typ/1.200V/27C, "
@@ -269,6 +292,27 @@ def test_only_comparable_traces_get_a_result_range():
     assert "| 96.4888 to 99.8941 Ω |" in text
     assert ("(`tx-mux-edge`) | tx-mux-rise-ss-wcs | 10 Gb/s | n/a (predriver input and 20 fF) "
             "| none recorded |") in text
+
+
+def test_row_thresholds_and_pad_target_miss_are_visible():
+    res = build_with()
+    text = gm.render(res)
+    legend = {line.split("|")[1].strip(): line for line in text.splitlines() if line.startswith("| `")}
+    assert "meets the proposed fallback but misses the target" in legend["`partial`"]
+    assert "falls outside" in legend["`failed`"] and "fallback" in legend["`failed`"]
+    assert "| 500 mVppd | 300 mVppd | failed |" in text
+    assert "| ≤ 100 fF | ≤ 150 fF | partial |" in text
+    pad = trace(res, "tx-r18-padcap-typ")
+    assert (pad["result"], pad["coverage"], pad["gate"]) == ("122.509 fF", "partial", "G5")
+    assert all(s in pad["why"] for s in ("122.509 fF", "100 fF target", "150 fF fallback", "DR-012"))
+
+
+def test_missing_input_trace_renders_with_the_result_table_columns():
+    text = gm.render(build_with(lambda root: (root / PAD_AC).unlink()))
+    header = next(line for line in text.splitlines() if line.startswith("| Trace |"))
+    row = next(line for line in text.splitlines() if line.startswith("| rx-r9-zdiff-5g-typ |"))
+    assert len(row.split("|")) == len(header.split("|"))
+    assert f"| **missing** | {PAD_AC} is not in the checkout | {PAD_AC} |" in row
 
 
 def test_main_refuses_to_rewrite_the_table_on_a_bad_input():

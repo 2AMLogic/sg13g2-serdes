@@ -9,8 +9,8 @@ Coverage classifies what a trace establishes for its row or gate. The source res
 | Class | Meaning |
 |---|---|
 | `available` | The evidence the row's verification method asks for, over the row's corners, with limits |
-| `partial` | A related component result exists; corners, stimulus, model or limits fall short of the row |
-| `failed` | A recorded value is outside the row's proposed threshold (kept, not dropped) |
+| `partial` | The result meets the proposed fallback but misses the target, or the trace gives incomplete evidence without establishing a fallback violation |
+| `failed` | The recorded result falls outside the row's applicable numeric fallback |
 | `missing` | No value at the traced corner, or no trace for the row |
 
 `unknown` marks a condition the source cannot establish and `n/a` one that does not apply. A revision is the short commit in the record directory name (`sim/tools/record-dir.sh`).
@@ -38,14 +38,14 @@ Coverage classifies what a trace establishes for its row or gate. The source res
 
 Why each trace carries its coverage class:
 
-- `tx-r4-steady-ffe0-typ` (partial): Settled high and low levels of the static preamble (12 ones, then 12 zeros) at a 100 ps UI, not a PRBS-7 eye; 54-point HBT grid instead of PVT-full; no limit declared; the pad model is the 4 ohm stand-in, 70.66 fF and the PDK clamps.
+- `tx-r4-steady-ffe0-typ` (partial): The settled swing clears the proposed 300 mVppd fallback and falls short of the 500 mVppd target. The bench uses a static preamble (12 ones, then 12 zeros) at a 100 ps UI on the 54-point HBT grid. It declares no limit and models the pad with a 4 ohm stand-in, 70.66 fF and the PDK clamps. R4 calls for PRBS-7 over PVT-full.
 - `tx-r4-steady-ffe0-wcs` (failed): The same probes at the worst FFE-off corner of this record, below the proposed 300 mVppd fallback. The threshold is provisional and the shortfall is tracked in #286; the value is kept, not dropped.
 - `tx-r7-rise-ffe0-typ` (partial): First-look 20-80 % rise card with no limit declared, on the 54-point HBT grid with the R4 load; R7 asks PVT-full.
 - `tx-r3-vc-pre-main-ffe1-wcs` (partial): Collector maximum of one predriver node against the bench's 1.32 V limit at the +10 % supply corner; one node of one deck on the 54-point HBT grid, not the 135-point PVT-full set.
 - `tx-r16-idd-ffe0-typ` (partial): Supply current of the TX HBT chain (bias, two predrivers, driver) alone. The mux, level converter, pads, RX, CDR and clock path are not summed, and no PRBS-31 power is measured.
 - `tx-mux-rise-ss-wcs` (missing): The +-30 mV rise measurement produced no value at this corner, where the differential output spans 4.1 mVpp. The card is a cell-output threshold proxy, not the R7 20-80 % pad edge. Kept as a missing measurement.
 - `tx-lvl-tpd-5214c04` (partial): Propagation delay of the schematic converter at one corner with an ideal 625 MHz input and a 20 fF load; no extracted parasitics or deserializer load. G2's delay-spread test against the 1.6 ns budget is not reduced from this record.
-- `tx-r18-padcap-typ` (partial): Total pad-leg capacitance at 5 GHz from lumped quasi-static pad metal plus PDK clamp diodes, at one corner; no bondwire, package, coupling or distributed effect; no limit declared.
+- `tx-r18-padcap-typ` (partial): At the typical corner, the simulated 122.509 fF per pad leg at 5 GHz exceeds the proposed 100 fF target and stays within the 150 fF fallback. The bench declares no limit. Its lower-bound model includes lumped pad metal and PDK clamp diodes. [DR-012](../spec/decisions/DR-012-pad-cap-extracted-r18.md)
 - `tx-r19-clamp-p1p8-typ` (partial): Extracted-clamp DC current at one pad voltage and one corner on the padp leg only. The PDK diodes are reverse-bias fits, so this is a lower bound; no TLP, HBM or protection level is claimed.
 - `rx-r9-zdiff-5g-typ` (partial): Differential impedance magnitude at one frequency from a 1 V AC drive, with ideal resistors and no SDD11; R9 also asks DC resistance and resistor corners.
 - `rx-r9-zdiff-0p1g-typ` (partial): The same bench at 0.1 GHz: an AC magnitude near DC, not the R9 DC resistance check; ideal resistors, no resistor corners.
@@ -111,32 +111,32 @@ A result range is printed only across traces that share one lane rate and one te
 
 ## Coverage by proposed spec row
 
-The target is quoted verbatim from the PROPOSED parameter table and is provisional. A row with no trace is `missing` from this table, whether or not a bench exists for it.
+Targets and fallbacks are quoted from the proposed parameter table. Both are provisional. A row with no trace is `missing` from this table, whether or not a bench exists for it.
 
-| Row | Parameter | Proposed target (provisional) | Coverage | Traces |
-|---|---|---|---|---|
-| R1 | Line rate | 10 Gb/s | missing | none |
-| R2 | Architecture | half-rate TX and RX at 5 GHz; 4-phase RX; HBT CML for the last 2:1 mux, driver, RX front end, 4 sampling latches and 5 GHz clock path; CMOS ≤ 625 MHz; **16:1, 16-bit word @ 625 MHz** (stage assignment and the 625 MHz CMOS assumption: DR-008, which proposes CML for S1 and the divider chain down to 625 MHz) | missing | none |
-| R3 | Supplies and device flavours | CML 1.2 V ±10 % with `npn13G2` and thin-oxide MOS bias; digital 1.2 V thin-oxide; IO ring 3.3 V thick-oxide only; no HBT collector node > 1.32 V; no reverse Vbe > 1.0 V | partial | rx-r3-ctle-vc-typ, tx-r3-vc-pre-main-ffe1-wcs |
-| R4 | TX differential output swing into 100 Ω | 500 mVppd | failed | tx-r4-steady-ffe0-typ, tx-r4-steady-ffe0-wcs |
-| R5 | TX FFE | 2 taps (main + 1 post-cursor); post-cursor de-emphasis 0–6 dB in ≥ 4 steps | missing | none |
-| R6 | TX output return loss (SDD22, 100 Ω) | ≤ −10 dB from DC to 5 GHz | missing | none |
-| R7 | TX rise/fall (20–80 %) | ≤ 30 ps (0.3 UI) | partial | tx-mux-rise-ss-wcs, tx-r7-rise-ffe0-typ |
-| R8 | RX input sensitivity | 50 mVppd at the pad for BER 1e-12 (extrapolated) after R14 | missing | none |
-| R9 | RX termination and return loss | 100 Ω differential ±10 %; SDD11 ≤ −10 dB to 5 GHz | partial | rx-r9-zdiff-0p1g-typ, rx-r9-zdiff-5g-typ |
-| R10 | RX CTLE | peaking 0–10 dB at 5 GHz in ≥ 8 steps (covers CH-A's 10.18 dB with margin for FFE to share) | partial | rx-r10-ctle-c7-typ |
-| R11 | CDR | bang-bang (Alexander), half-rate, 4 phases, digital loop filter | missing | none |
-| R12 | Jitter-tolerance mask (sinusoidal, UIpp) | ≥ 0.15 above 10 MHz; −20 dB/dec up to ≥ 1.5 at 1 MHz and ≥ 15 at 100 kHz | missing | none |
-| R13 | Frequency-offset tolerance | ±300 ppm | missing | none |
-| R14 | Channel loss at Nyquist | CH-A: 10.18 dB @ 5 GHz | missing | none |
-| R15 | Error-rate method | PRBS-31; statistical eye + behavioural CDR; 1e-12 by dual-Dirac extrapolation; labelled simulated/extrapolated, never measured | missing | none |
-| R16 | Power per lane (TX+RX+CDR+pads, **excluding** clock source) | ≤ 150 mW (15 mW/Gb/s) | partial | tx-r16-idd-ffe0-typ |
-| R17 | Area per lane (core + pads) | ≤ 1.0 mm² | missing | none |
-| R18 | Pad capacitance budget at 5 GHz (signal pad incl. ESD) | ≤ 100 fF | partial | tx-r18-padcap-typ |
-| R19 | ESD | HBM 2 kV target on supply and non-HS pins; high-speed pins protected by the smallest PDK diode clamp that meets R18 (level to be measured, none claimed) | partial | tx-r19-clamp-p1p8-typ |
-| R20 | Clock requirement | 5.0 GHz, 4 phases, duty ±1 %, quadrature ±2°, RJ ≤ 0.5 ps rms | missing | none |
-| R21 | Signoff | DRC + LVS clean, pads included, post-layout re-verified | missing | none |
-| R22 | On-chip test access | PRBS-7/31 generator and checker with error counter; TX→RX loopback (serial, at the pad side) and parallel loopback; eye monitor by stepping sampling phase and sampler offset; all through a ≤ 8-pin digital control/readout | missing | none |
+| Row | Parameter | Proposed target | Proposed fallback | Coverage | Traces |
+|---|---|---|---|---|---|
+| R1 | Line rate | 10 Gb/s | 5 Gb/s (full-rate, same 5 GHz clock) | missing | none |
+| R2 | Architecture | half-rate TX and RX at 5 GHz; 4-phase RX; HBT CML for the last 2:1 mux, driver, RX front end, 4 sampling latches and 5 GHz clock path; CMOS ≤ 625 MHz; **16:1, 16-bit word @ 625 MHz** (stage assignment and the 625 MHz CMOS assumption: DR-008, which proposes CML for S1 and the divider chain down to 625 MHz) | full-rate at 5 Gb/s | missing | none |
+| R3 | Supplies and device flavours | CML 1.2 V ±10 % with `npn13G2` and thin-oxide MOS bias; digital 1.2 V thin-oxide; IO ring 3.3 V thick-oxide only; no HBT collector node > 1.32 V; no reverse Vbe > 1.0 V | `npn13G2V` on ~1.8–2.0 V CML rail | partial | rx-r3-ctle-vc-typ, tx-r3-vc-pre-main-ffe1-wcs |
+| R4 | TX differential output swing into 100 Ω | 500 mVppd | 300 mVppd | failed | tx-r4-steady-ffe0-typ, tx-r4-steady-ffe0-wcs |
+| R5 | TX FFE | 2 taps (main + 1 post-cursor); post-cursor de-emphasis 0–6 dB in ≥ 4 steps | no FFE | missing | none |
+| R6 | TX output return loss (SDD22, 100 Ω) | ≤ −10 dB from DC to 5 GHz | ≤ −8 dB to 5 GHz | missing | none |
+| R7 | TX rise/fall (20–80 %) | ≤ 30 ps (0.3 UI) | ≤ 50 ps (0.25 UI at 5 Gb/s) | partial | tx-mux-rise-ss-wcs, tx-r7-rise-ffe0-typ |
+| R8 | RX input sensitivity | 50 mVppd at the pad for BER 1e-12 (extrapolated) after R14 | 100 mVppd | missing | none |
+| R9 | RX termination and return loss | 100 Ω differential ±10 %; SDD11 ≤ −10 dB to 5 GHz | ±15 %; ≤ −8 dB | partial | rx-r9-zdiff-0p1g-typ, rx-r9-zdiff-5g-typ |
+| R10 | RX CTLE | peaking 0–10 dB at 5 GHz in ≥ 8 steps (covers CH-A's 10.18 dB with margin for FFE to share) | peaking 0–6 dB | partial | rx-r10-ctle-c7-typ |
+| R11 | CDR | bang-bang (Alexander), half-rate, 4 phases, digital loop filter | CTLE only, forwarded clock (no CDR) | missing | none |
+| R12 | Jitter-tolerance mask (sinusoidal, UIpp) | ≥ 0.15 above 10 MHz; −20 dB/dec up to ≥ 1.5 at 1 MHz and ≥ 15 at 100 kHz | ≥ 0.1 above 10 MHz, ≥ 1 at 1 MHz | missing | none |
+| R13 | Frequency-offset tolerance | ±300 ppm | ±100 ppm | missing | none |
+| R14 | Channel loss at Nyquist | CH-A: 10.18 dB @ 5 GHz | CH-B: 5.09 dB @ 5 GHz (CH-A at 5 Gb/s: 5.65 dB @ 2.5 GHz) | missing | none |
+| R15 | Error-rate method | PRBS-31; statistical eye + behavioural CDR; 1e-12 by dual-Dirac extrapolation; labelled simulated/extrapolated, never measured | PRBS-7 | missing | none |
+| R16 | Power per lane (TX+RX+CDR+pads, **excluding** clock source) | ≤ 150 mW (15 mW/Gb/s) | ≤ 250 mW | partial | tx-r16-idd-ffe0-typ |
+| R17 | Area per lane (core + pads) | ≤ 1.0 mm² | ≤ 2.0 mm² | missing | none |
+| R18 | Pad capacitance budget at 5 GHz (signal pad incl. ESD) | ≤ 100 fF | ≤ 150 fF | partial | tx-r18-padcap-typ |
+| R19 | ESD | HBM 2 kV target on supply and non-HS pins; high-speed pins protected by the smallest PDK diode clamp that meets R18 (level to be measured, none claimed) | 1 kV HBM | partial | tx-r19-clamp-p1p8-typ |
+| R20 | Clock requirement | 5.0 GHz, 4 phases, duty ±1 %, quadrature ±2°, RJ ≤ 0.5 ps rms | duty ±2 %, quad ±5° | missing | none |
+| R21 | Signoff | DRC + LVS clean, pads included, post-layout re-verified | — | missing | none |
+| R22 | On-chip test access | PRBS-7/31 generator and checker with error counter; TX→RX loopback (serial, at the pad side) and parallel loopback; eye monitor by stepping sampling phase and sampler offset; all through a ≤ 8-pin digital control/readout | PRBS checker + parallel loopback only | missing | none |
 
 ## Coverage by validation-plan gate
 
@@ -157,7 +157,7 @@ The target is quoted verbatim from the PROPOSED parameter table and is provision
 - **corner-coverage** (whole table): No traced row covers the 135-point PVT-full set of `spec/target-spec.md`: the HBT benches run 27 points (9 per TX sizing deck, 54 over six) and the MOS benches 45 of the 135 pairings. No trace carries Monte Carlo evidence (T1 item 6).
 - **r4** (R4): R4 asks a PRBS-7 steady-state swing into 100 ohm, loaded by the R18 pad model, over PVT-full. The traces are the settled static preamble on the 54-point HBT grid with no limit declared, and the worst FFE-off corner is below the proposed fallback. #286 tracks the sizing experiment; no verdict on R4 is claimed.
 - **r9** (R9): R9 asks 100 ohm differential +-10 % and SDD11 <= -10 dB to 5 GHz over PVT-full including resistor corners. Ungraded: the DC resistance check (the 0.1 GHz trace is an AC magnitude), SDD11 (no return-loss measurement of the RX pad) and resistor corners (both resistors on each leg are ideal).
-- **pads** (R18, R19): R18 and R19 rest on quasi-static extracted pad metal and PDK clamp models: no bondwire, package, pad-to-pad coupling or distributed 5 GHz effect; the diode models are reverse-bias fits, so forward clamp current is a lower bound; no ESD level is claimed.
+- **pads** (R18, R19, G5): Across 27 simulated corners, pad-leg capacitance ranges from 119.5 to 125.9 fF at 5 GHz. Every corner exceeds the R18 target and stays below the G5 fallback trigger. The model omits bondwire, package, pad-to-pad coupling and distributed effects at 5 GHz. For R19, the reverse-bias diode fits give a lower bound on forward clamp current. The ESD level remains unverified. [DR-012](../spec/decisions/DR-012-pad-cap-extracted-r18.md)
 - **post-layout** (whole table): Every trace is a schematic bench. The only extracted parasitics in the traced set are the TX pad-metal capacitance, the extracted clamps and the RX pad shunts; nothing is re-simulated against an extracted cell netlist (T1 item 7).
 - **g2** (G2): G2 asks for delay spread against the 1.6 ns word-period budget at PVT-edge. The two converter traces are one corner each, with no extracted parasitics or deserializer load; the RX trace fails a first-look bound that is not a spec value (DR-008 item 3), and its record is numerically unverified.
 - **g4** (G4): G4 asks for a fit validated on held-out corners within the DR-002 tolerances. The latch traces are fit inputs only; no behavioural model has been validated against them.
