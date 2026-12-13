@@ -234,7 +234,7 @@
         "role": "hygiene",
         "path": "sim/rx/tools/test_make_record_r9.py",
         "passed": true,
-        "content_hash": "sha256:679322cf14519113ce8e9fdc328e05af617c4f7efbe61f629a404f31942fba06"
+        "content_hash": "sha256:eb226ab8fcdc3c4ec460d6baf05dec629d798fc6e14c65d095430a38978f526a"
       },
       {
         "check": "present",
