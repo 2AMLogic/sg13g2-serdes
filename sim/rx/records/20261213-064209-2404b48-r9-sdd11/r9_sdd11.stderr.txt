@@ -1,0 +1,19 @@
+klt sim: notice: splitting 81 units into 3 batch jobs of at most 27 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-ce02d9817ba1 submitting to s3://<bucket>/jobs/klt-sim-ce02d9817ba1
+klt: batch job klt-sim-5a91d785a991 submitting to s3://<bucket>/jobs/klt-sim-5a91d785a991
+klt: batch job klt-sim-a3b63f513fe2 submitting to s3://<bucket>/jobs/klt-sim-a3b63f513fe2
+klt sim: batch job klt-sim-ce02d9817ba1: submitted
+klt sim: shards 0/3 launched, 1 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-a3b63f513fe2: submitted
+klt sim: batch job klt-sim-5a91d785a991: submitted
+klt sim: batch job klt-sim-5a91d785a991 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-5a91d785a991`
+klt sim: batch job klt-sim-a3b63f513fe2 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-a3b63f513fe2`
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 0 collected; launch rate 286.3/min, ETA 0m
+klt sim: batch job klt-sim-ce02d9817ba1 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-ce02d9817ba1`
+klt sim: batch job klt-sim-5a91d785a991 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-a3b63f513fe2 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-ce02d9817ba1 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-5a91d785a991: done
+klt sim: batch job klt-sim-a3b63f513fe2: done
+klt sim: batch job klt-sim-ce02d9817ba1: done
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-243/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.
