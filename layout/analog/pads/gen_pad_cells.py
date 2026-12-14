@@ -21,6 +21,7 @@ import json, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from layout_common import (
+    MAX_RESISTOR_STRIPE_LENGTH_UM,
     assert_blocks_disjoint,
     assert_nets_connected,
     assert_probes_are_netlist,
@@ -403,7 +404,12 @@ def pad_esd_resistors(devs):
         kv = {key.lower(): value for key, value in card["kv"].items()}
         if card["model"].lower() != "rsil" or float(kv.get("b", 0)) != 0 or float(kv.get("m", 1)) != 1:
             raise ValueError(f"pad_esd.{name}: expected rsil with b=0 and m=1")
-        yield leg, core, pad, {"num": 1, "dummy": 0, "width_um": um(kv["w"]), "length_um": um(kv["l"])}
+        length_um = um(kv["l"])
+        if length_um > MAX_RESISTOR_STRIPE_LENGTH_UM:
+            raise ValueError(
+                f"pad_esd.{name}: l={kv['l']} exceeds the single-stripe limit of {MAX_RESISTOR_STRIPE_LENGTH_UM:g} µm"
+            )
+        yield leg, core, pad, {"num": 1, "dummy": 0, "width_um": um(kv["w"]), "length_um": length_um}
 
 
 def build_pad_esd(out):

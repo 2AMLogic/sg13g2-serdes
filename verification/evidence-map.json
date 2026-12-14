@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "kind": "t1-item-8-evidence-map",
+  "note": "T1 item 8: committed TX and RX `klt sim` results mapped to the PROPOSED spec rows (spec/target-spec.md, issue #2, not ratified) and validation-plan gates (spec/validation-plan.md). verification/evidence-map.md is generated from this file and the pinned raw reports by verification/gen_evidence_map.py. Curated 2026-12-13 at a688e3d. Simulated, never measured; no coverage class is a signoff.",
+  "sources": [
+    {
+      "id": "tx-sizing-ee22e3c-ffe0-typ",
+      "direction": "tx",
+      "scope": "component",
+      "report": "sim/tx/records/20261123-211956-ee22e3c-vce/tx_sizing_ffe0_typ.report.json",
+      "sha256": "97ad089b4d23f0e08e1baea49857785569fa5e6bbbaf89812c3b827df36d0961",
+      "lane_rate": "10 Gb/s",
+      "termination": "100 Ω differential",
+      "basis": "Deck UI 100 ps (`UI` in sim/tx/make_tb.py): two static runs, then a PRBS-7 slice; FFE off. 100 Ω `Rload` across the pads behind a 4 Ω series stand-in, the 70.66 fF pad-metal capacitance and the PDK ESD clamps per leg (sim/tx/README.md)."
+    },
+    {
+      "id": "tx-sizing-ee22e3c-ffe0-wcs",
+      "direction": "tx",
+      "scope": "component",
+      "report": "sim/tx/records/20261123-211956-ee22e3c-vce/tx_sizing_ffe0_wcs.report.json",
+      "sha256": "034541a0614f44d8d46a2daf3f1097da12a6cc5f56c01f63474b8649e27a6219",
+      "lane_rate": "10 Gb/s",
+      "termination": "100 Ω differential",
+      "basis": "Same deck as the typical FFE-off request at the `wcs` process; one process per deck, 3 supplies x 3 temperatures."
+    },
+    {
+      "id": "tx-sizing-ee22e3c-ffe1-wcs",
+      "direction": "tx",
+      "scope": "component",
+      "report": "sim/tx/records/20261123-211956-ee22e3c-vce/tx_sizing_ffe1_wcs.report.json",
+      "sha256": "cd12c983928447da8fe04d4774c4bfe5739a4b385285f95b2e57d1fe71c3923a",
+      "lane_rate": "10 Gb/s",
+      "termination": "100 Ω differential",
+      "basis": "Same deck with all three post-cursor slices on, at the `wcs` process."
+    },
+    {
+      "id": "tx-mux-ee22e3c",
+      "direction": "tx",
+      "scope": "component",
+      "report": "sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json",
+      "sha256": "bf28b04c684a7510e823c0fd49afa8058b6980784a8e669f6b6acc55600c2d80",
+      "lane_rate": "10 Gb/s",
+      "termination": "n/a (predriver input and 20 fF)",
+      "basis": "Ideal complementary 5 GHz clock at an assumed 0.4 V per side; A held 1 and B held 0, so the output is a 1010 stream at 10 Gb/s (deck header). Loaded by the predriver main input plus 20 fF; no termination resistor."
+    },
+    {
+      "id": "tx-lvl-5214c04",
+      "direction": "tx",
+      "scope": "component",
+      "report": "sim/tx/records/20261123-035024-5214c04-mos/tx_mos_tx_lvl_cml2cmos.report.json",
+      "sha256": "0b8220c4576ac8f515d1ae6e841aeaf7c2d06653b646648c1a39bbfedaa9957b",
+      "lane_rate": "n/a",
+      "termination": "n/a (20 fF CMOS load)",
+      "basis": "Ideal complementary 625 MHz word-boundary clock, 1.6 ns period (DR-014), at 300 mV CML levels; 20 fF on the CMOS output. A word-boundary bench has no lane rate."
+    },
+    {
+      "id": "tx-padcap-extracted",
+      "direction": "tx",
+      "scope": "component",
+      "report": "sim/tx/records/20261112-pad-extracted/stdout.json",
+      "sha256": "820f25654939097ec61a35be6f70b09cc01a232a2a59120ac3f63184b45e3e6a",
+      "lane_rate": "unknown",
+      "termination": "n/a (1 V AC current sense)",
+      "basis": "AC sweep, 1 V AC on one pad leg at 0.6 V bias, current sensed through H sources; C = -Im(I)/(2 pi f) in the record. The record id carries no revision. A probe frequency is not a lane rate."
+    },
+    {
+      "id": "tx-padesd-extracted",
+      "direction": "tx",
+      "scope": "component",
+      "report": "sim/tx/records/20261112-pad-esd-iv-extracted/stdout.json",
+      "sha256": "700d10c8b4be1c947dd815c9f7e589f543bf45f75e224caf753812a7c1339230",
+      "lane_rate": "n/a",
+      "termination": "n/a (DC sweep)",
+      "basis": "DC sweep of the pad node from -0.6 to 1.8 V against VDD = supply on the padp leg: extracted clamp diodes and an ideal 5.12 ohm seam resistor. The record id carries no revision."
+    },
+    {
+      "id": "rx-padac-d08c0c7",
+      "direction": "rx",
+      "scope": "component",
+      "report": "sim/rx/records/20261211-053744-d08c0c7-r9-extracted-pad/pad_ac.report.json",
+      "sha256": "ad04ed737026417a95196e97391e9aacee4364afd0aee34685e5155ca0965883",
+      "lane_rate": "unknown",
+      "termination": "100 Ω differential (2 x 50 Ω ideal to vcm)",
+      "basis": "AC sweep with a 1 V differential AC drive (+-0.5 V about vcm); differential current sensed as (I(Vip) - I(Vin))/2, so |Zdiff| = 1/|I|. Each leg carries its routed-net metal capacitance (26.284768 fF and 26.064676 fF), a 4 Ω series resistor, PDK clamp diodes and the code-0 CTLE input. A probe frequency is not a lane rate."
+    },
+    {
+      "id": "rx-ctleac-14d2158",
+      "direction": "rx",
+      "scope": "component",
+      "report": "sim/rx/records/20261123-102613-14d2158/ctle_ac.report.json",
+      "sha256": "f02487e011364340c009d390915d771edadd69eb63d73cbff7d20554fd3e19c0",
+      "lane_rate": "unknown",
+      "termination": "n/a (ideal voltage drive, 80 fF placeholder load)",
+      "basis": "AC sweep with a 1 V differential AC drive into eight CTLE copies, one per peaking code; 80 fF placeholder per output. A probe frequency is not a lane rate."
+    },
+    {
+      "id": "rx-ctleop-14d2158",
+      "direction": "rx",
+      "scope": "component",
+      "report": "sim/rx/records/20261123-102613-14d2158/ctle_op.report.json",
+      "sha256": "ae3338261bc4e682c5a8a37ccb2b9223606f1aa879b40fb3c35216ad95967630",
+      "lane_rate": "n/a",
+      "termination": "n/a (ideal DC source)",
+      "basis": "DC operating point of the same eight CTLE copies with ideal sources at 0 V differential."
+    },
+    {
+      "id": "rx-latch-14d2158",
+      "direction": "rx",
+      "scope": "component",
+      "report": "sim/rx/records/20261123-102613-14d2158/latch_regen.report.json",
+      "sha256": "105dc95c2e9bd80fef214b82118fffa02bd1878e88a02cc766bf038fe1b5b193",
+      "lane_rate": "unknown",
+      "termination": "n/a (ideal source drive)",
+      "basis": "Ideal 5 GHz quadrature clock at +-150 mV per phase; data legs +-10 mV about the CTLE common mode with a 400 ps period; 20 fF on each clock output. The deck states a clock and a data period, not a lane rate."
+    },
+    {
+      "id": "rx-lvl-cd608e7",
+      "direction": "rx",
+      "scope": "component",
+      "report": "sim/rx/records/20261123-025944-cd608e7-mos/lvl_cml2cmos.report.json",
+      "sha256": "08b6c9cce6da150b7aa01aaa3782f93abe5155557bf34f8af8751a1042013e44",
+      "lane_rate": "5 Gb/s",
+      "termination": "n/a (20 fF CMOS load)",
+      "basis": "Converter driven by the latch it loads, with the latch input alternating every 200 ps (5 Gb/s, +-20 mV differential, per the deck header) under an ideal 5 GHz clock; 20 fF on the converter output. In rx_top the latch would see the 10 Gb/s CTLE output."
+    }
+  ],
+  "traces": [
+    {
+      "id": "tx-r4-steady-ffe0-typ",
+      "source": "tx-sizing-ee22e3c-ffe0-typ",
+      "corner": "typ/1.200V/27C",
+      "metrics": ["r4_steady_hi", "r4_steady_lo"],
+      "derive": {"op": "difference", "scale": 1000},
+      "unit": "mVppd",
+      "row": "R4",
+      "gate": null,
+      "coverage": "partial",
+      "why": "The settled swing clears the proposed 300 mVppd fallback and falls short of the 500 mVppd target. The bench uses a static preamble (12 ones, then 12 zeros) at a 100 ps UI on the 54-point HBT grid. It declares no limit and models the pad with a 4 ohm stand-in, 70.66 fF and the PDK clamps. R4 calls for PRBS-7 over PVT-full."
+    },
+    {
+      "id": "tx-r4-steady-ffe0-wcs",
+      "source": "tx-sizing-ee22e3c-ffe0-wcs",
+      "corner": "wcs/1.080V/-40C",
+      "metrics": ["r4_steady_hi", "r4_steady_lo"],
+      "derive": {"op": "difference", "scale": 1000},
+      "unit": "mVppd",
+      "row": "R4",
+      "gate": null,
+      "coverage": "failed",
+      "why": "The same probes at the worst FFE-off corner of this record, below the proposed 300 mVppd fallback. The threshold is provisional and the shortfall is tracked in #286; the value is kept, not dropped."
+    },
+    {
+      "id": "tx-r7-rise-ffe0-typ",
+      "source": "tx-sizing-ee22e3c-ffe0-typ",
+      "corner": "typ/1.200V/27C",
+      "metrics": ["r7_rise_20_80_s"],
+      "derive": {"op": "identity", "scale": 1000000000000},
+      "unit": "ps",
+      "row": "R7",
+      "gate": null,
+      "coverage": "partial",
+      "why": "First-look 20-80 % rise card with no limit declared, on the 54-point HBT grid with the R4 load; R7 asks PVT-full."
+    },
+    {
+      "id": "tx-r3-vc-pre-main-ffe1-wcs",
+      "source": "tx-sizing-ee22e3c-ffe1-wcs",
+      "corner": "wcs/1.320V/-40C",
+      "metrics": ["vc_max_pre_main_outn"],
+      "derive": {"op": "identity"},
+      "unit": "V",
+      "row": "R3",
+      "gate": null,
+      "coverage": "partial",
+      "why": "Collector maximum of one predriver node against the bench's 1.32 V limit at the +10 % supply corner; one node of one deck on the 54-point HBT grid, not the 135-point PVT-full set."
+    },
+    {
+      "id": "tx-r16-idd-ffe0-typ",
+      "source": "tx-sizing-ee22e3c-ffe0-typ",
+      "corner": "typ/1.200V/27C",
+      "metrics": ["idd_avg"],
+      "derive": {"op": "identity", "scale": 1000},
+      "unit": "mA",
+      "row": "R16",
+      "gate": null,
+      "coverage": "partial",
+      "why": "Supply current of the TX HBT chain (bias, two predrivers, driver) alone. The mux, level converter, pads, RX, CDR and clock path are not summed, and no PRBS-31 power is measured."
+    },
+    {
+      "id": "tx-mux-rise-ss-wcs",
+      "source": "tx-mux-ee22e3c",
+      "corner": "ss_wcs/1.080V/-40C",
+      "metrics": ["rise_pm30mv_s"],
+      "derive": {"op": "identity"},
+      "unit": "s",
+      "row": "R7",
+      "gate": null,
+      "coverage": "missing",
+      "why": "The +-30 mV rise measurement produced no value at this corner, where the differential output spans 4.1 mVpp. The card is a cell-output threshold proxy, not the R7 20-80 % pad edge. Kept as a missing measurement."
+    },
+    {
+      "id": "tx-lvl-tpd-5214c04",
+      "source": "tx-lvl-5214c04",
+      "corner": "tt_typ/1.200V/27C",
+      "metrics": ["tpd_lh_s"],
+      "derive": {"op": "identity", "scale": 1000000000000},
+      "unit": "ps",
+      "row": null,
+      "gate": "G2",
+      "coverage": "partial",
+      "why": "Propagation delay of the schematic converter at one corner with an ideal 625 MHz input and a 20 fF load; no extracted parasitics or deserializer load. G2's delay-spread test against the 1.6 ns budget is not reduced from this record."
+    },
+    {
+      "id": "tx-r18-padcap-typ",
+      "source": "tx-padcap-extracted",
+      "corner": "hbt_typ/1.200V/27C",
+      "metrics": ["pad_im_i_total_5g_a"],
+      "derive": {"op": "capacitance", "freq_hz": 5000000000, "scale": 1000000000000000},
+      "unit": "fF",
+      "row": "R18",
+      "gate": "G5",
+      "coverage": "partial",
+      "why": "At the typical corner, the simulated 122.509 fF per pad leg at 5 GHz exceeds the proposed 100 fF target and stays within the 150 fF fallback. The bench declares no limit. Its lower-bound model includes lumped pad metal and PDK clamp diodes. [DR-012](../spec/decisions/DR-012-pad-cap-extracted-r18.md)"
+    },
+    {
+      "id": "tx-r19-clamp-p1p8-typ",
+      "source": "tx-padesd-extracted",
+      "corner": "hbt_typ/1.200V/27C",
+      "metrics": ["clamp_ext_i_p1p8_a"],
+      "derive": {"op": "identity"},
+      "unit": "A",
+      "row": "R19",
+      "gate": null,
+      "coverage": "partial",
+      "why": "Extracted-clamp DC current at one pad voltage and one corner on the padp leg only. The PDK diodes are reverse-bias fits, so this is a lower bound; no TLP, HBM or protection level is claimed."
+    },
+    {
+      "id": "rx-r9-zdiff-5g-typ",
+      "source": "rx-padac-d08c0c7",
+      "corner": "hbt_typ/1.200V/27C",
+      "metrics": ["pad_idiff_5g_a"],
+      "derive": {"op": "reciprocal"},
+      "unit": "Ω",
+      "row": "R9",
+      "gate": null,
+      "coverage": "partial",
+      "why": "Differential impedance magnitude at one frequency from a 1 V AC drive, with ideal resistors and no SDD11; R9 also asks DC resistance and resistor corners."
+    },
+    {
+      "id": "rx-r9-zdiff-0p1g-typ",
+      "source": "rx-padac-d08c0c7",
+      "corner": "hbt_typ/1.200V/27C",
+      "metrics": ["pad_idiff_0p1g_a"],
+      "derive": {"op": "reciprocal"},
+      "unit": "Ω",
+      "row": "R9",
+      "gate": null,
+      "coverage": "partial",
+      "why": "The same bench at 0.1 GHz: an AC magnitude near DC, not the R9 DC resistance check; ideal resistors, no resistor corners."
+    },
+    {
+      "id": "rx-r10-ctle-c7-typ",
+      "source": "rx-ctleac-14d2158",
+      "corner": "hbt_typ/1.200V/27C",
+      "metrics": ["ctle_c7_g5g_db", "ctle_c7_g0p1g_db"],
+      "derive": {"op": "difference"},
+      "unit": "dB",
+      "row": "R10",
+      "gate": null,
+      "coverage": "partial",
+      "why": "Peaking of code 7 at one corner: gain at 5 GHz minus gain at 0.1 GHz for the schematic CTLE with an 80 fF placeholder load. The combined channel+FFE+CTLE pulse response is not simulated."
+    },
+    {
+      "id": "rx-r3-ctle-vc-typ",
+      "source": "rx-ctleop-14d2158",
+      "corner": "hbt_typ/1.200V/27C",
+      "metrics": ["ctle_c0_xd0_q1_vc_max"],
+      "derive": {"op": "identity"},
+      "unit": "V",
+      "row": "R3",
+      "gate": null,
+      "coverage": "partial",
+      "why": "Collector maximum of one CTLE HBT against the bench's 1.32 V limit at nominal supply; a DC operating point on the 27-point HBT grid, not PVT-full."
+    },
+    {
+      "id": "rx-r3-latch-qs1-vc-bcs",
+      "source": "rx-latch-14d2158",
+      "corner": "hbt_bcs/1.320V/125C",
+      "metrics": ["latch_xl_qs1_vc_max"],
+      "derive": {"op": "identity"},
+      "unit": "V",
+      "row": "R3",
+      "gate": null,
+      "coverage": "failed",
+      "why": "The simulated npn13G2 collector exceeds the proposed R3 ceiling of 1.32 V by 70.12 mV. QS1 and QH1 share the highest reading. The latch bench records 35 over-limit readings across six nodes and nine corners. The R3 fallback uses a different device and rail."
+    },
+    {
+      "id": "rx-latch-regen-up-typ",
+      "source": "rx-latch-14d2158",
+      "corner": "hbt_typ/1.200V/27C",
+      "metrics": ["latch_t_regen_up"],
+      "derive": {"op": "identity", "scale": 1000000000000},
+      "unit": "ps",
+      "row": null,
+      "gate": "G4",
+      "coverage": "partial",
+      "why": "Regeneration time to the fixed 0.25 V decision level under an ideal 5 GHz clock at one corner; a fit input for the behavioural latch model, with no held-out validation (DR-002 step 3)."
+    },
+    {
+      "id": "rx-latch-regen-up-wcs",
+      "source": "rx-latch-14d2158",
+      "corner": "hbt_wcs/1.080V/-40C",
+      "metrics": ["latch_t_regen_up"],
+      "derive": {"op": "identity", "scale": 1000000000000},
+      "unit": "ps",
+      "row": null,
+      "gate": "G4",
+      "coverage": "missing",
+      "why": "The latch output never reaches the 0.25 V decision level at this corner: recorded `not_reached`, a swing limit rather than a speed limit. Kept as a missing measurement."
+    },
+    {
+      "id": "rx-lvl-tck-cd608e7",
+      "source": "rx-lvl-cd608e7",
+      "corner": "tt_typ/1.200V/27C",
+      "metrics": ["lvl_tck_lh90_s"],
+      "derive": {"op": "identity", "scale": 1000000000000},
+      "unit": "ps",
+      "row": null,
+      "gate": "G2",
+      "coverage": "partial",
+      "why": "Fails the bench's first-look 100 ps bound at the typical corner. The bound is not a spec value (DR-008 item 3), and the record is numerically unverified and inconclusive (2 of 45 corners inside both bounds)."
+    }
+  ],
+  "groups": [
+    {"id": "tx-r4-steady", "label": "TX R4 settled-preamble swing, FFE off", "traces": ["tx-r4-steady-ffe0-typ", "tx-r4-steady-ffe0-wcs"]},
+    {"id": "tx-r7-rise", "label": "TX R7 20-80 % rise", "traces": ["tx-r7-rise-ffe0-typ"]},
+    {"id": "tx-r3-vc", "label": "TX R3 predriver collector maximum", "traces": ["tx-r3-vc-pre-main-ffe1-wcs"]},
+    {"id": "tx-r16-idd", "label": "TX R16 HBT-chain supply current", "traces": ["tx-r16-idd-ffe0-typ"]},
+    {"id": "tx-mux-edge", "label": "TX mux cell-output edge proxy", "traces": ["tx-mux-rise-ss-wcs"]},
+    {"id": "tx-lvl-tpd", "label": "TX level-converter propagation delay", "traces": ["tx-lvl-tpd-5214c04"]},
+    {"id": "tx-r18-padcap", "label": "TX pad-leg capacitance at 5 GHz", "traces": ["tx-r18-padcap-typ"]},
+    {"id": "tx-r19-clamp", "label": "TX extracted-clamp DC current", "traces": ["tx-r19-clamp-p1p8-typ"]},
+    {"id": "rx-r9-zdiff", "label": "RX R9 differential impedance magnitude at 0.1 and 5 GHz", "traces": ["rx-r9-zdiff-5g-typ", "rx-r9-zdiff-0p1g-typ"]},
+    {"id": "rx-r10-ctle", "label": "RX R10 CTLE peaking, code 7", "traces": ["rx-r10-ctle-c7-typ"]},
+    {"id": "rx-r3-ctle", "label": "RX R3 CTLE collector maximum", "traces": ["rx-r3-ctle-vc-typ"]},
+    {"id": "rx-r3-latch", "label": "RX R3 latch collector maximum", "traces": ["rx-r3-latch-qs1-vc-bcs"]},
+    {"id": "rx-latch-regen", "label": "RX latch regeneration time to the 0.25 V level", "traces": ["rx-latch-regen-up-typ", "rx-latch-regen-up-wcs"]},
+    {"id": "rx-lvl-tck", "label": "RX level-converter delay from the latch hold edge", "traces": ["rx-lvl-tck-cd608e7"]}
+  ],
+  "gaps": [
+    {
+      "id": "ratification",
+      "text": "Every threshold quoted here is PROPOSED (`spec/target-spec.md`, issue #2, not ratified). T1 item 5 needs a ratified spec and item 8 summarizes verdicts against it, so no coverage class can become a verdict and `klt signoff --attest 8` has no ratified rows to cite until #2 is ratified. Final item 8 signoff is tracked in #5."
+    },
+    {
+      "id": "end-to-end-rows",
+      "rows": ["R1", "R8", "R11", "R12", "R13", "R15"],
+      "text": "The end-to-end lane rows have no trace in this table. Their evidence is the behavioural link benches (`sim/bench/link_bench.py`, records under `sim/bench/records/`), which sit outside the TX and RX record trees mapped here and are fitted to a `ctle_ac` record with sampler offset, jitter and loop delay printed as unfitted assumptions (`sim/README.md`). Mapping them is a separate increment."
+    },
+    {
+      "id": "benches-not-traced",
+      "rows": ["R5", "R6", "R20"],
+      "text": "A committed bench exists for these rows but is not traced here: R5 (`sim/tx/tx_mos_ffe_en`), R6 (`sim/bench/r6_tx_return_loss_*`) and R20 (`sim/bench/r20_clk_quality`). R14, R17, R21 and R22 are not simulation rows: a committed model, a layout bounding box, signoff and RTL benches."
+    },
+    {
+      "id": "corner-coverage",
+      "text": "No traced row covers the 135-point PVT-full set of `spec/target-spec.md`: the HBT benches run 27 points (9 per TX sizing deck, 54 over six) and the MOS benches 45 of the 135 pairings. No trace carries Monte Carlo evidence (T1 item 6)."
+    },
+    {
+      "id": "r4",
+      "rows": ["R4"],
+      "text": "R4 asks a PRBS-7 steady-state swing into 100 ohm, loaded by the R18 pad model, over PVT-full. The traces are the settled static preamble on the 54-point HBT grid with no limit declared, and the worst FFE-off corner is below the proposed fallback. #286 tracks the sizing experiment; no verdict on R4 is claimed."
+    },
+    {
+      "id": "r9",
+      "rows": ["R9"],
+      "text": "R9 asks 100 ohm differential +-10 % and SDD11 <= -10 dB to 5 GHz over PVT-full including resistor corners. Ungraded: the DC resistance check (the 0.1 GHz trace is an AC magnitude), SDD11 (no return-loss measurement of the RX pad) and resistor corners (both resistors on each leg are ideal)."
+    },
+    {
+      "id": "pads",
+      "rows": ["R18", "R19"],
+      "gates": ["G5"],
+      "text": "Across 27 simulated corners, pad-leg capacitance ranges from 119.5 to 125.9 fF at 5 GHz. Every corner exceeds the R18 target and stays below the G5 fallback trigger. The model omits bondwire, package, pad-to-pad coupling and distributed effects at 5 GHz. For R19, the reverse-bias diode fits give a lower bound on forward clamp current. The ESD level remains unverified. [DR-012](../spec/decisions/DR-012-pad-cap-extracted-r18.md)"
+    },
+    {
+      "id": "post-layout",
+      "text": "Every trace is a schematic bench. The only extracted parasitics in the traced set are the TX pad-metal capacitance, the extracted clamps and the RX pad shunts; nothing is re-simulated against an extracted cell netlist (T1 item 7)."
+    },
+    {
+      "id": "g2",
+      "gates": ["G2"],
+      "text": "G2 asks for delay spread against the 1.6 ns word-period budget at PVT-edge. The two converter traces are one corner each, with no extracted parasitics or deserializer load; the RX trace fails a first-look bound that is not a spec value (DR-008 item 3), and its record is numerically unverified."
+    },
+    {
+      "id": "g4",
+      "gates": ["G4"],
+      "text": "G4 asks for a fit validated on held-out corners within the DR-002 tolerances. The latch traces are fit inputs only; no behavioural model has been validated against them."
+    }
+  ]
+}

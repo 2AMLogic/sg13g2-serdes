@@ -3,12 +3,13 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-11T08:13:00Z (snapshot; compare against live labels)_
+_Generated: 2026-12-14T12:01:35Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#268**: feat(rx): return latch and clk-buffer loads through series R below the rail *(held: champion ratification hold)*
+- **#421**: docs: update DR-016 heading and index row for citation moves *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -47,25 +48,20 @@ Issues currently being built (`loom:building`).
 - **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249)
 - **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
-- **#388**: Trace and correct merged supply, signal and clock nets in routed analog LVS
-- **#389**: manifests: 3.analog cites a pre-routing DRC record and no fresh axis binds it to the newest analog top
-- **#394**: manifests: 2.analog attests a superseded analog top record and no fresh axis binds it to the newest
-- **#396**: layout/analog/top: two November records still claim the 2.analog citation they lost, with no Erratum
+- **#399**: spec: DR-016's index gloss and title still say byte-change-only after the citation-move extension
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
 - **#372**: fix(rx): restore latch-driven CMOS levels at 28 of 45 simulated corners *(held)*
-- **#390**: docs(layout): trace merged-label groups in routed analog top LVS
-- **#395**: fix(ci): bind analog layout evidence to the newest top GDS
-- **#397**: docs(layout): erratum for two records that lost the 2.analog citation; extend DR-016
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#268**: feat(rx): return latch and clk-buffer loads through series R below the rail — closes #266 *(held: champion ratification hold)*
+- **#421**: docs: update DR-016 heading and index row for citation moves — closes #399 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -78,7 +74,6 @@ Issues carrying `loom:curated`.
 - **#194**: Consider bumping the klayout-tools pin 0.9.0 → 0.9.2 for the gen-compose fail-loudly via-crowding rejection *(curated)* *(held)*
 - **#220**: Root-cause the double record reservation seen on the 2-core CI runner (PR #216 hardened it without reproducing it) *(curated)* *(held)*
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window *(curated)*
-- **#243**: spec: evidence gate G4 (R9): SDD11 S-parameter record of termination plus extracted pad to 5 GHz *(curated)*
 - **#251**: rx: lvl_cml2cmos gives no valid CMOS level inside the first-look window at 43 of 45 corners (schematic, latch-driven) *(curated)* *(held)*
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz *(curated)*
 - **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249) *(curated)*
@@ -86,10 +81,8 @@ Issues carrying `loom:curated`.
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e) *(curated)*
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
-- **#388**: Trace and correct merged supply, signal and clock nets in routed analog LVS *(curated)*
-- **#389**: manifests: 3.analog cites a pre-routing DRC record and no fresh axis binds it to the newest analog top *(curated)*
-- **#394**: manifests: 2.analog attests a superseded analog top record and no fresh axis binds it to the newest *(curated)*
-- **#396**: layout/analog/top: two November records still claim the 2.analog citation they lost, with no Erratum *(curated)*
+- **#399**: spec: DR-016's index gloss and title still say byte-change-only after the citation-move extension *(curated)*
+- **#411**: RX resistor checker fails on assembled GDS at the first CTLE resistor *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -103,15 +96,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 2 |
 | Very important | 1 |
 | Important | 5 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 9 |
-| Held, no other bucket | 12 |
-| PRs awaiting review | 4 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 19 |
+| In Progress (`loom:building`) | 6 |
+| Held, no other bucket | 11 |
+| PRs awaiting review | 1 |
+| Approved PRs awaiting merge | 2 |
+| Curated | 16 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

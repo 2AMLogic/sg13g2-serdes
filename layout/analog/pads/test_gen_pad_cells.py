@@ -23,7 +23,7 @@ class PadEsdResistors(unittest.TestCase):
         devs = [
             line.split()
             for line in (
-                "XRs1 cn padn vss rsil w=1800n l=41u m=1 b=0",
+                "XRs1 cn padn vss rsil w=1800n l=40u m=1 b=0",
                 "XRs0 cp padp vss rsil w=7u l=4.571u m=1 b=0",
             )
         ]
@@ -31,9 +31,18 @@ class PadEsdResistors(unittest.TestCase):
             pads.pad_esd_resistors(devs),
             [
                 ("p", "cp", "padp", {"num": 1, "dummy": 0, "width_um": 7.0, "length_um": 4.571}),
-                ("n", "cn", "padn", {"num": 1, "dummy": 0, "width_um": 1.8, "length_um": 41.0}),
+                ("n", "cn", "padn", {"num": 1, "dummy": 0, "width_um": 1.8, "length_um": 40.0}),
             ],
         )
+
+    def test_seam_rejects_length_over_single_stripe_limit(self):
+        cards = (
+            "XRs0 cp padp vss rsil w=8u l=4.571u m=1 b=0",
+            "XRs1 cn padn vss rsil w=8u l=41u m=1 b=0",
+        )
+        devs = [line.split() for line in cards]
+        with self.assertRaisesRegex(ValueError, r"XRs1.*l=41u.*40 µm"):
+            list(pads.pad_esd_resistors(devs))
 
     def test_unsupported_card_fails(self):
         good = "XRs0 cp padp vss rsil w=8u l=4.571u m=1 b=0"

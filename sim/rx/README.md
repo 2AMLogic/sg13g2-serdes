@@ -13,11 +13,12 @@ The MOS level converter has its own set and record (issue #241, below).
 | `ctle_tran.sp` | 16 copies of `ctle` (8 codes x 2 input levels): transient max Vc, Vce and reverse Vbe per HBT over a driven run (both polarities of a settled long run, each followed by 5 GHz alternation) |
 | `latch_regen.sp` | clock buffer + latch at 5 GHz with a code-7 CTLE common-mode reference: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
+| `r9_sdd11.sp` | the same network from a 100 ohm differential port: SDD11 to 5 GHz (R9 target, the request's one limit) and 7.5 GHz, plus \|Zdiff\| at 1 MHz, 0.1 and 5 GHz; the four ideal resistors scaled together by a `corners.params` row |
 | `lvl_cml2cmos.sp` | the `latch_regen` deck with one `lvl_cml2cmos` on `qp`/`qn`: output levels, delays, edges, pulse widths and the converter's own supply current (PSP103 via `osdi_preload`) |
-| `*.request.json` | `klt sim` requests: the five HBT benches on HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; `lvl_cml2cmos` on 5 MOS corners (ganged with HBT/CAP/RES as in `sim/tx/make_tb.py`) x the same supplies and temperatures |
-| `run_sizing.sh` | submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/` |
+| `*.request.json` | `klt sim` requests: the five HBT benches on HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; `lvl_cml2cmos` on 5 MOS corners (ganged with HBT/CAP/RES as in `sim/tx/make_tb.py`) x the same supplies and temperatures; `r9_sdd11` on the HBT set x three resistor rows (0.9, 1.0, 1.1), 81 corners |
+| `run_sizing.sh` | submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/` |
 | `tools/gen_requests.py` | generates the `.sp` bodies and requests; the node-stress `.meas` cards follow the exported netlists |
-| `tools/make_record.py` / `tools/make_record_mos.py` | render `record.md` from the reports: HBT set / MOS set |
+| `tools/make_record.py` / `tools/make_record_mos.py` / `tools/make_record_r9.py` | render `record.md` from the reports: HBT set / MOS set / R9 return loss grid |
 
 Requests and bodies are generated: edit `tools/gen_requests.py`, rerun it,
 commit the output.
@@ -59,6 +60,15 @@ earliest directories are failed submissions, kept as found:
 - `20261027-020651-dc25cd0`: `measurements[].expr` jobs exit 2 with no diagnostic (klayout-tools#4217); the requests use plain `.meas` cards since.
 
 The [December collector-ceiling study](records/20261207-rx-collector-ceiling/record.md) compares both latch edges and clock pairs on the corrected benches.
+
+The R9 return loss record grades the termination + routed pad + CTLE input against R9
+(evidence gate G4, issue #243): SDD11 from a 100 ohm differential port, 27 PVT corners x three
+resistor rows. [R9 return loss](records/20261213-064209-2404b48-r9-sdd11/record.md).
+`pad_ac.sp` is not extended: it is a recorded bench driven by an ideal source, with no port
+and so no reflection coefficient. The SDD11 bench is a new deck with the same network.
+`records/20261213-063645-2404b48-r9-sdd11` is the failed submission just before it, kept as
+found: every corner errored because the pinned klt 0.9.0 client met a 0.10.0 fleet runner
+(`batch_runner_version_mismatch`). The run record was submitted from klt 0.10.0.
 
 `records/20261123-025944-cd608e7-mos` is the MOS-set record (`run_sizing.sh mos`, issue #241), the first that simulates `lvl_cml2cmos`. The HBT records above say the converter is "not simulated"; that statement is superseded for that cell only.
 

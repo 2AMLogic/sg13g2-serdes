@@ -62,7 +62,7 @@ check_json() {
   while IFS= read -r f; do
     n=$((n + 1))
     jq empty "$f" 2>/dev/null || { echo "::error file=$f::invalid JSON"; rc=1; }
-  done < <(git ls-files 'sim/*.json' 'sim/**/*.json' 'manifests/*.json' \
+  done < <(git ls-files 'sim/*.json' 'sim/**/*.json' 'manifests/*.json' 'verification/*.json' \
              reuse.lock.json layout/toolchain.json 2>/dev/null | sort -u)
   echo "json: validated $n file(s)"
   return $rc
@@ -155,9 +155,17 @@ check_harness() {
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
+  echo "harness: verification/test_gen_evidence_map.py"
+  python3 -I verification/test_gen_evidence_map.py || {
+    echo "::error file=verification/test_gen_evidence_map.py::item 8 evidence-map self-test failed" >&2; return 1; }
+  python3 -I verification/gen_evidence_map.py --check || {
+    echo "::error file=verification/evidence-map.md::item 8 evidence map differs from verification/evidence-map.json, or a pinned report is missing or incompatible (regenerate: python3 -I verification/gen_evidence_map.py)" >&2; return 1; }
   echo "harness: sim/rx/tools/test_make_record_mos.py"
   python3 -I sim/rx/tools/test_make_record_mos.py || {
     echo "::error file=sim/rx/tools/test_make_record_mos.py::RX record rendering failed" >&2; return 1; }
+  echo "harness: sim/rx/tools/test_make_record_r9.py"
+  python3 -I sim/rx/tools/test_make_record_r9.py || {
+    echo "::error file=sim/rx/tools/test_make_record_r9.py::R9 record rendering failed" >&2; return 1; }
   echo "harness: sim/tools/test-record-dir.sh"
   bash sim/tools/test-record-dir.sh || {
     echo "::error file=sim/tools/test-record-dir.sh::record-dir reservation self-test failed" >&2; return 1; }
@@ -540,6 +548,62 @@ fresh_analog_top_drc() {
     echo "::error file=$MANIFEST::fresh axis 11: 3.analog must cite $drc with the newest analog top GDS hash"
     return 1
   fi
+  fresh_analog_coverage_readme "$drc"
+}
+
+# Axis 11 (cont.): the three coverage.* lists the **analog** block of
+# layout/README.md quotes must equal the pinned report's, element by element.
+# Fails closed: a missing, duplicated or malformed field, or a missing analog
+# block, is a failure; the digital block is never read for analog values.
+# PDK-free: python3 only.
+fresh_analog_coverage_readme() {
+  python3 -I - layout/README.md "$1" <<'PY'
+import json, re, sys
+readme, rep = sys.argv[1], sys.argv[2]
+rc = 0
+def err(msg):
+    global rc
+    print(f"::error file={readme}::fresh axis 11: {msg}")
+    rc = 1
+try:
+    cov = json.load(open(rep, encoding="utf-8"))["coverage"]
+    lines = open(readme, encoding="utf-8").read().splitlines()
+except (OSError, ValueError, KeyError) as exc:
+    print(f"::error file={readme}::fresh axis 11: cannot read README or {rep} coverage ({exc})")
+    sys.exit(1)
+sec = [i for i, l in enumerate(lines) if l.strip() == "### Coverage, quoted verbatim from each report"]
+if len(sec) != 1:
+    err(f"expected exactly one 'Coverage, quoted verbatim from each report' section, found {len(sec)}")
+    sys.exit(1)
+body = []
+for l in lines[sec[0] + 1:]:
+    if l.startswith("#"):
+        break
+    body.append(l)
+heads = [i for i, l in enumerate(body) if l.strip() == "**analog**"]
+if len(heads) != 1:
+    err(f"expected exactly one '**analog**' block in the coverage section, found {len(heads)}")
+    sys.exit(1)
+block = []
+for l in body[heads[0] + 1:]:
+    if re.match(r"\*\*[^*]+\*\*\s*$", l.strip()):
+        break
+    block.append(l)
+for f in ("layers_in_stream_without_rules", "rules_skipped", "deck_scope"):
+    pat = re.compile(r"^\s*[-*]\s+`coverage\." + f + r"`:\s*`(.*)`\s*$")
+    hits = [m.group(1) for m in map(pat.match, block) if m]
+    if len(hits) != 1:
+        err(f"analog coverage.{f} must appear exactly once in the analog block, found {len(hits)}")
+        continue
+    try:
+        got = json.loads(hits[0])
+    except ValueError:
+        err(f"analog coverage.{f} is not valid JSON")
+        continue
+    if not isinstance(got, list) or got != cov.get(f):
+        err(f"analog coverage.{f} does not match {rep}")
+sys.exit(rc)
+PY
 }
 
 # Axis 12: ROADMAP.md's T1 headline and per-item table must transcribe the

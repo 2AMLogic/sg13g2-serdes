@@ -200,7 +200,28 @@
         "pad_idiff_0p1g_a",
         "pad_idiff_5g_a"
       ],
-      "limitations": "Two-point |Zdiff| with ideal resistors (resistor corners not applied) and PDK clamp diodes. Each pad shunt represents only the routed RX net's quasi-static metal-to-substrate capacitance. The bench omits rail coupling, bondpads and package parasitics. R9 SDD11 remains ungraded."
+      "limitations": "Two-point |Zdiff| with ideal resistors (resistor corners not applied) and PDK clamp diodes. Each pad shunt represents only the routed RX net's quasi-static metal-to-substrate capacitance. The bench omits rail coupling, bondpads and package parasitics. SDD11 is benched by rx-return-loss."
+    },
+    {
+      "id": "rx-return-loss",
+      "partition": "analog",
+      "rows": [
+        "R9"
+      ],
+      "requests": [
+        "sim/rx/r9_sdd11.request.json"
+      ],
+      "description": "RX termination + routed pad + CTLE input from a 100 ohm differential port: SDD11 from 1 MHz to 10 GHz, as a band maximum to 5 GHz (the R9 target, the request's one limit) and to 7.5 GHz (the stretch), and |Zdiff| at 1 MHz, 0.1 GHz and 5 GHz",
+      "corner_set": "3 HBT/CAP/DIO ganged process corners x 1.08/1.2/1.32 V x -40/27/125 C x 3 resistor rows (0.9, 1.0, 1.1 on all four rx_term_pad resistors, a corners.params axis) = 81 corners",
+      "units_per_request": 81,
+      "required_measurements": [
+        "r9_sdd11_5g_db",
+        "r9_sdd11_max_to_5g_db",
+        "r9_sdd11_max_to_7p5g_db",
+        "r9_zdiff_1m_ohm",
+        "r9_zdiff_5g_ohm"
+      ],
+      "limitations": "Simulated, not measured. Same pad model as rx-term-pad: each pad shunt is the routed RX cell's quasi-static metal-to-substrate capacitance (26.284768 fF and 26.064676 fF, layout/analog/pads/records/2026-12-11-t024451-9d0c761), no bondpad, no bondwire or package, and the extraction's coupling to VDD and VSS (11.9 fF and 13.2 fF per leg) is omitted; the clamps are the schematic PDK diode models. The resistors are ideal: the resistor rows are the R9 window (0.9, 1.0, 1.1), not the PDK sheet-resistance corners (cornerRES.lib res_bcs and res_wcs are -14 % and +14 % on rsh_rsil), and the rows sit on the target's +-10 % edges by construction. The CTLE input is at peaking code 0 with its placeholder loads. DC is approximated by 1 MHz (AC-coupled port); SDD11 is not measured below 1 MHz and only the differential reflection is measured. R9 itself stays a proposal until the spec is ratified; the record grades this model against it (newest record: sim/rx/records/20261213-064209-2404b48-r9-sdd11, 81 of 81 corners inside -10 dB to 5 GHz, worst -18.42 dB)"
     },
     {
       "id": "rx-mos-lvl-cml2cmos",

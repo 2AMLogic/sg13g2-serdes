@@ -5,7 +5,9 @@
 # diagnostic (a nonzero exit alone could come from LVS axis 10): a manifest pin
 # moved to an older report on the current assembly; a newer record WITHOUT a
 # tracked drc.json; a newer record whose drc.json still names the old GDS; a
-# bound report with a stale 3.analog pin.
+# bound report with a stale 3.analog pin; README-only edits to the analog
+# coverage disclosure (issue #410): a mismatch per field, a missing line (the
+# digital block must not stand in), a duplicate, malformed JSON.
 # Needs bash, git, jq, sha256sum. Exit 0 = the contract holds.
 set -uo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -51,4 +53,36 @@ jq --arg g "$(sha256sum "$NEW/serdes_analog_top.gds" | cut -d' ' -f1)" --arg p "
   '.file.path = $p | .provenance.input.content_hash = "sha256:" + $g' "$OLD/drc.json" > "$NEW/drc.json"
 git -C "$R" add -A
 expect_red "3.analog must cite" "bound drc.json, stale 3.analog pin"
+# README-only cases (issue #410): restore the pin, drop the synthetic record,
+# then edit only the analog block of layout/README.md.
+git -C "$R" rm -rq --cached "$NEW" 2>/dev/null; rm -rf "$NEW"; git -C "$R" add -A
+fresh
+[ "$RC" = 0 ] || fail "baseline before README cases: fresh exited $RC"
+RD="$R/layout/README.md"
+cp "$RD" "$TMP/readme.md"
+# readme_case <field> <python expr on the analog line `l`> <case>; edits the analog line only
+readme_case() {
+  python3 -I - "$RD" "$1" "$2" <<'PY' || fail "$3: edit"
+import re, sys
+p, f, expr = sys.argv[1:4]
+L = open(p, encoding="utf-8").read().split("\n")
+a = L.index("**analog**")
+i = next(k for k in range(a, len(L)) if L[k].startswith("- `coverage." + f + "`"))
+l = L[i]
+r = eval(expr)
+L[i:i + 1] = [] if r is None else r.split("\n")
+open(p, "w", encoding="utf-8").write("\n".join(L))
+PY
+  git -C "$R" add -A
+  expect_red "analog coverage.$1" "$3"
+  cp "$TMP/readme.md" "$RD"; git -C "$R" add -A
+}
+for f in layers_in_stream_without_rules rules_skipped deck_scope; do
+  readme_case "$f" 'l[:-2] + ", \"9/9\"]`"' "README $f extra element"
+  readme_case "$f" 'None' "README $f missing (digital must not supply it)"
+  readme_case "$f" 'l + "\n" + l' "README $f duplicated"
+  readme_case "$f" 'l.replace("[", "[,", 1)' "README $f malformed JSON"
+done
+readme_case layers_in_stream_without_rules 'l.replace("\"7/21\", \"8/1\"", "\"8/1\", \"7/21\"")' "README order swapped"
+fresh; [ "$RC" = 0 ] || fail "restored README: fresh exited $RC"
 echo "test-analog-top-drc-fresh: ok"

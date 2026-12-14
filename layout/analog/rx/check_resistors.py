@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_rx_cells import CELLS, NETLIST, PDK, parse_subckts
-from layout_common import um
+from layout_common import SG13G2_METALS, um
 from rx_resistors import PAD_REL_TOL, RESISTOR_REL_TOL, physical_resistor
 
 
@@ -62,6 +62,34 @@ def require_distinct_core_nets(ends):
     shared = raw.get("inp", set()) & raw.get("inn", set())
     if shared:
         raise ValueError(f"RX inputs inp and inn are shorted: both extract as {sorted(shared)}")
+
+
+def leaf_stream(layout, name, stream, work):
+    """Expose the assembly's local net names only in the leaf being extracted."""
+    # Deferred: both modules need klayout, and the harness self-test imports
+    # this module without the PDK environment.
+    import klayout.db as kdb
+    from top.gen_analog_top import LOCAL_LABEL, LVS_TEXT
+
+    leaf = layout.cell(name)
+    if leaf is None:
+        raise ValueError(f"{stream}: missing resistor-bearing cell {name}")
+    if leaf.is_top():
+        return stream
+
+    # Substrate-tie cells below the leaf also carry supply labels.
+    hierarchy = [leaf] + [layout.cell(i) for i in leaf.called_cells()]
+    for layer, _ in SG13G2_METALS:
+        local = layout.find_layer(layer, LOCAL_LABEL)
+        if local is None:
+            continue
+        text = layout.layer(layer, LVS_TEXT)
+        for cell in hierarchy:
+            for shape in list(cell.shapes(local).each(kdb.Shapes.STexts)):
+                shape.layer = text
+    path = work / f"{name}.gds"
+    leaf.write(str(path))
+    return path
 
 
 def extract(stream, cell, tech, work):
@@ -123,6 +151,10 @@ def check(stream, scope="core"):
     tolerance = PAD_REL_TOL if pad else RESISTOR_REL_TOL
     netlist = parse_subckts(NETLIST)
     tech = Path(os.environ["PDK_ROOT"]).resolve() / PDK / "libs.tech"
+    import klayout.db as kdb
+
+    layout = kdb.Layout()
+    layout.read(str(stream))
     rows = []
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
@@ -131,7 +163,8 @@ def check(stream, scope="core"):
             if not resistors:
                 continue
             topcell = ASSEMBLY if scope == "assembled-pad" else cell
-            cards = extract(stream, topcell, tech, work)
+            source = stream if topcell == ASSEMBLY else leaf_stream(layout, cell, stream, work)
+            cards = extract(source, topcell, tech, work)
             substrates = set()
             for t in resistors:
                 ref = physical_resistor(t, pad=pad)

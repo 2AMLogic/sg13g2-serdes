@@ -6,6 +6,24 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-11
 
+- **PR #413**: fix(layout): derive TX pad seam resistors from schematic cards
+- **PR #408**: fix(layout): size RX pad resistors from their schematic targets
+- **PR #407**: fix(layout): preserve assembly port names in strict foundry LVS
+- **PR #406**: fix(lvs): replay analog signoff with physical core reference cards
+- **PR #403**: fix(ci): axis 10 diagnostics and axis 13 stream_readable hash
+- **PR #401**: docs(lvs): verify merged-label groups on rebuilt analog top
+- **PR #400**: ci: bind ROADMAP T1 table to the signoff record
+- **PR #395**: fix(ci): bind analog layout evidence to the newest top GDS
+- **PR #392**: fix(ci): bind analog top DRC evidence to the newest routed record
+- **PR #390**: docs(layout): trace merged-label groups in routed analog top LVS
+- **Issue #409** (closed): tx: draw the pad_esd seam resistors from their schematic cards instead of generator literals
+- **Issue #405** (closed): Preserve assembly port names under strict foundry LVS
+- **Issue #404** (closed): Size the four RX pad resistors against their schematic targets
+- **Issue #402** (closed): check-ci: fresh axis 13 polish — axis 10 diagnostics suppressed, stderr leak, stream_readable hash unchecked
+- **Issue #394** (closed): manifests: 2.analog attests a superseded analog top record and no fresh axis binds it to the newest
+- **Issue #393** (closed): manifests: nothing binds ROADMAP.md's T1 table to the signoff record it claims to transcribe
+- **Issue #389** (closed): manifests: 3.analog cites a pre-routing DRC record and no fresh axis binds it to the newest analog top
+- **Issue #388** (closed): Trace and correct merged supply, signal and clock nets in routed analog LVS
 - **PR #391**: fix(layout): restore PMOS implants and verify all 30 routed devices
 - **PR #387**: fix(layout): size and verify routed RX core resistors
 - **PR #385**: test(layout): record foundry LVS on the routed analog partition
