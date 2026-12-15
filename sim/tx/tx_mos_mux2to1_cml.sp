@@ -67,6 +67,7 @@ XRsb sb vss vss rsil w=8u l=68.57u m=1 b=0
 XRSm vdd vlm vss rsil w=8u l=9.143u m=1 b=0
 XRLp vlm outp vss rsil w=8u l=114.3u m=1 b=0
 XRLn vlm outn vss rsil w=8u l=114.3u m=1 b=0
+XCvlm vlm vss cap_cmim w=58u l=58u m=1
 .ends
 
 Vckp ckp 0 pulse(0.4 0.8 0 20p 20p 80p 2e-10)
