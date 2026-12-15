@@ -108,6 +108,8 @@ else
         --report-out "${OUT}/${tag}.report.json" "${tag}.request.json" \
         >/dev/null 2>"${OUT}/${tag}.stderr.txt" )
     e=$?
+    # the client's diagnostic log names the checkout root; records carry it as <repo>
+    sed -i "s#${REPO_DIR}#<repo>#g" "${OUT}/${tag}.stderr.txt"
     echo "${tag} exit=${e}" | tee -a "${OUT}/exit-codes.txt"
     # exit 3 = a declared limit failed: the report is still complete evidence
     [[ ${e} -eq 0 || ${e} -eq 3 ]] || r=1

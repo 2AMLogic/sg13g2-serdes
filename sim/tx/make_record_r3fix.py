@@ -62,8 +62,12 @@ try:
     members = env["requests"]
     vers = set()
     for m in members:
-        if m.get("report") and pathlib.Path(m["report"]).exists():
-            rem = json.loads(pathlib.Path(m["report"]).read_text())["environment"].get("remote") or {}
+        # split_batch_set.py has already copied each member report beside its request
+        req = pathlib.Path(m["request"])          # submitted by sim/tx-relative path
+        req = req if req.is_absolute() else tx / req
+        rep = req.parent / (req.name[: -len(".request.json")] + ".report.json")
+        if m.get("report") and rep.exists():
+            rem = json.loads(rep.read_text())["environment"].get("remote") or {}
             vers.add((rem.get("client_klt_version", "?"), rem.get("runner_klt_version", "?")))
     vers = sorted(vers)
     jobs = [j for m in members for j in m.get("job_ids", [])]
@@ -86,6 +90,10 @@ L = [f"# mux2to1_cml R3 correction record {out.name}", "",
      "(issue #339), each at the three recorded solver settings, both cells run on the batch fleet "
      "in one set. No `spec/` row is graded and nothing in `spec/` or `design/` changes here.", "",
      *rc.pins_header(pdk, tool),
+     "- submitting client: klt 0.10.0 (`klt_signoff_install` in layout/toolchain.json, run through a "
+     "throwaway `uvx` environment as `run_sizing.sh` KLT_SIM_CLIENT). The fleet runner moved to 0.10.0 "
+     "and refuses the `klt_install` 0.9.0 client with `batch_runner_version_mismatch`; the pin bump is "
+     "a separate change.",
      f"- corrected deck: `design/tx/netlists/mux2to1_cml.spice` sha256 "
      f"`{sha(repo / 'design' / 'tx' / 'netlists' / 'mux2to1_cml.spice')}` inlined by `mux_r3_swing.py` "
      "from the working tree into `corrected/<case>.sp`",
@@ -211,9 +219,9 @@ elif worst_v >= CEIL:
     concl = (f"OPEN: the highest corrected reading is {mv(worst_v)} mV (`{worst_n[-4:]}`, "
              f"{worst_u['p']} {worst_u['t']} C {worst_u['s']} mVpp, {worst_u['setting']}), at or above the ceiling")
 else:
-    concl = (f"both corrected collectors stay under 1.32 V at every recorded sample and setting: the "
-             f"highest reading is **{mv(worst_v)} mV** (`{worst_n[-4:]}`, {worst_u['p']} {worst_u['t']} C "
-             f"{worst_u['s']} mVpp, {worst_u['setting']} setting), **{signed_mv(worst_v)} mV** against the "
+    concl = (f"Both corrected collectors stay under 1.32 V at every recorded sample and setting. The "
+             f"highest reading is {mv(worst_v)} mV (`{worst_n[-4:]}`, {worst_u['p']} {worst_u['t']} C "
+             f"{worst_u['s']} mVpp, {worst_u['setting']} setting), {signed_mv(worst_v)} mV against the "
              f"ceiling, against {signed_mv(max(vals(worst_u['b'][1])))} mV on the baseline at the same sample "
              "and setting.")
 L += ["### Conclusion", "", f"- **{concl}**", ""]
@@ -250,8 +258,10 @@ L += ["## What was corrected and what it costs", "",
       "python3 -I sim/tx/mux_r3_swing.py \"$scratch\" ss_wcs -40 300 fine",
       "klt sim --backend batch --wait-for-capacity 600 --report-out \"$scratch/replay.json\" \\",
       "  \"$scratch/ss_wcs_-40C_300mV_fine.request.json\"",
-      "python3 -I sim/tx/mux_r3_swing.py \"$scratch/old\" --netlists sim/tx/records/"
+      "python3 -I sim/tx/mux_r3_swing.py \"$scratch/old\" ss_wcs -40 300 fine --netlists sim/tx/records/"
       + out.name + "/baseline-netlists",
+      "klt sim --backend batch --wait-for-capacity 600 --report-out \"$scratch/old-replay.json\" \\",
+      "  \"$scratch/old/ss_wcs_-40C_300mV_fine.request.json\"",
       "```", "",
       "The corrected replay is expected to exit 0 and the baseline replay 3 (R3 fail). Each row "
       "of the tables names its request by process, temperature, drive and setting.", ""]
