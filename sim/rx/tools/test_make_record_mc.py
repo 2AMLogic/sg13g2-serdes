@@ -73,10 +73,52 @@ def report(names, corners, samples, status_of, value_of):
             "measurements": meas, "corners": units, "environment": env, "provenance": {}}
 
 
+LATCH_NAMES = sum(LATCH_VC.values(), []) + ["latch_input_cm_v", "latch_t_regen_up_lo", "latch_t_regen_up",
+                                            "latch_t_regen_dn", "latch_xl_qs1_vce_max", "latch_xl_qh1_vbe_rev_max"]
+CTLE_NAMES = CTLE_VC + ["ctle_hi_c7_xdh7_q1_vce_max", "ctle_hi_c7_xdh7_q1_vbe_rev_max"]
+
+
+def render(lat, ctl):
+    """Run the renderer on two reports; return (record text, summary)."""
+    with tempfile.TemporaryDirectory() as scratch:
+        d = Path(scratch)
+        (d / "latch_regen_mc.report.json").write_text(json.dumps(lat))
+        (d / "ctle_tran_mc.report.json").write_text(json.dumps(ctl))
+        subprocess.run([sys.executable, "-I", str(TOOLS / "make_record_mc.py"), str(d)],
+                       check=True, stdout=subprocess.DEVNULL)
+        return (d / "record.md").read_text(), json.loads((d / "r3-mc-summary.json").read_text())
+
+
+def bullet(text, start):
+    """The verdict bullet that begins with `start`."""
+    return next(line for line in text.splitlines() if line.startswith(start))
+
+
 class RecordTest(unittest.TestCase):
+    def test_ctle_exceedance_is_not_reported_as_a_pass(self):
+        # One converged sample has a collector at 1.325 V: the verdict derives from it.
+        ctl = report(CTLE_NAMES, CTLE_CORNERS, 6, lambda c, k: "pass",
+                     lambda n, c, k: 1.325 if (k == 0 and n == CTLE_VC[0]) else 1.3167)
+        lat = report(LATCH_NAMES, LATCH_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.2)
+        text, summary = render(lat, ctl)
+        line = bullet(text, "- **Driven CTLE")
+        self.assertIn("R3 is not met", line)
+        self.assertNotIn("holds", line)
+        self.assertIn("10 of 12 converged samples", line)     # 2 of 12: one per corner
+        self.assertNotIn("12 of 12", line)
+        self.assertEqual(summary["coverage"]["ctle_samples_over_1p32"], 2)
+
+    def test_clean_latch_is_not_reported_as_a_failure(self):
+        lat = report(LATCH_NAMES, LATCH_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.2)
+        ctl = report(CTLE_NAMES, CTLE_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.3167)
+        text, summary = render(lat, ctl)
+        self.assertIn("- **Latch: R3 holds at every corner that simulated.**", text)
+        self.assertNotIn("Latch: R3 is not met", text)
+        self.assertIn("R3 holds on the resistor axis", bullet(text, "- **Driven CTLE"))
+        self.assertEqual(summary["coverage"]["latch_violating_corners"], [])
+
     def test_renders_verdict_tables_and_summary(self):
-        latch_names = sum(LATCH_VC.values(), []) + ["latch_input_cm_v", "latch_t_regen_up_lo", "latch_t_regen_up",
-                                                     "latch_t_regen_dn", "latch_xl_qs1_vce_max", "latch_xl_qh1_vbe_rev_max"]
+        latch_names = LATCH_NAMES
 
         def latch_status(cid, k):
             if cid == "hbt_typ/1.320V/-40C" or (cid == "hbt_wcs/1.320V/-40C" and k == 0):
@@ -96,18 +138,13 @@ class RecordTest(unittest.TestCase):
                 return 25e-12
             return 1.2
 
-        ctle_names = CTLE_VC + ["ctle_hi_c7_xdh7_q1_vce_max", "ctle_hi_c7_xdh7_q1_vbe_rev_max"]
+        ctle_names = CTLE_NAMES
         lat = report(latch_names, LATCH_CORNERS, 3, latch_status, latch_value)
         ctl = report(ctle_names, CTLE_CORNERS, 3,
                      lambda c, k: "error" if c == "hbt_bcs/1.320V/125C" else "pass", lambda n, c, k: 1.3167)
-        with tempfile.TemporaryDirectory() as scratch:
-            d = Path(scratch)
-            (d / "latch_regen_mc.report.json").write_text(json.dumps(lat))
-            (d / "ctle_tran_mc.report.json").write_text(json.dumps(ctl))
-            subprocess.run([sys.executable, "-I", str(TOOLS / "make_record_mc.py"), str(d)],
-                           check=True, stdout=subprocess.DEVNULL)
-            text = (d / "record.md").read_text()
-            summary = json.loads((d / "r3-mc-summary.json").read_text())
+        text, summary = render(lat, ctl)
+        self.assertIn("Latch: R3 is not met", text)
+        self.assertIn("**Latch coverage is incomplete**: no converged sample at hbt_typ/1.320V/-40C", text)
         self.assertIn("**1 of 3 samples exceed 1.320 V**", text)
         self.assertIn("mean + 3 sigma is **1.32", text)
         self.assertIn("| 0/18 | not simulated (0/12) / n/s | not simulated (0/12) / n/s |", text)

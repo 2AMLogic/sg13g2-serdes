@@ -1,4 +1,19 @@
 {
+  "coverage": {
+    "clock_corners_without_samples": [
+      "hbt_typ/1.320V/-40C",
+      "hbt_bcs/1.320V/-40C"
+    ],
+    "ctle_converged_samples": 898,
+    "ctle_samples_over_1p32": 0,
+    "latch_corners_without_samples": [
+      "hbt_typ/1.320V/-40C",
+      "hbt_bcs/1.320V/-40C"
+    ],
+    "latch_violating_corners": [
+      "hbt_bcs/1.320V/125C"
+    ]
+  },
   "ctle": {
     "Reverse Vbe (signed)": {
       "device": "ctle_hi_c4_xdh4_sna2_vbe_rev_max",

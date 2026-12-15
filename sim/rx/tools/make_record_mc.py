@@ -103,6 +103,16 @@ def regeneration_misses(report, measurements):
     return misses
 
 
+def abort_codes(report):
+    """'code xN, ...' over the errored samples' non-measurement diagnostics, or ''."""
+    n = {}
+    for c in report["corners"]:
+        if c["status"] == "error":
+            for code in {d.get("code") for d in c.get("diagnostics") or []} - {"measurement", None}:
+                n[code] = n.get(code, 0) + 1
+    return ", ".join("`%s` x%d" % kv for kv in sorted(n.items()))
+
+
 def f(v, fmt="%.5f"):
     return "n/s" if v is None else fmt % v
 
@@ -150,48 +160,87 @@ def main(argv):
          "coefficient the ideal `res` lines of the 27-corner study had none of. HBT, CAP and DIO sections "
          "stay plain: HBT mismatch is **not** in this campaign. [Design decision](../../../../spec/decisions/DR-018-rx-collector-ceiling-at-plus-10pct-supply.md)", "",
          "## Verdict", ""]
-    # driven CTLE: binding device and corner of the largest mean + 3 sigma
+    # ---- driven CTLE: every verdict below is derived from the samples
     ccorners = [x["corner_id"] for x in ms_c["ctle_hi_c7_xdh7_q1_vc_max"]["monte_carlo"]["by_corner"]]
-    crows = [(window(m["monte_carlo"]["by_corner"][i]) or -9, m["name"], cid)
-             for m in ctl["measurements"] if m["name"].endswith("_vc_max") for i, cid in enumerate(ccorners)]
-    chi, cdev, ccid = max(crows)
-    cworst = over_limit(ctl, "", "_vc_max", VC_MAX)[1]
+    cwin = [(w, m["name"], cid)
+            for m in ctl["measurements"] if m["name"].endswith("_vc_max")
+            for i, cid in enumerate(ccorners)
+            if (w := window(m["monte_carlo"]["by_corner"][i])) is not None]
+    chi, cdev, ccid = max(cwin) if cwin else (None, None, None)
+    c_over_by_corner, cworst = over_limit(ctl, "", "_vc_max", VC_MAX)
+    c_over = sum(c_over_by_corner.values())          # samples with at least one collector over
+    c_valid = sum(1 for c in ctl["corners"] if c["status"] != "error")
+    c_empty = [cid for i, cid in enumerate(ccorners)
+               if all(window(m["monte_carlo"]["by_corner"][i]) is None
+                      for m in ctl["measurements"] if m["name"].endswith("_vc_max"))]
     # ---- latch and clock buffer
     corners = [b["corner_id"] for b in ms_l["latch_xl_qs1_vc_max"]["monte_carlo"]["by_corner"]]
     lat_over = over_limit(lat, "latch_xl_", "_vc_max", VC_MAX)
+    clk_over = over_limit(lat, "clk_xclk_", "_vc_max", VC_MAX)
     errs = errors_by_corner(lat)
-    cold_full_supply = [cid for cid in corners if cid.endswith("/1.320V/-40C")]
-    clock_hi, clock_stage, clock_row = max(
-        ((w, stage, row)
-         for stage in (1, 2) for name in FAMILIES[f"clk{stage}"]
-         for row in ms_l[name]["monte_carlo"]["by_corner"]
-         if (w := window(row)) is not None),
-        key=lambda item: item[0],
-    )
+    fam = [family_corner(ms_l, FAMILIES["latch"], i) for i in range(len(corners))]
+    c1s = [family_corner(ms_l, FAMILIES["clk1"], i) for i in range(len(corners))]
+    c2s = [family_corner(ms_l, FAMILIES["clk2"], i) for i in range(len(corners))]
+    violating = [cid for i, cid in enumerate(corners)
+                 if lat_over[0].get(cid) or (fam[i][0] is not None and fam[i][0] > VC_MAX)]
+    lat_uncovered = [cid for i, cid in enumerate(corners) if fam[i][4] == 0]
+    pool = [i for i, cid in enumerate(corners) if cid in violating] or [i for i in range(len(corners)) if fam[i][0] is not None]
+    bi = max(pool, key=lambda i: fam[i][0] if fam[i][0] is not None else -9) if pool else 0
+    bcid, bdev = corners[bi], fam[bi][1] or "latch_xl_qs1_vc_max"
+    b = ms_l[bdev]["monte_carlo"]["by_corner"][bi]
+    clock_rows = [(w, stage, row)
+                  for stage in (1, 2) for name in FAMILIES[f"clk{stage}"]
+                  for row in ms_l[name]["monte_carlo"]["by_corner"]
+                  if (w := window(row)) is not None]
+    clock_hi, clock_stage, clock_row = max(clock_rows, key=lambda item: item[0]) if clock_rows else (None, None, None)
+    clk_uncovered = [cid for i, cid in enumerate(corners) if c1s[i][4] == 0 or c2s[i][4] == 0]
+    clk_shortfall = []     # the ideal study's binding corners and how many samples converged there
+    for stage, cid, rows in ((1, "hbt_wcs/1.320V/-40C", c1s), (2, "hbt_bcs/1.320V/-40C", c2s)):
+        if cid in corners:
+            clk_shortfall.append((stage, cid, rows[corners.index(cid)][4] // len(FAMILIES[f"clk{stage}"]), mc["n"]))
     regen_misses = regeneration_misses(lat, ms_l)
-    bcs_i = corners.index("hbt_bcs/1.320V/125C")
-    b = ms_l["latch_xl_qs1_vc_max"]["monte_carlo"]["by_corner"][bcs_i]
-    L += ["- **Latch: R3 is not met at its binding corner on the implemented resistors.** At "
-          "hbt_bcs/1.320 V/125 C `latch_xl_qs1_vc_max` (the `qn` node) has mean %.5f V, sigma %.2f mV, max "
-          "%.5f V over %d samples; **%d of %d samples exceed 1.320 V** (`qs1` and `qh1` share the `qn` node), and mean + 3 sigma is **%.5f V** "
-          "(%.2f mV over the ceiling). The ideal-resistor study recorded %.5f V here (9.24 mV margin). The "
-          "per-resistor mismatch contributes a sigma of under 1 mV; most of the loss is systematic: the "
-          "physical models move the mean by %+.2f mV." %
-          (b["mean"], b["stddev"] * 1e3, b["max"], b["n"], lat_over[0].get("hbt_bcs/1.320V/125C", 0), b["n"], window(b), (window(b) - VC_MAX) * 1e3, IDEAL["latch"], (b["mean"] - IDEAL["latch"]) * 1e3),
-          "- **Latch at the other 1.320 V corners that simulated**: mean + 3 sigma stays under 1.320 V "
-          "(hbt_typ/125 C %.5f V, hbt_wcs/125 C %.5f V; 27 C corners at most %.5f V)." % (
-              window(ms_l["latch_xl_qs1_vc_max"]["monte_carlo"]["by_corner"][corners.index("hbt_typ/1.320V/125C")]),
-              window(ms_l["latch_xl_qs1_vc_max"]["monte_carlo"]["by_corner"][corners.index("hbt_wcs/1.320V/125C")]),
-              max(window(ms_l["latch_xl_qs1_vc_max"]["monte_carlo"]["by_corner"][corners.index(c)])
-                  for c in corners if c.endswith("/27C") and "1.320V" in c)),
-          "- **Clock buffer: bounded only at 27 C and 125 C.** At 1.320 V / -40 C, ngspice aborted "
-          "in %d of %d samples (`timestep_too_small` at start-up, with `singular_matrix` at an `r3_cmc` `dt` node), "
-          "including %d of %d at hbt_wcs. The stage 1 and 2 margins at their ideal-study binding corners "
-          "(hbt_wcs/-40 C and hbt_bcs/-40 C, respectively) are **still unbounded**. Across corners with "
-          "converged samples, the largest mean + 3 sigma is %.5f V (stage %d, %s, %d samples)." % (
-              sum(errs.get(cid, 0) for cid in cold_full_supply), len(cold_full_supply) * mc["n"],
-              errs.get("hbt_wcs/1.320V/-40C", 0), mc["n"],
-              clock_hi, clock_stage, clock_row["corner_id"], clock_row["n"])]
+    summary["coverage"] = {"latch_corners_without_samples": lat_uncovered,
+                           "clock_corners_without_samples": clk_uncovered,
+                           "latch_violating_corners": violating, "ctle_samples_over_1p32": c_over,
+                           "ctle_converged_samples": c_valid}
+    if not pool or fam[bi][0] is None:
+        L.append("- **Latch: insufficient coverage.** No corner produced a converged sample, so R3 is not "
+                 "assessed for the latch.")
+    elif violating:
+        L.append("- **Latch: R3 is not met on the implemented resistors** at %d corner(s): %s. The binding corner "
+                 "is %s: `%s` has mean %.5f V, sigma %s mV, max %.5f V over %d samples; **%d of %d samples exceed "
+                 "1.320 V**, and mean + 3 sigma is **%.5f V** (%.2f mV margin to the ceiling).%s" % (
+                     len(violating), ", ".join(violating), bcid, bdev, b["mean"], mv(b["stddev"]), b["max"], b["n"],
+                     lat_over[0].get(bcid, 0), b["n"], fam[bi][0], (VC_MAX - fam[bi][0]) * 1e3,
+                     (" The ideal-resistor study recorded %.5f V here (9.24 mV margin); the mean moved %+.2f mV." %
+                      (IDEAL["latch"], (b["mean"] - IDEAL["latch"]) * 1e3)) if bcid == "hbt_bcs/1.320V/125C" else ""))
+        rest = [(fam[i][0], cid) for i, cid in enumerate(corners) if cid not in violating and fam[i][0] is not None]
+        if rest:
+            top = max(rest)
+            L.append("- **Latch at the other corners that simulated**: no sample over 1.320 V; the largest "
+                     "mean + 3 sigma is %.5f V (%s)." % top)
+    else:
+        L.append("- **Latch: R3 holds at every corner that simulated.** No sample exceeds 1.320 V; the largest "
+                 "mean + 3 sigma is %.5f V (%s, `%s`, %.2f mV margin) and the largest sample %.5f V." % (
+                     fam[bi][0], bcid, bdev, (VC_MAX - fam[bi][0]) * 1e3, max(x[2] for x in fam if x[2] is not None)))
+    if lat_uncovered:
+        L.append("- **Latch coverage is incomplete**: no converged sample at %s, so the margin there is "
+                 "unbounded." % ", ".join(lat_uncovered))
+    if clock_hi is None:
+        L.append("- **Clock buffer: insufficient coverage.** No corner produced a converged sample.")
+    else:
+        clk_bad = clock_hi > VC_MAX or bool(clk_over[0])
+        clk_part = bool(clk_uncovered) or any(errs.get(cid) for cid in corners)
+        L.append("- **Clock buffer: %s.** %d of %d samples aborted in ngspice (%s)%s%s Across corners with converged "
+                 "samples, the largest mean + 3 sigma is %.5f V (stage %d, %s, %d samples)." % (
+                     "R3 is not met" if clk_bad else ("bounded only where samples converged" if clk_part else "R3 holds"),
+                     sum(errs.values()), len(corners) * mc["n"], abort_codes(lat) or "no diagnostic code",
+                     "; no converged sample at %s." % ", ".join(clk_uncovered) if clk_uncovered else ".",
+                     " Converged samples at the ideal study's binding corners: %s%s" % (
+                         ", ".join("stage %d %s: %d of %d" % s for s in clk_shortfall),
+                         "; these margins are **still unbounded**." if any(s[2] < s[3] for s in clk_shortfall) else ".")
+                     if clk_shortfall else "",
+                     clock_hi, clock_stage, clock_row["corner_id"], clock_row["n"]))
     if regen_misses:
         groups = [
             "%d at %s (up to %.3f ps)" % (len({row[0] for row in rows}), cid, max(row[2] for row in rows))
@@ -200,15 +249,33 @@ def main(argv):
         total = len({row[0] for rows in regen_misses.values() for row in rows})
         L.append("- **Latch regeneration missed the 100 ps decision-level limit in %d samples.** %s. "
                  "[Sample timings](#regeneration)" % (total, ", and ".join(groups)))
-    L += [
-          "- **Driven CTLE at +10 %% supply: R3 holds on the resistor axis.** %d of %d samples keep every "
-          "collector at or under 1.320 V; the worst is %.5f V (%s), and the largest mean + 3 sigma is %.5f V "
-          "at %s (`%s`, %.2f mV margin). The ideal-resistor study recorded %.5f V (5.49 mV margin). The "
-          "rail-returned 60 ohm loads are left as they are on this evidence; HBT mismatch is not covered, "
-          "and the margin is 3 mV." % (
-              sum(1 for c in ctl["corners"] if c["status"] != "error"), ctl["corner_count"],
-              cworst[0], cworst[2], chi, ccid, cdev, (VC_MAX - chi) * 1e3, IDEAL["ctle"]),
-          "- **Vce and reverse Vbe**: no sample approaches either limit (tables below).", ""]
+    if chi is None or c_valid == 0:
+        L.append("- **Driven CTLE at +10 %% supply: insufficient coverage.** %d of %d samples converged and none "
+                 "gives a 3-sigma window, so R3 is not assessed." % (c_valid, ctl["corner_count"]))
+    else:
+        c_ok = c_over == 0 and chi <= VC_MAX
+        L.append("- **Driven CTLE at +10 %% supply: R3 %s on the resistor axis.** %d of %d converged samples keep "
+                 "every collector at or under 1.320 V; the worst is %.5f V (%s), and the largest mean + 3 sigma is "
+                 "%.5f V at %s (`%s`, %.2f mV margin to the ceiling). The ideal-resistor study recorded %.5f V "
+                 "(5.49 mV margin). %s%s" % (
+                     "holds" if c_ok else "is not met", c_valid - c_over, c_valid,
+                     cworst[0], cworst[2], chi, ccid, cdev, (VC_MAX - chi) * 1e3, IDEAL["ctle"],
+                     "The rail-returned 60 ohm loads are left as they are on this evidence; HBT mismatch is not "
+                     "covered, and the margin is %.2f mV." % ((VC_MAX - chi) * 1e3) if c_ok else
+                     "The load return needs operator disposition; R3 is not relaxed.",
+                     " %d of %d samples aborted and are not counted%s." % (
+                         ctl["corner_count"] - c_valid, ctl["corner_count"],
+                         "; no converged sample at %s" % ", ".join(c_empty) if c_empty else "")
+                     if c_valid < ctl["corner_count"] else ""))
+    vce_w = max((m["monte_carlo"]["max"] for r in (lat, ctl) for m in r["measurements"]
+                 if m["name"].endswith("_vce_max") and m["monte_carlo"]["max"] is not None), default=None)
+    vbe_w = max((m["monte_carlo"]["max"] for r in (lat, ctl) for m in r["measurements"]
+                 if m["name"].endswith("_vbe_rev_max") and m["monte_carlo"]["max"] is not None), default=None)
+    L += ["- **Vce and reverse Vbe**: %s (tables below)." % (
+        "no converged sample" if vce_w is None or vbe_w is None else
+        "%s: worst Vce %.5f V (limit %.1f V), worst reverse Vbe %.5f V (limit %.1f V)" % (
+            "a limit is exceeded" if vce_w > VCE_MAX or vbe_w > VBE_REV else "no sample exceeds either limit",
+            vce_w, VCE_MAX, vbe_w, VBE_REV)), ""]
     L += ["## Provenance", "",
           "| | `latch_regen_mc` | `ctle_tran_mc` |", "|---|---|---|"]
     pl, pc = summary["provenance"]["latch_regen_mc"], summary["provenance"]["ctle_tran_mc"]
@@ -218,18 +285,16 @@ def main(argv):
                        ("osdi_sha", "r3_cmc.osdi sha256 (runner)"), ("netlist_sha", "netlist content hash")):
         L.append("| %s | %s | %s |" % (label, pl.get(key), pc.get(key)))
     L += ["", "Both runs: %d samples per corner, seed %d, `vary: mismatch`, `seed_scope: point`, quantiles %s; "
-          "`r3_cmc.osdi` runner-resolved from the fleet image; the staged model libraries include "
-          "`resistors_mod_mismatch.lib` (sha256 `f0aa7d90...`). Bench commit `365d48c` (generator "
-          "`sim/rx/tools/gen_requests.py`); decks and requests `sim/rx/latch_regen_mc.sp` / `ctle_tran_mc.sp`."
+          "generator `sim/rx/tools/gen_requests.py`; decks and requests `sim/rx/latch_regen_mc.sp` / "
+          "`ctle_tran_mc.sp`. Model library hashes and the bench commit are in the per-run provenance of the "
+          "raw reports (`r3-mc-summary.json`)."
           % (mc["n"], mc["seed"], mc["quantiles"]), "",
           "`klt`'s `family_mismatch` report classifies the `rsil`/`rppd` X-calls as `other` (`active: null`): "
           "it has no curated entry for the sg13g2 resistor subcircuits. That the resistor mismatch was sampled "
-          "is shown by the data: every stress row has a non-zero per-corner `stddev` (for example %.2f mV on "
-          "`latch_xl_qs1_vc_max` at hbt_bcs/1.320 V/125 C) while the HBT and CAP sections are plain. The "
-          "two-sample debug probe on this host (1 corner, `--backend local`) moved `latch_xl_qs1_vc_max` by "
-          "6.5 mV between samples under the same sections. "
+          "is shown by the data: the stress rows have a non-zero per-corner `stddev` (for example %s mV on "
+          "`%s` at %s) while the HBT and CAP sections are plain. "
           "[Upstream `family_mismatch` issue](https://github.com/2AMLogic/klayout-tools/issues/9479)"
-          % (b["stddev"] * 1e3), "",
+          % (mv(b["stddev"]), bdev, bcid), "",
           "## Latch and clock buffer: `latch_regen_mc`, 27 corners x %d samples" % mc["n"], "",
           "Status `%s`: %d units, %d pass, %d fail, %d errored. Mean, sigma, mean + 3 sigma and max are over the "
           "valid samples of each corner; a device family's row is its worst device. n/err counts device-rows "
@@ -254,7 +319,8 @@ def main(argv):
     L += ["", "`not simulated (n/err)`: every sample of that corner aborted in ngspice before producing a "
           "measurement (`timestep_too_small`; `singular_matrix` naming an `r3_cmc` `dt` node, for example "
           "`xclk.xrlq1b.dt`), independent of the sample, so it is a property of the physical-resistor deck "
-          "at that corner, not of a draw. The 1.080 V and 1.200 V rows all simulated and sit under 1.20 V.", "",
+          "at that corner, not of a draw. Aborted samples in this run: %d of %d (%s)." % (
+              sum(errs.values()), lat["corner_count"], abort_codes(lat) or "no diagnostic code"), "",
           "### Latch input common mode", "",
           "The latch bench takes its data common mode from a quiescent code-7 CTLE in the same deck, so the "
           "CTLE's physical resistors move it too. At 125 C the `rsil` temperature coefficient (3100 ppm/C) "
@@ -292,11 +358,13 @@ def main(argv):
             for sample, name, time, margin in rows:
                 L.append("| %s | `%s` | %.3f | %.3f |" % (sample, name, time, margin))
         L.append("")
+    c_err_ids = [c["corner_id"] for c in ctl["corners"] if c["status"] == "error"]
     L += ["## Driven CTLE at +10 %% supply: `ctle_tran_mc`, the 1.320 V row x %d samples" % mc["n"], "",
-          "Status `%s`: %d units, %d pass, %d fail, %d errored (two `timestep_too_small` aborts at 125 C: "
-          "hbt_typ/125C/mc12, hbt_bcs/125C/mc72). Where the 3-sigma window is available, the binding copy "
-          "is `hi_c7` (800 mVppd, code 7), as in the ideal-resistor study."
-          % (ctl["status"], ctl["corner_count"], ctl["passed"], ctl["failed"], ctl["errored"]), "",
+          "Status `%s`: %d units, %d pass, %d fail, %d errored%s. The binding copy in each row is the "
+          "device with the largest mean + 3 sigma."
+          % (ctl["status"], ctl["corner_count"], ctl["passed"], ctl["failed"], ctl["errored"],
+             " (%s%s)" % (", ".join(c_err_ids[:8]) + (" and %d more" % (len(c_err_ids) - 8) if len(c_err_ids) > 8 else ""),
+                          "; " + abort_codes(ctl) if abort_codes(ctl) else "") if c_err_ids else ""), "",
           "| Corner | Binding device | Mean (V) | sigma (mV) | mean+3sigma (V) | Margin at 3 sigma (mV) | Max (V) | n/err |",
           "|---|---|---:|---:|---:|---:|---:|---:|"]
     for i, cid in enumerate(ccorners):
@@ -319,24 +387,26 @@ def main(argv):
     L += ["", "## Limits of this record", "",
           "- HBT, capacitor and diode mismatch are not varied; a resistor-only bound, one axis of the PVT-full "
           "definition. Extracted resistor parasitics and the leaf's `vss` strap impedance are not in the deck.",
-          "- Incomplete convergence at the -40 C binding corners (above) means the "
-          "clock-buffer stage margins stay unbounded and the latch margin at hbt_bcs/-40 C is unbounded.",
+          "- Convergence: %s %s" % (
+              "The clock-buffer stage margins at the corners without a converged sample (%s) are unbounded." %
+              ", ".join(clk_uncovered) if clk_uncovered else "Every corner has converged clock-buffer samples.",
+              "The latch has no converged sample at %s, so its margin there is unbounded." % ", ".join(lat_uncovered)
+              if lat_uncovered else "Every corner has converged latch samples."),
           "- 100 samples per corner: a 3 sigma window estimated from 100 draws, not a tail probability. The "
-          "three over-limit latch samples are a 3 % count at one corner, not a predicted defect rate.",
+          "%d latch samples over 1.320 V across %d corner(s) are sample counts, not a predicted defect rate." % (
+              sum(lat_over[0].values()), len(lat_over[0])),
           "- The latch bench keeps every limit of the ideal-resistor study: one latch, ideal clock, CTLE common "
           "mode, 20 fF per clock output, unloaded latch outputs. R3 is unchanged and not relaxed.",
-          "- The driven CTLE holds by 3 mV at 3 sigma on the resistor axis alone; with HBT mismatch unbuilt, "
-          "this is not a closure of R3 for the stage.", "",
+          "- The driven CTLE margin at 3 sigma (%s mV) is on the resistor axis alone; with HBT mismatch unbuilt, "
+          "this is not a closure of R3 for the stage." % (mv(VC_MAX - chi) if chi is not None else "n/s"), "",
           "## Reproduction", "",
           "```sh", "source scripts/env.sh && sim/rx/run_sizing.sh mc", "```", "",
-          "Archives: `reports.tar.gz` holds both raw `klt` reports (every sample's measurements) and the latch "
-          "run's `batch-complete.json` (its 47 fleet jobs); `r3-mc-summary.json` is the per-corner statistics "
-          "rendered above. The latch run's first client was killed at its tool timeout after launching 37 of "
-          "47 shards; `klt sim --resume` collected those and launched the other 10, so the report is one "
-          "resume (`--resume` is refused a changed fingerprint, the request and decks are the committed ones). "
-          "`exit-codes.txt` keeps all three client exits; both final reports are `status: error` because "
-          "units errored, which `run_sizing.sh mc` records as found (it runs the two requests in sequence, "
-          "so the directory lock that refused the first latch submit here cannot arise).", ""]
+          "`run_sizing.sh mc` writes into this directory both raw `klt` reports (`latch_regen_mc.report.json`, "
+          "`ctle_tran_mc.report.json`: every sample's measurements), each client's stderr and `exit-codes.txt`; "
+          "`r3-mc-summary.json` is the per-corner statistics rendered above. Report status: latch `%s`, CTLE `%s` "
+          "(`status: error` when units errored, which `run_sizing.sh` records as found)." % (lat["status"], ctl["status"]), ""]
+    if os.path.exists(os.path.join(d, "campaign-notes.md")):
+        L += ["Campaign history of this record (resume, archive, probes): [campaign-notes.md](campaign-notes.md).", ""]
     with open(os.path.join(d, "record.md"), "w") as fh:
         fh.write("\n".join(L))
     with open(os.path.join(d, "r3-mc-summary.json"), "w") as fh:
