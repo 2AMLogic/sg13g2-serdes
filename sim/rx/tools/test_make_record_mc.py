@@ -16,7 +16,7 @@ LATCH_VC = {
 }
 CTLE_VC = ["ctle_hi_c7_xdh7_q1_vc_max", "ctle_hi_c7_xdh7_spa2_vc_max"]
 LATCH_CORNERS = ["hbt_typ/1.320V/-40C", "hbt_typ/1.320V/27C", "hbt_typ/1.320V/125C", "hbt_bcs/1.320V/125C",
-                 "hbt_wcs/1.320V/125C", "hbt_bcs/1.200V/-40C", "hbt_wcs/1.080V/125C"]
+                 "hbt_wcs/1.320V/-40C", "hbt_wcs/1.320V/125C", "hbt_bcs/1.200V/-40C", "hbt_wcs/1.080V/125C"]
 CTLE_CORNERS = ["hbt_wcs/1.320V/-40C", "hbt_bcs/1.320V/125C"]
 
 
@@ -30,31 +30,46 @@ def stats(values):
 
 def report(names, corners, samples, status_of, value_of):
     """A Monte Carlo report: `samples` per corner, one by_corner row per measurement."""
+    limits = {name: 100e-12 if name.startswith("latch_t_regen_") else 1.32 for name in names}
     by_corner = {name: [] for name in names}
     units = []
     for cid in corners:
+        values_by_card = {name: [] for name in names}
+        errored = 0
         for k in range(samples):
             unit = cid + "/mc%d" % k
             st = status_of(cid, k)
-            row = {n: value_of(n, cid, k) for n in names}
-            units.append({"corner_id": unit, "status": st, "diagnostics": [],
-                          "measurements": [{"name": n, "value": None if st == "error" else v, "status": st}
-                                           for n, v in row.items()]})
-        for n in names:
-            vals = [value_of(n, cid, j) for j in range(samples) if status_of(cid, j) != "error"]
-            by_corner[n].append(dict(stats(vals) if vals else {"n": 0, "errored": samples, "mean": None,
-                                                                "stddev": None, "max": None, "min": None,
-                                                                "quantiles": {}}, corner_id=cid))
-    meas = [{"name": n, "unit": "V", "status": "error", "limits": {"max": 1.32}, "k_sigma": 3,
+            errored += st == "error"
+            measurements = []
+            for name in names:
+                value = None if st == "error" else value_of(name, cid, k)
+                card_status, margin = st, None
+                if st != "error" and value is None:
+                    card_status = "not_reached"
+                if value is not None:
+                    values_by_card[name].append(value)
+                    margin = limits[name] - value
+                    card_status = "fail" if margin < 0 else "pass"
+                    if card_status == "fail":
+                        st = "fail"
+                measurements.append({"name": name, "value": value, "status": card_status, "margin": margin})
+            units.append({"corner_id": unit, "status": st, "diagnostics": [], "measurements": measurements})
+        for name, values in values_by_card.items():
+            row = stats(values) if values else {"n": 0, "mean": None, "stddev": None, "max": None}
+            by_corner[name].append(dict(row, corner_id=cid, errored=errored))
+    meas = [{"name": n, "unit": "V", "status": "error", "limits": {"max": limits[n]}, "k_sigma": 3,
              "monte_carlo": dict(stats([value_of(n, c, j) for c in corners for j in range(samples)
-                                        if status_of(c, j) != "error"]), by_corner=by_corner[n])}
+                                        if status_of(c, j) != "error" and value_of(n, c, j) is not None]),
+                                 by_corner=by_corner[n])}
             for n in names]
     env = {"engine_version": "47", "engine_host": "worker", "backend": {"resolved": "batch"},
            "monte_carlo": {"n": samples, "seed": 20261215, "vary": "mismatch", "quantiles": [1, 5, 50, 95, 99]},
            "remote": {"runner_compatibility": "match", "job_ids": ["a"],
                       "fleet": [{"client_klt_version": "c", "runner_klt_version": "r", "instance_type": "i"}],
                       "run": {"completed_units": len(units), "total_units": len(units)}}}
-    return {"status": "error", "corner_count": len(units), "passed": 0, "failed": 0, "errored": len(units),
+    counts = {status: sum(unit["status"] == status for unit in units) for status in ("pass", "fail", "error")}
+    return {"status": "error", "corner_count": len(units), "passed": counts["pass"], "failed": counts["fail"],
+            "errored": counts["error"],
             "measurements": meas, "corners": units, "environment": env, "provenance": {}}
 
 
@@ -64,16 +79,27 @@ class RecordTest(unittest.TestCase):
                                                      "latch_t_regen_dn", "latch_xl_qs1_vce_max", "latch_xl_qh1_vbe_rev_max"]
 
         def latch_status(cid, k):
-            return "error" if cid.endswith("/-40C") and "1.320V" in cid else "pass"
+            if cid == "hbt_typ/1.320V/-40C" or (cid == "hbt_wcs/1.320V/-40C" and k == 0):
+                return "error"
+            return "pass"
 
         def latch_value(n, cid, k):
             if n == "latch_xl_qs1_vc_max" and cid == "hbt_bcs/1.320V/125C":
                 return [1.3180, 1.3184, 1.3203][k]
+            if n == "clk_xclk_qq2a_vc_max" and cid == "hbt_wcs/1.320V/-40C":
+                return 1.3087
+            if n.startswith("latch_t_regen_"):
+                if cid == "hbt_bcs/1.200V/-40C" and k == 0:
+                    return {"latch_t_regen_up": 498.661e-12, "latch_t_regen_dn": 101e-12}.get(n, 25e-12)
+                if cid == "hbt_wcs/1.080V/125C" and n == "latch_t_regen_dn":
+                    return [100.489e-12, None, 0.0][k]
+                return 25e-12
             return 1.2
 
         ctle_names = CTLE_VC + ["ctle_hi_c7_xdh7_q1_vce_max", "ctle_hi_c7_xdh7_q1_vbe_rev_max"]
         lat = report(latch_names, LATCH_CORNERS, 3, latch_status, latch_value)
-        ctl = report(ctle_names, CTLE_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.3167)
+        ctl = report(ctle_names, CTLE_CORNERS, 3,
+                     lambda c, k: "error" if c == "hbt_bcs/1.320V/125C" else "pass", lambda n, c, k: 1.3167)
         with tempfile.TemporaryDirectory() as scratch:
             d = Path(scratch)
             (d / "latch_regen_mc.report.json").write_text(json.dumps(lat))
@@ -87,11 +113,22 @@ class RecordTest(unittest.TestCase):
         self.assertIn("| 0/18 | not simulated (0/12) / n/s | not simulated (0/12) / n/s |", text)
         self.assertIn("mV margin", text)
         self.assertIn("still unbounded", text)
+        self.assertIn("1.30870 V (stage 2, hbt_wcs/1.320V/-40C, 2 samples)", text)
+        self.assertIn("**Latch regeneration missed the 100 ps decision-level limit in 2 samples.**", text)
+        self.assertIn("1 at hbt_bcs/1.200V/-40C (up to 498.661 ps)", text)
+        self.assertIn("1 at hbt_wcs/1.080V/125C (up to 100.489 ps)", text)
+        self.assertIn("| hbt_bcs/1.200V/-40C/mc0 | `latch_t_regen_up` | 498.661 | -398.661 |", text)
+        self.assertIn("| hbt_bcs/1.200V/-40C/mc0 | `latch_t_regen_dn` | 101.000 | -1.000 |", text)
+        self.assertNotIn("| hbt_wcs/1.080V/125C/mc1 |", text)
+        self.assertNotIn("| hbt_wcs/1.080V/125C/mc2 |", text)
+        self.assertIn("ideal-resistor study.\n\n| Corner | Ideal-resistor CM", text)
+        self.assertIn("| hbt_bcs/1.320V/125C | n/s | n/s | n/s | n/s | n/s | n/s | 0/3 |", text)
         self.assertIn("| ['c'] | ['c'] |", text)
         row = summary["latch"]["hbt_bcs/1.320V/125C"]
         self.assertEqual(row["latch"]["over_1p32"], 1)
         self.assertAlmostEqual(row["latch"]["max"], 1.3203)
         self.assertIsNone(summary["latch"]["hbt_typ/1.320V/-40C"]["clk1"]["mean_plus_3sigma"])
+        self.assertIsNone(summary["ctle"]["hbt_bcs/1.320V/125C"]["max"])
 
 
 if __name__ == "__main__":

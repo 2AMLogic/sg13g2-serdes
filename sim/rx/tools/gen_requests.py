@@ -437,10 +437,9 @@ def r9_corners(debug):
 # device -- not the ganged sheet skew. The models also carry the sheet corner and the
 # temperature coefficient the ideal `res` lines have none of. HBT, CAP and DIO sections stay
 # plain: the resistor axis is the one varied, so HBT mismatch is not in this campaign.
-RES_TABLE = "layout/analog/rx/records/2026-12-11-t073802-437fd65/resistors.csv"
-# (model, l, w) in um, transcribed from that table (commit 437fd65) as RX_PAD_CAP_F is
-# from its extraction: the CI freshness check regenerates the decks from the generator
-# alone, so the table cannot be read at generation time.
+# (model, l, w) in um, transcribed from layout/analog/rx/records/2026-12-11-t073802-437fd65/resistors.csv.
+# The CI freshness check regenerates the decks from the generator alone, so
+# the generator embeds the dimensions it needs.
 RES_GEOM = {
     ("ctle", "Rt1a"): ("rppd", "0.585", "1.0"),
     ("ctle", "Rt1b"): ("rppd", "0.585", "1.0"),
