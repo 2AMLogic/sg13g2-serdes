@@ -439,8 +439,11 @@ def main(argv):
           "mode, 20 fF per clock output, unloaded latch outputs. R3 is unchanged and not relaxed.",
           "- The driven CTLE windows cover resistor mismatch. HBT mismatch remains outside this campaign.", "",
           "## Reproduction", "",
-          "```sh", "source scripts/env.sh && sim/rx/run_sizing.sh mc", "```", "",
-          "`run_sizing.sh mc` writes into this directory both raw `klt` reports (`latch_regen_mc.report.json`, "
+          "Start in the root of a checkout provisioned with `scripts/setup-env.sh`.", "",
+          "```bash", "source scripts/env.sh && sim/rx/run_sizing.sh mc", "```", "",
+          "The netlist check uses the project's klt. For both Monte Carlo submissions, the script runs "
+          "`uvx --isolated --from klayout-tools==0.10.0 klt sim` with the same PDK environment.", "",
+          "`run_sizing.sh mc` creates a new `sim/rx/records/<id>-mc/` directory for both raw `klt` reports (`latch_regen_mc.report.json`, "
           "`ctle_tran_mc.report.json`: every sample's measurements), each client's stderr and `exit-codes.txt`; "
           "`r3-mc-summary.json` is the per-corner statistics rendered above. Report status: latch `%s`, CTLE `%s` "
           "(`status: error` when units errored, which `run_sizing.sh` records as found)." % (lat["status"], ctl["status"]), ""]
