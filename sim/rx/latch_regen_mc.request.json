@@ -1,0 +1,549 @@
+{
+  "engine": "ngspice",
+  "netlist": "latch_regen_mc.sp",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerHBT.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "hbt_typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ_mismatch"
+          }
+        ]
+      },
+      {
+        "name": "hbt_bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs_mismatch"
+          }
+        ]
+      },
+      {
+        "name": "hbt_wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs_mismatch"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ],
+    "supply_v": {
+      "vdd": [
+        1.08,
+        1.2,
+        1.32
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "2p 3n 0 0.1p"
+  },
+  "measurements": [
+    {
+      "name": "latch_t_regen_up",
+      "unit": "s",
+      "spice": ".meas tran latch_t_regen_up trig v(ck) val=0 fall=1 td=2.35n targ v(q) val=0.25 rise=1 td=2.35n",
+      "limits": {
+        "max": 1e-10
+      },
+      "on_unreached": "null"
+    },
+    {
+      "name": "latch_t_regen_dn",
+      "unit": "s",
+      "spice": ".meas tran latch_t_regen_dn trig v(ck) val=0 fall=1 td=2.55n targ v(q) val=-0.25 fall=1 td=2.55n",
+      "limits": {
+        "max": 1e-10
+      },
+      "on_unreached": "null"
+    },
+    {
+      "name": "latch_t_regen_up_lo",
+      "unit": "s",
+      "spice": ".meas tran latch_t_regen_up_lo trig v(ck) val=0 fall=1 td=2.35n targ v(q) val=0.1 rise=1 td=2.35n",
+      "limits": {
+        "max": 1e-10
+      }
+    },
+    {
+      "name": "latch_t_regen_dn_lo",
+      "unit": "s",
+      "spice": ".meas tran latch_t_regen_dn_lo trig v(ck) val=0 fall=1 td=2.55n targ v(q) val=-0.1 fall=1 td=2.55n",
+      "limits": {
+        "max": 1e-10
+      }
+    },
+    {
+      "name": "latch_input_cm_v",
+      "unit": "V",
+      "spice": ".meas tran latch_input_cm_v find v(dcm) at=2n"
+    },
+    {
+      "name": "latch_output_cm_v",
+      "unit": "V",
+      "spice": ".meas tran latch_output_cm_v avg v(qcm) from=2n to=3n"
+    },
+    {
+      "name": "latch_q_max_v",
+      "unit": "V",
+      "spice": ".meas tran latch_q_max_v max v(q) from=2n to=3n"
+    },
+    {
+      "name": "latch_q_min_v",
+      "unit": "V",
+      "spice": ".meas tran latch_q_min_v min v(q) from=2n to=3n"
+    },
+    {
+      "name": "clk_xclk_qi1a_vc_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi1a_vc_max max v(xclk.min)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi1a_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi1a_vbe_rev_max max v(clk_xclk_qi1a_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi1a_vce_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi1a_vce_max max v(clk_xclk_qi1a_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi1b_vc_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi1b_vc_max max v(xclk.mip)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi1b_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi1b_vbe_rev_max max v(clk_xclk_qi1b_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi1b_vce_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi1b_vce_max max v(clk_xclk_qi1b_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi2a_vc_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi2a_vc_max max v(b180)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi2a_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi2a_vbe_rev_max max v(clk_xclk_qi2a_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi2a_vce_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi2a_vce_max max v(clk_xclk_qi2a_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi2b_vc_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi2b_vc_max max v(b0)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi2b_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi2b_vbe_rev_max max v(clk_xclk_qi2b_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qi2b_vce_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qi2b_vce_max max v(clk_xclk_qi2b_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq1a_vc_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq1a_vc_max max v(xclk.mqn)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq1a_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq1a_vbe_rev_max max v(clk_xclk_qq1a_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq1a_vce_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq1a_vce_max max v(clk_xclk_qq1a_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq1b_vc_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq1b_vc_max max v(xclk.mqp)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq1b_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq1b_vbe_rev_max max v(clk_xclk_qq1b_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq1b_vce_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq1b_vce_max max v(clk_xclk_qq1b_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq2a_vc_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq2a_vc_max max v(b270)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq2a_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq2a_vbe_rev_max max v(clk_xclk_qq2a_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq2a_vce_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq2a_vce_max max v(clk_xclk_qq2a_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq2b_vc_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq2b_vc_max max v(b90)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq2b_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq2b_vbe_rev_max max v(clk_xclk_qq2b_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "clk_xclk_qq2b_vce_max",
+      "unit": "V",
+      "spice": ".meas tran clk_xclk_qq2b_vce_max max v(clk_xclk_qq2b_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qs1_vc_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qs1_vc_max max v(qn)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qs1_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qs1_vbe_rev_max max v(latch_xl_qs1_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qs1_vce_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qs1_vce_max max v(latch_xl_qs1_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qs2_vc_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qs2_vc_max max v(qp)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qs2_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qs2_vbe_rev_max max v(latch_xl_qs2_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qs2_vce_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qs2_vce_max max v(latch_xl_qs2_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qh1_vc_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qh1_vc_max max v(qn)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qh1_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qh1_vbe_rev_max max v(latch_xl_qh1_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qh1_vce_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qh1_vce_max max v(latch_xl_qh1_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qh2_vc_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qh2_vc_max max v(qp)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qh2_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qh2_vbe_rev_max max v(latch_xl_qh2_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qh2_vce_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qh2_vce_max max v(latch_xl_qh2_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qts_vc_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qts_vc_max max v(xl.es)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qts_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qts_vbe_rev_max max v(latch_xl_qts_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qts_vce_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qts_vce_max max v(latch_xl_qts_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qth_vc_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qth_vc_max max v(xl.eh)",
+      "limits": {
+        "max": 1.32
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qth_vbe_rev_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qth_vbe_rev_max max v(latch_xl_qth_vbe_node)",
+      "limits": {
+        "max": 1.0
+      },
+      "k_sigma": 3
+    },
+    {
+      "name": "latch_xl_qth_vce_max",
+      "unit": "V",
+      "spice": ".meas tran latch_xl_qth_vce_max max v(latch_xl_qth_vce_node)",
+      "limits": {
+        "max": 1.4
+      },
+      "k_sigma": 3
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "timeout_s": 60,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ]
+  },
+  "monte_carlo": {
+    "n": 100,
+    "seed": 20261215,
+    "vary": "mismatch",
+    "seed_scope": "point",
+    "quantiles": [
+      1,
+      5,
+      50,
+      95,
+      99
+    ]
+  },
+  "batch": {
+    "max_units_per_job": 58
+  }
+}

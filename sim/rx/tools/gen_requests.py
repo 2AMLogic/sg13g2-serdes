@@ -21,7 +21,7 @@ NET = os.path.join(SIM, "..", "..", "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(SIM, "..", "tools"))
 from gen_common import inline, ngspice_request, write_pair  # noqa: E402
-from hbt_corners import CAP_LIB, HBT_LIB, corner_axes  # noqa: E402
+from hbt_corners import CAP_LIB, HBT_LIB, SUPPLY_V, corner_axes  # noqa: E402
 
 VC_MAX = 1.32   # DR-003: no HBT collector node above this
 VCE_MAX = 1.4   # DR-003: npn13G2 open-base BVCEO (target-spec HBT breakdown table), hard limit (issues #242, #256)
@@ -424,6 +424,130 @@ def r9_corners(debug):
     return dict(corner_axes(debug), params={R9_RSCALE: [R9_RSCALE_ROWS[-1]] if debug else R9_RSCALE_ROWS})
 
 
+# ------------------------------------------- physical resistors, Monte Carlo
+# Issue #349: the DR-018 R3 collector-ceiling margins (latch 9.24 mV, clock buffer 13.09 /
+# 17.77 mV, driven CTLE 5.49 mV) are ideal-resistor results with no resistor axis. The
+# latch_regen_mc and ctle_tran_mc benches run the same stimuli with every plain `R` of the
+# exported latch_cml, clk_buf_quad and ctle cells replaced by the implemented PDK resistor
+# at its drawn single-stripe dimension (layout/analog/rx/resistor-sizing.md; the table is
+# the committed resistor check of 437fd65), under the cornerRES.lib `res_<idx>_mismatch`
+# sections ganged to the HBT / CAP / DIO index (target-spec PVT-full). Each instance then
+# draws its own r3_cmc local mismatch through nsmm_rsh / nsmm_w / nsmm_l (Pelgrom, scaled by
+# 1/sqrt(L*W): rsil smm_rsh 1.2 %, rppd 1.5 %, smm_w = smm_l = 0.01 um), independent per
+# device -- not the ganged sheet skew. The models also carry the sheet corner and the
+# temperature coefficient the ideal `res` lines have none of. HBT, CAP and DIO sections stay
+# plain: the resistor axis is the one varied, so HBT mismatch is not in this campaign.
+# (model, l, w) in um, transcribed from layout/analog/rx/records/2026-12-11-t073802-437fd65/resistors.csv.
+# The CI freshness check regenerates the decks from the generator alone, so
+# the generator embeds the dimensions it needs.
+RES_GEOM = {
+    ("ctle", "Rt1a"): ("rppd", "0.585", "1.0"),
+    ("ctle", "Rt1b"): ("rppd", "0.585", "1.0"),
+    ("ctle", "RLa"): ("rsil", "3.12", "0.5"),
+    ("ctle", "RLb"): ("rsil", "3.12", "0.5"),
+    ("ctle", "Rca"): ("rppd", "7.51", "1.0"),
+    ("ctle", "Rcb"): ("rppd", "7.51", "1.0"),
+    ("ctle", "Rfa"): ("rsil", "3.33", "0.5"),
+    ("ctle", "Rfb"): ("rsil", "3.33", "0.5"),
+    ("ctle", "Ra0"): ("rppd", "1.44", "1.0"),
+    ("ctle", "Rb0"): ("rppd", "1.44", "1.0"),
+    ("ctle", "Ra1"): ("rppd", "0.585", "1.0"),
+    ("ctle", "Rb1"): ("rppd", "0.585", "1.0"),
+    ("ctle", "Ra2"): ("rsil", "6.835", "0.5"),
+    ("ctle", "Rb2"): ("rsil", "6.835", "0.5"),
+    ("latch_cml", "Rts"): ("rsil", "1.635", "0.5"),
+    ("latch_cml", "Rth"): ("rsil", "1.635", "0.5"),
+    ("latch_cml", "Rsl"): ("rsil", "5.72", "0.5"),
+    ("latch_cml", "RLp"): ("rsil", "12.035", "0.5"),
+    ("latch_cml", "RLn"): ("rsil", "12.035", "0.5"),
+    ("clk_buf_quad", "Rti1"): ("rsil", "4.975", "0.5"),
+    ("clk_buf_quad", "Rsi1"): ("rsil", "0.865", "3.0"),
+    ("clk_buf_quad", "RLi1a"): ("rsil", "6.09", "0.5"),
+    ("clk_buf_quad", "RLi1b"): ("rsil", "6.09", "0.5"),
+    ("clk_buf_quad", "Rti2"): ("rsil", "4.975", "0.5"),
+    ("clk_buf_quad", "Rsi2"): ("rsil", "0.865", "3.0"),
+    ("clk_buf_quad", "RLi2a"): ("rppd", "0.605", "1.0"),
+    ("clk_buf_quad", "RLi2b"): ("rppd", "0.605", "1.0"),
+    ("clk_buf_quad", "Rtq1"): ("rsil", "4.975", "0.5"),
+    ("clk_buf_quad", "Rsq1"): ("rsil", "0.865", "3.0"),
+    ("clk_buf_quad", "RLq1a"): ("rsil", "6.09", "0.5"),
+    ("clk_buf_quad", "RLq1b"): ("rsil", "6.09", "0.5"),
+    ("clk_buf_quad", "Rtq2"): ("rsil", "4.975", "0.5"),
+    ("clk_buf_quad", "Rsq2"): ("rsil", "0.865", "3.0"),
+    ("clk_buf_quad", "RLq2a"): ("rppd", "0.605", "1.0"),
+    ("clk_buf_quad", "RLq2b"): ("rppd", "0.605", "1.0"),
+}
+RES_OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"]
+RES_INDEX = {"hbt_typ": "typ", "hbt_bcs": "bcs", "hbt_wcs": "wcs"}
+MC_N = 100           # samples per corner
+MC_SEED = 20261215
+MC_KSIGMA = 3        # mean + 3 sigma of every stress card gated against its R3 limit
+MC_QUANTILES = [1, 5, 50, 95, 99]
+
+
+def physical_cell(cell):
+    """The exported cell with every plain `R<name> <a> <b> <ohms> m=1` replaced by its drawn
+    PDK resistor `X<name> <a> <b> vss <model> l=<l>u w=<w>u b=0 m=1`: the first two schematic
+    nodes, then the common substrate through the leaf's vss strap (resistor-sizing.md)."""
+    out, n = [], 0
+    for line in inline(NET, cell).splitlines():
+        t = line.split()
+        if t and t[0].startswith("R") and len(t) == 5 and t[4] == "m=1":
+            model, length, width = RES_GEOM[(cell, t[0])]
+            out.append("X%s %s %s vss %s l=%su w=%su b=0 m=1" % (t[0], t[1], t[2], model, length, width))
+            n += 1
+        else:
+            out.append(line)
+    if n != sum(1 for k in RES_GEOM if k[0] == cell):
+        raise ValueError("%s: replaced %d resistors, the table lists %d" % (cell, n, sum(1 for k in RES_GEOM if k[0] == cell)))
+    return "\n".join(out) + "\n"
+
+
+def mc_corner_axes(debug, plus10_only=False):
+    """The 27-point grid, each process bundle gaining its ganged `res_<idx>_mismatch` section;
+    plus10_only keeps the 1.320 V row, where alone the R3 collector ceiling binds."""
+    axes = corner_axes(debug)
+    for proc in axes["process"]:
+        proc["sections"].append({"lib": RES_LIB, "section": "res_%s_mismatch" % RES_INDEX[proc["name"]]})
+    if plus10_only:
+        axes["supply_v"] = {"vdd": [SUPPLY_V[-1]]}
+    return axes
+
+
+def mc_stress(meas):
+    """`k_sigma` on every per-HBT stress card (the R3 rows), so each corner's mean + 3 sigma
+    is gated against the card's limit; the regeneration cards keep their per-sample limits."""
+    return [dict(m, k_sigma=MC_KSIGMA) if m["name"].endswith(("_vc_max", "_vce_max", "_vbe_rev_max")) else m
+            for m in meas]
+
+
+def mc_request(name, ana, meas, axes, timeout_s, debug):
+    req = request(name + ".sp", ana, mc_stress(meas), axes,
+                  {"timeout_s": timeout_s, "osdi_preload": RES_OSDI})
+    req["monte_carlo"] = {"n": 2 if debug else MC_N, "seed": MC_SEED, "vary": "mismatch",
+                          "seed_scope": "point", "quantiles": MC_QUANTILES}
+    # The ceiling bound is the serial `timeout_s x units` sum, so cap the units per job.
+    req["batch"] = {"max_units_per_job": 3480 // timeout_s}
+    return req
+
+
+def latch_mc_body(lat_lines):
+    body = latch_body(lat_lines)
+    for cell in ("ctle", "latch_cml", "clk_buf_quad"):
+        body = body.replace(".include ../../design/rx/netlists/%s.spice" % cell, physical_cell(cell).rstrip())
+    return ("* Physical-resistor Monte Carlo variant of latch_regen (issue #349): the same stimuli and\n"
+            "* cards, with the three cells' ideal resistors replaced by the drawn PDK devices under\n"
+            "* the cornerRES.lib res_<idx>_mismatch sections. Simulated, never measured.\n" + body)
+
+
+def ctle_mc_body(tran_lines):
+    body = ctle_tran_body(tran_lines)
+    body = body.replace(".include ../../design/rx/netlists/ctle.spice", physical_cell("ctle").rstrip())
+    return ("* Physical-resistor Monte Carlo variant of ctle_tran (issue #349): the same stimuli and\n"
+            "* cards, with the ctle cell's ideal resistors replaced by the drawn PDK devices under\n"
+            "* the cornerRES.lib res_<idx>_mismatch sections. Simulated, never measured.\n" + body)
+
+
 # --------------------------------------------------------------- latch bench
 def latch_body(extra=(), ctle_cm=True):
     """ctle_cm=True: a quiescent code-7 CTLE sets the corner-specific data common mode
@@ -636,6 +760,8 @@ def main(argv):
         "pad_ac": (pad_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas()),
         "r9_sdd11": (r9_body(), R9_AC, r9_meas()),
         "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n 0 0.1p"}, lat_meas),
+        "latch_regen_mc": (latch_mc_body(lat_lines), {"kind": "tran", "args": "2p 3n 0 0.1p"}, lat_meas),
+        "ctle_tran_mc": (ctle_mc_body(tran_lines), {"kind": "tran", "args": "2p 7.1n"}, tran_meas),
         "lvl_cml2cmos": (lvl_body(), {"kind": "tran", "args": "2p 3n 0 0.5p"}, lvl_meas()),
     }
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than
@@ -651,6 +777,12 @@ def main(argv):
             # (3600 s) as one job: 27 per job keeps each under it.
             req = request(name + ".sp", ana, meas, r9_corners(debug), {"timeout_s": 60})
             req["batch"] = {"max_units_per_job": 27}
+        elif name == "latch_regen_mc":
+            # 27 corners x MC_N samples; a unit runs 15 s on the fleet (latch_regen record).
+            req = mc_request(name, ana, meas, mc_corner_axes(debug), 60, debug)
+        elif name == "ctle_tran_mc":
+            # the +10 % supply row x MC_N samples; a unit runs 12-25 s on the fleet.
+            req = mc_request(name, ana, meas, mc_corner_axes(debug, plus10_only=True), 120, debug)
         else:
             req = request(name + ".sp", ana, meas, units, timeouts.get(name))
         write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
