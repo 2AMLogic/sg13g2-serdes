@@ -22,6 +22,8 @@ CTLE_CORNERS = ["hbt_wcs/1.320V/-40C", "hbt_bcs/1.320V/125C"]
 
 def stats(values):
     n = len(values)
+    if not n:
+        return {"n": 0, "mean": None, "stddev": None, "min": None, "max": None}
     mean = sum(values) / n
     sd = (sum((v - mean) ** 2 for v in values) / (n - 1)) ** 0.5 if n > 1 else None
     return {"n": n, "errored": 0, "inconclusive": 0, "mean": mean, "stddev": sd, "min": min(values),
@@ -55,7 +57,7 @@ def report(names, corners, samples, status_of, value_of):
                 measurements.append({"name": name, "value": value, "status": card_status, "margin": margin})
             units.append({"corner_id": unit, "status": st, "diagnostics": [], "measurements": measurements})
         for name, values in values_by_card.items():
-            row = stats(values) if values else {"n": 0, "mean": None, "stddev": None, "max": None}
+            row = stats(values)
             by_corner[name].append(dict(row, corner_id=cid, errored=errored))
     meas = [{"name": n, "unit": "V", "status": "error", "limits": {"max": limits[n]}, "k_sigma": 3,
              "monte_carlo": dict(stats([value_of(n, c, j) for c in corners for j in range(samples)
@@ -68,13 +70,14 @@ def report(names, corners, samples, status_of, value_of):
                       "fleet": [{"client_klt_version": "c", "runner_klt_version": "r", "instance_type": "i"}],
                       "run": {"completed_units": len(units), "total_units": len(units)}}}
     counts = {status: sum(unit["status"] == status for unit in units) for status in ("pass", "fail", "error")}
-    return {"status": "error", "corner_count": len(units), "passed": counts["pass"], "failed": counts["fail"],
+    return {"status": "error" if counts["error"] else ("fail" if counts["fail"] else "pass"), "corner_count": len(units), "passed": counts["pass"], "failed": counts["fail"],
             "errored": counts["error"],
             "measurements": meas, "corners": units, "environment": env, "provenance": {}}
 
 
-LATCH_NAMES = sum(LATCH_VC.values(), []) + ["latch_input_cm_v", "latch_t_regen_up_lo", "latch_t_regen_up",
-                                            "latch_t_regen_dn", "latch_xl_qs1_vce_max", "latch_xl_qh1_vbe_rev_max"]
+LATCH_NAMES = sum(LATCH_VC.values(), []) + ["latch_input_cm_v", "latch_t_regen_up_lo", "latch_t_regen_dn_lo",
+                                            "latch_t_regen_up", "latch_t_regen_dn",
+                                            "latch_xl_qs1_vce_max", "latch_xl_qh1_vbe_rev_max"]
 CTLE_NAMES = CTLE_VC + ["ctle_hi_c7_xdh7_q1_vce_max", "ctle_hi_c7_xdh7_q1_vbe_rev_max"]
 
 
@@ -112,10 +115,99 @@ class RecordTest(unittest.TestCase):
         lat = report(LATCH_NAMES, LATCH_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.2)
         ctl = report(CTLE_NAMES, CTLE_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.3167)
         text, summary = render(lat, ctl)
-        self.assertIn("- **Latch: R3 holds at every corner that simulated.**", text)
+        self.assertIn("- **Latch: R3 holds at the sampled corners.**", text)
         self.assertNotIn("Latch: R3 is not met", text)
         self.assertIn("R3 holds on the resistor axis", bullet(text, "- **Driven CTLE"))
         self.assertEqual(summary["coverage"]["latch_violating_corners"], [])
+        self.assertNotIn("non-zero", text)
+        self.assertNotIn("singular_matrix", text)
+        self.assertNotIn("Aborted samples in this run", text)
+
+    def test_single_survivor_preserves_observed_violations(self):
+        cold = "hbt_wcs/1.320V/-40C"
+        latch_card = LATCH_VC["latch"][0]
+        clock_card = LATCH_VC["clk2"][0]
+
+        def status(cid, k):
+            return "error" if cid == cold and k else "pass"
+
+        lat = report(LATCH_NAMES, LATCH_CORNERS, 3, status,
+                     lambda n, c, k: 1.325 if c == cold and n in (latch_card, clock_card) else 1.2)
+        ctl = report(CTLE_NAMES, CTLE_CORNERS, 1, lambda c, k: "pass",
+                     lambda n, c, k: 1.325 if c == cold and n == CTLE_VC[0] else 1.3167)
+        text, summary = render(lat, ctl)
+        for start in ("- **Latch:", "- **Clock buffer:", "- **Driven CTLE"):
+            with self.subTest(section=start):
+                line = bullet(text, start)
+                self.assertIn("R3 is not met", line)
+                self.assertIn("1.32500 V (", line)
+                self.assertIn(f"No complete 3-sigma window at {cold}", line)
+        clock = summary["latch"][cold]["clk2"]
+        self.assertIsNone(clock["mean_plus_3sigma"])
+        self.assertEqual(clock["max"], 1.325)
+        self.assertIn("| n/s (4/8) / 1.32500 |", text)
+        self.assertEqual(summary["coverage"]["latch_violating_corners"], [cold])
+        self.assertEqual(summary["coverage"]["ctle_samples_over_1p32"], 1)
+        self.assertIsNone(summary["ctle"][cold]["mean_plus_3sigma"])
+        self.assertEqual(summary["ctle"][cold]["max"], 1.325)
+
+    def test_window_is_unavailable_at_missing_ctle_corner(self):
+        cold, hot = CTLE_CORNERS
+        lat = report(LATCH_NAMES, LATCH_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.2)
+        ctl = report(CTLE_NAMES, CTLE_CORNERS, 3,
+                     lambda c, k: "error" if c == cold else "pass", lambda n, c, k: 1.3167)
+        text, summary = render(lat, ctl)
+        line = bullet(text, "- **Driven CTLE")
+        self.assertIn("R3 coverage is incomplete", line)
+        self.assertIn(f"No complete 3-sigma window at {cold}", line)
+        self.assertNotIn("R3 holds", line)
+        self.assertIsNone(summary["ctle"][cold]["max"])
+        self.assertAlmostEqual(summary["ctle"][hot]["mean_plus_3sigma"], 1.3167)
+
+    def test_aborted_hot_latch_still_writes_both_artifacts(self):
+        hot = "hbt_bcs/1.320V/125C"
+
+        def latch_value(name, cid, k):
+            if name == "latch_xl_qs1_vce_max":
+                return None
+            if name == "latch_xl_qh1_vbe_rev_max":
+                return 0.0
+            if name.startswith("latch_t_regen_"):
+                return None
+            return 1.2
+
+        lat = report(LATCH_NAMES, LATCH_CORNERS, 3,
+                     lambda c, k: "error" if c == hot else "pass", latch_value)
+        ctl = report(CTLE_NAMES, CTLE_CORNERS, 3, lambda c, k: "error", lambda n, c, k: None)
+        text, summary = render(lat, ctl)
+        self.assertIn(f"| {hot} | 0.7417 | n/s | n/s | n/s | n/s |", text)
+        self.assertIn("| Vce | n/s | n/s | n/s |", text)
+        self.assertIn("| Reverse Vbe (signed) | 0.00000 | `latch_xl_qh1_vbe_rev_max` |", text)
+        self.assertIn("Worst Vce over all devices and valid samples is n/s", text)
+        self.assertIn("both crossings were available in 0 of 24 samples", text)
+        self.assertNotIn("Largest observed delay", text)
+        self.assertNotIn("xclk.xrlq1b.dt", text)
+        self.assertIsNone(summary["latch"][hot]["input_cm_mean"])
+        self.assertEqual(summary["latch"]["Vce"], {"max": None, "device": None})
+        self.assertEqual(summary["latch"]["Reverse Vbe (signed)"]["max"], 0.0)
+        self.assertEqual(summary["ctle"]["Vce"], {"max": None, "device": None})
+
+    def test_floor_regeneration_reports_a_falling_only_failure_and_coverage(self):
+        def latch_value(name, cid, k):
+            if name == "latch_t_regen_dn_lo":
+                return [125e-12, None, 25e-12][k]
+            if name.startswith("latch_t_regen_"):
+                return 25e-12
+            return 1.2
+
+        lat = report(LATCH_NAMES, LATCH_CORNERS, 3, lambda c, k: "pass", latch_value)
+        ctl = report(CTLE_NAMES, CTLE_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.3167)
+        text, _ = render(lat, ctl)
+        line = bullet(text, "Floor level")
+        self.assertIn("both crossings were available in 16 of 24 samples", line)
+        self.assertIn("100 ps floor-level limit was exceeded in 8 samples", line)
+        self.assertIn("125.00 ps (`latch_t_regen_dn_lo`", line)
+        self.assertNotIn("met the 100 ps", line)
 
     def test_renders_verdict_tables_and_summary(self):
         latch_names = LATCH_NAMES
@@ -144,10 +236,10 @@ class RecordTest(unittest.TestCase):
                      lambda c, k: "error" if c == "hbt_bcs/1.320V/125C" else "pass", lambda n, c, k: 1.3167)
         text, summary = render(lat, ctl)
         self.assertIn("Latch: R3 is not met", text)
-        self.assertIn("**Latch coverage is incomplete**: no converged sample at hbt_typ/1.320V/-40C", text)
+        self.assertIn("**Latch coverage is incomplete**: no converged collector reading at hbt_typ/1.320V/-40C", text)
         self.assertIn("**1 of 3 samples exceed 1.320 V**", text)
         self.assertIn("mean + 3 sigma is **1.32", text)
-        self.assertIn("| 0/18 | not simulated (0/12) / n/s | not simulated (0/12) / n/s |", text)
+        self.assertIn("| 0/18 | n/s (0/12) / n/s | n/s (0/12) / n/s |", text)
         self.assertIn("mV margin", text)
         self.assertIn("still unbounded", text)
         self.assertIn("1.30870 V (stage 2, hbt_wcs/1.320V/-40C, 2 samples)", text)

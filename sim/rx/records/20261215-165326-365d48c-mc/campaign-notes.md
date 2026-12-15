@@ -17,3 +17,20 @@ files show. Simulated, never measured.
   hbt_bcs/125C/mc72.
 - Local debug probe on the submitting host (1 corner x 2 samples, `--backend local`): the two samples moved
   `latch_xl_qs1_vc_max` by 6.5 mV under the same sections.
+
+## Archived run observations
+
+- The archived `family_mismatch` metadata reports `other` with `active: null`. The latch collector's
+  standard deviation at hbt_bcs/1.320 V/125 °C was 0.96 mV under plain HBT and CAP sections. See the
+  local probe above and the [upstream resistor classification issue](https://github.com/2AMLogic/klayout-tools/issues/9479).
+- Cold latch-deck aborts included `timestep_too_small` and `singular_matrix` at an `r3_cmc` `dt` node,
+  including `xclk.xrlq1b.dt`. The converged sample counts leave the clock bindings open.
+- At the hot latch binding, the ideal-resistor collector peak was 1.31076 V (9.24 mV margin).
+  The physical-resistor mean rose 7.65 mV to 1.318415 V. The input common mode fell from 0.7417 V to
+  0.68306 V in that comparison. At the 125 °C reference corners the `rsil` temperature coefficient is
+  3100 ppm/°C.
+- At the 0.25 V decision level, hbt_bcs/1.200 V/−40 °C reached the threshold in 44 rising and 39 falling
+  crossings out of 100 attempts. At hbt_wcs/1.080 V/125 °C the counts were 13 rising and 28 falling.
+  The ideal-resistor peak magnitudes used for comparison were 0.2549 V and 0.241 V, respectively.
+- The driven CTLE had a 3.15 mV margin at 3 sigma with a window at all nine corners. The 60 ohm loads
+  were retained for this design increment on the resistor-mismatch evidence recorded in DR-018.
