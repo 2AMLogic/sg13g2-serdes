@@ -11,8 +11,8 @@ and runner versions, the smoke grid) is
 Nothing here edits or supersedes an earlier record. Every committed GDS named
 below stays the evidence it was; the dated reports here are the refreshed
 reading under the new pin. KLayout is 0.30.14 throughout
-(`klayout_version_mismatch: true` against the klt build's tested 0.30.13 on
-both pins).
+(`klayout_version_mismatch: true` against the klt build's tested version:
+0.30.12 on the 0.9.0 pin, 0.30.13 on the 0.10.0 pin).
 
 ## 1. Curated DRC on the committed pad cells under both pins
 

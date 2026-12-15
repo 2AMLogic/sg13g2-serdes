@@ -49,12 +49,15 @@
   equal to name order, the TX convention; `rx_core.gds` holds all four cells;
   per-cell GDS and compose requests/reports alongside). `lvl_cml2cmos`
   composes from an explicit per-net route plan (issue #199, see "Per-cell
-  analog route plans" below) and is DRC clean + LVS match per record.
+  analog route plans" below) and is DRC clean + LVS match per record. The newest RX record, `analog/rx/records/2026-12-15-t193038-99310ff/`,
+  regenerates the cells at the 0.10.0 pin so that evidence passes `klt lvs --check`.
   The three HBT cells (`ctle`, `latch_cml`, and `clk_buf_quad`) also use
   explicit route plans. Each plan is checked against the SPICE terminals and
   the metal and vias in the generated GDS. All three cells pass the curated
-  DRC deck. HBT device-level LVS remains open because the pinned engine
-  cannot extract `npn13G2`. Each routed cell also carries the IHP foundry
+  DRC deck. HBT device-level LVS remains open because the pinned curated
+  `klt extract` engine cannot extract `npn13G2` (the foundry runset engine
+  does recognise the device in the item-4 report, but its comparison is a
+  mismatch). Each routed cell also carries the IHP foundry
   deck's report (see "The foundry rule deck" below). The item-2 attestation
   is tracked in `manifests/evidence/item2.rx.json`.
 - `analog/pads/` — pad/ESD cells `pad_esd` and `rx_term_pad` (issue #113)
@@ -77,8 +80,10 @@
   - Known deck-scope limit (#369): both records are `clean` under the 0.9.0
     deck they were checked with, which has no `cont.ongrid.1` rule. Under the
     pinned `klayout-tools==0.10.0` curated deck (since #425; first read on the
-    0.9.2 deck) they report 8 (`pad_esd`) and 16 (`rx_term_pad`)
-    `cont.ongrid.1` markers and nothing else. All come from the `klt gen
+    0.9.2 deck) the historical `2026-12-11-t024451-9d0c761` stream reports 8 (`pad_esd`)
+    and 16 (`rx_term_pad`) `cont.ongrid.1` markers and nothing else. The
+    current stream the routed top selects (`2026-12-11-t114105-f595801`)
+    reads 8 for `pad_esd` and `clean`, 0 markers, for `rx_term_pad`. All come from the `klt gen
     res_array` resistor cells (`Rsp`, `Rsn`, `Rtp`, `Rtn`) generated at 0.9.0,
     whose far-end `Cont` sits 1 nm off the 5 nm grid; the 0.10.0 generator
     draws it on grid, and a fresh `gen_pad_cells.py` run at the pin is
@@ -107,7 +112,8 @@
   plans" below). All six are DRC clean per record under the curated deck (from
   `records/2026-12-10-t073249-746309f/` each also carries the IHP foundry
   deck's report, issue #359); the CMOS pair is also LVS match, the four HBT
-  cells have no LVS verdict at the pin (no engine extracts `npn13G2`) and are
+  cells have no LVS verdict at the pin (the curated engine does not extract
+  `npn13G2`; the foundry runset engine counts it but does not match) and are
   held to the plan gates instead. Nothing
   is shelf-packed any more (#26, #27 own the partition-level checks).
   `records/<date>-t<HHMMSS>-<sha>/` is append-only; `scripts/tx-core-regen.sh`
@@ -187,7 +193,9 @@ claim: T1 item 4 (analog) stays with #128 and the unrouted cells stay with
 #127.
 
 The two HBT cells, `bias` and `predriver`, have **no LVS verdict at the pin**:
-no engine at klt 0.10.0 extracts `npn13G2` (`analog/hbt-recognition/`; a
+the curated engine at klt 0.10.0 does not extract `npn13G2` (the foundry
+runset engine does recognise it: the item-4 report's `device_census.layout.npn13G2`
+is 81, with an overall `mismatch`; see `analog/hbt-recognition/`; a
 curated `klt extract` of `predriver` at 0.10.0 still returns resistors only,
 #425), so their
 `lvs.report.json` is a mismatch by construction, kept for information only,
@@ -333,7 +341,7 @@ The recipe for the next cell (what worked, in order):
 
 `klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`) checked each partition's committed GDS using the curated deck with content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement. The deck's coverage has known gaps: it transcribes no pSD-enclosure rule (`pSD.c1`, `Cnt.g2`; 2AMLogic/klayout-tools#7640), which let every routed cell's body-tie strap fail the PDK's own deck while its per-cell report read `clean` (issue #359, "The foundry rule deck" above).
 
-Since #425 the pin is klayout-tools 0.10.0, whose curated deck is a third revision (`sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1`). Every report in this section and every committed per-cell `drc.json`/`drc.report.json` stays the 0.9.0-deck reading it records; none was re-graded in place. The 0.10.0 deck newly checks `cont.ongrid.1` and the `metal*.enclosing.{cont,via*}.1` upper-landing enclosures, and declares `pSD.c`, `pSD.c1`, `pSD.d`, `pSD.d1` as unchecked instead of omitting them (`Cnt.g2` is still not mentioned). Re-read under it, the committed TX and RX routed cells are `clean`; the committed `pad_esd` and `rx_term_pad` carry their #369 `cont.ongrid.1` markers (8 and 16); the routed analog top of `2026-12-11-t120604-6820176` keeps its 13 markers and gains the same 8 `pad_esd` `cont.ongrid.1` markers (21, 62 -> 68 rules checked), so item 3 analog stays `violations` either way. Readings, rule counts and the generator delta: [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
+Since #425 the pin is klayout-tools 0.10.0, whose curated deck is a third revision (`sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1`). Every report in this section and every committed per-cell `drc.json`/`drc.report.json` stays the 0.9.0-deck reading it records; none was re-graded in place. The 0.10.0 deck newly checks `cont.ongrid.1` and the `metal*.enclosing.{cont,via*}.1` upper-landing enclosures, and declares `pSD.c`, `pSD.c1`, `pSD.d`, `pSD.d1` as unchecked instead of omitting them (`Cnt.g2` is still not mentioned). Re-read under it, the committed TX and RX routed cells are `clean`; the historical `2026-12-11-t024451-9d0c761` `pad_esd` and `rx_term_pad` carry their #369 `cont.ongrid.1` markers (8 and 16), while the current `2026-12-11-t114105-f595801` `rx_term_pad` is `clean` (0) and its `pad_esd` still has 8; the routed analog top of `2026-12-11-t120604-6820176` keeps its 13 markers and gains the same 8 `pad_esd` `cont.ongrid.1` markers (21, 62 -> 68 rules checked), so item 3 analog stays `violations` either way. Readings, rule counts and the generator delta: [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
 
 | Partition | Report | status | violations |
 |---|---|---|---|

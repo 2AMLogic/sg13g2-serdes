@@ -30,7 +30,7 @@ la, ca = load(a_path, top)
 lb, cb = load(b_path, top)
 ra, rb = regions(la, ca), regions(lb, cb)
 if la.dbu != lb.dbu:
-    print(f"DBU differs: {la.dbu} vs {lb.dbu}")
+    sys.exit(f"DBU differs: {la.dbu} vs {lb.dbu}; refusing to compare database units")
 any_diff = False
 for key in sorted(set(ra) | set(rb)):
     xa = ra.get(key, kdb.Region())
