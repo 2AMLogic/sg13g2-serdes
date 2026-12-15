@@ -71,7 +71,7 @@ try:
             vers.add((rem.get("client_klt_version", "?"), rem.get("runner_klt_version", "?")))
     vers = sorted(vers)
     jobs = [j for m in members for j in m.get("job_ids", [])]
-    run_lines.append(f"- batch client / fleet runner klt: "
+    run_lines.append("- batch client / fleet runner klt: "
                      + ("; ".join(f"`{c}` / `{r}`" for c, r in vers) or "n/a")
                      + f"; {len(jobs)} fleet jobs (`batch-set.json` carries every id)")
     builds = set()
