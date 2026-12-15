@@ -7,8 +7,10 @@ settings (base / medium / fine), both sets run on the batch fleet by
 `run_sizing.sh r3fix` as one --batch-set. Reads corrected/ and baseline/ (the
 member reports, requests and decks), baseline-netlists/, batch-set.json and the
 #339 record's peaks.csv; writes record.md beside them. A missing collector
-measurement or a corrected reading at or above the ceiling leaves the regression
-open and is said so. Simulated, not measured; no spec/ row is graded.
+measurement (a member report, or any of the six collector readings it must carry)
+leaves the record INCOMPLETE and names the case and the measurement; a corrected
+reading above the ceiling leaves the regression open. The R3 ceiling is inclusive
+(issue #249: at or below 1.320 V passes). Either is said so. Simulated, not measured; no spec/ row is graded.
 """
 import csv
 import json
@@ -27,6 +29,9 @@ SOURCE = "20261204-092628-09ffe70-mux-r3-swing"   # the record whose samples the
 CEIL = 1.32                                       # R3 collector ceiling, V
 OUTP, OUTN = "vc_max_mux_outp", "vc_max_mux_outn"
 SETTINGS = list(gen.SETTINGS)                     # base, medium, fine
+# the readings a member must carry before any arithmetic or grading: both collectors over
+# the full window and over each half-window
+REQUIRED = [n + tag for tag in ("", "_p2", "_p3") for n in (OUTP, OUTN)]
 pdk, tool = rc.load_pins(repo)
 sha = rc.sha
 
@@ -51,7 +56,15 @@ def read(set_name, process, temp_c, swing, setting):
     rep, msg = rc.report_or_error(out / set_name, stem)
     if rep is None:
         return None, None, msg
-    return rep, rep["corners"][0] if rep["corners"] else None, None
+    return rep, (rep.get("corners") or [None])[0], None
+
+
+def gaps_of(cell, k, msg):
+    """What a member lacks: a report, a corner, a pass/fail status, or any REQUIRED reading."""
+    if k is None:
+        return [msg or "no corner in the report"]
+    out_ = [] if k.get("status") in ("pass", "fail") else [f"corner status {k.get('status')!r}"]
+    return out_ + [f"measurement {n} missing" for n in REQUIRED if rc.val(k, n) is None]
 
 
 env_line = ""
@@ -137,15 +150,25 @@ for p, t, s in samples:
     for setting in SETTINGS:
         b = read("baseline", p, t, s, setting)
         c = read("corrected", p, t, s, setting)
-        if b[0] is None:
-            missing.append(f"baseline/{p}_{t}C_{s}mV_{setting}: {b[2]}")
-        if c[0] is None:
-            missing.append(f"corrected/{p}_{t}C_{s}mV_{setting}: {c[2]}")
+        for cell, m in (("baseline", b), ("corrected", c)):
+            g = gaps_of(cell, m[1], m[2])
+            if g:
+                missing.append(f"{cell}/{p}_{t}C_{s}mV_{setting}: " + ", ".join(g))
         src = source_rows.get((p, t, s, setting))
-        if src and b[1] is not None:
+        if src and not gaps_of("baseline", b[1], b[2]):
             repro.append(max(abs(rc.val(b[1], OUTP) - float(src["outp_V"])),
                              abs(rc.val(b[1], OUTN) - float(src["outn_V"]))) * 1000)
         units.append(dict(p=p, t=t, s=s, setting=setting, b=b, c=c, src=src))
+
+
+if missing:
+    # an incomplete set is not graded and no table is built from it: name what is missing
+    L += ["### Conclusion", "",
+          "- **INCOMPLETE: %d case(s) lack a report or a required measurement: %s**" % (
+              len(missing), "; ".join(missing)), ""]
+    (out / "record.md").write_text("\n".join(L))
+    print(f"make_record_r3fix.py: wrote {out / 'record.md'} (INCOMPLETE: {len(missing)} case(s))", file=sys.stderr)
+    sys.exit(1)
 
 
 def vals(k):
@@ -223,15 +246,13 @@ if repro:
           "(that record ran locally on ngspice 47 / klt 0.9.0; this one on the fleet).", ""]
 
 worst_v, worst_u, worst_n = max(worst_all, key=lambda x: x[0]) if worst_all else (None, None, None)
-if missing:
-    concl = "INCOMPLETE: " + "; ".join(missing)
-elif open_samples:
+if open_samples:
     concl = "OPEN: " + "; ".join(open_samples)
-elif worst_v >= CEIL:
+elif worst_v > CEIL:
     concl = (f"OPEN: the highest corrected reading is {mv(worst_v)} mV (`{worst_n[-4:]}`, "
-             f"{worst_u['p']} {worst_u['t']} C {worst_u['s']} mVpp, {worst_u['setting']}), at or above the ceiling")
+             f"{worst_u['p']} {worst_u['t']} C {worst_u['s']} mVpp, {worst_u['setting']}), above the ceiling")
 else:
-    concl = (f"Both corrected collectors stay under 1.32 V at every recorded sample and setting. The "
+    concl = (f"Both corrected collectors stay at or below 1.32 V at every recorded sample and setting. The "
              f"highest reading is {mv(worst_v)} mV (`{worst_n[-4:]}`, {worst_u['p']} {worst_u['t']} C "
              f"{worst_u['s']} mVpp, {worst_u['setting']} setting), {signed_mv(worst_v)} mV against the "
              f"ceiling, against {signed_mv(max(vals(worst_u['b'][1])))} mV on the baseline at the same sample "
@@ -266,13 +287,14 @@ L += ["## What was corrected and what it costs", "",
       "submitting client's klt version, so name the `klt_signoff_install` pin when `klt_install` "
       "is behind it:", "", "```sh",
       "source scripts/env.sh",
+      f"KLT_CLIENT=\"uvx --quiet --from {tool['klt_signoff_install']} klt\"   # the klt_signoff_install client the fleet runner requires, not the klt on PATH",
       "scratch=$(mktemp -d)",
       "python3 -I sim/tx/mux_r3_swing.py \"$scratch\" ss_wcs -40 300 fine",
-      "klt sim --backend batch --wait-for-capacity 600 --report-out \"$scratch/replay.json\" \\",
+      "$KLT_CLIENT sim --backend batch --wait-for-capacity 600 --report-out \"$scratch/replay.json\" \\",
       "  \"$scratch/ss_wcs_-40C_300mV_fine.request.json\"",
       "python3 -I sim/tx/mux_r3_swing.py \"$scratch/old\" ss_wcs -40 300 fine --netlists sim/tx/records/"
       + out.name + "/baseline-netlists",
-      "klt sim --backend batch --wait-for-capacity 600 --report-out \"$scratch/old-replay.json\" \\",
+      "$KLT_CLIENT sim --backend batch --wait-for-capacity 600 --report-out \"$scratch/old-replay.json\" \\",
       "  \"$scratch/old/ss_wcs_-40C_300mV_fine.request.json\"",
       "```", "",
       "The corrected replay is expected to exit 0 and the baseline replay 3 (R3 fail). Each row "

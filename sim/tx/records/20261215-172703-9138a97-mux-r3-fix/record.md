@@ -62,7 +62,7 @@ Spread is the largest minus smallest reading per collector across base, medium a
 
 ### Conclusion
 
-- **Both corrected collectors stay under 1.32 V at every recorded sample and setting. The highest reading is 1315.50 mV (`outn`, ss_wcs -40 C 290 mVpp, base setting), +4.50 mV against the ceiling, against -0.32 mV on the baseline at the same sample and setting.**
+- **Both corrected collectors stay at or below 1.32 V at every recorded sample and setting. The highest reading is 1315.50 mV (`outn`, ss_wcs -40 C 290 mVpp, base setting), +4.50 mV against the ceiling, against -0.32 mV on the baseline at the same sample and setting.**
 
 ## What was corrected and what it costs
 
@@ -81,12 +81,13 @@ From the repository root after `scripts/setup-env.sh`; the fleet runner checks t
 
 ```sh
 source scripts/env.sh
+KLT_CLIENT="uvx --quiet --from klayout-tools==0.10.0 klt"   # the klt_signoff_install client the fleet runner requires, not the klt on PATH
 scratch=$(mktemp -d)
 python3 -I sim/tx/mux_r3_swing.py "$scratch" ss_wcs -40 300 fine
-klt sim --backend batch --wait-for-capacity 600 --report-out "$scratch/replay.json" \
+$KLT_CLIENT sim --backend batch --wait-for-capacity 600 --report-out "$scratch/replay.json" \
   "$scratch/ss_wcs_-40C_300mV_fine.request.json"
 python3 -I sim/tx/mux_r3_swing.py "$scratch/old" ss_wcs -40 300 fine --netlists sim/tx/records/20261215-172703-9138a97-mux-r3-fix/baseline-netlists
-klt sim --backend batch --wait-for-capacity 600 --report-out "$scratch/old-replay.json" \
+$KLT_CLIENT sim --backend batch --wait-for-capacity 600 --report-out "$scratch/old-replay.json" \
   "$scratch/old/ss_wcs_-40C_300mV_fine.request.json"
 ```
 
