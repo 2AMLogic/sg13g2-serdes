@@ -63,6 +63,8 @@ earliest directories are failed submissions, kept as found:
 
 The [December collector-ceiling study](records/20261207-rx-collector-ceiling/record.md) compares both latch edges and clock pairs on the corrected benches.
 
+The [per-resistor Monte Carlo record](records/20261215-165326-365d48c-mc/record.md) re-runs the `latch_regen` (27 points x 100 samples) and `ctle_tran` (1.320 V row x 100 samples) benches on the drawn PDK resistors under the `res_<idx>_mismatch` sections (issue #349). On the implemented resistors the latch collector at hbt_bcs/1.320 V/125 C has 3 of 100 samples over 1.320 V and a mean + 3 sigma of 1.32128 V: R3 is not met there. The clock-buffer binding corners at -40 C did not converge in that deck and stay unbounded. The driven CTLE holds at +10 % supply on the resistor axis with 3.15 mV at 3 sigma. `klt` reports `status: error` for both requests because units errored; `run_sizing.sh mc` records that as found.
+
 The R9 return loss record grades the termination + routed pad + CTLE input against R9
 (evidence gate G4, issue #243): SDD11 from a 100 ohm differential port, 27 PVT corners x three
 resistor rows. [R9 return loss](records/20261213-064209-2404b48-r9-sdd11/record.md).
