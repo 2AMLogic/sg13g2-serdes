@@ -12,7 +12,7 @@
     },
     "10": {
       "file": "manifests/evidence/item10.json",
-      "content_hash": "sha256:bb71c789b2ac4d5b4be9619c06add7c5b6608f16d1617cb4f31abb6d9da732b8"
+      "content_hash": "sha256:5c64374a520cf82f5cad1dfad6395153fce77dbba1257ccd407cfa6079e2962f"
     },
     "2.digital": {
       "file": "manifests/evidence/item2.json",
