@@ -14,6 +14,7 @@
 ## Run
 - one `--batch-set` of 42 one-unit requests, status **fail**, 42 submitted, 0 refused, max in flight 4
 - batch client / fleet runner klt: `0.10.0` / `0.10.0`; 42 fleet jobs (`batch-set.json` carries every id)
+- engine: `ngspice-47 : Circuit level simulation program`, binary sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e` (every member)
 
 ## Both collectors at the recorded samples (mV, 6-10 ns)
 

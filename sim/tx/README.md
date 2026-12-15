@@ -8,8 +8,8 @@ a spec result and not a measurement.**
 | `make_tb.py` | generates the decks and requests below from `design/tx/netlists/`, except the frozen `tx_mosck_*` decks (issue #316; see the clock-swing note under MOS-set run status) |
 | `tx_sizing_ffe{0,1}_{typ,bcs,wcs}.sp` / `.request.json` | six `klt sim` requests, each 3 supplies (1.08/1.2/1.32 V) x 3 temperatures (-40/27/125 C) = 9 corners (54 over the six); FFE off or all three post-cursor slices on; HBT, capacitor and resistor corners move together |
 | `tx_mos_{mux2to1_cml,tx_lvl_cml2cmos,ffe_en}.sp` / `.request.json` | three MOS-cell `klt sim` requests (issue #80), each 5 process pairings x 3 supplies x 3 temperatures = 45 corners; PSP103 and the real `r3_cmc` resistors via `osdi_preload` |
-| `run_sizing.sh [mos\|vce\|ckswing\|vcbound]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), or five single-corner requests with `vcbound` (`tx_mosvc_*`, issue #272, pinned to `--backend batch`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing` or `-mux-vc-bound` for the named modes. |
-| `make_record.py` / `make_record_mos.py` / `make_record_vce.py` / `make_record_ckswing.py` / `make_record_vcbound.py` | render `records/<id>/record.md` for the HBT, MOS, VCE, clock-swing and collector-peak bound sets, respectively |
+| `run_sizing.sh [mos\|vce\|ckswing\|vcbound\|r3fix]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), five single-corner requests with `vcbound` (`tx_mosvc_*`, issue #272, pinned to `--backend batch`), or the paired R3 correction set with `r3fix` (issue #249: `BASELINE=<dir>` with the pre-correction `bias`, `predriver` and `mux2to1_cml` netlists; 42 one-unit requests as one `--batch-set`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing`, `-mux-vc-bound` or `-mux-r3-fix` for the named modes. `KLT_SIM_CLIENT` names the `klt sim` command when the fleet runner has moved past `klt_install`, which refuses a client of another version. |
+| `make_record.py` / `make_record_mos.py` / `make_record_vce.py` / `make_record_ckswing.py` / `make_record_vcbound.py` / `make_record_r3fix.py` | render `records/<id>/record.md` for the HBT, MOS, VCE, clock-swing, collector-peak bound and R3-correction sets, respectively; `compare_mux_bench.py OLD NEW` writes `NEW/compare-vs-<OLD>.md`, the per-corner old/new table of two `-mos` mux benches |
 | `records/<id>/` | append-only run records; never edited after the fact |
 
 Reproduce: `source scripts/env.sh && python3 -I sim/tx/make_tb.py && sim/tx/run_sizing.sh`.
@@ -135,6 +135,29 @@ stay below R3 at their original drives. A 5 mV drive grid also finds a solver-se
 peak near the ceiling at `sf_typ`, −40 °C. The record gives both collector voltages,
 margins, process coverage and replay inputs for design correction under #249.
 [Low-drive R3 simulation record](records/20261204-092628-09ffe70-mux-r3-swing/record.md)
+
+### R3 correction: the mux load-return bypass (issue #249)
+
+The production `mux2to1_cml` carries `Cvlm`, a 58 × 58 µm `cap_cmim` (about 5 pF) from the
+load return `vlm` to `vss` ([DR-005, note 2026-12-15](../../spec/decisions/DR-005-tx-collector-ceiling-at-plus-10pct-supply.md)).
+At the clock crossover both tail switches are half off, the load current through `RSm`
+collapses for about 30 ps, and `vlm` rode up to within 2 mV of the rail; the bypass holds
+it at its time-average. `run_sizing.sh r3fix` runs the corrected and the pre-correction
+cell side by side at the low-drive record's seven interior samples, base, medium and fine,
+in one batch set on the fleet: the baseline reproduces that record to 0.00 mV and fails
+R3 at 18 of 21 units; every corrected unit passes with the highest reading 1315.50 mV
+(4.50 mV under the ceiling) and at most 0.04 mV of solver spread.
+[Correction record](records/20261215-172703-9138a97-mux-r3-fix/record.md)
+The same change on the default bench keeps the mux's 43 passing corners and its two
+`ss_wcs`/1.08 V misses (#336) to the microvolt, with no swing or edge-time regression,
+and lowers its worst collector from 1.3185 V to 1.3100 V.
+[Bench record](records/20261215-172210-ec3ecec-mos/record.md) ·
+[Per-corner comparison against the pre-correction bench](records/20261215-172210-ec3ecec-mos/compare-vs-20261123-211956-ee22e3c-vce.md)
+Below about 0.200 Vpp per input the tail current is too small for `RSm` to drop the return
+and the high collector rests near the rail (1.3186 V at 0.100 Vpp, `ss_wcs`, −40 °C); that
+part of the drive range and the other process pairings stay with #338. The fleet runner
+moved to klt 0.10.0 and refuses the `klt_install` 0.9.0 client, so these two records ran
+with the `klt_signoff_install` pin as `KLT_SIM_CLIENT`.
 
 ## Pad ESD benches (issue #94)
 

@@ -74,6 +74,18 @@ try:
     run_lines.append(f"- batch client / fleet runner klt: "
                      + ("; ".join(f"`{c}` / `{r}`" for c, r in vers) or "n/a")
                      + f"; {len(jobs)} fleet jobs (`batch-set.json` carries every id)")
+    builds = set()
+    for m in members:
+        req = pathlib.Path(m["request"])
+        req = req if req.is_absolute() else tx / req
+        rep = req.parent / (req.name[: -len(".request.json")] + ".report.json")
+        if m.get("report") and rep.exists():
+            e = json.loads(rep.read_text())["environment"].get("engine_build") or {}
+            banner = next((ln.strip("* ") for ln in (e.get("version_banner") or "").splitlines()
+                           if "ngspice-" in ln), "?")
+            builds.add((banner, e.get("binary_sha256")))
+    for banner, binary in sorted(builds):
+        run_lines.append(f"- engine: `{banner}`, binary sha256 `{binary}` (every member)")
     refused = [m for m in members if m["status"] == "error" or not m.get("report")]
     for m in refused:
         err = m.get("error") or {}

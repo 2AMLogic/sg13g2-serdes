@@ -68,3 +68,30 @@ done
 ```
 
 Compare all 45 identities for switching, collector voltage, reverse Vbe and Vce, retain errors and compare the loaded-bench current and output swings against control. The full-PVT result and a separate ratified decision on DR-015 are pending.
+
+## Erratum (2026-12-15, issue #249)
+
+"The production mux netlist SHA-256" under "Provenance and reproduction"
+above, `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f`, is
+the **pre-correction** mux. Commit `effce40` (2026-12-15, *fix(tx): bypass the
+mux load return so both collectors stay under R3*) added one device,
+`XCvlm vlm vss cap_cmim w=58u l=58u m=1` (about 5 pF from the load return
+`vlm` to ground); the netlist at `main` is now
+`f4e8d18ab58f40533b3de73c7a4da311af7ee800e473b7de63b06e435b15e5de`. The
+bypass changes neither the clock squarer nor the tail devices this record
+examines, and draws no DC current.
+
+This record's figures were taken against the pre-correction cell. Per figure:
+
+- **The default bench's `ss_wcs`, 1.08 V, −40 °C corner** (the 4.106 mVpp this
+  record cites from the archived fleet run): **unchanged at the committed
+  cell.** `records/20261215-172210-ec3ecec-mos/` re-ran that bench and reports
+  the same extrema, 0.002146 / −0.00196 V, with the same two missing ±30 mV
+  crossings.
+- **The fixed 0.400 Vpp control, the 0.641 Vpp threshold, the 6 µm trial and
+  the tail currents** (this record's own bench, 1.9312 / −1.6901 mV for the
+  control): **not re-run.** They describe the pre-correction cell and are not
+  superseded; whether the bypass moves the threshold by a measurable amount is
+  untested.
+Nothing was re-simulated for this record and no number in it changes. The
+original text above is unchanged.

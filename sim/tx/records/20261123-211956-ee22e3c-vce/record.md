@@ -152,3 +152,44 @@ at 0.4 Vpp per clock input, with the `XRSm` collector-load return:
 | sf_typ | 1.080 V | 38.9 | 102.2 | 188.4 |
 | sf_typ | 1.200 V | 184.1 | 242.3 | 298.1 |
 | sf_typ | 1.320 V | 297.7 | 348.5 | 397.9 |
+
+## Erratum (2026-12-15, issue #249)
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 under "Pins and inputs"
+above, `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f`, is
+the **pre-correction** mux: commit `effce40` (2026-12-15, *fix(tx): bypass the
+mux load return so both collectors stay under R3*) added the load-return
+bypass. The change is substantive, not a comment edit: one device was added,
+`XCvlm vlm vss cap_cmim w=58u l=58u m=1` (about 5 pF from the load return to
+ground). The only other changed lines are the `** sch_path:` header comments.
+The inlined bench deck `tx_mos_mux2to1_cml.sp` changed by that same line, its
+sha256 `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` ->
+`d0833abcec29090c376790aa38cb21068b238d7959bfeae0f97b99036944b4f5`.
+
+Cited -> committed:
+
+- `design/tx/netlists/mux2to1_cml.spice`: `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` -> `f4e8d18ab58f40533b3de73c7a4da311af7ee800e473b7de63b06e435b15e5de`
+
+This record's mux figures were taken against the pre-correction cell.
+Per figure:
+
+- **Mux bench, every column** (`out max` / `out min` / `cm` / `rise` / `fall` /
+  `Idd` / `sq_a`, the `vc_max_mux_*` and `vbe_rev_max_mux_*` cards, 43/45 pass,
+  0 fail, 2 error): **superseded by `records/20261215-172210-ec3ecec-mos/`**,
+  which re-ran the same bench at the committed cell. Its
+  [comparison against this record](../20261215-172210-ec3ecec-mos/compare-vs-20261123-211956-ee22e3c-vce.md)
+  finds the status counts, both `ss_wcs/1.080V` misses, the output extrema and
+  the edge times unchanged to the printed digits at every corner, and the two
+  collector cards lower: `vc_max_mux_outp` 1.3184 -> 1.3100 V and
+  `vc_max_mux_outn` 1.3185 -> 1.3100 V, both still at `ss_wcs/1.320V/-40C`.
+- **The six HBT benches** (`tx_sizing_*`, the pre-drivers, the driver, the
+  bias, and every per-device Vce card): **not superseded.** Those decks do not
+  contain the mux.
+
+The superseding run is not a netlist-only A/B: its client and fleet runner were
+klt 0.10.0 against this record's 0.9.0, and the fleet's `ngspice-47` binary
+differs (sha256 `b53a1e335ff21d2f...` against this record's
+`39ca1adb82666032...`, same version banner). That the output extrema and edge
+times above agree to the printed digits across that change is itself the
+cross-build check. Nothing was re-simulated for this record and no number in it
+changes. The original text above is unchanged.
