@@ -671,6 +671,14 @@ def build_mux_routed(subs, out, klt):
     Planes: metal2 = the vertical lanes (mid, sq, ea, outn, outp, vss between
     halves); metal3 = the long runs (vdd trunk and its lane between halves,
     vss trunk, sa, nc). One NWell per half (two ties: TIE_VDD, TIE_VDD_B).
+
+    The load group's return vlm is bypassed (issue #249, R3): XCvlm, the
+    58 x 58 um MiM plate, sits south of the load resistors with its top-plate
+    port under the vlm run, so its leg is one short drop onto that run. Its
+    bottom plate lands on a local substrate tie, TIE_VSS_C, whose leg returns
+    west below the loads and north along the cell's empty west edge to the
+    vss pin on TIE_VSS (the bypass loop is the cell's standard 0.2 um metal3;
+    the plan extracts no parasitic from it).
     """
     klt_on_path(klt)
     pl = Plan("mux2to1_cml", subs["mux2to1_cml"], out)
@@ -684,7 +692,8 @@ def build_mux_routed(subs, out, klt):
         pl.dev(f"XRs{s}", orient="mirror_y")
     for n in ("XRLn", "XRLp", "XRSm"):
         pl.dev(n, orient="mirror_x", snap_resistor_length=n == "XRSm")
-    pl.ties(well=True)
+    pl.dev("XCvlm")
+    pl.ties(well=True, extra_substrate_ties=("TIE_VSS_C",))
     pl.well_tie("TIE_VDD_B")
     rep = pl.reports
     n1h, n2h = rep["XMN1a"]["bbox_um"]["y1"], rep["XMN2a"]["bbox_um"]["y1"]
@@ -735,10 +744,19 @@ def build_mux_routed(subs, out, klt):
     sm_origin = pl.origins["XRSm"]
     sm_origin["x"] = snap_up_to_drawing_grid(sm_origin["x"])
     x_e = snap_up_to_drawing_grid(round(pl.box("XRSm")[2] + 4.0, 3))  # metal3: the vdd lane
+    # the vlm bypass under the loads: its top-plate port below the vlm run, its
+    # bottom-plate port (west edge) level with the local substrate tie
+    cv = pl.reports["XCvlm"]["bbox_um"]
+    cv_w, cv_h = cv["x1"] - cv["x0"], cv["y1"] - cv["y0"]
+    pl.place("XCvlm", round(pl.box("XRLp")[2] - cv_w, 3), round(y_l - 2.5 - 3.5 - cv_h, 3))
+    c_top, c_bot = pl.pin("XCvlm", "C0_TOP"), pl.pin("XCvlm", "C0_BOT")
+    # a tie strap has no generator report: its origin is its lower-left corner (as TIE_VSS)
+    pl.origins["TIE_VSS_C"] = {"x": round(c_bot[0] - 5.4 - 0.75, 3), "y": round(c_bot[1] - 1.25, 3)}
     tapv = pl.pin("TIE_VSS", "TAP")
+    tapc = pl.pin("TIE_VSS_C", "TAP")
     nwell_boxes = []
     outn_legs, outp_legs, vdd_legs, vss_legs = [], [], [], []
-    vdd_pins, vss_pins = [], [["TIE_VSS", "TAP"]]
+    vdd_pins, vss_pins = [], [["TIE_VSS", "TAP"], P("TIE_VSS_C", "TAP"), P("XCvlm", "C0_BOT")]
     for s in "ab":
         c = ctx[s]
         dy, q1, mt, q2, rs, tie = c["dy"], c["q1"], c["mt"], c["q2"], c["rs"], c["tie"]
@@ -830,10 +848,14 @@ def build_mux_routed(subs, out, klt):
     la, lb, lm = pl.pin("XRLn", "R0_A"), pl.pin("XRLp", "R0_A"), pl.pin("XRSm", "R0_B")
     y_vl = round(y_l - 2.5, 3)
     x_vn, x_vp = round(la[0] + 2.5, 3), round(lb[0] + 2.5, 3)
-    nets.append({"net": "vlm", "layer_role": "metal3", "pins": [P("XRLn", "R0_A"), P("XRLp", "R0_A"), P("XRSm", "R0_B")],
+    nets.append({"net": "vlm", "layer_role": "metal3", "pins": [P("XRLn", "R0_A"), P("XRLp", "R0_A"), P("XRSm", "R0_B"),
+                                                                P("XCvlm", "C0_TOP")],
                  "legs": [{"a": P("XRLn", "R0_A"), "b": P("XRLp", "R0_A"),
                            "waypoints_um": [[x_vn, la[1]], [x_vn, y_vl], [x_vp, y_vl], [x_vp, lb[1]]]},
-                          {"a": P("XRSm", "R0_B"), "b": P("XRLp", "R0_A")}]})
+                          {"a": P("XRSm", "R0_B"), "b": P("XRLp", "R0_A")},
+                          # the bypass's top plate: north onto the run, then along it
+                          {"a": P("XCvlm", "C0_TOP"), "b": P("XRLp", "R0_A"),
+                           "waypoints_um": [[c_top[0], y_vl], [x_vp, y_vl], [x_vp, lb[1]]]}]})
     sa_ = pl.pin("XRSm", "R0_A")
     tap_a = pl.pin("TIE_VDD", "TAP")
     vdd_pins.append(P("XRSm", "R0_A"))
@@ -847,6 +869,11 @@ def build_mux_routed(subs, out, klt):
             lanes.append({"a": P(b, port), "b": P(b0, port0),
                           "waypoints_um": [[ln, pl.pin(b, port)[1]], [ln, pl.pin(b0, port0)[1]]]})
         nets.append({"net": net, "layer_role": "metal2", "pins": [P(b, pt) for b, pt, _ in legs], "legs": lanes})
+    # the bypass's bottom plate to its substrate tie, and that tie back to the vss pin:
+    # west below the loads, north along the cell's empty west edge
+    vss_legs += [{"a": P("XCvlm", "C0_BOT"), "b": P("TIE_VSS_C", "TAP")},
+                 {"a": P("TIE_VSS_C", "TAP"), "b": P("TIE_VSS", "TAP"),
+                  "waypoints_um": [[tapv[0], tapc[1]]]}]
     nets.append({"net": "vdd", "layer_role": "metal3", "pins": vdd_pins, "legs": vdd_legs})
     nets.append({"net": "vss", "layer_role": "metal3", "pins": vss_pins, "legs": vss_legs})
     # single-terminal nets: the cell's input ports
@@ -857,7 +884,7 @@ def build_mux_routed(subs, out, klt):
     pins = [{"net": net, "block": b, "port": port} for net, b, port in singles]
     pins += [{"net": "outn", "block": "XQa1", "port": "C_W"}, {"net": "outp", "block": "XQa2", "port": "C_X"},
              {"net": "vdd", "block": "TIE_VDD", "port": "TAP"}, {"net": "vss", "block": "TIE_VSS", "port": "TAP"}]
-    res = pl.compose(nets, pins, nwell_boxes=nwell_boxes, expect_ties=(1, 2), expect_wells=2)
+    res = pl.compose(nets, pins, nwell_boxes=nwell_boxes, expect_ties=(2, 2), expect_wells=2)
     return routed_cell_summary("mux2to1_cml", len(pl.spec["devs"]), nets, pins, res)
 
 
