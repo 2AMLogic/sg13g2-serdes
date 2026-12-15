@@ -86,7 +86,10 @@ if [[ "${SET}" == r3fix ]]; then
   python3 -I "${HERE}/mux_r3_swing.py" "${OUT}/baseline" --netlists "${OUT}/baseline-netlists" || exit 3
   # submitted from sim/tx by repo-relative path, so the envelope carries no host path
   rel="${OUT#"${HERE}/"}"
-  set -- "${rel}"/corrected/*.request.json "${rel}"/baseline/*.request.json
+  set --
+  for f in "${OUT}"/corrected/*.request.json "${OUT}"/baseline/*.request.json; do
+    set -- "$@" "${f#"${HERE}/"}"
+  done
   ( cd "${HERE}" && "${KLT[@]}" sim --format json --batch-set "$@" --max-in-flight "${MAX_IN_FLIGHT}" \
       --capacity-retries 4 --wait-for-capacity "${CAPACITY_WAIT}" --report-out "${rel}/batch-set.json" \
       >"${OUT}/batch-set.stdout.txt" 2>"${OUT}/batch-set.stderr.txt" )
