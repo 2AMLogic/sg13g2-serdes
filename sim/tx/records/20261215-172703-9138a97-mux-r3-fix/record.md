@@ -4,8 +4,8 @@
 
 ## Pins and inputs
 - PDK: IHP-GmbH/IHP-Open-PDK v0.3.0 (sim/pdk.json), tarball sha256 `f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc`
-- klt: `5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49`
-- submitting client: klt 0.10.0 (`klt_signoff_install` in layout/toolchain.json, run through a throwaway `uvx` environment as `run_sizing.sh` KLT_SIM_CLIENT). The fleet runner moved to 0.10.0 and refuses the `klt_install` 0.9.0 client with `batch_runner_version_mismatch`; the pin bump is a separate change.
+- klt: `9152898a2cde84ba0ec2d95b1053ba3274053108`
+- submitting client: klt 0.10.0 (`klt_signoff_install` in layout/toolchain.json, run through a throwaway `uvx` environment as `run_sizing.sh` KLT_SIM_CLIENT). At the time of the run the fleet rejected the 0.9.0 client with `batch_runner_version_mismatch`. Issue #425 subsequently updated the repository's default client to 0.10.0.
 - corrected deck: `design/tx/netlists/mux2to1_cml.spice` sha256 `f4e8d18ab58f40533b3de73c7a4da311af7ee800e473b7de63b06e435b15e5de` inlined by `mux_r3_swing.py` from the working tree into `corrected/<case>.sp`
 - baseline deck: `baseline-netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` (the cell at the pre-correction commit; `bias` and `predriver` beside it are unchanged), inlined into `baseline/<case>.sp`
 - the sample list and settings come from `sim/tx/mux_r3_swing.py` (`SAMPLES`, `SETTINGS`); every request is `mux_r3_swing.py`'s own: the baseline decks and requests are byte-identical to the `20261204-092628-09ffe70-mux-r3-swing` archive at these samples (checked before the run)

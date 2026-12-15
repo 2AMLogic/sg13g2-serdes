@@ -733,11 +733,14 @@
         "passed": true,
         "local_only": true
       }
-    ]
+    ],
+    "description": "Item-1 design sources for the analog partitions. One file for the whole repo: the RX partition (issue #22) lists design/rx/; the TX partition (issue #21) lists design/tx/; the digital partition adds its entries here too. Netlists are checked with design/check-netlists.sh equivalents (klt netlist --check); they need PDK_ROOT (source scripts/env.sh)."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {

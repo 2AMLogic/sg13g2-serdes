@@ -32,7 +32,7 @@ paired durations the largest absolute change is 0.0228 ps (`ss_wcs`, 1.080 V,
 ## Replay
 
 From the repository root after `scripts/setup-env.sh`, run the archived inputs
-with the pinned local klt 0.9.0 and ngspice 47. Each klt command exits 4
+with the original local klt 0.9.0 and ngspice 47. Each klt command exits 4
 because of the two #336 errors. The comparator exits 0 for this pair.
 
 ```sh
@@ -43,7 +43,7 @@ for cell in baseline corrected; do
     mkdir "$scratch/$cell"
     cp "$record/$cell/"*.sp "$record/$cell/"*.request.json "$scratch/$cell/"
     rc=0
-    klt sim --backend local-parallel --max-workers 4 \
+    uvx --from klayout-tools==0.9.0 klt sim --backend local-parallel --max-workers 4 \
         --report-out "$scratch/$cell/tx_mos_mux2to1_cml.report.json" \
         "$scratch/$cell/tx_mos_mux2to1_cml.request.json" || rc=$?
     test "$rc" -eq 4 || exit 1

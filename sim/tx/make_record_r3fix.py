@@ -116,9 +116,9 @@ L = [f"# mux2to1_cml R3 correction record {out.name}", "",
      "in one set. No `spec/` row is graded and nothing in `spec/` or `design/` changes here.", "",
      *rc.pins_header(pdk, tool),
      "- submitting client: klt 0.10.0 (`klt_signoff_install` in layout/toolchain.json, run through a "
-     "throwaway `uvx` environment as `run_sizing.sh` KLT_SIM_CLIENT). The fleet runner moved to 0.10.0 "
-     "and refuses the `klt_install` 0.9.0 client with `batch_runner_version_mismatch`; the pin bump is "
-     "a separate change.",
+     "throwaway `uvx` environment as `run_sizing.sh` KLT_SIM_CLIENT). At the time of the run the "
+     "fleet rejected the 0.9.0 client with `batch_runner_version_mismatch`. Issue #425 subsequently "
+     "updated the repository's default client to 0.10.0.",
      f"- corrected deck: `design/tx/netlists/mux2to1_cml.spice` sha256 "
      f"`{sha(repo / 'design' / 'tx' / 'netlists' / 'mux2to1_cml.spice')}` inlined by `mux_r3_swing.py` "
      "from the working tree into `corrected/<case>.sp`",

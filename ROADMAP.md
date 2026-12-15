@@ -13,7 +13,7 @@ and testbenches for both partitions are on `main`. The spec is still
 
 Position on the T1 checklist (`manifests/design-evidence-tiers.md`, tracker #5),
 read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
-(klt 0.9.0, kept current by CI): **11 of 22 items met**.
+(klt 0.10.0, kept current by CI): **11 of 22 items met**.
 
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
