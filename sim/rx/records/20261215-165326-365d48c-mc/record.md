@@ -4,12 +4,13 @@ Simulated, never measured. Two `klt sim` Monte Carlo campaigns re-run the `latch
 
 ## Verdict
 
-- **Latch: R3 is not met at its binding corner on the implemented resistors.** At hbt_bcs/1.320 V/125 C `latch_xl_qs1_vc_max` (the `qn` node) has mean 1.31841 V, sigma 0.96 mV, max 1.32030 V over 100 samples; **3 of 100 samples exceed 1.320 V** (`qs1` and `qh1` share the `qn` node), and mean + 3 sigma is **1.32128 V** (1.28 mV over the ceiling). The ideal-resistor study recorded 1.31076 V here (9.24 mV margin). The per-resistor mismatch contributes a sigma of under 1 mV; most of the loss is systematic: the physical models move the mean by +7.65 mV.
-- **Latch at the other 1.320 V corners that simulated**: mean + 3 sigma stays under 1.320 V (hbt_typ/125 C 1.31792 V, hbt_wcs/125 C 1.31222 V; 27 C corners at most 1.29072 V).
-- **Clock buffer: bounded only at 27 C and 125 C.** At 1.320 V / -40 C, ngspice aborted in 279 of 300 samples (`timestep_too_small` at start-up, with `singular_matrix` at an `r3_cmc` `dt` node), including 79 of 100 at hbt_wcs. The stage 1 and 2 margins at their ideal-study binding corners (hbt_wcs/-40 C and hbt_bcs/-40 C, respectively) are **still unbounded**. Across corners with converged samples, the largest mean + 3 sigma is 1.30873 V (stage 2, hbt_wcs/1.320V/-40C, 21 samples).
+- **Latch: R3 is not met on the implemented resistors** at 1 corner(s): hbt_bcs/1.320V/125C. The binding corner is hbt_bcs/1.320V/125C: `latch_xl_qs1_vc_max` has mean 1.31841 V, sigma 0.96 mV, max 1.32030 V over 100 samples; **3 of 100 samples exceed 1.320 V**, and mean + 3 sigma is **1.32128 V** (-1.28 mV margin to the ceiling). The ideal-resistor study recorded 1.31076 V here (9.24 mV margin); the mean moved +7.65 mV.
+- **Latch at the other corners that simulated**: no sample over 1.320 V; the largest mean + 3 sigma is 1.31792 V (hbt_typ/1.320V/125C).
+- **Latch coverage is incomplete**: no converged sample at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C, so the margin there is unbounded.
+- **Clock buffer: bounded only where samples converged.** 279 of 2700 samples aborted in ngspice (`analysis_aborted` x279, `dc_homotopy_recovery` x8, `singular_matrix` x4, `timestep_too_small` x279); no converged sample at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C. Converged samples at the ideal study's binding corners: stage 1 hbt_wcs/1.320V/-40C: 21 of 100, stage 2 hbt_bcs/1.320V/-40C: 0 of 100; these margins are **still unbounded**. Across corners with converged samples, the largest mean + 3 sigma is 1.30873 V (stage 2, hbt_wcs/1.320V/-40C, 21 samples).
 - **Latch regeneration missed the 100 ps decision-level limit in 6 samples.** 2 at hbt_bcs/1.200V/-40C (up to 498.661 ps), and 4 at hbt_wcs/1.080V/125C (up to 100.880 ps). [Sample timings](#regeneration)
-- **Driven CTLE at +10 % supply: R3 holds on the resistor axis.** 898 of 900 samples keep every collector at or under 1.320 V; the worst is 1.31673 V (hbt_wcs/1.320V/-40C/mc57), and the largest mean + 3 sigma is 1.31685 V at hbt_wcs/1.320V/-40C (`ctle_hi_c7_xdh7_spa2_vc_max`, 3.15 mV margin). The ideal-resistor study recorded 1.31451 V (5.49 mV margin). The rail-returned 60 ohm loads are left as they are on this evidence; HBT mismatch is not covered, and the margin is 3 mV.
-- **Vce and reverse Vbe**: no sample approaches either limit (tables below).
+- **Driven CTLE at +10 % supply: R3 holds on the resistor axis.** 898 of 898 converged samples keep every collector at or under 1.320 V; the worst is 1.31673 V (hbt_wcs/1.320V/-40C/mc57), and the largest mean + 3 sigma is 1.31685 V at hbt_wcs/1.320V/-40C (`ctle_hi_c7_xdh7_spa2_vc_max`, 3.15 mV margin to the ceiling). The ideal-resistor study recorded 1.31451 V (5.49 mV margin). The rail-returned 60 ohm loads are left as they are on this evidence; HBT mismatch is not covered, and the margin is 3.15 mV. 2 of 900 samples aborted and are not counted.
+- **Vce and reverse Vbe**: no sample exceeds either limit: worst Vce 1.31163 V (limit 1.4 V), worst reverse Vbe -0.26038 V (limit 1.0 V) (tables below).
 
 ## Provenance
 
@@ -27,9 +28,9 @@ Simulated, never measured. Two `klt sim` Monte Carlo campaigns re-run the `latch
 | r3_cmc.osdi sha256 (runner) | ['4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350'] | ['4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350'] |
 | netlist content hash | sha256:6d4b1f346797f970a4826a3d93c9c6c35862f910ef774dd47de2f180e27d94de | sha256:c76ce9d3a3f66524273a2a2ecde3a761f2a6b7bfc5eea6e317bb2a308018b2ac |
 
-Both runs: 100 samples per corner, seed 20261215, `vary: mismatch`, `seed_scope: point`, quantiles [1.0, 5.0, 50.0, 95.0, 99.0]; `r3_cmc.osdi` runner-resolved from the fleet image; the staged model libraries include `resistors_mod_mismatch.lib` (sha256 `f0aa7d90...`). Bench commit `365d48c` (generator `sim/rx/tools/gen_requests.py`); decks and requests `sim/rx/latch_regen_mc.sp` / `ctle_tran_mc.sp`.
+Both runs: 100 samples per corner, seed 20261215, `vary: mismatch`, `seed_scope: point`, quantiles [1.0, 5.0, 50.0, 95.0, 99.0]; generator `sim/rx/tools/gen_requests.py`; decks and requests `sim/rx/latch_regen_mc.sp` / `ctle_tran_mc.sp`. Model library hashes and the bench commit are in the per-run provenance of the raw reports (`r3-mc-summary.json`).
 
-`klt`'s `family_mismatch` report classifies the `rsil`/`rppd` X-calls as `other` (`active: null`): it has no curated entry for the sg13g2 resistor subcircuits. That the resistor mismatch was sampled is shown by the data: every stress row has a non-zero per-corner `stddev` (for example 0.96 mV on `latch_xl_qs1_vc_max` at hbt_bcs/1.320 V/125 C) while the HBT and CAP sections are plain. The two-sample debug probe on this host (1 corner, `--backend local`) moved `latch_xl_qs1_vc_max` by 6.5 mV between samples under the same sections. [Upstream `family_mismatch` issue](https://github.com/2AMLogic/klayout-tools/issues/9479)
+`klt`'s `family_mismatch` report classifies the `rsil`/`rppd` X-calls as `other` (`active: null`): it has no curated entry for the sg13g2 resistor subcircuits. That the resistor mismatch was sampled is shown by the data: the stress rows have a non-zero per-corner `stddev` (for example 0.96 mV on `latch_xl_qs1_vc_max` at hbt_bcs/1.320V/125C) while the HBT and CAP sections are plain. [Upstream `family_mismatch` issue](https://github.com/2AMLogic/klayout-tools/issues/9479)
 
 ## Latch and clock buffer: `latch_regen_mc`, 27 corners x 100 samples
 
@@ -65,7 +66,7 @@ Status `error`: 2700 units, 2412 pass, 9 fail, 279 errored. Mean, sigma, mean + 
 | hbt_wcs/1.320V/27C | 1.25270 | 4.43 | 1.26600 | 1.26152 | 0 | 600/0 | 1.29745 (400/0) / 1.29669 | 1.30802 (400/0) / 1.30815 |
 | hbt_wcs/1.320V/125C | 1.30533 | 2.30 | 1.31222 | 1.31037 | 0 | 600/0 | 1.28809 (400/0) / 1.28729 | 1.30674 (400/0) / 1.30637 |
 
-`not simulated (n/err)`: every sample of that corner aborted in ngspice before producing a measurement (`timestep_too_small`; `singular_matrix` naming an `r3_cmc` `dt` node, for example `xclk.xrlq1b.dt`), independent of the sample, so it is a property of the physical-resistor deck at that corner, not of a draw. The 1.080 V and 1.200 V rows all simulated and sit under 1.20 V.
+`not simulated (n/err)`: every sample of that corner aborted in ngspice before producing a measurement (`timestep_too_small`; `singular_matrix` naming an `r3_cmc` `dt` node, for example `xclk.xrlq1b.dt`), independent of the sample, so it is a property of the physical-resistor deck at that corner, not of a draw. Aborted samples in this run: 279 of 2700 (`analysis_aborted` x279, `dc_homotopy_recovery` x8, `singular_matrix` x4, `timestep_too_small` x279).
 
 ### Latch input common mode
 
@@ -103,7 +104,7 @@ The following simulated crossings exceeded the 100 ps decision-level limit.
 
 ## Driven CTLE at +10 % supply: `ctle_tran_mc`, the 1.320 V row x 100 samples
 
-Status `error`: 900 units, 898 pass, 0 fail, 2 errored (two `timestep_too_small` aborts at 125 C: hbt_typ/125C/mc12, hbt_bcs/125C/mc72). Where the 3-sigma window is available, the binding copy is `hi_c7` (800 mVppd, code 7), as in the ideal-resistor study.
+Status `error`: 900 units, 898 pass, 0 fail, 2 errored (hbt_typ/1.320V/125C/mc12, hbt_bcs/1.320V/125C/mc72; `analysis_aborted` x2, `nonconvergence` x2, `singular_matrix` x1, `timestep_too_small` x2). The binding copy in each row is the device with the largest mean + 3 sigma.
 
 | Corner | Binding device | Mean (V) | sigma (mV) | mean+3sigma (V) | Margin at 3 sigma (mV) | Max (V) | n/err |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -124,10 +125,10 @@ Worst Reverse Vbe (signed) over all devices and valid samples: -0.43285 V (`ctle
 ## Limits of this record
 
 - HBT, capacitor and diode mismatch are not varied; a resistor-only bound, one axis of the PVT-full definition. Extracted resistor parasitics and the leaf's `vss` strap impedance are not in the deck.
-- Incomplete convergence at the -40 C binding corners (above) means the clock-buffer stage margins stay unbounded and the latch margin at hbt_bcs/-40 C is unbounded.
-- 100 samples per corner: a 3 sigma window estimated from 100 draws, not a tail probability. The three over-limit latch samples are a 3 % count at one corner, not a predicted defect rate.
+- Convergence: The clock-buffer stage margins at the corners without a converged sample (hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C) are unbounded. The latch has no converged sample at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C, so its margin there is unbounded.
+- 100 samples per corner: a 3 sigma window estimated from 100 draws, not a tail probability. The 3 latch samples over 1.320 V across 1 corner(s) are sample counts, not a predicted defect rate.
 - The latch bench keeps every limit of the ideal-resistor study: one latch, ideal clock, CTLE common mode, 20 fF per clock output, unloaded latch outputs. R3 is unchanged and not relaxed.
-- The driven CTLE holds by 3 mV at 3 sigma on the resistor axis alone; with HBT mismatch unbuilt, this is not a closure of R3 for the stage.
+- The driven CTLE margin at 3 sigma (3.15 mV) is on the resistor axis alone; with HBT mismatch unbuilt, this is not a closure of R3 for the stage.
 
 ## Reproduction
 
@@ -135,4 +136,6 @@ Worst Reverse Vbe (signed) over all devices and valid samples: -0.43285 V (`ctle
 source scripts/env.sh && sim/rx/run_sizing.sh mc
 ```
 
-Archives: `reports.tar.gz` holds both raw `klt` reports (every sample's measurements) and the latch run's `batch-complete.json` (its 47 fleet jobs); `r3-mc-summary.json` is the per-corner statistics rendered above. The latch run's first client was killed at its tool timeout after launching 37 of 47 shards; `klt sim --resume` collected those and launched the other 10, so the report is one resume (`--resume` is refused a changed fingerprint, the request and decks are the committed ones). `exit-codes.txt` keeps all three client exits; both final reports are `status: error` because units errored, which `run_sizing.sh mc` records as found (it runs the two requests in sequence, so the directory lock that refused the first latch submit here cannot arise).
+`run_sizing.sh mc` writes into this directory both raw `klt` reports (`latch_regen_mc.report.json`, `ctle_tran_mc.report.json`: every sample's measurements), each client's stderr and `exit-codes.txt`; `r3-mc-summary.json` is the per-corner statistics rendered above. Report status: latch `error`, CTLE `error` (`status: error` when units errored, which `run_sizing.sh` records as found).
+
+Campaign history of this record (resume, archive, probes): [campaign-notes.md](campaign-notes.md).
