@@ -22,8 +22,10 @@
 `layout/toolchain.json` pins the analog-top LVS engine and manifest grader in
 `klt_signoff_install`. Updating this pin requires regenerating the verdict
 (it embeds `build.*`) and re-vendoring the tiers doc. Layout generation,
-simulation and attestation replay use `klt_install`. The 0.10.0 attester
-calculates 96 checks for the item 9 inventory whose 0.9.0 envelope records 64.
+simulation and attestation replay use `klt_install`. Since #425 both pins
+read `klayout-tools==0.10.0`; the item 9 envelope re-attested at 0.10.0
+records 99 checks where the 0.9.0 envelope recorded 66 (the 0.10.0 attester
+adds a `dependency_binding` check per testbench and a `tool_version` pin).
 Regenerate with `scripts/check-ci.sh --regen`: it re-attests items 1, 9 and 10,
 refreshes each of their `evidence[<id>].content_hash` pins from the re-attested
 envelope's own `provenance.input.content_hash` (the field the grader

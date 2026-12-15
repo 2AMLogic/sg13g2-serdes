@@ -8,7 +8,7 @@
     },
     "9": {
       "file": "manifests/evidence/item9.json",
-      "content_hash": "sha256:3def42df2c73f4bfaccb6de9f2aa83a24101f4da2f4ccdbeffa233d61fc645c6"
+      "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38"
     },
     "10": {
       "file": "manifests/evidence/item10.json",
@@ -40,7 +40,7 @@
     },
     "11.digital": [
       {
-        "file": "layout/digital/erc-records/2026-12-07-5ff7b9d/erc.report.json",
+        "file": "layout/digital/erc-records/2026-12-15-t190534-4d8b847/erc.report.json",
         "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
       },
       {
