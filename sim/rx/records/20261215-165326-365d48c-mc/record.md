@@ -136,10 +136,14 @@ Worst Reverse Vbe (signed) over all devices and valid samples is -0.43285 V (`ct
 
 ## Reproduction
 
-```sh
+Start in the root of a checkout provisioned with `scripts/setup-env.sh`.
+
+```bash
 source scripts/env.sh && sim/rx/run_sizing.sh mc
 ```
 
-`run_sizing.sh mc` writes into this directory both raw `klt` reports (`latch_regen_mc.report.json`, `ctle_tran_mc.report.json`: every sample's measurements), each client's stderr and `exit-codes.txt`; `r3-mc-summary.json` is the per-corner statistics rendered above. Report status: latch `error`, CTLE `error` (`status: error` when units errored, which `run_sizing.sh` records as found).
+The netlist check uses the project's klt. For both Monte Carlo submissions, the script runs `uvx --isolated --from klayout-tools==0.10.0 klt sim` with the same PDK environment.
+
+`run_sizing.sh mc` creates a new `sim/rx/records/<id>-mc/` directory for both raw `klt` reports (`latch_regen_mc.report.json`, `ctle_tran_mc.report.json`: every sample's measurements), each client's stderr and `exit-codes.txt`; `r3-mc-summary.json` is the per-corner statistics rendered above. Report status: latch `error`, CTLE `error` (`status: error` when units errored, which `run_sizing.sh` records as found).
 
 Campaign history of this record (resume, archive, probes): [campaign-notes.md](campaign-notes.md).
