@@ -1,0 +1,94 @@
+{
+  "engine": "ngspice",
+  "netlist": "ss_wcs_-40C_295mV_base.sp",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "ss_wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd": [
+        1.32
+      ]
+    },
+    "temperature_c": [
+      -40
+    ]
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "2p 1e-08"
+  },
+  "measurements": [
+    {
+      "name": "vc_max_mux_outp",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp max v(mp) from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.32
+      }
+    },
+    {
+      "name": "vc_max_mux_outn",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn max v(mn) from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.32
+      }
+    },
+    {
+      "name": "vc_max_mux_outp_p2",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp_p2 max v(mp) from=6e-09 to=8e-09"
+    },
+    {
+      "name": "vc_max_mux_outn_p2",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn_p2 max v(mn) from=6e-09 to=8e-09"
+    },
+    {
+      "name": "vc_max_mux_outp_p3",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp_p3 max v(mp) from=8e-09 to=1e-08"
+    },
+    {
+      "name": "vc_max_mux_outn_p3",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn_p3 max v(mn) from=8e-09 to=1e-08"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "timeout_s": 600,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ]
+  }
+}
