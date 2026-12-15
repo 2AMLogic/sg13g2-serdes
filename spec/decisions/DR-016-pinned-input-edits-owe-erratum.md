@@ -1,4 +1,4 @@
-# DR-016: An edit to a hash-pinned input owes every citing record an Erratum
+# DR-016: Changes to pinned inputs or evidence citations owe dated Errata
 
 - **Status**: proposed
 - **Date**: 2026-12-01
