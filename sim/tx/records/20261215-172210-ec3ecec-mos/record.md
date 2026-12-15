@@ -2,6 +2,11 @@
 
 **Sizing evidence, not a spec result and not a measurement.** Simulated, first-cut sizes, ideal-source drive. No `spec/` row is graded here.
 
+**Timing erratum (2026-12-15, #249).** The original mux fall-time cards below
+paired thresholds from different clock cycles in 14 passing corners. Use the
+paired rerun for mux edge times. It preserves the two low-supply threshold
+misses. [Paired switching record](../20261215-9c4267a-mux-edges/record.md)
+
 ## Pins and inputs
 - PDK: IHP-GmbH/IHP-Open-PDK v0.3.0 (sim/pdk.json), tarball sha256 `f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc`
 - klt: `5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49`

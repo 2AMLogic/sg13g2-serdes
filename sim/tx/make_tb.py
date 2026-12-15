@@ -285,13 +285,20 @@ def mux_deck(swing=0.4, *, clock_sources=None):
 
 def mux_meas():
     w = "from=%.4g to=%.4g" % (MOS_T_SETTLE, MOS_T_END)
+
+    # One 5 GHz cycle per search, starting on the opposite output phase so
+    # the window contains both thresholds of one settled transition.
+    def edge(name, direction, start, first, last):
+        window = "from=%.4g to=%.4g" % (start, start + CK_T)
+        card = (f".meas tran {name} trig v(vd) val={first} {direction}=1 {window} "
+                f"targ v(vd) val={last} {direction}=1 {window}")
+        return mos_mm(name, card, "s")
+
     m = [mos_mm("out_diff_max", ".meas tran out_diff_max max v(vd) " + w),
          mos_mm("out_diff_min", ".meas tran out_diff_min min v(vd) " + w),
          mos_mm("out_cm_avg", ".meas tran out_cm_avg avg par('0.5*(v(mp)+v(mn))') " + w),
-         mos_mm("rise_pm30mv_s", ".meas tran rise_pm30mv_s trig v(vd) val=-0.03 rise=1 td=%.4g "
-                "targ v(vd) val=0.03 rise=1 td=%.4g" % (MOS_T_SETTLE, MOS_T_SETTLE), "s"),
-         mos_mm("fall_pm30mv_s", ".meas tran fall_pm30mv_s trig v(vd) val=0.03 fall=1 td=%.4g "
-                "targ v(vd) val=-0.03 fall=1 td=%.4g" % (MOS_T_SETTLE, MOS_T_SETTLE), "s"),
+         edge("rise_pm30mv_s", "rise", MOS_T_SETTLE, -0.03, 0.03),
+         edge("fall_pm30mv_s", "fall", MOS_T_SETTLE + CK_T / 2, 0.03, -0.03),
          mos_mm("idd_avg", ".meas tran idd_avg avg par('-i(vdd)') " + w, "A")]
     # R3 node stress on the mux HBTs (collector <= 1.32 V, reverse Vbe <= 1.0 V)
     for n, node in (("outp", "mp"), ("outn", "mn")):

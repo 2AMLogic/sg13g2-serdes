@@ -140,24 +140,27 @@ margins, process coverage and replay inputs for design correction under #249.
 
 The production `mux2to1_cml` carries `Cvlm`, a 58 × 58 µm `cap_cmim` (about 5 pF) from the
 load return `vlm` to `vss` ([DR-005, note 2026-12-15](../../spec/decisions/DR-005-tx-collector-ceiling-at-plus-10pct-supply.md)).
-At the clock crossover both tail switches are half off, the load current through `RSm`
-collapses for about 30 ps, and `vlm` rode up to within 2 mV of the rail; the bypass holds
-it at its time-average. `run_sizing.sh r3fix` runs the corrected and the pre-correction
+The bypass is intended to limit a transient rise in the load return at the clock
+crossover. `run_sizing.sh r3fix` runs the corrected and the pre-correction
 cell side by side at the low-drive record's seven interior samples, base, medium and fine,
 in one batch set on the fleet: the baseline reproduces that record to 0.00 mV and fails
 R3 at 18 of 21 units; every corrected unit passes with the highest reading 1315.50 mV
 (4.50 mV under the ceiling) and at most 0.04 mV of solver spread.
 [Correction record](records/20261215-172703-9138a97-mux-r3-fix/record.md)
-The same change on the default bench keeps the mux's 43 passing corners and its two
-`ss_wcs`/1.08 V misses (#336) to the microvolt, with no swing or edge-time regression,
-and lowers its worst collector from 1.3185 V to 1.3100 V.
-[Bench record](records/20261215-172210-ec3ecec-mos/record.md) ·
-[Per-corner comparison against the pre-correction bench](records/20261215-172210-ec3ecec-mos/compare-vs-20261123-211956-ee22e3c-vce.md)
-Below about 0.200 Vpp per input the tail current is too small for `RSm` to drop the return
-and the high collector rests near the rail (1.3186 V at 0.100 Vpp, `ss_wcs`, −40 °C); that
-part of the drive range and the other process pairings stay with #338. The fleet runner
-moved to klt 0.10.0 and refuses the `klt_install` 0.9.0 client, so these two records ran
-with the `klt_signoff_install` pin as `KLT_SIM_CLIENT`.
+
+The default mux bench was rerun locally on both decks with a single clock cycle
+per edge search. Both pass 43 corners and miss the ±30 mV thresholds at
+`ss_wcs`/1.08 V at −40 °C and 27 °C (#336). Across 45 paired corners the
+differential peak-to-peak swing changes by at most 0.272 mV. Across the 43
+switching pairs, rise and fall times change by at most 0.0228 ps. The worst
+collector falls from 1.3185 V to 1.3100 V. Transient common mode and tail
+current waveforms were not recorded.
+[Paired run and replay](records/20261215-9c4267a-mux-edges/record.md) ·
+[Per-corner comparison](records/20261215-9c4267a-mux-edges/corrected/compare-vs-baseline.md)
+
+The corrected low-drive sweep starts at 0.170 Vpp per input. Coverage down
+to 0.100 Vpp and the remaining PVT points stay with #338. The two earlier fleet
+records used the `klt_signoff_install` 0.10.0 pin as `KLT_SIM_CLIENT`.
 
 ## Pad ESD benches (issue #94)
 

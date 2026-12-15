@@ -1,4 +1,4 @@
-"""Self-test of the r3fix record tools (issue #249): make_record_r3fix.py and split_batch_set.py.
+"""Self-test of the R3 record renderer, batch splitter and mux switching comparison (issue #249).
 
     python3 -I sim/tx/test_r3fix_tools.py
 
@@ -8,7 +8,8 @@ measurement each leave an INCOMPLETE record naming the case and the measurement 
 no traceback); the R3 ceiling is inclusive (exactly 1.320 V passes, just above is OPEN);
 the batch-set splitter is repeatable (one-argument and two-argument invocations leave the
 files byte-identical on a second run, and exit-codes.txt keeps one aggregate line plus one
-line per request). No PDK, no fleet: python3 only.
+line per request). The switching comparison rejects invalid edges on either side
+and preserves the two low-supply threshold misses. No PDK or fleet is needed.
 """
 import json
 import pathlib
@@ -139,6 +140,61 @@ class Renderer(unittest.TestCase):
         pin = json.loads((REPO / "layout" / "toolchain.json").read_text())["klt_signoff_install"]
         self.assertIn(f"uvx --quiet --from {pin} klt", text)
         self.assertNotIn("\nklt sim", text)
+
+
+class SwitchingComparison(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+        record = TX / "records" / "20261215-9c4267a-mux-edges"
+        self.report = "tx_mos_mux2to1_cml.report.json"
+        for cell in ("baseline", "corrected"):
+            (self.root / cell).mkdir()
+            shutil.copy(record / cell / self.report, self.root / cell)
+
+    def compare(self):
+        result = run(TX / "compare_mux_bench.py", self.root / "baseline", self.root / "corrected")
+        text = (self.root / "corrected" / "compare-vs-baseline.md").read_text()
+        return result.returncode, text
+
+    def set_fall(self, cell, value):
+        path = self.root / cell / self.report
+        report = json.loads(path.read_text())
+        corner = next(c for c in report["corners"] if c["corner_id"] == "tt_typ/1.200V/-40C")
+        fall = next(m for m in corner["measurements"] if m["name"] == "fall_pm30mv_s")
+        fall["value"] = value
+        path.write_text(json.dumps(report))
+
+    def test_paired_edges_and_two_threshold_misses(self):
+        code, text = self.compare()
+        self.assertEqual(code, 0)
+        self.assertIn("regressions (0)", text)
+        self.assertIn("86 paired edges", text)
+        for temp in ("-40C", "27C"):
+            self.assertIn(f"ss_wcs/1.080V/{temp} | error | error", text)
+
+    def test_positive_to_negative_fall_is_incomplete(self):
+        self.set_fall("corrected", -188.638e-12)
+        code, text = self.compare()
+        self.assertEqual(code, 1)
+        self.assertIn("tt_typ/1.200V/-40C, new fall_pm30mv_s", text)
+        self.assertIn("INCOMPLETE", text)
+        self.assertNotIn("regressions (0)", text)
+
+    def test_invalid_baseline_is_not_skipped(self):
+        for value in (None, -1e-12, 0, 100e-12):
+            with self.subTest(value=value):
+                self.set_fall("baseline", value)
+                code, text = self.compare()
+                self.assertEqual(code, 1)
+                self.assertIn("tt_typ/1.200V/-40C, old fall_pm30mv_s", text)
+
+    def test_positive_edge_growth_is_a_regression(self):
+        self.set_fall("corrected", 20e-12)
+        code, text = self.compare()
+        self.assertEqual(code, 1)
+        self.assertIn("tt_typ/1.200V/-40C: fall 11.3 -> 20.0 ps", text)
 
 
 class Splitter(unittest.TestCase):

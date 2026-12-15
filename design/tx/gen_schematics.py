@@ -140,11 +140,8 @@ for ph, (dp, dn, sq) in {"a": ("dap", "dan", "sqa"), "b": ("dbp", "dbn", "sqb")}
 # R3 (#265): loads return to vlm, one series resistor below the rail (DR-005 option 1)
 _mux += [res("RSm", "vdd", "vlm", 8, 8),
          res("RLp", "vlm", "outp", 100, 8), res("RLn", "vlm", "outn", 100, 8),
-         # R3 (#249): hold vlm across the clock crossover. Both tail switches are
-         # half off there, the load current through RSm collapses, and vlm rode up
-         # to within a few mV of the rail while the predriver emitter coupled a
-         # transient back into the high collector. Cvlm is the vlm bypass (DR-005
-         # note 2026-12-15); its plate is 58 x 58 um, about 5 pF.
+         # Bypass the common load return to limit its rise if the load current
+         # through RSm drops at the clock crossover (DR-005, 2026-12-15).
          cmim("Cvlm", "vlm", "vss", 58.0, 58.0)]
 cell("mux2to1_cml",
      "Final 2:1 mux (DR-001 decision 2). Two HBT data pairs share resistive loads; each "

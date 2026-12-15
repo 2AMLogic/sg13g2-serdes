@@ -42,13 +42,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:05ba177787f8f95575d09bdff55390eba041943363fb428a1481ad02e2417e31",
+        "content_hash": "sha256:8a9ba52d2e1962c34fbf0e554e5fd52677e3d8326fe86aea778a81cade15d6a1",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:05ba177787f8f95575d09bdff55390eba041943363fb428a1481ad02e2417e31",
+          "content_hash": "sha256:8a9ba52d2e1962c34fbf0e554e5fd52677e3d8326fe86aea778a81cade15d6a1",
           "input_verified": true,
           "members": [
             {
@@ -264,7 +264,7 @@
                 "path": "design/tx/gen_schematics.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:2f9ef5e3415b3266116bcdb5c5f770b44b88606796fcb28dee8c7a27c47faf32",
+              "content_hash": "sha256:066f7c3894a00564b1b83effcdc3a5ef1e0c075edd8491013d93b2ff02bb0a77",
               "status": "verified"
             },
             {
@@ -543,13 +543,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:05ba177787f8f95575d09bdff55390eba041943363fb428a1481ad02e2417e31",
+        "content_hash": "sha256:8a9ba52d2e1962c34fbf0e554e5fd52677e3d8326fe86aea778a81cade15d6a1",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:05ba177787f8f95575d09bdff55390eba041943363fb428a1481ad02e2417e31",
+          "content_hash": "sha256:8a9ba52d2e1962c34fbf0e554e5fd52677e3d8326fe86aea778a81cade15d6a1",
           "input_verified": true,
           "members": [
             {
@@ -765,7 +765,7 @@
                 "path": "design/tx/gen_schematics.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:2f9ef5e3415b3266116bcdb5c5f770b44b88606796fcb28dee8c7a27c47faf32",
+              "content_hash": "sha256:066f7c3894a00564b1b83effcdc3a5ef1e0c075edd8491013d93b2ff02bb0a77",
               "status": "verified"
             },
             {

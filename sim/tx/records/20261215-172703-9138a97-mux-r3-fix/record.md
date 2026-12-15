@@ -64,13 +64,15 @@ Spread is the largest minus smallest reading per collector across base, medium a
 
 - **Both corrected collectors stay at or below 1.32 V at every recorded sample and setting. The highest reading is 1315.50 mV (`outn`, ss_wcs -40 C 290 mVpp, base setting), +4.50 mV against the ceiling, against -0.32 mV on the baseline at the same sample and setting.**
 
-## What was corrected and what it costs
+## Load-return bypass
 
-At the clock crossover both tail switches are half off, the load current through `RSm` collapses for about 30 ps, and the load return `vlm` rode from its 1.306 V settled level to within 2 mV of the rail while the predriver emitter, following the rising common mode, coupled about 40 uA back through `Cje` into the high collector. `Cvlm` (5 pF, 58 x 58 um MIM) holds `vlm` at its time-average across that deficit. It changes no DC current and no load value: the output swing, the tail current and the predriver input common mode are unchanged (the `-mos` bench of the same change compares switching and swing per corner). It lowers the settled high collector by the difference between `RSm` times the mean load current and `RSm` times the settled one, about 6 mV at 0.300 Vpp per input, which is the bypass's whole cost at this corner.
+`Cvlm` (about 5 pF, 58 × 58 µm MiM) bypasses the common load return to ground. A reduction in load current during the clock crossover could otherwise let `vlm` rise toward the rail. This record measures simulated collector maxima. The 30 ps current deficit, 40 µA junction-capacitance current and 6 mV settled collector shift in DR-005 are estimates without archived diagnostic traces.
+
+On the separate 0.4 Vpp switching bench, the largest absolute change in differential peak-to-peak swing was 0.272 mV over 45 paired corners. That bench reports average predriver input common mode and total supply current. Transient common mode and tail current waveforms were not recorded. [Paired switching record](../20261215-9c4267a-mux-edges/record.md)
 
 ## Caveats
 
-- Simulated, not measured. Two process pairings at one supply and temperature, at seven drives: the samples the issue names. The rest of the 0.100-0.400 Vpp drive range and the other PVT identities are #338's to verify; a drive below 0.200 Vpp has little tail current and so little `RSm` drop, and its collector rests near the rail whatever this change does.
+- Simulated, not measured. Two process pairings at one supply and temperature, at seven drives. The lowest corrected drive here is 0.170 Vpp per input. The remaining 0.100–0.400 Vpp drive and PVT coverage belongs to #338.
 - The bypass is an ideal capacitor with the PDK's 55 mOhm plate resistance and no interconnect: the layout's route from `vlm` to the plate adds resistance and inductance that this deck does not carry.
 - The clock drive is an ideal source centred on 0.6 V, an assumption (DR-015, `Status: proposed`), not a spec value; clock delivery and the mux drive requirement stay with #338.
 - Values are ngspice's own print (0.01 mV); the spread over the settings is the solver sensitivity at each sample, not a bound between samples.

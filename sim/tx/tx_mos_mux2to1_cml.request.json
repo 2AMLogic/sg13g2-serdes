@@ -149,12 +149,12 @@
     {
       "name": "rise_pm30mv_s",
       "unit": "s",
-      "spice": ".meas tran rise_pm30mv_s trig v(vd) val=-0.03 rise=1 td=6e-09 targ v(vd) val=0.03 rise=1 td=6e-09"
+      "spice": ".meas tran rise_pm30mv_s trig v(vd) val=-0.03 rise=1 from=6e-09 to=6.2e-09 targ v(vd) val=0.03 rise=1 from=6e-09 to=6.2e-09"
     },
     {
       "name": "fall_pm30mv_s",
       "unit": "s",
-      "spice": ".meas tran fall_pm30mv_s trig v(vd) val=0.03 fall=1 td=6e-09 targ v(vd) val=-0.03 fall=1 td=6e-09"
+      "spice": ".meas tran fall_pm30mv_s trig v(vd) val=0.03 fall=1 from=6.1e-09 to=6.3e-09 targ v(vd) val=-0.03 fall=1 from=6.1e-09 to=6.3e-09"
     },
     {
       "name": "idd_avg",

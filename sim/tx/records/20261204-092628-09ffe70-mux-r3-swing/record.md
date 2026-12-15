@@ -94,9 +94,8 @@ design: it is the record that found the overshoot. Per figure:
   the 25 mV grid, the refined 5 mV points, `tt_typ`, `fs_typ`, `ff_bcs` and
   `ss_wcs` at 27 °C): **not re-run.** They describe the pre-correction cell
   and are not superseded; the correction across the rest of the drive range
-  stays with #338. A local probe at the committed cell puts `ss_wcs`, −40 °C
-  at 1318.58 mV for 0.100 Vpp and 1317.62 mV for 0.200 Vpp, below this
-  record's 1319.15 and 1319.84 mV, and is not evidence.
+  stays with #338. The lowest drive in the corrected low-drive record is
+  0.170 Vpp at `sf_typ`, −40 °C.
 
 The replay commands above now regenerate the corrected deck; the `--netlists`
 option of `sim/tx/mux_r3_swing.py` replays this record's cell from the

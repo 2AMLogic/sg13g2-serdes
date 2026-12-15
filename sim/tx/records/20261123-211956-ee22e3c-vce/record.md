@@ -176,12 +176,14 @@ Per figure:
 - **Mux bench, every column** (`out max` / `out min` / `cm` / `rise` / `fall` /
   `Idd` / `sq_a`, the `vc_max_mux_*` and `vbe_rev_max_mux_*` cards, 43/45 pass,
   0 fail, 2 error): **superseded by `records/20261215-172210-ec3ecec-mos/`**,
-  which re-ran the same bench at the committed cell. Its
-  [comparison against this record](../20261215-172210-ec3ecec-mos/compare-vs-20261123-211956-ee22e3c-vce.md)
-  finds the status counts, both `ss_wcs/1.080V` misses, the output extrema and
-  the edge times unchanged to the printed digits at every corner, and the two
-  collector cards lower: `vc_max_mux_outp` 1.3184 -> 1.3100 V and
+  which re-ran the same bench at the committed cell. Both runs have the
+  same status counts and two `ss_wcs/1.080V` misses. The two collector
+  cards are lower: `vc_max_mux_outp` 1.3184 -> 1.3100 V and
   `vc_max_mux_outn` 1.3185 -> 1.3100 V, both still at `ss_wcs/1.320V/-40C`.
+  The original fall-time cards paired thresholds across cycles in 13 baseline
+  and 14 corrected corners. The paired rerun finds a maximum 0.272 mV change
+  in differential swing and a maximum 0.0228 ps change in rise or fall time.
+  [Paired switching record](../20261215-9c4267a-mux-edges/record.md)
 - **The six HBT benches** (`tx_sizing_*`, the pre-drivers, the driver, the
   bias, and every per-device Vce card): **not superseded.** Those decks do not
   contain the mux.
@@ -189,7 +191,5 @@ Per figure:
 The superseding run is not a netlist-only A/B: its client and fleet runner were
 klt 0.10.0 against this record's 0.9.0, and the fleet's `ngspice-47` binary
 differs (sha256 `b53a1e335ff21d2f...` against this record's
-`39ca1adb82666032...`, same version banner). That the output extrema and edge
-times above agree to the printed digits across that change is itself the
-cross-build check. Nothing was re-simulated for this record and no number in it
-changes. The original text above is unchanged.
+`39ca1adb82666032...`, same version banner). The paired switching rerun
+uses the same local ngspice 47 executable for both decks.
