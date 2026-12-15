@@ -4,8 +4,25 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-14
+
+- **PR #419**: feat(sim): add the R9 RX return loss bench and 81-corner record
+- **PR #397**: docs(layout): erratum for two records that lost the 2.analog citation; extend DR-016
+- **Issue #396** (closed): layout/analog/top: two November records still claim the 2.analog citation they lost, with no Erratum
+- **Issue #243** (closed): spec: evidence gate G4 (R9): SDD11 S-parameter record of termination plus extracted pad to 5 GHz
+
+### 2026-12-13
+
+- **PR #420**: feat(verification): generate the T1 item 8 evidence map
+- **Issue #418** (closed): T1 item 8 — map TX and RX measurements to the proposed validation plan
+
 ### 2026-12-11
 
+- **PR #417**: test(ci): check README analog coverage disclosure against pinned drc.json
+- **PR #415**: fix(layout): enforce the single-stripe length limit on TX seam resistors
+- **PR #412**: fix(layout): restore RX net labels for assembled resistor checks
+- **Issue #414** (closed): pads: num=1 is still a generator literal on the TX seam, so a long schematic card skips rsil segmentation
+- **Issue #410** (closed): CI does not check layout/README.md deck-coverage prose against the pinned analog drc.json
 - **PR #413**: fix(layout): derive TX pad seam resistors from schematic cards
 - **PR #408**: fix(layout): size RX pad resistors from their schematic targets
 - **PR #407**: fix(layout): preserve assembly port names in strict foundry LVS
