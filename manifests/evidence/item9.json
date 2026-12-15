@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 64/64 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 66/66 attestation checks passed (klt signoff --attest)",
   "source": "verification/testbench-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 64,
-    "passed_count": 64,
+    "check_count": 66,
+    "passed_count": 66,
     "checks": [
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/bench/benches.json",
         "passed": true,
-        "content_hash": "sha256:823290a735109e261574a9e8cdceb2f1432e3a3063d416314281a5d5f0d3a264"
+        "content_hash": "sha256:3d0ea7546117b06d3a7ff055996d6c01a2dc82956647700a44d58c8297cbd957"
       },
       {
         "check": "present",
@@ -101,7 +101,7 @@
         "role": "testbench",
         "path": "sim/bench/r20_clk_quality.request.json",
         "passed": true,
-        "content_hash": "sha256:a5c36478affaff530d55f541f977fc8420d987178fcdede22b227408e6aae7c8"
+        "content_hash": "sha256:b34dc1d0b63c78a359f199028b4ff0ee2c765443d498fae717d5ccb65a3b4499"
       },
       {
         "check": "present",
@@ -136,7 +136,7 @@
         "role": "testbench",
         "path": "sim/rx/latch_regen.request.json",
         "passed": true,
-        "content_hash": "sha256:3bc719ae931929102053a5500216c0f554fd5045d9142e22a57f721f9e54fb69"
+        "content_hash": "sha256:e6c2a6c27ff2444c322b6b43b2a3f5ca253cf1733e957b969489104140393c31"
       },
       {
         "check": "present",
@@ -151,6 +151,13 @@
         "path": "sim/rx/pad_ac.request.json",
         "passed": true,
         "content_hash": "sha256:2a93baeea3c2e62d7825f92c4e0d6c4adeac29555568f64d288240d0f9d2b369"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/r9_sdd11.request.json",
+        "passed": true,
+        "content_hash": "sha256:6b120a64e8795a881872c7428182a4b15f45d985738947601e5a73d9c1e925fb"
       },
       {
         "check": "present",
@@ -508,6 +515,21 @@
       {
         "check": "command",
         "role": "cold_start",
+        "testbench": "sim/rx/r9_sdd11.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-return-loss",
+          "--request",
+          "sim/rx/r9_sdd11.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
         "testbench": "sim/tx/pad_cap_extracted_5ghz.request.json",
         "argv": [
           "scripts/run-bench.sh",
@@ -703,7 +725,7 @@
         "path": "verification/testbench-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:73e9761232dd5be7a77aaf76cc824635bb36f0c1852dd34ce986570f3bb6337b"
+      "content_hash": "sha256:3def42df2c73f4bfaccb6de9f2aa83a24101f4da2f4ccdbeffa233d61fc645c6"
     }
   }
 }

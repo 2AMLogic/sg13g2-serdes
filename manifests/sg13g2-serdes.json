@@ -4,15 +4,15 @@
   "evidence": {
     "1": {
       "file": "manifests/evidence/item1.json",
-      "content_hash": "sha256:50798d082e20f4a53e831f9113897e85b942dd9072d568c3d42d2c63b52f86dd"
+      "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6"
     },
     "9": {
       "file": "manifests/evidence/item9.json",
-      "content_hash": "sha256:73e9761232dd5be7a77aaf76cc824635bb36f0c1852dd34ce986570f3bb6337b"
+      "content_hash": "sha256:3def42df2c73f4bfaccb6de9f2aa83a24101f4da2f4ccdbeffa233d61fc645c6"
     },
     "10": {
       "file": "manifests/evidence/item10.json",
-      "content_hash": "sha256:26af1bfcce2a56eed043c36302c09652593aec47aaad4e05dfdc2716b8faa3f0"
+      "content_hash": "sha256:bb71c789b2ac4d5b4be9619c06add7c5b6608f16d1617cb4f31abb6d9da732b8"
     },
     "2.digital": {
       "file": "manifests/evidence/item2.json",
@@ -20,15 +20,15 @@
     },
     "2.analog": {
       "file": "manifests/evidence/item2.analog-top.json",
-      "content_hash": "sha256:7e1387a1c75f6661b494b0c94b0d453fb49d627fa5138b823c52c78c2b1978d3"
+      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
     },
     "3.digital": {
       "file": "layout/digital/records/2026-12-07-be57ca9/drc.json",
       "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
     },
     "3.analog": {
-      "file": "layout/analog/top/records/2026-12-11-t114122-f595801/drc.json",
-      "content_hash": "sha256:7e1387a1c75f6661b494b0c94b0d453fb49d627fa5138b823c52c78c2b1978d3"
+      "file": "layout/analog/top/records/2026-12-11-t120604-6820176/drc.json",
+      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
     },
     "4.digital": {
       "file": "manifests/evidence/item4.json",
@@ -36,7 +36,7 @@
     },
     "4.analog": {
       "file": "manifests/evidence/item4.analog.json",
-      "content_hash": "sha256:7e1387a1c75f6661b494b0c94b0d453fb49d627fa5138b823c52c78c2b1978d3"
+      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
     },
     "11.digital": [
       {
