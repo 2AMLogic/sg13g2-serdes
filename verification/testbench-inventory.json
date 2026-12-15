@@ -402,7 +402,7 @@
       "revision": "IHP-GmbH/IHP-Open-PDK v0.3.0 sha256:f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc"
     },
     "tools": {
-      "klt": "0.9.0",
+      "klt": "0.10.0",
       "ngspice_min": "42",
       "harness": "2AMLogic/sg13g2-stdcells@f450813c6a5eecf3cf67aaf899db90d11f4ee68c",
       "cocotb": "2.0.1",

@@ -522,7 +522,8 @@
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
             "check_count": 73,
-            "passed_count": 73
+            "passed_count": 73,
+            "description": "Item-1 design sources for the analog partitions. One file for the whole repo: the RX partition (issue #22) lists design/rx/; the TX partition (issue #21) lists design/tx/; the digital partition adds its entries here too. Netlists are checked with design/check-netlists.sh equivalents (klt netlist --check); they need PDK_ROOT (source scripts/env.sh)."
           }
         }
       }
@@ -1023,7 +1024,8 @@
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
             "check_count": 73,
-            "passed_count": 73
+            "passed_count": 73,
+            "description": "Item-1 design sources for the analog partitions. One file for the whole repo: the RX partition (issue #22) lists design/rx/; the TX partition (issue #21) lists design/tx/; the digital partition adds its entries here too. Netlists are checked with design/check-netlists.sh equivalents (klt netlist --check); they need PDK_ROOT (source scripts/env.sh)."
           }
         }
       }
@@ -1527,7 +1529,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:3def42df2c73f4bfaccb6de9f2aa83a24101f4da2f4ccdbeffa233d61fc645c6",
+        "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1536,15 +1538,16 @@
             "path": "verification/testbench-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:3def42df2c73f4bfaccb6de9f2aa83a24101f4da2f4ccdbeffa233d61fc645c6",
+          "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 66/66 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 99/99 attestation checks passed (klt signoff --attest)",
           "source": "verification/testbench-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 66,
-            "passed_count": 66
+            "check_count": 99,
+            "passed_count": 99,
+            "description": "Testbenches against the PROPOSED draft spec rows (#2, not ratified) and DR-001 to DR-004. scripts/run-bench.sh <id> validates analog requests and expands their corner sets locally. For rx-mos-* and tx-mos-* checks, run scripts/setup-env.sh to install the pinned PDK and build the OSDI models listed in osdi_preload, then source scripts/env.sh to set PDK_ROOT. Digital benches run the cocotb bench. The full corner grid is scripts/run-bench.sh <id> --run (klt sim, batch fleet). No bench output is a measurement. Rows without a bench are listed in unbenched_rows."
           }
         }
       }
@@ -1565,7 +1568,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:3def42df2c73f4bfaccb6de9f2aa83a24101f4da2f4ccdbeffa233d61fc645c6",
+        "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1574,15 +1577,16 @@
             "path": "verification/testbench-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:3def42df2c73f4bfaccb6de9f2aa83a24101f4da2f4ccdbeffa233d61fc645c6",
+          "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 66/66 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 99/99 attestation checks passed (klt signoff --attest)",
           "source": "verification/testbench-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 66,
-            "passed_count": 66
+            "check_count": 99,
+            "passed_count": 99,
+            "description": "Testbenches against the PROPOSED draft spec rows (#2, not ratified) and DR-001 to DR-004. scripts/run-bench.sh <id> validates analog requests and expands their corner sets locally. For rx-mos-* and tx-mos-* checks, run scripts/setup-env.sh to install the pinned PDK and build the OSDI models listed in osdi_preload, then source scripts/env.sh to set PDK_ROOT. Digital benches run the cocotb bench. The full corner grid is scripts/run-bench.sh <id> --run (klt sim, batch fleet). No bench output is a measurement. Rows without a bench are listed in unbenched_rows."
           }
         }
       }
@@ -1620,7 +1624,8 @@
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
             "check_count": 39,
-            "passed_count": 39
+            "passed_count": 39,
+            "description": "Repo hygiene: README (what the block is, spec table, Reproduce), license, CI workflow and the scripts it runs. Membership rule: the hygiene list attests the harness self-tests that gate CI (every scripts/test-*.sh / sim/tools/test-*.sh run from check_harness()) plus the scripts, libs and regenerators the CI workflow depends on; the check-*-fresh.sh freshness gates are covered by the fresh axis and are not individually listed."
           }
         }
       }
@@ -1658,7 +1663,8 @@
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
             "check_count": 39,
-            "passed_count": 39
+            "passed_count": 39,
+            "description": "Repo hygiene: README (what the block is, spec table, Reproduce), license, CI workflow and the scripts it runs. Membership rule: the hygiene list attests the harness self-tests that gate CI (every scripts/test-*.sh / sim/tools/test-*.sh run from check_harness()) plus the scripts, libs and regenerators the CI workflow depends on; the check-*-fresh.sh freshness gates are covered by the fresh axis and are not individually listed."
           }
         }
       }
@@ -1694,7 +1700,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/digital/erc-records/2026-12-07-5ff7b9d/erc.report.json",
+        "file": "layout/digital/erc-records/2026-12-15-t190534-4d8b847/erc.report.json",
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
@@ -1703,7 +1709,7 @@
         "exit_status": 0,
         "parts": [
           {
-            "file": "layout/digital/erc-records/2026-12-07-5ff7b9d/erc.report.json",
+            "file": "layout/digital/erc-records/2026-12-15-t190534-4d8b847/erc.report.json",
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
@@ -1749,6 +1755,10 @@
             "erc.missing_tie:[\"psub_vss\"]"
           ],
           "supply_unlabelled_islands": {},
+          "substrate_continuity": {
+            "checked": true,
+            "by_assertion": false
+          },
           "tapless": true
         }
       }

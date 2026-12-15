@@ -74,14 +74,18 @@
     the deck's scope only: it does not enforce `Pad.*` and `LU.*` rules
     (14 rules), so `clean` says nothing about pad spacing, latch-up or
     ESD-structure rules.
-  - Known deck-scope limit (#369): both records are `clean` under the pinned
-    0.9.0 deck, which has no `cont.ongrid.1` rule. Under the
-    `klayout-tools==0.9.2` curated deck they report 8 (`pad_esd`) and 16
-    (`rx_term_pad`) `cont.ongrid.1` markers. All come from the `klt gen
+  - Known deck-scope limit (#369): both records are `clean` under the 0.9.0
+    deck they were checked with, which has no `cont.ongrid.1` rule. Under the
+    pinned `klayout-tools==0.10.0` curated deck (since #425; first read on the
+    0.9.2 deck) they report 8 (`pad_esd`) and 16 (`rx_term_pad`)
+    `cont.ongrid.1` markers and nothing else. All come from the `klt gen
     res_array` resistor cells (`Rsp`, `Rsn`, `Rtp`, `Rtn`) generated at 0.9.0,
-    whose far-end `Cont` sits 1 nm off the 5 nm grid; the 0.9.2 generator
-    draws it on grid. Cell names, coordinates and attribution:
-    [2026-12-11 record erratum](analog/pads/records/2026-12-11-t024451-9d0c761/record.md#erratum-2026-12-11-369-contongrid1-under-the-092-curated-deck).
+    whose far-end `Cont` sits 1 nm off the 5 nm grid; the 0.10.0 generator
+    draws it on grid, and a fresh `gen_pad_cells.py` run at the pin is
+    `clean` under the 0.10.0 deck (60 and 36 rules checked). Cell names,
+    coordinates and attribution:
+    [2026-12-11 record erratum](analog/pads/records/2026-12-11-t024451-9d0c761/record.md#erratum-2026-12-11-369-contongrid1-under-the-092-curated-deck);
+    the 0.10.0 reading: [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
   - LVS **not run** (#27).
 - `analog/top/` — routed analog assembly `serdes_analog_top` (`tx_top`
   and `rx_top`, including their pad cells). `gen_analog_top.py` places one
@@ -109,6 +113,13 @@
   `records/<date>-t<HHMMSS>-<sha>/` is append-only; `scripts/tx-core-regen.sh`
   re-runs into a new record and `scripts/analog-lvs-regen.sh tx` adds the
   per-cell evidence. Attestation: `manifests/evidence/item2.analog-tx-core.json`.
+  A regen at the pinned klt 0.10.0 (#425) composes all six cells, but
+  `mux2to1_cml` comes out with 2 `metal2.space.1` markers under the 0.10.0
+  deck: the pfet wells are taller since upstream PR #7535 and `gen-compose`
+  re-routes the shifted legs into a notch. The committed record is `clean`
+  under the same deck and stays the evidence until that plan is fixed (#427);
+  the other five cells regenerate `clean`. Geometry delta per cell:
+  [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
 - `analog/hbt-recognition/` — routing-independent `npn13G2` recognition
   probe (#196): `klt lvs` (curated deck and the pinned `klayout-runset`)
   and `klt extract` (curated) on the bare PDK cell and the smallest placed
@@ -176,7 +187,9 @@ claim: T1 item 4 (analog) stays with #128 and the unrouted cells stay with
 #127.
 
 The two HBT cells, `bias` and `predriver`, have **no LVS verdict at the pin**:
-no engine at klt 0.9.0 extracts `npn13G2` (`analog/hbt-recognition/`), so their
+no engine at klt 0.10.0 extracts `npn13G2` (`analog/hbt-recognition/`; a
+curated `klt extract` of `predriver` at 0.10.0 still returns resistors only,
+#425), so their
 `lvs.report.json` is a mismatch by construction, kept for information only,
 and `scripts/analog-cell-evidence-lib.sh` holds them (`ANALOG_DRC_CELLS`) to
 the DRC half alone — `clean`, bound to the record's GDS, in the newest TX
@@ -235,7 +248,7 @@ The recipe for the next cell (what worked, in order):
    trunk on each side of the rows; long passives above/below the trunks.
    Body ties: `layout_common.draw_tie_strap` draws the pSD/nSD-marked Activ
    the curated deck derives substrate/well ties from (mos_array has no bulk
-   port at klt 0.9.0), the substrate tie's pSD enclosing its Activ by 0.03 um
+   port at klt 0.10.0, as at 0.9.0), the substrate tie's pSD enclosing its Activ by 0.03 um
    as the foundry deck requires (issue #359), and `overlay_nwell_merge` merges
    the pfet wells with the well-tie strap; `assert_ties` fails the build if a
    tie sits on the wrong side of a well. An inverter's shared gate: `mos_array`
@@ -320,6 +333,8 @@ The recipe for the next cell (what worked, in order):
 
 `klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`) checked each partition's committed GDS using the curated deck with content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement. The deck's coverage has known gaps: it transcribes no pSD-enclosure rule (`pSD.c1`, `Cnt.g2`; 2AMLogic/klayout-tools#7640), which let every routed cell's body-tie strap fail the PDK's own deck while its per-cell report read `clean` (issue #359, "The foundry rule deck" above).
 
+Since #425 the pin is klayout-tools 0.10.0, whose curated deck is a third revision (`sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1`). Every report in this section and every committed per-cell `drc.json`/`drc.report.json` stays the 0.9.0-deck reading it records; none was re-graded in place. The 0.10.0 deck newly checks `cont.ongrid.1` and the `metal*.enclosing.{cont,via*}.1` upper-landing enclosures, and declares `pSD.c`, `pSD.c1`, `pSD.d`, `pSD.d1` as unchecked instead of omitting them (`Cnt.g2` is still not mentioned). Re-read under it, the committed TX and RX routed cells are `clean`; the committed `pad_esd` and `rx_term_pad` carry their #369 `cont.ongrid.1` markers (8 and 16); the routed analog top of `2026-12-11-t120604-6820176` keeps its 13 markers and gains the same 8 `pad_esd` `cont.ongrid.1` markers (21, 62 -> 68 rules checked), so item 3 analog stays `violations` either way. Readings, rule counts and the generator delta: [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
+
 | Partition | Report | status | violations |
 |---|---|---|---|
 | digital | `layout/digital/records/2026-11-14-d19ba10/drc.json` | `clean` | 0 |
@@ -334,7 +349,7 @@ The table is partition-level only (the digital and analog-top GDS): per-cell rep
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).
-2. `gen-compose` routing dropped via1/metal1 stubs inside the `npn13G2` cell's own via array, 15 nm from existing vias (826 `metal1/metal2/via1.space.1` markers, attributed to the foundry cell as `source_cell`). The same cells unrouted, and a single HBT device alone, are clean. Gap filed at `2AMLogic/klayout-tools#5398`, which closed as completed 2026-11-12 via upstream PR #5399 — first released in `v0.9.2`, above this repo's pinned `0.9.0`, so the fix is not in effect at the pin; the underlying routing gap remains open (`klayout-tools#1962`, as of 2026-11-15). This corrects the earlier "possible deck false positive" reading (`klayout-tools#5386`, closed with the cause unverified, measured 0 markers on bare foundry cells).
+2. `gen-compose` routing dropped via1/metal1 stubs inside the `npn13G2` cell's own via array, 15 nm from existing vias (826 `metal1/metal2/via1.space.1` markers, attributed to the foundry cell as `source_cell`). The same cells unrouted, and a single HBT device alone, are clean. Gap filed at `2AMLogic/klayout-tools#5398`, which closed as completed 2026-11-12 via upstream PR #5399 — first released in `v0.9.2` and in this repo's pin since #425 (0.10.0). At 0.10.0 none of the current route plans triggers that rejection ([pin record](pin-records/2026-12-15-t184800-4d8b847/record.md)); #194 tracks its verification. The underlying routing gap remains open (`klayout-tools#1962`, as of 2026-11-15). This corrects the earlier "possible deck false positive" reading (`klayout-tools#5386`, closed with the cause unverified, measured 0 markers on bare foundry cells).
 
 **Negative control.** The [November placed-only record's control](analog/top/records/2026-11-12-0193777/drc-negative-control.json) ran the same deck on the preceding analog top. It detected all 830 violations (`gatpoly.space.1`, `metal1.space.1`, `metal2.space.1`, `via1.space.1`).
 
