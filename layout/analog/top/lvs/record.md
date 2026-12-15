@@ -329,3 +329,15 @@ Strict production LVS at klt 0.10.0 reports `mismatch` (exit 3), pairing 251 of
 item 4 remains unmet (#128). This supersedes the request and GDS hashes of the
 preceding paragraphs, which stay as written.
 [Production report](../../../../manifests/evidence/item4.analog.json)
+
+**Erratum, 2026-12-15 (issue #249).** `mux2to1_cml` gained `XCvlm`, the MiM
+bypass on its load return, so `gen_reference.py` now projects
+`CCvlm vlm vss cap_cmim w=58u l=58u m=1` into each of its two instances.
+`top.request.json` names the [new routed GDS](../records/2026-12-15-t175910-86c0256/record.md)
+and `top.request.sha256` therefore holds
+`89def8b1d31359b1a4f4c453656360162f90e594640c63bf347a60d7fabb51dd`.
+Strict production LVS at klt 0.10.0 reports `mismatch` (exit 3) with the same
+`mismatch_count` 28 and `error_count` 24 in the same categories as the
+preceding replay; its device census carries 9 `cap_cmim` on each side (was 7).
+Analog item 4 remains unmet (#128). The paragraphs above stay as written.
+[Production report](../../../../manifests/evidence/item4.analog.json)

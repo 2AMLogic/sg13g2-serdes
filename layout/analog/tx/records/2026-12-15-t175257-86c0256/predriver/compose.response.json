@@ -1,0 +1,673 @@
+{
+ "schema_version": 1,
+ "generator": "gen-compose",
+ "cell_name": "predriver",
+ "gds_path": "./predriver.gds",
+ "pdk": {
+  "name": "ihp-sg13g2",
+  "variant": "ihp-sg13g2",
+  "version": null
+ },
+ "dbu_um": 0.001,
+ "bbox_um": {
+  "x0": -6.55,
+  "y0": -18.8,
+  "x1": 110.39999999999999,
+  "y1": 30.4
+ },
+ "ports": [
+  {
+   "name": "inp",
+   "net": "inp",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 16.4,
+   "y_um": -1.0,
+   "width_um": 0.4,
+   "direction_deg": 270,
+   "block": "XQ1",
+   "port": "B_S1"
+  },
+  {
+   "name": "inn",
+   "net": "inn",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 94.0,
+   "y_um": -1.0,
+   "width_um": 0.4,
+   "direction_deg": 270,
+   "block": "XQ2",
+   "port": "B_S1"
+  },
+  {
+   "name": "vbn",
+   "net": "vbn",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 55.199999999999996,
+   "y_um": -1.0,
+   "width_um": 0.4,
+   "direction_deg": 270,
+   "block": "XQt",
+   "port": "B_S1"
+  },
+  {
+   "name": "outp",
+   "net": "outp",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 109.69999999999999,
+   "y_um": 4.46,
+   "width_um": 0.16,
+   "direction_deg": 0,
+   "block": "XQ2",
+   "port": "C_X"
+  },
+  {
+   "name": "outn",
+   "net": "outn",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 0.7,
+   "y_um": 4.46,
+   "width_um": 0.16,
+   "direction_deg": 180,
+   "block": "XQ1",
+   "port": "C_W"
+  },
+  {
+   "name": "vdd",
+   "net": "vdd",
+   "layer": {
+    "layer": 8,
+    "datatype": 0,
+    "name": null
+   },
+   "x_um": 40.235,
+   "y_um": 22.2,
+   "width_um": 8.0,
+   "direction_deg": 180,
+   "block": "XRS",
+   "port": "R0_A"
+  },
+  {
+   "name": "vss",
+   "net": "vss",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": -5.75,
+   "y_um": -17.5,
+   "width_um": 1.5,
+   "direction_deg": 90,
+   "block": "TIE_VSS",
+   "port": "TAP"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "XQ1",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "predriver_XQ1",
+   "source_path": "./predriver/XQ1.gds",
+   "source_digest": "sha256:d123e5196a57ec6707b6ef5e4ce26fdc61421ed01985a85c852c46ef96b208de",
+   "offset_um": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "bbox_um": {
+    "x0": 0.0,
+    "y0": 0.0,
+    "x1": 32.8,
+    "y1": 7.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQ1__predriver_XQ1",
+   "abuts": []
+  },
+  {
+   "id": "XQt",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "predriver_XQt",
+   "source_path": "./predriver/XQt.gds",
+   "source_digest": "sha256:4634c0699ce63299eabd25f7b06884ce82f3aac9f3e3c3755d556b566474a3ae",
+   "offset_um": {
+    "x": 38.8,
+    "y": 0.0
+   },
+   "bbox_um": {
+    "x0": 38.8,
+    "y0": 0.0,
+    "x1": 71.6,
+    "y1": 7.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQt__predriver_XQt",
+   "abuts": []
+  },
+  {
+   "id": "XQ2",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "predriver_XQ2",
+   "source_path": "./predriver/XQ2.gds",
+   "source_digest": "sha256:8729b8b7db43f66129194dfe9c5a07c2934407cb00a844d21130ef03d163dbda",
+   "offset_um": {
+    "x": 77.6,
+    "y": 0.0
+   },
+   "bbox_um": {
+    "x0": 77.6,
+    "y0": 0.0,
+    "x1": 110.39999999999999,
+    "y1": 7.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQ2__predriver_XQ2",
+   "abuts": []
+  },
+  {
+   "id": "XRe",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "predriver_XRe",
+   "source_path": "./predriver/XRe.gds",
+   "source_digest": "sha256:369eaffce6cbf1341f143e778b127dc4c5ddd10fce4d174a193add3aeebf0c4b",
+   "offset_um": {
+    "x": 48.635,
+    "y": -12.0
+   },
+   "bbox_um": {
+    "x0": 48.635,
+    "y0": -12.0,
+    "x1": 67.765,
+    "y1": -4.0
+   },
+   "orientation": "none",
+   "placed_cell_name": "XRe__predriver_XRe",
+   "abuts": []
+  },
+  {
+   "id": "XRS",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "predriver_XRS",
+   "source_path": "./predriver/XRS.gds",
+   "source_digest": "sha256:16663e485f03f4be299aff2d423f512bbc248d5dc24a88d1003a6e7df30e7edf",
+   "offset_um": {
+    "x": 40.025,
+    "y": 18.2
+   },
+   "bbox_um": {
+    "x0": 40.025,
+    "y0": 18.2,
+    "x1": 52.295,
+    "y1": 26.2
+   },
+   "orientation": "none",
+   "placed_cell_name": "XRS__predriver_XRS",
+   "abuts": []
+  },
+  {
+   "id": "XRL1",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "predriver_XRL1",
+   "source_path": "./predriver/XRL1.gds",
+   "source_digest": "sha256:3f0d5c62b296737b4ef84c61eac6c8a687c813ab83cb0b843387562599bd365b",
+   "offset_um": {
+    "x": 109.4,
+    "y": 14.0
+   },
+   "bbox_um": {
+    "x0": 74.275,
+    "y0": 14.0,
+    "x1": 109.4,
+    "y1": 30.4
+   },
+   "orientation": "mirror_x",
+   "placed_cell_name": "XRL1__predriver_XRL1",
+   "abuts": []
+  },
+  {
+   "id": "XRL2",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "predriver_XRL2",
+   "source_path": "./predriver/XRL2.gds",
+   "source_digest": "sha256:012e75704ddd3f108d5b99c2ce3210467ce80e4b6b4dd7d848825437ce3d79f4",
+   "offset_um": {
+    "x": 1.0,
+    "y": 14.0
+   },
+   "bbox_um": {
+    "x0": 1.0,
+    "y0": 14.0,
+    "x1": 36.125,
+    "y1": 30.4
+   },
+   "orientation": "none",
+   "placed_cell_name": "XRL2__predriver_XRL2",
+   "abuts": []
+  },
+  {
+   "id": "TIE_VSS",
+   "source": "cell",
+   "generator": null,
+   "cell_name": "predriver_tie_vss",
+   "source_path": "./predriver/tie_vss.gds",
+   "source_digest": "sha256:db0b66e9c7f753125aa06b1364fd13e86162ed73f2c55d4b299a4895adb550f1",
+   "offset_um": {
+    "x": -6.5,
+    "y": -18.75
+   },
+   "bbox_um": {
+    "x0": -6.55,
+    "y0": -18.8,
+    "x1": -4.95,
+    "y1": -16.2
+   },
+   "orientation": "none",
+   "placed_cell_name": "TIE_VSS__predriver_tie_vss",
+   "abuts": []
+  }
+ ],
+ "nets": [
+  {
+   "net": "e",
+   "pins": [
+    {
+     "block": "XQ1",
+     "port": "E_X"
+    },
+    {
+     "block": "XQt",
+     "port": "C_W"
+    },
+    {
+     "block": "XQt",
+     "port": "C_X"
+    },
+    {
+     "block": "XQ2",
+     "port": "E_W"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 48.46999999999999,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQ1",
+       "port": "E_X"
+      },
+      {
+       "block": "XQt",
+       "port": "C_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 8.534999999999998,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "XQt",
+       "port": "C_W"
+      },
+      {
+       "block": "XQt",
+       "port": "C_X"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 31.400000000000006,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "XQt",
+       "port": "C_X"
+      },
+      {
+       "block": "XQ2",
+       "port": "E_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 8.534999999999991,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "et",
+   "pins": [
+    {
+     "block": "XQt",
+     "port": "E_W"
+    },
+    {
+     "block": "XRe",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 23.87,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQt",
+       "port": "E_W"
+      },
+      {
+       "block": "XRe",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 23.87,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "vss",
+   "pins": [
+    {
+     "block": "TIE_VSS",
+     "port": "TAP"
+    },
+    {
+     "block": "XRe",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 86.02500000000002,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "TIE_VSS",
+       "port": "TAP"
+      },
+      {
+       "block": "XRe",
+       "port": "R0_B"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 86.02500000000002,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "outn",
+   "pins": [
+    {
+     "block": "XQ1",
+     "port": "C_W"
+    },
+    {
+     "block": "XRL2",
+     "port": "R1_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 26.849999999999998,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQ1",
+       "port": "C_W"
+      },
+      {
+       "block": "XRL2",
+       "port": "R1_B"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 26.849999999999998,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "outp",
+   "pins": [
+    {
+     "block": "XQ2",
+     "port": "C_X"
+    },
+    {
+     "block": "XRL1",
+     "port": "R1_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 26.85000000000001,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQ2",
+       "port": "C_X"
+      },
+      {
+       "block": "XRL1",
+       "port": "R1_B"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 26.85000000000001,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "vl",
+   "pins": [
+    {
+     "block": "XRS",
+     "port": "R0_B"
+    },
+    {
+     "block": "XRL2",
+     "port": "R0_A"
+    },
+    {
+     "block": "XRL1",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 146.57999999999998,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XRS",
+       "port": "R0_B"
+      },
+      {
+       "block": "XRL2",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 71.875,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "XRS",
+       "port": "R0_B"
+      },
+      {
+       "block": "XRL1",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 74.705,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  }
+ ],
+ "pins": [
+  {
+   "net": "inp",
+   "block": "XQ1",
+   "port": "B_S1",
+   "labelled": true
+  },
+  {
+   "net": "inn",
+   "block": "XQ2",
+   "port": "B_S1",
+   "labelled": true
+  },
+  {
+   "net": "vbn",
+   "block": "XQt",
+   "port": "B_S1",
+   "labelled": true
+  },
+  {
+   "net": "outp",
+   "block": "XQ2",
+   "port": "C_X",
+   "labelled": true
+  },
+  {
+   "net": "outn",
+   "block": "XQ1",
+   "port": "C_W",
+   "labelled": true
+  },
+  {
+   "net": "vdd",
+   "block": "XRS",
+   "port": "R0_A",
+   "labelled": true
+  },
+  {
+   "net": "vss",
+   "block": "TIE_VSS",
+   "port": "TAP",
+   "labelled": true
+  }
+ ],
+ "unrouted_nets": [],
+ "drc_hints": {
+  "min_spacing_um": null,
+  "matched_groups": [
+   {
+    "matched_group_id": "bjt_array:1x4:npn13G2",
+    "blocks": [
+     "XQ1",
+     "XQt",
+     "XQ2"
+    ],
+    "placement_symmetric": null
+   },
+   {
+    "matched_group_id": "res_array:1",
+    "blocks": [
+     "XRe",
+     "XRS"
+    ],
+    "placement_symmetric": null
+   },
+   {
+    "matched_group_id": "res_array:2",
+    "blocks": [
+     "XRL1",
+     "XRL2"
+    ],
+    "placement_symmetric": null
+   }
+  ],
+  "notes": [
+   "pin 'outp' (block 'XQ2' port 'C_X') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+   "pin 'outn' (block 'XQ1' port 'C_W') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+   "pin 'vss' (block 'TIE_VSS' port 'TAP') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written"
+  ]
+ },
+ "warnings": [],
+ "provenance": {
+  "klt_version": "0.9.0",
+  "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+  "klt_reinstall_spec": "klayout-tools==0.9.0",
+  "klayout_version": "0.30.14",
+  "pdk": {
+   "name": "ihp-sg13g2",
+   "source": "PDK_ROOT environment variable",
+   "version": null,
+   "ambiguous_sources": [
+    "search root: ~/share/pdk"
+   ]
+  },
+  "deck": null,
+  "input": null
+ },
+ "netlist_plan": {
+  "devices": 7,
+  "terminals": 17,
+  "nets": 10,
+  "ports": 7
+ }
+}

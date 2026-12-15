@@ -109,6 +109,14 @@
   `records/<date>-t<HHMMSS>-<sha>/` is append-only; `scripts/tx-core-regen.sh`
   re-runs into a new record and `scripts/analog-lvs-regen.sh tx` adds the
   per-cell evidence. Attestation: `manifests/evidence/item2.analog-tx-core.json`.
+  - `records/2026-12-15-t175257-86c0256/` (issue #249): `mux2to1_cml` carries
+    `XCvlm`, the 58 x 58 um MiM bypass on its load return `vlm`, south of the
+    load resistors with a second substrate tie beside its bottom plate; the
+    cell grows to 137.6 x 158.5 um. Curated DRC clean, foundry main table
+    clear with the maximal counts unchanged, and the foundry runset now
+    matches the whole leaf (4 HBT, 10 MOS, 7 resistor and 3 capacitor cards).
+    The bypass loop is drawn on the cell's 0.2 um metal3 and nothing extracts
+    its parasitics. [Record](analog/tx/records/2026-12-15-t175257-86c0256/record.md)
 - `analog/hbt-recognition/` — routing-independent `npn13G2` recognition
   probe (#196): `klt lvs` (curated deck and the pinned `klayout-runset`)
   and `klt extract` (curated) on the bare PDK cell and the smallest placed
@@ -323,14 +331,14 @@ The recipe for the next cell (what worked, in order):
 | Partition | Report | status | violations |
 |---|---|---|---|
 | digital | `layout/digital/records/2026-11-14-d19ba10/drc.json` | `clean` | 0 |
-| analog | [2026-12-11-t120604-6820176/drc.json](analog/top/records/2026-12-11-t120604-6820176/drc.json) | `violations` | 13 (8 `topmetal1.width.1`, 4 `metal2.space.1`, 1 `metal3.space.1`) |
+| analog | [2026-12-15-t175910-86c0256/drc.json](analog/top/records/2026-12-15-t175910-86c0256/drc.json) | `violations` | 13 (8 `topmetal1.width.1`, 4 `metal2.space.1`, 1 `metal3.space.1`) |
 | analog (superseded, placed-only top) | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
 
 The table is partition-level only (the digital and analog-top GDS): per-cell reports sit in their own records, e.g. the `pad_esd` and `rx_term_pad` DRC reports in `layout/analog/pads/records/2026-11-12-fc8a7fa/`, summarised in the `analog/pads/` entry above.
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog.** The manifest pins `3.analog` to the routed assembly `2026-12-11-t120604-6820176` (#404, #268). Its 13 DRC markers leave the item `unmet`. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
+**Analog.** The manifest pins `3.analog` to the routed assembly `2026-12-15-t175910-86c0256` (#404, #268, #249). Its 13 DRC markers, the same ones as the superseded assembly, leave the item `unmet`. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).
