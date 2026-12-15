@@ -25,6 +25,7 @@ FAMILIES = {
     "clk1": ["clk_xclk_qi1a_vc_max", "clk_xclk_qi1b_vc_max", "clk_xclk_qq1a_vc_max", "clk_xclk_qq1b_vc_max"],
     "clk2": ["clk_xclk_qi2a_vc_max", "clk_xclk_qi2b_vc_max", "clk_xclk_qq2a_vc_max", "clk_xclk_qq2b_vc_max"],
 }
+REGEN_CARDS = ("latch_t_regen_up", "latch_t_regen_dn")
 
 
 def load(path):
@@ -86,6 +87,22 @@ def errors_by_corner(report):
     return out
 
 
+def regeneration_misses(report, measurements):
+    """Group graded decision-level timing misses by process, supply and temperature."""
+    limits = {name: measurements[name]["limits"]["max"] for name in REGEN_CARDS}
+    misses = {}
+    for sample in report["corners"]:
+        if sample["status"] != "fail":
+            continue
+        sample_id = sample["corner_id"]
+        cid = sample_id.rsplit("/", 1)[0]
+        for m in sample["measurements"]:
+            name, value = m["name"], m["value"]
+            if name in limits and m["status"] == "fail" and value is not None and value > limits[name]:
+                misses.setdefault(cid, []).append((sample_id, name, value * 1e12, m["margin"] * 1e12))
+    return misses
+
+
 def f(v, fmt="%.5f"):
     return "n/s" if v is None else fmt % v
 
@@ -141,9 +158,17 @@ def main(argv):
     cworst = over_limit(ctl, "", "_vc_max", VC_MAX)[1]
     # ---- latch and clock buffer
     corners = [b["corner_id"] for b in ms_l["latch_xl_qs1_vc_max"]["monte_carlo"]["by_corner"]]
-    over = {fam: over_limit(lat, "", "_vc_max", VC_MAX) for fam in FAMILIES}
     lat_over = over_limit(lat, "latch_xl_", "_vc_max", VC_MAX)
     errs = errors_by_corner(lat)
+    cold_full_supply = [cid for cid in corners if cid.endswith("/1.320V/-40C")]
+    clock_hi, clock_stage, clock_row = max(
+        ((w, stage, row)
+         for stage in (1, 2) for name in FAMILIES[f"clk{stage}"]
+         for row in ms_l[name]["monte_carlo"]["by_corner"]
+         if (w := window(row)) is not None),
+        key=lambda item: item[0],
+    )
+    regen_misses = regeneration_misses(lat, ms_l)
     bcs_i = corners.index("hbt_bcs/1.320V/125C")
     b = ms_l["latch_xl_qs1_vc_max"]["monte_carlo"]["by_corner"][bcs_i]
     L += ["- **Latch: R3 is not met at its binding corner on the implemented resistors.** At "
@@ -159,16 +184,23 @@ def main(argv):
               window(ms_l["latch_xl_qs1_vc_max"]["monte_carlo"]["by_corner"][corners.index("hbt_wcs/1.320V/125C")]),
               max(window(ms_l["latch_xl_qs1_vc_max"]["monte_carlo"]["by_corner"][corners.index(c)])
                   for c in corners if c.endswith("/27C") and "1.320V" in c)),
-          "- **Clock buffer: bounded only at 27 C and 125 C; its binding corners did not simulate.** The "
-          "1.320 V / -40 C row of the physical-resistor latch deck aborts in ngspice (`timestep_too_small` "
-          "at start-up, with `singular_matrix` at an `r3_cmc` `dt` node) in %d of 300 samples: every sample at "
-          "hbt_typ and hbt_bcs, %d of 100 at hbt_wcs. Stage 1 binds (ideal study) at hbt_wcs/-40 C and stage 2 "
-          "at hbt_bcs/-40 C, so the stage margins there are **still unbounded**. Where it simulated, the "
-          "largest mean + 3 sigma is %.5f V (stage 2, hbt_wcs/1.320 V/27 C)." % (
-              sum(v for k, v in errs.items() if k.endswith("/-40C") and "1.320V" in k),
-              errs.get("hbt_wcs/1.320V/-40C", 0),
-              max(window(ms_l[n]["monte_carlo"]["by_corner"][i]) or 0
-                  for i in range(len(corners)) for n in FAMILIES["clk2"] + FAMILIES["clk1"])),
+          "- **Clock buffer: bounded only at 27 C and 125 C.** At 1.320 V / -40 C, ngspice aborted "
+          "in %d of %d samples (`timestep_too_small` at start-up, with `singular_matrix` at an `r3_cmc` `dt` node), "
+          "including %d of %d at hbt_wcs. The stage 1 and 2 margins at their ideal-study binding corners "
+          "(hbt_wcs/-40 C and hbt_bcs/-40 C, respectively) are **still unbounded**. Across corners with "
+          "converged samples, the largest mean + 3 sigma is %.5f V (stage %d, %s, %d samples)." % (
+              sum(errs.get(cid, 0) for cid in cold_full_supply), len(cold_full_supply) * mc["n"],
+              errs.get("hbt_wcs/1.320V/-40C", 0), mc["n"],
+              clock_hi, clock_stage, clock_row["corner_id"], clock_row["n"])]
+    if regen_misses:
+        groups = [
+            "%d at %s (up to %.3f ps)" % (len({row[0] for row in rows}), cid, max(row[2] for row in rows))
+            for cid, rows in regen_misses.items()
+        ]
+        total = len({row[0] for rows in regen_misses.values() for row in rows})
+        L.append("- **Latch regeneration missed the 100 ps decision-level limit in %d samples.** %s. "
+                 "[Sample timings](#regeneration)" % (total, ", and ".join(groups)))
+    L += [
           "- **Driven CTLE at +10 %% supply: R3 holds on the resistor axis.** %d of %d samples keep every "
           "collector at or under 1.320 V; the worst is %.5f V (%s), and the largest mean + 3 sigma is %.5f V "
           "at %s (`%s`, %.2f mV margin). The ideal-resistor study recorded %.5f V (5.49 mV margin). The "
@@ -195,7 +227,9 @@ def main(argv):
           "is shown by the data: every stress row has a non-zero per-corner `stddev` (for example %.2f mV on "
           "`latch_xl_qs1_vc_max` at hbt_bcs/1.320 V/125 C) while the HBT and CAP sections are plain. The "
           "two-sample debug probe on this host (1 corner, `--backend local`) moved `latch_xl_qs1_vc_max` by "
-          "6.5 mV between samples under the same sections." % (b["stddev"] * 1e3), "",
+          "6.5 mV between samples under the same sections. "
+          "[Upstream `family_mismatch` issue](https://github.com/2AMLogic/klayout-tools/issues/9479)"
+          % (b["stddev"] * 1e3), "",
           "## Latch and clock buffer: `latch_regen_mc`, 27 corners x %d samples" % mc["n"], "",
           "Status `%s`: %d units, %d pass, %d fail, %d errored. Mean, sigma, mean + 3 sigma and max are over the "
           "valid samples of each corner; a device family's row is its worst device. n/err counts device-rows "
@@ -224,7 +258,8 @@ def main(argv):
           "### Latch input common mode", "",
           "The latch bench takes its data common mode from a quiescent code-7 CTLE in the same deck, so the "
           "CTLE's physical resistors move it too. At 125 C the `rsil` temperature coefficient (3100 ppm/C) "
-          "lowers it against the ideal-resistor study:" "", "| Corner | Ideal-resistor CM (V) | Mean (V) | sigma (mV) | min (V) | max (V) |",
+          "lowers it against the ideal-resistor study.", "",
+          "| Corner | Ideal-resistor CM (V) | Mean (V) | sigma (mV) | min (V) | max (V) |",
           "|---|---:|---:|---:|---:|---:|"]
     for cid, ideal in IDEAL_CM.items():
         bb = ms_l["latch_input_cm_v"]["monte_carlo"]["by_corner"][corners.index(cid)]
@@ -244,29 +279,37 @@ def main(argv):
           "peak |q| sits at the level, mismatch decides the sample. hbt_bcs/1.200 V/-40 C (ideal peak |q| 0.2549 V) "
           "reaches it on the rise in %d and on the fall in %d of %d samples; hbt_wcs/1.080 V/125 C (ideal 0.241 V) "
           "in %d and %d. The request's aggregate lists those as `errored` samples of the decision-level cards; "
-          "they are unreached crossings, the disclosed swing limit of DR-018, now sampled. Six samples are "
-          "graded `fail` with a decision-level time of exactly 0.0 s and margin -0.0: the level was already "
-          "crossed at the hold edge (negative zero), not a 100 ps miss." % (
+          "they are unreached crossings, the disclosed swing limit of DR-018, now sampled." % (
               ms_l["latch_t_regen_up_lo"]["monte_carlo"]["max"] * 1e12,
               ms_l["latch_t_regen_up"]["monte_carlo"]["by_corner"][corners.index("hbt_bcs/1.200V/-40C")]["n"],
               ms_l["latch_t_regen_dn"]["monte_carlo"]["by_corner"][corners.index("hbt_bcs/1.200V/-40C")]["n"], mc["n"],
               ms_l["latch_t_regen_up"]["monte_carlo"]["by_corner"][corners.index("hbt_wcs/1.080V/125C")]["n"],
-              ms_l["latch_t_regen_dn"]["monte_carlo"]["by_corner"][corners.index("hbt_wcs/1.080V/125C")]["n"]), "",
-          "## Driven CTLE at +10 %% supply: `ctle_tran_mc`, the 1.320 V row x %d samples" % mc["n"], "",
+              ms_l["latch_t_regen_dn"]["monte_carlo"]["by_corner"][corners.index("hbt_wcs/1.080V/125C")]["n"]), ""]
+    if regen_misses:
+        L += ["The following simulated crossings exceeded the 100 ps decision-level limit.", "",
+              "| Sample | Card | Time (ps) | Margin (ps) |", "|---|---|---:|---:|"]
+        for rows in regen_misses.values():
+            for sample, name, time, margin in rows:
+                L.append("| %s | `%s` | %.3f | %.3f |" % (sample, name, time, margin))
+        L.append("")
+    L += ["## Driven CTLE at +10 %% supply: `ctle_tran_mc`, the 1.320 V row x %d samples" % mc["n"], "",
           "Status `%s`: %d units, %d pass, %d fail, %d errored (two `timestep_too_small` aborts at 125 C: "
-          "hbt_typ/125C/mc12, hbt_bcs/125C/mc72). The binding copy is `hi_c7` (800 mVppd, code 7) at every "
-          "corner, as in the ideal-resistor study." % (ctl["status"], ctl["corner_count"], ctl["passed"], ctl["failed"], ctl["errored"]), "",
+          "hbt_typ/125C/mc12, hbt_bcs/125C/mc72). Where the 3-sigma window is available, the binding copy "
+          "is `hi_c7` (800 mVppd, code 7), as in the ideal-resistor study."
+          % (ctl["status"], ctl["corner_count"], ctl["passed"], ctl["failed"], ctl["errored"]), "",
           "| Corner | Binding device | Mean (V) | sigma (mV) | mean+3sigma (V) | Margin at 3 sigma (mV) | Max (V) | n/err |",
           "|---|---|---:|---:|---:|---:|---:|---:|"]
     for i, cid in enumerate(ccorners):
-        rows = [(window(m["monte_carlo"]["by_corner"][i]), m) for m in ctl["measurements"] if m["name"].endswith("_vc_max")]
-        w, m = max(rows, key=lambda t: t[0] or -9)
-        bb = m["monte_carlo"]["by_corner"][i]
-        mx = max(b2["max"] or -9 for b2 in (x["monte_carlo"]["by_corner"][i] for x in ctl["measurements"] if x["name"].endswith("_vc_max")))
-        summary["ctle"][cid] = {"device": m["name"], "mean": bb["mean"], "stddev": bb["stddev"], "mean_plus_3sigma": w,
+        rows = [(name, m["monte_carlo"]["by_corner"][i]) for name, m in ms_c.items() if name.endswith("_vc_max")]
+        windows = [(w, name, row) for name, row in rows if (w := window(row)) is not None]
+        w, device, bb = max(windows, key=lambda item: item[0]) if windows else (None, None, rows[0][1])
+        mx = max((row["max"] for _, row in rows if row["max"] is not None), default=None)
+        margin = None if w is None else VC_MAX - w
+        summary["ctle"][cid] = {"device": device, "mean": bb["mean"], "stddev": bb["stddev"], "mean_plus_3sigma": w,
                                 "max": mx, "n": bb["n"], "errored": bb["errored"]}
-        L.append("| %s | `%s` | %s | %s | %s | %.2f | %s | %d/%d |" % (
-            cid, m["name"], f(bb["mean"]), mv(bb["stddev"]), f(w), (VC_MAX - w) * 1e3, f(mx), bb["n"], bb["errored"]))
+        L.append("| %s | %s | %s | %s | %s | %s | %s | %d/%d |" % (
+            cid, f"`{device}`" if device else "n/s", f(bb["mean"]), mv(bb["stddev"]), f(w), mv(margin), f(mx),
+            bb["n"], bb["errored"]))
     for suffix, label in (("_vce_max", "Vce"), ("_vbe_rev_max", "Reverse Vbe (signed)")):
         best = max(((m["monte_carlo"]["max"] if m["monte_carlo"]["max"] is not None else -9), m["name"])
                    for m in ctl["measurements"] if m["name"].endswith(suffix))
@@ -276,7 +319,7 @@ def main(argv):
     L += ["", "## Limits of this record", "",
           "- HBT, capacitor and diode mismatch are not varied; a resistor-only bound, one axis of the PVT-full "
           "definition. Extracted resistor parasitics and the leaf's `vss` strap impedance are not in the deck.",
-          "- The latch and clock-buffer binding corners at -40 C did not simulate in this deck (above), so the "
+          "- Incomplete convergence at the -40 C binding corners (above) means the "
           "clock-buffer stage margins stay unbounded and the latch margin at hbt_bcs/-40 C is unbounded.",
           "- 100 samples per corner: a 3 sigma window estimated from 100 draws, not a tail probability. The "
           "three over-limit latch samples are a 3 % count at one corner, not a predicted defect rate.",
