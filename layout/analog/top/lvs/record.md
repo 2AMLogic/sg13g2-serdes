@@ -340,4 +340,84 @@ Strict production LVS at klt 0.10.0 reports `mismatch` (exit 3) with the same
 `mismatch_count` 28 and `error_count` 24 in the same categories as the
 preceding replay; its device census carries 9 `cap_cmim` on each side (was 7).
 Analog item 4 remains unmet (#128). The paragraphs above stay as written.
-[Production report](../../../../manifests/evidence/item4.analog.json)
+[Production report](https://github.com/2AMLogic/sg13g2-serdes/blob/a1e1f3a96163782b1e2ebe1677c704650470f6ff/manifests/evidence/item4.analog.json)
+
+## Erratum (2026-12-16, #128) — strict routed LVS matches
+
+The four RX pad resistor cards now use the schematic sizing rule. Each
+50 Ω termination has a 5.975 × 1 µm stripe and each 4 Ω series resistor
+has a 3.295 × 8 µm stripe. All four are three-terminal `rsil` devices
+with VSS substrates. The native ESD diode cards come from the TX and RX
+schematics. [RX pad sizing rule](../../rx/resistor-sizing.md#rx-pad-terminations-and-series-resistors)
+
+On the routed `2026-12-11-t120604-6820176` top, the SG13G2 v0.3.0 foundry
+runset with strict port names now reports **match** (exit 0) at the
+production klt 0.10.0 pin. It pairs all 259 devices, 177 nets and 37 pins,
+including 81 `npn13G2` HBTs on each side. Coverage identifies 35 unused
+runset classes. [Production LVS report](https://github.com/2AMLogic/sg13g2-serdes/blob/1c48600bdfaeb6ccf6c2d06f912fc225727269f4/manifests/evidence/item4.analog.json)
+
+| Input | SHA-256 |
+| --- | --- |
+| Routed GDS | `fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d` |
+| Generated reference | `af9566a22edf819ae590784e91295b01d1a2e2dc1977d0ce3196cee65a39f751` |
+| Strict request | `8b61eb2a39fc15182dd52b720a9d10160a3f2cdee0885841248dae63a05c6ba4` |
+| Foundry runset | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
+
+**Production signoff.** The manifest binds `4.analog` to the report and
+the GDS digest above. The published 0.10.0 reader returns a null
+`device_census.reference_source` on the three-terminal ESD cards, so the
+item grades `unmet/runset_unrecognised_device`. All 13 freshness axes and
+the byte-for-byte signoff check pass at 11/22 items met.
+[Signoff record](https://github.com/2AMLogic/sg13g2-serdes/blob/1c48600bdfaeb6ccf6c2d06f912fc225727269f4/manifests/sg13g2-serdes.signoff.json)
+
+**ESD source census.** On the same inputs, upstream tag v0.10.4
+(`0d935c6c53e45a4cea0e23e13358ee291c45831f`) reports a strict match and
+counts four `DIODEVDD_2KV` and four `DIODEVSS_2KV` in the source census.
+Grading that report with the same tag's tiers document gives `4.analog: met`
+and 12/22 items met. As of December 16 its PyPI publication is waiting.
+[v0.10.4 comparison](2026-12-16-klt-0.10.4.json) · [Upstream publication](https://github.com/2AMLogic/klayout-tools/actions/runs/49236181481)
+
+**Removed-device control.** Removing only the TX bias `QQref` from the
+passing reference changes the verdict to `mismatch` (exit 3) at both
+versions. The layout retains 81 HBTs and the reference drops to 80.
+To replay at the production pin, run from `layout/analog/top/lvs` after
+provisioning the PDK.
+
+```bash
+set -eu -o pipefail
+pin=$(jq -er .klt_signoff_install ../../../toolchain.json)
+report=../../../../manifests/evidence/item4.analog.json
+python3 -I gen_reference.py | cmp - serdes_analog_top.cir
+sha256sum -c top.request.sha256
+uvx --from "$pin" klt lvs --check "$report"
+uvx --from "$pin" klt lvs --check "$report" --rerun
+scratch=$(mktemp -d)
+sed '/^QQref /d' serdes_analog_top.cir > "$scratch/removed.cir"
+test "$(grep -c '^QQref ' serdes_analog_top.cir)" -eq 1
+rc=0
+jq --arg ref "$scratch/removed.cir" '.reference.netlist = $ref' top.request.json |
+  uvx --from "$pin" klt lvs - --format json > "$scratch/removed.json" || rc=$?
+test "$rc" -eq 3
+jq -e '.status == "mismatch" and .device_census.layout.npn13G2 == 81
+       and .device_census.reference.NPN13G2 == 80' "$scratch/removed.json"
+```
+
+## Combined TX bypass and RX pad reference (2026-12-16)
+
+On the [December 15 routed top](../records/2026-12-15-t175910-86c0256/record.md),
+the reference includes the TX mux bypass from #249 and the four schematic-sized
+RX pad resistors from #128. Its SHA-256 is
+`1d1f21fa94573edf9dd5b61c9e03d64c460600d7ab897d261ff161068a3fb7bf`.
+The strict foundry runset at klt 0.10.0 matches all **261 devices, 177 nets
+and 37 pins**, including nine MiM capacitors on each side. The run reports
+zero mismatches and zero errors. [Production LVS report](../../../../manifests/evidence/item4.analog.json)
+
+For a negative control, removing the single `CCvlm` card from the mux
+subcircuit removes both bypass instances from the reference. The layout
+then has nine MiM capacitors and the reference has seven. Strict LVS
+exits 3 with five errors.
+
+The production reader returns `null` for `device_census.reference_source`
+on the three-terminal ESD cards. Analog item 4 therefore grades
+`unmet/runset_unrecognised_device`, with 11 of 22 T1 items met.
+[Production signoff record](../../../../manifests/sg13g2-serdes.signoff.json)

@@ -4,6 +4,19 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-16
+
+- **PR #431**: fix: match routed analog LVS with schematic-sized RX pad resistors
+
+### 2026-12-15
+
+- **PR #428**: build: bump klt_install pin to 0.10.0 to match the batch fleet runner
+- **Issue #399** (closed): spec: DR-016's index gloss and title still say byte-change-only after the citation-move extension
+- **PR #421**: docs: update DR-016 heading and index row for citation moves
+- **Issue #278** (closed): rx: regenerate latch_cml and clk_buf_quad layout cells for the new load-return series resistors (Rsl, Rsi2, Rsq2)
+- **Issue #266** (closed): rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249)
+- **PR #268**: feat(rx): return latch and clk-buffer loads through series R below the rail
+
 ### 2026-12-14
 
 - **PR #419**: feat(sim): add the R9 RX return loss bench and 81-corner record

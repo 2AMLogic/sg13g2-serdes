@@ -121,16 +121,16 @@ Xlat_e270 dp dn b270 b90 vdd vss qp_e270 qn_e270 latch_cml
 Xlvl_e270 qp_e270 qn_e270 vdd vss e270 lvl_cml2cmos
 .ends
 .subckt rx_term_pad padp padn vcm vdd vss inp inn
-Rtp padp vcm 50 m=1 MODEL=ideal_resistor R=50
-Rtn padn vcm 50 m=1 MODEL=ideal_resistor R=50
+Rtp padp vcm vss rsil l=5.975u w=1.0u b=0 m=1
+Rtn padn vcm vss rsil l=5.975u w=1.0u b=0 m=1
 * Model-only pad capacitance: Cpad_p padp vss 50f m=1
 * Model-only pad capacitance: Cpad_n padn vss 50f m=1
 DDesd_pu vdd padp vss diodevdd_2kv m=1
 DDesd_pd vdd padp vss diodevss_2kv m=1
 DDesd_nu vdd padn vss diodevdd_2kv m=1
 DDesd_nd vdd padn vss diodevss_2kv m=1
-Rsp padp inp 4 m=1 MODEL=ideal_resistor R=4
-Rsn padn inn 4 m=1 MODEL=ideal_resistor R=4
+Rsp padp inp vss rsil l=3.295u w=8.0u b=0 m=1
+Rsn padn inn vss rsil l=3.295u w=8.0u b=0 m=1
 .ends
 .subckt ctle inp inn vcm vdd vss c0 c0b c1 c1b c2 c2b outp outn
 QQ1 outn inp e1 vss npn13G2 we=0.07u le=0.90u m=2

@@ -21,7 +21,7 @@ unmet. [DRC report](drc.json)
 The foundry runset (klayout-tools 0.10.0) again reports **mismatch**, with the same 28
 mismatches and 24 errors in the same categories as the superseded comparison; its device
 census now carries 9 `cap_cmim` on each side (was 7), the two instances of the new plate
-paired with their schematic cards. Analog item 4 stays unmet. [Full LVS report](../../../../manifests/evidence/item4.analog.json)
+paired with their schematic cards. Analog item 4 stays unmet. [Full LVS report](https://github.com/2AMLogic/sg13g2-serdes/blob/a1e1f3a96163782b1e2ebe1677c704650470f6ff/manifests/evidence/item4.analog.json)
 
 ## Replay
 
@@ -33,3 +33,9 @@ paired with their schematic cards. Analog item 4 stays unmet. [Full LVS report](
 ```
 
 The last command exits 3 for the observed mismatch.
+
+**Erratum, 2026-12-16.** Replaying the last command at klt 0.10.0 with
+the corrected RX pad reference from #128 now exits 0 on this GDS. Strict
+LVS matches 261 devices, including the two mux bypass capacitors, along with
+177 nets and 37 pins. The source-device census gap keeps analog item 4 unmet.
+[Combined LVS result and negative control](../../lvs/record.md#combined-tx-bypass-and-rx-pad-reference-2026-12-16)
