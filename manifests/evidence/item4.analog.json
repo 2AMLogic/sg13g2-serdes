@@ -14,7 +14,7 @@
   },
   "options": {},
   "hints_applied": null,
-  "status": "mismatch",
+  "status": "match",
   "power_connectivity": {
     "status": "unchecked",
     "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
@@ -38,7 +38,6 @@
       "CAP_CMIM",
       "DIODEVDD_2KV",
       "DIODEVSS_2KV",
-      "IDEAL_RESISTOR",
       "NPN13G2",
       "RPPD",
       "RSIL",
@@ -247,7 +246,6 @@
         "CAP_CMIM",
         "DIODEVDD_2KV",
         "DIODEVSS_2KV",
-        "IDEAL_RESISTOR",
         "NPN13G2",
         "RPPD",
         "RSIL",
@@ -270,7 +268,6 @@
         "CAP_CMIM",
         "DIODEVDD_2KV",
         "DIODEVSS_2KV",
-        "IDEAL_RESISTOR",
         "NPN13G2",
         "RPPD",
         "RSIL",
@@ -331,45 +328,37 @@
       "sg13_lv_nmos": 43,
       "sg13_lv_pmos": 30,
       "NPN13G2": 81,
-      "RSIL": 69,
+      "RSIL": 73,
       "RPPD": 17,
       "CAP_CMIM": 7,
-      "IDEAL_RESISTOR": 4,
       "DIODEVDD_2KV": 4,
       "DIODEVSS_2KV": 4
     },
     "reference_source": null
   },
   "sg13g2_passive_pairing": {
-    "status": "insufficient_evidence",
+    "status": "all_devices_paired",
     "findings": []
   },
-  "mismatch_count": 28,
-  "error_count": 24,
-  "category_counts": {
-    "device.unmatched": 16,
-    "net.unmatched": 8,
-    "pin.unmatched": 4
-  },
-  "category_error_counts": {
-    "device.unmatched": 16,
-    "net.unmatched": 8
-  },
+  "mismatch_count": 0,
+  "error_count": 0,
+  "category_counts": {},
+  "category_error_counts": {},
   "counts": {
     "nets": {
       "layout": 177,
       "reference": 177,
-      "matched": 171
+      "matched": 177
     },
     "devices": {
       "layout": 259,
       "reference": 259,
-      "matched": 251
+      "matched": 259
     },
     "pins": {
       "layout": 37,
       "reference": 37,
-      "matched": 35
+      "matched": 37
     }
   },
   "device_classes": [
@@ -423,7 +412,7 @@
     "klayout_binary": "klayout",
     "netgen_binary": null,
     "layout_sha256": "fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
-    "reference_sha256": "2611ed8ad3711d9485ae64b3dbdfd58a6d3459112a18dad54155e021ca375eac",
+    "reference_sha256": "af9566a22edf819ae590784e91295b01d1a2e2dc1977d0ce3196cee65a39f751",
     "extracted_netlist": null
   },
   "provenance": {
@@ -451,625 +440,11 @@
       "exit_status": 0,
       "engine_error_lines": [],
       "strict_top_port_mode": true,
-      "xref_log": [
-        {
-          "severity": "error",
-          "message": "Net rx_padp is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net rx_padn is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net $600 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net $595 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net rx_vcm is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net vss is not matching any net from reference netlist"
-        },
-        {
-          "severity": "info",
-          "message": "Net vss may be shorting nets RX_PADP and VSS from reference netlist (fuzziness 13 nodes)"
-        },
-        {
-          "severity": "info",
-          "message": "Net vss may be shorting nets RX_PADN and VSS from reference netlist (fuzziness 13 nodes)"
-        },
-        {
-          "severity": "info",
-          "message": "Net vss may be shorting nets RX.INP and VSS from reference netlist (fuzziness 17 nodes)"
-        },
-        {
-          "severity": "info",
-          "message": "Net vss may be shorting nets RX.INN and VSS from reference netlist (fuzziness 17 nodes)"
-        },
-        {
-          "severity": "info",
-          "message": "Net vss may be shorting nets RX_VCM and VSS from reference netlist (fuzziness 15 nodes)"
-        },
-        {
-          "severity": "info",
-          "message": "Connecting nets rx_padp and vss is making a better match to net VSS from reference netlist (fuzziness 13 nodes)"
-        },
-        {
-          "severity": "info",
-          "message": "Connecting nets rx_padn and vss is making a better match to net VSS from reference netlist (fuzziness 13 nodes)"
-        },
-        {
-          "severity": "info",
-          "message": "Connecting nets $600 and vss is making a better match to net VSS from reference netlist (fuzziness 17 nodes)"
-        },
-        {
-          "severity": "info",
-          "message": "Connecting nets $595 and vss is making a better match to net VSS from reference netlist (fuzziness 17 nodes)"
-        },
-        {
-          "severity": "info",
-          "message": "Connecting nets rx_vcm and vss is making a better match to net VSS from reference netlist (fuzziness 15 nodes)"
-        }
-      ],
+      "xref_log": [],
       "comparison_mode": "foundry_runset"
     }
   },
-  "mismatches": [
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '186' (class 'rsil') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "186",
-        "reference": null,
-        "class": "rsil"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '187' (class 'rsil') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "187",
-        "reference": null,
-        "class": "rsil"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '196' (class 'rsil') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "196",
-        "reference": null,
-        "class": "rsil"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '197' (class 'rsil') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "197",
-        "reference": null,
-        "class": "rsil"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '254' (class 'diodevdd_2kv') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "254",
-        "reference": null,
-        "class": "diodevdd_2kv"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '255' (class 'diodevdd_2kv') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "255",
-        "reference": null,
-        "class": "diodevdd_2kv"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '258' (class 'diodevss_2kv') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "258",
-        "reference": null,
-        "class": "diodevss_2kv"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '259' (class 'diodevss_2kv') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "259",
-        "reference": null,
-        "class": "diodevss_2kv"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.PAD.DESD_ND' (class 'DIODEVSS_2KV') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.PAD.DESD_ND",
-        "class": "DIODEVSS_2KV"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.PAD.DESD_NU' (class 'DIODEVDD_2KV') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.PAD.DESD_NU",
-        "class": "DIODEVDD_2KV"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.PAD.DESD_PD' (class 'DIODEVSS_2KV') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.PAD.DESD_PD",
-        "class": "DIODEVSS_2KV"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.PAD.DESD_PU' (class 'DIODEVDD_2KV') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.PAD.DESD_PU",
-        "class": "DIODEVDD_2KV"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.PAD.SN' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.PAD.SN",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.PAD.SP' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.PAD.SP",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.PAD.TN' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.PAD.TN",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'RX.PAD.TP' (class 'IDEAL_RESISTOR') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "RX.PAD.TP",
-        "class": "IDEAL_RESISTOR"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets '$595' / 'RX.INN' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "$595",
-        "reference": "RX.INN"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets '$600' / 'RX.INP' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "$600",
-        "reference": "RX.INP"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'rx_vcm' / 'RX_VCM' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "rx_vcm",
-        "reference": "RX_VCM"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'vss' / 'VSS' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "vss",
-        "reference": "VSS"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'rx_padn' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "rx_padn",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'rx_padp' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "rx_padp",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'RX_PADN' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "RX_PADN"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'RX_PADP' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "RX_PADP"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "warning",
-      "description": "pin 'rx_padn' of circuit 'serdes_analog_top' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
-      "side": "layout",
-      "net": {
-        "layout": "rx_padn",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "warning",
-      "description": "pin 'rx_padp' of circuit 'serdes_analog_top' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
-      "side": "layout",
-      "net": {
-        "layout": "rx_padp",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "warning",
-      "description": "pin 'RX_PADN' of circuit 'serdes_analog_top' is present only on the reference side, but the runset's own compare graded the pin pair matched (Match)",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "RX_PADN"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "warning",
-      "description": "pin 'RX_PADP' of circuit 'serdes_analog_top' is present only on the reference side, but the runset's own compare graded the pin pair matched (Match)",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "RX_PADP"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "serdes_analog_top",
-        "reference": "SERDES_ANALOG_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    }
-  ],
+  "mismatches": [],
   "net_correspondence": [
     {
       "layout": "\\$599",
@@ -1322,6 +697,16 @@
       "pin": true
     },
     {
+      "layout": "\\$595",
+      "reference": "RX_INN",
+      "pin": false
+    },
+    {
+      "layout": "\\$600",
+      "reference": "RX_INP",
+      "pin": false
+    },
+    {
       "layout": "\\$947",
       "reference": "RX_LAT_D0_EH",
       "pin": false
@@ -1502,6 +887,16 @@
       "pin": false
     },
     {
+      "layout": "rx_padn",
+      "reference": "RX_PADN",
+      "pin": true
+    },
+    {
+      "layout": "rx_padp",
+      "reference": "RX_PADP",
+      "pin": true
+    },
+    {
       "layout": "\\$629",
       "reference": "RX_QN_D0",
       "pin": false
@@ -1540,6 +935,11 @@
       "layout": "\\$938",
       "reference": "RX_QP_E90",
       "pin": false
+    },
+    {
+      "layout": "rx_vcm",
+      "reference": "RX_VCM",
+      "pin": true
     },
     {
       "layout": "\\$54",
@@ -1924,6 +1324,11 @@
     {
       "layout": "vdd",
       "reference": "VDD",
+      "pin": true
+    },
+    {
+      "layout": "vss",
+      "reference": "VSS",
       "pin": true
     }
   ],

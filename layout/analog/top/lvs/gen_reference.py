@@ -7,7 +7,7 @@ from pathlib import Path
 ANALOG = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ANALOG))
 from layout_common import call_nodes, gen_params
-from rx.gen_rx_cells import physical_resistor
+from rx_resistors import physical_resistor
 
 # PDK primitive X calls in the simulation netlists use the same terminal order
 # as these runset cards. Keep the instance name after the element prefix so
@@ -47,9 +47,8 @@ def runset_card(circuit, fields):
             raise ValueError(f"review pad model before projecting {' '.join(fields)}")
         return "* Model-only pad capacitance: " + " ".join(fields)
     if name[0].upper() == "R":
-        if circuit in ("ctle", "latch_cml", "clk_buf_quad"):
-            # The RX core's sizing rule takes only the schematic card as input.
-            device = physical_resistor(fields)
+        if circuit in ("ctle", "latch_cml", "clk_buf_quad", "rx_term_pad"):
+            device = physical_resistor(fields, pad=circuit == "rx_term_pad")
             size = device["kv"]
             return " ".join((name, *device["nodes"], device["model"],
                              f"l={size['l']}", f"w={size['w']}", "b=0", "m=1"))
