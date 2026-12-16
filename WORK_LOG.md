@@ -4,6 +4,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-16
+
+- **PR #431**: fix: match routed analog LVS with schematic-sized RX pad resistors
+
 ### 2026-12-15
 
 - **PR #428**: build: bump klt_install pin to 0.10.0 to match the batch fleet runner

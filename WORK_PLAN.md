@@ -3,13 +3,13 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-14T12:01:35Z (snapshot; compare against live labels)_
+_Generated: 2026-12-16T19:57:34Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#268**: feat(rx): return latch and clk-buffer loads through series R below the rail *(held: champion ratification hold)*
-- **#421**: docs: update DR-016 heading and index row for citation moves *(held: champion ratification hold)*
+- **#424**: test(sim): record the per-resistor Monte Carlo R3 margins *(held: champion ratification hold)*
+- **#426**: fix(tx): bypass the mux load return so both collectors stay under R3 *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -23,9 +23,9 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(held)*
 - **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition *(held)*
-- **#249**: design: R3 collector overshoot at the +10% supply (TX predriver/mux, RX latch/clk-buffer nodes over 1.32 V) *(held)*
-- **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249)
+- **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(held)*
+- **#429**: rx: the latch collector misses R3 at hbt_bcs/1.320 V/125 C on the drawn PDK resistors (3 of 100 samples, mean+3sigma 1.32128 V) *(held)*
 
 ## Ready
 
@@ -37,18 +37,17 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-_None._
+- **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V — open PR #288 (held)
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window
+- **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
-- **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249)
-- **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
-- **#399**: spec: DR-016's index gloss and title still say byte-change-only after the citation-move extension
+- **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads
 
 ## PRs Awaiting Review
 
@@ -60,8 +59,8 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#268**: feat(rx): return latch and clk-buffer loads through series R below the rail — closes #266 *(held: champion ratification hold)*
-- **#421**: docs: update DR-016 heading and index row for citation moves — closes #399 *(held: champion ratification hold)*
+- **#424**: test(sim): record the per-resistor Monte Carlo R3 margins *(held: champion ratification hold)*
+- **#426**: fix(tx): bypass the mux load return so both collectors stay under R3 — closes #249 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -71,18 +70,19 @@ Issues carrying `loom:curated`.
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(curated)* *(held)*
 - **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition *(curated)* *(held)*
 - **#180**: Remove scripts/klt-pin.env: derive the klt version from layout/toolchain.json in check-ci.sh *(curated)* *(held)*
-- **#194**: Consider bumping the klayout-tools pin 0.9.0 → 0.9.2 for the gen-compose fail-loudly via-crowding rejection *(curated)* *(held)*
+- **#194**: Verify gen-compose via-crowding rejection at the fleet-compatible klt pin *(curated)* *(held)*
 - **#220**: Root-cause the double record reservation seen on the 2-core CI runner (PR #216 hardened it without reproducing it) *(curated)* *(held)*
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window *(curated)*
+- **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply *(curated)*
 - **#251**: rx: lvl_cml2cmos gives no valid CMOS level inside the first-look window at 43 of 45 corners (schematic, latch-driven) *(curated)* *(held)*
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz *(curated)*
-- **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249) *(curated)*
 - **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V *(curated)*
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e) *(curated)*
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
-- **#399**: spec: DR-016's index gloss and title still say byte-change-only after the citation-move extension *(curated)*
+- **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads *(curated)*
 - **#411**: RX resistor checker fails on assembled GDS at the first CTLE resistor *(curated)* *(held)*
+- **#425**: klt_install 0.9.0 is refused by the batch fleet runner (now 0.10.0): every batch submit fails batch_runner_version_mismatch *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -100,11 +100,11 @@ _None._
 | Very important | 1 |
 | Important | 5 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 6 |
-| Held, no other bucket | 11 |
+| In Progress (`loom:building`) | 5 |
+| Held, no other bucket | 10 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 2 |
-| Curated | 16 |
+| Curated | 17 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
