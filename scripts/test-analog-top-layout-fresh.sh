@@ -68,16 +68,19 @@ if ! grep -qF 'fresh axis 10:' "$scratch/log" || grep -qF '2.analog' "$scratch/l
   exit 1
 fi
 
-# Keep the newest record visible to Git, but leave its GDS only on disk.
+# Keep the newest record visible to Git, but leave its GDS only on disk. The
+# checks that need no GDS must still report: the stale LVS request and the
+# newest record's missing DRC report.
 touch "$record/record.md"
 git add -- "$record/record.md"
 git rm -q --cached -- "$gds"
 printf '\n' >>layout/analog/top/lvs/top.request.json
 if bash scripts/check-ci.sh fresh >"$scratch/log" 2>&1 ||
     ! grep -qF 'require a readable tracked serdes_analog_top.gds' "$scratch/log" ||
-    ! grep -qF 'fresh axis 10: analog LVS request differs from the recorded run' "$scratch/log"; then
+    ! grep -qF 'fresh axis 10: analog LVS request differs from the recorded run' "$scratch/log" ||
+    ! grep -qF "fresh axis 11: newest analog top record ${record##*/} has no tracked drc.json" "$scratch/log"; then
   cat "$scratch/log" >&2
-  echo "expected both the untracked GDS and the stale LVS request to be reported" >&2
+  echo "expected the untracked GDS, the stale LVS request and the missing DRC report to be reported" >&2
   exit 1
 fi
 echo "test-analog-top-layout-fresh: OK"
