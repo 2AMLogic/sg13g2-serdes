@@ -30,6 +30,13 @@ for c in CELLS:
     L.append(f"- netlist `design/tx/netlists/{c}.spice` sha256 "
              f"`{sha(repo / 'design' / 'tx' / 'netlists' / (c + '.spice'))}`")
 L.append("- bias cell netlists also inlined: `bias`, `predriver` (mux bench), `bias` (ffe_en bench)")
+# the fleet runner refuses a client of another klt version, so the pair is evidence too
+pairs = sorted({((rep["environment"].get("remote") or {}).get("client_klt_version"),
+                 (rep["environment"].get("remote") or {}).get("runner_klt_version")) for rep in reps.values()
+                if rep["environment"].get("remote")})
+if pairs:
+    L.append("- batch client / fleet runner klt: " + "; ".join(f"`{c}` / `{r}`" for c, r in pairs)
+             + " (`environment.remote` of each report; `run_sizing.sh` takes the client as KLT_SIM_CLIENT)")
 L.append("")
 
 exit_codes = "; ".join(rc.exit_codes(out))

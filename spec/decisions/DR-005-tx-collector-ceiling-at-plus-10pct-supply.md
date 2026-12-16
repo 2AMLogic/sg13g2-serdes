@@ -72,3 +72,42 @@ at `ss_wcs/1.320V/-40C`, leaving 1.52 mV to the ceiling.
 At 1.08 V, the minimum driver-tail Vce fell from 0.1089 V to 0.0959 V and the
 minimum steady differential pad swing fell from 0.1320 V to 0.1238 V.
 Ratification remains the operator's decision on merge.
+
+## Note 2026-12-15: the mux load-return bypass (issue #249)
+
+The series-returned loads left one residual R3 failure on the mux. At 1.320 V and
+−40 °C the collectors peaked at 1.32028 V at `ss_wcs` and 0.300 Vpp per clock
+input, and at 1.32001 V at `sf_typ` and 0.175 Vpp, in both cases over 6–10 ns
+with the finest solver settings ([low-drive record](../../sim/tx/records/20261204-092628-09ffe70-mux-r3-swing/record.md)).
+
+The correction keeps option 1 and adds `Cvlm`, a 58 × 58 µm MiM capacitor of
+about 5 pF from the common load return `vlm` to `vss`. A brief drop in mux
+load current at the clock crossover would reduce the voltage drop across `RSm`.
+The bypass can limit how quickly `vlm` rises during that interval.
+The proposed 30 ps current deficit, 40 µA of predriver junction-capacitance
+current and 6 mV settled collector shift at 0.300 Vpp are design estimates.
+The archived low-drive simulations report collector maxima over 6–10 ns and
+each half of that interval. The 2026-11-23 ruling retains the 1.320 V ceiling.
+
+Both corrected collectors stay under 1.32 V at all seven recorded samples and
+all three solver settings, the highest reading 1315.50 mV, 4.50 mV under the
+ceiling, with at most 0.04 mV of spread over the settings; the pre-correction
+cell re-run in the same batch set reproduces the earlier record to 0.00 mV and
+fails at eighteen of its twenty-one units
+([correction record](../../sim/tx/records/20261215-172703-9138a97-mux-r3-fix/record.md)).
+On the 0.4 Vpp-per-side bench both versions pass 43 of 45 corners. Both miss
+the ±30 mV thresholds at `ss_wcs`, 1.08 V, −40 °C and 27 °C (#336). The
+largest absolute change in differential peak-to-peak swing is 0.272 mV across
+45 pairs. The largest absolute change in a same-edge ±30 mV duration is
+0.0228 ps across 43 rise and 43 fall pairs. The worst collector falls from
+1.3185 V to 1.3100 V. The bench also records average predriver input common
+mode and average total supply current. Transient common mode and individual
+tail currents were not recorded.
+[Paired switching record](../../sim/tx/records/20261215-9c4267a-mux-edges/record.md)
+
+The bypass increases the cell footprint from 137.6 × 91.1 µm to
+137.6 × 158.5 µm ([layout record](../../layout/analog/tx/records/2026-12-15-t175257-86c0256/record.md)).
+The lowest corrected drive in the low-drive record is 0.170 Vpp per input at
+`sf_typ`. Coverage down to 0.100 Vpp and the remaining PVT points belong to
+#338. The decks include the capacitor model's plate resistance. The bypass
+loop's 0.2 µm metal3 routing resistance and inductance remain unextracted.

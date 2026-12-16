@@ -69,3 +69,36 @@ OMP_THREAD_LIMIT=1 klt sim --report-out "$scratch/replay.json" \
 ```
 
 The expected klt exit code is 3 for this R3 failure. Each row of the CSV identifies one request by process pair, temperature, drive and setting. Use those arguments to regenerate another input or run its archived request directly.
+
+## Erratum (2026-12-15, issue #249)
+
+"The production mux and predriver netlist SHA-256 values" under "Provenance
+and replay" above name the **pre-correction** mux,
+`44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f`. Commit
+`effce40` (2026-12-15, *fix(tx): bypass the mux load return so both collectors
+stay under R3*) added one device, `XCvlm vlm vss cap_cmim w=58u l=58u m=1`
+(about 5 pF from the load return `vlm` to ground); the mux netlist at `main`
+is now `f4e8d18ab58f40533b3de73c7a4da311af7ee800e473b7de63b06e435b15e5de`. The
+predriver netlist is unchanged.
+
+This record's collector peaks were taken against the pre-correction cell, by
+design: it is the record that found the overshoot. Per figure:
+
+- **The seven interior samples** (`ss_wcs` 290, 295, 300, 305 mVpp and
+  `sf_typ` 170, 175, 180 mVpp, each at base, medium and fine):
+  **superseded by `records/20261215-172703-9138a97-mux-r3-fix/`**, which runs
+  the corrected and this cell side by side on the batch fleet. Its baseline
+  reproduces this record's 21 readings to 0.00 mV; every corrected reading is
+  under the ceiling, the highest 1315.50 mV.
+- **Every other drive and corner in `peaks.csv`** (0.100 through 0.400 Vpp on
+  the 25 mV grid, the refined 5 mV points, `tt_typ`, `fs_typ`, `ff_bcs` and
+  `ss_wcs` at 27 °C): **not re-run.** They describe the pre-correction cell
+  and are not superseded; the correction across the rest of the drive range
+  stays with #338. The lowest drive in the corrected low-drive record is
+  0.170 Vpp at `sf_typ`, −40 °C.
+
+The replay commands above now regenerate the corrected deck; the `--netlists`
+option of `sim/tx/mux_r3_swing.py` replays this record's cell from the
+`baseline-netlists/` directory of the correction record. Nothing was
+re-simulated for this record and no number in it changes. The original text
+above is unchanged.

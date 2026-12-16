@@ -43,13 +43,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6",
+        "content_hash": "sha256:8a9ba52d2e1962c34fbf0e554e5fd52677e3d8326fe86aea778a81cade15d6a1",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6",
+          "content_hash": "sha256:8a9ba52d2e1962c34fbf0e554e5fd52677e3d8326fe86aea778a81cade15d6a1",
           "input_verified": true,
           "members": [
             {
@@ -265,7 +265,7 @@
                 "path": "design/tx/gen_schematics.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:c928c222630e2527edfe8c3f8ec40302b6f207c4181db99c1a22d591c1f41f28",
+              "content_hash": "sha256:066f7c3894a00564b1b83effcdc3a5ef1e0c075edd8491013d93b2ff02bb0a77",
               "status": "verified"
             },
             {
@@ -273,7 +273,7 @@
                 "path": "design/tx/mux2to1_cml.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:244c55ba4f98b4b432cc41452d4204c67ee6df20dff4df42a88bc300019bb132",
+              "content_hash": "sha256:b62782d965521e5a887061b80c31814189822539e8de9e3c451a1e9a40b8e92a",
               "status": "verified"
             },
             {
@@ -313,7 +313,7 @@
                 "path": "design/tx/netlists/mux2to1_cml.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f",
+              "content_hash": "sha256:f4e8d18ab58f40533b3de73c7a4da311af7ee800e473b7de63b06e435b15e5de",
               "status": "verified"
             },
             {
@@ -345,7 +345,7 @@
                 "path": "design/tx/netlists/tx_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:e94f895b236a7d957a12a64a3b2b80fa8011db6724df3c1081a3e53edfc0a541",
+              "content_hash": "sha256:e04736d7fd381bec92c8c74ead47edcc5d07ec31ceecb37be396d3044e55c112",
               "status": "verified"
             },
             {
@@ -545,13 +545,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6",
+        "content_hash": "sha256:8a9ba52d2e1962c34fbf0e554e5fd52677e3d8326fe86aea778a81cade15d6a1",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6",
+          "content_hash": "sha256:8a9ba52d2e1962c34fbf0e554e5fd52677e3d8326fe86aea778a81cade15d6a1",
           "input_verified": true,
           "members": [
             {
@@ -767,7 +767,7 @@
                 "path": "design/tx/gen_schematics.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:c928c222630e2527edfe8c3f8ec40302b6f207c4181db99c1a22d591c1f41f28",
+              "content_hash": "sha256:066f7c3894a00564b1b83effcdc3a5ef1e0c075edd8491013d93b2ff02bb0a77",
               "status": "verified"
             },
             {
@@ -775,7 +775,7 @@
                 "path": "design/tx/mux2to1_cml.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:244c55ba4f98b4b432cc41452d4204c67ee6df20dff4df42a88bc300019bb132",
+              "content_hash": "sha256:b62782d965521e5a887061b80c31814189822539e8de9e3c451a1e9a40b8e92a",
               "status": "verified"
             },
             {
@@ -815,7 +815,7 @@
                 "path": "design/tx/netlists/mux2to1_cml.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f",
+              "content_hash": "sha256:f4e8d18ab58f40533b3de73c7a4da311af7ee800e473b7de63b06e435b15e5de",
               "status": "verified"
             },
             {
@@ -847,7 +847,7 @@
                 "path": "design/tx/netlists/tx_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:e94f895b236a7d957a12a64a3b2b80fa8011db6724df3c1081a3e53edfc0a541",
+              "content_hash": "sha256:e04736d7fd381bec92c8c74ead47edcc5d07ec31ceecb37be396d3044e55c112",
               "status": "verified"
             },
             {
@@ -1047,19 +1047,19 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+        "content_hash": "sha256:a2399ce2ef797fde5e3a11d7088d90bdb0da065032991875ad7563ef895820d7",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 2,
           "path": {
-            "path": "layout/analog/top/records/2026-12-11-t120604-6820176/serdes_analog_top.gds",
+            "path": "layout/analog/top/records/2026-12-15-t175910-86c0256/serdes_analog_top.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+          "content_hash": "sha256:a2399ce2ef797fde5e3a11d7088d90bdb0da065032991875ad7563ef895820d7",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-          "source": "layout/analog/top/records/2026-12-11-t120604-6820176/serdes_analog_top.gds",
+          "source": "layout/analog/top/records/2026-12-15-t175910-86c0256/serdes_analog_top.gds",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": null,
@@ -1128,11 +1128,11 @@
           }
         ],
         "cited_evidence": {
-          "file": "layout/analog/top/records/2026-12-11-t120604-6820176/drc.json",
+          "file": "layout/analog/top/records/2026-12-15-t175910-86c0256/drc.json",
           "command": null,
           "kind": "drc",
           "check_status": "violations",
-          "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+          "content_hash": "sha256:a2399ce2ef797fde5e3a11d7088d90bdb0da065032991875ad7563ef895820d7",
           "input_verified": true,
           "exit_status": 0,
           "coverage": {
@@ -1271,7 +1271,7 @@
           "command": null,
           "kind": "lvs",
           "check_status": "match",
-          "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+          "content_hash": "sha256:a2399ce2ef797fde5e3a11d7088d90bdb0da065032991875ad7563ef895820d7",
           "input_verified": true,
           "exit_status": 0,
           "engine": "klayout-runset",
