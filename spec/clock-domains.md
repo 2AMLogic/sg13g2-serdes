@@ -12,6 +12,15 @@ present at `1907cd5`. All timing figures come from simulation.
 
 [g3]: https://github.com/2AMLogic/sg13g2-serdes/issues/241
 
+**Stage-assignment pointer (2026-12-08, PR #346).** Rows below that call DR-008's
+S1 to S3 assignment proposed or open predate its decision 1, ratified 2026-12-06
+(issue #253): the family assignment (S4 to S1 and the dividers in CML) and the
+converters-at-the-word-boundary rule are now fixed in
+[DR-008](decisions/DR-008-stage-boundaries.md). That does not close the
+implementation or the evidence listed here: the S1 to S3 circuits, the
+converters and the 625 MHz word domain remain open, and G3 (#241) stays open.
+PR #254 merged on 2026-12-08 with the rows as written; they are not rewritten.
+
 **G3 stays open.** Section [Gate G3 status](#gate-g3-status) lists what is
 missing. The TX S4 CML mux and RX CML samplers use a 5 GHz clock.
 No implemented **CMOS serializer or deserializer stage** is clocked at or above
