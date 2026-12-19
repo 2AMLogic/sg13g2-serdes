@@ -1,0 +1,7 @@
+{
+  "schema": "klt.lvs.request/1",
+  "engine": "klayout",
+  "layout": {"file": "../ctle.gds", "deck": "sg13g2", "top": "ctle"},
+  "reference": {"netlist": "../../../../../../design/rx/netlists/ctle.spice", "top": "ctle", "form": "subckt-call", "deck": "sg13g2"},
+  "options": {"anchor_top_level_pins": true, "combine_devices": true}
+}

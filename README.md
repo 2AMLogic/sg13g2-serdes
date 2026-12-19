@@ -14,11 +14,13 @@ design work yet. The analog partition has TX and RX CML schematics in
 The [analog top](layout/analog/top/records/2026-11-12-0193777/record.md)
 (`serdes_analog_top`) places the TX and RX core and pad cells and is DRC-clean
 under the curated `sg13g2` deck, with inter-cell routing still outstanding.
-Separately, the per-cell records route three cells end to end: the TX level
-converter and `ffe_en`
-([TX](layout/analog/tx/records/2026-12-05-d39b1a3/record.md)) and the RX level
+Separately, the per-cell records route five cells end to end: the TX level
+converter, `ffe_en` and the HBT cells `bias` and `predriver`
+([TX](layout/analog/tx/records/2026-12-08-be27689/record.md); the HBT pair is
+DRC-clean and checked against its netlist by the generator's plan gates, with
+no LVS verdict at the pinned tool) and the RX level
 converter ([RX](layout/analog/rx/records/2026-11-23-9f3e17c/record.md)). The
-other four TX CML core cells are placement and pins only, and the
+other two TX CML core cells are placement and pins only, and the
 three HBT RX core cells have only partial intra-cell routing, none with a
 cell-level DRC or LVS claim. Each
 [TX pad net](layout/analog/pads/records/2026-11-12-fc8a7fa/record.md)
@@ -100,7 +102,7 @@ satisfies is in the signoff record cited above, not here.
 ```
 spec/          target spec (PROPOSED, issue #2) + decision records
 rtl/           PRBS, serializer/deserializer control, CDR logic; cocotb benches in tests/
-verification/  T1 item 9 testbench inventory (generated from sim/bench/benches.json)
+verification/  T1 item 9 testbench inventory and T1 item 8 evidence map (generated; see verification/README.md)
 design/        analog schematics (CML stages, driver, CTLE, latches)
 sim/           testbenches + PVT corner results (ngspice), link-level eye studies
 layout/        GDS + DRC/LVS reports, including the pad cells
@@ -135,8 +137,13 @@ smoke grid is run on the `klt sim` batch fleet instead (see
 
 Each recorded result appends the exact command that reproduces it here.
 
-Repo checks (JSON validity, README links, signoff record): `npm run check:ci`
-(runs `scripts/check-ci.sh`; klt is pinned once, as `klt_install` in `layout/toolchain.json`).
+The T1 item 8 evidence map, [`verification/evidence-map.md`](verification/evidence-map.md), maps the
+committed TX and RX simulation records to the PROPOSED spec rows. It regenerates from a clean
+checkout with `python3 -I verification/gen_evidence_map.py`; CI fails when it drifts from its pinned
+reports ([what it covers](verification/README.md)).
+
+Run `npm run check:ci` for JSON validity, README links and signoff drift.
+`scripts/check-ci.sh` reads the attestation and grading pins from `layout/toolchain.json`.
 
 Testbenches (T1 item 9, against the PROPOSED draft rows): `scripts/run-bench.sh --list`, then
 `scripts/run-bench.sh <id>`. Analog checks validate the `klt sim` request and expand the corner set.

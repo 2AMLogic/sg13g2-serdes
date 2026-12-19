@@ -5,8 +5,8 @@
 #
 #   scripts/check-analog-lvs-fresh.sh [--rerun]
 #
-# For each routed cell (rx lvl_cml2cmos, tx tx_lvl_cml2cmos, tx ffe_en --
-# issue #127) the NEWEST generator record layout/analog/<part>/records/*/ is
+# For each routed cell (ANALOG_CELLS in scripts/analog-cell-evidence-lib.sh)
+# the NEWEST generator record layout/analog/<part>/records/*/ is
 # selected first and must carry the cell's evidence
 # (scripts/analog-cell-evidence-lib.sh, the one verdict for statuses, power
 # rule and hash binding -- issue #281):
@@ -19,6 +19,9 @@
 #           <part> and commit.
 #   Exit 1: the newest evidence is not a match / not clean / power connectivity
 #           mismatch / bound to a different GDS or reference.
+# The routed HBT cells (ANALOG_DRC_CELLS, issue #127) are held to the DRC
+# half alone, same record selection and hash binding: no engine at the pin
+# extracts npn13G2, so there is no LVS match to require.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/klt-lib.sh
@@ -61,6 +64,12 @@ FAIL=0 STALE=0
 for cell_spec in "${ANALOG_CELLS[@]}"; do
   IFS=$'\t' read -r part cell _ <<<"$cell_spec"
   check_cell "$part" "$cell"
+done
+for cell_spec in "${ANALOG_DRC_CELLS[@]}"; do
+  IFS=$'\t' read -r part cell _ <<<"$cell_spec"
+  rec="$(latest_record_dir "$ROOT/layout/analog/$part/records")"
+  analog_drc_verify "$ROOT" "$rec" "$cell" "check-analog-lvs-fresh" || { case $? in 3) STALE=1 ;; *) FAIL=1 ;; esac; continue; }
+  echo "check-analog-lvs-fresh: OK -- ${rec#"$ROOT"/}/$cell DRC clean and bound to its GDS (no LVS verdict at this pin: npn13G2 is not extracted)"
 done
 # a hard failure outranks a stale verdict
 [ "$FAIL" = 0 ] || exit 1

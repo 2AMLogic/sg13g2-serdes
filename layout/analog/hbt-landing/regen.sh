@@ -16,7 +16,7 @@ if [ ! -x "$py" ] || [ ! -x "$klt" ]; then
 fi
 [ -n "${PDK_ROOT:-}" ] || { echo "regen.sh: PDK_ROOT unset; source scripts/env.sh first" >&2; exit 3; }
 sha="${1:-$(git -C "$here" rev-parse --short HEAD)}"
-out="$here/records/$(date -u +%F)-$sha"
+out="$here/records/$(date -u +%F-t%H%M%S)-$sha"
 reserve_record_dir "$out" "regen.sh" 2
 klt_dir="$(dirname "$klt")"
 export PATH="$klt_dir:$PATH"

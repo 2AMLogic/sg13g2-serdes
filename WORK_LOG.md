@@ -4,8 +4,114 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
+### 2026-12-17
+
+- **PR #435**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #434**: refactor: select and hash the analog top GDS once in the fresh gate
+- **Issue #433** (closed): Select and hash the analog top GDS once in the CI freshness gate
+- **PR #431**: fix: match routed analog LVS with schematic-sized RX pad resistors
+
+### 2026-12-15
+
+- **PR #428**: build: bump klt_install pin to 0.10.0 to match the batch fleet runner
+- **Issue #399** (closed): spec: DR-016's index gloss and title still say byte-change-only after the citation-move extension
+- **PR #421**: docs: update DR-016 heading and index row for citation moves
+- **Issue #278** (closed): rx: regenerate latch_cml and clk_buf_quad layout cells for the new load-return series resistors (Rsl, Rsi2, Rsq2)
+- **Issue #266** (closed): rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249)
+- **PR #268**: feat(rx): return latch and clk-buffer loads through series R below the rail
+
+### 2026-12-14
+
+- **PR #419**: feat(sim): add the R9 RX return loss bench and 81-corner record
+- **PR #397**: docs(layout): erratum for two records that lost the 2.analog citation; extend DR-016
+- **Issue #396** (closed): layout/analog/top: two November records still claim the 2.analog citation they lost, with no Erratum
+- **Issue #243** (closed): spec: evidence gate G4 (R9): SDD11 S-parameter record of termination plus extracted pad to 5 GHz
+
+### 2026-12-13
+
+- **PR #420**: feat(verification): generate the T1 item 8 evidence map
+- **Issue #418** (closed): T1 item 8 — map TX and RX measurements to the proposed validation plan
+
+### 2026-12-11
+
+- **PR #417**: test(ci): check README analog coverage disclosure against pinned drc.json
+- **PR #415**: fix(layout): enforce the single-stripe length limit on TX seam resistors
+- **PR #412**: fix(layout): restore RX net labels for assembled resistor checks
+- **Issue #414** (closed): pads: num=1 is still a generator literal on the TX seam, so a long schematic card skips rsil segmentation
+- **Issue #410** (closed): CI does not check layout/README.md deck-coverage prose against the pinned analog drc.json
+- **PR #413**: fix(layout): derive TX pad seam resistors from schematic cards
+- **PR #408**: fix(layout): size RX pad resistors from their schematic targets
+- **PR #407**: fix(layout): preserve assembly port names in strict foundry LVS
+- **PR #406**: fix(lvs): replay analog signoff with physical core reference cards
+- **PR #403**: fix(ci): axis 10 diagnostics and axis 13 stream_readable hash
+- **PR #401**: docs(lvs): verify merged-label groups on rebuilt analog top
+- **PR #400**: ci: bind ROADMAP T1 table to the signoff record
+- **PR #395**: fix(ci): bind analog layout evidence to the newest top GDS
+- **PR #392**: fix(ci): bind analog top DRC evidence to the newest routed record
+- **PR #390**: docs(layout): trace merged-label groups in routed analog top LVS
+- **Issue #409** (closed): tx: draw the pad_esd seam resistors from their schematic cards instead of generator literals
+- **Issue #405** (closed): Preserve assembly port names under strict foundry LVS
+- **Issue #404** (closed): Size the four RX pad resistors against their schematic targets
+- **Issue #402** (closed): check-ci: fresh axis 13 polish — axis 10 diagnostics suppressed, stderr leak, stream_readable hash unchecked
+- **Issue #394** (closed): manifests: 2.analog attests a superseded analog top record and no fresh axis binds it to the newest
+- **Issue #393** (closed): manifests: nothing binds ROADMAP.md's T1 table to the signoff record it claims to transcribe
+- **Issue #389** (closed): manifests: 3.analog cites a pre-routing DRC record and no fresh axis binds it to the newest analog top
+- **Issue #388** (closed): Trace and correct merged supply, signal and clock nets in routed analog LVS
+- **PR #391**: fix(layout): restore PMOS implants and verify all 30 routed devices
+- **PR #387**: fix(layout): size and verify routed RX core resistors
+- **PR #385**: test(layout): record foundry LVS on the routed analog partition
+- **PR #384**: fix(sim): use extracted RX pad capacitances for R9
+- **Issue #382** (closed): fix(layout): restore the PMOS implant in the routed analog partition
+- **Issue #383** (closed): fix(layout): size RX core resistors from their schematic values
+- **Issue #143** (closed): Re-point R9 rx-term-pad bench to the extracted RX pad model (after rx_term_pad routing)
+- **Issue #127** (closed): T1 item 2 follow-up (layout, analog): route the placed analog cells so they can be LVS-checked
+- **PR #381**: fix(layout): fail foundry DRC on any main-table violation
+- **Issue #380** (closed): layout/analog: analog-foundry-drc.sh gates only pSD.c1/Cnt.g2, so an LU.b or offgrid regression cannot fail the script
+- **PR #373**: test(layout): bind the pad probe set to the netlist nets
+- **Issue #368** (closed): layout/pads: bind the drawn-metal probe set to the netlist, like assert_plan_is_netlist does
+- **PR #378**: fix(layout): clear main-table latch-up and grid violations
+- **Issue #363** (closed): layout/analog: routed CMOS cells still fail the foundry main table (LU.b tie distance, 3.1 offgrid)
+- **PR #377**: feat(layout): route the analog top and pad seams
+- **PR #379**: chore(manifests): re-attest analog item-2 streams on routed records
+- **PR #376**: docs(layout): attribute pad cont.ongrid.1 markers to res_array output
+- **Issue #369** (closed): layout/pads: 24 cont.ongrid.1 violations appear under a post-0.9.0 klt deck (pre-existing, blocks a pin bump)
+- **PR #371**: docs(layout): record routed pad capacitance with and without bondpads
+- **PR #367**: feat(layout): route the pad_esd rails and rx_term_pad nets
+- **Issue #370** (closed): layout/README + pads record: carry the routed padp capacitance, retire the unrouted 70.66 fF headline
+
+### 2026-12-10
+
+- **PR #366**: feat(layout): route and verify all 31 RX CTLE nets
+- **PR #365**: fix(layout): draw a substrate tie's pSD 0.03 um outside its Activ
+- **PR #364**: fix(scripts): name digital and analog records by generation order
+- **Issue #359** (closed): layout/analog: body-tie straps break two foundry rules the curated deck does not check (pSD.c1, Cnt.g2) in every routed analog cell
+- **Issue #361** (closed): latest_record_dir selects by name, but five record writers still name records <date>-<sha>: a same-day regeneration can keep CI attesting the older record
+- **PR #360**: feat(rx): route clk_buf_quad from an explicit plan; DRC evidence in a new RX record
+- **PR #358**: feat(rx): route latch_cml from an explicit plan; DRC evidence in a new RX record
+- **PR #357**: feat(tx): route mux2to1_cml from an explicit plan; DRC evidence in a new TX record
+
+### 2026-12-08
+
+- **PR #354**: feat(tx): route driver_ffe from an explicit plan with DRC evidence
+- **PR #352**: fix(ci): stop test-digital-lvs-verdict.sh reading an exported PDK
+- **Issue #351** (closed): test-digital-lvs-verdict.sh fails when PDK is exported, which scripts/env.sh does
+- **PR #350**: feat(layout): route TX bias and predriver HBT cells from explicit plans
+- **PR #254**: feat: add the clock-domain stage list and a latch-driven RX converter record for gate G3
+- **Issue #241** (closed): spec: evidence gate G3 (R2): clock-domain list and PVT/post-layout record for CMOS stages at >= 1.25 GHz
+
 ### 2026-12-07
 
+- **PR #348**: refactor(scripts): define the routed analog cells once for evidence, freshness and CI
+- **Issue #342** (closed): Define the routed analog cells once for evidence generation and freshness checks
+- **PR #344**: feat(rtl): second-order CDR loop filter with a fractional integral path (DR-011)
+- **Issue #134** (closed): rtl: second-order CDR loop with fractional integral path (DR-011)
 - **PR #326**: docs(spec): state that an edit to a hash-pinned input owes every citing record an Erratum (DR-016)
 - **Issue #323** (closed): No written convention says a byte change to a file a record pins by hash owes that record an Erratum
 
@@ -357,9 +463,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #10**: refactor(sim): read OpenVAF pin from build-osdi.sh, drop duplicate pdk.json block
 - **Issue #11** (closed): Remove unread keys from toolchain.json files: floors that setup-env.sh never checks
 - **Issue #9** (closed): Remove duplicated OSDI pin block from sim/pdk.json: second source of truth for evidence records
-
-### 2026-10-17
-
-- **PR #8**: feat(sim): pin SG13G2 PDK/OSDI toolchain, add setup script and HBT/MOS smoke grid
-- **PR #7**: docs(spec): propose SerDes target spec, clock requirement, channel model and decision records
-- **PR #1**: chore(loom): Install Loom 0.19.1180

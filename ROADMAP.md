@@ -13,27 +13,30 @@ and testbenches for both partitions are on `main`. The spec is still
 
 Position on the T1 checklist (`manifests/design-evidence-tiers.md`, tracker #5),
 read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
-(klt 0.9.0, kept current by CI): **11 of 22 items met**.
+(klt 0.10.0, kept current by CI): **11 of 22 items met**.
 
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
 | 1 Design sources | met | met | `manifests/evidence/item1.json` re-attested against the current netlist `08b90805…`, 73/73 checks pass (#157) |
-| 2 Layout | met | met | `layout/analog/top/records/2026-11-12-0193777/`, `layout/digital/records/2026-11-14-d19ba10/` |
-| 3 DRC clean | met | met | `drc.json` beside each GDS; coverage gaps listed in `layout/README.md` |
+| 2 Layout | met | met | `layout/analog/top/records/2026-12-11-t120604-6820176/`, `layout/digital/records/2026-11-14-d19ba10/` |
+| 3 DRC clean | unmet | met | The [routed analog DRC report](layout/analog/top/records/2026-12-11-t120604-6820176/drc.json) records 13 markers. The digital report is clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
 | 4 LVS clean | unmet | met | digital: `manifests/evidence/item4.json` (#136); analog: #128 |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
 | 7 Post-layout verification | unmet | unmet | not started |
-| 8 Characterization report | unmet | unmet | not started |
+| 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins the current `verification/testbench-inventory.json`, 66/66 checks pass (#157) |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
 | 11 Power delivery | unmet | met | digital: `layout/digital/erc-records/2026-11-20-9f98e1e/` (#198); analog: #29 |
 
 Three qualifications the table does not show:
 
-- **The analog layout is placed, not routed.** Item 2 and item 3 are met for the
-  geometry that exists; nets with an HBT terminal are deliberately left unrouted
-  (`layout/README.md`). Routing is #127.
+- **The analog DRC verdict follows the newest routed record.** The 2026-11-12
+  placed-only record was DRC-clean, but the newest analog top record
+  (`2026-12-11-t120604-6820176`) has eight TopMetal1 width markers, four
+  Metal2 spacing markers, and one Metal3 spacing marker. Item 3 analog is
+  unmet. The routing scope for nets with HBT terminals is documented in
+  `layout/README.md` (#127). The per-cell foundry checks are tracked in #363 and #380.
 - **Digital layout lineage.** The superseded 2026-11-10 record
   (`layout/digital/records/2026-11-10-f6fe587/`) was built from the
   synthesized netlist with sha256 `d6591244…`; the current record

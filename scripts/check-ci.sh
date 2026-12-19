@@ -12,11 +12,12 @@ cd "$(dirname "$0")/.." || exit 1
 . scripts/analog-cell-evidence-lib.sh
 # shellcheck source=scripts/klt-lib.sh
 . scripts/klt-lib.sh
-# The klt pin lives in exactly one place: layout/toolchain.json's klt_install.
+# Existing attestation envelopes and their replays use the generation toolchain.
 KLT_VERSION=$(jq -r '.klt_install // empty' layout/toolchain.json)
 KLT_VERSION=${KLT_VERSION#klayout-tools==}
 [ -n "$KLT_VERSION" ] \
   || { echo "::error file=layout/toolchain.json::klt_install missing or empty" >&2; exit 1; }
+SIGNOFF_KLT=$(jq -er '.klt_signoff_install | select(test("^klayout-tools==[0-9]"))' layout/toolchain.json) || exit 1
 
 MANIFEST=manifests/sg13g2-serdes.json
 TIERS=manifests/design-evidence-tiers.md
@@ -29,7 +30,7 @@ ITEM1_INVENTORY=design/inventory.item1.json
 ITEM1_ENVELOPE=manifests/evidence/item1.json
 
 klt_signoff() {
-  uvx --from "klayout-tools==${KLT_VERSION}" klt signoff \
+  uvx --from "$SIGNOFF_KLT" klt signoff \
     --manifest "$MANIFEST" --tiers-doc "$TIERS" --format json
 }
 
@@ -61,7 +62,7 @@ check_json() {
   while IFS= read -r f; do
     n=$((n + 1))
     jq empty "$f" 2>/dev/null || { echo "::error file=$f::invalid JSON"; rc=1; }
-  done < <(git ls-files 'sim/*.json' 'sim/**/*.json' 'manifests/*.json' \
+  done < <(git ls-files 'sim/*.json' 'sim/**/*.json' 'manifests/*.json' 'verification/*.json' \
              reuse.lock.json layout/toolchain.json 2>/dev/null | sort -u)
   echo "json: validated $n file(s)"
   return $rc
@@ -154,9 +155,17 @@ check_harness() {
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
+  echo "harness: verification/test_gen_evidence_map.py"
+  python3 -I verification/test_gen_evidence_map.py || {
+    echo "::error file=verification/test_gen_evidence_map.py::item 8 evidence-map self-test failed" >&2; return 1; }
+  python3 -I verification/gen_evidence_map.py --check || {
+    echo "::error file=verification/evidence-map.md::item 8 evidence map differs from verification/evidence-map.json, or a pinned report is missing or incompatible (regenerate: python3 -I verification/gen_evidence_map.py)" >&2; return 1; }
   echo "harness: sim/rx/tools/test_make_record_mos.py"
   python3 -I sim/rx/tools/test_make_record_mos.py || {
     echo "::error file=sim/rx/tools/test_make_record_mos.py::RX record rendering failed" >&2; return 1; }
+  echo "harness: sim/rx/tools/test_make_record_r9.py"
+  python3 -I sim/rx/tools/test_make_record_r9.py || {
+    echo "::error file=sim/rx/tools/test_make_record_r9.py::R9 record rendering failed" >&2; return 1; }
   echo "harness: sim/tools/test-record-dir.sh"
   bash sim/tools/test-record-dir.sh || {
     echo "::error file=sim/tools/test-record-dir.sh::record-dir reservation self-test failed" >&2; return 1; }
@@ -181,19 +190,30 @@ check_harness() {
   echo "harness: scripts/test-analog-lvs-verdict.sh"
   bash scripts/test-analog-lvs-verdict.sh || {
     echo "::error file=scripts/test-analog-lvs-verdict.sh::analog evidence one-verdict self-test failed" >&2; return 1; }
+  echo "harness: scripts/test-analog-top-layout-fresh.sh"
+  bash scripts/test-analog-top-layout-fresh.sh || {
+    echo "::error file=scripts/test-analog-top-layout-fresh.sh::analog layout freshness control failed" >&2; return 1; }
   echo "harness: scripts/test-digital-lvs-verdict.sh"
   bash scripts/test-digital-lvs-verdict.sh || {
     echo "::error file=scripts/test-digital-lvs-verdict.sh::digital LVS one-verdict self-test failed" >&2; return 1; }
   echo "harness: scripts/test-decisions-unique-number.sh"
   bash scripts/test-decisions-unique-number.sh || {
     echo "::error file=scripts/test-decisions-unique-number.sh::decision-number uniqueness self-test failed" >&2; return 1; }
+  echo "harness: scripts/test-analog-top-drc-fresh.sh"
+  bash scripts/test-analog-top-drc-fresh.sh || {
+    echo "::error file=scripts/test-analog-top-drc-fresh.sh::analog DRC freshness control failed" >&2; return 1; }
+  echo "harness: scripts/test-roadmap-t1-fresh.sh"
+  bash scripts/test-roadmap-t1-fresh.sh || {
+    echo "::error file=scripts/test-roadmap-t1-fresh.sh::roadmap T1 freshness control failed" >&2; return 1; }
   echo "harness: layout/analog/test_layout_common.py"
   python3 -I layout/analog/test_layout_common.py || {
     echo "::error file=layout/analog/test_layout_common.py::analog record host-path rewrite self-test failed" >&2; return 1; }
+  python3 -I layout/analog/rx/test_resistor_sizing.py || return 1
+  python3 -I layout/analog/pads/test_gen_pad_cells.py || return 1
 }
 
 # check_fresh -- the committed evidence records still describe the committed
-# artifacts they name, on nine axes that need only jq, sha256sum, cmp and
+# artifacts they name, on thirteen axes that need only jq, sha256sum, cmp and
 # python3 (no klt, no openroad, no yosys, nothing under PDK_ROOT):
 #   1. rtl/synth/<top>.synth.json .netlist_sha256 == sha256sum of the committed
 #      gate-level netlist (the want/got block check-synth-fresh.sh runs behind
@@ -220,13 +240,25 @@ check_harness() {
 #      canonical supply spec and the archived copy that signoff reads.
 #   7. the newest RX and TX routed analog cells' LVS records (lvl_cml2cmos,
 #      tx_lvl_cml2cmos, ffe_en) each report a match with power connectivity
-#      not mismatch.
+#      not mismatch, and the routed HBT cells' (ANALOG_DRC_CELLS: tx bias,
+#      predriver, driver_ffe, mux2to1_cml; rx ctle, latch_cml, clk_buf_quad -- no
+#      engine at the pin extracts npn13G2, so no LVS verdict) DRC records are clean.
 #   8. each routed cell's LVS report identifies the GDS in its record and
-#      the standalone reference subcircuit in design/ by their hashes.
+#      the standalone reference subcircuit in design/ by their hashes (each
+#      HBT cell's DRC report, its GDS).
 #   9. no Git-tracked JSON file embeds an absolute worktree path
 #      (`(/home|/Users)/.../.loom/worktrees/`) outside the seven historical
 #      occurrences frozen by issue #290, each pinned by tracked filename, JSON
 #      field (including array index) and SHA-256 of its original string value.
+#  10. the analog top LVS reference matches its TX/RX generator, and the
+#      cited comparison uses that reference, the newest assembly and the
+#      recorded request. A fresh comparison can legitimately report mismatch.
+#  11. 3.analog cites the drc.json of the newest analog top record, and that
+#      report binds to the record's GDS by path and sha256. A report that
+#      lists violations still binds: the grade is klt's, not this axis's.
+#  12. the ROADMAP T1 table matches the committed signoff record.
+#  13. the tracked 2.analog layout attestation identifies the newest analog
+#      top GDS by path and SHA-256, and the manifest pins that same hash.
 # This is the PDK-free subset of check-pnr-fresh.sh / check-lvs-fresh.sh /
 # check-erc-fresh.sh; they stay the full local gates (the liberty/deck axis
 # hashes a file under PDK_ROOT and remains local-only; the ERC local gate
@@ -417,6 +449,232 @@ sys.exit(rc)
 PY
 }
 
+# The newest Git-tracked analog top record directory, selected once for axes
+# 10, 11 and 13. The directory is chosen first, so a newer incomplete record
+# fails every binding even when older records are complete.
+newest_analog_top_record() {
+  git -C layout/analog/top/records ls-files '*/*' | cut -d/ -f1 | LC_ALL=C sort -u | tail -1
+}
+
+# analog_top_gds_hash <gds> -- the one SHA-256 behind axes 10, 11 and 13:
+# printed only for a GDS that is both on disk and Git-tracked, so an unreadable
+# or untracked one fails instead of hashing worktree residue.
+analog_top_gds_hash() {
+  local gds=$1
+  [ -f "$gds" ] && git --literal-pathspecs ls-files --error-unmatch -- "$gds" >/dev/null 2>&1 &&
+    sha256sum "$gds" | awk '{print $1}'
+}
+
+# Axis 10, self-contained half: needs no GDS record, so it runs even when the
+# newest record is unreadable and its diagnostics are never hidden.
+fresh_analog_top_lvs_inputs() {
+  local lvs=layout/analog/top/lvs ref=serdes_analog_top.cir request=top.request.json
+  if ! python3 -I "$lvs/gen_reference.py" | cmp - "$lvs/$ref"; then
+    echo "::error file=$lvs/$ref::fresh axis 10: regenerate the analog LVS reference from the TX/RX schematics"
+    return 1
+  fi
+  if ! (cd "$lvs" && sha256sum "$request" | cmp - top.request.sha256); then
+    echo "::error file=$lvs/$request::fresh axis 10: analog LVS request differs from the recorded run"
+    return 1
+  fi
+}
+
+# Axis 10, binding half: ties the LVS report/request and manifest to the GDS.
+fresh_analog_top_lvs() {
+  local top=layout/analog/top report=manifests/evidence/item4.analog.json
+  local lvs="$top/lvs" ref=serdes_analog_top.cir request=top.request.json
+  local gds=$1 layout_hash=$2 ref_hash
+  local layout="../${gds#"$top/"}"
+
+  ref_hash=$(sha256sum "$lvs/$ref" | awk '{print $1}') || return 1
+  if ! jq -e --arg layout "$layout" --arg path "$gds" --arg gds "$layout_hash" \
+      --arg ref "$ref" --arg hash "$ref_hash" --arg pin "$SIGNOFF_KLT" \
+      --slurpfile request "$lvs/$request" '
+        .engine == "klayout-runset" and .provenance.klt_reinstall_spec == $pin and
+        .layout == {path: $path, scope: "repo"} and $request[0].layout.file == $layout and
+        .environment.layout_sha256 == $gds and .provenance.input.content_hash == ("sha256:" + $gds) and
+        .reference == $ref and $request[0].reference.netlist == $ref and .environment.reference_sha256 == $hash
+      ' "$report" >/dev/null; then
+    echo "::error file=$report::fresh axis 10: analog LVS report must use the pinned foundry engine and identify $gds and $lvs/$ref with current report hashes"
+    return 1
+  fi
+  if ! jq -e --arg file "$report" --arg hash "sha256:$layout_hash" \
+      '.evidence["4.analog"] | .file == $file and .content_hash == $hash' "$MANIFEST" >/dev/null; then
+    echo "::error file=$MANIFEST::fresh axis 10: 4.analog must cite $report with the newest analog top GDS hash"
+    return 1
+  fi
+}
+
+fresh_analog_top_layout() {
+  local gds=$1 hash="sha256:$2" envelope
+  if ! envelope=$(jq -er '.evidence["2.analog"].file' "$MANIFEST") ||
+      [ ! -f "$envelope" ] || ! git --literal-pathspecs ls-files --error-unmatch -- "$envelope" >/dev/null 2>&1; then
+    echo "::error file=$MANIFEST::fresh axis 13: 2.analog requires a tracked attestation for $gds"
+    return 1
+  fi
+  if ! jq -se --arg gds "$gds" --arg hash "$hash" '
+      length == 1 and (.[0] | .t1_item == 2 and .attestation.producer == "klt signoff --attest" and
+        .source == $gds and .provenance.input.path.path == $gds and .provenance.input.content_hash == $hash and
+        ([.attestation.checks[] | select(.check == "stream_readable") | .content_hash] == [$hash]))
+    ' "$envelope" >/dev/null; then
+    echo "::error file=$envelope::fresh axis 13: 2.analog attestation must identify $gds with $hash"
+    return 1
+  fi
+  if ! jq -e --arg hash "$hash" '.evidence["2.analog"].content_hash == $hash' "$MANIFEST" >/dev/null; then
+    echo "::error file=$MANIFEST::fresh axis 13: 2.analog manifest hash must match $gds ($hash)"
+    return 1
+  fi
+}
+
+# Axis 11: the analog DRC counterpart of axis 10. 3.analog must cite the drc.json
+# of the newest committed analog top record (selected by directory, so a newer
+# record without a tracked report fails), and that report must bind to the
+# record's GDS by path and sha256. Takes the record and the GDS path and digest
+# check_fresh selected and hashed once for axes 10, 11 and 13. It runs with no
+# digest too -- a GDS that is unreadable or untracked must not hide a missing
+# tracked report. PDK-free: jq and sha256sum only.
+fresh_analog_top_drc() {
+  local record=$1 gds=$2 gds_hash=$3 top=layout/analog/top/records
+  local drc="$top/$record/drc.json"
+  if [ -z "$record" ] || ! git ls-files --error-unmatch -- "$drc" >/dev/null 2>&1; then
+    echo "::error file=$top::fresh axis 11: newest analog top record ${record:-<none>} has no tracked drc.json (run klt drc --deck sg13g2 on its GDS)"
+    return 1
+  fi
+  if [ -z "$gds_hash" ]; then
+    echo "::error file=$top::fresh axis 11: newest analog top record $record has no readable, tracked serdes_analog_top.gds"
+    return 1
+  fi
+  if ! jq -e --arg gds "$gds" --arg hash "sha256:$gds_hash" \
+      '.file.path == $gds and .provenance.input.content_hash == $hash' "$drc" >/dev/null; then
+    echo "::error file=$drc::fresh axis 11: analog DRC report must identify $gds with sha256:$gds_hash"
+    return 1
+  fi
+  if ! jq -e --arg file "$drc" --arg hash "sha256:$gds_hash" \
+      '.evidence["3.analog"] | .file == $file and .content_hash == $hash' "$MANIFEST" >/dev/null; then
+    echo "::error file=$MANIFEST::fresh axis 11: 3.analog must cite $drc with the newest analog top GDS hash"
+    return 1
+  fi
+  fresh_analog_coverage_readme "$drc"
+}
+
+# Axis 11 (cont.): the three coverage.* lists the **analog** block of
+# layout/README.md quotes must equal the pinned report's, element by element.
+# Fails closed: a missing, duplicated or malformed field, or a missing analog
+# block, is a failure; the digital block is never read for analog values.
+# PDK-free: python3 only.
+fresh_analog_coverage_readme() {
+  python3 -I - layout/README.md "$1" <<'PY'
+import json, re, sys
+readme, rep = sys.argv[1], sys.argv[2]
+rc = 0
+def err(msg):
+    global rc
+    print(f"::error file={readme}::fresh axis 11: {msg}")
+    rc = 1
+try:
+    cov = json.load(open(rep, encoding="utf-8"))["coverage"]
+    lines = open(readme, encoding="utf-8").read().splitlines()
+except (OSError, ValueError, KeyError) as exc:
+    print(f"::error file={readme}::fresh axis 11: cannot read README or {rep} coverage ({exc})")
+    sys.exit(1)
+sec = [i for i, l in enumerate(lines) if l.strip() == "### Coverage, quoted verbatim from each report"]
+if len(sec) != 1:
+    err(f"expected exactly one 'Coverage, quoted verbatim from each report' section, found {len(sec)}")
+    sys.exit(1)
+body = []
+for l in lines[sec[0] + 1:]:
+    if l.startswith("#"):
+        break
+    body.append(l)
+heads = [i for i, l in enumerate(body) if l.strip() == "**analog**"]
+if len(heads) != 1:
+    err(f"expected exactly one '**analog**' block in the coverage section, found {len(heads)}")
+    sys.exit(1)
+block = []
+for l in body[heads[0] + 1:]:
+    if re.match(r"\*\*[^*]+\*\*\s*$", l.strip()):
+        break
+    block.append(l)
+for f in ("layers_in_stream_without_rules", "rules_skipped", "deck_scope"):
+    pat = re.compile(r"^\s*[-*]\s+`coverage\." + f + r"`:\s*`(.*)`\s*$")
+    hits = [m.group(1) for m in map(pat.match, block) if m]
+    if len(hits) != 1:
+        err(f"analog coverage.{f} must appear exactly once in the analog block, found {len(hits)}")
+        continue
+    try:
+        got = json.loads(hits[0])
+    except ValueError:
+        err(f"analog coverage.{f} is not valid JSON")
+        continue
+    if not isinstance(got, list) or got != cov.get(f):
+        err(f"analog coverage.{f} does not match {rep}")
+sys.exit(rc)
+PY
+}
+
+# Axis 12: ROADMAP.md's T1 headline and per-item table must transcribe the
+# signoff record (t1_met_count / t1_item_count, and each item's status per
+# partition). Fails closed: an unparseable table row, a row with no signoff
+# item, or an item with no row is a failure. It reports disagreement and never
+# decides which side is right. Limit: only the headline and the table cells are
+# bound; the qualification bullets below the table are prose and are not
+# checked, so a green axis does not mean the prose is current. PDK-free:
+# python3 only.
+fresh_roadmap_t1() {
+  python3 -I - ROADMAP.md manifests/sg13g2-serdes.signoff.json <<'PY'
+import json, re, sys
+road, rec = sys.argv[1], sys.argv[2]
+rc = 0
+def err(f, msg):
+    global rc
+    print(f"::error file={f}::fresh axis 12 (roadmap T1): {msg}")
+    rc = 1
+try:
+    data = json.load(open(rec, encoding="utf-8"))
+    text = open(road, encoding="utf-8").read()
+except (OSError, ValueError) as exc:
+    print(f"::error file={rec}::fresh axis 12 (roadmap T1): cannot read inputs ({exc})")
+    sys.exit(1)
+want = {}
+for it in data.get("items", []):
+    if it.get("tier") == "T1" and isinstance(it.get("id"), int):
+        want[(it["id"], it.get("partition"))] = it.get("status")
+met, total = data.get("t1_met_count"), data.get("t1_item_count")
+heads = re.findall(r"\*\*(\d+) of (\d+) items met\*\*", text)
+if len(heads) != 1:
+    err(road, f"expected exactly one '**N of M items met**' headline, found {len(heads)}")
+elif (int(heads[0][0]), int(heads[0][1])) != (met, total):
+    err(road, f"headline says {heads[0][0]} of {heads[0][1]} items met; {rec} says {met} of {total}")
+lines = text.splitlines()
+start = next((i for i, l in enumerate(lines) if re.match(r"\|\s*Item\s*\|\s*Analog\s*\|\s*Digital\s*\|", l)), None)
+if start is None:
+    err(road, "T1 table (header '| Item | Analog | Digital |') not found")
+    sys.exit(1)
+got = {}
+for l in lines[start + 2:]:
+    if not l.startswith("|"):
+        break
+    cells = [c.strip() for c in l.strip().strip("|").split("|")]
+    m = re.match(r"(\d+)\b", cells[0]) if cells else None
+    if not m or len(cells) < 3 or cells[1] not in ("met", "unmet") or cells[2] not in ("met", "unmet"):
+        err(road, f"cannot parse T1 table row: {l[:80]}")
+        continue
+    n = int(m.group(1))
+    for part, cell in (("analog", cells[1]), ("digital", cells[2])):
+        if (n, part) in got:
+            err(road, f"duplicate row for item {n}")
+        got[(n, part)] = cell
+for key in sorted(set(got) | set(want)):
+    if key not in want:
+        err(road, f"item {key[0]} {key[1]} has a row but no T1 item in {rec}")
+    elif key not in got:
+        err(road, f"item {key[0]} {key[1]} is in {rec} but has no row")
+    elif got[key] != want[key]:
+        err(road, f"item {key[0]} {key[1]} reads {got[key]} but {rec} says {want[key]}")
+sys.exit(rc)
+PY
+}
+
 check_fresh() {
   local rc=0 top ok synth_report synth_netlist want got
   local prec prec_report rec_hash lrec lvs_report postroute layout_netlist ref_hash
@@ -544,18 +802,39 @@ check_fresh() {
   # carries DRC-clean + LVS-match evidence bound to that record's own GDS and
   # the standalone subckt reference (scripts/analog-cell-evidence-lib.sh; the
   # local gate scripts/check-analog-lvs-fresh.sh adds the klt-powered --check).
+  # The routed HBT cells (ANALOG_DRC_CELLS, issue #127) are bound the same way
+  # on DRC alone: no engine at the pin extracts npn13G2.
   local cell_spec cell_part cell cell_rec
   for cell_spec in "${ANALOG_CELLS[@]}"; do
     IFS=$'\t' read -r cell_part cell _ <<<"$cell_spec"
     cell_rec="$(latest_record_dir "layout/analog/$cell_part/records")"
     analog_cell_verify "$PWD" "$cell_rec" "$cell" "$(analog_cell_ref "$cell_part" "$cell")" "fresh axis 7-8 (analog $cell)" || rc=1
   done
+  for cell_spec in "${ANALOG_DRC_CELLS[@]}"; do
+    IFS=$'\t' read -r cell_part cell _ <<<"$cell_spec"
+    cell_rec="$(latest_record_dir "layout/analog/$cell_part/records")"
+    analog_drc_verify "$PWD" "$cell_rec" "$cell" "fresh axis 7-8 (analog $cell)" || rc=1
+  done
 
   # Axis 9: no new or changed absolute worktree paths in Git-tracked JSON.
   fresh_worktree_paths || rc=1
+  local record gds gds_hash
+  record=$(newest_analog_top_record)
+  gds="layout/analog/top/records/$record/serdes_analog_top.gds"
+  gds_hash=$(analog_top_gds_hash "$gds")
+  fresh_analog_top_drc "$record" "$gds" "$gds_hash" || rc=1
+  fresh_analog_top_lvs_inputs || rc=1
+  if [ -n "$gds_hash" ]; then
+    fresh_analog_top_lvs "$gds" "$gds_hash" || rc=1
+    fresh_analog_top_layout "$gds" "$gds_hash" || rc=1
+  else
+    echo "::error file=layout/analog/top/records::fresh axes 10 and 13: 4.analog and 2.analog require a readable tracked serdes_analog_top.gds in the newest record"
+    rc=1
+  fi
+  fresh_roadmap_t1 || rc=1
 
   if [ "$rc" = 0 ]; then
-    echo "fresh: 9 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells bound to newest records; worktree-path baseline verified)"
+    echo "fresh: 13 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells, top LVS/DRC and layout attestation bound to newest records; ROADMAP T1 table matches signoff; worktree-path baseline verified)"
   else
     echo "fresh: FAILED (pnr=$prec lvs=$lrec erc=$erec)" >&2
   fi
@@ -565,7 +844,7 @@ check_fresh() {
 check_signoff() {
   local fresh rc=0
   fresh=$(mktemp)
-  uvx --from "klayout-tools==${KLT_VERSION}" klt --version || return 1
+  uvx --from "$SIGNOFF_KLT" klt --version || return 1
   klt_signoff > "$fresh" || rc=$?
   # 0 = all T1 items met; 3 = grader ran clean with unmet items. Anything else is a hard error.
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
@@ -573,12 +852,12 @@ check_signoff() {
     return 1
   fi
   if ! cmp -s "$fresh" "$RECORD"; then
-    echo "::error::fresh klt signoff differs from $RECORD (klt pinned at ${KLT_VERSION} in layout/toolchain.json)"
+    echo "::error::fresh klt signoff differs from $RECORD ($SIGNOFF_KLT in layout/toolchain.json)"
     echo "Regenerate in the same PR: scripts/check-ci.sh --regen"
     diff <(python3 -m json.tool "$fresh") <(python3 -m json.tool "$RECORD") || true
     return 1
   fi
-  echo "signoff: committed record matches klt ${KLT_VERSION}"
+  echo "signoff: committed record matches $SIGNOFF_KLT"
   # Item 10 re-attests the hygiene inventory, which lists this script. Its checks
   # must therefore not call `signoff` or `all` (that would recurse).
   uvx --from "klayout-tools==${KLT_VERSION}" klt signoff \

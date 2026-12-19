@@ -4,15 +4,15 @@
   "evidence": {
     "1": {
       "file": "manifests/evidence/item1.json",
-      "content_hash": "sha256:50798d082e20f4a53e831f9113897e85b942dd9072d568c3d42d2c63b52f86dd"
+      "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6"
     },
     "9": {
       "file": "manifests/evidence/item9.json",
-      "content_hash": "sha256:73e9761232dd5be7a77aaf76cc824635bb36f0c1852dd34ce986570f3bb6337b"
+      "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38"
     },
     "10": {
       "file": "manifests/evidence/item10.json",
-      "content_hash": "sha256:0cec0e56a5e6f790b6642c02ba9d65ae82f676c25b7552f47e7f84dab0917954"
+      "content_hash": "sha256:bb71c789b2ac4d5b4be9619c06add7c5b6608f16d1617cb4f31abb6d9da732b8"
     },
     "2.digital": {
       "file": "manifests/evidence/item2.json",
@@ -20,23 +20,27 @@
     },
     "2.analog": {
       "file": "manifests/evidence/item2.analog-top.json",
-      "content_hash": "sha256:17f981b294eb2daf015fc7abe249d07680a65c73c619aa57f2565aee2856985e"
+      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
     },
     "3.digital": {
       "file": "layout/digital/records/2026-12-07-be57ca9/drc.json",
       "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
     },
     "3.analog": {
-      "file": "layout/analog/top/records/2026-11-12-0193777/drc.json",
-      "content_hash": "sha256:17f981b294eb2daf015fc7abe249d07680a65c73c619aa57f2565aee2856985e"
+      "file": "layout/analog/top/records/2026-12-11-t120604-6820176/drc.json",
+      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
     },
     "4.digital": {
       "file": "manifests/evidence/item4.json",
       "content_hash": "sha256:bc0a6b1196bd04928f311065d97ce7a9e0839de9aa07b13430414a24a323dda8"
     },
+    "4.analog": {
+      "file": "manifests/evidence/item4.analog.json",
+      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+    },
     "11.digital": [
       {
-        "file": "layout/digital/erc-records/2026-12-07-5ff7b9d/erc.report.json",
+        "file": "layout/digital/erc-records/2026-12-15-t190534-4d8b847/erc.report.json",
         "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
       },
       {

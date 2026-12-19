@@ -1,0 +1,38 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 11/12/2026 06:26
+
+.SUBCKT mux2to1_cml ckn ckp dan dap dbn dbp ea eb mida midb nca ncb outn outp
++ sa sb sqa sqb vdd vlm vss
+M$1 vss ncb midb vss sg13_lv_nmos L=0.13u W=4u AS=1.5p AD=1.5p PS=7.5u PD=7.5u
++ rfmode=0
+M$3 vss midb sqb vss sg13_lv_nmos L=0.13u W=8u AS=3p AD=3p PS=13.5u PD=13.5u
++ rfmode=0
+M$5 sb sqb eb vss sg13_lv_nmos L=0.13u W=20u AS=6.45p AD=6.45p PS=27.58u
++ PD=27.58u rfmode=0
+M$9 vss nca mida vss sg13_lv_nmos L=0.13u W=4u AS=1.5p AD=1.5p PS=7.5u PD=7.5u
++ rfmode=0
+M$11 vss mida sqa vss sg13_lv_nmos L=0.13u W=8u AS=3p AD=3p PS=13.5u PD=13.5u
++ rfmode=0
+M$13 sa sqa ea vss sg13_lv_nmos L=0.13u W=20u AS=6.45p AD=6.45p PS=27.58u
++ PD=27.58u rfmode=0
+M$17 vdd ncb midb vdd sg13_lv_pmos L=0.13u W=8u AS=3p AD=3p PS=13.5u PD=13.5u
++ rfmode=0
+M$19 vdd midb sqb vdd sg13_lv_pmos L=0.13u W=16u AS=5.16p AD=5.16p PS=22.58u
++ PD=22.58u rfmode=0
+M$23 vdd nca mida vdd sg13_lv_pmos L=0.13u W=8u AS=3p AD=3p PS=13.5u PD=13.5u
++ rfmode=0
+M$25 vdd mida sqa vdd sg13_lv_pmos L=0.13u W=16u AS=5.16p AD=5.16p PS=22.58u
++ PD=22.58u rfmode=0
+Q$29 outn dbp eb vss npn13G2 we=70n le=900n Nx=1 m=2
+Q$31 outp dbn eb vss npn13G2 we=70n le=900n Nx=1 m=2
+Q$33 outn dap ea vss npn13G2 we=70n le=900n Nx=1 m=2
+Q$35 outp dan ea vss npn13G2 we=70n le=900n Nx=1 m=2
+R$39 vlm vdd vss rsil w=8u l=9.145u ps=0u b=0 m=1
+R$42 outn vlm vss rsil w=8u l=114.3u ps=0u b=0 m=1
+R$43 outp vlm vss rsil w=8u l=114.3u ps=0u b=0 m=1
+R$44 vss sb vss rsil w=8u l=68.57u ps=0u b=0 m=1
+R$47 sa vss vss rsil w=8u l=68.57u ps=0u b=0 m=1
+R$48 midb ncb vss rppd w=0.5u l=38.46u ps=0u b=0 m=1
+R$49 mida nca vss rppd w=0.5u l=38.46u ps=0u b=0 m=1
+C$50 ckn ncb cap_cmim w=7u l=7u A=49p P=28u m=1
+C$51 ckp nca cap_cmim w=7u l=7u A=49p P=28u m=1
+.ENDS mux2to1_cml

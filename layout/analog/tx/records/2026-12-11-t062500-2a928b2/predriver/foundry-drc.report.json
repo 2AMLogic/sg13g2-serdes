@@ -1,0 +1,67 @@
+{
+ "schema_version": 1,
+ "schema": "sg13g2-serdes.foundry-drc.report/1",
+ "deck": {
+  "name": "ihp-sg13g2",
+  "engine": "foundry",
+  "source": "IHP-Open-PDK",
+  "release": "v0.3.0",
+  "runner": "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py",
+  "tables": [
+   "main",
+   "sg13g2_maximal"
+  ],
+  "content_hash": "sha256:e4c34a313727bba57565b2c2447544bcdeb37da8b3414b8be35af9253d274ff2"
+ },
+ "engine": {
+  "klayout": "KLayout 0.30.12"
+ },
+ "file": {
+  "path": "layout/analog/tx/records/2026-12-11-t062500-2a928b2/predriver.gds",
+  "scope": "repo"
+ },
+ "top": "predriver",
+ "run": {
+  "run_mode": "flat",
+  "no_density": true,
+  "mp": 1
+ },
+ "status": "violations",
+ "violation_count": 12,
+ "rule_counts": {
+  "main": {},
+  "sg13g2_maximal": {
+   "Rsil.e": 12
+  }
+ },
+ "violations": [
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Rsil.e",
+   "cell": "predriver",
+   "description": null,
+   "values": [
+    "edge-pair: (1.42,22;35.705,22)/(1.42,22;35.705,22)",
+    "edge-pair: (1.42,30.4;35.705,30.4)/(1.42,30.4;35.705,30.4)",
+    "edge-pair: (108.98,14;74.695,14)/(108.98,14;74.695,14)",
+    "edge-pair: (108.98,22.4;74.695,22.4)/(108.98,22.4;74.695,22.4)",
+    "edge-pair: (35.705,14;1.42,14)/(35.705,14;1.42,14)",
+    "edge-pair: (35.705,22.4;1.42,22.4)/(35.705,22.4;1.42,22.4)",
+    "edge-pair: (40.445,26.2;51.875,26.2)/(40.445,26.2;51.875,26.2)",
+    "edge-pair: (49.055,-4;67.345,-4)/(49.055,-4;67.345,-4)",
+    "edge-pair: (51.875,18.2;40.445,18.2)/(51.875,18.2;40.445,18.2)",
+    "edge-pair: (67.345,-12;49.055,-12)/(67.345,-12;49.055,-12)",
+    "edge-pair: (74.695,22;108.98,22)/(74.695,22;108.98,22)",
+    "edge-pair: (74.695,30.4;108.98,30.4)/(74.695,30.4;108.98,30.4)"
+   ]
+  }
+ ],
+ "provenance": {
+  "input": {
+   "path": "layout/analog/tx/records/2026-12-11-t062500-2a928b2/predriver.gds",
+   "scope": "repo",
+   "role": "layout",
+   "content_hash": "sha256:cca2c60ea9f6214913b63fe5c76a5230b3a7df8faba3a22ef1da82270fd0285c"
+  }
+ }
+}

@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 33/33 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 39/39 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 33,
-    "passed_count": 33,
+    "check_count": 39,
+    "passed_count": 39,
     "checks": [
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/ci.yml",
         "passed": true,
-        "content_hash": "sha256:101c318a573abd26b95211c99719342b726d9b2e331b8ecc5fa7f9384aa125ba"
+        "content_hash": "sha256:25ecc82a24698d8b425950c7b1c2fabc29f87bc4a16610a1368cf953b7774447"
       },
       {
         "check": "present",
@@ -31,14 +31,28 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:9047eebecd1acd7236a09bd75ee4cea5bad537a6ce45b7ca0dbc1296f1a290e5"
+        "content_hash": "sha256:d9d2cb7ed234ada0a7f42bd5ab32e03c3ba4a46f0b15f1294c5eaf660c3c2392"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "layout/analog/layout_common.py",
+        "passed": true,
+        "content_hash": "sha256:3f0ab4e81bb11436b1cf7a51c28122dc5da7ade6d059d3e3aae93549b16d9271"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "layout/analog/test_layout_common.py",
         "passed": true,
-        "content_hash": "sha256:9cd4ad0ad6466da3d33633b3d704e1f3c1300988cf5395a395ffb9f65699c773"
+        "content_hash": "sha256:037af84e7214393bb8571c4401c1dcd88968de66fa95161387f57c9fe72875cd"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "layout/analog/top/lvs/gen_reference.py",
+        "passed": true,
+        "content_hash": "sha256:fef671646a2a37b05c78b97a4cd352ad54deb54b4e75a4867b778036038dbaaf"
       },
       {
         "check": "present",
@@ -52,14 +66,14 @@
         "role": "hygiene",
         "path": "scripts/analog-cell-evidence-lib.sh",
         "passed": true,
-        "content_hash": "sha256:ab7e47f9a2d0b38b699c9ba6a1d9d24c14b60d9def47497f17be75d99581b416"
+        "content_hash": "sha256:f5d394373ad6640854fd5a0b3e63973efcf7afe866137cb5e591cef8849b1c3c"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:2bc9ee7409a7dc1a566807b9267f8c084a3ba849e157171daa82ec1e5ba1fb3e"
+        "content_hash": "sha256:f4dfac8e7d1fa5d1d84c11c7e7378e014eee0d804cc395229a62f845012616fe"
       },
       {
         "check": "present",
@@ -73,7 +87,7 @@
         "role": "hygiene",
         "path": "scripts/erc-regen.sh",
         "passed": true,
-        "content_hash": "sha256:d1779e3c40b74aa4b694583043d55f708782554f32d789bfff913db53a914ccd"
+        "content_hash": "sha256:4c1936c1065dd53125da6b101fcb8c8a26e9206552612548c1755b318478e867"
       },
       {
         "check": "present",
@@ -87,7 +101,7 @@
         "role": "hygiene",
         "path": "scripts/lvs-regen.sh",
         "passed": true,
-        "content_hash": "sha256:1f86455b3fd84d5b9491a7195fb71c108207681260a06dd0eaf50632466f059f"
+        "content_hash": "sha256:27f6a67122b3d5dc221b6afa95711c52efb294ce2b2dcabb13af3b3d6af3db1a"
       },
       {
         "check": "present",
@@ -101,7 +115,7 @@
         "role": "hygiene",
         "path": "scripts/pnr-regen.sh",
         "passed": true,
-        "content_hash": "sha256:82eed2efba2d9ec33544fa37942f8db6d45a5d698e5a219d342590fd7549d78e"
+        "content_hash": "sha256:4196911fccf2cc834ae4b41ec11c55b0cc9bd4476e82f5abd1bc4c0b30372ae5"
       },
       {
         "check": "present",
@@ -115,7 +129,21 @@
         "role": "hygiene",
         "path": "scripts/test-analog-lvs-verdict.sh",
         "passed": true,
-        "content_hash": "sha256:5ce97338dc85b0a4ee38e20bf6b009f7ee54cc64b5a135d73fcf8d0cadb0f70b"
+        "content_hash": "sha256:de95c02a45451a11213fcc3882ae5e64fa8fefe00056dc1e14031b20c6035fad"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "scripts/test-analog-top-drc-fresh.sh",
+        "passed": true,
+        "content_hash": "sha256:ad7625f980a30096a804ccd193dd410aea3a5ea0404f5be0249d2609815cda63"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "scripts/test-analog-top-layout-fresh.sh",
+        "passed": true,
+        "content_hash": "sha256:1f26bdebebddfb16a8573c1907ee252d2f72a985537244f41897343affb88a28"
       },
       {
         "check": "present",
@@ -129,7 +157,7 @@
         "role": "hygiene",
         "path": "scripts/test-digital-lvs-verdict.sh",
         "passed": true,
-        "content_hash": "sha256:726b5e1d862f61aabdda328a514c0c992ff40bc9f14f8cac7494569a97c7f101"
+        "content_hash": "sha256:6b9f9519209f293f4c2e1810865979412d27f37d49a8ea075e19663febafcc8e"
       },
       {
         "check": "present",
@@ -143,7 +171,14 @@
         "role": "hygiene",
         "path": "scripts/test-reserve-record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:2dcf79ae4ef47d00a31334b71a3ab0de059a782552ef3ca8eeab4e20d5b1f12e"
+        "content_hash": "sha256:7fe729881c69208d4660f34a790d74c30ba6e77ea685fc7d68c376f9e64620f0"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "scripts/test-roadmap-t1-fresh.sh",
+        "passed": true,
+        "content_hash": "sha256:5b05bafc3d5565d47cc8c20406bf992ad4bba45e7b93ff998577f4fd7a775e94"
       },
       {
         "check": "present",
@@ -193,6 +228,13 @@
         "path": "sim/rx/tools/test_make_record_mos.py",
         "passed": true,
         "content_hash": "sha256:e5e33d03120edb9eabbe3e9d494b0098b7100f64e2a43006be70b24d6913fa2b"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/rx/tools/test_make_record_r9.py",
+        "passed": true,
+        "content_hash": "sha256:eb226ab8fcdc3c4ec460d6baf05dec629d798fc6e14c65d095430a38978f526a"
       },
       {
         "check": "present",
@@ -263,11 +305,14 @@
         "exit_status": 0,
         "passed": true
       }
-    ]
+    ],
+    "description": "Repo hygiene: README (what the block is, spec table, Reproduce), license, CI workflow and the scripts it runs. Membership rule: the hygiene list attests the harness self-tests that gate CI (every scripts/test-*.sh / sim/tools/test-*.sh run from check_harness()) plus the scripts, libs and regenerators the CI workflow depends on; the check-*-fresh.sh freshness gates are covered by the fresh axis and are not individually listed."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -275,7 +320,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:0cec0e56a5e6f790b6642c02ba9d65ae82f676c25b7552f47e7f84dab0917954"
+      "content_hash": "sha256:bb71c789b2ac4d5b4be9619c06add7c5b6608f16d1617cb4f31abb6d9da732b8"
     }
   }
 }

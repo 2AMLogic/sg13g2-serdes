@@ -1,0 +1,76 @@
+{
+ "schema_version": 1,
+ "schema": "sg13g2-serdes.foundry-drc.report/1",
+ "deck": {
+  "name": "ihp-sg13g2",
+  "engine": "foundry",
+  "source": "IHP-Open-PDK",
+  "release": "v0.3.0",
+  "runner": "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py",
+  "tables": [
+   "main",
+   "sg13g2_maximal"
+  ],
+  "content_hash": "sha256:e4c34a313727bba57565b2c2447544bcdeb37da8b3414b8be35af9253d274ff2"
+ },
+ "engine": {
+  "klayout": "KLayout 0.30.12"
+ },
+ "file": {
+  "path": "layout/analog/rx/records/2026-12-11-t062500-2a928b2/lvl_cml2cmos.gds",
+  "scope": "repo"
+ },
+ "top": "lvl_cml2cmos",
+ "run": {
+  "run_mode": "flat",
+  "no_density": true,
+  "mp": 1
+ },
+ "status": "violations",
+ "violation_count": 12,
+ "rule_counts": {
+  "main": {},
+  "sg13g2_maximal": {
+   "Act.c": 5,
+   "Gat.c": 7
+  }
+ },
+ "violations": [
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Act.c",
+   "cell": "lvl_cml2cmos",
+   "description": null,
+   "values": [
+    "edge-pair: (15.32,0;15.19,0)/(15.32,0;15.19,0)",
+    "edge-pair: (22.34,0;21.84,0)/(22.34,0;21.84,0)",
+    "edge-pair: (28.53,0;28.4,0)/(28.53,0;28.4,0)",
+    "edge-pair: (35.24,0;35.11,0)/(35.24,0;35.11,0)",
+    "edge-pair: (8.61,0;8.48,0)/(8.61,0;8.48,0)"
+   ]
+  },
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Gat.c",
+   "cell": "lvl_cml2cmos",
+   "description": null,
+   "values": [
+    "edge-pair: (15.32,0;15.19,0)/(15.32,0;15.19,0)",
+    "edge-pair: (21.84,2;21.88,2)/(21.84,2.1;21.88,2.1)",
+    "edge-pair: (22.3,2;22.34,2)/(22.3,2.1;22.34,2.1)",
+    "edge-pair: (22.34,0;21.84,0)/(22.34,0;21.84,0)",
+    "edge-pair: (28.53,0;28.4,0)/(28.53,0;28.4,0)",
+    "edge-pair: (35.24,0;35.11,0)/(35.24,0;35.11,0)",
+    "edge-pair: (8.61,0;8.48,0)/(8.61,0;8.48,0)"
+   ]
+  }
+ ],
+ "provenance": {
+  "input": {
+   "path": "layout/analog/rx/records/2026-12-11-t062500-2a928b2/lvl_cml2cmos.gds",
+   "scope": "repo",
+   "role": "layout",
+   "content_hash": "sha256:5da79663e9d4a8a7d381ff83c949a89f31a75c685a61476a110f7e21492ed3a0"
+  }
+ }
+}

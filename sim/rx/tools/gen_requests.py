@@ -12,6 +12,7 @@ max Vce (against BVCEO 1.4 V, issue #242) and max reverse Vbe of every HBT.
 Everything measured here is sizing evidence, not a spec result.
 """
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,7 +20,7 @@ SIM = os.path.join(HERE, "..")
 NET = os.path.join(SIM, "..", "..", "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(SIM, "..", "tools"))
-from gen_common import ngspice_request, write_pair  # noqa: E402
+from gen_common import inline, ngspice_request, write_pair  # noqa: E402
 from hbt_corners import CAP_LIB, HBT_LIB, corner_axes  # noqa: E402
 
 VC_MAX = 1.32   # DR-003: no HBT collector node above this
@@ -278,12 +279,38 @@ def ctle_tran_meas():
 
 
 # ----------------------------------------------------------- pad/term bench
+# Routed RX pad metal capacitance to substrate per net (parasitics.nets[].capacitance_ff of
+# padp / padn): a quasi-static extraction of the cell, which has no bondpads.
+RX_PAD_EXTRACT = "layout/analog/pads/records/2026-12-11-t024451-9d0c761/extract-rx_term_pad.json"
+RX_PAD_CAP_F = (("p", "26.284768"), ("n", "26.064676"))
+
+
+def rx_term_pad(resistor=None):
+    """The exported rx_term_pad cell with its two Cpad shunts set to the extracted pad
+    capacitances and, given `resistor`, its four ideal resistors multiplied by that
+    top-level parameter."""
+    pad = inline(NET, "rx_term_pad")
+    for leg, cap_ff in RX_PAD_CAP_F:
+        pattern = rf"^(Cpad_{leg}\s+pad{leg}\s+vss\s+)\S+"
+        pad, count = re.subn(pattern, rf"\g<1>{cap_ff}f", pad, flags=re.MULTILINE)
+        if count != 1:
+            raise ValueError(f"expected one Cpad_{leg} shunt from pad{leg} to vss")
+    if resistor:
+        pad, count = re.subn(r"^(R\w+\s+\S+\s+\S+\s+)(\d+)( m=1)$", rf"\g<1>'\g<2>*{resistor}'\g<3>",
+                             pad, flags=re.MULTILINE)
+        if count != 4:
+            raise ValueError(f"expected four ideal resistors in rx_term_pad.spice, found {count}")
+    return pad
+
+
 def pad_body():
-    L = ["* Termination + pad first-look bench (issue #22). PLACEHOLDER pad capacitance",
-         "* (Cpad in rx_term_pad), ideal resistors, ESD from the PDK diode models, the CTLE",
-         "* (code 0) hanging on the pad. NOT a return-loss result: R9 SDD11 is graded on",
-         "* extracted layout in #24/#28. Only |Zdiff| at low frequency and at 5 GHz.",
-         ".include ../../design/rx/netlists/rx_term_pad.spice",
+    # Substitute only the two schematic shunts in the R9 bench (as in the R6 pad deck).
+    pad = rx_term_pad()
+    L = ["* R9 termination + pad + CTLE (code 0), |Zdiff| at 0.1 and 5 GHz.",
+         "* Cpad_p/n use parasitics.nets[].capacitance_ff for padp/n (metal to substrate):",
+         "* " + RX_PAD_EXTRACT,
+         "* RX cell without bondpads; ideal resistors, PDK clamp diodes, rail coupling omitted.",
+         pad.rstrip(),
          ".include ../../design/rx/netlists/ctle.spice",
          "Vdd vdd 0 1.2",
          "Bvcm vcm 0 V=0.7917*v(vdd)",
@@ -294,27 +321,126 @@ def pad_body():
          "Bkl kl 0 V=v(vdd)-0.25",
          "Bklb klb 0 V=v(vdd)",
          "Clp op 0 80f", "Cln on 0 80f",
-         "Hip iz 0 Vip 1"]
+         "* The two shunts differ. Sense differential current as (I(Vip)-I(Vin))/2.",
+         "Hip iz izn Vip 0.5", "Hin izn 0 Vin -0.5"]
     return "\n".join(L) + "\n"
 
 
 def pad_meas():
-    """Differential drive current for 1 V differential (Hip: 1 ohm
-    transresistance, so vm(iz) is |I| in A); |Zdiff| = 1/|I| in the record."""
+    """For 1 V differential drive, vm(iz) is |Idiff| in A and |Zdiff| = 1/|Idiff|."""
     return [
         {"name": "pad_idiff_0p1g_a", "unit": "A", "spice": ".meas ac pad_idiff_0p1g_a find vm(iz) at=1e8"},
         {"name": "pad_idiff_5g_a", "unit": "A", "spice": ".meas ac pad_idiff_5g_a find vm(iz) at=5e9"},
     ]
 
 
+# ---------------------------------------------------------- R9 return loss
+# Differential return loss of the RX input (issue #243, evidence gate G4, spec row R9): the
+# pad_ac network from a 100 ohm differential port, as sim/bench/gen_r6_r20.py does for the TX.
+# For a 1 V differential source SDD11 = 2*(v(padp)-v(padn)) - 1, so a band maximum is one
+# .meas card on that node. A second copy of the network takes a 1 A differential AC current
+# instead, where the pad differential voltage in volts is |Zdiff| in ohms: a plain vector,
+# because par() in an ac card returns 0 without an error on ngspice 47.
+# Every design/rx resistor is an ideal `res`, so the resistor corner is one scale on all four
+# rx_term_pad resistors (one sheet resistance), swept as a corners.params row that klt applies
+# with alterparam: 0.9 / 1.0 / 1.1, the +-10 % of the R9 window. The PDK's own sheet-resistance
+# corners (cornerRES.lib res_bcs / res_wcs, -14 % / +14 % on rsh_rsil) are not run.
+R9_RSCALE = "r9_rscale"
+R9_RSCALE_ROWS = [0.9, 1.0, 1.1]
+R9_PORT_CAP = "1m"
+# 1 MHz steps from 1 MHz to 10 GHz, so every frequency the cards name is a sweep point and a
+# band maximum is read at its band edge (a dec 40 grid stops at 4.73 GHz below 5 GHz).
+R9_AC = {"kind": "ac", "args": "lin 10000 1e6 1e10"}
+R9_FREQS = (("1m", "1e6"), ("0p1g", "1e8"), ("1g", "1e9"), ("2p5g", "2.5e9"),
+            ("5g", "5e9"), ("7p5g", "7.5e9"))
+R9_ZDIFF_FREQS = (("1m", "1e6"), ("0p1g", "1e8"), ("5g", "5e9"))
+R9_SDD11_MAX_DB = -10.0   # target-spec R9 target: SDD11 <= -10 dB to 5 GHz
+
+
+def _r9_network(prefix):
+    """One termination + pad + code-0 CTLE copy of the pad_ac bench: instances `X<prefix>pad`
+    and `X<prefix>c` on nodes `<prefix><name>`."""
+    n = {k: prefix + k for k in ("padp", "padn", "inp", "inn", "op", "on")}
+    return ["X%spad %s %s vcm vdd 0 %s %s rx_term_pad" % (prefix, n["padp"], n["padn"], n["inp"], n["inn"]),
+            "X%sc %s %s vcm vdd 0 kl klb kl klb kl klb %s %s ctle"
+            % (prefix, n["inp"], n["inn"], n["op"], n["on"]),
+            "Clp%s %s 0 80f" % (prefix, n["op"]), "Cln%s %s 0 80f" % (prefix, n["on"])]
+
+
+def r9_body():
+    L = ["* R9 RX return loss bench (issue #243, evidence gate G4): SDD11 of the termination +",
+         "* extracted pad + CTLE (code 0) from a 100 ohm differential port. A BENCH, not a",
+         "* result: the record under sim/rx/records/ grades it. Simulated, never measured.",
+         "* Two copies of the pad_ac network. Port copy: SDD11 = 2*(v(padp)-v(padn))/Vs - 1 for",
+         "* Vs = 1 V differential (node s). Z copy: a 1 A differential AC current drives the pad,",
+         "* so its differential voltage in volts is |Zdiff| in ohms (node vdiffz).",
+         "* Cpad_p/n use parasitics.nets[].capacitance_ff for padp/n (metal to substrate):",
+         "* " + RX_PAD_EXTRACT,
+         "* RX cell without bondpads; PDK clamp diodes, rail coupling omitted.",
+         "* Resistors are ideal and scaled together by the corners.params row %s (0.9, 1.0, 1.1):" % R9_RSCALE,
+         "* one sheet resistance, so one resistor corner moves all four.",
+         ".param %s=1" % R9_RSCALE,
+         rx_term_pad(R9_RSCALE).rstrip(),
+         ".include ../../design/rx/netlists/ctle.spice",
+         "Vdd vdd 0 1.2",
+         "Bvcm vcm 0 V=0.7917*v(vdd)",
+         "Bkl kl 0 V=v(vdd)-0.25",
+         "Bklb klb 0 V=v(vdd)"]
+    L += _r9_network("")
+    L += ["* 100 ohm differential AC port: 2 x 50 ohm. The coupling capacitors keep the DC point;",
+          "* at 1 MHz they are 0.32 mohm in total, and leave -116 dB of SDD11 on a 100 ohm load.",
+          "Vportp portp 0 dc 0 ac 0.5", "Vportn portn 0 dc 0 ac -0.5",
+          "Rportp portp portcp 50", "Rportn portn portcn 50",
+          "Cportp portcp padp %s" % R9_PORT_CAP, "Cportn portcn padn %s" % R9_PORT_CAP,
+          "* SDD11 = 2*v(pad diff)/Vs - 1  (Vs = 1 V differential)",
+          "Ed a 0 vol='2*(v(padp)-v(padn))'",
+          "Vm s a dc 0 ac -1"]
+    L += _r9_network("z")
+    L += ["* 1 A differential AC current into the Z copy: vm(vdiffz) = |Zdiff| in ohm",
+          "Iip 0 zpadp dc 0 ac 1", "Iin zpadn 0 dc 0 ac 1",
+          "Evdiffz vdiffz 0 zpadp zpadn 1"]
+    return "\n".join(L) + "\n"
+
+
+def r9_meas():
+    """SDD11 in dB at six frequencies and as a band maximum to 5 GHz (the R9 target, the only
+    limit) and to 7.5 GHz (the stretch, reported); |Zdiff| in ohm at 1 MHz (the DC
+    resistance), 0.1 GHz and 5 GHz (the two pad_ac frequencies)."""
+    m = [{"name": "r9_sdd11_%s_db" % tag, "unit": "dB",
+          "spice": ".meas ac r9_sdd11_%s_db find vdb(s) at=%s" % (tag, f)} for tag, f in R9_FREQS]
+    m.append({"name": "r9_sdd11_max_to_5g_db", "unit": "dB",
+              "spice": ".meas ac r9_sdd11_max_to_5g_db max vdb(s) from=1e6 to=5e9",
+              "limits": {"max": R9_SDD11_MAX_DB}})
+    m.append({"name": "r9_sdd11_max_to_7p5g_db", "unit": "dB",
+              "spice": ".meas ac r9_sdd11_max_to_7p5g_db max vdb(s) from=1e6 to=7.5e9"})
+    m += [{"name": "r9_zdiff_%s_ohm" % tag, "unit": "ohm",
+           "spice": ".meas ac r9_zdiff_%s_ohm find vm(vdiffz) at=%s" % (tag, f)}
+          for tag, f in R9_ZDIFF_FREQS]
+    return m
+
+
+def r9_corners(debug):
+    """The 27-point HBT grid crossed with the resistor rows (81 corners); one +10 % row in debug."""
+    return dict(corner_axes(debug), params={R9_RSCALE: [R9_RSCALE_ROWS[-1]] if debug else R9_RSCALE_ROWS})
+
+
 # --------------------------------------------------------------- latch bench
-def latch_body(extra=()):
+def latch_body(extra=(), ctle_cm=True):
+    """ctle_cm=True: a quiescent code-7 CTLE sets the corner-specific data common mode
+    (the latch bench). ctle_cm=False: the fixed 0.8167 vdd common mode of main's
+    lvl_cml2cmos MOS record, so that record's deck is unchanged."""
     L = ["* Latch + clock-buffer sizing bench (issue #22). Sizing evidence, not a spec result.",
          "* Ideal 5 GHz clock source (the SG13G2 clock candidates do not meet R20, see",
          "* spec/clock-requirement.md): common mode 0.8333 vdd, +-150 mV per phase, ideal",
+         ] + ([
+         "* quadrature and 50 % duty. Data: +-10 mV differential toggling every 200 ps",
+         "* inside the hold phase. A quiescent code-7 CTLE supplies the corner-specific common mode.",
+         ".include ../../design/rx/netlists/ctle.spice",
+         ] if ctle_cm else [
          "* quadrature and 50 % duty. Opposite data legs swing +-10 mV about 0.8167 vdd",
          "* (the CTLE output common mode): +-20 mV differential, 40 mV peak to peak.",
          "* Transitions start every 200 ps inside the hold phase; the period is 400 ps.",
+         ]) + [
          ".include ../../design/rx/netlists/latch_cml.spice",
          ".include ../../design/rx/netlists/clk_buf_quad.spice",
          "Vdd vdd 0 1.2"]
@@ -323,11 +449,16 @@ def latch_body(extra=()):
                  % (n, n, ph))
     L += ["Xclk ck0 ck180 ck90 ck270 vdd 0 b0 b180 b90 b270 clk_buf_quad",
           "Cb0 b0 0 20f", "Cb1 b180 0 20f", "Cb2 b90 0 20f", "Cb3 b270 0 20f",
-          "Bdcm dcm 0 V=0.8167*v(vdd)",
+          ] + ([
+          "Bin_cm in_cm 0 V=0.7917*v(vdd)", "Bkl kl 0 V=v(vdd)-0.25",
+          "Xref in_cm in_cm in_cm vdd 0 vdd kl vdd kl vdd kl op on ctle",
+          "Bdcm dcm 0 V=(v(op)+v(on))/2",
+          ] if ctle_cm else ["Bdcm dcm 0 V=0.8167*v(vdd)"]) + [
           "Vdp dp dcm pulse(-0.01 0.01 250p 20p 20p 180p 400p)",
           "Vdn dn dcm pulse(0.01 -0.01 250p 20p 20p 180p 400p)",
           "Xl dp dn b0 b180 vdd 0 qp qn latch_cml",
           "Bck ck 0 V=v(b0)-v(b180)",
+          ] + (["Bqcm qcm 0 V=(v(qp)+v(qn))/2"] if ctle_cm else []) + [
           "Bq q 0 V=v(qp)-v(qn)"] + list(extra)
     return "\n".join(L) + "\n"
 
@@ -338,20 +469,10 @@ def latch_body(extra=()):
 # parameter" and aborts the whole deck -- and `measurements[].expr` is not
 # usable on the fleet runner, klayout-tools#4217. See sim/rx/README.md).
 #
-# DECISION_LEVEL_V is the level the link benches care about: the sampler
-# decision threshold the downstream CMOS stage needs. It is NOT a fixed
-# fraction of the swing -- peak |q| over this grid runs 0.148 V to 0.569 V, so
-# 0.25 V is 96 % of peak |q| at the weakest corner that reaches it and 44 % at
-# the strongest. At the six 1.080 V corners peak |q| never reaches it at all,
-# which `on_unreached: "null"` records as `not_reached` rather than an error.
+# The converter interface uses 0.25 V. A missing crossing has no timing verdict.
 DECISION_LEVEL_V = 0.25
-# FLOOR_LEVEL_V is a low fixed level every corner in the grid crosses, so a
-# regeneration *speed* is returned even where the decision level is not
-# reached. Chosen against the measured worst-case peak |q| in the 27-point grid
-# (0.1482 V at hbt_wcs/1.080V/-40C, record 20261110-222737-506b37e), which
-# leaves ~1.5x margin; validated at both grid extremes (hbt_wcs/1.080V/-40C and
-# hbt_bcs/1.320V/125C) to cross after the trigger edge, inside the intended
-# hold phase.
+# The independent floor checks regeneration speed at weaker corners. A missed
+# floor fails the bench even if the decision-level miss is recorded as null.
 FLOOR_LEVEL_V = 0.10
 
 
@@ -385,6 +506,10 @@ def latch_meas():
         {"name": "latch_t_regen_dn_lo", "unit": "s",
          "spice": ".meas tran latch_t_regen_dn_lo trig v(ck) val=0 fall=1 td=2.55n targ v(q) val=%g fall=1 td=2.55n" % -FLOOR_LEVEL_V,
          "limits": {"max": 100e-12}},
+        {"name": "latch_input_cm_v", "unit": "V",
+         "spice": ".meas tran latch_input_cm_v find v(dcm) at=2n"},
+        {"name": "latch_output_cm_v", "unit": "V",
+         "spice": ".meas tran latch_output_cm_v avg v(qcm) from=2n to=3n"},
         {"name": "latch_q_max_v", "unit": "V", "spice": ".meas tran latch_q_max_v max v(q) from=2n to=3n"},
         {"name": "latch_q_min_v", "unit": "V", "spice": ".meas tran latch_q_min_v min v(q) from=2n to=3n"},
     ]
@@ -446,7 +571,7 @@ def lvl_body():
         "Cd0 d0 0 %gf" % (LVL_LOAD_F * 1e15),
         "Bon on 0 V=v(d0)-0.5*v(vdd)",
         "Bn90 n90 0 V=v(d0)-0.9*v(vdd)",
-        "Bn10 n10 0 V=v(d0)-0.1*v(vdd)"])
+        "Bn10 n10 0 V=v(d0)-0.1*v(vdd)"], ctle_cm=False)
 
 
 def lvl_meas():
@@ -509,7 +634,8 @@ def main(argv):
         "ctle_op": (ctle_op_body(op_lines), {"kind": "dc", "args": "Vdmy 0 1m 1m"}, op_meas),
         "ctle_tran": (ctle_tran_body(tran_lines), {"kind": "tran", "args": "2p 7.1n"}, tran_meas),
         "pad_ac": (pad_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas()),
-        "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n"}, lat_meas),
+        "r9_sdd11": (r9_body(), R9_AC, r9_meas()),
+        "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n 0 0.1p"}, lat_meas),
         "lvl_cml2cmos": (lvl_body(), {"kind": "tran", "args": "2p 3n 0 0.5p"}, lvl_meas()),
     }
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than
@@ -520,6 +646,11 @@ def main(argv):
         if name == "lvl_cml2cmos":
             req = request(name + ".sp", ana, meas, mos_units,
                           {"timeout_s": 75, "osdi_preload": OSDI}, lib=MOS_LIB)
+        elif name == "r9_sdd11":
+            # 81 units of a 60 s timeout would exceed the batch fleet's whole-job ceiling
+            # (3600 s) as one job: 27 per job keeps each under it.
+            req = request(name + ".sp", ana, meas, r9_corners(debug), {"timeout_s": 60})
+            req["batch"] = {"max_units_per_job": 27}
         else:
             req = request(name + ".sp", ana, meas, units, timeouts.get(name))
         write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)

@@ -12,7 +12,7 @@
 #         the spec copy committed beside the report is the document klt
 #         signoff re-reads (the report records "erc.spec.json", resolved
 #         relative to the report, per docs/cli/signoff.md item 11).
-# Output: layout/digital/erc-records/<date>-<sha>/{erc.report.json,
+# Output: layout/digital/erc-records/<date>-t<HHMMSS>-<sha>/{erc.report.json,
 #         erc.spec.json}; write record.md alongside. The antenna half is
 #         skipped on purpose (findings-only): item 11 grades the connectivity
 #         rules, not the antenna ratios, and the per-gate accumulation
@@ -41,7 +41,7 @@ GDS="$REC/$TOP.gds"
 "${KLT[@]}" erc --validate-spec "$SPEC" --format json >/dev/null
 
 SHA="$(git -C "$ROOT" rev-parse --short=7 HEAD)"
-DEST="$ERC_RECORDS/$(date -u +%Y-%m-%d)-$SHA"
+DEST="$ERC_RECORDS/$(date -u +%Y-%m-%d-t%H%M%S)-$SHA"
 reserve_record_dir "$DEST" "erc-regen" || exit 1
 cp -p "$SPEC" "$DEST/erc.spec.json"
 
