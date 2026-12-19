@@ -452,14 +452,20 @@ sys.exit(rc)
 PY
 }
 
-# Select the directory first so a newer incomplete record fails both bindings.
-newest_analog_top_gds() {
-  local records=layout/analog/top/records record gds
-  record=$(git -C "$records" ls-files '*/*' | cut -d/ -f1 | LC_ALL=C sort -u | tail -1) || return 1
-  gds="$records/$record/serdes_analog_top.gds"
-  [ -n "$record" ] && [ -f "$gds" ] &&
-    git --literal-pathspecs ls-files --error-unmatch -- "$gds" >/dev/null 2>&1 || return 1
-  printf '%s\n' "$gds"
+# The newest Git-tracked analog top record directory, selected once for axes
+# 10, 11 and 13. The directory is chosen first, so a newer incomplete record
+# fails every binding even when older records are complete.
+newest_analog_top_record() {
+  git -C layout/analog/top/records ls-files '*/*' | cut -d/ -f1 | LC_ALL=C sort -u | tail -1
+}
+
+# analog_top_gds_hash <gds> -- the one SHA-256 behind axes 10, 11 and 13:
+# printed only for a GDS that is both on disk and Git-tracked, so an unreadable
+# or untracked one fails instead of hashing worktree residue.
+analog_top_gds_hash() {
+  local gds=$1
+  [ -f "$gds" ] && git --literal-pathspecs ls-files --error-unmatch -- "$gds" >/dev/null 2>&1 &&
+    sha256sum "$gds" | awk '{print $1}'
 }
 
 # Axis 10, self-contained half: needs no GDS record, so it runs even when the
@@ -526,21 +532,21 @@ fresh_analog_top_layout() {
 # Axis 11: the analog DRC counterpart of axis 10. 3.analog must cite the drc.json
 # of the newest committed analog top record (selected by directory, so a newer
 # record without a tracked report fails), and that report must bind to the
-# record's GDS by path and sha256. PDK-free: jq and sha256sum only.
+# record's GDS by path and sha256. Takes the record and the GDS path and digest
+# check_fresh selected and hashed once for axes 10, 11 and 13. It runs with no
+# digest too -- a GDS that is unreadable or untracked must not hide a missing
+# tracked report. PDK-free: jq and sha256sum only.
 fresh_analog_top_drc() {
-  local top=layout/analog/top/records record gds drc gds_hash
-  record=$(git -C "$top" ls-files '*/*' | cut -d/ -f1 | LC_ALL=C sort -u | tail -1) || return 1
-  gds="$top/$record/serdes_analog_top.gds"
-  drc="$top/$record/drc.json"
+  local record=$1 gds=$2 gds_hash=$3 top=layout/analog/top/records
+  local drc="$top/$record/drc.json"
   if [ -z "$record" ] || ! git ls-files --error-unmatch -- "$drc" >/dev/null 2>&1; then
     echo "::error file=$top::fresh axis 11: newest analog top record ${record:-<none>} has no tracked drc.json (run klt drc --deck sg13g2 on its GDS)"
     return 1
   fi
-  if ! git ls-files --error-unmatch -- "$gds" >/dev/null 2>&1; then
-    echo "::error file=$top::fresh axis 11: newest analog top record $record has no tracked serdes_analog_top.gds"
+  if [ -z "$gds_hash" ]; then
+    echo "::error file=$top::fresh axis 11: newest analog top record $record has no readable, tracked serdes_analog_top.gds"
     return 1
   fi
-  gds_hash=$(sha256sum "$gds" | awk '{print $1}') || return 1
   if ! jq -e --arg gds "$gds" --arg hash "sha256:$gds_hash" \
       '.file.path == $gds and .provenance.input.content_hash == $hash' "$drc" >/dev/null; then
     echo "::error file=$drc::fresh axis 11: analog DRC report must identify $gds with sha256:$gds_hash"
@@ -815,10 +821,13 @@ check_fresh() {
 
   # Axis 9: no new or changed absolute worktree paths in Git-tracked JSON.
   fresh_worktree_paths || rc=1
-  local gds gds_hash
-  fresh_analog_top_drc || rc=1
+  local record gds gds_hash
+  record=$(newest_analog_top_record)
+  gds="layout/analog/top/records/$record/serdes_analog_top.gds"
+  gds_hash=$(analog_top_gds_hash "$gds")
+  fresh_analog_top_drc "$record" "$gds" "$gds_hash" || rc=1
   fresh_analog_top_lvs_inputs || rc=1
-  if gds=$(newest_analog_top_gds) && gds_hash=$(sha256sum "$gds" | awk '{print $1}'); then
+  if [ -n "$gds_hash" ]; then
     fresh_analog_top_lvs "$gds" "$gds_hash" || rc=1
     fresh_analog_top_layout "$gds" "$gds_hash" || rc=1
   else

@@ -3,12 +3,11 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-16T19:57:34Z (snapshot; compare against live labels)_
+_Generated: 2026-12-17T17:00:51Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#424**: test(sim): record the per-resistor Monte Carlo R3 margins *(held: champion ratification hold)*
 - **#426**: fix(tx): bypass the mux load return so both collectors stay under R3 *(held: champion ratification hold)*
 
 ## Very Important
@@ -22,7 +21,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 `loom:important`; taken before unlabelled work.
 
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(held)*
-- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition *(held)*
+- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(held)*
 - **#429**: rx: the latch collector misses R3 at hbt_bcs/1.320 V/125 C on the drawn PDK resistors (3 of 100 samples, mean+3sigma 1.32128 V) *(held)*
@@ -59,7 +58,6 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#424**: test(sim): record the per-resistor Monte Carlo R3 margins *(held: champion ratification hold)*
 - **#426**: fix(tx): bypass the mux load return so both collectors stay under R3 — closes #249 *(held: champion ratification hold)*
 
 ## Proposed
@@ -68,7 +66,7 @@ Issues carrying `loom:curated`.
 
 - **#2**: Draft and ratify the target spec *(curated)* *(held)*
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(curated)* *(held)*
-- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition *(curated)* *(held)*
+- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition *(curated)*
 - **#180**: Remove scripts/klt-pin.env: derive the klt version from layout/toolchain.json in check-ci.sh *(curated)* *(held)*
 - **#194**: Verify gen-compose via-crowding rejection at the fleet-compatible klt pin *(curated)* *(held)*
 - **#220**: Root-cause the double record reservation seen on the 2-core CI runner (PR #216 hardened it without reproducing it) *(curated)* *(held)*
@@ -96,14 +94,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 1 |
 | Very important | 1 |
 | Important | 5 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 5 |
 | Held, no other bucket | 10 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 2 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 17 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |

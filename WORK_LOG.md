@@ -4,8 +4,18 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
+### 2026-12-17
+
+- **PR #435**: Bump Repo Skills 0.26.1 -> 0.29.20
+
 ### 2026-12-16
 
+- **PR #434**: refactor: select and hash the analog top GDS once in the fresh gate
+- **Issue #433** (closed): Select and hash the analog top GDS once in the CI freshness gate
 - **PR #431**: fix: match routed analog LVS with schematic-sized RX pad resistors
 
 ### 2026-12-15
@@ -453,9 +463,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #10**: refactor(sim): read OpenVAF pin from build-osdi.sh, drop duplicate pdk.json block
 - **Issue #11** (closed): Remove unread keys from toolchain.json files: floors that setup-env.sh never checks
 - **Issue #9** (closed): Remove duplicated OSDI pin block from sim/pdk.json: second source of truth for evidence records
-
-### 2026-10-17
-
-- **PR #8**: feat(sim): pin SG13G2 PDK/OSDI toolchain, add setup script and HBT/MOS smoke grid
-- **PR #7**: docs(spec): propose SerDes target spec, clock requirement, channel model and decision records
-- **PR #1**: chore(loom): Install Loom 0.19.1180

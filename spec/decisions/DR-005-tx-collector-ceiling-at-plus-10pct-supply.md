@@ -105,6 +105,26 @@ mode and average total supply current. Transient common mode and individual
 tail currents were not recorded.
 [Paired switching record](../../sim/tx/records/20261215-9c4267a-mux-edges/record.md)
 
+The switching result is conditional on the 5 GHz clock delivered to the
+loaded mux inputs (`ckp` and `ckn`, into the AC-coupled, self-biased clock
+squarers). [DR-015](DR-015-mux-clock-swing.md) and the
+[clock requirement](../clock-requirement.md) give 0.4 Vpp per input
+(0.8 Vpp differential for equal antiphase swings), centred near 0.6 V, as
+a lower bound. Closure of R20 requires demonstrating sufficient delivered
+swing and switching at the actual mux load across the specified PVT
+corners. The two `ss_wcs`/1.08 V misses at −40 °C and 27 °C remain switching
+failures at that lower bound in both versions. For the existing cell the
+needed swing at these corners is above 0.4 Vpp per input and remains to be
+established. Whether squarer or tail changes are needed remains open under
+#336. Ratification of this bypass under #249 is limited to the sampled
+mux collector-ceiling correction and its paired regression comparison.
+The two switching failures and full R20 closure remain open requirements.
+The pinned sibling clock specifications in DR-015 give targets at other
+interfaces and loads. A sufficient delivered swing and a competitive
+named-part comparison at the loaded mux interface remain unestablished.
+R3 continues to require every HBT collector-to-ground voltage to be at or
+below 1.320 V, including at the two failing switching corners.
+
 The bypass increases the cell footprint from 137.6 × 91.1 µm to
 137.6 × 158.5 µm ([layout record](../../layout/analog/tx/records/2026-12-15-t175257-86c0256/record.md)).
 The lowest corrected drive in the low-drive record is 0.170 Vpp per input at
