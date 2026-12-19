@@ -92,11 +92,12 @@ rework, not of this record.
   32:1 tree is a **five-stage** tree (a fifth 1:2 stage below S1, which decision 1's
   S4-S1 text does not name), with a **fourth divider** (625 to 312.5 MHz) and a
   converter allocation of 64 RX sample wires, 32 TX data wires and the word
-  clock at 312.5 MHz. On this record's counting basis a 32:1 CML tree is about
-  94 cells / 188 latch-equivalents (RX 4 x 15 cells, TX 2 + 30 muxes, 4
-  dividers) against B1's 45 / 90 added on top of S4, so it demonstrates no
-  solution to the R16 power risk below and worsens it. A superseding record for
-  B3 has to cover all of that.
+  clock at 312.5 MHz. On this record's counting basis B3 adds 94 cells /
+  188 latch-equivalents (RX 4 x 15 cells, TX 30 muxes, 4 dividers) on top of
+  the two existing TX S4 muxes, against B1's 45 / 90 added on the same basis.
+  Including those two muxes, the totals are 96 cells / 192 latch-equivalents
+  for B3 and 47 / 94 for B1. The increased cell count compounds the R16 power
+  risk below. A superseding record for B3 has to cover all of that.
 
 ## Decision
 
@@ -128,11 +129,14 @@ rework, not of this record.
    (-0.73221 ns, TNS -108.556 ns, 394 endpoints), routed a superseded netlist
    and is **historical**; the December record says its route no longer matches
    the netlist. The sign and the open feasibility question are unchanged.
-   The validation plan's G3 stop condition is negative slack after one
-   restructure round, and DR-006 was that round. Whether G3 has stopped is for a
-   G3 record to state (#241), not this one. Decision 1 fixes where the boundary
-   sits; whether the CMOS side of it closes is this decision's question, graded
-   by G2 and G3, with B3 (decision 4) as the fallback.
+   The digital timing G3 in [the validation plan](../validation-plan.md)
+   sets negative slack after one restructure round as the B3 stop condition,
+   and DR-006 was that round. Its disposition belongs to the digital timing
+   gate (#197), using the
+   [2026-12-07 post-route record](../../layout/digital/records/2026-12-07-be57ca9/record.md).
+   Decision 1 fixes where the boundary sits. Whether the CMOS side closes
+   remains decision 2's question, graded by G2 and digital timing G3, with
+   B3 (decision 4) as the fallback.
 3. **Level conversion is unresolved**: the CML-to-CMOS converter (RX) and
    CMOS-to-CML converter (TX) at 1.2 V are not sized, simulated or specified
    (swing, input common mode, delay variation over PVT, supply isolation between
@@ -204,8 +208,9 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
    stage", S4 only, so S3, S2 and S1 are added); and two dividers moved into CML
    (2.5 to 1.25 GHz and 1.25 to 0.625 GHz), since DR-001 put the boundary at the
    first divided clock. Option `b1` in issue #253 describes "an extra CML stage
-   (S1)" without naming a baseline. It also calls out more CML power (bounded
-   below) and rework of `design/rx/netlists/rx_top.spice`, which converts at
+   (S1)" without naming a baseline. It also calls out more CML power (see the
+   partial cell-count extrapolation below) and rework of
+   `design/rx/netlists/rx_top.spice`, which converts at
    5 Gb/s today. B1's added CML stages also enlarge the HBT clock tree.
 
    The placement also changes the converter count, and the power table below
@@ -214,11 +219,15 @@ scope=11d5719cfd87a82dec93eb9c330b4c3135fd8d92f21e3c1e2a4d6e3e0ce5fce8
    and the clock converter the lane has 49 (boundary table below). Their power
    and area are unstated here and owed to G2.
 
-## CML power bound
+## Partial CML cell-count power extrapolation
 
-This section bounds what B1 costs against R16. It does not grade R16: R16 is
-still "proposal, not derived from a device-level estimate yet" in
-`spec/target-spec.md`, and nothing here relaxes it.
+This section extrapolates B1's CML tree and divider cost from a cell count
+and the S4 mux bench's shared mux/bias/predriver supply current. Currents for
+the other stages remain unmeasured. The calculation omits the enlarged
+clock distribution, retiming latches, separately sized bias circuitry, all
+49 level converters (32 RX, 16 TX data and one word clock), and the rest of
+the lane. R16 stays ungraded and remains "proposal, not derived from a
+device-level estimate yet" in `spec/target-spec.md`.
 
 **Counting basis.** One unit throughout: a CML latch-equivalent, meaning one
 differential pair stack with its tail switch. An RX 1:2 cell is two latches. A
@@ -243,15 +252,15 @@ circuitry.
 retiming, bias, converters and the rest of the lane draw from the same budget
 and reduce it.
 
-**The one measured cell is far above that allowance.** The
+**The S4 bench current is far above that allowance.** The
 [23 November S4 mux rerun](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
 pins the production mux netlist (SHA-256 beginning `44e54544`). The
 [5 GHz bench report](../../sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json)
 gives `idd_avg = 0.00804005 A` at `tt_typ/1.200V/27C`. That is the average draw
 from the supply shared by the mux, its bias circuit and its predriver, so it
 overstates the mux alone by an amount the report does not break out. It is
-nevertheless the only measured CML-cell supply-current figure in this repository, and it is 2.9
-times the two-latch-equivalent allowance of a TX 2:1 mux (8.04 / (2 x 1.39)).
+the proxy used for the cell-count extrapolation here, and it is 2.9 times
+the two-latch-equivalent allowance of a TX 2:1 mux (8.04 / (2 x 1.39)).
 Taken at face value, 47
 such cells draw 47 x 8.04 mA x 1.2 V = 453.5 mW: 3.0 times the 150 mW target
 and 1.8 times the 250 mW fallback. The record cannot show the true per-cell
@@ -440,17 +449,22 @@ The 2.5, 1.25 and 0.625 GHz CML stages and dividers still need their own
 headroom and switching evidence.
 
 *Disposition of #336 and #338.* Decision 1 replicates the S4 mux cell class
-across the 2:1 tree and adds a 5 GHz divider load to its clock net, while that
-cell has the two open measured failures above. Ratifying decision 1 therefore
+across the 2:1 tree and adds a divider load to the shared 5 GHz input clock
+connection feeding S4's `ckp/ckn` ports. The S4 cell has the two open
+measured failures above. Ratifying decision 1 therefore
 ratifies the family assignment and the converters-at-the-word-boundary rule
 only ("Ratification", item 1). It does not claim that the cell closes at any
 corner. #336 and #338 gate the S4 instance, and per-stage headroom and
 switching evidence for S3, S2, S1 and the dividers is owed in the per-stage
 records of the staged rework (G2 covers the converters at the seam). The
-records also owe **S4 under its added load**: the 5 GHz divider is a new load on
-the net that drives S4's tail switches, and #336's measured cause is that net
-underdriving them (tail-gate swing 0.264 to 0.525 V, tail currents 7.21 and 6.76
-uA, 0 of 20 cycles at 0.400 Vpp). Checking the predecessor and the divider
+records also owe **S4 under its added load**: attach the first divider at the
+proposed shared 5 GHz clock connection feeding the S4 mux inputs. Measure
+the delivered swing at each `ckp/ckn` input and separately at the internal
+second-inverter outputs `sqa/sqb`, which drive the `XMTa/XMTb` tail gates
+([mux netlist](../../design/tx/netlists/mux2to1_cml.spice)). The #336 switching
+record traces the failure under ideal input drive to underdrive by that
+second inverter stage (`sqa` 0.264 to 0.525 V, tail currents 7.21 and 6.76 uA,
+0 of 20 cycles at 0.400 Vpp per input). Checking the predecessor and the divider
 separately cannot show that the loaded S4 gets adequate drive, so the staged
 rework names two checks on the loaded S4: switching at `ss_wcs`/1.080 V/-40 C
 (the #336 corner) and the collector ceiling at `ss_wcs`/1.320 V/-40 C (the #338
@@ -514,8 +528,8 @@ reconciled DR-001 decision 3 is the partition reference for the rework.
   rate separately. Updated the R2 pointer and the cost baselines, derived the
   CML allocation from R16, cited the S4 simulation evidence and specified the
   RX capture alignment requirement.
-- 2026-12-08 (second review round): recounted the CML power bound on one
-  latch-equivalent basis (45 cells, 90 latch-equivalents) and corrected the
+- 2026-12-08 (second review round): recounted the CML cell-count extrapolation
+  on one latch-equivalent basis (45 cells, 90 latch-equivalents) and corrected the
   per-cell comparison to 2.9 times; rewrote the R2 Target cell in
   target-spec and described it under Reconciliation; stated B2's reason,
   the #336/#338 disposition and the PDK-revision limitation.
