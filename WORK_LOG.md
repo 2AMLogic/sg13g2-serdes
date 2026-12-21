@@ -8,6 +8,12 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-21
+
+- **Issue #425** (closed): klt_install 0.9.0 is refused by the batch fleet runner (now 0.10.0): every batch submit fails batch_runner_version_mismatch
+- **Issue #220** (closed): Root-cause the double record reservation seen on the 2-core CI runner (PR #216 hardened it without reproducing it)
+- **Issue #411** (closed): RX resistor checker fails on assembled GDS at the first CTLE resistor
+
 ### 2026-12-17
 
 - **PR #435**: Bump Repo Skills 0.26.1 -> 0.29.20
@@ -453,13 +459,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - **Issue #14** (closed): Remove unused sim harness import from reuse.lock.json and setup-env.sh
 
-### 2026-10-21
-
-- **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-18
-
-- **PR #12**: chore(config): remove unread toolchain.json keys, derive PDK_ROOT from sim/pdk.json
-- **PR #10**: refactor(sim): read OpenVAF pin from build-osdi.sh, drop duplicate pdk.json block
-- **Issue #11** (closed): Remove unread keys from toolchain.json files: floors that setup-env.sh never checks
-- **Issue #9** (closed): Remove duplicated OSDI pin block from sim/pdk.json: second source of truth for evidence records
