@@ -1,15 +1,26 @@
 # Roadmap
 
 `sg13g2-serdes` is a single-lane 10 Gb/s-class SerDes on IHP SG13G2: HBT
-current-mode logic at the serial edge, CMOS behind it.
+current-mode logic at the serial edge, CMOS behind it, moving raw bits and
+proving them with on-chip PRBS. It is driving toward T1 (sim-validated) on the
+klayout-tools evidence checklist (`manifests/design-evidence-tiers.md`, tracker
+#5), with every claim traced to a recorded PVT result against a ratified spec,
+and from there up the README's maturity ladder to a shuttle seat and measured
+silicon. 10 Gb/s is the target; 5 Gb/s is the fallback and 12.5 Gb/s a stretch
+that does not drive architecture.
 
-Status as of 2026-11-15, `main` @ `15dcde0`.
+Status as of 2026-12-21, `main` @ `5e86e89`. This file orders the work. The
+evidence of record is `manifests/sg13g2-serdes.signoff.json`, the append-only
+records under `sim/` and `layout/`, and the decision records in
+[`spec/decisions/`](spec/decisions/); where this page and a record disagree,
+the record is right.
 
 ## Where it stands
 
-The README's "nothing is designed yet" is out of date: design sources, layout
-and testbenches for both partitions are on `main`. The spec is still
-**PROPOSED** (#2), so results are graded against draft rows, never measured.
+Design sources, layout and testbenches for both partitions are on `main`. The
+spec is still **PROPOSED** (#2), so results are graded against draft rows, and
+every figure is simulated, never measured. The partitions are not assembled
+into one top-level block ([README](README.md)).
 
 Position on the T1 checklist (`manifests/design-evidence-tiers.md`, tracker #5),
 read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
@@ -17,111 +28,134 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
-| 1 Design sources | met | met | `manifests/evidence/item1.json` re-attested against the current netlist `08b90805…`, 73/73 checks pass (#157) |
-| 2 Layout | met | met | `layout/analog/top/records/2026-12-11-t120604-6820176/`, `layout/digital/records/2026-11-14-d19ba10/` |
+| 1 Design sources | met | met | `manifests/evidence/item1.json` |
+| 2 Layout | met | met | `layout/analog/top/records/2026-12-11-t120604-6820176/`, `layout/digital/records/2026-12-07-be57ca9/` |
 | 3 DRC clean | unmet | met | The [routed analog DRC report](layout/analog/top/records/2026-12-11-t120604-6820176/drc.json) records 13 markers. The digital report is clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
-| 4 LVS clean | unmet | met | digital: `manifests/evidence/item4.json` (#136); analog: #128 |
+| 4 LVS clean | unmet | met | digital: `manifests/evidence/item4.json`; analog: the strict comparison matches, the grader at the pin does not accept it yet (#128) |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
 | 7 Post-layout verification | unmet | unmet | not started |
 | 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
-| 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins the current `verification/testbench-inventory.json`, 66/66 checks pass (#157) |
+| 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins `verification/testbench-inventory.json` |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
-| 11 Power delivery | unmet | met | digital: `layout/digital/erc-records/2026-11-20-9f98e1e/` (#198); analog: #29 |
+| 11 Power delivery | unmet | met | digital: `layout/digital/erc-records/2026-12-15-t190534-4d8b847/`; analog: #29 |
 
-Three qualifications the table does not show:
+Qualifications the table does not show:
 
-- **The analog DRC verdict follows the newest routed record.** The 2026-11-12
-  placed-only record was DRC-clean, but the newest analog top record
-  (`2026-12-11-t120604-6820176`) has eight TopMetal1 width markers, four
-  Metal2 spacing markers, and one Metal3 spacing marker. Item 3 analog is
-  unmet. The routing scope for nets with HBT terminals is documented in
-  `layout/README.md` (#127). The per-cell foundry checks are tracked in #363 and #380.
-- **Digital layout lineage.** The superseded 2026-11-10 record
-  (`layout/digital/records/2026-11-10-f6fe587/`) was built from the
-  synthesized netlist with sha256 `d6591244…`; the current record
-  (`layout/digital/records/2026-11-14-d19ba10/`, #151 via PR #166) re-ran
-  place-and-route, DRC and LVS on the netlist now on `main`, `08b90805…`, and
-  items 2, 3 and 4 (digital) cite it.
-- **Post-route timing is not closed.** The 2026-11-14 record reports setup
-  slack of -0.0318 ns (typ), -0.0258 ns (slow 1.35 V, 125 C) and -1.007 ns
-  (slow 1.08 V, 125 C) at the 1.6 ns word clock, one violating endpoint; hold
-  is met in all six corners.
+- **Analog DRC follows the routed top.** The analog cells are routed (#127
+  closed 2026-12-11); the routed top has eight TopMetal1 width, four Metal2
+  spacing and one Metal3 spacing marker, and gains eight more under the 0.10.0
+  deck ([layout/README.md](layout/README.md#drc-t1-item-3-26)). No open issue
+  owns clearing them.
+- **Analog LVS matches but is not graded met.** The strict foundry comparison
+  pairs 259/259 devices, 177/177 nets and 37/37 pins
+  (`manifests/evidence/item4.analog.json`); the signoff record reads
+  `runset_unrecognised_device` at the pinned grader (#128).
+- **Post-route timing is open at one corner.** The 2026-12-07 record meets
+  setup in five of six corners at the 1.6 ns word clock and misses at slow
+  1.08 V, 125 C by 0.714 ns (385 endpoints); hold is met in all six
+  ([record](layout/digital/records/2026-12-07-be57ca9/record.md)).
+- **R3 (no collector above 1.32 V) is not held everywhere.** The operator kept
+  R3 as written and ruled the over-limit nodes are redesign work (#249). The TX
+  and RX fixes landed (#265, #266); the TX mux at 0.300 Vpp drive (#338) and
+  the RX latch under per-resistor mismatch (#429) still exceed it.
+- **The stage boundary is ruled, not built.** The operator chose DR-008 B1 on
+  #253: the whole 2:1 tree and divider chain in CML, converters at the 625 MHz
+  word boundary. [`spec/clock-domains.md`](spec/clock-domains.md) lists those
+  stages as not implemented, and the RX netlist still converts at 5 Gb/s.
 
-Outside the checklist:
-
-- Spec proposal: `spec/target-spec.md` (R1 to R22), DR-001 to DR-013 (all
-  `proposed`), gates G1 to G6 in `spec/validation-plan.md`; both review-key
-  directories are installed (`ratification/`, PR #45).
-- Benches: every simulation-graded row has one (`sim/README.md`). R18 and R19
-  run on devices extracted from `pad_esd.gds` (DR-012, DR-013); the TX R4/R6
-  benches carry the extracted pad load (#145).
-- CDR: the first-order loop does not hold the 1e-12 eye once dither is included
-  (#102, DR-009, DR-010); DR-011 proposes a second-order loop (#133).
+Outside the checklist: the second-order CDR loop of DR-011 is in RTL (#134),
+and the behavioural link benches read its parameters from the RTL
+([sim/README.md](sim/README.md)). R18 and R19 run on devices extracted from the
+pad cell (DR-012, DR-013). Both review-key directories are installed
+(`ratification/`).
 
 ## Now
 
-Startable today. Each item names its issue and PR, so an entry stays true as
-its PR lands; items whose deliverable is already committed are dropped, not
-carried. The two prior Now items landed on `main` since the last snapshot:
-the digital P&R/DRC/LVS re-run (#151, PR #166) and the latch-regeneration
-record (#152, PR #156).
+In progress on the tracker; each entry names its issue and PR so it can be
+checked instead of trusted.
 
-1. **Correct the status text** — #153, PR #160 approved and awaiting merge.
-   README still opens "Nothing is designed yet", `spec/README.md` stops its
-   decision list at DR-008, `manifests/README.md` does not yet mark its 0.8.0
-   sentences historical (the pin is 0.9.0), and `sim/README.md` does not yet
-   separate the extracted R6 pad model from the R9 placeholder (#143). Done
-   when each statement matches `main` and `scripts/check-ci.sh` passes.
-2. **G3 verdict on post-route timing** — the record it grades now exists:
-   `layout/digital/records/2026-11-14-d19ba10/` (#151, PR #166). The gate's
-   stop condition is negative slack after one restructure round, and DR-006
-   was that round. Done when a decision record states the multi-corner
-   post-route slack of that record and which branch of G3 applies.
+1. **TX mux under the R3 ceiling** — #249, PR #426 (approved, held for
+   ratification by merge); the 0.300 Vpp case is #338.
+2. **RX R3 margins under resistor mismatch** — #349, PR #424; the latch
+   failure it records needs a design disposition, #429.
+3. **Record the B1 boundary in the spec** — #253, PR #346 (changes requested):
+   ratify DR-008 decision 1 and reconcile DR-001.
+4. **R9 `rppd` tolerance source and RX termination record** — #240, PR #247
+   (changes requested, conflicting). #301, #302 and #345 wait on it.
+5. **TX clock-swing decks and freshness** — #308, PR #315 (operator-held);
+   #320 follows it.
+6. **TX pad swing against R4 at 1.08 V** — #286, PR #288. Ready to build.
 
 ## Next
 
-- **Second-order CDR loop in RTL**, #134 (after the DR-011 ruling below). It
-  regenerates synthesis, so the digital P&R/DRC/LVS re-run (#151, PR #166)
-  repeats after it.
-- **Analog routing, then LVS, then power**: #127, then #128 and #143, then the
-  analog half of #29. All wait on the router gap `2AMLogic/klayout-tools#1962`.
-- **Items 5 to 8** (after ratification). Not filed; there are no ratified rows
+- **Make the mux switch at the 0.4 Vpp bound** at slow, 1.08 V, -40 C (#336).
+  The operator kept the bound and ruled the failure is design work (DR-015).
+- **Grade analog LVS met**, then **analog power delivery**: #128, then the
+  analog half of #29.
+- **Implement the B1 stages** once PR #346 lands: the CML divider chain and
+  serializer/deserializer stages S1 to S3, the TX word-data converter, and the
+  RX rework to convert at the word boundary
+  ([`spec/clock-domains.md`](spec/clock-domains.md)). Not filed.
+- **Close the remaining evidence gate under #238** (#240; the other three are
+  closed).
+- **Items 5 to 8** after ratification. Not filed; there are no ratified rows
   to grade against yet.
 
 ## Later
 
-- **Behavioural-model fit validation** (DR-002 step 3, G4). Not done: there is
-  no transistor-level link-level result to validate against (DR-011). Question
-  first: which transistor-level run can serve as the held-out reference?
+- **Behavioural-model fit validation** (DR-002, validation-plan G4). The latch
+  records are fit inputs only; no model is validated on held-out corners
+  ([evidence map](verification/evidence-map.md)).
 - **Sampler offset and noise statistics.** The link benches print these as
-  unfitted assumptions (`sim/README.md`). Question first: can the PDK's HBT
-  mismatch sections be run through the batch simulator at the latch?
-- **Clock provider and R20 random jitter** (G6, `spec/clock-requirement.md`).
-  No sibling is selected. Question first: does any sibling state phases, duty
-  and quadrature error and a jitter figure comparable to the budget?
-- **Level-converter seam at 625 MHz** (G2). DR-008 records it as unresolved.
-- **Pad capacitance.** DR-012: the 100 fF target is not met, the 150 fF fallback
-  is. Question first: shrink the pad network or accept the fallback reading.
+  unfitted assumptions ([sim/README.md](sim/README.md)).
+- **Clock provider and R20 random jitter** (validation-plan G6,
+  [`spec/clock-requirement.md`](spec/clock-requirement.md)). No sibling is a
+  complete provider today.
+- **Pad capacitance.** DR-012: the 100 fF target is not met, the 150 fF
+  fallback trigger is not hit.
+- **Post-layout re-simulation** (item 7). Every traced result is a schematic
+  bench.
+- **Assembly of the two partitions, shuttle seat, measured silicon**: the
+  later rungs of the README's maturity ladder. `measurements/` is empty.
 
 ## Blocked and waiting
 
 | Waiting on | What | Where |
 |---|---|---|
-| Operator | Ratify the target spec; the PR is review-approved and held | #2, #44, PR #47 |
-| Operator | Accept DR-011's loop, and renumber one of the two records named DR-005 and one of the two named DR-011 | #134 |
-| Operator | Merge decision on the mux clock swing requirement | #98, PR #99 |
-| Upstream tool | Multi-layer routing for composed analog cells | #127, `klayout-tools#1962` |
-| #127 | Analog LVS, RX pad bench on the extracted pad, power delivery | #128, #143, #29 |
+| Operator | Ratify the target spec; the proposal PR is operator-held | #2, #44, PR #47 |
+| Operator | Merge decision on the TX deck freshness axis | PR #315, then #320 |
+| Operator | Manual acceptance check on a provisioned host | #180 |
+| Upstream tool | A published klayout-tools carrying the ESD clamp census fix, so `4.analog` grades met (`2AMLogic/klayout-tools#9814`) | #128, then #29 |
+| 45-corner fleet verification | Adopt or drop the HBT RX converter candidate | #374, PR #372, #251 |
+| Next item-9 re-attestation | Migrate the six-deck TX corner workaround | #263 |
+| PR #247 | `rppd` bench corrections | #301, #302, #345 |
 
 The forge, not this document, is the source of truth for what is ready to
 build; a snapshot of a moving tracker decays in hours. The live queues are
-`gh issue list --label loom:issue` and `gh pr list`, and the entries above
-carry their issue and PR numbers so each claim can be checked against them
-instead of trusted.
+`gh issue list --label loom:issue` and `gh pr list`.
 
 ## Not planned
 
-- A PLL or VCO here; the repo specifies the clock it needs.
-- Line coding (8b/10b, 64b/66b) or any protocol layer.
-- Letting the 12.5 Gb/s stretch drive architecture, or relaxing a spec row.
+- A PLL or VCO here; the repo specifies the clock it needs ([README](README.md)).
+- Line coding (8b/10b, 64b/66b) or any protocol layer ([README](README.md)).
+- Letting the 12.5 Gb/s stretch drive architecture, or relaxing a spec row to
+  make a result pass ([CLAUDE.md](CLAUDE.md)); R3 and the 0.4 Vpp clock bound
+  were both kept on that footing (#249, #336).
+
+## Open direction questions
+
+1. Does ratification of the target spec (PR #47) wait for the open R3, R4 and
+   DR-015 design failures to be fixed, or can the rows be ratified as targets
+   now so that T1 items 5 to 8 can be filed?
+2. The validation plan's G3 stop condition is "negative slack after one
+   restructure round → B3", and the slow 1.08 V corner still misses by 0.714 ns
+   after the closure round. Does that trigger the 312.5 MHz fallback, or is the
+   corner to be closed (or re-scoped) under the B1 ruling on #253?
+3. Under B1 the RX converter moves to the 625 MHz word boundary. Is the 5 Gb/s
+   converter work (#251, PR #372, #374) still wanted, or superseded?
+4. Who owns clearing the 13 DRC markers on the routed analog top (item 3
+   analog)? No open issue tracks them.
+5. No sibling is a complete clock provider (validation-plan G6). Is the next
+   step to file the requirement on a named sibling, or to stay at "no provider"
+   until T1?
