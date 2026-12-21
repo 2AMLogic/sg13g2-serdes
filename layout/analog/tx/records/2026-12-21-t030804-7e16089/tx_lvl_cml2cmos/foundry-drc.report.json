@@ -1,0 +1,128 @@
+{
+ "schema_version": 1,
+ "schema": "sg13g2-serdes.foundry-drc.report/1",
+ "deck": {
+  "name": "ihp-sg13g2",
+  "engine": "foundry",
+  "source": "IHP-Open-PDK",
+  "release": "v0.3.0",
+  "runner": "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py",
+  "tables": [
+   "main",
+   "sg13g2_maximal"
+  ],
+  "content_hash": "sha256:e4c34a313727bba57565b2c2447544bcdeb37da8b3414b8be35af9253d274ff2"
+ },
+ "engine": {
+  "klayout": "KLayout 0.30.12"
+ },
+ "file": {
+  "path": "layout/analog/tx/records/2026-12-21-t030804-7e16089/tx_lvl_cml2cmos.gds",
+  "scope": "repo"
+ },
+ "top": "tx_lvl_cml2cmos",
+ "run": {
+  "run_mode": "flat",
+  "no_density": true,
+  "mp": 1
+ },
+ "status": "violations",
+ "violation_count": 28,
+ "rule_counts": {
+  "main": {},
+  "sg13g2_maximal": {
+   "Act.c": 8,
+   "Gat.c": 8,
+   "Rppd.b": 4,
+   "Sal.c": 2,
+   "Sal.e": 2,
+   "pSD.n": 4
+  }
+ },
+ "violations": [
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Act.c",
+   "cell": "tx_lvl_cml2cmos",
+   "description": null,
+   "values": [
+    "edge-pair: (15.37,0.82;15.24,0.82)/(15.37,0.82;15.24,0.82)",
+    "edge-pair: (16.04,0.82;15.91,0.82)/(16.04,0.82;15.91,0.82)",
+    "edge-pair: (22.75,0.82;22.62,0.82)/(22.75,0.82;22.62,0.82)",
+    "edge-pair: (23.42,0.82;23.29,0.82)/(23.42,0.82;23.29,0.82)",
+    "edge-pair: (30.13,0;30,0)/(30.13,0;30,0)",
+    "edge-pair: (36.63,0;36.5,0)/(36.63,0;36.5,0)",
+    "edge-pair: (8.61,0.82;8.48,0.82)/(8.61,0.82;8.48,0.82)",
+    "edge-pair: (9.28,0.82;9.15,0.82)/(9.28,0.82;9.15,0.82)"
+   ]
+  },
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Gat.c",
+   "cell": "tx_lvl_cml2cmos",
+   "description": null,
+   "values": [
+    "edge-pair: (15.37,0.82;15.24,0.82)/(15.37,0.82;15.24,0.82)",
+    "edge-pair: (16.04,0.82;15.91,0.82)/(16.04,0.82;15.91,0.82)",
+    "edge-pair: (22.75,0.82;22.62,0.82)/(22.75,0.82;22.62,0.82)",
+    "edge-pair: (23.42,0.82;23.29,0.82)/(23.42,0.82;23.29,0.82)",
+    "edge-pair: (30.13,0;30,0)/(30.13,0;30,0)",
+    "edge-pair: (36.63,0;36.5,0)/(36.63,0;36.5,0)",
+    "edge-pair: (8.61,0.82;8.48,0.82)/(8.61,0.82;8.48,0.82)",
+    "edge-pair: (9.28,0.82;9.15,0.82)/(9.28,0.82;9.15,0.82)"
+   ]
+  },
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Rppd.b",
+   "cell": "tx_lvl_cml2cmos",
+   "description": null,
+   "values": [
+    "edge-pair: (22.56,24.9;22.56,25.4)/(22.56,24.9;22.56,25.4)",
+    "edge-pair: (22.56,25.4;41.79,25.4)/(22.56,25.4;41.79,25.4)",
+    "edge-pair: (41.79,24.9;22.56,24.9)/(41.79,24.9;22.56,24.9)",
+    "edge-pair: (41.79,25.4;41.79,24.9)/(41.79,25.4;41.79,24.9)"
+   ]
+  },
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Sal.c",
+   "cell": "tx_lvl_cml2cmos",
+   "description": null,
+   "values": [
+    "edge-pair: (22.56,25.4;41.79,25.4)/(22.56,25.4;41.79,25.4)",
+    "edge-pair: (41.79,24.9;22.56,24.9)/(41.79,24.9;22.56,24.9)"
+   ]
+  },
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "Sal.e",
+   "cell": "tx_lvl_cml2cmos",
+   "description": null,
+   "values": [
+    "edge-pair: (22.56,24.918;22.56,25.382)/(22.43,25.23;22.43,25.07)",
+    "edge-pair: (41.79,25.382;41.79,24.918)/(41.92,25.07;41.92,25.23)"
+   ]
+  },
+  {
+   "deck": "sg13g2_maximal",
+   "rule": "pSD.n",
+   "cell": "tx_lvl_cml2cmos",
+   "description": null,
+   "values": [
+    "edge-pair: (22.56,24.9;22.56,25.4)/(22.56,24.9;22.56,25.4)",
+    "edge-pair: (22.56,25.4;41.79,25.4)/(22.56,25.4;41.79,25.4)",
+    "edge-pair: (41.79,24.9;22.56,24.9)/(41.79,24.9;22.56,24.9)",
+    "edge-pair: (41.79,25.4;41.79,24.9)/(41.79,25.4;41.79,24.9)"
+   ]
+  }
+ ],
+ "provenance": {
+  "input": {
+   "path": "layout/analog/tx/records/2026-12-21-t030804-7e16089/tx_lvl_cml2cmos.gds",
+   "scope": "repo",
+   "role": "layout",
+   "content_hash": "sha256:59bb5410bb2bb2116fec854970f0b2e8cd3d3d424a85374152cb62840b41300a"
+  }
+ }
+}
