@@ -38,7 +38,7 @@ twice the clock rate and a bit lasts half a clock period.
 | S1 | 625 MHz | 800 ps | 16 -> 8, 625 Mb/s -> 1.25 Gb/s | 16 -> 32, 1.25 Gb/s -> 625 Mb/s | HBT CML |
 | Word boundary | 625 MHz word clock | 1.6 ns | 16 CMOS-to-CML converters | 32 CML-to-CMOS converters | level converters (decision 3) |
 | Word, CMOS side | 625 MHz, one bit per wire per cycle | 1.6 ns | `tx_word[15:0]` | `rx_data_word[15:0]`, `rx_edge_word[15:0]` | CMOS |
-| Divider chain 5 -> 2.5 -> 1.25 -> 0.625 GHz | from the 5 GHz clock | n/a | clocks S3 to S1 and the word clock; S4 takes the 5 GHz source directly | same | HBT CML |
+| Divider chain 5 -> 2.5 -> 1.25 -> 0.625 GHz | 5 GHz input | n/a | clocks S3 to S1 and the word clock; S4 takes the 5 GHz source directly | same division ratios (RX divider clock source open) | HBT CML |
 
 The clock rate is not the per-wire data rate. S1 is clocked at 625 MHz, but its
 input wires in the RX (its output wires in the TX) toggle at 1.25 Gb/s, one bit
@@ -387,11 +387,10 @@ through its converters and meet setup, and keep the earlier group valid
 through hold before its next update. The implementation must select the
 capture phase and add retiming if needed. Gate G2 measures that seam.
 
-The S3 to S1 clocks come from the same 5 GHz source as the samplers, by
-divide-by-2. Each stage's clock edges must fall between the update instants of
-the stream it captures, so the divider chain has to hold a fixed phase relation
-to the sampling phases. Which phases it provides is part of the rework, not of
-this record.
+Each RX stage from S3 to S1 must capture between updates of its input stream.
+The RX phase interpolator can rotate the sampler phase by 200 ps relative to
+the TX clock, one full S3 input bit. Decision 1 leaves open which 5 GHz clock
+drives the RX dividers during that rotation.
 
 ## State of the design against this record (2026-12-07, `52b9f5a`)
 
