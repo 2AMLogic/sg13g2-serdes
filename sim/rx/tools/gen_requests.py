@@ -21,19 +21,12 @@ NET = os.path.join(SIM, "..", "..", "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(SIM, "..", "tools"))
 from gen_common import inline, ngspice_request, write_pair  # noqa: E402
-from hbt_corners import CAP_LIB, HBT_LIB, corner_axes  # noqa: E402
+from hbt_corners import HBT_LIB, SUPPLY_V, TEMPERATURE_C, corner_axes  # noqa: E402
+from mos_corners import MOS_LIB, OSDI, mos_processes  # noqa: E402
 
 VC_MAX = 1.32   # DR-003: no HBT collector node above this
 VCE_MAX = 1.4   # DR-003: npn13G2 open-base BVCEO (target-spec HBT breakdown table), hard limit (issues #242, #256)
 VBE_REV = 1.0   # DR-003: no reverse Vbe above this
-
-MOS_LIB = "libs.tech/ngspice/models/cornerMOSlv.lib"
-RES_LIB = "libs.tech/ngspice/models/cornerRES.lib"
-OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/" + f
-        for f in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")]
-# (corner name, MOS section, HBT / CAP / RES section), the sim/tx/make_tb.py pairing
-MOS_PAIRING = (("tt_typ", "tt", "typ"), ("ff_bcs", "ff", "bcs"), ("ss_wcs", "ss", "wcs"),
-               ("fs_typ", "fs", "typ"), ("sf_typ", "sf", "typ"))
 
 # Differential input amplitudes of the ctle_tran bench (issue #256), as the
 # single-ended half-swing A of each source about vcm: each side swings +-A, so
@@ -524,20 +517,13 @@ def latch_meas():
 
 # ----------------------------------------------------- level-converter bench
 # lvl_cml2cmos is thin-oxide MOS (PSP103 via OSDI), so it runs on the MOS set
-# of sim/tx/make_tb.py (issue #241, evidence gate G3): each MOS corner ganged
-# with an HBT / CAP / RES section, x 3 supplies x 3 temperatures, 45 corners.
+# of sim/tools/mos_corners.py (issue #241, evidence gate G3): each MOS corner
+# ganged with an HBT / CAP / RES section, x 3 supplies x 3 temperatures, 45 corners.
 def mos_corner_axes(debug=False):
-    procs = []
-    for name, mos, other in MOS_PAIRING[:1] if debug else MOS_PAIRING:
-        procs.append({"name": name, "sections": [
-            {"lib": MOS_LIB, "section": "mos_" + mos},
-            {"lib": HBT_LIB, "section": "hbt_" + other},
-            {"lib": CAP_LIB, "section": "cap_" + other},
-            {"lib": RES_LIB, "section": "res_" + other}]})
     return {
-        "process": procs,
-        "temperature_c": [27] if debug else [-40, 27, 125],
-        "supply_v": {"vdd": [1.2] if debug else [1.08, 1.2, 1.32]},
+        "process": mos_processes(debug),
+        "temperature_c": [27] if debug else TEMPERATURE_C,
+        "supply_v": {"vdd": [1.2] if debug else SUPPLY_V},
     }
 
 
