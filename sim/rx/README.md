@@ -14,11 +14,13 @@ The MOS level converter has its own set and record (issue #241, below).
 | `latch_regen.sp` | clock buffer + latch at 5 GHz with a code-7 CTLE common-mode reference: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
 | `r9_sdd11.sp` | the same network from a 100 ohm differential port: SDD11 to 5 GHz (R9 target, the request's one limit) and 7.5 GHz, plus \|Zdiff\| at 1 MHz, 0.1 and 5 GHz; the four ideal resistors scaled together by a `corners.params` row |
+| `latch_regen_mc.sp` | the `latch_regen` deck with every resistor of `ctle`, `latch_cml` and `clk_buf_quad` the drawn PDK `rsil`/`rppd` device (`r3_cmc` via `osdi_preload`) under the `res_<idx>_mismatch` sections: per-instance resistor mismatch, independent per device (issue #349) |
+| `ctle_tran_mc.sp` | the `ctle_tran` deck on the same physical resistors (issue #349) |
 | `lvl_cml2cmos.sp` | the `latch_regen` deck with one `lvl_cml2cmos` on `qp`/`qn`: output levels, delays, edges, pulse widths and the converter's own supply current (PSP103 via `osdi_preload`) |
-| `*.request.json` | `klt sim` requests: the five HBT benches on HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; `lvl_cml2cmos` on 5 MOS corners (ganged with HBT/CAP/RES as in `sim/tx/make_tb.py`) x the same supplies and temperatures; `r9_sdd11` on the HBT set x three resistor rows (0.9, 1.0, 1.1), 81 corners |
-| `run_sizing.sh` | submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/` |
+| `*.request.json` | `klt sim` requests: the five HBT benches on HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; `lvl_cml2cmos` on 5 MOS corners (ganged with HBT/CAP/RES as in `sim/tx/make_tb.py`) x the same supplies and temperatures; `r9_sdd11` on the HBT set x three resistor rows (0.9, 1.0, 1.1), 81 corners; `latch_regen_mc` on the 27-point grid x 100 Monte Carlo samples and `ctle_tran_mc` on its 1.320 V row x 100 samples, each with the `res_<idx>_mismatch` section ganged to the process index |
+| `run_sizing.sh` | submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/`; `mc` submits the two Monte Carlo requests and writes `records/<id>-mc/` |
 | `tools/gen_requests.py` | generates the `.sp` bodies and requests; the node-stress `.meas` cards follow the exported netlists |
-| `tools/make_record.py` / `tools/make_record_mos.py` / `tools/make_record_r9.py` | render `record.md` from the reports: HBT set / MOS set / R9 return loss grid |
+| `tools/make_record.py` / `tools/make_record_mos.py` / `tools/make_record_r9.py` / `tools/make_record_mc.py` | render `record.md` from the reports: HBT set / MOS set / R9 return loss grid / physical-resistor Monte Carlo pair |
 
 Requests and bodies are generated: edit `tools/gen_requests.py`, rerun it,
 commit the output.
@@ -60,6 +62,8 @@ earliest directories are failed submissions, kept as found:
 - `20261027-020651-dc25cd0`: `measurements[].expr` jobs exit 2 with no diagnostic (klayout-tools#4217); the requests use plain `.meas` cards since.
 
 The [December collector-ceiling study](records/20261207-rx-collector-ceiling/record.md) compares both latch edges and clock pairs on the corrected benches.
+
+The [per-resistor Monte Carlo record](records/20261215-165326-365d48c-mc/record.md) re-runs the `latch_regen` (27 points x 100 samples) and `ctle_tran` (1.320 V row x 100 samples) benches on the drawn PDK resistors under the `res_<idx>_mismatch` sections (issue #349). On the implemented resistors the latch collector at hbt_bcs/1.320 V/125 C has 3 of 100 samples over 1.320 V and a mean + 3 sigma of 1.32128 V: R3 is not met there. The clock-buffer binding corners at -40 C did not converge in that deck and stay unbounded. The driven CTLE holds at +10 % supply on the resistor axis with 3.15 mV at 3 sigma. `klt` reports `status: error` for both requests because units errored; `run_sizing.sh mc` records that as found.
 
 The R9 return loss record grades the termination + routed pad + CTLE input against R9
 (evidence gate G4, issue #243): SDD11 from a 100 ohm differential port, 27 PVT corners x three
