@@ -32,8 +32,8 @@
  "deck_content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
  "files": {
   "c.gds": "sha256:f549324e4b7536aa47e2a603dea4e0e1a065e08671e8173c8f3df0472d0c911e",
-  "compose.request.json": "sha256:fdf6ae488a203a15438191d7de758cb2a581ddb5e069fe6ccf50220ff847f269",
-  "compose.response.json": "sha256:627eacf660de3dc4918b532b026a7eb7e6cd03cb80821e4719089d3d50dbd844",
+  "compose.request.json": "sha256:7a76b69056c62bbc8721162e955fbf53fc8abc99a44a5e150482f7567188306d",
+  "compose.response.json": "sha256:59e7575cf1faad32d921f9a74d0c7ed4e545c882830baae483ac44ca4fd0b959",
   "q.gds": "sha256:aa6b031202e34d5f7e778e683bdc12e5c8a65489ea38147c7f1962513550a0e8"
  }
 }

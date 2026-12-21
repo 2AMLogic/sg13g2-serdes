@@ -10,7 +10,7 @@
     "schema_version": 1,
     "generator": "bjt_array",
     "cell_name": "probe_Q",
-    "gds_path": "./klt-0.9.0/q.gds",
+    "gds_path": "q.gds",
     "pdk": {
      "name": "ihp-sg13g2",
      "variant": "ihp-sg13g2",
@@ -129,10 +129,7 @@
      "pdk": {
       "name": "ihp-sg13g2",
       "source": "PDK_ROOT environment variable",
-      "version": null,
-      "ambiguous_sources": [
-       "search root: ~/share/pdk"
-      ]
+      "version": null
      },
      "deck": null,
      "input": null
@@ -168,6 +165,6 @@
  },
  "options": {
   "cell_name": "hbt_top",
-  "output": "./klt-0.9.0/c.gds"
+  "output": "c.gds"
  }
 }

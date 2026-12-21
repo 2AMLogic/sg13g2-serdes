@@ -1,4 +1,4 @@
 uvx --quiet --from klayout-tools==0.9.0 klt --version
-uvx --quiet --from klayout-tools==0.9.0 klt gen bjt_array --pdk ihp-sg13g2 --params {"flavor": "npn13G2", "rows": 1, "cols": 2} --cell-name probe_Q -o ./q.gds --format json
-uvx --quiet --from klayout-tools==0.9.0 klt gen-compose ./compose.request.json --format json
-uvx --quiet --from klayout-tools==0.9.0 klt drc drc.request.json --format json   (cwd .)
+uvx --quiet --from klayout-tools==0.9.0 klt gen bjt_array --pdk ihp-sg13g2 --params '{"flavor": "npn13G2", "rows": 1, "cols": 2}' --cell-name probe_Q -o q.gds --format json
+uvx --quiet --from klayout-tools==0.9.0 klt gen-compose compose.request.json --format json
+uvx --quiet --from klayout-tools==0.9.0 klt drc drc.request.json --format json

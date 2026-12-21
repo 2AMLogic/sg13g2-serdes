@@ -4,8 +4,8 @@ via drop that lands inside the PDK cell's own via array, at a given klt?
 
 Usage: via_crowding_probe.py OUTDIR -- <klt command>...
        via_crowding_probe.py --summary RECDIR
-Run the first form once per klt, into RECDIR/<label>/, with PATH carrying
-the klt to probe (the repo `.venv/bin` after `source scripts/env.sh`, or a
+Run the first form once per klt, into a new or empty RECDIR/<label>/, with
+PATH carrying the klt to probe (the repo `.venv/bin` after `source scripts/env.sh`, or a
 throwaway `uvx --from klayout-tools==X.Y.Z` command); --summary digests every
 child directory that holds a provenance.json.
 
@@ -24,82 +24,104 @@ Claims nothing beyond what those reports say.
 import hashlib
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "analog"))
+from layout_common import REPO, scrub_host_paths
 
 PDK = "ihp-sg13g2"
 
 
 def sha256(path):
-    return "sha256:" + hashlib.sha256(open(path, "rb").read()).hexdigest()
+    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run(out, log, cmd, cwd=None):
-    """Run cmd; append it to commands.txt with the output directory written
-    as `.`; return (rc, stdout, stderr)."""
-    with open(os.path.join(out, "commands.txt"), "a") as f:
-        shown = " ".join(a.replace(out + os.sep, "./") for a in cmd)
-        f.write(shown + ("\n" if cwd is None else "   (cwd .)\n"))
-    r = subprocess.run(cmd, check=False, capture_output=True, text=True, cwd=cwd)
+def run(out, log, cmd):
+    """Record the shell command and execute it from the version directory."""
+    print(shlex.join(cmd), file=log, flush=True)
+    r = subprocess.run(cmd, check=False, capture_output=True, text=True, cwd=out)
     return r.returncode, r.stdout, r.stderr
 
 
-def run_json(out, log, stem, cmd, cwd=None):
+def run_json(out, log, stem, cmd):
     """Run a klt verb that prints JSON; keep the response as <stem>.json (or
     the raw streams when stdout is not JSON) and the exit code. Returns
     (rc, parsed response or None, stderr)."""
-    rc, so, se = run(out, log, cmd, cwd)
+    rc, so, se = run(out, log, cmd)
     try:
         data = json.loads(so)
     except json.JSONDecodeError:
         data = None
     if data is None:
-        open(os.path.join(out, stem + ".stdout.txt"), "w").write(so)
+        (out / (stem + ".stdout.txt")).write_text(so)
     if se:
-        open(os.path.join(out, stem + ".stderr.txt"), "w").write(se)
-    open(os.path.join(out, stem + ".exitcode"), "w").write(f"{rc}\n")
+        (out / (stem + ".stderr.txt")).write_text(se)
+    (out / (stem + ".exitcode")).write_text(f"{rc}\n")
     if data is not None:
-        json.dump(data, open(os.path.join(out, stem + ".json"), "w"), indent=1)
+        (out / (stem + ".json")).write_text(json.dumps(data, indent=1))
     return rc, data, se
 
 
 def probe(out, klt):
-    os.makedirs(out, exist_ok=True)
-    log = os.path.join(out, "commands.txt")
-    open(log, "w").close()
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    if any(out.iterdir()):
+        sys.exit(f"refusing to write to nonempty run directory: {out}")
+    if os.sep in klt[0] and not os.path.isabs(klt[0]):
+        klt = [os.path.abspath(klt[0]), *klt[1:]]
+    # If two probes observed an empty directory, only one can open this log.
+    with (out / "commands.txt").open("x") as log:
+        record_run(out, log, klt)
+
+
+def record_run(out, log, klt):
     _, ver, _ = run(out, log, klt + ["--version"])
-    open(os.path.join(out, "klt-version.txt"), "w").write(ver)
-    gds = os.path.join(out, "q.gds")
+    (out / "klt-version.txt").write_text(ver)
     params = json.dumps({"flavor": "npn13G2", "rows": 1, "cols": 2})
     gen_rc, block, gen_se = run_json(out, log, "block.report", klt + [
         "gen", "bjt_array", "--pdk", PDK, "--params", params,
-        "--cell-name", "probe_Q", "-o", gds, "--format", "json"])
-    if block is None:
-        sys.exit(f"gen bjt_array gave no JSON report (exit {gen_rc}):\n{gen_se}")
-    block["gds_path"] = gds
+        "--cell-name", "probe_Q", "-o", "q.gds", "--format", "json"])
+    if gen_rc != 0 or block is None:
+        sys.exit(f"gen bjt_array failed (exit {gen_rc}):\n{gen_se}")
     req = {"schema": "klt.gen_compose.request/1", "pdk": {"variant": PDK},
            "blocks": [{"id": "a", "generator_report": block}],
            "placement": {"strategy": "row", "order": ["a"], "spacing_um": 1.0},
            "connectivity": [{"net": "N", "pins": [{"block": "a", "port": "Q1_E"},
                                                   {"block": "a", "port": "Q2_E"}]}],
            "routing": {"layer_role": "metal2", "width_um": 0.3},
-           "options": {"cell_name": "hbt_top", "output": os.path.join(out, "c.gds")}}
-    rp = os.path.join(out, "compose.request.json")
-    json.dump(req, open(rp, "w"), indent=1)
-    compose_rc, _, _ = run_json(out, log, "compose.response", klt + ["gen-compose", rp, "--format", "json"])
+           "options": {"cell_name": "hbt_top", "output": "c.gds"}}
+    (out / "compose.request.json").write_text(json.dumps(req, indent=1))
+    # Feed the composer the same portable generator report readers will replay.
+    scrub_host_paths(out)
+    compose_rc, response, compose_se = run_json(out, log, "compose.response", klt + [
+        "gen-compose", "compose.request.json", "--format", "json"])
+    if compose_rc not in (0, 3) or response is None:
+        sys.exit(f"gen-compose failed (exit {compose_rc}):\n{compose_se}")
     drc_rc, drc = None, None
-    composed = os.path.exists(os.path.join(out, "c.gds"))
+    composed = (out / "c.gds").is_file()
     if composed:
-        json.dump({"schema": "klt.drc.request/1", "deck": "sg13g2", "engine": "curated",
-                   "file": "c.gds", "top": "hbt_top"},
-                  open(os.path.join(out, "drc.request.json"), "w"), indent=1)
-        drc_rc, drc, _ = run_json(out, log, "drc.report", klt + ["drc", "drc.request.json", "--format", "json"], cwd=out)
+        drc_request = {"schema": "klt.drc.request/1", "deck": "sg13g2", "engine": "curated",
+                       "file": "c.gds", "top": "hbt_top"}
+        (out / "drc.request.json").write_text(json.dumps(drc_request, indent=1))
+        drc_rc, drc, drc_se = run_json(out, log, "drc.report", klt + [
+            "drc", "drc.request.json", "--format", "json"])
+        if drc_rc not in (0, 3) or drc is None:
+            sys.exit(f"drc failed (exit {drc_rc}):\n{drc_se}")
+    # klt can include absolute paths in its responses. Finalize those bytes
+    # before recording their digests.
+    scrub_host_paths(out)
+    resolved = shutil.which(klt[0]) if klt[0] == "klt" else None
+    if resolved and Path(resolved).is_relative_to(REPO):
+        resolved = str(Path("<repo>") / Path(resolved).relative_to(REPO))
     p = (drc or {}).get("provenance", {})
     prov = {
         "probe": "npn13G2 via crowding: one 1x2 bjt_array block, net N Q1_E-Q2_E on metal2 (klayout-tools#5399 reproduction)",
         "klt_command": klt,
-        "klt_resolved_path": shutil.which(klt[0]) if klt[0] == "klt" else None,
+        "klt_resolved_path": resolved,
         "klt_version": ver.strip(),
         "gen_exitcode": gen_rc,
         "compose_exitcode": compose_rc,
@@ -111,10 +133,10 @@ def probe(out, klt):
         "klayout_version": p.get("klayout_version"),
         "klayout_version_mismatch": p.get("klayout_version_mismatch"),
         "deck_content_hash": (p.get("deck") or {}).get("content_hash"),
-        "files": {n: sha256(os.path.join(out, n)) for n in sorted(os.listdir(out))
-                  if n.endswith((".gds",)) or n in ("compose.request.json", "compose.response.json")},
+        "files": {path.name: sha256(path) for path in sorted(out.iterdir())
+                  if path.suffix == ".gds" or path.name in ("compose.request.json", "compose.response.json")},
     }
-    json.dump(prov, open(os.path.join(out, "provenance.json"), "w"), indent=1)
+    (out / "provenance.json").write_text(json.dumps(prov, indent=1))
 
 
 def via1_cuts(path, top=None):

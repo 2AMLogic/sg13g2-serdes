@@ -2,7 +2,7 @@
  "schema_version": 1,
  "generator": "gen-compose",
  "cell_name": "hbt_top",
- "gds_path": "./klt-0.9.0/c.gds",
+ "gds_path": "c.gds",
  "pdk": {
   "name": "ihp-sg13g2",
   "variant": "ihp-sg13g2",
@@ -22,7 +22,7 @@
    "source": "generator_report",
    "generator": "bjt_array",
    "cell_name": "probe_Q",
-   "source_path": "./klt-0.9.0/q.gds",
+   "source_path": "q.gds",
    "source_digest": "sha256:189590a658697072f54c3ddd959163cb55e5215df5967d2a9ec5117dd7f0ecb3",
    "offset_um": {
     "x": 0.0,
@@ -101,10 +101,7 @@
   "pdk": {
    "name": "ihp-sg13g2",
    "source": "PDK_ROOT environment variable",
-   "version": null,
-   "ambiguous_sources": [
-    "search root: ~/share/pdk"
-   ]
+   "version": null
   },
   "deck": null,
   "input": null

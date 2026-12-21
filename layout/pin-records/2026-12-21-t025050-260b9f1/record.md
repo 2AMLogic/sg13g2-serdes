@@ -45,15 +45,31 @@ the emitter pad (`[3.0, 2.545, 3.7, 4.1]` um), which carries the foundry
 cell's own 2 x 4 Via1 array, so a metal2 route onto it has to drop a via1 cut
 beside the cell's own cuts. The request is `klt-<version>/compose.request.json`
 (row placement, spacing 1.0 um, cell `hbt_top`); the exact command lines are
-in each `commands.txt`. The 0.10.0 column is the repo-local `.venv/bin/klt`
-that `source scripts/env.sh` puts on PATH (`klt` below); the 0.9.0 column is
-a throwaway `uvx --quiet --from klayout-tools==0.9.0 klt`. Run from the record
-directory, once per klt:
+in each `commands.txt`. The 0.10.0 run uses the repo-local `.venv/bin/klt`
+and the 0.9.0 run uses `uvx --quiet --from klayout-tools==0.9.0 klt`.
+Each command runs in its version directory. To replay both from the root of
+a provisioned checkout, copy the two requests and the command log into empty
+scratch directories. The generator writes `q.gds` and the composer writes
+`c.gds` alongside those requests.
 
+```bash
+source scripts/env.sh
+record=layout/pin-records/2026-12-21-t025050-260b9f1
+scratch=$(mktemp -d)
+for version in klt-0.9.0 klt-0.10.0; do
+  mkdir "$scratch/$version"
+  cp "$record/$version/"{commands.txt,compose.request.json,drc.request.json} "$scratch/$version/"
+done
+(cd "$scratch/klt-0.9.0" && sh commands.txt) || test "$?" -eq 3
+(cd "$scratch/klt-0.10.0" && sh commands.txt)
 ```
-klt gen bjt_array --pdk ihp-sg13g2 --params {"flavor": "npn13G2", "rows": 1, "cols": 2} --cell-name probe_Q -o q.gds --format json
-klt gen-compose compose.request.json --format json
-klt drc drc.request.json --format json
+
+At 0.9.0 DRC exits 3 for the violations. At 0.10.0 compose exits 3 for the
+unrouted net and writes a partial layout, which DRC checks in the next command.
+To verify all four manifest entries, run this in each published version directory.
+
+```sh
+jq -r '.files | to_entries[] | "\(.value[7:])  \(.key)"' provenance.json | sha256sum -c -
 ```
 
 | | klt 0.9.0 (`5dbbad05ff42`) | klt 0.10.0 (`9152898a2cde`) |
@@ -144,7 +160,7 @@ through `layout_common.hbt_terminal_bridges` -- is unaffected.
 ## Files
 
 - `via_crowding_probe.py` -- the probe, kept beside the record so the reading
-  can be re-run (`python3 -I via_crowding_probe.py <dir> -- <klt command>`;
+  can be re-run (`python3 -I via_crowding_probe.py <new-or-empty-dir> -- <klt command>`;
   `--summary <record dir>` writes `summary.json`).
 - `klt-0.9.0/`, `klt-0.10.0/` -- `commands.txt`, `klt-version.txt`,
   `block.report.json` + `q.gds`, `compose.request.json` +
