@@ -85,20 +85,26 @@ checked instead of trusted.
    (changes requested, conflicting). #301, #302 and #345 wait on it.
 5. **TX clock-swing decks and freshness** — #308, PR #315 (operator-held);
    #320 follows it.
-6. **TX pad swing against R4 at 1.08 V** — #286, PR #288. Ready to build.
+6. **TX pad swing against R4 at 1.08 V** — resume PR #288 on a fleet worker.
+   Rerun its 21 corrected requests and record the full-grid comparison.
+   [Rerun commands on #286](https://github.com/2AMLogic/sg13g2-serdes/issues/286#issuecomment-7189305787)
 
 ## Next
 
 - **Make the mux switch at the 0.4 Vpp bound** at slow, 1.08 V, -40 C (#336).
-  The operator kept the bound and ruled the failure is design work (DR-015).
+  The operator kept the bound (DR-015). Run the two archived 45-corner sweeps
+  and compare the 6 µm candidate with the 8 µm control before deciding
+  whether to adopt it.
 - **Grade analog LVS met**, then **analog power delivery**: #128, then the
   analog half of #29.
 - **Implement the B1 stages** once PR #346 lands: the CML divider chain and
   serializer/deserializer stages S1 to S3, the TX word-data converter, and the
   RX rework to convert at the word boundary
   ([`spec/clock-domains.md`](spec/clock-domains.md)). Not filed.
-- **Close the remaining evidence gate under #238** (#240; the other three are
-  closed).
+- **Close the evidence gaps under #238.** #240 (G1, R9) is the only open
+  child issue. PR #254 closed #241 with the clock-domain inventory. G3 (R2)
+  remains open. Specify the converter timing limits at the intended loads
+  and grade extracted timing against them. [G3 gate table](spec/clock-domains.md#gate-g3-status)
 - **Items 5 to 8** after ratification. Not filed; there are no ratified rows
   to grade against yet.
 
@@ -126,6 +132,8 @@ checked instead of trusted.
 | Operator | Ratify the target spec; the proposal PR is operator-held | #2, #44, PR #47 |
 | Operator | Merge decision on the TX deck freshness axis | PR #315, then #320 |
 | Operator | Manual acceptance check on a provisioned host | #180 |
+| Fleet worker with `batch-runner-submit` | Run the corrected R4 sweep on the existing, blocked PR | #286, PR #288 |
+| Fleet worker with `batch-runner-submit` | Run the mux control and candidate across 45 corners each | #336 |
 | Upstream tool | A published klayout-tools carrying the ESD clamp census fix, so `4.analog` grades met (`2AMLogic/klayout-tools#9814`) | #128, then #29 |
 | 45-corner fleet verification | Adopt or drop the HBT RX converter candidate | #374, PR #372, #251 |
 | Next item-9 re-attestation | Migrate the six-deck TX corner workaround | #263 |
@@ -154,8 +162,9 @@ build; a snapshot of a moving tracker decays in hours. The live queues are
    corner to be closed (or re-scoped) under the B1 ruling on #253?
 3. Under B1 the RX converter moves to the 625 MHz word boundary. Is the 5 Gb/s
    converter work (#251, PR #372, #374) still wanted, or superseded?
-4. Who owns clearing the 13 DRC markers on the routed analog top (item 3
-   analog)? No open issue tracks them.
-5. No sibling is a complete clock provider (validation-plan G6). Is the next
-   step to file the requirement on a named sibling, or to stay at "no provider"
-   until T1?
+4. Who owns clearing the 21 DRC markers on the routed analog top under the
+   pinned 0.10.0 deck (item 3 analog)? The archived 0.9.0 report counts 13
+   on the same layout. [Deck comparison](layout/README.md#drc-t1-item-3-26)
+5. When should we file the drafted four-phase and jitter requirements with
+   `sg13g2-lc-pll` for validation-plan G6? Swing and load are already tracked
+   in VCO #319, PLL #312 and LC PLL #206. [Draft clock request](spec/clock-requirement.md#requirement-to-file-on-the-closest-sibling-sg13g2-lc-pll) · [Sibling issues in DR-015](spec/decisions/DR-015-mux-clock-swing.md)
