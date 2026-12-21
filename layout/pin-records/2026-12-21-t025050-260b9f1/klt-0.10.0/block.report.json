@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "generator": "bjt_array",
+ "cell_name": "probe_Q",
+ "gds_path": "./klt-0.10.0/q.gds",
+ "pdk": {
+  "name": "ihp-sg13g2",
+  "variant": "ihp-sg13g2",
+  "version": null
+ },
+ "dbu_um": 0.001,
+ "bbox_um": {
+  "x0": 0.0,
+  "y0": 0.0,
+  "x1": 15.4,
+  "y1": 7.11
+ },
+ "subcell_naming_scheme": "pdk-cell-v1",
+ "device_count": 2,
+ "ports": [
+  {
+   "name": "Q1_E",
+   "net": null,
+   "layer": {
+    "layer": 8,
+    "datatype": 0,
+    "name": null
+   },
+   "x_um": 3.35,
+   "y_um": 3.325,
+   "width_um": 0.16,
+   "direction_deg": 90
+  },
+  {
+   "name": "Q1_B",
+   "net": null,
+   "layer": {
+    "layer": 8,
+    "datatype": 0,
+    "name": null
+   },
+   "x_um": 3.355,
+   "y_um": 2.19,
+   "width_um": 0.16,
+   "direction_deg": 90
+  },
+  {
+   "name": "Q1_C",
+   "net": null,
+   "layer": {
+    "layer": 8,
+    "datatype": 0,
+    "name": null
+   },
+   "x_um": 3.355,
+   "y_um": 4.46,
+   "width_um": 0.16,
+   "direction_deg": 90
+  },
+  {
+   "name": "Q2_E",
+   "net": null,
+   "layer": {
+    "layer": 8,
+    "datatype": 0,
+    "name": null
+   },
+   "x_um": 12.049999999999999,
+   "y_um": 3.325,
+   "width_um": 0.16,
+   "direction_deg": 90
+  },
+  {
+   "name": "Q2_B",
+   "net": null,
+   "layer": {
+    "layer": 8,
+    "datatype": 0,
+    "name": null
+   },
+   "x_um": 12.055,
+   "y_um": 2.19,
+   "width_um": 0.16,
+   "direction_deg": 90
+  },
+  {
+   "name": "Q2_C",
+   "net": null,
+   "layer": {
+    "layer": 8,
+    "datatype": 0,
+    "name": null
+   },
+   "x_um": 12.055,
+   "y_um": 4.46,
+   "width_um": 0.16,
+   "direction_deg": 90
+  }
+ ],
+ "navigable_regions": [],
+ "drc_hints": {
+  "min_spacing_um": 2.0,
+  "matched_group_id": "bjt_array:1x2:npn13G2",
+  "snapped_to_grid": false,
+  "notes": [
+   "sg13g2 HBT: 2 instance(s) of the PDK cell 'npn13G2' read from $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds; params emitter_um, topology, dummy, add_collector_ring do not apply to the PDK-authored HBT and are ignored (no ring, dummies or common-centroid pairing is drawn)",
+   "extraction/LVS recognition of npn13G2 is not claimed by this generator (tracked by #4397)"
+  ]
+ },
+ "warnings": [],
+ "hbt": {
+  "flavor": "npn13G2",
+  "cell": "npn13G2",
+  "source_gds": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds",
+  "count": 2
+ },
+ "provenance": {
+  "klt_version": "0.10.0",
+  "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+  "klt_reinstall_spec": "klayout-tools==0.10.0",
+  "klayout_version": "0.30.14",
+  "pdk": {
+   "name": "ihp-sg13g2",
+   "source": "PDK_ROOT environment variable",
+   "version": null,
+   "ambiguous_sources": [
+    "search root: ~/share/pdk"
+   ],
+   "install": null,
+   "store_layout": "flat"
+  },
+  "deck": null,
+  "input": null
+ }
+}

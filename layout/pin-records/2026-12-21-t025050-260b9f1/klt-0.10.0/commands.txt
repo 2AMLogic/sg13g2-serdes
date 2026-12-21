@@ -1,0 +1,4 @@
+klt --version
+klt gen bjt_array --pdk ihp-sg13g2 --params {"flavor": "npn13G2", "rows": 1, "cols": 2} --cell-name probe_Q -o ./q.gds --format json
+klt gen-compose ./compose.request.json --format json
+klt drc drc.request.json --format json   (cwd .)

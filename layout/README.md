@@ -147,11 +147,15 @@
   one planned metal2 leg per terminal (C, E, B), in two modes: `plain` (the
   block's own Metal1 ports) and `stubs` (generator-drawn Metal1 extensions on
   the C and B pads and a port on the emitter's own Metal2 bar). Outcome
-  (2026-12-05, `records/2026-12-05-f99fd49`): `plain` — the C and B legs are
-  rejected against the emitter's Metal2 bar (`metal2.space.1`) and the E leg
-  drops a via into the foundry cell's via array (8 `via1.space.1` markers);
-  `stubs` — all three legs drawn, `klt drc --deck sg13g2` `clean`. So
-  HBT-terminal nets are routable at the pin from an explicit plan (the
+  (2026-12-05, `records/2026-12-05-f99fd49`, klt 0.9.0): `plain` — the C and
+  B legs are rejected against the emitter's Metal2 bar (`metal2.space.1`) and
+  the E leg drops a via into the foundry cell's via array (8 `via1.space.1`
+  markers); `stubs` — all three legs drawn, `klt drc --deck sg13g2` `clean`.
+  At the pinned klt 0.10.0 (`records/2026-12-21-t025315-260b9f1`) the E leg is
+  rejected too (`via1.space.1` against the block's own via cuts, the
+  via-crowding check of upstream PR #5399), so `plain` draws nothing and is
+  `clean`; `stubs` is unchanged. So HBT-terminal nets are routable at the pin
+  from an explicit plan (the
   "HBT terminals" step of the recipe below). `regen.sh` re-runs both modes into
   a new dated, append-only `records/<date>-t<HHMMSS>-<sha>/`
   (`summary.json` digests the legs, the DRC verdicts and the provenance); it
@@ -266,13 +270,18 @@ The recipe for the next cell (what worked, in order):
    with gen-compose `orientation: mirror_y` (as `ffe_en` does) and the two
    gate pads face each other, one straight vertical
    (`layout_common.composed_pin` and `bbox_um` take the block's orientation).
-2. **HBT terminals** (`layout/analog/hbt-landing/records/2026-12-05-f99fd49`):
-   the `npn13G2` block's three ports are 0.16 um Metal1 pads in one column,
-   and the emitter's own Metal2 bar sits 0.24 um from the C pad and 0.235 um
-   from the B pad. At the pin a planned metal2 leg onto C or B is rejected
-   (`metal2.space.1` against the block's own geometry) and the leg onto E is
-   drawn as a via drop inside the foundry cell's via array (8 `via1.space.1`
-   markers). What works: before composition, extend the C and B pads with a
+2. **HBT terminals** (`layout/analog/hbt-landing/records/2026-12-05-f99fd49`,
+   klt 0.9.0; re-read at the pin in
+   `records/2026-12-21-t025315-260b9f1`): the `npn13G2` block's three ports
+   are 0.16 um Metal1 pads in one column, and the emitter's own Metal2 bar
+   sits 0.24 um from the C pad and 0.235 um from the B pad. A planned metal2
+   leg onto C or B is rejected at both klt versions (`metal2.space.1` against
+   the block's own geometry); the leg onto E was drawn at 0.9.0 as a via drop
+   inside the foundry cell's via array (8 `via1.space.1` markers) and is
+   rejected at the pinned 0.10.0 (`via1.space.1` against the block's own via
+   cuts, 18 nm away -- the via-crowding check of upstream PR #5399, verified
+   at the pin in `pin-records/2026-12-21-t025050-260b9f1`). What works:
+   before composition, extend the C and B pads with a
    Metal1 stub (0.40 um tall, so a 0.19 um via keeps its enclosure) to a port
    clear of the bar, and declare the emitter port on the bar's own Metal2;
    all three legs then draw and the deck is `clean`. For a cell, use
@@ -357,7 +366,7 @@ The table is partition-level only (the digital and analog-top GDS): per-cell rep
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).
-2. `gen-compose` routing dropped via1/metal1 stubs inside the `npn13G2` cell's own via array, 15 nm from existing vias (826 `metal1/metal2/via1.space.1` markers, attributed to the foundry cell as `source_cell`). The same cells unrouted, and a single HBT device alone, are clean. Gap filed at `2AMLogic/klayout-tools#5398`, which closed as completed 2026-11-12 via upstream PR #5399 — first released in `v0.9.2` and in this repo's pin since #425 (0.10.0). At 0.10.0 none of the current route plans triggers that rejection ([pin record](pin-records/2026-12-15-t184800-4d8b847/record.md)); #194 tracks its verification. The underlying routing gap remains open (`klayout-tools#1962`, as of 2026-11-15). This corrects the earlier "possible deck false positive" reading (`klayout-tools#5386`, closed with the cause unverified, measured 0 markers on bare foundry cells).
+2. `gen-compose` routing dropped via1/metal1 stubs inside the `npn13G2` cell's own via array, 15 nm from existing vias (826 `metal1/metal2/via1.space.1` markers, attributed to the foundry cell as `source_cell`). The same cells unrouted, and a single HBT device alone, are clean. Gap filed at `2AMLogic/klayout-tools#5398`, which closed as completed 2026-11-12 via upstream PR #5399 — first released in `v0.9.2` and in this repo's pin since #425 (0.10.0). At 0.10.0 none of the current route plans triggers that rejection ([pin record](pin-records/2026-12-15-t184800-4d8b847/record.md)). The rejection itself is verified at the pin (#194, [pin record](pin-records/2026-12-21-t025050-260b9f1/record.md)): on upstream #5399's minimal case, a 1 x 2 `npn13G2` block with `Q1_E`–`Q2_E` routed on metal2 and the same block GDS at both klt versions, klt 0.9.0 reports the net `routed` and the composed cell carries 16 `via1.space.1` markers from two drawn via1 drops inside the foundry via arrays, while klt 0.10.0 (tag `v0.10.0`, `9152898a2cde`, which contains fix commit `70b93f22`) lists the net in `unrouted_nets` with the `via1.space.1` via-cut reason and leaves the composed cell `clean`; this repository's own `plain` landing probe reads the same way at the pin ([re-run](analog/hbt-landing/records/2026-12-21-t025315-260b9f1/record.md)). The underlying routing gap remains open (`klayout-tools#1962`, as of 2026-11-15). This corrects the earlier "possible deck false positive" reading (`klayout-tools#5386`, closed with the cause unverified, measured 0 markers on bare foundry cells).
 
 **Negative control.** The [November placed-only record's control](analog/top/records/2026-11-12-0193777/drc-negative-control.json) ran the same deck on the preceding analog top. It detected all 830 violations (`gatpoly.space.1`, `metal1.space.1`, `metal2.space.1`, `via1.space.1`).
 
