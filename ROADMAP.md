@@ -75,14 +75,21 @@ pad cell (DR-012, DR-013). Both review-key directories are installed
 In progress on the tracker; each entry names its issue and PR so it can be
 checked instead of trusted.
 
-1. **TX mux under the R3 ceiling** — #249, PR #426 (approved, held for
-   ratification by merge); the 0.300 Vpp case is #338.
+1. **TX mux under the R3 ceiling** — #249, PR #426 (#338 covers 0.300 Vpp).
+   The corrected mux clears R3 by 4.5 mV at the worst sampled point. Both
+   designs miss the ±30 mV switching thresholds at −40 °C and 27 °C
+   (`ss_wcs`, 1.08 V). The operator held ratification until a redesign meets
+   those thresholds or DR-005 explicitly limits its claim to the catalog tier.
+   [December 19 ruling on #426](https://github.com/2AMLogic/sg13g2-serdes/pull/426#issuecomment-7877901500)
 2. **RX R3 margins under resistor mismatch** — #349, PR #424; the latch
    failure it records needs a design disposition, #429.
 3. **Record the B1 boundary in the spec** — #253, PR #346 (changes requested):
    ratify DR-008 decision 1 and reconcile DR-001.
-4. **R9 `rppd` tolerance source and RX termination record** — #240, PR #247
-   (changes requested, conflicting). #301, #302 and #345 wait on it.
+4. **R9 `rppd` tolerance source and RX termination record** — #240 (G1).
+   The operator kept PR #247 parked. Beyond the merge conflict, G1 needs new
+   Monte Carlo runs with a deterministic negative control, an account of contact
+   sensitivity, and Erratum 5 using the derived 0.53 Ω `MATRPPD` bound.
+   #301, #302 and #345 wait on it. [December 19 ruling on #247](https://github.com/2AMLogic/sg13g2-serdes/pull/247#issuecomment-7870072164)
 5. **TX clock-swing decks and freshness** — #308, PR #315 (operator-held);
    #320 follows it.
 6. **TX pad swing against R4 at 1.08 V** — resume PR #288 on a fleet worker.
@@ -130,7 +137,7 @@ checked instead of trusted.
 | Waiting on | What | Where |
 |---|---|---|
 | Operator | Ratify the target spec; the proposal PR is operator-held | #2, #44, PR #47 |
-| Operator | Merge decision on the TX deck freshness axis | PR #315, then #320 |
+| Operator | Post or authorize the correction to **0.400 Vpp per loaded 5 GHz clock input** on VCO #319, PLL #312 and LC PLL #206. Link the replies on #315. The EE review still requests changes on the nominal-resistor R3 violation, minimum loaded-pin slew, and how increasing mux swing reduces R3 headroom. | PR #315 ([operator handoff](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7497956734), [EE review](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7513036793)), then #320 |
 | Operator | Manual acceptance check on a provisioned host | #180 |
 | Fleet worker with `batch-runner-submit` | Run the corrected R4 sweep on the existing, blocked PR | #286, PR #288 |
 | Fleet worker with `batch-runner-submit` | Run the mux control and candidate across 45 corners each | #336 |
