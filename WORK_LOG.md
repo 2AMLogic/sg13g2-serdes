@@ -10,6 +10,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-22
 
+- **PR #447**: feat(layout): add analog ERC supply evidence for T1 item 11
+- **Issue #29** (closed): T1 item 11 (power delivery, analog): ERC evidence for the CML supplies
 - **PR #444**: chore: bump klt_signoff_install to 0.10.9 so analog LVS grades met
 - **Issue #128** (closed): T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition
 
