@@ -11,6 +11,17 @@
   them means a new `scripts/pnr-regen.sh` record, a `klt drc` beside it and a
   new `scripts/lvs-regen.sh` record, then re-pinning these three by hand
   (`scripts/check-ci.sh --regen` does not touch them).
+  Evidence `11.digital` and `11.analog` are the T1 item 11 power-delivery
+  citations, one list per partition: the newest `klt erc` supply report
+  (`layout/digital/erc-records/`, `layout/analog/top/erc-records/`) beside
+  the LVS evidence that carries the supplies. The analog report grades the
+  GDS `layout/analog/top/lvs/top.request.json` names, the same layout
+  `4.analog` grades, and cites `evidence/item4.analog.json`; the digital list
+  adds the place-and-route report for its `power.pdn` fields. Refreshing them
+  means a new `scripts/erc-regen.sh [digital|analog]` record and re-pinning
+  the ERC entry by hand with the report's `provenance.input.content_hash`
+  (`scripts/check-ci.sh --regen` does not touch them); `scripts/check-ci.sh
+  fresh` fails when a citation or its record is stale.
 - `design-evidence-tiers.md` — vendored verbatim from
   `2AMLogic/klayout-tools` `docs/design-evidence-tiers.md` at tag `v0.10.9`,
   commit `af4268097dde4c1abbd3bc862dd3fa95b6c5e952`
@@ -37,4 +48,9 @@ regenerates the verdict, which is graded from those pins. Item 1 re-attestation
 runs the netlist and synthesis freshness commands `design/inventory.item1.json`
 declares, so `--regen` needs a provisioned tree (`scripts/setup-env.sh`, then
 `source scripts/env.sh`); `scripts/check-ci.sh signoff` does not — it carries
-those `local_only` results from the committed envelope.
+those `local_only` results from the committed envelope. Without a provisioned
+tree, re-attest item 10 alone (`klt signoff --attest 10 --inventory
+manifests/evidence/item10.inventory.json -o manifests/evidence/item10.json`),
+pin it from the new envelope's `provenance.input.content_hash`, and regenerate
+the verdict with `klt signoff` at `klt_signoff_install`; items 1 and 9 need
+re-attestation only when their own inputs change.

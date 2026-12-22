@@ -12,7 +12,7 @@
     },
     "10": {
       "file": "manifests/evidence/item10.json",
-      "content_hash": "sha256:bb71c789b2ac4d5b4be9619c06add7c5b6608f16d1617cb4f31abb6d9da732b8"
+      "content_hash": "sha256:0d4e79179dd7997aa16aec56222588bc3d513822847008f9473aff33ff1d5a2b"
     },
     "2.digital": {
       "file": "manifests/evidence/item2.json",
@@ -50,6 +50,16 @@
       {
         "file": "manifests/evidence/item4.json",
         "content_hash": "sha256:bc0a6b1196bd04928f311065d97ce7a9e0839de9aa07b13430414a24a323dda8"
+      }
+    ],
+    "11.analog": [
+      {
+        "file": "layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/erc.report.json",
+        "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+      },
+      {
+        "file": "manifests/evidence/item4.analog.json",
+        "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
       }
     ]
   },
