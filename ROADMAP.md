@@ -9,7 +9,7 @@ and from there up the README's maturity ladder to a shuttle seat and measured
 silicon. 10 Gb/s is the target; 5 Gb/s is the fallback and 12.5 Gb/s a stretch
 that does not drive architecture.
 
-Status as of 2026-12-21, `main` @ `5e86e89`. This file orders the work. The
+Status as of 2026-12-22, `main` @ `3db1913`. This file orders the work. The
 evidence of record is `manifests/sg13g2-serdes.signoff.json`, the append-only
 records under `sim/` and `layout/`, and the decision records in
 [`spec/decisions/`](spec/decisions/); where this page and a record disagree,
@@ -24,14 +24,14 @@ into one top-level block ([README](README.md)).
 
 Position on the T1 checklist (`manifests/design-evidence-tiers.md`, tracker #5),
 read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
-(klt 0.10.0, kept current by CI): **11 of 22 items met**.
+(klt 0.10.9, kept current by CI): **12 of 22 items met**.
 
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
 | 1 Design sources | met | met | `manifests/evidence/item1.json` |
 | 2 Layout | met | met | `layout/analog/top/records/2026-12-11-t120604-6820176/`, `layout/digital/records/2026-12-07-be57ca9/` |
 | 3 DRC clean | unmet | met | The [routed analog DRC report](layout/analog/top/records/2026-12-11-t120604-6820176/drc.json) records 13 markers. The digital report is clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
-| 4 LVS clean | unmet | met | digital: `manifests/evidence/item4.json`; analog: the strict comparison matches, the grader at the pin does not accept it yet (#128) |
+| 4 LVS clean | met | met | `manifests/evidence/item4.json` (digital), `manifests/evidence/item4.analog.json` (analog, #128) |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
 | 7 Post-layout verification | unmet | unmet | not started |
@@ -47,10 +47,12 @@ Qualifications the table does not show:
   spacing and one Metal3 spacing marker, and gains eight more under the 0.10.0
   deck ([layout/README.md](layout/README.md#drc-t1-item-3-26)). No open issue
   owns clearing them.
-- **Analog LVS matches but is not graded met.** The strict foundry comparison
+- **Analog LVS `met` rests on the foundry runset.** The strict comparison
   pairs 259/259 devices, 177/177 nets and 37/37 pins
-  (`manifests/evidence/item4.analog.json`); the signoff record reads
-  `runset_unrecognised_device` at the pinned grader (#128).
+  (`manifests/evidence/item4.analog.json`) and is graded `met` at klt 0.10.9
+  (#128). The runset discloses 35 classes the design does not instantiate,
+  and the report's `power_connectivity` is `unchecked`: that half of item 4
+  was not asked on this engine.
 - **Post-route timing is open at one corner.** The 2026-12-07 record meets
   setup in five of six corners at the 1.6 ns word clock and misses at slow
   1.08 V, 125 C by 0.714 ns (385 endpoints); hold is met in all six
@@ -102,8 +104,8 @@ checked instead of trusted.
   The operator kept the bound (DR-015). Run the two archived 45-corner sweeps
   and compare the 6 µm candidate with the 8 µm control before deciding
   whether to adopt it.
-- **Grade analog LVS met**, then **analog power delivery**: #128, then the
-  analog half of #29.
+- **Analog power delivery**: the analog half of #29. Analog LVS graded `met`
+  in #128.
 - **Implement the B1 stages** once PR #346 lands: the CML divider chain and
   serializer/deserializer stages S1 to S3, the TX word-data converter, and the
   RX rework to convert at the word boundary
@@ -141,7 +143,6 @@ checked instead of trusted.
 | Operator | Manual acceptance check on a provisioned host | #180 |
 | Fleet worker with `batch-runner-submit` | Run the corrected R4 sweep on the existing, blocked PR | #286, PR #288 |
 | Fleet worker with `batch-runner-submit` | Run the mux control and candidate across 45 corners each | #336 |
-| Upstream tool | A published klayout-tools carrying the ESD clamp census fix, so `4.analog` grades met (`2AMLogic/klayout-tools#9814`) | #128, then #29 |
 | 45-corner fleet verification | Adopt or drop the HBT RX converter candidate | #374, PR #372, #251 |
 | Next item-9 re-attestation | Migrate the six-deck TX corner workaround | #263 |
 | PR #247 | `rppd` bench corrections | #301, #302, #345 |

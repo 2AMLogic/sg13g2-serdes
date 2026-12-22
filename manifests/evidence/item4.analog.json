@@ -334,7 +334,17 @@
       "DIODEVDD_2KV": 4,
       "DIODEVSS_2KV": 4
     },
-    "reference_source": null
+    "reference_source": {
+      "CAP_CMIM": 5,
+      "DIODEVDD_2KV": 4,
+      "DIODEVSS_2KV": 4,
+      "NPN13G2": 56,
+      "RPPD": 15,
+      "RSIL": 49,
+      "SG13_LV_NMOS": 22,
+      "SG13_LV_PMOS": 14
+    },
+    "reference_source_subcircuits": {}
   },
   "sg13g2_passive_pairing": {
     "status": "all_devices_paired",
@@ -361,6 +371,7 @@
       "matched": 37
     }
   },
+  "warnings": [],
   "device_classes": [
     "cap_cmim",
     "dantenna",
@@ -413,13 +424,20 @@
     "netgen_binary": null,
     "layout_sha256": "fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
     "reference_sha256": "af9566a22edf819ae590784e91295b01d1a2e2dc1977d0ce3196cee65a39f751",
+    "reference_netlist_closure": [
+      {
+        "path": "layout/analog/top/lvs/serdes_analog_top.cir",
+        "scope": "repo",
+        "sha256": "af9566a22edf819ae590784e91295b01d1a2e2dc1977d0ce3196cee65a39f751"
+      }
+    ],
     "extracted_netlist": null
   },
   "provenance": {
-    "klt_version": "0.10.0",
-    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
-    "klt_reinstall_spec": "klayout-tools==0.10.0",
-    "klayout_version": "0.30.14",
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.12",
     "pdk": null,
     "deck": {
       "name": "sg13g2.lvs",
@@ -430,6 +448,7 @@
       "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
       "role": "layout"
     },
+    "klayout_module_version": "0.30.14",
     "runset": {
       "deck_file": "../../../../.cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
       "deck_vars": {
