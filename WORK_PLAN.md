@@ -3,12 +3,11 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-21T03:14:05Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T03:59:26Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#424**: test(sim): record the per-resistor Monte Carlo R3 margins *(held: champion ratification hold)*
 - **#426**: fix(tx): bypass the mux load return so both collectors stay under R3 *(held: champion ratification hold)*
 
 ## Very Important
@@ -21,9 +20,12 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 `loom:important`; taken before unlabelled work.
 
+- **#29**: T1 item 11 (power delivery): klt erc supply specs for the CML, digital and IO rails *(held)*
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(held)*
-- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition *(held)*
+- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
+- **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V
+- **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(held)*
 - **#429**: rx: the latch collector misses R3 at hbt_bcs/1.320 V/125 C on the drawn PDK resistors (3 of 100 samples, mean+3sigma 1.32128 V) *(held)*
 
@@ -43,26 +45,23 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#194**: Verify gen-compose via-crowding rejection at the fleet-compatible klt pin
+- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
 - **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads
-- **#427**: layout: gen_tx_core.py at klt 0.10.0 composes mux2to1_cml with 2 metal2.space.1 markers
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
 - **#372**: fix(rx): restore latch-driven CMOS levels at 28 of 45 simulated corners *(held)*
-- **#437**: test(layout): verify gen-compose via-crowding rejection at klt 0.10.0
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#424**: test(sim): record the per-resistor Monte Carlo R3 margins *(held: champion ratification hold)*
 - **#426**: fix(tx): bypass the mux load return so both collectors stay under R3 — closes #249 *(held: champion ratification hold)*
 
 ## Proposed
@@ -71,9 +70,8 @@ Issues carrying `loom:curated`.
 
 - **#2**: Draft and ratify the target spec *(curated)* *(held)*
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(curated)* *(held)*
-- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition *(curated)* *(held)*
+- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition *(curated)*
 - **#180**: Remove scripts/klt-pin.env: derive the klt version from layout/toolchain.json in check-ci.sh *(curated)* *(held)*
-- **#194**: Verify gen-compose via-crowding rejection at the fleet-compatible klt pin *(curated)*
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window *(curated)*
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply *(curated)*
 - **#251**: rx: lvl_cml2cmos gives no valid CMOS level inside the first-look window at 43 of 45 corners (schematic, latch-driven) *(curated)* *(held)*
@@ -83,7 +81,6 @@ Issues carrying `loom:curated`.
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
 - **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads *(curated)*
-- **#427**: layout: gen_tx_core.py at klt 0.10.0 composes mux2to1_cml with 2 metal2.space.1 markers *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -97,15 +94,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 1 |
 | Very important | 1 |
-| Important | 5 |
+| Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 7 |
-| Held, no other bucket | 9 |
-| PRs awaiting review | 2 |
-| Approved PRs awaiting merge | 2 |
-| Curated | 15 |
+| In Progress (`loom:building`) | 6 |
+| Held, no other bucket | 8 |
+| PRs awaiting review | 1 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 13 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
