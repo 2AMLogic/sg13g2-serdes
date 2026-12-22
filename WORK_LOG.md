@@ -10,6 +10,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-21
 
+- **PR #442**: docs: refresh the roadmap to 2026-12-21
+- **PR #441**: refactor(sim): share the RX and TX MOS corner grid in mos_corners
+- **PR #437**: test(layout): verify gen-compose via-crowding rejection at klt 0.10.0
+- **PR #439**: fix(layout): clear the mux metal2 notch and re-record TX at klt 0.10.0
+- **Issue #440** (closed): Share the RX and TX MOS PVT process grid and model preload definitions
+- **Issue #194** (closed): Verify gen-compose via-crowding rejection at the fleet-compatible klt pin
+- **Issue #427** (closed): layout: gen_tx_core.py at klt 0.10.0 composes mux2to1_cml with 2 metal2.space.1 markers
 - **Issue #425** (closed): klt_install 0.9.0 is refused by the batch fleet runner (now 0.10.0): every batch submit fails batch_runner_version_mismatch
 - **Issue #220** (closed): Root-cause the double record reservation seen on the 2-core CI runner (PR #216 hardened it without reproducing it)
 - **Issue #411** (closed): RX resistor checker fails on assembled GDS at the first CTLE resistor
@@ -454,8 +461,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #34**: feat(rx): record the HBT PVT sizing grid for the RX path
 - **PR #30**: feat: add CMOS digital-partition RTL, benches and committed gate-level netlist
 - **Issue #22** (closed): T1 item 1 (design sources, analog): RX termination, CTLE, four CML sampling latches and 5 GHz clock path
-
-### 2026-10-22
-
-- **Issue #14** (closed): Remove unused sim harness import from reuse.lock.json and setup-env.sh
 
