@@ -8,6 +8,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-22
+
+- **PR #444**: chore: bump klt_signoff_install to 0.10.9 so analog LVS grades met
+- **Issue #128** (closed): T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition
+
 ### 2026-12-21
 
 - **PR #442**: docs: refresh the roadmap to 2026-12-21
