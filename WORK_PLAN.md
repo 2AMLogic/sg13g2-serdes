@@ -3,7 +3,7 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T03:59:26Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T05:14:37Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -20,9 +20,8 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 `loom:important`; taken before unlabelled work.
 
-- **#29**: T1 item 11 (power delivery): klt erc supply specs for the CML, digital and IO rails *(held)*
+- **#29**: T1 item 11 (power delivery, analog): ERC evidence for the CML supplies
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(held)*
-- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
 - **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(held)*
@@ -45,7 +44,6 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
@@ -69,8 +67,8 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 Issues carrying `loom:curated`.
 
 - **#2**: Draft and ratify the target spec *(curated)* *(held)*
+- **#29**: T1 item 11 (power delivery, analog): ERC evidence for the CML supplies *(curated)*
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(curated)* *(held)*
-- **#128**: T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition *(curated)*
 - **#180**: Remove scripts/klt-pin.env: derive the klt version from layout/toolchain.json in check-ci.sh *(curated)* *(held)*
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window *(curated)*
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply *(curated)*
@@ -96,9 +94,9 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 1 |
 | Very important | 1 |
-| Important | 8 |
+| Important | 7 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 6 |
+| In Progress (`loom:building`) | 5 |
 | Held, no other bucket | 8 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
