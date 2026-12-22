@@ -24,7 +24,7 @@ into one top-level block ([README](README.md)).
 
 Position on the T1 checklist (`manifests/design-evidence-tiers.md`, tracker #5),
 read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
-(klt 0.10.9, kept current by CI): **12 of 22 items met**.
+(klt 0.10.9, kept current by CI): **13 of 22 items met**.
 
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
@@ -38,7 +38,7 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins `verification/testbench-inventory.json` |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
-| 11 Power delivery | unmet | met | digital: `layout/digital/erc-records/2026-12-15-t190534-4d8b847/`; analog: #29 |
+| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-15-t190534-4d8b847/`; analog: `layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/` (#29) |
 
 Qualifications the table does not show:
 
@@ -53,6 +53,12 @@ Qualifications the table does not show:
   (#128). The runset discloses 35 classes the design does not instantiate,
   and the report's `power_connectivity` is `unchecked`: that half of item 4
   was not asked on this engine.
+- **Analog item 11 is the structural half on one layout.** The ERC supply
+  record (`layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/`) grades
+  the GDS the analog LVS request names, with `vdd` and `vss` resolved through
+  the child cells' supply labels as well as the top's ports. It declares no
+  `nets[].roles`, so a severed unlabelled rail is not measured, and no
+  IR-drop or EM analysis exists (not yet a T1 item).
 - **Post-route timing is open at one corner.** The 2026-12-07 record meets
   setup in five of six corners at the 1.6 ns word clock and misses at slow
   1.08 V, 125 C by 0.714 ns (385 endpoints); hold is met in all six
@@ -104,8 +110,6 @@ checked instead of trusted.
   The operator kept the bound (DR-015). Run the two archived 45-corner sweeps
   and compare the 6 µm candidate with the 8 µm control before deciding
   whether to adopt it.
-- **Analog power delivery**: the analog half of #29. Analog LVS graded `met`
-  in #128.
 - **Implement the B1 stages** once PR #346 lands: the CML divider chain and
   serializer/deserializer stages S1 to S3, the TX word-data converter, and the
   RX rework to convert at the word boundary

@@ -202,6 +202,9 @@ check_harness() {
   echo "harness: scripts/test-analog-top-drc-fresh.sh"
   bash scripts/test-analog-top-drc-fresh.sh || {
     echo "::error file=scripts/test-analog-top-drc-fresh.sh::analog DRC freshness control failed" >&2; return 1; }
+  echo "harness: scripts/test-analog-erc-fresh.sh"
+  bash scripts/test-analog-erc-fresh.sh || {
+    echo "::error file=scripts/test-analog-erc-fresh.sh::analog ERC freshness control failed" >&2; return 1; }
   echo "harness: scripts/test-roadmap-t1-fresh.sh"
   bash scripts/test-roadmap-t1-fresh.sh || {
     echo "::error file=scripts/test-roadmap-t1-fresh.sh::roadmap T1 freshness control failed" >&2; return 1; }
@@ -213,7 +216,7 @@ check_harness() {
 }
 
 # check_fresh -- the committed evidence records still describe the committed
-# artifacts they name, on thirteen axes that need only jq, sha256sum, cmp and
+# artifacts they name, on fourteen axes that need only jq, sha256sum, cmp and
 # python3 (no klt, no openroad, no yosys, nothing under PDK_ROOT):
 #   1. rtl/synth/<top>.synth.json .netlist_sha256 == sha256sum of the committed
 #      gate-level netlist (the want/got block check-synth-fresh.sh runs behind
@@ -259,6 +262,11 @@ check_harness() {
 #  12. the ROADMAP T1 table matches the committed signoff record.
 #  13. the tracked 2.analog layout attestation identifies the newest analog
 #      top GDS by path and SHA-256, and the manifest pins that same hash.
+#  14. 11.analog cites the newest clean analog ERC report. Its GDS path and
+#      hash match the GDS the analog LVS request names (the newest analog top
+#      record, per axis 10), so both halves of item 11 grade one layout, and
+#      its spec hash matches both layout/erc/analog.erc.json and the archived
+#      copy that signoff reads.
 # This is the PDK-free subset of check-pnr-fresh.sh / check-lvs-fresh.sh /
 # check-erc-fresh.sh; they stay the full local gates (the liberty/deck axis
 # hashes a file under PDK_ROOT and remains local-only; the ERC local gate
@@ -269,9 +277,9 @@ check_harness() {
 # Newest-record selection uses git ls-files (committed state, not worktree
 # residue) rather than klt-lib.sh's latest_record_dir, which reads the
 # worktree.
-# CHECK_FRESH_PNR_RECORD / CHECK_FRESH_LVS_RECORD / CHECK_FRESH_ERC_RECORD
-# override the newest-record selection for negative testing only; CI never
-# sets them.
+# CHECK_FRESH_PNR_RECORD / CHECK_FRESH_LVS_RECORD / CHECK_FRESH_ERC_RECORD /
+# CHECK_FRESH_ANALOG_ERC_RECORD override the newest-record selection for
+# negative testing only; CI never sets them.
 #
 # fresh_sim_decks -- axis 5 of check_fresh (issue #204): the committed sim
 # decks and `klt sim` requests are generated artifacts -- sim/rx/{ctle_ac,
@@ -678,7 +686,7 @@ PY
 check_fresh() {
   local rc=0 top ok synth_report synth_netlist want got
   local prec prec_report rec_hash lrec lvs_report postroute layout_netlist ref_hash
-  local erec erc_report
+  local erec erc_report aerec aerc_report
   [ -f rtl/synth/request.json ] || { echo "::error file=rtl/synth/request.json::missing"; return 1; }
   top=$(jq -er '.hdl_toplevel' rtl/synth/request.json 2>/dev/null) \
     || { echo "::error file=rtl/synth/request.json::cannot read .hdl_toplevel"; return 1; }
@@ -831,12 +839,42 @@ check_fresh() {
     echo "::error file=layout/analog/top/records::fresh axes 10 and 13: 4.analog and 2.analog require a readable tracked serdes_analog_top.gds in the newest record"
     rc=1
   fi
+
+  # Axis 14: the analog ERC evidence cited by signoff is clean and current,
+  # and grades the GDS the analog LVS request names, so both halves of item
+  # 11 read one layout (erc_partition: the selection scripts/erc-regen.sh
+  # analog runs against).
+  if [ -n "${CHECK_FRESH_ANALOG_ERC_RECORD:-}" ]; then
+    aerec=$(CDPATH='' cd -- "$CHECK_FRESH_ANALOG_ERC_RECORD" && pwd) || return 1
+    aerec=${aerec#"$PWD"/}
+  else
+    aerec=$(git ls-files 'layout/analog/top/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
+  fi
+  aerc_report="$aerec/erc.report.json"
+  if [ -z "$aerec" ] || [ ! -f "$aerc_report" ]; then
+    echo "::error file=layout/analog/top/erc-records::no committed analog ERC record (run scripts/erc-regen.sh analog)"
+    return 1
+  fi
+  if ! erc_partition "$PWD" analog; then
+    echo "::error file=layout/analog/top/lvs/top.request.json::fresh axis 14: cannot read the analog LVS request that names the ERC layout"
+    rc=1
+  else
+    erc_check_inputs "$aerc_report" "$ERC_GDS" "$ERC_SPEC" "fresh axis 14" "the GDS the analog LVS request names" || rc=1
+  fi
+  if ! jq -e --arg file "$aerc_report" --slurpfile report "$aerc_report" '
+      .evidence["11.analog"] | map(select(.file | startswith("layout/analog/top/erc-records/"))) |
+      length == 1 and .[0].file == $file and
+      .[0].content_hash == $report[0].provenance.input.content_hash
+    ' "$MANIFEST" >/dev/null; then
+    echo "::error file=$MANIFEST::fresh axis 14: 11.analog must cite $aerc_report with its recorded input hash"
+    rc=1
+  fi
   fresh_roadmap_t1 || rc=1
 
   if [ "$rc" = 0 ]; then
-    echo "fresh: 13 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec; sim decks match generators; analog cells, top LVS/DRC and layout attestation bound to newest records; ROADMAP T1 table matches signoff; worktree-path baseline verified)"
+    echo "fresh: 14 axis(es) verified (pnr=$prec lvs=$lrec erc=$erec analog-erc=$aerec; sim decks match generators; analog cells, top LVS/DRC and layout attestation bound to newest records; analog ERC bound to the LVS layout; ROADMAP T1 table matches signoff; worktree-path baseline verified)"
   else
-    echo "fresh: FAILED (pnr=$prec lvs=$lrec erc=$erec)" >&2
+    echo "fresh: FAILED (pnr=$prec lvs=$lrec erc=$erec analog-erc=$aerec)" >&2
   fi
   return $rc
 }

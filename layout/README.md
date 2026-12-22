@@ -36,10 +36,18 @@
     the newest place-and-route record into a new dated, append-only
     `erc-records/<date>-t<HHMMSS>-<sha>/`, with the spec copy it graded
     committed beside the report (the document `klt signoff` re-reads).
-    `scripts/check-erc-fresh.sh` is the `klt erc --check` freshness gate
-    (exit 3 = a newer place-and-route record or drifted inputs). Neither needs
+    `erc/analog.erc.json` is the analog counterpart (`11.analog`, #29):
+    `scripts/erc-regen.sh analog` runs the same flags against the GDS
+    `layout/analog/top/lvs/top.request.json` names, so the ERC and LVS halves
+    of the item grade one layout, into `layout/analog/top/erc-records/`. It
+    resolves the supplies through the child cells' `Metal*.label` pins as well
+    as the top's `Metal5.text` ports, and declares the PDK's own well-tie
+    form, which covers both the generated `nSD`-marked straps and the foundry
+    ESD diode tubs.
+    `scripts/check-erc-fresh.sh [digital|analog]` is the `klt erc --check`
+    freshness gate (exit 3 = a newer layout or drifted inputs). Neither needs
     the PDK or `openroad`; the PDK-free hash axes are mirrored in
-    `scripts/check-ci.sh`'s `fresh` mode. Analog supply ERC stays on #29.
+    `scripts/check-ci.sh`'s `fresh` mode.
 - `analog/rx/` — RX core analog cells (`ctle`, `latch_cml`, `clk_buf_quad`,
   `lvl_cml2cmos`), T1 item 2, Analog column (#112, part of #24).
   `gen_rx_cells.py` reads `design/rx/netlists/rx_top.spice`, builds each device
@@ -101,7 +109,10 @@
   against both SPICE hierarchies for opens and shorts. This is metal connectivity,
   not a DRC, LVS, extraction, capacitance or 5 GHz result. The `2.analog`
   attestation (`manifests/evidence/item2.analog-top.json`) is bound to the
-  newest record's stream.
+  newest record's stream. `lvs/` holds the strict foundry LVS comparison
+  (#128) and `erc-records/` the append-only `klt erc` supply records
+  (`11.analog`, #29); both are bound to the newest record's GDS by
+  `scripts/check-ci.sh fresh`.
 - `analog/tx/` — analog layout of the TX CML core cells (`bias`, `ffe_en`,
   `mux2to1_cml`, `predriver`, `driver_ffe`, `tx_lvl_cml2cmos`), T1 item 2,
   Analog column. `gen_tx_core.py` builds one GDS per subckt (cell name = subckt
