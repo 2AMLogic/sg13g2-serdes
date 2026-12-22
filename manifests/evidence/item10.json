@@ -73,14 +73,14 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:a6bb5564fb2974c19ec8597daf43456e0ae66f5bd1294e19d0cf64a86c1ad400"
+        "content_hash": "sha256:9cadcd61ba6a81eb7f7697127336ca6d54b117c47b2b73213db07b3ea6fec188"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/erc-fresh-lib.sh",
         "passed": true,
-        "content_hash": "sha256:ebe124d633cca1ab02d32a54191bbd562c6347c30e29c9f4bf22f6f3fa9a70f5"
+        "content_hash": "sha256:491488cfb4721101a0b7b87bb0c7cd8c4db87da8b2c8342ae1df4ae077ad44da"
       },
       {
         "check": "present",
@@ -129,7 +129,7 @@
         "role": "hygiene",
         "path": "scripts/test-analog-erc-fresh.sh",
         "passed": true,
-        "content_hash": "sha256:3c0c4ac7e3443e9c98c4b25f7ea16ac45d3d7c63e635a0c6088ec4cbfd0d3120"
+        "content_hash": "sha256:6cd4f78987aa81e2ad6949a7a82acfa5176987e05257df03cdea5d1fb0cd1238"
       },
       {
         "check": "present",

@@ -5,7 +5,7 @@
 #
 #   erc_partition <repo-root> <digital|analog>   sets ERC_SPEC ERC_RECORDS
 #                                                 ERC_GDS ERC_TOP
-#   erc_check_inputs <report> <gds> [spec] [tag] [gds-description]
+#   erc_check_inputs <report> <gds> <top> [spec] [tag] [gds-description]
 #   erc_check_hash <file> <expected> [prefix]
 #
 # erc_partition: a partition's inputs, each relative to <repo-root>.
@@ -36,7 +36,7 @@ erc_partition() {
       req="$root/layout/analog/top/lvs/top.request.json"
       ERC_SPEC=layout/erc/analog.erc.json
       ERC_RECORDS=layout/analog/top/erc-records
-      ERC_TOP="$(jq -r .layout.top "$req")" || return 1
+      ERC_TOP="$(jq -er '.layout.top | strings | select(length > 0)' "$req")" || return 1
       ERC_GDS="$(python3 -I - "$root" "$(dirname "$req")" "$(jq -r .layout.file "$req")" <<'PY'
 import os
 import sys
@@ -60,15 +60,13 @@ erc_check_hash() {
   fi
 }
 
-# erc_check_inputs <report> <gds> [spec] [tag] [gds-description] -- the report
-# is clean, graded <gds> and the canonical <spec> (default: the digital supply
-# spec), and both still hash to what it recorded, as does the archived spec
-# copy beside it. An optional <tag> prefixes every diagnostic ("fresh axis
-# 14"); <gds-description> names <gds> in the path diagnostic (default: the
-# newest routed GDS).
+# The clean report must grade <top> in <gds> using the canonical <spec>
+# (default: the digital supply spec). The GDS, spec and archived spec copy
+# must still match the recorded hashes. An optional <tag> prefixes every
+# diagnostic; <gds-description> names <gds> in the path diagnostic.
 erc_check_inputs() {
-  local report=$1 gds=$2 spec=${3:-layout/erc/digital.erc.json} pfx=${4:+$4: } desc=${5:-the newest routed GDS}
-  local gds_hash spec_hash
+  local report=$1 gds=$2 top=$3 spec=${4:-layout/erc/digital.erc.json} tag=${5:-} desc=${6:-the newest routed GDS}
+  local pfx=${tag:+$tag: } gds_hash spec_hash
   if ! jq -e '.erc_status == "clean"' "$report" >/dev/null; then
     echo "${pfx}ERC report $report must have erc_status clean" >&2
     return 1
@@ -77,13 +75,17 @@ erc_check_inputs() {
     echo "${pfx}ERC input drift: $report must name $desc at $gds" >&2
     return 3
   fi
+  if ! jq -e --arg top "$top" '.top == $top' "$report" >/dev/null; then
+    echo "${pfx}ERC input drift: $report must name top cell $top" >&2
+    return 3
+  fi
   if ! jq -e '.spec == "erc.spec.json"' "$report" >/dev/null; then
     echo "${pfx}ERC input drift: $report must name the archived erc.spec.json" >&2
     return 3
   fi
   gds_hash=$(jq -er '.provenance.input.content_hash' "$report") || return 1
   spec_hash=$(jq -er '.provenance.spec.content_hash' "$report") || return 1
-  erc_check_hash "$gds" "$gds_hash" "${4:-}" || return $?
-  erc_check_hash "$spec" "$spec_hash" "${4:-}" || return $?
-  erc_check_hash "${report%/*}/erc.spec.json" "$spec_hash" "${4:-}"
+  erc_check_hash "$gds" "$gds_hash" "$tag" || return $?
+  erc_check_hash "$spec" "$spec_hash" "$tag" || return $?
+  erc_check_hash "${report%/*}/erc.spec.json" "$spec_hash" "$tag"
 }

@@ -262,9 +262,9 @@ check_harness() {
 #  12. the ROADMAP T1 table matches the committed signoff record.
 #  13. the tracked 2.analog layout attestation identifies the newest analog
 #      top GDS by path and SHA-256, and the manifest pins that same hash.
-#  14. 11.analog cites the newest clean analog ERC report. Its GDS path and
-#      hash match the GDS the analog LVS request names (the newest analog top
-#      record, per axis 10), so both halves of item 11 grade one layout, and
+#  14. 11.analog cites the newest clean analog ERC report. Its top cell, GDS
+#      path and hash match the layout the analog LVS request names (the newest
+#      analog top record, per axis 10), so both halves of item 11 grade one layout, and
 #      its spec hash matches both layout/erc/analog.erc.json and the archived
 #      copy that signoff reads.
 # This is the PDK-free subset of check-pnr-fresh.sh / check-lvs-fresh.sh /
@@ -796,7 +796,7 @@ check_fresh() {
   erc_report="$erec/erc.report.json"
   [ -n "$erec" ] && [ -f "$erc_report" ] \
     || { echo "::error file=$erc_report::no committed ERC record (run scripts/erc-regen.sh)"; return 1; }
-  erc_check_inputs "$erc_report" "$prec/$top.gds" || rc=1
+  erc_check_inputs "$erc_report" "$prec/$top.gds" "$top" || rc=1
   if ! jq -e --arg file "$erc_report" --slurpfile report "$erc_report" '
       .evidence["11.digital"] | map(select(.file | startswith("layout/digital/erc-records/"))) |
       length == 1 and .[0].file == $file and
@@ -841,9 +841,7 @@ check_fresh() {
   fi
 
   # Axis 14: the analog ERC evidence cited by signoff is clean and current,
-  # and grades the GDS the analog LVS request names, so both halves of item
-  # 11 read one layout (erc_partition: the selection scripts/erc-regen.sh
-  # analog runs against).
+  # and grades the same GDS and top cell as the analog LVS request.
   if [ -n "${CHECK_FRESH_ANALOG_ERC_RECORD:-}" ]; then
     aerec=$(CDPATH='' cd -- "$CHECK_FRESH_ANALOG_ERC_RECORD" && pwd) || return 1
     aerec=${aerec#"$PWD"/}
@@ -859,7 +857,7 @@ check_fresh() {
     echo "::error file=layout/analog/top/lvs/top.request.json::fresh axis 14: cannot read the analog LVS request that names the ERC layout"
     rc=1
   else
-    erc_check_inputs "$aerc_report" "$ERC_GDS" "$ERC_SPEC" "fresh axis 14" "the GDS the analog LVS request names" || rc=1
+    erc_check_inputs "$aerc_report" "$ERC_GDS" "$ERC_TOP" "$ERC_SPEC" "fresh axis 14" "the GDS the analog LVS request names" || rc=1
   fi
   if ! jq -e --arg file "$aerc_report" --slurpfile report "$aerc_report" '
       .evidence["11.analog"] | map(select(.file | startswith("layout/analog/top/erc-records/"))) |

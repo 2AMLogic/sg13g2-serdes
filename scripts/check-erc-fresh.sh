@@ -6,12 +6,10 @@
 # digital: the newest layout/digital/erc-records/*/erc.report.json against the
 #          newest place-and-route record's GDS.
 # analog:  the newest layout/analog/top/erc-records/*/erc.report.json against
-#          the GDS layout/analog/top/lvs/top.request.json names, so the ERC
-#          record grades the layout the analog LVS comparison grades.
-# Exit 0: the report has erc_status clean, it names that GDS and the canonical
-#         supply spec, and `klt erc --check` verifies its archived inputs and
-#         deck.
-# Exit 3: the GDS, supply spec or deck has drifted since the run.
+#          the GDS and top cell named by layout/analog/top/lvs/top.request.json.
+# Exit 0: the clean report names the expected GDS, top cell and supply spec,
+#         and `klt erc --check` verifies its archived inputs and deck.
+# Exit 3: the GDS, selected top cell, supply spec or deck has drifted since the run.
 # Exit 1: the record is missing or not clean.
 # Cheap mode (default) re-hashes only; --rerun re-runs the ERC and diffs the
 # verdict-bearing fields (same flags as erc-regen.sh).
@@ -42,7 +40,7 @@ cd "$ROOT" || exit 1
 
 EREC="$(latest_record_dir "$ERC_RECORDS")"
 [ -n "$EREC" ] && [ -f "$EREC/erc.report.json" ] || { echo "check-erc-fresh: no committed $PART record (run $REGEN)" >&2; exit 1; }
-erc_check_inputs "$EREC/erc.report.json" "$ERC_GDS" "$ERC_SPEC" "" "$DESC" || exit $?
+erc_check_inputs "$EREC/erc.report.json" "$ERC_GDS" "$ERC_TOP" "$ERC_SPEC" "" "$DESC" || exit $?
 
 # Run from the record dir: `klt erc --check` resolves the report's spec path
 # against the report, while the GDS is echoed repo-scoped.

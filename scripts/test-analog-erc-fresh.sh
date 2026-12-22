@@ -4,8 +4,8 @@
 # each negative case must make `fresh` exit nonzero AND print its own axis 14
 # diagnostic (a nonzero exit alone could come from another axis): the canonical
 # supply spec edited; the archived spec copy edited; a report that is not
-# clean; a report bound to another GDS path or hash; the analog LVS request
-# re-pointed at a newer assembly without an ERC re-run; an 11.analog citation
+# clean; a report bound to another top cell, GDS path or hash; the analog LVS
+# request re-pointed at a newer assembly without an ERC re-run; an 11.analog citation
 # that carries the wrong hash, names another record or is missing.
 # Needs bash, git, jq, sha256sum. Exit 0 = the contract holds.
 set -uo pipefail
@@ -50,6 +50,10 @@ restore() { # restore <saved> <live> -- put a file back and stage it
   cp "$1" "$2" && git -C "$R" add -A || fail "restore $2"
 }
 
+# A clean report on the same GDS and spec, but only the RX child cell.
+jq '.top = "rx_top"' "$TMP/report.json" >"$REPORT"; git -C "$R" add -A
+expect_red "ERC input drift: $EREC_REL/erc.report.json must name top cell $(jq -r .layout.top "$REQ")" "report bound to RX only"
+restore "$TMP/report.json" "$REPORT"
 # The canonical supply spec, one byte.
 printf '\n' >>"$SPEC"; git -C "$R" add -A
 expect_red "ERC input drift: layout/erc/analog.erc.json does not match the recorded hash" "canonical spec edited"
