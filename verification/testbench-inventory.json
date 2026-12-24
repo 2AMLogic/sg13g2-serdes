@@ -309,6 +309,17 @@
       }
     },
     {
+      "path": "rtl/tests/test_eye_lock.py",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rtl-eye-lock"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
       "path": "rtl/tests/test_ctrl.py",
       "cold_start": {
         "argv": [

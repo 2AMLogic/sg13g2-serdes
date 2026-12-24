@@ -42,13 +42,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6",
+        "content_hash": "sha256:e6c2ed9ad8a316e11155cad5fe93dcc012e048b9a28576a0f9c3d9f6a46da955",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6",
+          "content_hash": "sha256:e6c2ed9ad8a316e11155cad5fe93dcc012e048b9a28576a0f9c3d9f6a46da955",
           "input_verified": true,
           "members": [
             {
@@ -464,7 +464,7 @@
                 "path": "rtl/serdes_eye_mon.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:7fc6ec6006aaa1fa9695ebf7be35a2e4443be851b971224b78fbfea7fd8e5345",
+              "content_hash": "sha256:bb0d20d8f8c7d3fe1e0e16b08124092f6ee55931ade9351c80a60e9addc23939",
               "status": "verified"
             },
             {
@@ -504,7 +504,7 @@
                 "path": "rtl/synth/serdes_digital_top.synth.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:d2407218e653e955394ee899a0e011de078d0efb567eda5d98e88d9270de5b50",
+              "content_hash": "sha256:8d4437bfc8e11c559fad99ed37e40dd3a6dcd8cc8fe14b6ebd1fed25c5479861",
               "status": "verified"
             },
             {
@@ -512,7 +512,7 @@
                 "path": "rtl/synth/serdes_digital_top_synth.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:9003563840e4ab025f8edf577762173ae4079ddd6c362544e10cc28381655040",
+              "content_hash": "sha256:62ea221534023037424ab74947303be40cc687e4dde40464533795cae78a752d",
               "status": "verified"
             }
           ],
@@ -544,13 +544,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6",
+        "content_hash": "sha256:e6c2ed9ad8a316e11155cad5fe93dcc012e048b9a28576a0f9c3d9f6a46da955",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6",
+          "content_hash": "sha256:e6c2ed9ad8a316e11155cad5fe93dcc012e048b9a28576a0f9c3d9f6a46da955",
           "input_verified": true,
           "members": [
             {
@@ -966,7 +966,7 @@
                 "path": "rtl/serdes_eye_mon.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:7fc6ec6006aaa1fa9695ebf7be35a2e4443be851b971224b78fbfea7fd8e5345",
+              "content_hash": "sha256:bb0d20d8f8c7d3fe1e0e16b08124092f6ee55931ade9351c80a60e9addc23939",
               "status": "verified"
             },
             {
@@ -1006,7 +1006,7 @@
                 "path": "rtl/synth/serdes_digital_top.synth.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:d2407218e653e955394ee899a0e011de078d0efb567eda5d98e88d9270de5b50",
+              "content_hash": "sha256:8d4437bfc8e11c559fad99ed37e40dd3a6dcd8cc8fe14b6ebd1fed25c5479861",
               "status": "verified"
             },
             {
@@ -1014,7 +1014,7 @@
                 "path": "rtl/synth/serdes_digital_top_synth.v",
                 "scope": "repo"
               },
-              "content_hash": "sha256:9003563840e4ab025f8edf577762173ae4079ddd6c362544e10cc28381655040",
+              "content_hash": "sha256:62ea221534023037424ab74947303be40cc687e4dde40464533795cae78a752d",
               "status": "verified"
             }
           ],
@@ -1084,19 +1084,19 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59",
+        "content_hash": "sha256:0b08ef4c57ee519337980368a2b94ecbe8dc0d3340493e98aa852e7d1cb20407",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 2,
           "path": {
-            "path": "layout/digital/records/2026-12-07-be57ca9/serdes_digital_top.gds",
+            "path": "layout/digital/records/2026-12-24-t060842-d30eb10/serdes_digital_top.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59",
+          "content_hash": "sha256:0b08ef4c57ee519337980368a2b94ecbe8dc0d3340493e98aa852e7d1cb20407",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-          "source": "layout/digital/records/2026-12-07-be57ca9/serdes_digital_top.gds",
+          "source": "layout/digital/records/2026-12-24-t060842-d30eb10/serdes_digital_top.gds",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": null,
@@ -1204,11 +1204,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/digital/records/2026-12-07-be57ca9/drc.json",
+        "file": "layout/digital/records/2026-12-24-t060842-d30eb10/drc.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59",
+        "content_hash": "sha256:0b08ef4c57ee519337980368a2b94ecbe8dc0d3340493e98aa852e7d1cb20407",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -1217,6 +1217,7 @@
             "8/25",
             "30/2",
             "30/25",
+            "99/31",
             "134/2",
             "134/25",
             "189/4"
@@ -1234,6 +1235,7 @@
           "deck_scope": [
             "Act",
             "Cnt",
+            "Cont upper-landing containment (curated)",
             "Gat",
             "M1",
             "M2",
@@ -1242,6 +1244,7 @@
             "M5",
             "MIM",
             "NW",
+            "Offgrid",
             "TM1",
             "TM2",
             "TV1",
@@ -1250,14 +1253,18 @@
             "V2",
             "V3",
             "V4",
+            "Via1 upper-landing containment (curated)",
+            "Via2 upper-landing containment (curated)",
+            "Via3 upper-landing containment (curated)",
+            "Via4 upper-landing containment (curated)",
             "pSD"
           ]
         },
         "deck_drift": {
           "state": "stale",
-          "cited_deck_content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+          "cited_deck_content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
           "running_deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
-          "cited_klt_version": "0.9.0"
+          "cited_klt_version": "0.10.0"
         }
       }
     },
@@ -1411,20 +1418,20 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:bc0a6b1196bd04928f311065d97ce7a9e0839de9aa07b13430414a24a323dda8",
+        "content_hash": "sha256:0c1d6d7ed8ca3dba2f1685edc9d2d45fa9428990988e0b082eb4fbb1e6256ba7",
         "input_verified": true,
         "exit_status": 0,
         "deck_drift": {
           "state": "unverifiable",
           "cited_deck_content_hash": null,
           "running_deck_content_hash": null,
-          "cited_klt_version": "0.9.0"
+          "cited_klt_version": "0.10.0"
         },
         "reference_drift": {
-          "state": "unverifiable",
-          "reference": "../../records/2026-12-07-be57ca9/serdes_digital_top_postroute.v",
-          "cited_reference_sha256": "9907d01c97802c37c6080c8aa84f59cd36a3f7dffd0ec58cffb6c28bfd38c999",
-          "current_reference_sha256": null
+          "state": "current",
+          "reference": "layout/digital/records/2026-12-24-t060842-d30eb10/serdes_digital_top_postroute.v",
+          "cited_reference_sha256": "6fa4bab4d6c7d3b74815f82252b012ae16d27aefafbe1cdca6af55b427e936a7",
+          "current_reference_sha256": "6fa4bab4d6c7d3b74815f82252b012ae16d27aefafbe1cdca6af55b427e936a7"
         }
       }
     },
@@ -1564,7 +1571,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38",
+        "content_hash": "sha256:ffe644164c6307bde63d8289ee64d4b1c10a5e0aeaa76da1b42400876990545d",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1573,15 +1580,15 @@
             "path": "verification/testbench-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38",
+          "content_hash": "sha256:ffe644164c6307bde63d8289ee64d4b1c10a5e0aeaa76da1b42400876990545d",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 99/99 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 102/102 attestation checks passed (klt signoff --attest)",
           "source": "verification/testbench-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 99,
-            "passed_count": 99,
+            "check_count": 102,
+            "passed_count": 102,
             "description": "Testbenches against the PROPOSED draft spec rows (#2, not ratified) and DR-001 to DR-004. scripts/run-bench.sh <id> validates analog requests and expands their corner sets locally. For rx-mos-* and tx-mos-* checks, run scripts/setup-env.sh to install the pinned PDK and build the OSDI models listed in osdi_preload, then source scripts/env.sh to set PDK_ROOT. Digital benches run the cocotb bench. The full corner grid is scripts/run-bench.sh <id> --run (klt sim, batch fleet). No bench output is a measurement. Rows without a bench are listed in unbenched_rows."
           }
         }
@@ -1603,7 +1610,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38",
+        "content_hash": "sha256:ffe644164c6307bde63d8289ee64d4b1c10a5e0aeaa76da1b42400876990545d",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1612,15 +1619,15 @@
             "path": "verification/testbench-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38",
+          "content_hash": "sha256:ffe644164c6307bde63d8289ee64d4b1c10a5e0aeaa76da1b42400876990545d",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 99/99 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 102/102 attestation checks passed (klt signoff --attest)",
           "source": "verification/testbench-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 99,
-            "passed_count": 99,
+            "check_count": 102,
+            "passed_count": 102,
             "description": "Testbenches against the PROPOSED draft spec rows (#2, not ratified) and DR-001 to DR-004. scripts/run-bench.sh <id> validates analog requests and expands their corner sets locally. For rx-mos-* and tx-mos-* checks, run scripts/setup-env.sh to install the pinned PDK and build the OSDI models listed in osdi_preload, then source scripts/env.sh to set PDK_ROOT. Digital benches run the cocotb bench. The full corner grid is scripts/run-bench.sh <id> --run (klt sim, batch fleet). No bench output is a measurement. Rows without a bench are listed in unbenched_rows."
           }
         }
@@ -1908,11 +1915,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/digital/erc-records/2026-12-15-t190534-4d8b847/erc.report.json",
+        "file": "layout/digital/erc-records/2026-12-24-t062028-3cfd6e5/erc.report.json",
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59",
+        "content_hash": "sha256:0b08ef4c57ee519337980368a2b94ecbe8dc0d3340493e98aa852e7d1cb20407",
         "input_verified": true,
         "exit_status": 0,
         "deck_drift": {
@@ -1923,11 +1930,11 @@
         },
         "parts": [
           {
-            "file": "layout/digital/erc-records/2026-12-15-t190534-4d8b847/erc.report.json",
+            "file": "layout/digital/erc-records/2026-12-24-t062028-3cfd6e5/erc.report.json",
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59",
+            "content_hash": "sha256:0b08ef4c57ee519337980368a2b94ecbe8dc0d3340493e98aa852e7d1cb20407",
             "input_verified": true,
             "exit_status": 0,
             "deck_drift": {
@@ -1942,28 +1949,28 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:bc0a6b1196bd04928f311065d97ce7a9e0839de9aa07b13430414a24a323dda8",
+            "content_hash": "sha256:0c1d6d7ed8ca3dba2f1685edc9d2d45fa9428990988e0b082eb4fbb1e6256ba7",
             "input_verified": true,
             "exit_status": 0,
             "deck_drift": {
               "state": "unverifiable",
               "cited_deck_content_hash": null,
               "running_deck_content_hash": null,
-              "cited_klt_version": "0.9.0"
+              "cited_klt_version": "0.10.0"
             },
             "reference_drift": {
-              "state": "unverifiable",
-              "reference": "../../records/2026-12-07-be57ca9/serdes_digital_top_postroute.v",
-              "cited_reference_sha256": "9907d01c97802c37c6080c8aa84f59cd36a3f7dffd0ec58cffb6c28bfd38c999",
-              "current_reference_sha256": null
+              "state": "current",
+              "reference": "layout/digital/records/2026-12-24-t060842-d30eb10/serdes_digital_top_postroute.v",
+              "cited_reference_sha256": "6fa4bab4d6c7d3b74815f82252b012ae16d27aefafbe1cdca6af55b427e936a7",
+              "current_reference_sha256": "6fa4bab4d6c7d3b74815f82252b012ae16d27aefafbe1cdca6af55b427e936a7"
             }
           },
           {
-            "file": "layout/digital/records/2026-12-07-be57ca9/report.json",
+            "file": "layout/digital/records/2026-12-24-t060842-d30eb10/report.json",
             "command": null,
             "kind": "place-and-route",
             "check_status": "ok",
-            "content_hash": "sha256:9003563840e4ab025f8edf577762173ae4079ddd6c362544e10cc28381655040",
+            "content_hash": "sha256:62ea221534023037424ab74947303be40cc687e4dde40464533795cae78a752d",
             "input_verified": null,
             "exit_status": 0
           }
