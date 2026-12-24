@@ -3,7 +3,7 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T05:52:32Z (snapshot; compare against live labels)_
+_Generated: 2026-12-24T08:07:07Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -16,12 +16,12 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
 - **#2**: Draft and ratify the target spec *(held)*
+- **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(held)*
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
-- **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(held)*
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
 - **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(held)*
@@ -49,7 +49,6 @@ Issues currently being built (`loom:building`).
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
 - **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads
-- **#451**: rtl: serdes_eye_mon reports a valid point when the checker loses lock on the last counted word
 
 ## PRs Awaiting Review
 
@@ -80,7 +79,6 @@ Issues carrying `loom:curated`.
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
 - **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads *(curated)*
-- **#451**: rtl: serdes_eye_mon reports a valid point when the checker loses lock on the last counted word *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -95,14 +93,14 @@ _None._
 | Bucket | Count |
 |------|-------|
 | Operator merge-risk holds | 2 |
-| Very important | 1 |
-| Important | 6 |
+| Very important | 2 |
+| Important | 5 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 6 |
+| In Progress (`loom:building`) | 5 |
 | Held, no other bucket | 8 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 2 |
-| Curated | 13 |
+| Curated | 12 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
