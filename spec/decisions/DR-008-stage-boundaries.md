@@ -96,8 +96,11 @@ rework, not of this record.
   188 latch-equivalents (RX 4 x 15 cells, TX 30 muxes, 4 dividers) on top of
   the two existing TX S4 muxes, against B1's 45 / 90 added on the same basis.
   Including those two muxes, the totals are 96 cells / 192 latch-equivalents
-  for B3 and 47 / 94 for B1. The increased cell count compounds the R16 power
-  risk below. A superseding record for B3 has to cover all of that.
+  for B3 and 47 / 94 for B1. All of these count each divider once, shared by TX
+  and RX; with a separate RX divider chain the totals are 100 / 200 for B3 (four
+  more dividers) and 50 / 100 for B1 (three more). The increased cell count
+  compounds the R16 power risk below. A superseding record for B3 has to cover
+  all of that.
 
 ## Decision
 
@@ -246,11 +249,17 @@ them the lane has 47 CML cells in the 2:1 tree and divider chain. The count is
 before sizing the larger CML clock tree or adding any retiming and bias
 circuitry.
 
+**47 is the shared-divider case.** It counts the three dividers once, for TX and
+RX together. With a separate RX divider chain the lane has three more: **50
+cells** (B1 adds 48 cells / 96 latch-equivalents). Decision 1 leaves the RX
+divider clock source open, and this record chooses neither case.
+
 **Allowance.** Giving those 90 latch-equivalents all of
 [R16's 150 mW lane budget](../target-spec.md) would allow an average of about
 1.67 mW per latch-equivalent, or 1.39 mA at 1.2 V. Clock distribution,
 retiming, bias, converters and the rest of the lane draw from the same budget
-and reduce it.
+and reduce it. With a separate RX divider chain (96 latch-equivalents) the
+average is about 1.56 mW, or 1.30 mA at 1.2 V.
 
 **The S4 bench current is far above that allowance.** The
 [23 November S4 mux rerun](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
@@ -263,19 +272,21 @@ the proxy used for the cell-count extrapolation here, and it is 2.9 times
 the two-latch-equivalent allowance of a TX 2:1 mux (8.04 / (2 x 1.39)).
 Taken at face value, 47
 such cells draw 47 x 8.04 mA x 1.2 V = 453.5 mW: 3.0 times the 150 mW target
-and 1.8 times the 250 mW fallback. The record cannot show the true per-cell
+and 1.8 times the 250 mW fallback, with shared dividers. With a separate RX
+divider chain, 50 cells draw 482.4 mW on the same proxy: 3.2 and 1.9 times. The
+record cannot show the true per-cell
 figure from what is measured today.
 
 **That figure is a typical-corner extrapolation, not a bound.** It uses the
 single `tt_typ/1.200V/27C` point, while R16 lists PVT-full corners. Applying the
-same `47 x I x V` formula to the `idd_avg` values of the same report (45
-corners) gives:
+same `cells x I x V` formula to the `idd_avg` values of the same report (45
+corners) gives, for 47 cells (shared dividers) and 50 (separate RX chain):
 
-| Point in the S4 report | `idd_avg` | 47 cells | Against 150 mW / 250 mW |
-|---|---|---|---|
-| `tt_typ/1.200V/27C` (above) | 8.04005 mA | 453.5 mW | 3.0x / 1.8x |
-| largest at the nominal 1.200 V rail: `ff_bcs/1.200V/-40C` | 10.0198 mA | 565.1 mW | 3.8x / 2.3x |
-| largest recorded, `ff_bcs/1.320V/-40C` (R3's +10 % supply) | 14.1982 mA | 880.9 mW | 5.9x / 3.5x |
+| Point in the S4 report | `idd_avg` | 47 cells | Against 150 mW / 250 mW | 50 cells | Against 150 mW / 250 mW |
+|---|---|---|---|---|---|
+| `tt_typ/1.200V/27C` (above) | 8.04005 mA | 453.5 mW | 3.0x / 1.8x | 482.4 mW | 3.2x / 1.9x |
+| largest at the nominal 1.200 V rail: `ff_bcs/1.200V/-40C` | 10.0198 mA | 565.1 mW | 3.8x / 2.3x | 601.2 mW | 4.0x / 2.4x |
+| largest recorded, `ff_bcs/1.320V/-40C` (R3's +10 % supply) | 14.1982 mA | 880.9 mW | 5.9x / 3.5x | 937.1 mW | 6.2x / 3.7x |
 
 The report's shared-bias and predriver caveat above applies to every row, so
 each overstates the mux alone by an amount the report does not break out; the
@@ -391,6 +402,18 @@ Each RX stage from S3 to S1 must capture between updates of its input stream.
 The RX phase interpolator can rotate the sampler phase by 200 ps relative to
 the TX clock, one full S3 input bit. Decision 1 leaves open which 5 GHz clock
 drives the RX dividers during that rotation.
+
+The later RX clocking design (the clock source and any retiming) must therefore
+show, through phase rotation including the phase wrap:
+
+- setup and hold at every RX capture from the S3 inputs to the CMOS word
+  registers; and
+- capture of all 32 samples (16 data, 16 edge) of the same word, in the order of
+  the table above, on the CMOS word-clock edge.
+
+This record does not show either. The G2 delay-spread criterion covers the
+converter seam and does not by itself establish capture margin or word
+alignment.
 
 ## State of the design against this record (2026-12-07, `52b9f5a`)
 
@@ -538,3 +561,7 @@ reconciled DR-001 decision 3 is the partition reference for the rework.
   must cover; labelled the 453.5 mW figure a typical-corner extrapolation and
   gave its corner sensitivity (565.1 and 880.9 mW); stated the converter count;
   named the loaded-S4 checks; corrected the PR #254 sequencing.
+- 2026-12-24 (EE-key findings at `b3e650d`): labelled 47 cells as the
+  shared-divider case, added the separate-RX-divider case (50 cells) to the
+  power comparison, and required the later RX clocking design to show setup,
+  hold and 32-sample capture through phase rotation.
