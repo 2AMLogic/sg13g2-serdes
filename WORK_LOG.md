@@ -8,6 +8,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-24
+
+- **PR #453**: fix(rtl): flag eye-monitor points invalid on a last-word lock loss
+- **Issue #451** (closed): rtl: serdes_eye_mon reports a valid point when the checker loses lock on the last counted word
+
 ### 2026-12-22
 
 - **PR #447**: feat(layout): add analog ERC supply evidence for T1 item 11
