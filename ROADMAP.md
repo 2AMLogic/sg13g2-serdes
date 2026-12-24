@@ -29,7 +29,7 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
 | 1 Design sources | met | met | `manifests/evidence/item1.json` |
-| 2 Layout | met | met | `layout/analog/top/records/2026-12-11-t120604-6820176/`, `layout/digital/records/2026-12-07-be57ca9/` |
+| 2 Layout | met | met | `layout/analog/top/records/2026-12-11-t120604-6820176/`, `layout/digital/records/2026-12-24-t060842-d30eb10/` |
 | 3 DRC clean | unmet | met | The [routed analog DRC report](layout/analog/top/records/2026-12-11-t120604-6820176/drc.json) records 13 markers. The digital report is clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
 | 4 LVS clean | met | met | `manifests/evidence/item4.json` (digital), `manifests/evidence/item4.analog.json` (analog, #128) |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
@@ -38,7 +38,7 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins `verification/testbench-inventory.json` |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
-| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-15-t190534-4d8b847/`; analog: `layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/` (#29) |
+| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-24-t062028-3cfd6e5/`; analog: `layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/` (#29) |
 
 Qualifications the table does not show:
 
@@ -59,10 +59,10 @@ Qualifications the table does not show:
   the child cells' supply labels as well as the top's ports. It declares no
   `nets[].roles`, so a severed unlabelled rail is not measured, and no
   IR-drop or EM analysis exists (not yet a T1 item).
-- **Post-route timing is open at one corner.** The 2026-12-07 record meets
+- **Post-route timing is open at one corner.** The 2026-12-24 record meets
   setup in five of six corners at the 1.6 ns word clock and misses at slow
-  1.08 V, 125 C by 0.714 ns (385 endpoints); hold is met in all six
-  ([record](layout/digital/records/2026-12-07-be57ca9/record.md)).
+  1.08 V, 125 C by 0.696 ns (445 endpoints); hold is met in all six
+  ([record](layout/digital/records/2026-12-24-t060842-d30eb10/record.md)).
 - **R3 (no collector above 1.32 V) is not held everywhere.** The operator kept
   R3 as written and ruled the over-limit nodes are redesign work (#249). The TX
   and RX fixes landed (#265, #266); the TX mux at 0.300 Vpp drive (#338) and
@@ -169,7 +169,7 @@ build; a snapshot of a moving tracker decays in hours. The live queues are
    DR-015 design failures to be fixed, or can the rows be ratified as targets
    now so that T1 items 5 to 8 can be filed?
 2. The validation plan's G3 stop condition is "negative slack after one
-   restructure round → B3", and the slow 1.08 V corner still misses by 0.714 ns
+   restructure round → B3", and the slow 1.08 V corner still misses by 0.696 ns
    after the closure round. Does that trigger the 312.5 MHz fallback, or is the
    corner to be closed (or re-scoped) under the B1 ruling on #253?
 3. Under B1 the RX converter moves to the 625 MHz word boundary. Is the 5 Gb/s
