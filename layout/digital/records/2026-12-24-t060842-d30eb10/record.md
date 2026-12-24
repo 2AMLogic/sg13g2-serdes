@@ -47,8 +47,8 @@ Every corner carries `timing_status: constrained`.
 | typ_1p50V_25C | +0.63453 | +0.64076 | +0.14562 | 0 | 0 |
 
 Hold slack is positive in all six corners (worst +0.10423 ns); transition and
-capacitance violation counts are 0 in every corner. The three corners that met
-setup in 2026-12-07 still do, with 2 to 10 ps more. slow_1p08V_125C improves by
+capacitance violation counts are 0 in every corner. The same five corners meet
+setup in both runs, gaining 1.80 to 9.57 ps of slack. slow_1p08V_125C improves by
 18 ps on its worst path and stays **open**, with 60 more endpoints negative and
 a 22 ns worse TNS. The worst path is a little better and the failing set is a
 little worse, so this record adds no closure claim and does not read as an
