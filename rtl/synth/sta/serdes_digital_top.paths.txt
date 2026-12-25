@@ -2,11 +2,11 @@ OpenROAD 26Q3-1510-g6cb3f2b704
 Features included (+) or not (-): +GPU +GUI +Python
 This program is licensed under the BSD-3 license. See the LICENSE file for details.
 Components of this program may be licensed under more restrictive licenses which must be honored.
-[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-451/.cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef, created 19 layers, 70 vias
-[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-451/.cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef, created 84 library cells
+[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-462/.cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef, created 19 layers, 70 vias
+[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-462/.cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef, created 84 library cells
 == global worst setup path ==
-Startpoint: u_ctrl/_1837_ (rising edge-triggered flip-flop clocked by clk)
-Endpoint: u_ctrl/_1714_ (rising edge-triggered flip-flop clocked by clk)
+Startpoint: u_chk/_2099_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_eye/_1048_ (rising edge-triggered flip-flop clocked by clk)
 Path Group: clk
 Path Type: max
 
@@ -14,35 +14,35 @@ Path Type: max
 ---------------------------------------------------------
    0.00    0.00   clock clk (rise edge)
    0.00    0.00   clock network delay (ideal)
-   0.00    0.00 ^ u_ctrl/_1837_/CLK (sg13g2_dfrbpq_1)
-   0.16    0.16 v u_ctrl/_1837_/Q (sg13g2_dfrbpq_1)
-   0.19    0.35 v u_ctrl/_1331_/X (sg13g2_or3_1)
-   0.15    0.51 v u_ctrl/_1332_/X (sg13g2_buf_1)
-   0.39    0.90 ^ u_ctrl/_1334_/Y (sg13g2_nor4_1)
-   0.25    1.15 ^ u_ctrl/_1335_/X (sg13g2_buf_1)
-   0.10    1.25 v u_ctrl/_1482_/Y (sg13g2_a22oi_1)
-   0.08    1.33 ^ u_ctrl/_1484_/Y (sg13g2_nand4_1)
-   0.06    1.39 v u_ctrl/_1486_/Y (sg13g2_o21ai_1)
-   0.07    1.46 ^ u_ctrl/_1488_/Y (sg13g2_a21oi_1)
-   0.00    1.46 ^ u_ctrl/_1714_/D (sg13g2_dfrbpq_1)
-           1.46   data arrival time
+   0.00    0.00 ^ u_chk/_2099_/CLK (sg13g2_dfrbpq_1)
+   0.24    0.24 ^ u_chk/_2099_/Q (sg13g2_dfrbpq_1)
+   0.18    0.42 ^ u_eye/_0751_/X (sg13g2_and4_1)
+   0.13    0.55 ^ u_eye/_0752_/X (sg13g2_buf_1)
+   0.21    0.76 ^ u_eye/_0753_/X (sg13g2_and4_1)
+   0.13    0.89 ^ u_eye/_0754_/X (sg13g2_and2_1)
+   0.22    1.10 ^ u_eye/_0755_/X (sg13g2_and4_1)
+   0.13    1.24 v u_eye/_0756_/Y (sg13g2_nand3_1)
+   0.12    1.36 v u_eye/_0757_/X (sg13g2_xor2_1)
+   0.05    1.41 ^ u_eye/_0758_/Y (sg13g2_nor2_1)
+   0.00    1.41 ^ u_eye/_1048_/D (sg13g2_dfrbpq_1)
+           1.41   data arrival time
 
    1.60    1.60   clock clk (rise edge)
    0.00    1.60   clock network delay (ideal)
    0.00    1.60   clock reconvergence pessimism
-           1.60 ^ u_ctrl/_1714_/CLK (sg13g2_dfrbpq_1)
+           1.60 ^ u_eye/_1048_/CLK (sg13g2_dfrbpq_1)
   -0.12    1.48   library setup time
            1.48   data required time
 ---------------------------------------------------------
            1.48   data required time
-          -1.46   data arrival time
+          -1.41   data arrival time
 ---------------------------------------------------------
-           0.01   slack (MET)
+           0.07   slack (MET)
 
 
 == worst setup path ending in u_chk ==
-Startpoint: u_chk/_2248_ (rising edge-triggered flip-flop clocked by clk)
-Endpoint: u_chk/_2247_ (rising edge-triggered flip-flop clocked by clk)
+Startpoint: u_chk/_2161_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_chk/_2135_ (rising edge-triggered flip-flop clocked by clk)
 Path Group: clk
 Path Type: max
 
@@ -50,30 +50,30 @@ Path Type: max
 ---------------------------------------------------------
    0.00    0.00   clock clk (rise edge)
    0.00    0.00   clock network delay (ideal)
-   0.00    0.00 ^ u_chk/_2248_/CLK (sg13g2_dfrbpq_1)
-   0.23    0.23 ^ u_chk/_2248_/Q (sg13g2_dfrbpq_1)
-   0.15    0.38 ^ u_chk/_1112_/X (sg13g2_and2_1)
-   0.15    0.53 ^ u_chk/_1113_/X (sg13g2_and2_1)
-   0.19    0.72 ^ u_chk/_1126_/X (sg13g2_and3_1)
-   0.17    0.90 v u_chk/_1132_/Y (sg13g2_nand4_1)
-   0.15    1.04 ^ u_chk/_1139_/Y (sg13g2_nor2_1)
-   0.14    1.19 v u_chk/_1151_/Y (sg13g2_nand3_1)
-   0.13    1.32 v u_chk/_1198_/Y (sg13g2_xnor2_1)
-   0.07    1.39 ^ u_chk/_1340_/Y (sg13g2_a21oi_1)
-   0.00    1.39 ^ u_chk/_2247_/D (sg13g2_dfrbpq_1)
-           1.39   data arrival time
+   0.00    0.00 ^ u_chk/_2161_/CLK (sg13g2_dfrbpq_1)
+   0.15    0.15 ^ u_chk/_2161_/Q (sg13g2_dfrbpq_1)
+   0.13    0.28 ^ u_chk/_1198_/X (sg13g2_buf_1)
+   0.12    0.40 v u_chk/_1199_/Y (sg13g2_inv_1)
+   0.22    0.62 ^ u_chk/_1200_/Y (sg13g2_nor2_1)
+   0.15    0.77 ^ u_chk/_1218_/X (sg13g2_and2_1)
+   0.17    0.94 ^ u_chk/_1884_/X (sg13g2_buf_1)
+   0.20    1.13 ^ u_chk/_1885_/X (sg13g2_buf_1)
+   0.10    1.23 v u_chk/_1925_/Y (sg13g2_a21oi_1)
+   0.06    1.29 ^ u_chk/_1927_/Y (sg13g2_nor2_1)
+   0.00    1.29 ^ u_chk/_2135_/D (sg13g2_dfrbpq_1)
+           1.29   data arrival time
 
    1.60    1.60   clock clk (rise edge)
    0.00    1.60   clock network delay (ideal)
    0.00    1.60   clock reconvergence pessimism
-           1.60 ^ u_chk/_2247_/CLK (sg13g2_dfrbpq_1)
-  -0.13    1.47   library setup time
-           1.47   data required time
+           1.60 ^ u_chk/_2135_/CLK (sg13g2_dfrbpq_1)
+  -0.12    1.48   library setup time
+           1.48   data required time
 ---------------------------------------------------------
-           1.47   data required time
-          -1.39   data arrival time
+           1.48   data required time
+          -1.29   data arrival time
 ---------------------------------------------------------
-           0.08   slack (MET)
+           0.19   slack (MET)
 
 
 == worst setup path ending in u_gen ==
@@ -112,8 +112,8 @@ Path Type: max
 
 
 == worst setup path ending in u_pd ==
-Startpoint: u_lb/_301_ (rising edge-triggered flip-flop clocked by clk)
-Endpoint: u_pd/_698_ (rising edge-triggered flip-flop clocked by clk)
+Startpoint: u_lb/_298_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_pd/_695_ (rising edge-triggered flip-flop clocked by clk)
 Path Group: clk
 Path Type: max
 
@@ -121,24 +121,24 @@ Path Type: max
 ---------------------------------------------------------
    0.00    0.00   clock clk (rise edge)
    0.00    0.00   clock network delay (ideal)
-   0.00    0.00 ^ u_lb/_301_/CLK (sg13g2_dfrbpq_1)
-   0.29    0.29 ^ u_lb/_301_/Q (sg13g2_dfrbpq_1)
-   0.15    0.44 ^ u_pd/_516_/Y (sg13g2_xnor2_1)
-   0.16    0.60 ^ u_pd/_597_/Y (sg13g2_nor2b_1)
-   0.16    0.76 ^ u_pd/_599_/X (sg13g2_xor2_1)
-   0.16    0.92 ^ u_pd/_600_/X (sg13g2_xor2_1)
-   0.09    1.01 v u_pd/_601_/Y (sg13g2_nand2b_1)
-   0.12    1.13 ^ u_pd/_604_/Y (sg13g2_o21ai_1)
-   0.05    1.18 v u_pd/_606_/Y (sg13g2_a21oi_1)
-   0.07    1.25 ^ u_pd/_607_/Y (sg13g2_a21oi_1)
-   0.04    1.29 v u_pd/_608_/Y (sg13g2_nor2b_1)
-   0.00    1.29 v u_pd/_698_/D (sg13g2_dfrbpq_1)
+   0.00    0.00 ^ u_lb/_298_/CLK (sg13g2_dfrbpq_1)
+   0.30    0.30 ^ u_lb/_298_/Q (sg13g2_dfrbpq_1)
+   0.15    0.46 ^ u_pd/_545_/Y (sg13g2_xnor2_1)
+   0.15    0.61 ^ u_pd/_625_/Y (sg13g2_nor2b_1)
+   0.16    0.76 ^ u_pd/_626_/X (sg13g2_xor2_1)
+   0.16    0.92 ^ u_pd/_627_/X (sg13g2_xor2_1)
+   0.09    1.02 v u_pd/_628_/Y (sg13g2_nand2b_1)
+   0.12    1.13 ^ u_pd/_631_/Y (sg13g2_o21ai_1)
+   0.05    1.19 v u_pd/_637_/Y (sg13g2_a21oi_1)
+   0.07    1.25 ^ u_pd/_638_/Y (sg13g2_a21oi_1)
+   0.04    1.29 v u_pd/_639_/Y (sg13g2_nor2b_1)
+   0.00    1.29 v u_pd/_695_/D (sg13g2_dfrbpq_1)
            1.29   data arrival time
 
    1.60    1.60   clock clk (rise edge)
    0.00    1.60   clock network delay (ideal)
    0.00    1.60   clock reconvergence pessimism
-           1.60 ^ u_pd/_698_/CLK (sg13g2_dfrbpq_1)
+           1.60 ^ u_pd/_695_/CLK (sg13g2_dfrbpq_1)
   -0.12    1.48   library setup time
            1.48   data required time
 ---------------------------------------------------------
@@ -197,15 +197,15 @@ Path Type: max
    0.00    0.00   clock clk (rise edge)
    0.00    0.00   clock network delay (ideal)
    0.00    0.00 ^ _44_/CLK (sg13g2_dfrbpq_1)
-   0.26    0.26 ^ _44_/Q (sg13g2_dfrbpq_1)
-   0.20    0.46 ^ u_gen/_221_/X (sg13g2_buf_1)
-   0.19    0.66 ^ u_gen/_236_/X (sg13g2_buf_1)
-   0.20    0.85 ^ u_gen/_254_/X (sg13g2_buf_1)
-   0.10    0.95 v u_gen/_295_/Y (sg13g2_o21ai_1)
-   0.05    1.00 ^ u_lb/_206_/Y (sg13g2_nand3b_1)
-   0.06    1.05 v u_lb/_208_/Y (sg13g2_a21oi_1)
-   0.00    1.05 v u_lb/_330_/D (sg13g2_dfrbpq_1)
-           1.05   data arrival time
+   0.20    0.20 ^ _44_/Q (sg13g2_dfrbpq_1)
+   0.17    0.37 ^ u_gen/_221_/X (sg13g2_buf_1)
+   0.19    0.56 ^ u_gen/_236_/X (sg13g2_buf_1)
+   0.20    0.76 ^ u_gen/_254_/X (sg13g2_buf_1)
+   0.10    0.85 v u_gen/_295_/Y (sg13g2_o21ai_1)
+   0.05    0.90 ^ u_lb/_206_/Y (sg13g2_nand3b_1)
+   0.06    0.96 v u_lb/_208_/Y (sg13g2_a21oi_1)
+   0.00    0.96 v u_lb/_330_/D (sg13g2_dfrbpq_1)
+           0.96   data arrival time
 
    1.60    1.60   clock clk (rise edge)
    0.00    1.60   clock network delay (ideal)
@@ -215,14 +215,14 @@ Path Type: max
            1.47   data required time
 ---------------------------------------------------------
            1.47   data required time
-          -1.05   data arrival time
+          -0.96   data arrival time
 ---------------------------------------------------------
-           0.42   slack (MET)
+           0.52   slack (MET)
 
 
 == worst setup path ending in u_eye ==
-Startpoint: u_chk/_2105_ (rising edge-triggered flip-flop clocked by clk)
-Endpoint: u_eye/_1115_ (rising edge-triggered flip-flop clocked by clk)
+Startpoint: u_chk/_2099_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_eye/_1048_ (rising edge-triggered flip-flop clocked by clk)
 Path Group: clk
 Path Type: max
 
@@ -230,8 +230,8 @@ Path Type: max
 ---------------------------------------------------------
    0.00    0.00   clock clk (rise edge)
    0.00    0.00   clock network delay (ideal)
-   0.00    0.00 ^ u_chk/_2105_/CLK (sg13g2_dfrbpq_1)
-   0.24    0.24 ^ u_chk/_2105_/Q (sg13g2_dfrbpq_1)
+   0.00    0.00 ^ u_chk/_2099_/CLK (sg13g2_dfrbpq_1)
+   0.24    0.24 ^ u_chk/_2099_/Q (sg13g2_dfrbpq_1)
    0.18    0.42 ^ u_eye/_0751_/X (sg13g2_and4_1)
    0.13    0.55 ^ u_eye/_0752_/X (sg13g2_buf_1)
    0.21    0.76 ^ u_eye/_0753_/X (sg13g2_and4_1)
@@ -240,13 +240,13 @@ Path Type: max
    0.13    1.24 v u_eye/_0756_/Y (sg13g2_nand3_1)
    0.12    1.36 v u_eye/_0757_/X (sg13g2_xor2_1)
    0.05    1.41 ^ u_eye/_0758_/Y (sg13g2_nor2_1)
-   0.00    1.41 ^ u_eye/_1115_/D (sg13g2_dfrbpq_1)
+   0.00    1.41 ^ u_eye/_1048_/D (sg13g2_dfrbpq_1)
            1.41   data arrival time
 
    1.60    1.60   clock clk (rise edge)
    0.00    1.60   clock network delay (ideal)
    0.00    1.60   clock reconvergence pessimism
-           1.60 ^ u_eye/_1115_/CLK (sg13g2_dfrbpq_1)
+           1.60 ^ u_eye/_1048_/CLK (sg13g2_dfrbpq_1)
   -0.12    1.48   library setup time
            1.48   data required time
 ---------------------------------------------------------
@@ -257,8 +257,8 @@ Path Type: max
 
 
 == worst setup path ending in u_ctrl ==
-Startpoint: u_ctrl/_1837_ (rising edge-triggered flip-flop clocked by clk)
-Endpoint: u_ctrl/_1714_ (rising edge-triggered flip-flop clocked by clk)
+Startpoint: u_ctrl/_1938_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_ctrl/_1800_ (rising edge-triggered flip-flop clocked by clk)
 Path Group: clk
 Path Type: max
 
@@ -266,30 +266,28 @@ Path Type: max
 ---------------------------------------------------------
    0.00    0.00   clock clk (rise edge)
    0.00    0.00   clock network delay (ideal)
-   0.00    0.00 ^ u_ctrl/_1837_/CLK (sg13g2_dfrbpq_1)
-   0.16    0.16 v u_ctrl/_1837_/Q (sg13g2_dfrbpq_1)
-   0.19    0.35 v u_ctrl/_1331_/X (sg13g2_or3_1)
-   0.15    0.51 v u_ctrl/_1332_/X (sg13g2_buf_1)
-   0.39    0.90 ^ u_ctrl/_1334_/Y (sg13g2_nor4_1)
-   0.25    1.15 ^ u_ctrl/_1335_/X (sg13g2_buf_1)
-   0.10    1.25 v u_ctrl/_1482_/Y (sg13g2_a22oi_1)
-   0.08    1.33 ^ u_ctrl/_1484_/Y (sg13g2_nand4_1)
-   0.06    1.39 v u_ctrl/_1486_/Y (sg13g2_o21ai_1)
-   0.07    1.46 ^ u_ctrl/_1488_/Y (sg13g2_a21oi_1)
-   0.00    1.46 ^ u_ctrl/_1714_/D (sg13g2_dfrbpq_1)
-           1.46   data arrival time
+   0.00    0.00 ^ u_ctrl/_1938_/CLK (sg13g2_dfrbpq_1)
+   0.20    0.20 ^ u_ctrl/_1938_/Q (sg13g2_dfrbpq_1)
+   0.09    0.29 v u_ctrl/_1269_/Y (sg13g2_nand2b_1)
+   0.52    0.81 ^ u_ctrl/_1347_/Y (sg13g2_nor4_1)
+   0.28    1.09 ^ u_ctrl/_1348_/X (sg13g2_buf_1)
+   0.11    1.21 v u_ctrl/_1389_/Y (sg13g2_nand4_1)
+   0.10    1.31 ^ u_ctrl/_1392_/Y (sg13g2_a22oi_1)
+   0.04    1.35 v u_ctrl/_1393_/Y (sg13g2_nor2_1)
+   0.00    1.35 v u_ctrl/_1800_/D (sg13g2_dfrbpq_1)
+           1.35   data arrival time
 
    1.60    1.60   clock clk (rise edge)
    0.00    1.60   clock network delay (ideal)
    0.00    1.60   clock reconvergence pessimism
-           1.60 ^ u_ctrl/_1714_/CLK (sg13g2_dfrbpq_1)
+           1.60 ^ u_ctrl/_1800_/CLK (sg13g2_dfrbpq_1)
   -0.12    1.48   library setup time
            1.48   data required time
 ---------------------------------------------------------
            1.48   data required time
-          -1.46   data arrival time
+          -1.35   data arrival time
 ---------------------------------------------------------
-           0.01   slack (MET)
+           0.13   slack (MET)
 
 
 == worst setup path to a top-level output ==
