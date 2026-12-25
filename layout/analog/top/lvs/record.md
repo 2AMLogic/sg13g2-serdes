@@ -330,6 +330,18 @@ item 4 remains unmet (#128). This supersedes the request and GDS hashes of the
 preceding paragraphs, which stay as written.
 [Production report](../../../../manifests/evidence/item4.analog.json)
 
+**Erratum, 2026-12-15 (issue #249).** `mux2to1_cml` gained `XCvlm`, the MiM
+bypass on its load return, so `gen_reference.py` now projects
+`CCvlm vlm vss cap_cmim w=58u l=58u m=1` into each of its two instances.
+`top.request.json` names the [new routed GDS](../records/2026-12-15-t175910-86c0256/record.md)
+and `top.request.sha256` therefore holds
+`89def8b1d31359b1a4f4c453656360162f90e594640c63bf347a60d7fabb51dd`.
+Strict production LVS at klt 0.10.0 reports `mismatch` (exit 3) with the same
+`mismatch_count` 28 and `error_count` 24 in the same categories as the
+preceding replay; its device census carries 9 `cap_cmim` on each side (was 7).
+Analog item 4 remains unmet (#128). The paragraphs above stay as written.
+[Production report](https://github.com/2AMLogic/sg13g2-serdes/blob/a1e1f3a96163782b1e2ebe1677c704650470f6ff/manifests/evidence/item4.analog.json)
+
 ## Erratum (2026-12-16, #128) — strict routed LVS matches
 
 The four RX pad resistor cards now use the schematic sizing rule. Each
@@ -342,7 +354,7 @@ On the routed `2026-12-11-t120604-6820176` top, the SG13G2 v0.3.0 foundry
 runset with strict port names now reports **match** (exit 0) at the
 production klt 0.10.0 pin. It pairs all 259 devices, 177 nets and 37 pins,
 including 81 `npn13G2` HBTs on each side. Coverage identifies 35 unused
-runset classes. [Production LVS report](../../../../manifests/evidence/item4.analog.json)
+runset classes. [Production LVS report](https://github.com/2AMLogic/sg13g2-serdes/blob/1c48600bdfaeb6ccf6c2d06f912fc225727269f4/manifests/evidence/item4.analog.json)
 
 | Input | SHA-256 |
 | --- | --- |
@@ -356,7 +368,7 @@ the GDS digest above. The published 0.10.0 reader returns a null
 `device_census.reference_source` on the three-terminal ESD cards, so the
 item grades `unmet/runset_unrecognised_device`. All 13 freshness axes and
 the byte-for-byte signoff check pass at 11/22 items met.
-[Signoff record](../../../../manifests/sg13g2-serdes.signoff.json)
+[Signoff record](https://github.com/2AMLogic/sg13g2-serdes/blob/1c48600bdfaeb6ccf6c2d06f912fc225727269f4/manifests/sg13g2-serdes.signoff.json)
 
 **ESD source census.** On the same inputs, upstream tag v0.10.4
 (`0d935c6c53e45a4cea0e23e13358ee291c45831f`) reports a strict match and
@@ -431,3 +443,36 @@ passing production reference still changes the verdict to `mismatch` (exit 3)
 at 0.10.9. The layout retains 81 HBTs; the reference drops to 80 and its
 source census from 56 to 55. The replay block above reads the pin from
 `layout/toolchain.json` and runs unchanged.
+
+## Combined TX bypass and RX pad reference (2026-12-16)
+
+On the [December 15 routed top](../records/2026-12-15-t175910-86c0256/record.md),
+the reference includes the TX mux bypass from #249 and the four schematic-sized
+RX pad resistors from #128. Its SHA-256 is
+`1d1f21fa94573edf9dd5b61c9e03d64c460600d7ab897d261ff161068a3fb7bf`.
+The strict foundry runset at klt 0.10.0 matches all **261 devices, 177 nets
+and 37 pins**, including nine MiM capacitors on each side. The run reports
+zero mismatches and zero errors. [Production LVS report](../../../../manifests/evidence/item4.analog.json)
+
+For a negative control, removing the single `CCvlm` card from the mux
+subcircuit removes both bypass instances from the reference. The layout
+then has nine MiM capacitors and the reference has seven. Strict LVS
+exits 3 with five errors.
+
+The production reader returns `null` for `device_census.reference_source`
+on the three-terminal ESD cards. Analog item 4 therefore grades
+`unmet/runset_unrecognised_device`, with 11 of 22 T1 items met.
+[Production signoff record](../../../../manifests/sg13g2-serdes.signoff.json)
+
+## Erratum (2026-12-25, PR #426) — merged assembly with the TX bypass
+
+The two sections above describe different assemblies: the December 16 one with
+the `Cvlm` bypass, and the December 22 one without it. PR #426 merges both.
+The [December 25 assembly](../records/2026-12-25-t121015-68a3579b/record.md)
+(GDS sha256 `e80eb0176698577922e4faaaa5c8c8948ced3a4ddb2bf3ed1566a5c4ce86eea8`,
+reference sha256
+`1d1f21fa94573edf9dd5b61c9e03d64c460600d7ab897d261ff161068a3fb7bf`) matches at
+`klayout-tools==0.10.9`: 261 devices, 177 nets, 37 pins, zero errors. Removing
+`CCvlm` from the reference gives `mismatch` with five errors. The
+[production report](../../../../manifests/evidence/item4.analog.json) now
+describes this assembly.

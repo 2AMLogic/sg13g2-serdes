@@ -112,3 +112,24 @@ original text is unchanged. The generator (`sim/tx/make_record_vcbound.py`)
 and `sim/tx/README.md` cite DR-015 and #249 from this PR on, so re-running
 the generator on this directory no longer reproduces this file byte for byte;
 that is expected for archived evidence.
+
+## Erratum (2026-12-15, issue #249)
+
+The deck `tx_mos_mux2to1_cml.sp` cited under "Pins and inputs", sha256
+`e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639`, is the
+**pre-correction** default mux bench. Commit `effce40` (2026-12-15, *fix(tx):
+bypass the mux load return so both collectors stay under R3*) added one line
+to the inlined cell, `XCvlm vlm vss cap_cmim w=58u l=58u m=1`, and the deck's
+sha256 at `main` is now
+`d0833abcec29090c376790aa38cb21068b238d7959bfeae0f97b99036944b4f5`.
+
+This record's bound stands for the deck it ran: a 0.07 mV spread over the
+settings around the 1.31848 V peak of the pre-correction cell. It says nothing
+about the committed cell. On the committed deck the same bench's worst
+collector is 1.3100 V at the same corner
+(`records/20261215-172210-ec3ecec-mos/`), 10 mV under the ceiling, and the
+residual R3 exposure this record left to #249 was at lower clock drives, where
+`records/20261215-172703-9138a97-mux-r3-fix/` verifies the correction. The
+`tx_mosvc_*` requests were not regenerated for this erratum. Nothing was
+re-simulated and no number in this record changes. The original text above is
+unchanged.
