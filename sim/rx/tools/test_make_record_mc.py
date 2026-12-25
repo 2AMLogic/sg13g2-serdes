@@ -77,7 +77,7 @@ def report(names, corners, samples, status_of, value_of):
 
 LATCH_NAMES = sum(LATCH_VC.values(), []) + ["latch_input_cm_v", "latch_t_regen_up_lo", "latch_t_regen_dn_lo",
                                             "latch_t_regen_up", "latch_t_regen_dn",
-                                            "latch_xl_qs1_vce_max", "latch_xl_qh1_vbe_rev_max"]
+                                            "latch_q_max_v", "latch_xl_qs1_vce_max", "latch_xl_qh1_vbe_rev_max"]
 CTLE_NAMES = CTLE_VC + ["ctle_hi_c7_xdh7_q1_vce_max", "ctle_hi_c7_xdh7_q1_vbe_rev_max"]
 
 
@@ -209,6 +209,24 @@ class RecordTest(unittest.TestCase):
         self.assertIn("125.00 ps (`latch_t_regen_dn_lo`", line)
         self.assertNotIn("met the 100 ps", line)
 
+    def test_later_bit_crossing_counts_as_unreached_not_as_a_delay(self):
+        cold = "hbt_bcs/1.200V/-40C"
+
+        def latch_value(name, cid, k):
+            if name.startswith("latch_t_regen_"):
+                if cid == cold and name == "latch_t_regen_up":
+                    return [498.661e-12, None, 90e-12][k]
+                return 25e-12
+            return 0.2495 if name == "latch_q_max_v" else 1.2
+
+        lat = report(LATCH_NAMES, LATCH_CORNERS, 3, lambda c, k: "pass", latch_value)
+        ctl = report(CTLE_NAMES, CTLE_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.3167)
+        text, summary = render(lat, ctl)
+        self.assertNotIn("regeneration missed the 100 ps", text)
+        self.assertIn("2 of 24 converged samples do not reach it", text)
+        self.assertIn("| %s | 3 | 2 | 0 | 2 | 0 | 0.2495 / 0.2495 / 0.2495 |" % cold, text)
+        self.assertEqual(summary["decision_level"][cold]["either"], 2)
+
     def test_renders_verdict_tables_and_summary(self):
         latch_names = LATCH_NAMES
 
@@ -224,7 +242,7 @@ class RecordTest(unittest.TestCase):
                 return 1.3087
             if n.startswith("latch_t_regen_"):
                 if cid == "hbt_bcs/1.200V/-40C" and k == 0:
-                    return {"latch_t_regen_up": 498.661e-12, "latch_t_regen_dn": 101e-12}.get(n, 25e-12)
+                    return {"latch_t_regen_up": 101e-12, "latch_t_regen_dn": 102e-12}.get(n, 25e-12)
                 if cid == "hbt_wcs/1.080V/125C" and n == "latch_t_regen_dn":
                     return [100.489e-12, None, 0.0][k]
                 return 25e-12
@@ -244,10 +262,10 @@ class RecordTest(unittest.TestCase):
         self.assertIn("still unbounded", text)
         self.assertIn("1.30870 V (stage 2, hbt_wcs/1.320V/-40C, 2 samples)", text)
         self.assertIn("**Latch regeneration missed the 100 ps decision-level limit in 2 samples.**", text)
-        self.assertIn("1 at hbt_bcs/1.200V/-40C (up to 498.661 ps)", text)
+        self.assertIn("1 at hbt_bcs/1.200V/-40C (up to 102.000 ps)", text)
         self.assertIn("1 at hbt_wcs/1.080V/125C (up to 100.489 ps)", text)
-        self.assertIn("| hbt_bcs/1.200V/-40C/mc0 | `latch_t_regen_up` | 498.661 | -398.661 |", text)
-        self.assertIn("| hbt_bcs/1.200V/-40C/mc0 | `latch_t_regen_dn` | 101.000 | -1.000 |", text)
+        self.assertIn("| hbt_bcs/1.200V/-40C/mc0 | `latch_t_regen_up` | 101.000 | -1.000 |", text)
+        self.assertIn("| hbt_bcs/1.200V/-40C/mc0 | `latch_t_regen_dn` | 102.000 | -2.000 |", text)
         self.assertNotIn("| hbt_wcs/1.080V/125C/mc1 |", text)
         self.assertNotIn("| hbt_wcs/1.080V/125C/mc2 |", text)
         self.assertIn("ideal-resistor study.\n\n| Corner | Ideal-resistor CM", text)

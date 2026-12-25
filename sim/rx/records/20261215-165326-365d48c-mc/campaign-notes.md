@@ -34,3 +34,5 @@ files show. Simulated, never measured.
   The ideal-resistor peak magnitudes used for comparison were 0.2549 V and 0.241 V, respectively.
 - The driven CTLE had a 3.15 mV margin at 3 sigma with a window at all nine corners. The 60 ohm loads
   were retained for this design increment on the resistor-mismatch evidence recorded in DR-018.
+
+2026-12-25: `record.md` and `r3-mc-summary.json` re-rendered from the same archived reports. No campaign was re-run. The reports came from unbounded `.meas` cards; the renderer now counts a regeneration crossing later than 400 ps as unreached, and `latch_regen_mc.request.json` bounds the target with `to=` for future runs.

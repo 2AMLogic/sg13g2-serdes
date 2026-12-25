@@ -7,9 +7,18 @@ Simulated, never measured. Two `klt sim` Monte Carlo campaigns re-run the `latch
 - **Latch: R3 is not met on the implemented resistors at hbt_bcs/1.320V/125C.** **3 of 100 samples exceed 1.320 V** at hbt_bcs/1.320V/125C. The highest observed collector reading is 1.32030 V (`latch_xl_qs1_vc_max`, hbt_bcs/1.320V/125C/mc48). The largest mean + 3 sigma is **1.32128 V** (hbt_bcs/1.320V/125C, `latch_xl_qs1_vc_max`, 100 samples, -1.28 mV margin). No complete 3-sigma window at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C. Each collector needs at least two readings.
 - **Latch coverage is incomplete**: no converged collector reading at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C.
 - **Clock buffer: R3 coverage is incomplete.** The highest observed collector reading is 1.30861 V (`clk_xclk_qq2a_vc_max`, hbt_wcs/1.320V/-40C/mc54). The largest mean + 3 sigma is 1.30873 V (stage 2, hbt_wcs/1.320V/-40C, 21 samples). No complete 3-sigma window at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C. Each collector needs at least two readings. Converged samples at the ideal study's binding corners (stage 1 hbt_wcs/1.320V/-40C: 21 of 100, stage 2 hbt_bcs/1.320V/-40C: 0 of 100). The binding-corner margins with incomplete coverage are **still unbounded**.
-- **Latch regeneration missed the 100 ps decision-level limit in 6 samples.** 2 at hbt_bcs/1.200V/-40C (up to 498.661 ps), and 4 at hbt_wcs/1.080V/125C (up to 100.880 ps). [Sample timings](#regeneration)
+- **Latch regeneration missed the 100 ps decision-level limit in 4 samples.** 4 at hbt_wcs/1.080V/125C (up to 100.880 ps). [Sample timings](#regeneration)
+- **Decision level (0.25 V): 970 of 2421 converged samples do not reach it on at least one edge within one data period**, 908 of them on neither edge. [Census](#regeneration)
 - **Driven CTLE at +10 % supply: R3 holds on the resistor axis at the sampled corners.** 898 of 898 converged samples keep every collector at or under 1.320 V. The highest observed collector reading is 1.31673 V (`ctle_hi_c7_xdh7_q1_vc_max`, hbt_wcs/1.320V/-40C/mc57). The largest mean + 3 sigma is 1.31685 V (hbt_wcs/1.320V/-40C, `ctle_hi_c7_xdh7_spa2_vc_max`, 3.15 mV margin). The ideal-resistor study recorded 1.31451 V (5.49 mV margin). 2 of 900 samples aborted.
 - **Vce and reverse Vbe**: highest observed Vce 1.31163 V (limit 1.4 V), highest observed reverse Vbe -0.26038 V (limit 1.0 V). No observed sample exceeds either limit.
+- **Statistical claim: the per-corner 3-sigma window of the converged draws, and nothing beyond it.** "Holds" above refers to that window and the drawn samples. The campaign has no seeded degradation control and supports no tail probability, yield or defect rate.
+
+**Partially closed.** The latch and clock-buffer bound is still owed at: hbt_typ/1.320V/-40C (100 of 100 samples aborted); hbt_bcs/1.320V/-40C (100 of 100 samples aborted); hbt_wcs/1.320V/-40C (79 of 100 samples aborted).
+
+**Numerical repeatability of the latch overage is not established.** A
+[one-draw probe](../20261225-152400-mc48-numerics/record.md) of mc48 keeps the overage under tighter `reltol`
+(1.32029 V), but the peak falls with the timestep (1.32030 V at 0.1 ps, 1.32008 V at 0.08 ps) without converging,
+and steps of 0.05 ps and below abort. The R3 FAIL above is the reading at the campaign settings.
 
 ## Provenance
 
@@ -93,14 +102,27 @@ Max over all devices, corners and valid samples of the transient maxima. The lim
 
 Floor level (0.10 V): both crossings were available in 2421 of 2700 samples. Every sample with both crossings met the 100 ps floor-level limit. Largest observed delay: 36.66 ps (`latch_t_regen_up_lo`, hbt_wcs/1.080V/-40C/mc8).
 
-Decision level (0.25 V, `on_unreached: null`): an unreached crossing has no timing value.
+Decision level (0.25 V, `on_unreached: null`): an unreached crossing has no timing value. A crossing is counted only within one data period (400 ps); these recorded readings were later than that, are a following bit's crossing, and are counted as unreached: hbt_bcs/1.200V/-40C/mc81 `latch_t_regen_up` 498.661 ps, hbt_bcs/1.200V/-40C/mc93 `latch_t_regen_up` 498.630 ps.
+
+Converged samples that do not reach 0.25 V, per corner (rising `up`, falling `dn`). Corners where every converged sample reaches it on both edges are omitted. `q max` is `latch_q_max_v`.
+
+| Corner | Converged | No up | No dn | Either edge | Neither edge | q max median / min / max (V) |
+|---|---:|---:|---:|---:|---:|---:|
+| hbt_typ/1.080V/-40C | 100 | 100 | 100 | 100 | 100 | 0.1294 / 0.1258 / 0.1322 |
+| hbt_typ/1.080V/27C | 100 | 100 | 100 | 100 | 100 | 0.1805 / 0.1760 / 0.1840 |
+| hbt_typ/1.200V/-40C | 100 | 100 | 100 | 100 | 100 | 0.2332 / 0.2282 / 0.2378 |
+| hbt_bcs/1.080V/-40C | 100 | 100 | 100 | 100 | 100 | 0.1367 / 0.1332 / 0.1399 |
+| hbt_bcs/1.080V/27C | 100 | 100 | 100 | 100 | 100 | 0.1894 / 0.1860 / 0.1929 |
+| hbt_bcs/1.200V/-40C | 100 | 58 | 61 | 78 | 41 | 0.2495 / 0.2452 / 0.2541 |
+| hbt_wcs/1.080V/-40C | 100 | 100 | 100 | 100 | 100 | 0.1210 / 0.1180 / 0.1234 |
+| hbt_wcs/1.080V/27C | 100 | 100 | 100 | 100 | 100 | 0.1694 / 0.1668 / 0.1731 |
+| hbt_wcs/1.080V/125C | 100 | 87 | 72 | 92 | 67 | 0.2476 / 0.2399 / 0.2550 |
+| hbt_wcs/1.200V/-40C | 100 | 100 | 100 | 100 | 100 | 0.2173 / 0.2129 / 0.2212 |
 
 The following simulated crossings exceeded the 100 ps decision-level limit.
 
 | Sample | Card | Time (ps) | Margin (ps) |
 |---|---|---:|---:|
-| hbt_bcs/1.200V/-40C/mc81 | `latch_t_regen_up` | 498.661 | -398.661 |
-| hbt_bcs/1.200V/-40C/mc93 | `latch_t_regen_up` | 498.630 | -398.630 |
 | hbt_wcs/1.080V/125C/mc8 | `latch_t_regen_dn` | 100.489 | -0.489 |
 | hbt_wcs/1.080V/125C/mc52 | `latch_t_regen_dn` | 100.880 | -0.880 |
 | hbt_wcs/1.080V/125C/mc56 | `latch_t_regen_up` | 100.105 | -0.105 |

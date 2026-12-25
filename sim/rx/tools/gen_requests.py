@@ -744,6 +744,21 @@ def lvl_meas():
     ]
 
 
+def bound_to_data_period(meas):
+    """Stop each regeneration target one data period (400 ps) after its td=.
+
+    A crossing in a later period is another bit, so it reads as unreached, not as a delay.
+    Applied to latch_regen_mc; the ideal-resistor latch_regen request keeps its recorded cards.
+    """
+    ends = {"td=2.35n": "2.75n", "td=2.55n": "2.95n"}
+    out = []
+    for m in meas:
+        if m["name"].startswith("latch_t_regen_"):
+            m = dict(m, spice="%s to=%s" % (m["spice"], ends[m["spice"].split()[-1]]))
+        out.append(m)
+    return out
+
+
 def main(argv):
     debug = len(argv) > 1 and argv[1] == "--debug"
     out = argv[2] if debug else SIM
@@ -760,7 +775,8 @@ def main(argv):
         "pad_ac": (pad_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas()),
         "r9_sdd11": (r9_body(), R9_AC, r9_meas()),
         "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n 0 0.1p"}, lat_meas),
-        "latch_regen_mc": (latch_mc_body(lat_lines), {"kind": "tran", "args": "2p 3n 0 0.1p"}, lat_meas),
+        "latch_regen_mc": (latch_mc_body(lat_lines), {"kind": "tran", "args": "2p 3n 0 0.1p"},
+                           bound_to_data_period(lat_meas)),
         "ctle_tran_mc": (ctle_mc_body(tran_lines), {"kind": "tran", "args": "2p 7.1n"}, tran_meas),
         "lvl_cml2cmos": (lvl_body(), {"kind": "tran", "args": "2p 3n 0 0.5p"}, lvl_meas()),
     }

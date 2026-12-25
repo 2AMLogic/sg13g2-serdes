@@ -105,6 +105,208 @@
       "stddev": 0.0006838357354886673
     }
   },
+  "decision_level": {
+    "hbt_bcs/1.080V/-40C": {
+      "both": 100,
+      "dn": 100,
+      "either": 100,
+      "n": 100,
+      "q_max_median": 0.136657,
+      "up": 100
+    },
+    "hbt_bcs/1.080V/125C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.277396,
+      "up": 0
+    },
+    "hbt_bcs/1.080V/27C": {
+      "both": 100,
+      "dn": 100,
+      "either": 100,
+      "n": 100,
+      "q_max_median": 0.189392,
+      "up": 100
+    },
+    "hbt_bcs/1.200V/-40C": {
+      "both": 41,
+      "dn": 61,
+      "either": 78,
+      "n": 100,
+      "q_max_median": 0.249527,
+      "up": 58
+    },
+    "hbt_bcs/1.200V/125C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.39080899999999996,
+      "up": 0
+    },
+    "hbt_bcs/1.200V/27C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.3015275,
+      "up": 0
+    },
+    "hbt_bcs/1.320V/125C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.5067675,
+      "up": 0
+    },
+    "hbt_bcs/1.320V/27C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.4207795,
+      "up": 0
+    },
+    "hbt_typ/1.080V/-40C": {
+      "both": 100,
+      "dn": 100,
+      "either": 100,
+      "n": 100,
+      "q_max_median": 0.129433,
+      "up": 100
+    },
+    "hbt_typ/1.080V/125C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.26467799999999997,
+      "up": 0
+    },
+    "hbt_typ/1.080V/27C": {
+      "both": 100,
+      "dn": 100,
+      "either": 100,
+      "n": 100,
+      "q_max_median": 0.1804555,
+      "up": 100
+    },
+    "hbt_typ/1.200V/-40C": {
+      "both": 100,
+      "dn": 100,
+      "either": 100,
+      "n": 100,
+      "q_max_median": 0.2331765,
+      "up": 100
+    },
+    "hbt_typ/1.200V/125C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.3725525,
+      "up": 0
+    },
+    "hbt_typ/1.200V/27C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.2861625,
+      "up": 0
+    },
+    "hbt_typ/1.320V/125C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.4806685,
+      "up": 0
+    },
+    "hbt_typ/1.320V/27C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.3968375,
+      "up": 0
+    },
+    "hbt_wcs/1.080V/-40C": {
+      "both": 100,
+      "dn": 100,
+      "either": 100,
+      "n": 100,
+      "q_max_median": 0.121019,
+      "up": 100
+    },
+    "hbt_wcs/1.080V/125C": {
+      "both": 67,
+      "dn": 72,
+      "either": 92,
+      "n": 100,
+      "q_max_median": 0.24762299999999998,
+      "up": 87
+    },
+    "hbt_wcs/1.080V/27C": {
+      "both": 100,
+      "dn": 100,
+      "either": 100,
+      "n": 100,
+      "q_max_median": 0.169408,
+      "up": 100
+    },
+    "hbt_wcs/1.200V/-40C": {
+      "both": 100,
+      "dn": 100,
+      "either": 100,
+      "n": 100,
+      "q_max_median": 0.21726050000000002,
+      "up": 100
+    },
+    "hbt_wcs/1.200V/125C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.35152150000000004,
+      "up": 0
+    },
+    "hbt_wcs/1.200V/27C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.269093,
+      "up": 0
+    },
+    "hbt_wcs/1.320V/-40C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 21,
+      "q_max_median": 0.31875,
+      "up": 0
+    },
+    "hbt_wcs/1.320V/125C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.45254099999999997,
+      "up": 0
+    },
+    "hbt_wcs/1.320V/27C": {
+      "both": 0,
+      "dn": 0,
+      "either": 0,
+      "n": 100,
+      "q_max_median": 0.37334199999999995,
+      "up": 0
+    }
+  },
   "latch": {
     "Reverse Vbe (signed)": {
       "device": "latch_xl_qh1_vbe_rev_max",

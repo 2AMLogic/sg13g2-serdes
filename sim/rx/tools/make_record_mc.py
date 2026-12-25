@@ -10,10 +10,12 @@ Simulated, never measured.
 """
 import json
 import os
+import statistics
 import sys
 
 VC_MAX, VCE_MAX, VBE_REV = 1.32, 1.4, 1.0
 K = 3.0
+DATA_PERIOD = 400e-12  # one data bit; a later crossing belongs to another bit
 IDEAL_CTLE_PEAK = 1.31451  # DR-018, "Revised transient stress"
 IDEAL_CM = {"hbt_bcs/1.320V/125C": 0.7417, "hbt_typ/1.320V/125C": 0.7861, "hbt_wcs/1.320V/125C": 0.8422}
 FAMILIES = {
@@ -109,6 +111,42 @@ def errors_by_corner(report):
     return out
 
 
+def bound_regeneration(report):
+    """Read a regeneration crossing later than one data period as unreached, in place.
+
+    Reports from the unbounded `.meas` cards can carry a later bit's crossing as a delay.
+    Return those readings as (sample, card, time in ps).
+    """
+    dropped = []
+    for sample in report["corners"]:
+        for m in sample["measurements"]:
+            if (m["name"] in REGEN_CARDS + FLOOR_CARDS and m["value"] is not None
+                    and m["value"] > DATA_PERIOD):
+                dropped.append((sample["corner_id"], m["name"], m["value"] * 1e12))
+                m.update(value=None, margin=None, status="not_reached")
+    return dropped
+
+
+def decision_census(report):
+    """Per corner, converged samples with a decision-level crossing missing, and their |q| peak."""
+    census = {}
+    for sample in report["corners"]:
+        if sample["status"] == "error":
+            continue
+        values = {m["name"]: m["value"] for m in sample["measurements"]}
+        row = census.setdefault(sample["corner_id"].rsplit("/", 1)[0],
+                                {"n": 0, "up": 0, "dn": 0, "either": 0, "both": 0, "q_max": []})
+        up, dn = (values.get(name) is None for name in REGEN_CARDS)
+        row["n"] += 1
+        row["up"] += up
+        row["dn"] += dn
+        row["either"] += up or dn
+        row["both"] += up and dn
+        if values.get("latch_q_max_v") is not None:
+            row["q_max"].append(values["latch_q_max_v"])
+    return census
+
+
 def regeneration_misses(report, measurements):
     """Group graded decision-level timing misses by process, supply and temperature."""
     limits = {name: measurements[name]["limits"]["max"] for name in REGEN_CARDS}
@@ -191,6 +229,8 @@ def main(argv):
     lat = load(os.path.join(d, "latch_regen_mc.report.json"))
     ctl = load(os.path.join(d, "ctle_tran_mc.report.json"))
     ms_l, ms_c = meas(lat), meas(ctl)
+    later_bit = bound_regeneration(lat)
+    census = decision_census(lat)
     mc = lat["environment"]["monte_carlo"]
     ctle_mc = ctl["environment"]["monte_carlo"]
     summary = {"provenance": {"latch_regen_mc": provenance(lat), "ctle_tran_mc": provenance(ctl)},
@@ -300,6 +340,15 @@ def main(argv):
         total = len({row[0] for rows in regen_misses.values() for row in rows})
         L.append("- **Latch regeneration missed the 100 ps decision-level limit in %d samples.** %s. "
                  "[Sample timings](#regeneration)" % (total, ", and ".join(groups)))
+    never = sum(row["either"] for row in census.values())
+    converged = sum(row["n"] for row in census.values())
+    summary["decision_level"] = {
+        cid: {**{k: row[k] for k in ("n", "up", "dn", "either", "both")},
+              "q_max_median": statistics.median(row["q_max"]) if row["q_max"] else None}
+        for cid, row in census.items()}
+    L.append("- **Decision level (0.25 V): %d of %d converged samples do not reach it on at least one edge "
+             "within one data period**, %d of them on neither edge. [Census](#regeneration)"
+             % (never, converged, sum(row["both"] for row in census.values())))
     if c_over or (chi is not None and chi > VC_MAX):
         ctle_verdict = "R3 is not met on the resistor axis"
     elif c_no_window:
@@ -331,7 +380,17 @@ def main(argv):
         stress_line += " An observed sample exceeds a limit."
     elif vce_w is not None and vbe_w is not None:
         stress_line += " No observed sample exceeds either limit."
-    L += [stress_line, ""]
+    L += [stress_line,
+          "- **Statistical claim: the per-corner 3-sigma window of the converged draws, and nothing beyond it.** "
+          "\"Holds\" above refers to that window and the drawn samples. The campaign has no seeded degradation "
+          "control and supports no tail probability, yield or defect rate.", ""]
+    owed = ["%s (%d of %d samples aborted)" % (cid, n, mc["n"]) for cid, n in errs.items() if cid.split("/")[2] == "-40C"]
+    if owed:
+        L += ["**Partially closed.** The latch and clock-buffer bound is still owed at: %s." % "; ".join(owed), ""]
+    note = os.path.join(d, "numerics-note.md")
+    if os.path.exists(note):
+        with open(note) as fh:
+            L += [fh.read().strip(), ""]
     L += ["## Provenance", "",
           "| | `latch_regen_mc` | `ctle_tran_mc` |", "|---|---|---|"]
     pl, pc = summary["provenance"]["latch_regen_mc"], summary["provenance"]["ctle_tran_mc"]
@@ -390,7 +449,22 @@ def main(argv):
         L.append("| %s | %s | %s | %s |" % (label, f(peak), f"`{device}`" if device else "n/s", sample_id))
         summary["latch"][label] = {"max": peak, "device": device}
     L += ["", "### Regeneration", "", floor_regeneration(lat, ms_l), "",
-          "Decision level (0.25 V, `on_unreached: null`): an unreached crossing has no timing value.", ""]
+          "Decision level (0.25 V, `on_unreached: null`): an unreached crossing has no timing value. "
+          "A crossing is counted only within one data period (400 ps)%s" % (
+              "; these recorded readings were later than that, are a following bit's crossing, and are "
+              "counted as unreached: %s." % ", ".join("%s `%s` %.3f ps" % row for row in later_bit)
+              if later_bit else "."), "",
+          "Converged samples that do not reach 0.25 V, per corner (rising `up`, falling `dn`). Corners where "
+          "every converged sample reaches it on both edges are omitted. `q max` is `latch_q_max_v`.", "",
+          "| Corner | Converged | No up | No dn | Either edge | Neither edge | q max median / min / max (V) |",
+          "|---|---:|---:|---:|---:|---:|---:|"]
+    for cid, row in census.items():
+        if row["either"]:
+            q = row["q_max"]
+            L.append("| %s | %d | %d | %d | %d | %d | %s |" % (
+                cid, row["n"], row["up"], row["dn"], row["either"], row["both"],
+                "%.4f / %.4f / %.4f" % (statistics.median(q), min(q), max(q)) if q else "n/s"))
+    L.append("")
     if regen_misses:
         L += ["The following simulated crossings exceeded the 100 ps decision-level limit.", "",
               "| Sample | Card | Time (ps) | Margin (ps) |", "|---|---|---:|---:|"]
