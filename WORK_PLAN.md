@@ -3,12 +3,12 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T13:45:49Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T04:30:47Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#426**: fix(tx): bypass the mux load return so both collectors stay under R3 *(held: champion ratification hold)*
+_None._
 
 ## Very Important
 
@@ -26,12 +26,14 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(held)*
 - **#429**: rx: the latch collector misses R3 at hbt_bcs/1.320 V/125 C on the drawn PDK resistors (3 of 100 samples, mean+3sigma 1.32128 V) *(held)*
+- **#456**: Clear the remaining DRC markers on the routed analog top (T1 item 3 analog)
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#456**: Clear the remaining DRC markers on the routed analog top (T1 item 3 analog)
+- **#457**: Measure RX latch input-offset statistics by mismatch Monte Carlo and use them in the link bench
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -59,7 +61,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#426**: fix(tx): bypass the mux load return so both collectors stay under R3 — closes #249 *(held: champion ratification hold)*
+_None._
 
 ## Proposed
 
@@ -77,6 +79,8 @@ Issues carrying `loom:curated`.
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
 - **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads *(curated)*
+- **#456**: Clear the remaining DRC markers on the routed analog top (T1 item 3 analog) *(curated)*
+- **#457**: Measure RX latch input-offset statistics by mismatch Monte Carlo and use them in the link bench *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -90,15 +94,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 0 |
 | Very important | 2 |
-| Important | 5 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Important | 6 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
 | In Progress (`loom:building`) | 5 |
 | Held, no other bucket | 8 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 12 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 14 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
