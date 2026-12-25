@@ -1,0 +1,1682 @@
+{
+ "schema_version": 1,
+ "generator": "gen-compose",
+ "cell_name": "clk_buf_quad",
+ "gds_path": "./clk_buf_quad.gds",
+ "pdk": {
+  "name": "ihp-sg13g2",
+  "variant": "ihp-sg13g2",
+  "version": null
+ },
+ "dbu_um": 0.001,
+ "bbox_um": {
+  "x0": -5.74,
+  "y0": -12.47,
+  "x1": 91.84,
+  "y1": 26.73
+ },
+ "ports": [
+  {
+   "name": "b180",
+   "net": "b180",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 0.7,
+   "y_um": 18.46,
+   "width_um": 0.16,
+   "direction_deg": 180,
+   "block": "XQi2a",
+   "port": "C_W"
+  },
+  {
+   "name": "b0",
+   "net": "b0",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 36.099999999999994,
+   "y_um": 18.46,
+   "width_um": 0.16,
+   "direction_deg": 0,
+   "block": "XQi2b",
+   "port": "C_X"
+  },
+  {
+   "name": "ck0",
+   "net": "ck0",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 0.7,
+   "y_um": 2.19,
+   "width_um": 0.16,
+   "direction_deg": 180,
+   "block": "XQi1a",
+   "port": "B_W"
+  },
+  {
+   "name": "ck180",
+   "net": "ck180",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 36.099999999999994,
+   "y_um": 2.19,
+   "width_um": 0.16,
+   "direction_deg": 0,
+   "block": "XQi1b",
+   "port": "B_X"
+  },
+  {
+   "name": "b270",
+   "net": "b270",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 50.0,
+   "y_um": 18.46,
+   "width_um": 0.16,
+   "direction_deg": 180,
+   "block": "XQq2a",
+   "port": "C_W"
+  },
+  {
+   "name": "b90",
+   "net": "b90",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 85.4,
+   "y_um": 18.46,
+   "width_um": 0.16,
+   "direction_deg": 0,
+   "block": "XQq2b",
+   "port": "C_X"
+  },
+  {
+   "name": "ck90",
+   "net": "ck90",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 50.0,
+   "y_um": 2.19,
+   "width_um": 0.16,
+   "direction_deg": 180,
+   "block": "XQq1a",
+   "port": "B_W"
+  },
+  {
+   "name": "ck270",
+   "net": "ck270",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 85.4,
+   "y_um": 2.19,
+   "width_um": 0.16,
+   "direction_deg": 0,
+   "block": "XQq1b",
+   "port": "B_X"
+  },
+  {
+   "name": "vdd",
+   "net": "vdd",
+   "layer": {
+    "layer": 8,
+    "datatype": 0,
+    "name": null
+   },
+   "x_um": -5.53,
+   "y_um": 25.32,
+   "width_um": 0.42,
+   "direction_deg": 180,
+   "block": "RLi1a",
+   "port": "R0_A"
+  },
+  {
+   "name": "vss",
+   "net": "vss",
+   "layer": {
+    "layer": 8,
+    "datatype": 0
+   },
+   "x_um": 20.8,
+   "y_um": -11.17,
+   "width_um": 1.5,
+   "direction_deg": 90,
+   "block": "TIE_VSS",
+   "port": "TAP"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "XQi1a",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "clk_buf_quad_XQi1a",
+   "source_path": "./clk_buf_quad/XQi1a.gds",
+   "source_digest": "sha256:9cfbd7d6be249f5ecc5ecf029d1fe0c3a2143271a988ecf32ad75d44d7f71d19",
+   "offset_um": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "bbox_um": {
+    "x0": 0.0,
+    "y0": 0.0,
+    "x1": 15.4,
+    "y1": 7.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQi1a__clk_buf_quad_XQi1a",
+   "abuts": []
+  },
+  {
+   "id": "XQi1b",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "clk_buf_quad_XQi1b",
+   "source_path": "./clk_buf_quad/XQi1b.gds",
+   "source_digest": "sha256:0361e3800b487a8e81b64a5e633b5cd0fa9deeac6a8556075f2ccb14a6cab6ab",
+   "offset_um": {
+    "x": 21.4,
+    "y": 0.0
+   },
+   "bbox_um": {
+    "x0": 21.4,
+    "y0": 0.0,
+    "x1": 36.8,
+    "y1": 7.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQi1b__clk_buf_quad_XQi1b",
+   "abuts": []
+  },
+  {
+   "id": "Rti1",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_Rti1",
+   "source_path": "./clk_buf_quad/Rti1.gds",
+   "source_digest": "sha256:f05401f601dc21678e0a9a21543a538f5a0121e7773ab3f52ce9ce91e1a8405e",
+   "offset_um": {
+    "x": 17.19,
+    "y": -4.42
+   },
+   "bbox_um": {
+    "x0": 17.19,
+    "y0": -4.42,
+    "x1": 20.03,
+    "y1": -4.0
+   },
+   "orientation": "none",
+   "placed_cell_name": "Rti1__clk_buf_quad_Rti1",
+   "abuts": []
+  },
+  {
+   "id": "RLi1a",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_RLi1a",
+   "source_path": "./clk_buf_quad/RLi1a.gds",
+   "source_digest": "sha256:2cce52dae0cc6dd577d29dac2d7e948892396324a70560dde31916087954bdef",
+   "offset_um": {
+    "x": -5.74,
+    "y": 25.11
+   },
+   "bbox_um": {
+    "x0": -5.74,
+    "y0": 25.11,
+    "x1": -2.9000000000000004,
+    "y1": 25.53
+   },
+   "orientation": "none",
+   "placed_cell_name": "RLi1a__clk_buf_quad_RLi1a",
+   "abuts": []
+  },
+  {
+   "id": "RLi1b",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_RLi1b",
+   "source_path": "./clk_buf_quad/RLi1b.gds",
+   "source_digest": "sha256:c185aedddaeba7788c3711af74a4f6d03a20acccb4f002ff1e8a0af258441cc8",
+   "offset_um": {
+    "x": 42.54,
+    "y": 25.11
+   },
+   "bbox_um": {
+    "x0": 39.7,
+    "y0": 25.11,
+    "x1": 42.54,
+    "y1": 25.53
+   },
+   "orientation": "mirror_x",
+   "placed_cell_name": "RLi1b__clk_buf_quad_RLi1b",
+   "abuts": []
+  },
+  {
+   "id": "XQi2a",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "clk_buf_quad_XQi2a",
+   "source_path": "./clk_buf_quad/XQi2a.gds",
+   "source_digest": "sha256:d5647b58763b9adad16415740a666a4fd387e1c5fc95e944d3f148fbd484283d",
+   "offset_um": {
+    "x": 0.0,
+    "y": 14.0
+   },
+   "bbox_um": {
+    "x0": 0.0,
+    "y0": 14.0,
+    "x1": 15.4,
+    "y1": 21.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQi2a__clk_buf_quad_XQi2a",
+   "abuts": []
+  },
+  {
+   "id": "XQi2b",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "clk_buf_quad_XQi2b",
+   "source_path": "./clk_buf_quad/XQi2b.gds",
+   "source_digest": "sha256:ed40c42c6159a02ae1f4552d9f9af27ce11f2d70a845b035c73e19c2158cb775",
+   "offset_um": {
+    "x": 21.4,
+    "y": 14.0
+   },
+   "bbox_um": {
+    "x0": 21.4,
+    "y0": 14.0,
+    "x1": 36.8,
+    "y1": 21.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQi2b__clk_buf_quad_XQi2b",
+   "abuts": []
+  },
+  {
+   "id": "Rti2",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_Rti2",
+   "source_path": "./clk_buf_quad/Rti2.gds",
+   "source_digest": "sha256:e83118afc9a6fbfb65cbfcbedd003e3e97e13b9169f68e15767eda7e63459d76",
+   "offset_um": {
+    "x": 17.19,
+    "y": 9.58
+   },
+   "bbox_um": {
+    "x0": 17.19,
+    "y0": 9.58,
+    "x1": 20.03,
+    "y1": 10.0
+   },
+   "orientation": "none",
+   "placed_cell_name": "Rti2__clk_buf_quad_Rti2",
+   "abuts": []
+  },
+  {
+   "id": "RLi2a",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_RLi2a",
+   "source_path": "./clk_buf_quad/RLi2a.gds",
+   "source_digest": "sha256:261838e88af8f7bd7297d96c2275aba93fb998ac9d2e487e207858a886eb0a47",
+   "offset_um": {
+    "x": 4.36,
+    "y": 26.31
+   },
+   "bbox_um": {
+    "x0": 4.36,
+    "y0": 26.31,
+    "x1": 7.2,
+    "y1": 26.73
+   },
+   "orientation": "none",
+   "placed_cell_name": "RLi2a__clk_buf_quad_RLi2a",
+   "abuts": []
+  },
+  {
+   "id": "RLi2b",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_RLi2b",
+   "source_path": "./clk_buf_quad/RLi2b.gds",
+   "source_digest": "sha256:e330f6acc16c68892e33d57e24dfac539ef128e33b0e72a032cb2a3eb8cdf406",
+   "offset_um": {
+    "x": 32.44,
+    "y": 26.31
+   },
+   "bbox_um": {
+    "x0": 29.599999999999998,
+    "y0": 26.31,
+    "x1": 32.44,
+    "y1": 26.73
+   },
+   "orientation": "mirror_x",
+   "placed_cell_name": "RLi2b__clk_buf_quad_RLi2b",
+   "abuts": []
+  },
+  {
+   "id": "XQq1a",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "clk_buf_quad_XQq1a",
+   "source_path": "./clk_buf_quad/XQq1a.gds",
+   "source_digest": "sha256:0446c18fd64742f67abd8a6994592b7290e34c046b9993b19322cd791758db4c",
+   "offset_um": {
+    "x": 49.3,
+    "y": 0.0
+   },
+   "bbox_um": {
+    "x0": 49.3,
+    "y0": 0.0,
+    "x1": 64.7,
+    "y1": 7.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQq1a__clk_buf_quad_XQq1a",
+   "abuts": []
+  },
+  {
+   "id": "XQq1b",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "clk_buf_quad_XQq1b",
+   "source_path": "./clk_buf_quad/XQq1b.gds",
+   "source_digest": "sha256:ba62b6d7c984da2ef4d61b3d2b9490c7bbbd71a37afa90ce28f3b45c29006344",
+   "offset_um": {
+    "x": 70.7,
+    "y": 0.0
+   },
+   "bbox_um": {
+    "x0": 70.7,
+    "y0": 0.0,
+    "x1": 86.10000000000001,
+    "y1": 7.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQq1b__clk_buf_quad_XQq1b",
+   "abuts": []
+  },
+  {
+   "id": "Rtq1",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_Rtq1",
+   "source_path": "./clk_buf_quad/Rtq1.gds",
+   "source_digest": "sha256:df4b698081f5bee02db9cf460400a8126d706baff9f6ef93c3d70d02d09af6ad",
+   "offset_um": {
+    "x": 66.49,
+    "y": -4.42
+   },
+   "bbox_um": {
+    "x0": 66.49,
+    "y0": -4.42,
+    "x1": 69.33,
+    "y1": -4.0
+   },
+   "orientation": "none",
+   "placed_cell_name": "Rtq1__clk_buf_quad_Rtq1",
+   "abuts": []
+  },
+  {
+   "id": "RLq1a",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_RLq1a",
+   "source_path": "./clk_buf_quad/RLq1a.gds",
+   "source_digest": "sha256:ffecb839a520084efa1907020207d7da1a2b3e724622ea1e312036bbd90b692d",
+   "offset_um": {
+    "x": 43.56,
+    "y": 25.11
+   },
+   "bbox_um": {
+    "x0": 43.56,
+    "y0": 25.11,
+    "x1": 46.400000000000006,
+    "y1": 25.53
+   },
+   "orientation": "none",
+   "placed_cell_name": "RLq1a__clk_buf_quad_RLq1a",
+   "abuts": []
+  },
+  {
+   "id": "RLq1b",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_RLq1b",
+   "source_path": "./clk_buf_quad/RLq1b.gds",
+   "source_digest": "sha256:c45ab9a0a06c1366cc53b5ae10e1a6cca034a89ef1d23a61e8ed6cab351d69ba",
+   "offset_um": {
+    "x": 91.84,
+    "y": 25.11
+   },
+   "bbox_um": {
+    "x0": 89.0,
+    "y0": 25.11,
+    "x1": 91.84,
+    "y1": 25.53
+   },
+   "orientation": "mirror_x",
+   "placed_cell_name": "RLq1b__clk_buf_quad_RLq1b",
+   "abuts": []
+  },
+  {
+   "id": "XQq2a",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "clk_buf_quad_XQq2a",
+   "source_path": "./clk_buf_quad/XQq2a.gds",
+   "source_digest": "sha256:01a6951c66c4bc0ec60975002c62b5dfaf5c5433ddeb650cf4acb431e38432cc",
+   "offset_um": {
+    "x": 49.3,
+    "y": 14.0
+   },
+   "bbox_um": {
+    "x0": 49.3,
+    "y0": 14.0,
+    "x1": 64.7,
+    "y1": 21.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQq2a__clk_buf_quad_XQq2a",
+   "abuts": []
+  },
+  {
+   "id": "XQq2b",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "clk_buf_quad_XQq2b",
+   "source_path": "./clk_buf_quad/XQq2b.gds",
+   "source_digest": "sha256:3a2f2a451d2b7399b0ae1c43792ffe17156e98630fb3ce794b85dcea7df7008d",
+   "offset_um": {
+    "x": 70.7,
+    "y": 14.0
+   },
+   "bbox_um": {
+    "x0": 70.7,
+    "y0": 14.0,
+    "x1": 86.10000000000001,
+    "y1": 21.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "XQq2b__clk_buf_quad_XQq2b",
+   "abuts": []
+  },
+  {
+   "id": "Rtq2",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_Rtq2",
+   "source_path": "./clk_buf_quad/Rtq2.gds",
+   "source_digest": "sha256:ec757128496f7dd35ef950690e01c4161d846ae02b4839709ddb0ad13be63f3b",
+   "offset_um": {
+    "x": 66.49,
+    "y": 9.58
+   },
+   "bbox_um": {
+    "x0": 66.49,
+    "y0": 9.58,
+    "x1": 69.33,
+    "y1": 10.0
+   },
+   "orientation": "none",
+   "placed_cell_name": "Rtq2__clk_buf_quad_Rtq2",
+   "abuts": []
+  },
+  {
+   "id": "RLq2a",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_RLq2a",
+   "source_path": "./clk_buf_quad/RLq2a.gds",
+   "source_digest": "sha256:42cbe1136a2da1605e4d8a1f9006ab1fb5ec241e614ce4249e1e69b9fc681095",
+   "offset_um": {
+    "x": 53.66,
+    "y": 26.31
+   },
+   "bbox_um": {
+    "x0": 53.66,
+    "y0": 26.31,
+    "x1": 56.5,
+    "y1": 26.73
+   },
+   "orientation": "none",
+   "placed_cell_name": "RLq2a__clk_buf_quad_RLq2a",
+   "abuts": []
+  },
+  {
+   "id": "RLq2b",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "clk_buf_quad_RLq2b",
+   "source_path": "./clk_buf_quad/RLq2b.gds",
+   "source_digest": "sha256:39ae8a5687c4869a18634ca26170cb801d5af2d371ee666ed7a62f207878d91b",
+   "offset_um": {
+    "x": 81.74,
+    "y": 26.31
+   },
+   "bbox_um": {
+    "x0": 78.89999999999999,
+    "y0": 26.31,
+    "x1": 81.74,
+    "y1": 26.73
+   },
+   "orientation": "mirror_x",
+   "placed_cell_name": "RLq2b__clk_buf_quad_RLq2b",
+   "abuts": []
+  },
+  {
+   "id": "TIE_VSS",
+   "source": "cell",
+   "generator": null,
+   "cell_name": "clk_buf_quad_tie_vss",
+   "source_path": "./clk_buf_quad/tie_vss.gds",
+   "source_digest": "sha256:8d6766a98f74161a428aa324bd786d3fbf42e86523cd5870fc55a7930011f569",
+   "offset_um": {
+    "x": 20.05,
+    "y": -12.42
+   },
+   "bbox_um": {
+    "x0": 20.0,
+    "y0": -12.47,
+    "x1": 21.6,
+    "y1": -9.87
+   },
+   "orientation": "none",
+   "placed_cell_name": "TIE_VSS__clk_buf_quad_tie_vss",
+   "abuts": []
+  }
+ ],
+ "nets": [
+  {
+   "net": "ti1",
+   "pins": [
+    {
+     "block": "XQi1a",
+     "port": "E_X"
+    },
+    {
+     "block": "XQi1b",
+     "port": "E_W"
+    },
+    {
+     "block": "Rti1",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 19.634999999999994,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQi1a",
+       "port": "E_X"
+      },
+      {
+       "block": "XQi1b",
+       "port": "E_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 7.399999999999999,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "XQi1a",
+       "port": "E_X"
+      },
+      {
+       "block": "Rti1",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 12.234999999999996,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "ti2",
+   "pins": [
+    {
+     "block": "XQi2a",
+     "port": "E_X"
+    },
+    {
+     "block": "XQi2b",
+     "port": "E_W"
+    },
+    {
+     "block": "Rti2",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 19.634999999999998,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQi2a",
+       "port": "E_X"
+      },
+      {
+       "block": "XQi2b",
+       "port": "E_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 7.399999999999999,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "XQi2a",
+       "port": "E_X"
+      },
+      {
+       "block": "Rti2",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 12.234999999999998,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "min",
+   "pins": [
+    {
+     "block": "XQi1a",
+     "port": "C_W"
+    },
+    {
+     "block": "XQi2a",
+     "port": "B_W"
+    },
+    {
+     "block": "RLi1a",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 42.6,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQi1a",
+       "port": "C_W"
+      },
+      {
+       "block": "XQi2a",
+       "port": "B_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 17.93,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLi1a",
+       "port": "R0_B"
+      },
+      {
+       "block": "XQi1a",
+       "port": "C_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 24.67,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "b180",
+   "pins": [
+    {
+     "block": "XQi2a",
+     "port": "C_W"
+    },
+    {
+     "block": "XQi2a",
+     "port": "C_N0"
+    },
+    {
+     "block": "RLi2a",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 15.77,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQi2a",
+       "port": "C_W"
+      },
+      {
+       "block": "XQi2a",
+       "port": "C_N0"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 10.649999999999999,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLi2a",
+       "port": "R0_B"
+      },
+      {
+       "block": "XQi2a",
+       "port": "C_N0"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 5.12,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "mip",
+   "pins": [
+    {
+     "block": "XQi1b",
+     "port": "C_X"
+    },
+    {
+     "block": "XQi2b",
+     "port": "B_X"
+    },
+    {
+     "block": "RLi1b",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 42.60000000000002,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQi1b",
+       "port": "C_X"
+      },
+      {
+       "block": "XQi2b",
+       "port": "B_X"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 17.930000000000017,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLi1b",
+       "port": "R0_B"
+      },
+      {
+       "block": "XQi1b",
+       "port": "C_X"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 24.67,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "b0",
+   "pins": [
+    {
+     "block": "XQi2b",
+     "port": "C_X"
+    },
+    {
+     "block": "XQi2b",
+     "port": "C_N0"
+    },
+    {
+     "block": "RLi2b",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 15.769999999999996,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQi2b",
+       "port": "C_X"
+      },
+      {
+       "block": "XQi2b",
+       "port": "C_N0"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 10.649999999999995,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLi2b",
+       "port": "R0_B"
+      },
+      {
+       "block": "XQi2b",
+       "port": "C_N0"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 5.120000000000001,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "tq1",
+   "pins": [
+    {
+     "block": "XQq1a",
+     "port": "E_X"
+    },
+    {
+     "block": "XQq1b",
+     "port": "E_W"
+    },
+    {
+     "block": "Rtq1",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 19.635000000000023,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQq1a",
+       "port": "E_X"
+      },
+      {
+       "block": "XQq1b",
+       "port": "E_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 7.400000000000006,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "XQq1a",
+       "port": "E_X"
+      },
+      {
+       "block": "Rtq1",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 12.235000000000017,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "tq2",
+   "pins": [
+    {
+     "block": "XQq2a",
+     "port": "E_X"
+    },
+    {
+     "block": "XQq2b",
+     "port": "E_W"
+    },
+    {
+     "block": "Rtq2",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 19.635000000000026,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQq2a",
+       "port": "E_X"
+      },
+      {
+       "block": "XQq2b",
+       "port": "E_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 7.400000000000006,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "XQq2a",
+       "port": "E_X"
+      },
+      {
+       "block": "Rtq2",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 12.235000000000019,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "mqn",
+   "pins": [
+    {
+     "block": "XQq1a",
+     "port": "C_W"
+    },
+    {
+     "block": "XQq2a",
+     "port": "B_W"
+    },
+    {
+     "block": "RLq1a",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 42.599999999999994,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQq1a",
+       "port": "C_W"
+      },
+      {
+       "block": "XQq2a",
+       "port": "B_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 17.930000000000003,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLq1a",
+       "port": "R0_B"
+      },
+      {
+       "block": "XQq1a",
+       "port": "C_W"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 24.669999999999995,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "b270",
+   "pins": [
+    {
+     "block": "XQq2a",
+     "port": "C_W"
+    },
+    {
+     "block": "XQq2a",
+     "port": "C_N0"
+    },
+    {
+     "block": "RLq2a",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 15.77,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQq2a",
+       "port": "C_W"
+      },
+      {
+       "block": "XQq2a",
+       "port": "C_N0"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 10.649999999999999,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLq2a",
+       "port": "R0_B"
+      },
+      {
+       "block": "XQq2a",
+       "port": "C_N0"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 5.120000000000001,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "mqp",
+   "pins": [
+    {
+     "block": "XQq1b",
+     "port": "C_X"
+    },
+    {
+     "block": "XQq2b",
+     "port": "B_X"
+    },
+    {
+     "block": "RLq1b",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 42.599999999999994,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQq1b",
+       "port": "C_X"
+      },
+      {
+       "block": "XQq2b",
+       "port": "B_X"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 17.92999999999999,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLq1b",
+       "port": "R0_B"
+      },
+      {
+       "block": "XQq1b",
+       "port": "C_X"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 24.67,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "b90",
+   "pins": [
+    {
+     "block": "XQq2b",
+     "port": "C_X"
+    },
+    {
+     "block": "XQq2b",
+     "port": "C_N0"
+    },
+    {
+     "block": "RLq2b",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 15.769999999999992,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "XQq2b",
+       "port": "C_X"
+      },
+      {
+       "block": "XQq2b",
+       "port": "C_N0"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 10.649999999999999,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLq2b",
+       "port": "R0_B"
+      },
+      {
+       "block": "XQq2b",
+       "port": "C_N0"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 5.119999999999994,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "vdd",
+   "pins": [
+    {
+     "block": "RLi1a",
+     "port": "R0_A"
+    },
+    {
+     "block": "RLi1b",
+     "port": "R0_A"
+    },
+    {
+     "block": "RLi2a",
+     "port": "R0_A"
+    },
+    {
+     "block": "RLi2b",
+     "port": "R0_A"
+    },
+    {
+     "block": "RLq1a",
+     "port": "R0_A"
+    },
+    {
+     "block": "RLq1b",
+     "port": "R0_A"
+    },
+    {
+     "block": "RLq2a",
+     "port": "R0_A"
+    },
+    {
+     "block": "RLq2b",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 103.56,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "RLi1a",
+       "port": "R0_A"
+      },
+      {
+       "block": "RLi2a",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 11.7,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLi2a",
+       "port": "R0_A"
+      },
+      {
+       "block": "RLi2b",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 27.659999999999997,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLi2b",
+       "port": "R0_A"
+      },
+      {
+       "block": "RLi1b",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 11.700000000000006,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLq1a",
+       "port": "R0_A"
+      },
+      {
+       "block": "RLq2a",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 11.7,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLq2a",
+       "port": "R0_A"
+      },
+      {
+       "block": "RLq2b",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 27.660000000000004,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLq2b",
+       "port": "R0_A"
+      },
+      {
+       "block": "RLq1b",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 11.699999999999985,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "RLi1b",
+       "port": "R0_A"
+      },
+      {
+       "block": "RLq1a",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 1.4400000000000048,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "vss",
+   "pins": [
+    {
+     "block": "TIE_VSS",
+     "port": "TAP"
+    },
+    {
+     "block": "Rti1",
+     "port": "R0_B"
+    },
+    {
+     "block": "Rti2",
+     "port": "R0_B"
+    },
+    {
+     "block": "Rtq1",
+     "port": "R0_B"
+    },
+    {
+     "block": "Rtq2",
+     "port": "R0_B"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 158.36,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "TIE_VSS",
+       "port": "TAP"
+      },
+      {
+       "block": "Rti1",
+       "port": "R0_B"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 7.94,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "TIE_VSS",
+       "port": "TAP"
+      },
+      {
+       "block": "Rti2",
+       "port": "R0_B"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 21.940000000000005,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "TIE_VSS",
+       "port": "TAP"
+      },
+      {
+       "block": "Rtq1",
+       "port": "R0_B"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 57.24,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    },
+    {
+     "pins": [
+      {
+       "block": "TIE_VSS",
+       "port": "TAP"
+      },
+      {
+       "block": "Rtq2",
+       "port": "R0_B"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 71.24,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  }
+ ],
+ "pins": [
+  {
+   "net": "b180",
+   "block": "XQi2a",
+   "port": "C_W",
+   "labelled": true
+  },
+  {
+   "net": "b0",
+   "block": "XQi2b",
+   "port": "C_X",
+   "labelled": true
+  },
+  {
+   "net": "ck0",
+   "block": "XQi1a",
+   "port": "B_W",
+   "labelled": true
+  },
+  {
+   "net": "ck180",
+   "block": "XQi1b",
+   "port": "B_X",
+   "labelled": true
+  },
+  {
+   "net": "b270",
+   "block": "XQq2a",
+   "port": "C_W",
+   "labelled": true
+  },
+  {
+   "net": "b90",
+   "block": "XQq2b",
+   "port": "C_X",
+   "labelled": true
+  },
+  {
+   "net": "ck90",
+   "block": "XQq1a",
+   "port": "B_W",
+   "labelled": true
+  },
+  {
+   "net": "ck270",
+   "block": "XQq1b",
+   "port": "B_X",
+   "labelled": true
+  },
+  {
+   "net": "vdd",
+   "block": "RLi1a",
+   "port": "R0_A",
+   "labelled": true
+  },
+  {
+   "net": "vss",
+   "block": "TIE_VSS",
+   "port": "TAP",
+   "labelled": true
+  }
+ ],
+ "unrouted_nets": [],
+ "drc_hints": {
+  "min_spacing_um": null,
+  "matched_groups": [
+   {
+    "matched_group_id": "bjt_array:1x2:npn13G2",
+    "blocks": [
+     "XQi1a",
+     "XQi1b",
+     "XQi2a",
+     "XQi2b",
+     "XQq1a",
+     "XQq1b",
+     "XQq2a",
+     "XQq2b"
+    ],
+    "placement_symmetric": null
+   },
+   {
+    "matched_group_id": "res_array:1",
+    "blocks": [
+     "Rti1",
+     "RLi1a",
+     "RLi1b",
+     "Rti2",
+     "RLi2a",
+     "RLi2b",
+     "Rtq1",
+     "RLq1a",
+     "RLq1b",
+     "Rtq2",
+     "RLq2a",
+     "RLq2b"
+    ],
+    "placement_symmetric": null
+   }
+  ],
+  "notes": [
+   "pin 'b180' (block 'XQi2a' port 'C_W') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+   "pin 'b0' (block 'XQi2b' port 'C_X') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+   "pin 'b270' (block 'XQq2a' port 'C_W') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+   "pin 'b90' (block 'XQq2b' port 'C_X') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+   "pin 'vdd' (block 'RLi1a' port 'R0_A') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+   "pin 'vss' (block 'TIE_VSS' port 'TAP') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written"
+  ]
+ },
+ "warnings": [],
+ "provenance": {
+  "klt_version": "0.9.0",
+  "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+  "klt_reinstall_spec": "klayout-tools==0.9.0",
+  "klayout_version": "0.30.14",
+  "pdk": {
+   "name": "ihp-sg13g2",
+   "source": "PDK_ROOT environment variable",
+   "version": null,
+   "ambiguous_sources": [
+    "search root: ~/share/pdk"
+   ]
+  },
+  "deck": null,
+  "input": null
+ },
+ "netlist_plan": {
+  "devices": 20,
+  "terminals": 48,
+  "nets": 18,
+  "ports": 10
+ }
+}

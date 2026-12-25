@@ -1,0 +1,584 @@
+{
+  "schema_version": 3,
+  "engine": "klayout",
+  "layout": {
+    "path": "layout/analog/tx/records/2026-12-21-t030804-7e16089/ffe_en.gds",
+    "scope": "repo"
+  },
+  "reference": {
+    "path": "design/tx/netlists/ffe_en.spice",
+    "scope": "repo"
+  },
+  "top": "ffe_en",
+  "reference_top": "FFE_EN",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "sg13g2",
+    "device_map": null
+  },
+  "parameter_tolerance": 7.1e-05,
+  "options": {
+    "combine_devices": true,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 5,
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "netgen_setup": null,
+    "parameter_tolerance": 7.1e-05,
+    "compare_parameters": {
+      "rsil": [
+        "W",
+        "L"
+      ]
+    },
+    "power_connectivity": null,
+    "anchor_top_level_pins": true,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": false,
+    "ignore_mos_bulk": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null,
+    "normalize_stacks": false
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "match",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "well_pin_method": null,
+    "substrate_pin_method": null,
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "verified",
+    "reason": null,
+    "device_classes": [],
+    "device_count": 0,
+    "inspected_count": 9,
+    "findings": [],
+    "finding_count": 0
+  },
+  "top_level_pin_anchoring": {
+    "enabled": true,
+    "anchored_pin_count": 9
+  },
+  "device_parameter_coverage": [
+    {
+      "class": "nfet",
+      "device_kind": "mos",
+      "layout_devices": 6,
+      "reference_devices": 6,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "pfet",
+      "device_kind": "mos",
+      "layout_devices": 3,
+      "reference_devices": 3,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "rsil",
+      "device_kind": "resistor",
+      "layout_devices": 3,
+      "reference_devices": 3,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "R",
+          "reason": "placeholder_value"
+        },
+        {
+          "parameter": "A",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "P",
+          "reason": "secondary"
+        }
+      ]
+    }
+  ],
+  "mismatches_omitted": false,
+  "mismatch_count": 10,
+  "error_count": 0,
+  "category_counts": {
+    "device.geometry_not_compared": 1,
+    "device.parameter_excluded": 1,
+    "device.parameter_tolerated": 3,
+    "device.placeholder_value": 1,
+    "device.series_fold_offset_absorbed": 3,
+    "topology.top_level_pins_anchored": 1
+  },
+  "category_error_counts": {},
+  "counts": {
+    "nets": {
+      "layout": 12,
+      "reference": 12,
+      "matched": 12
+    },
+    "devices": {
+      "layout": 12,
+      "reference": 12,
+      "matched": 12
+    },
+    "pins": {
+      "layout": 12,
+      "reference": 9,
+      "matched": 12
+    }
+  },
+  "pin_set_difference": {
+    "deck_synthesized_layout_pins": [],
+    "layout_only_pins": [
+      "enb0",
+      "enb1",
+      "enb2"
+    ],
+    "layout_only_pins_count": 3,
+    "layout_only_pins_truncated": false,
+    "reference_only_pins": [],
+    "reference_only_pins_count": 0,
+    "reference_only_pins_truncated": false
+  },
+  "ignored_layers": [],
+  "warnings": [],
+  "sg13g2_passive_pairing": {
+    "status": "all_devices_paired",
+    "findings": []
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "cap_cmim",
+    "rfcmim",
+    "cap_cmomi",
+    "cap_cmomf",
+    "resistor",
+    "dantenna",
+    "dpantenna",
+    "inductor"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "netgen_binary": null,
+    "layout_sha256": "85a573ea738c8f38f0cd8729502970012028bb5fdb2e540ebb64ce858adc52a6",
+    "reference_sha256": "1d3f8b9d5b58779edb3aa9776a635327dc42f69739bf2ae0d920ffecff4f1094",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:85a573ea738c8f38f0cd8729502970012028bb5fdb2e540ebb64ce858adc52a6",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  },
+  "mismatches": [
+    {
+      "category": "device.geometry_not_compared",
+      "severity": "warning",
+      "description": "device class 'rsil' is a resistor class, whose ['A', 'P'] parameter(s) KLayout declares *secondary*: kdb.NetlistComparer compares primary parameters only, so none of them took part in this compare and each is NOT verified -- this resistor's geometry could differ between the two sides by any amount and this run would still report 'match'. The compared parameter(s) were ['L', 'W']. Name them in options.compare_parameters to compare them (see docs/cli/lvs.md, 'device.geometry_not_compared')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "rsil"
+      },
+      "property": null,
+      "details": {
+        "device_kind": "resistor",
+        "compared_parameters": [
+          "L",
+          "W"
+        ],
+        "not_compared_parameters": [
+          "A",
+          "P"
+        ],
+        "layout_devices": 3,
+        "reference_devices": 3
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.parameter_excluded",
+      "severity": "warning",
+      "description": "options.compare_parameters scoped device class 'rsil' to compare only ['L', 'W'] -- 'R' was excluded from this compare and is NOT verified; a 'match' does not confirm the two sides agree on it (see docs/cli/lvs.md, 'device.parameter_excluded')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "rsil"
+      },
+      "property": null,
+      "details": {
+        "parameter": "R",
+        "compared_parameters": [
+          "L",
+          "W"
+        ]
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.parameter_tolerated",
+      "severity": "warning",
+      "description": "matched device parameter 'l_um' differs by 0.007%, within the requested options.parameter_tolerance -- the reference value was snapped to the layout value for the comparison, so this dimension of the compare was verified only to that tolerance, not exactly (see docs/cli/lvs.md, 'device.parameter_tolerated')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "\\$30",
+        "reference": "B2",
+        "class": "rsil"
+      },
+      "property": {
+        "name": "l_um",
+        "layout": 285.72,
+        "reference": 285.7
+      },
+      "details": {
+        "relative_delta": 6.999860002813471e-05,
+        "tolerance": 7.1e-05
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.parameter_tolerated",
+      "severity": "warning",
+      "description": "matched device parameter 'l_um' differs by 0.007%, within the requested options.parameter_tolerance -- the reference value was snapped to the layout value for the comparison, so this dimension of the compare was verified only to that tolerance, not exactly (see docs/cli/lvs.md, 'device.parameter_tolerated')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "\\$31",
+        "reference": "B0",
+        "class": "rsil"
+      },
+      "property": {
+        "name": "l_um",
+        "layout": 285.72,
+        "reference": 285.7
+      },
+      "details": {
+        "relative_delta": 6.999860002813471e-05,
+        "tolerance": 7.1e-05
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.parameter_tolerated",
+      "severity": "warning",
+      "description": "matched device parameter 'l_um' differs by 0.007%, within the requested options.parameter_tolerance -- the reference value was snapped to the layout value for the comparison, so this dimension of the compare was verified only to that tolerance, not exactly (see docs/cli/lvs.md, 'device.parameter_tolerated')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "\\$32",
+        "reference": "B1",
+        "class": "rsil"
+      },
+      "property": {
+        "name": "l_um",
+        "layout": 285.72,
+        "reference": 285.7
+      },
+      "details": {
+        "relative_delta": 6.999860002813471e-05,
+        "tolerance": 7.1e-05
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.placeholder_value",
+      "severity": "warning",
+      "description": "reference device class 'RSIL' was converted from a subcircuit call (request.reference.form: \"subckt-call\"), so its 'R' value is the literal 0 placeholder on all 3 reference instance(s) -- klt lvs has no PDK sheet-resistance/capacitance-per-area data to compute a real one. 'R' was therefore excluded from this compare on both sides (layout: 3 instance(s), R 999.5447761194033) and the two sides were paired on topology alone -- that dimension of the compare is not independently verified. Supply a reference in the plain-element form carrying real 'R' values to compare it (see docs/cli/lvs.md, 'device.placeholder_value')",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "RSIL"
+      },
+      "property": null,
+      "details": {
+        "parameter": "R",
+        "device_kind": "resistor",
+        "reference_devices": 3,
+        "layout_devices": 3,
+        "layout_values": [
+          999.5447761194033
+        ]
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.series_fold_offset_absorbed",
+      "severity": "warning",
+      "description": "options.combine_devices folded 8 series rsil primitives in circuit 'ffe_en' into one device (<unnamed>) and charged the head term (4.5 ohm: fixed_offset_ohm + end_term_ohm_um / W) once, so 31.5 ohm ((N-1) * head term) the drawn chain physically carries was not charged to the compare (see docs/cli/lvs.md, 'device.series_fold_offset_absorbed')",
+      "side": "layout",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "circuit": "ffe_en",
+        "device": null,
+        "class": "rsil",
+        "folded_primitives": 8,
+        "fixed_offset_ohm": 0.0,
+        "end_term_ohm": 4.5,
+        "absorbed_offset_ohm": 31.5,
+        "fraction_of_r": 0.03151434608291833
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.series_fold_offset_absorbed",
+      "severity": "warning",
+      "description": "options.combine_devices folded 8 series rsil primitives in circuit 'ffe_en' into one device (<unnamed>) and charged the head term (4.5 ohm: fixed_offset_ohm + end_term_ohm_um / W) once, so 31.5 ohm ((N-1) * head term) the drawn chain physically carries was not charged to the compare (see docs/cli/lvs.md, 'device.series_fold_offset_absorbed')",
+      "side": "layout",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "circuit": "ffe_en",
+        "device": null,
+        "class": "rsil",
+        "folded_primitives": 8,
+        "fixed_offset_ohm": 0.0,
+        "end_term_ohm": 4.5,
+        "absorbed_offset_ohm": 31.5,
+        "fraction_of_r": 0.03151434608291833
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.series_fold_offset_absorbed",
+      "severity": "warning",
+      "description": "options.combine_devices folded 8 series rsil primitives in circuit 'ffe_en' into one device (<unnamed>) and charged the head term (4.5 ohm: fixed_offset_ohm + end_term_ohm_um / W) once, so 31.5 ohm ((N-1) * head term) the drawn chain physically carries was not charged to the compare (see docs/cli/lvs.md, 'device.series_fold_offset_absorbed')",
+      "side": "layout",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "circuit": "ffe_en",
+        "device": null,
+        "class": "rsil",
+        "folded_primitives": 8,
+        "fixed_offset_ohm": 0.0,
+        "end_term_ohm": 4.5,
+        "absorbed_offset_ohm": 31.5,
+        "fraction_of_r": 0.03151434608291833
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology.top_level_pins_anchored",
+      "severity": "warning",
+      "description": "9 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "side": "both",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "pins": [
+          "EN0",
+          "EN1",
+          "EN2",
+          "VBN",
+          "VBP0",
+          "VBP1",
+          "VBP2",
+          "VDD",
+          "VSS"
+        ],
+        "pin_count": 9,
+        "pins_truncated": false,
+        "layout_only_pins": [
+          "ENB0",
+          "ENB1",
+          "ENB2"
+        ],
+        "layout_only_pin_count": 3,
+        "layout_only_pins_truncated": false
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "en0",
+      "layout_id": 4,
+      "reference": "EN0",
+      "reference_id": 3,
+      "pin": true
+    },
+    {
+      "layout": "en1",
+      "layout_id": 6,
+      "reference": "EN1",
+      "reference_id": 4,
+      "pin": true
+    },
+    {
+      "layout": "en2",
+      "layout_id": 7,
+      "reference": "EN2",
+      "reference_id": 5,
+      "pin": true
+    },
+    {
+      "layout": "enb0",
+      "layout_id": 0,
+      "reference": "ENB0",
+      "reference_id": 9,
+      "pin": true
+    },
+    {
+      "layout": "enb1",
+      "layout_id": 1,
+      "reference": "ENB1",
+      "reference_id": 10,
+      "pin": true
+    },
+    {
+      "layout": "enb2",
+      "layout_id": 3,
+      "reference": "ENB2",
+      "reference_id": 11,
+      "pin": true
+    },
+    {
+      "layout": "vbn",
+      "layout_id": 10,
+      "reference": "VBN",
+      "reference_id": 2,
+      "pin": true
+    },
+    {
+      "layout": "vbp0",
+      "layout_id": 5,
+      "reference": "VBP0",
+      "reference_id": 6,
+      "pin": true
+    },
+    {
+      "layout": "vbp1",
+      "layout_id": 2,
+      "reference": "VBP1",
+      "reference_id": 7,
+      "pin": true
+    },
+    {
+      "layout": "vbp2",
+      "layout_id": 8,
+      "reference": "VBP2",
+      "reference_id": 8,
+      "pin": true
+    },
+    {
+      "layout": "vdd",
+      "layout_id": 9,
+      "reference": "VDD",
+      "reference_id": 0,
+      "pin": true
+    },
+    {
+      "layout": "vss",
+      "layout_id": 11,
+      "reference": "VSS",
+      "reference_id": 1,
+      "pin": true
+    }
+  ]
+}

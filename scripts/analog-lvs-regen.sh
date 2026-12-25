@@ -17,12 +17,18 @@
 # and a rerun over the same files cannot disagree.
 #
 # For each routed cell in the newest layout/analog/{rx,tx}/records/*/<cell>/
-# dir (rx lvl_cml2cmos; tx tx_lvl_cml2cmos and, issue #127, ffe_en):
+# dir -- ANALOG_CELLS (rx lvl_cml2cmos; tx tx_lvl_cml2cmos and, issue #127,
+# ffe_en), both lists in scripts/analog-cell-evidence-lib.sh:
 #   drc.request.json + drc.report.json   klt drc --deck sg13g2 on the routed GDS
 #   lvs.request.json + lvs.report.json   klt lvs, layout extracted inline from
 #                                        the same GDS, reference = the cell's
 #                                        standalone subckt (reference.form
 #                                        subckt-call), anchor_top_level_pins on
+# and, under ANALOG_DRC_CELLS (issue #127: the routed HBT cells), the same two
+# reports, gated on DRC alone: no engine at the pin extracts npn13G2, so their
+# LVS report is a mismatch by construction and is written for information
+# (the record cites what it says), never as a verdict.
+#
 # The TX requests also fold drawn devices (combine_devices: ng>1 fingers, the
 # series resistor) and compare the drawn resistor's W and L
 # (compare_parameters), which the default request leaves on topology alone:
@@ -44,16 +50,25 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$ROOT/scripts/analog-cell-evidence-lib.sh"
 klt_env
 
-run_cell() {  # run_cell <partition> <cell> <reference-netlist> <lvs-options-json>
-  local part="$1" cell="$2" ref="$3" options="$4"
-  local rec dir
+run_cell() {  # run_cell <lvs|drc> <partition> <cell> <reference-netlist> <lvs-options-json>
+  # `lvs|drc` names the verdict the fresh write is held to: the full DRC + LVS
+  # one (analog_cell_verify), or DRC alone for a cell no engine extracts.
+  local gate="$1" part="$2" cell="$3" ref="$4" options="$5"
+  local rec dir drcs lvs_s power
+  verify() {
+    if [ "$gate" = lvs ]; then
+      analog_cell_verify "$ROOT" "$rec" "$cell" "$ref" "analog-lvs-regen"
+    else
+      analog_drc_verify "$ROOT" "$rec" "$cell" "analog-lvs-regen"
+    fi
+  }
   rec="$(latest_record_dir "$ROOT/layout/analog/$part/records")"
   [ -n "$rec" ] || { echo "analog-lvs-regen: no $part record (run the $part regen script)" >&2; exit 1; }
   dir="$rec/$cell"
   [ -f "$rec/$cell.gds" ] || { echo "analog-lvs-regen: $rec/$cell.gds missing" >&2; exit 1; }
   if [ -f "$dir/lvs.report.json" ]; then
     # completed record: validate it, leave it untouched
-    analog_cell_verify "$ROOT" "$rec" "$cell" "${ref#../../../../../../}" "analog-lvs-regen" \
+    verify \
       || { echo "analog-lvs-regen: $dir has evidence that fails validation (records are append-only; regenerate into a new record)" >&2; return 1; }
     echo "$cell: evidence already recorded and valid (record ${rec#"$ROOT"/}); skipped"
     return 0
@@ -76,34 +91,42 @@ EOF
   "schema": "klt.lvs.request/1",
   "engine": "klayout",
   "layout": {"file": "../$cell.gds", "deck": "sg13g2", "top": "$cell"},
-  "reference": {"netlist": "$ref", "top": "$cell", "form": "subckt-call", "deck": "sg13g2"},
+  "reference": {"netlist": "../../../../../../$ref", "top": "$cell", "form": "subckt-call", "deck": "sg13g2"},
   "options": $options
 }
 EOF
   (cd "$dir" && "${KLT[@]}" lvs lvs.request.json --format json >lvs.report.json)
 
-  local drcs lvs_s power
   drcs="$(jq -r .status "$dir/drc.report.json")"
   lvs_s="$(jq -r .status "$dir/lvs.report.json")"
   power="$(jq -r .power_connectivity.status "$dir/lvs.report.json")"
-  echo "$cell: drc=$drcs lvs=$lvs_s power=$power (record ${rec#"$ROOT"/})"
-  analog_cell_verify "$ROOT" "$rec" "$cell" "${ref#../../../../../../}" "analog-lvs-regen" \
-    || { echo "analog-lvs-regen: $cell evidence fails validation; reports kept for the record" >&2; return 1; }
+  if [ "$gate" = lvs ]; then
+    echo "$cell: drc=$drcs lvs=$lvs_s power=$power (record ${rec#"$ROOT"/})"
+  else
+    echo "$cell: drc=$drcs (lvs=$lvs_s, informational: no npn13G2 extraction at this pin) power=$power (record ${rec#"$ROOT"/})"
+  fi
+  verify || { echo "analog-lvs-regen: $cell evidence fails validation; reports kept for the record" >&2; return 1; }
   return 0
 }
 
 rc=0
+partitions="$(analog_cell_partitions)"
 parts=("$@")
-[ "${#parts[@]}" -gt 0 ] || parts=(rx tx)
+[ "${#parts[@]}" -gt 0 ] || read -ra parts <<<"$partitions"
 for p in "${parts[@]}"; do
-  case "$p" in
-    rx) run_cell rx lvl_cml2cmos "../../../../../../design/rx/netlists/lvl_cml2cmos.spice" \
-           '{"anchor_top_level_pins": true, "combine_devices": false}' || rc=1 ;;
-    tx) run_cell tx tx_lvl_cml2cmos "../../../../../../design/tx/netlists/tx_lvl_cml2cmos.spice" \
-           '{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rppd": ["W", "L"]}}' || rc=1
-        run_cell tx ffe_en "../../../../../../design/tx/netlists/ffe_en.spice" \
-           '{"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}, "parameter_tolerance": 0.00002}' || rc=1 ;;
-    *) echo "usage: analog-lvs-regen.sh [rx|tx ...]" >&2; exit 2 ;;
+  case " $partitions " in
+    *" $p "*) ;;
+    *) echo "usage: analog-lvs-regen.sh [${partitions// /|} ...]" >&2; exit 2 ;;
   esac
+  for cell_spec in "${ANALOG_CELLS[@]}"; do
+    IFS=$'\t' read -r part cell options <<<"$cell_spec"
+    [ "$part" = "$p" ] || continue
+    run_cell lvs "$part" "$cell" "$(analog_cell_ref "$part" "$cell")" "$options" || rc=1
+  done
+  for cell_spec in "${ANALOG_DRC_CELLS[@]}"; do
+    IFS=$'\t' read -r part cell options <<<"$cell_spec"
+    [ "$part" = "$p" ] || continue
+    run_cell drc "$part" "$cell" "$(analog_cell_ref "$part" "$cell")" "$options" || rc=1
+  done
 done
 exit "$rc"

@@ -1,0 +1,802 @@
+{
+  "schema_version": 3,
+  "file": {
+    "path": "layout/analog/top/records/2026-12-11-t113715-a832d64/serdes_analog_top.gds",
+    "scope": "repo"
+  },
+  "deck": "sg13g2",
+  "dbu_um": 0.001,
+  "status": "violations",
+  "violation_count": 13,
+  "rule_counts": {
+    "metal2.space.1": 4,
+    "metal3.space.1": 1,
+    "topmetal1.width.1": 8
+  },
+  "metrics": {
+    "drc__error__count": 13
+  },
+  "violations": [
+    {
+      "rule": "metal2.space.1",
+      "description": "minimum Metal2 space or notch",
+      "check": "space",
+      "layer": "Metal2.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "lvl_cml2cmos",
+      "source_path": [
+        "rx_top",
+        "lvl_cml2cmos"
+      ],
+      "bbox": {
+        "left": 540030,
+        "bottom": 343153,
+        "right": 540180,
+        "top": 343400
+      },
+      "polygon": [
+        [
+          540180,
+          343153
+        ],
+        [
+          540030,
+          343300
+        ],
+        [
+          540030,
+          343400
+        ],
+        [
+          540180,
+          343400
+        ]
+      ]
+    },
+    {
+      "rule": "metal2.space.1",
+      "description": "minimum Metal2 space or notch",
+      "check": "space",
+      "layer": "Metal2.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "lvl_cml2cmos",
+      "source_path": [
+        "rx_top",
+        "lvl_cml2cmos"
+      ],
+      "bbox": {
+        "left": 681490,
+        "bottom": 343153,
+        "right": 681640,
+        "top": 343400
+      },
+      "polygon": [
+        [
+          681640,
+          343153
+        ],
+        [
+          681490,
+          343300
+        ],
+        [
+          681490,
+          343400
+        ],
+        [
+          681640,
+          343400
+        ]
+      ]
+    },
+    {
+      "rule": "metal2.space.1",
+      "description": "minimum Metal2 space or notch",
+      "check": "space",
+      "layer": "Metal2.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "lvl_cml2cmos",
+      "source_path": [
+        "rx_top",
+        "lvl_cml2cmos"
+      ],
+      "bbox": {
+        "left": 822950,
+        "bottom": 343153,
+        "right": 823100,
+        "top": 343400
+      },
+      "polygon": [
+        [
+          823100,
+          343153
+        ],
+        [
+          822950,
+          343300
+        ],
+        [
+          822950,
+          343400
+        ],
+        [
+          823100,
+          343400
+        ]
+      ]
+    },
+    {
+      "rule": "metal2.space.1",
+      "description": "minimum Metal2 space or notch",
+      "check": "space",
+      "layer": "Metal2.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "lvl_cml2cmos",
+      "source_path": [
+        "rx_top",
+        "lvl_cml2cmos"
+      ],
+      "bbox": {
+        "left": 964410,
+        "bottom": 343153,
+        "right": 964560,
+        "top": 343400
+      },
+      "polygon": [
+        [
+          964560,
+          343153
+        ],
+        [
+          964410,
+          343300
+        ],
+        [
+          964410,
+          343400
+        ],
+        [
+          964560,
+          343400
+        ]
+      ]
+    },
+    {
+      "rule": "metal3.space.1",
+      "description": "minimum Metal3 space or notch",
+      "check": "space",
+      "layer": "Metal3.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "tx_lvl_cml2cmos",
+      "source_path": [
+        "tx_top",
+        "tx_lvl_cml2cmos"
+      ],
+      "bbox": {
+        "left": 1284340,
+        "bottom": 98636,
+        "right": 1284540,
+        "top": 98800
+      },
+      "polygon": [
+        [
+          1284540,
+          98636
+        ],
+        [
+          1284340,
+          98700
+        ],
+        [
+          1284340,
+          98800
+        ],
+        [
+          1284540,
+          98800
+        ]
+      ]
+    },
+    {
+      "rule": "topmetal1.width.1",
+      "description": "minimum TopMetal1 width",
+      "check": "width",
+      "layer": "TopMetal1.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "mux2to1_cml_XCca__core",
+      "source_path": [
+        "tx_top",
+        "mux2to1_cml",
+        "XCca__mux2to1_cml_XCca",
+        "mux2to1_cml_XCca__core"
+      ],
+      "bbox": {
+        "left": 227450,
+        "bottom": 153740,
+        "right": 227760,
+        "top": 155000
+      },
+      "polygon": [
+        [
+          227450,
+          153740
+        ],
+        [
+          227450,
+          155000
+        ],
+        [
+          227760,
+          155000
+        ],
+        [
+          227760,
+          153740
+        ]
+      ]
+    },
+    {
+      "rule": "topmetal1.width.1",
+      "description": "minimum TopMetal1 width",
+      "check": "width",
+      "layer": "TopMetal1.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "mux2to1_cml_XCca__core",
+      "source_path": [
+        "tx_top",
+        "mux2to1_cml",
+        "XCca__mux2to1_cml_XCca",
+        "mux2to1_cml_XCca__core"
+      ],
+      "bbox": {
+        "left": 227450,
+        "bottom": 153740,
+        "right": 228526,
+        "top": 155190
+      },
+      "polygon": [
+        [
+          227450,
+          153740
+        ],
+        [
+          227760,
+          155190
+        ],
+        [
+          228526,
+          155190
+        ],
+        [
+          227760,
+          153740
+        ]
+      ]
+    },
+    {
+      "rule": "topmetal1.width.1",
+      "description": "minimum TopMetal1 width",
+      "check": "width",
+      "layer": "TopMetal1.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "mux2to1_cml_XCcb__core",
+      "source_path": [
+        "tx_top",
+        "mux2to1_cml",
+        "XCcb__mux2to1_cml_XCcb",
+        "mux2to1_cml_XCcb__core"
+      ],
+      "bbox": {
+        "left": 228634,
+        "bottom": 121740,
+        "right": 229710,
+        "top": 123190
+      },
+      "polygon": [
+        [
+          229400,
+          121740
+        ],
+        [
+          228634,
+          123190
+        ],
+        [
+          229400,
+          123190
+        ],
+        [
+          229710,
+          121740
+        ]
+      ]
+    },
+    {
+      "rule": "topmetal1.width.1",
+      "description": "minimum TopMetal1 width",
+      "check": "width",
+      "layer": "TopMetal1.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "mux2to1_cml_XCcb__core",
+      "source_path": [
+        "tx_top",
+        "mux2to1_cml",
+        "XCcb__mux2to1_cml_XCcb",
+        "mux2to1_cml_XCcb__core"
+      ],
+      "bbox": {
+        "left": 229400,
+        "bottom": 121740,
+        "right": 229710,
+        "top": 123000
+      },
+      "polygon": [
+        [
+          229400,
+          121740
+        ],
+        [
+          229400,
+          123000
+        ],
+        [
+          229710,
+          123000
+        ],
+        [
+          229710,
+          121740
+        ]
+      ]
+    },
+    {
+      "rule": "topmetal1.width.1",
+      "description": "minimum TopMetal1 width",
+      "check": "width",
+      "layer": "TopMetal1.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "mux2to1_cml_XCca__core",
+      "source_path": [
+        "tx_top",
+        "mux2to1_cml",
+        "XCca__mux2to1_cml_XCca",
+        "mux2to1_cml_XCca__core"
+      ],
+      "bbox": {
+        "left": 389180,
+        "bottom": 153740,
+        "right": 389490,
+        "top": 155000
+      },
+      "polygon": [
+        [
+          389180,
+          153740
+        ],
+        [
+          389180,
+          155000
+        ],
+        [
+          389490,
+          155000
+        ],
+        [
+          389490,
+          153740
+        ]
+      ]
+    },
+    {
+      "rule": "topmetal1.width.1",
+      "description": "minimum TopMetal1 width",
+      "check": "width",
+      "layer": "TopMetal1.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "mux2to1_cml_XCca__core",
+      "source_path": [
+        "tx_top",
+        "mux2to1_cml",
+        "XCca__mux2to1_cml_XCca",
+        "mux2to1_cml_XCca__core"
+      ],
+      "bbox": {
+        "left": 389180,
+        "bottom": 153740,
+        "right": 390256,
+        "top": 155190
+      },
+      "polygon": [
+        [
+          389180,
+          153740
+        ],
+        [
+          389490,
+          155190
+        ],
+        [
+          390256,
+          155190
+        ],
+        [
+          389490,
+          153740
+        ]
+      ]
+    },
+    {
+      "rule": "topmetal1.width.1",
+      "description": "minimum TopMetal1 width",
+      "check": "width",
+      "layer": "TopMetal1.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "mux2to1_cml_XCcb__core",
+      "source_path": [
+        "tx_top",
+        "mux2to1_cml",
+        "XCcb__mux2to1_cml_XCcb",
+        "mux2to1_cml_XCcb__core"
+      ],
+      "bbox": {
+        "left": 390364,
+        "bottom": 121740,
+        "right": 391440,
+        "top": 123190
+      },
+      "polygon": [
+        [
+          391130,
+          121740
+        ],
+        [
+          390364,
+          123190
+        ],
+        [
+          391130,
+          123190
+        ],
+        [
+          391440,
+          121740
+        ]
+      ]
+    },
+    {
+      "rule": "topmetal1.width.1",
+      "description": "minimum TopMetal1 width",
+      "check": "width",
+      "layer": "TopMetal1.drawing",
+      "cell": "serdes_analog_top",
+      "source_cell": "mux2to1_cml_XCcb__core",
+      "source_path": [
+        "tx_top",
+        "mux2to1_cml",
+        "XCcb__mux2to1_cml_XCcb",
+        "mux2to1_cml_XCcb__core"
+      ],
+      "bbox": {
+        "left": 391130,
+        "bottom": 121740,
+        "right": 391440,
+        "top": 123000
+      },
+      "polygon": [
+        [
+          391130,
+          121740
+        ],
+        [
+          391130,
+          123000
+        ],
+        [
+          391440,
+          123000
+        ],
+        [
+          391440,
+          121740
+        ]
+      ]
+    }
+  ],
+  "coverage": {
+    "deck_layers": [
+      "1/0",
+      "1/20",
+      "5/0",
+      "6/0",
+      "7/0",
+      "8/0",
+      "10/0",
+      "14/0",
+      "19/0",
+      "29/0",
+      "30/0",
+      "31/0",
+      "36/0",
+      "49/0",
+      "50/0",
+      "66/0",
+      "67/0",
+      "125/0",
+      "126/0",
+      "133/0",
+      "134/0"
+    ],
+    "layers_checked": [
+      "1/0",
+      "1/20",
+      "5/0",
+      "6/0",
+      "7/0",
+      "8/0",
+      "10/0",
+      "14/0",
+      "19/0",
+      "29/0",
+      "30/0",
+      "31/0",
+      "36/0",
+      "49/0",
+      "50/0",
+      "66/0",
+      "67/0",
+      "125/0",
+      "126/0",
+      "133/0",
+      "134/0"
+    ],
+    "layers_in_stream_without_rules": [
+      "7/21",
+      "8/1",
+      "8/2",
+      "9/0",
+      "10/1",
+      "10/2",
+      "24/0",
+      "26/0",
+      "28/0",
+      "30/1",
+      "33/0",
+      "41/0",
+      "51/0",
+      "63/0",
+      "67/1",
+      "67/25",
+      "99/30",
+      "99/31",
+      "111/0",
+      "126/1",
+      "128/0",
+      "129/0"
+    ],
+    "rules_checked": [
+      "activ.enclosing.cont.1",
+      "activ.space.1",
+      "activ.width.1",
+      "cont.space.1",
+      "cont.width.1",
+      "gatpoly.enclosing.cont.1",
+      "gatpoly.separation.activ.1",
+      "gatpoly.space.1",
+      "gatpoly.width.1",
+      "metal1.enclosing.via1.1",
+      "metal1.space.1",
+      "metal1.width.1",
+      "metal2.enclosing.via2.1",
+      "metal2.space.1",
+      "metal2.width.1",
+      "metal3.enclosing.via3.1",
+      "metal3.space.1",
+      "metal3.width.1",
+      "metal4.enclosing.via4.1",
+      "metal4.space.1",
+      "metal4.width.1",
+      "metal5.enclosing.mim.1",
+      "metal5.enclosing.topvia1.1",
+      "metal5.space.1",
+      "metal5.width.1",
+      "mim.enclosing.topvia1.1",
+      "nwell.enclosing.nactiv.1",
+      "nwell.enclosing.nactiv.dig.1",
+      "nwell.enclosing.nactiv.hv.1",
+      "nwell.enclosing.pactiv.1",
+      "nwell.enclosing.pactiv.dig.1",
+      "nwell.enclosing.pactiv.hv.1",
+      "nwell.space.1",
+      "nwell.space.nactiv.1",
+      "nwell.space.nactiv.dig.1",
+      "nwell.space.nactiv.hv.1",
+      "nwell.space.pactiv.1",
+      "nwell.space.pactiv.dig.1",
+      "nwell.space.pactiv.hv.1",
+      "nwell.width.1",
+      "psd.area.1",
+      "psd.space.1",
+      "psd.width.1",
+      "topmetal1.enclosing.topvia1.1",
+      "topmetal1.enclosing.topvia2.1",
+      "topmetal1.space.1",
+      "topmetal1.width.1",
+      "topmetal2.enclosing.topvia2.1",
+      "topmetal2.space.1",
+      "topmetal2.width.1",
+      "topvia1.space.1",
+      "topvia1.width.1",
+      "topvia2.space.1",
+      "topvia2.width.1",
+      "via1.space.1",
+      "via1.width.1",
+      "via2.space.1",
+      "via2.width.1",
+      "via3.space.1",
+      "via3.width.1",
+      "via4.space.1",
+      "via4.width.1"
+    ],
+    "rules_skipped": [],
+    "voltage_domain_warnings": [],
+    "unchecked_rules": [
+      {
+        "rule": "NW.b1",
+        "layer": "31/0",
+        "description": "NW.b1 (min. PWell width between NWell regions of different nets, 1.80 um) is net-aware and this engine has no net-aware spacing check; wells on different nets closer than 1.80 um are not flagged. Only the geometric nwell.space.1 (0.62 um) ran."
+      }
+    ],
+    "marker_blind_layers_in_stream": [],
+    "deck_scope": [
+      "Act",
+      "Cnt",
+      "Gat",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "MIM",
+      "NW",
+      "TM1",
+      "TM2",
+      "TV1",
+      "TV2",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "pSD"
+    ],
+    "unmodeled_rules": [
+      "LU.a",
+      "LU.c",
+      "LU.c1",
+      "LU.d",
+      "LU.d1",
+      "Pad.a1",
+      "Pad.aR",
+      "Pad.bR",
+      "Pad.d",
+      "Pad.d1R",
+      "Pad.dR",
+      "Pad.gR",
+      "Pad.jR",
+      "Pad.kR"
+    ],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "activ.enclosing.cont.1",
+      "activ.space.1",
+      "activ.width.1",
+      "cont.space.1",
+      "cont.width.1",
+      "gatpoly.enclosing.cont.1",
+      "gatpoly.separation.activ.1",
+      "gatpoly.space.1",
+      "gatpoly.width.1",
+      "metal1.enclosing.via1.1",
+      "metal1.space.1",
+      "metal1.width.1",
+      "metal2.enclosing.via2.1",
+      "metal2.space.1",
+      "metal2.width.1",
+      "metal3.enclosing.via3.1",
+      "metal3.space.1",
+      "metal3.width.1",
+      "metal4.enclosing.via4.1",
+      "metal4.space.1",
+      "metal4.width.1",
+      "metal5.enclosing.mim.1",
+      "metal5.enclosing.topvia1.1",
+      "metal5.space.1",
+      "metal5.width.1",
+      "mim.enclosing.topvia1.1",
+      "nwell.enclosing.nactiv.1",
+      "nwell.enclosing.nactiv.dig.1",
+      "nwell.enclosing.nactiv.hv.1",
+      "nwell.enclosing.pactiv.1",
+      "nwell.enclosing.pactiv.dig.1",
+      "nwell.enclosing.pactiv.hv.1",
+      "nwell.space.1",
+      "nwell.space.nactiv.1",
+      "nwell.space.nactiv.dig.1",
+      "nwell.space.nactiv.hv.1",
+      "nwell.space.pactiv.1",
+      "nwell.space.pactiv.dig.1",
+      "nwell.space.pactiv.hv.1",
+      "nwell.width.1",
+      "psd.area.1",
+      "psd.space.1",
+      "psd.width.1",
+      "topmetal1.enclosing.topvia1.1",
+      "topmetal1.enclosing.topvia2.1",
+      "topmetal1.space.1",
+      "topmetal1.width.1",
+      "topmetal2.enclosing.topvia2.1",
+      "topmetal2.space.1",
+      "topmetal2.width.1",
+      "topvia1.space.1",
+      "topvia1.width.1",
+      "topvia2.space.1",
+      "topvia2.width.1",
+      "via1.space.1",
+      "via1.width.1",
+      "via2.space.1",
+      "via2.width.1",
+      "via3.space.1",
+      "via3.width.1",
+      "via4.space.1",
+      "via4.width.1"
+    ],
+    "skipped": [],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "source_cell_rollup": [
+    {
+      "source_cell": "lvl_cml2cmos",
+      "rule": "metal2.space.1",
+      "count": 4,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "mux2to1_cml_XCca__core",
+      "rule": "topmetal1.width.1",
+      "count": 4,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "mux2to1_cml_XCcb__core",
+      "rule": "topmetal1.width.1",
+      "count": 4,
+      "waived_count": 0
+    },
+    {
+      "source_cell": "tx_lvl_cml2cmos",
+      "rule": "metal3.space.1",
+      "count": 1,
+      "waived_count": 0
+    }
+  ],
+  "provenance": {
+    "klt_version": "0.9.0",
+    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:b8c149279325ecc366325fdea2a89a70f1ebcfea3a19c0eac3602cee28203abd",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  }
+}

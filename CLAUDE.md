@@ -44,6 +44,12 @@ behind it — so both flows apply.
 - **10 Gb/s is the target.** 5 Gb/s is the fallback and 12.5 Gb/s a stretch.
   Do not let 12.5 Gb/s requirements drive architecture before 10 Gb/s closes.
 
+## Direction
+
+Where this project is going, and what is next, is in [`ROADMAP.md`](ROADMAP.md).
+Read it before proposing or planning work. `WORK_PLAN.md` is a generated
+snapshot of the tracker, not direction.
+
 <!-- BEGIN LOOM ORCHESTRATION -->
 This repository uses [Loom](https://github.com/rjwalters/loom) for AI-powered development orchestration — see the Loom repository for the full guide (roles, labels, worktrees, configuration). When installed, Loom also writes a locally-substituted copy of that guide to `.loom/CLAUDE.md`.
 
@@ -51,7 +57,7 @@ Work is coordinated through `loom:` labels on issues and pull requests, and the 
 <!-- END LOOM ORCHESTRATION -->
 
 <!-- BEGIN REPO-SKILLS -->
-This repository has [Repo Skills](https://github.com/rjwalters/repo) v0.26.1 installed —
+This repository has [Repo Skills](https://github.com/2AMLogic/repo) v0.29.20 installed —
 general repository hygiene and environment commands invoked as `/repo:<command>`. Run
 `/repo:help` for the command list, or see `.claude/skills/repo/SKILL.md` for the full
 guide. Hygiene commands apply safe, reversible fixes by default and report each

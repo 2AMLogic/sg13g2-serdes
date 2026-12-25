@@ -1,0 +1,952 @@
+{
+  "schema_version": 3,
+  "engine": "klayout",
+  "layout": {
+    "path": "layout/analog/rx/records/2026-12-15-t193038-99310ff/clk_buf_quad.gds",
+    "scope": "repo"
+  },
+  "reference": {
+    "path": "design/rx/netlists/clk_buf_quad.spice",
+    "scope": "repo"
+  },
+  "top": "clk_buf_quad",
+  "reference_top": "CLK_BUF_QUAD",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "sg13g2",
+    "device_map": null
+  },
+  "parameter_tolerance": null,
+  "options": {
+    "combine_devices": true,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 5,
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "netgen_setup": null,
+    "parameter_tolerance": null,
+    "compare_parameters": null,
+    "power_connectivity": null,
+    "anchor_top_level_pins": true,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": false,
+    "ignore_mos_bulk": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null,
+    "normalize_stacks": false
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "mismatch",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "well_pin_method": null,
+    "substrate_pin_method": null,
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "unchecked",
+    "reason": "no MOS device was eligible for the body check: the layout's top circuit extracted no 'nfet' or 'pfet' device, under either the deck's generic class names or their compare_mos_flavour-suffixed variants (e.g. 'nfet__<flavour>'), so there was no body terminal to inspect and this run verified nothing about the device bodies",
+    "device_classes": [],
+    "device_count": 0,
+    "inspected_count": 0,
+    "findings": [],
+    "finding_count": 0
+  },
+  "top_level_pin_anchoring": {
+    "enabled": true,
+    "anchored_pin_count": 10
+  },
+  "device_parameter_coverage": [
+    {
+      "class": "RES",
+      "device_kind": "resistor",
+      "layout_devices": 0,
+      "reference_devices": 16,
+      "compared": [
+        "R"
+      ],
+      "not_compared": [
+        {
+          "parameter": "L",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "A",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "P",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "rppd",
+      "device_kind": "resistor",
+      "layout_devices": 4,
+      "reference_devices": 0,
+      "compared": [
+        "R"
+      ],
+      "not_compared": [
+        {
+          "parameter": "L",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "A",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "P",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "rsil",
+      "device_kind": "resistor",
+      "layout_devices": 12,
+      "reference_devices": 0,
+      "compared": [
+        "R"
+      ],
+      "not_compared": [
+        {
+          "parameter": "L",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "A",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "P",
+          "reason": "secondary"
+        }
+      ]
+    }
+  ],
+  "mismatches_omitted": false,
+  "mismatch_count": 30,
+  "error_count": 23,
+  "category_counts": {
+    "device.geometry_not_compared": 3,
+    "hints.rejected": 10,
+    "reference.unresolved_subckt_call": 8,
+    "topology": 7,
+    "topology.hierarchy_mismatch": 1,
+    "topology.top_level_pins_anchored": 1
+  },
+  "category_error_counts": {
+    "hints.rejected": 10,
+    "reference.unresolved_subckt_call": 8,
+    "topology": 5
+  },
+  "counts": {
+    "nets": {
+      "layout": 22,
+      "reference": 22,
+      "matched": 0
+    },
+    "devices": {
+      "layout": 16,
+      "reference": 16,
+      "matched": 0
+    },
+    "pins": {
+      "layout": 22,
+      "reference": 10,
+      "matched": 0
+    }
+  },
+  "pin_set_difference": {
+    "deck_synthesized_layout_pins": [],
+    "layout_only_pins": [
+      "min",
+      "mip",
+      "mqn",
+      "mqp",
+      "ti1",
+      "ti2",
+      "tq1",
+      "tq2",
+      "vi1",
+      "vi2",
+      "vq1",
+      "vq2"
+    ],
+    "layout_only_pins_count": 12,
+    "layout_only_pins_truncated": false,
+    "reference_only_pins": [],
+    "reference_only_pins_count": 0,
+    "reference_only_pins_truncated": false
+  },
+  "ignored_layers": [
+    {
+      "layer": 1,
+      "datatype": 20,
+      "shapes": 8
+    },
+    {
+      "layer": 26,
+      "datatype": 0,
+      "shapes": 8
+    },
+    {
+      "layer": 33,
+      "datatype": 0,
+      "shapes": 16
+    },
+    {
+      "layer": 51,
+      "datatype": 0,
+      "shapes": 16
+    }
+  ],
+  "warnings": [],
+  "sg13g2_passive_pairing": {
+    "status": "insufficient_evidence",
+    "findings": []
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "cap_cmim",
+    "rfcmim",
+    "cap_cmomi",
+    "cap_cmomf",
+    "resistor",
+    "dantenna",
+    "dpantenna",
+    "inductor"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "netgen_binary": null,
+    "layout_sha256": "5501a070d410877b80efd1c906b5db795a83a132c7073170828bd8a140285daa",
+    "reference_sha256": "aa4c0b4f7f73113c4439d82328939f69ae4d6c5ce19b04b29b2c662c71c3978c",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:5501a070d410877b80efd1c906b5db795a83a132c7073170828bd8a140285daa",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  },
+  "mismatches": [
+    {
+      "category": "device.geometry_not_compared",
+      "severity": "warning",
+      "description": "device class 'RES' is a resistor class, whose ['A', 'L', 'P', 'W'] parameter(s) KLayout declares *secondary*: kdb.NetlistComparer compares primary parameters only, so none of them took part in this compare and each is NOT verified -- this resistor's geometry could differ between the two sides by any amount and this run would still report 'match'. The compared parameter(s) were ['R']. Name them in options.compare_parameters to compare them (see docs/cli/lvs.md, 'device.geometry_not_compared')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "RES"
+      },
+      "property": null,
+      "details": {
+        "device_kind": "resistor",
+        "compared_parameters": [
+          "R"
+        ],
+        "not_compared_parameters": [
+          "A",
+          "L",
+          "P",
+          "W"
+        ],
+        "layout_devices": 0,
+        "reference_devices": 16
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.geometry_not_compared",
+      "severity": "warning",
+      "description": "device class 'rppd' is a resistor class, whose ['A', 'L', 'P', 'W'] parameter(s) KLayout declares *secondary*: kdb.NetlistComparer compares primary parameters only, so none of them took part in this compare and each is NOT verified -- this resistor's geometry could differ between the two sides by any amount and this run would still report 'match'. The compared parameter(s) were ['R']. Name them in options.compare_parameters to compare them (see docs/cli/lvs.md, 'device.geometry_not_compared')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "rppd"
+      },
+      "property": null,
+      "details": {
+        "device_kind": "resistor",
+        "compared_parameters": [
+          "R"
+        ],
+        "not_compared_parameters": [
+          "A",
+          "L",
+          "P",
+          "W"
+        ],
+        "layout_devices": 4,
+        "reference_devices": 0
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.geometry_not_compared",
+      "severity": "warning",
+      "description": "device class 'rsil' is a resistor class, whose ['A', 'L', 'P', 'W'] parameter(s) KLayout declares *secondary*: kdb.NetlistComparer compares primary parameters only, so none of them took part in this compare and each is NOT verified -- this resistor's geometry could differ between the two sides by any amount and this run would still report 'match'. The compared parameter(s) were ['R']. Name them in options.compare_parameters to compare them (see docs/cli/lvs.md, 'device.geometry_not_compared')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "rsil"
+      },
+      "property": null,
+      "details": {
+        "device_kind": "resistor",
+        "compared_parameters": [
+          "R"
+        ],
+        "not_compared_parameters": [
+          "A",
+          "L",
+          "P",
+          "W"
+        ],
+        "layout_devices": 12,
+        "reference_devices": 0
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'B0' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "b0",
+        "layout_id": null,
+        "reference": "B0",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "B0"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'B180' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "b180",
+        "layout_id": null,
+        "reference": "B180",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "B180"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'B270' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "b270",
+        "layout_id": null,
+        "reference": "B270",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "B270"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'B90' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "b90",
+        "layout_id": null,
+        "reference": "B90",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "B90"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'CK0' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "ck0",
+        "layout_id": null,
+        "reference": "CK0",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "CK0"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'CK180' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "ck180",
+        "layout_id": null,
+        "reference": "CK180",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "CK180"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'CK270' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "ck270",
+        "layout_id": null,
+        "reference": "CK270",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "CK270"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'CK90' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "ck90",
+        "layout_id": null,
+        "reference": "CK90",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "CK90"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'VDD' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "vdd",
+        "layout_id": null,
+        "reference": "VDD",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "VDD"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'VSS' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "vss",
+        "layout_id": null,
+        "reference": "VSS",
+        "reference_id": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "VSS"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "reference.unresolved_subckt_call",
+      "severity": "error",
+      "description": "reference instance 'QI1A' in circuit 'CLK_BUF_QUAD' calls subcircuit 'NPN13G2', which is not defined in the reference netlist, was not converted to a device, and has no same-named layout circuit -- the reader substitutes an empty placeholder, so whatever device(s) it stands for are never compared. Define the subcircuit, map it to a device class (reference.form \"subckt-call\" + reference.device_map), or write it as a plain-element card (see docs/cli/lvs.md, \"reference.unresolved_subckt_call\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "callee": "NPN13G2",
+        "reader_circuit": "NPN13G2(NX=2)",
+        "pin_count": 4
+      },
+      "circuit": {
+        "layout": null,
+        "reference": "CLK_BUF_QUAD"
+      },
+      "instance": {
+        "layout": null,
+        "reference": "QI1A"
+      },
+      "subcircuit": {
+        "layout": null,
+        "reference": "NPN13G2"
+      }
+    },
+    {
+      "category": "reference.unresolved_subckt_call",
+      "severity": "error",
+      "description": "reference instance 'QI1B' in circuit 'CLK_BUF_QUAD' calls subcircuit 'NPN13G2', which is not defined in the reference netlist, was not converted to a device, and has no same-named layout circuit -- the reader substitutes an empty placeholder, so whatever device(s) it stands for are never compared. Define the subcircuit, map it to a device class (reference.form \"subckt-call\" + reference.device_map), or write it as a plain-element card (see docs/cli/lvs.md, \"reference.unresolved_subckt_call\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "callee": "NPN13G2",
+        "reader_circuit": "NPN13G2(NX=2)",
+        "pin_count": 4
+      },
+      "circuit": {
+        "layout": null,
+        "reference": "CLK_BUF_QUAD"
+      },
+      "instance": {
+        "layout": null,
+        "reference": "QI1B"
+      },
+      "subcircuit": {
+        "layout": null,
+        "reference": "NPN13G2"
+      }
+    },
+    {
+      "category": "reference.unresolved_subckt_call",
+      "severity": "error",
+      "description": "reference instance 'QI2A' in circuit 'CLK_BUF_QUAD' calls subcircuit 'NPN13G2', which is not defined in the reference netlist, was not converted to a device, and has no same-named layout circuit -- the reader substitutes an empty placeholder, so whatever device(s) it stands for are never compared. Define the subcircuit, map it to a device class (reference.form \"subckt-call\" + reference.device_map), or write it as a plain-element card (see docs/cli/lvs.md, \"reference.unresolved_subckt_call\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "callee": "NPN13G2",
+        "reader_circuit": "NPN13G2(NX=2)",
+        "pin_count": 4
+      },
+      "circuit": {
+        "layout": null,
+        "reference": "CLK_BUF_QUAD"
+      },
+      "instance": {
+        "layout": null,
+        "reference": "QI2A"
+      },
+      "subcircuit": {
+        "layout": null,
+        "reference": "NPN13G2"
+      }
+    },
+    {
+      "category": "reference.unresolved_subckt_call",
+      "severity": "error",
+      "description": "reference instance 'QI2B' in circuit 'CLK_BUF_QUAD' calls subcircuit 'NPN13G2', which is not defined in the reference netlist, was not converted to a device, and has no same-named layout circuit -- the reader substitutes an empty placeholder, so whatever device(s) it stands for are never compared. Define the subcircuit, map it to a device class (reference.form \"subckt-call\" + reference.device_map), or write it as a plain-element card (see docs/cli/lvs.md, \"reference.unresolved_subckt_call\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "callee": "NPN13G2",
+        "reader_circuit": "NPN13G2(NX=2)",
+        "pin_count": 4
+      },
+      "circuit": {
+        "layout": null,
+        "reference": "CLK_BUF_QUAD"
+      },
+      "instance": {
+        "layout": null,
+        "reference": "QI2B"
+      },
+      "subcircuit": {
+        "layout": null,
+        "reference": "NPN13G2"
+      }
+    },
+    {
+      "category": "reference.unresolved_subckt_call",
+      "severity": "error",
+      "description": "reference instance 'QQ1A' in circuit 'CLK_BUF_QUAD' calls subcircuit 'NPN13G2', which is not defined in the reference netlist, was not converted to a device, and has no same-named layout circuit -- the reader substitutes an empty placeholder, so whatever device(s) it stands for are never compared. Define the subcircuit, map it to a device class (reference.form \"subckt-call\" + reference.device_map), or write it as a plain-element card (see docs/cli/lvs.md, \"reference.unresolved_subckt_call\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "callee": "NPN13G2",
+        "reader_circuit": "NPN13G2(NX=2)",
+        "pin_count": 4
+      },
+      "circuit": {
+        "layout": null,
+        "reference": "CLK_BUF_QUAD"
+      },
+      "instance": {
+        "layout": null,
+        "reference": "QQ1A"
+      },
+      "subcircuit": {
+        "layout": null,
+        "reference": "NPN13G2"
+      }
+    },
+    {
+      "category": "reference.unresolved_subckt_call",
+      "severity": "error",
+      "description": "reference instance 'QQ1B' in circuit 'CLK_BUF_QUAD' calls subcircuit 'NPN13G2', which is not defined in the reference netlist, was not converted to a device, and has no same-named layout circuit -- the reader substitutes an empty placeholder, so whatever device(s) it stands for are never compared. Define the subcircuit, map it to a device class (reference.form \"subckt-call\" + reference.device_map), or write it as a plain-element card (see docs/cli/lvs.md, \"reference.unresolved_subckt_call\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "callee": "NPN13G2",
+        "reader_circuit": "NPN13G2(NX=2)",
+        "pin_count": 4
+      },
+      "circuit": {
+        "layout": null,
+        "reference": "CLK_BUF_QUAD"
+      },
+      "instance": {
+        "layout": null,
+        "reference": "QQ1B"
+      },
+      "subcircuit": {
+        "layout": null,
+        "reference": "NPN13G2"
+      }
+    },
+    {
+      "category": "reference.unresolved_subckt_call",
+      "severity": "error",
+      "description": "reference instance 'QQ2A' in circuit 'CLK_BUF_QUAD' calls subcircuit 'NPN13G2', which is not defined in the reference netlist, was not converted to a device, and has no same-named layout circuit -- the reader substitutes an empty placeholder, so whatever device(s) it stands for are never compared. Define the subcircuit, map it to a device class (reference.form \"subckt-call\" + reference.device_map), or write it as a plain-element card (see docs/cli/lvs.md, \"reference.unresolved_subckt_call\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "callee": "NPN13G2",
+        "reader_circuit": "NPN13G2(NX=2)",
+        "pin_count": 4
+      },
+      "circuit": {
+        "layout": null,
+        "reference": "CLK_BUF_QUAD"
+      },
+      "instance": {
+        "layout": null,
+        "reference": "QQ2A"
+      },
+      "subcircuit": {
+        "layout": null,
+        "reference": "NPN13G2"
+      }
+    },
+    {
+      "category": "reference.unresolved_subckt_call",
+      "severity": "error",
+      "description": "reference instance 'QQ2B' in circuit 'CLK_BUF_QUAD' calls subcircuit 'NPN13G2', which is not defined in the reference netlist, was not converted to a device, and has no same-named layout circuit -- the reader substitutes an empty placeholder, so whatever device(s) it stands for are never compared. Define the subcircuit, map it to a device class (reference.form \"subckt-call\" + reference.device_map), or write it as a plain-element card (see docs/cli/lvs.md, \"reference.unresolved_subckt_call\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "callee": "NPN13G2",
+        "reader_circuit": "NPN13G2(NX=2)",
+        "pin_count": 4
+      },
+      "circuit": {
+        "layout": null,
+        "reference": "CLK_BUF_QUAD"
+      },
+      "instance": {
+        "layout": null,
+        "reference": "QQ2B"
+      },
+      "subcircuit": {
+        "layout": null,
+        "reference": "NPN13G2"
+      }
+    },
+    {
+      "category": "topology",
+      "severity": "error",
+      "description": "circuit could not be matched to a counterpart",
+      "side": "both",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "clk_buf_quad",
+        "reference": "CLK_BUF_QUAD"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'nfet'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "nfet"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'pfet'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "pfet"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "error",
+      "description": "device class could not be mapped to a counterpart: 'rsil'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "rsil"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "error",
+      "description": "device class could not be mapped to a counterpart: 'rppd'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "rppd"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "error",
+      "description": "circuit could not be matched to a counterpart",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": null,
+        "reference": "NPN13G2(NX=2)"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "error",
+      "description": "device class could not be mapped to a counterpart: 'RES'",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "RES"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology.hierarchy_mismatch",
+      "severity": "warning",
+      "description": "the layout netlist is flat (1 circuit) but the reference netlist is hierarchical (2 circuits); per-circuit topology errors here may stem from that structural difference rather than a connectivity defect -- retry with options.flatten_reference: true to compare the flattened reference against the flat layout (see docs/cli/lvs.md, \"topology.hierarchy_mismatch\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology.top_level_pins_anchored",
+      "severity": "warning",
+      "description": "10 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "side": "both",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "pins": [
+          "B0",
+          "B180",
+          "B270",
+          "B90",
+          "CK0",
+          "CK180",
+          "CK270",
+          "CK90",
+          "VDD",
+          "VSS"
+        ],
+        "pin_count": 10,
+        "pins_truncated": false,
+        "layout_only_pins": [
+          "MIN",
+          "MIP",
+          "MQN",
+          "MQP",
+          "TI1",
+          "TI2",
+          "TQ1",
+          "TQ2",
+          "VI1",
+          "VI2",
+          "VQ1",
+          "VQ2"
+        ],
+        "layout_only_pin_count": 12,
+        "layout_only_pins_truncated": false
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": []
+}

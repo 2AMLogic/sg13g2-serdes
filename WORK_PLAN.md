@@ -3,67 +3,65 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T18:56:25Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T04:30:47Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#326**: docs(spec): state that an edit to a hash-pinned input owes every citing record an Erratum (DR-016) *(held: champion ratification hold)*
+_None._
 
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
 - **#2**: Draft and ratify the target spec *(held)*
+- **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(held)*
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
-- **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(held)*
-- **#127**: T1 item 2 follow-up (layout, analog): route the placed analog cells so they can be LVS-checked
-- **#134**: rtl: second-order CDR loop with fractional integral path (DR-011) *(held)*
-- **#249**: design: R3 collector overshoot at the +10% supply (TX predriver/mux, RX latch/clk-buffer nodes over 1.32 V) *(held)*
-- **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249)
+- **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
+- **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V
+- **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(held)*
+- **#429**: rx: the latch collector misses R3 at hbt_bcs/1.320 V/125 C on the drawn PDK resistors (3 of 100 samples, mean+3sigma 1.32128 V) *(held)*
+- **#456**: Clear the remaining DRC markers on the routed analog top (T1 item 3 analog)
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#342**: Define the routed analog cells once for evidence generation and freshness checks
+- **#456**: Clear the remaining DRC markers on the routed analog top (T1 item 3 analog)
+- **#457**: Measure RX latch input-offset statistics by mismatch Monte Carlo and use them in the link bench
 
 ## Issues with Open PRs (Not Dispatchable)
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-_None._
+- **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V — open PR #288 (held)
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window
-- **#241**: spec: evidence gate G3 (R2): clock-domain list and PVT/post-layout record for CMOS stages at >= 1.25 GHz
-- **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249)
-- **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V
+- **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
+- **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
-- **#323**: No written convention says a byte change to a file a record pins by hash owes that record an Erratum
+- **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#372**: fix(rx): restore latch-driven CMOS levels at 28 of 45 simulated corners *(held)*
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#47**: docs(spec): propose ratification of target spec with DR-016 scope record
-- **#247**: spec,sim/rx: committed rppd window source and RX termination corner record (G1/R9) — closes #240
-- **#254**: feat: add the clock-domain stage list and a latch-driven RX converter record for gate G3 — closes #241
-- **#326**: docs(spec): state that an edit to a hash-pinned input owes every citing record an Erratum (DR-016) — closes #323 *(held: champion ratification hold)*
+_None._
 
 ## Proposed
 
@@ -71,21 +69,18 @@ Issues carrying `loom:curated`.
 
 - **#2**: Draft and ratify the target spec *(curated)* *(held)*
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(curated)* *(held)*
-- **#127**: T1 item 2 follow-up (layout, analog): route the placed analog cells so they can be LVS-checked *(curated)*
-- **#134**: rtl: second-order CDR loop with fractional integral path (DR-011) *(curated)* *(held)*
 - **#180**: Remove scripts/klt-pin.env: derive the klt version from layout/toolchain.json in check-ci.sh *(curated)* *(held)*
-- **#194**: Consider bumping the klayout-tools pin 0.9.0 → 0.9.2 for the gen-compose fail-loudly via-crowding rejection *(curated)* *(held)*
-- **#220**: Root-cause the double record reservation seen on the 2-core CI runner (PR #216 hardened it without reproducing it) *(curated)* *(held)*
 - **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window *(curated)*
-- **#241**: spec: evidence gate G3 (R2): clock-domain list and PVT/post-layout record for CMOS stages at >= 1.25 GHz *(curated)*
-- **#243**: spec: evidence gate G4 (R9): SDD11 S-parameter record of termination plus extracted pad to 5 GHz *(curated)* *(held)*
-- **#251**: rx: lvl_cml2cmos gives no valid CMOS level inside the first-look window at 43 of 45 corners (schematic, latch-driven) *(curated)* *(held)*
-- **#266**: rx: bring latch and clk-buffer collector nodes under R3's 1.32 V at +10% supply (operator ruling on #249) *(curated)*
+- **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply *(curated)*
+- **#251**: rx: lvl_cml2cmos gives no valid CMOS level inside the first-look window at 43 of 45 corners (schematic, latch-driven) *(curated)*
+- **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz *(curated)*
 - **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V *(curated)*
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e) *(curated)*
-- **#323**: No written convention says a byte change to a file a record pins by hash owes that record an Erratum *(curated)*
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
+- **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads *(curated)*
+- **#456**: Clear the remaining DRC markers on the routed analog top (T1 item 3 analog) *(curated)*
+- **#457**: Measure RX latch input-offset statistics by mismatch Monte Carlo and use them in the link bench *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -99,15 +94,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
-| Very important | 1 |
+| Operator merge-risk holds | 0 |
+| Very important | 2 |
 | Important | 6 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 6 |
-| Held, no other bucket | 11 |
-| PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 4 |
-| Curated | 17 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
+| In Progress (`loom:building`) | 5 |
+| Held, no other bucket | 8 |
+| PRs awaiting review | 1 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 14 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

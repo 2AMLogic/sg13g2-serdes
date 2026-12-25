@@ -1,0 +1,63 @@
+# Digital partition LVS record, 2026-12-07 (source commit 5ff7b9d)
+
+Append-only. Do not edit; a new run goes in a new dated directory
+(`scripts/lvs-regen.sh`). T1 item 4, Digital column (cited as `4.digital`).
+Structural check only: no number here is a measurement.
+
+**Why this record exists.** Issue #134 changed the CDR loop filter RTL, so the
+partition was re-synthesized and re-routed
+(`layout/digital/records/2026-12-07-be57ca9/`). The 2026-11-21 LVS record
+compares the 2026-11-21 route; this record compares the new one against the
+as-built netlist of that same record. The 2026-11-21 record is untouched.
+
+| Item | Value |
+|---|---|
+| Layout side | `layout/digital/records/2026-12-07-be57ca9/serdes_digital_top.gds` (sha256 `b7073cf1…`), extracted with `klt extract --deck sg13g2 --abstract-cells 'sg13g2_*' --abstract-cell-lef sg13g2_stdcell.lef --def-net-names` into `serdes_digital_top.gate.spice` (sha256 `bc0a6b11…`, 32,907 abstracted instances, 0 devices; was 31,905 instances) |
+| Reference | `layout/digital/records/2026-12-07-be57ca9/serdes_digital_top_postroute.v` (sha256 `9907d01c…`), `reference.form` `gate-level-verilog`, library `sg13g2_stdcell` |
+| Request | `lvs.request.json` (template: `layout/digital/lvs.request.json`) |
+| Engine | klayout 0.30.14 (the pinned klt 0.9.0 was tested against 0.30.12; `klayout_version_mismatch: true`, verdict unaffected) |
+| Tool / PDK | `klayout-tools==0.9.0` (`layout/toolchain.json`), IHP-Open-PDK v0.3.0 (`sim/pdk.json`) |
+| `status` | `match` (`error_count` 0) |
+| `power_connectivity.status` | `match`: 45 masters (was 46), 32,907 instances, `expected_nets` `VDD->VDD`, `VSS->VSS`, `unchecked_expected_pins` empty, 0 findings |
+| HBT recognition | Not applicable: the digital partition has no HBTs (analog LVS is #128) |
+
+## Warnings (all severity `warning`, listed with the claim)
+
+`mismatch_count` is 8 and all eight entries are these warnings; `error_count`
+is 0.
+
+- `topology.power_only_pruned`: layout-side filler circuits `SG13G2_FILL_1` and
+  `SG13G2_FILL_2` (power pins only) were removed before comparing.
+- `topology.reference_port_alias_joined` (6): the post-route Verilog declares
+  ports `pi_code[0]`..`pi_code[4]` and `spi_miso_oe` via plain
+  `assign <port> = ...;` aliases; klt joined each onto its canonical net
+  (`pi_code[0]2171`, `pi_code[1]2170`, `pi_code[2]2169`, `pi_code[3]2168`,
+  `pi_code[4]2167`, `spi_miso_oe1960`) before comparing, matching a layout with
+  a single physical net for these names, instead of reporting them unmatched.
+  One more than on 2026-11-21 (`pi_code[4]`): OpenROAD's post-route writer
+  emits these aliases after the timing-repair rewiring, which depends on the
+  netlist.
+- `topology.top_level_pins_anchored`: the 87 remaining top-level pin names
+  declared on both sides were anchored by name (93 declared; the 6 above are
+  joined instead).
+
+## Scope and limits
+
+- The layout netlist lists 6,101 pins against the reference's 93: the
+  extraction exposes every net that carries a DEF name as a pin. The 93 shared
+  names are anchored or alias-joined; the extra layout pins are internal nets.
+  Counts in the report (`nets.matched` 6,346 against 6,103 layout nets) are
+  klt's own and are not reconciled here.
+- Power connectivity is per-cell-instance pin-to-net correctness, not a
+  geometric rail or grid check (`klt ring-check`, `klt power` and DRC cover
+  that).
+- `body_verification.status` is `unchecked`: the request supplies a
+  pre-extracted `layout.netlist` and no `layout.deck`, so nothing establishes
+  this layout's substrate/well-tap convention. This run verified nothing about
+  device bodies either way.
+- Timing is not closed at slow 1.08 V (see the place-and-route record beside
+  the GDS this record extracts); that does not affect LVS.
+
+The negative controls of the 2026-11-21 record (a swapped pin pair gives a
+mismatch; an appended layout line makes `klt lvs --check` report drift) were
+not re-run on this record; `scripts/check-lvs-fresh.sh` passes on it.

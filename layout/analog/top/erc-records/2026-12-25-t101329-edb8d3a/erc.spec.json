@@ -1,0 +1,88 @@
+{
+  "_comment": [
+    "klt erc supply spec for the routed analog partition (T1 item 11, 11.analog):",
+    "serdes_analog_top, the CML TX/RX, clock and pad assembly.",
+    "Layer numbers are IHP SG13G2 GDS numbers (libs.tech/klayout/tech/sg13g2.map):",
+    "Activ 1/0, nSD 7/0, GatPoly 5/0, Cont 6/0, Metal1 8/0, pSD 14/0, Via1 19/0,",
+    "Metal2 10/0, Via2 29/0, Metal3 30/0, NWell 31/0, Via3 49/0, Metal4 50/0,",
+    "Via4 66/0, Metal5 67/0, TopVia1 125/0, TopMetal1 126/0, TopVia2 133/0,",
+    "TopMetal2 134/0. The stack is the full routed stack the assembly draws,",
+    "Metal1 through TopMetal2, so a supply is traced through every level it can",
+    "reach; a rail routed on an undeclared level reads as separate islands.",
+    "Role names are the PDK/LEF layer names, as in digital.erc.json.",
+    "Labels: SG13G2 gives each metal a .label (datatype 1) and a .text (datatype 25)",
+    "purpose. The generated cells name their pins on Metal*.label and the top names",
+    "its ports on Metal5.text (layout/analog/top/gen_analog_top.py). A role declares",
+    "one label layer, so each supply is resolved through every label that carries",
+    "its name: the top's vdd/vss ports (Metal5.text) and the vdd/vss pins of every",
+    "child cell on Metal1, Metal2 and Metal3 (.label). All of them must land on one",
+    "island per supply, so a partition feed cut anywhere below the top label reports",
+    "as erc.unconnected_net. Metal4 and TopMetal1 carry no supply text and declare",
+    "no label layer. Metal5.label (the partitions' own Metal5 supply pins) shares",
+    "its role with Metal5.text and is left to the top's port labels.",
+    "Nets: vdd (the 1.2 V CML rail) and vss, the two supply ports of",
+    "serdes_analog_top (layout/analog/top/lvs/serdes_analog_top.cir). The partition",
+    "draws no 3.3 V IO rail: DR-003 allows 3.3 V only for the PDK's pad/ESD cells,",
+    "and its ESD diodes run between these two rails. No same_net_as: the assembly",
+    "and every child cell name both rails vdd and vss.",
+    "Ties: nwell_vdd is the PDK's own well-tie form, Cont on Activ with no pSD over",
+    "it inside NWell (the foundry runset's ntap, tap_derivations.lvs). The stream",
+    "mixes two drawing conventions and the generic form grades both: the generated",
+    "cells draw a dedicated strap marked with nSD (layout_common.draw_tie_strap),",
+    "while the unmodified foundry ESD diode cells (diodevdd_2kv, diodevss_2kv) tie",
+    "their NWell tub to vdd with plain n+ Activ and no nSD. An nSD-only tap",
+    "(tap_requires 7/0) reports those tubs as erc.missing_tie although each one",
+    "carries its own n+ well contacts, all reaching vdd.",
+    "psub_vss: the p-type bulk has no drawn well layer in this stream (the PDK's",
+    "Substrate 40/0 and PWell 46/0 are absent), so the substrate is derived as the",
+    "top-cell extent minus the merged NWell (well_complement_of); the tap is Cont",
+    "on Activ under pSD reaching vss on Metal1.",
+    "nets[].roles is deliberately not declared: every metal level is shared with",
+    "signal routing (TopMetal2 carries the two mux load-cap plates), so no supply",
+    "owns a role outright and the unlabelled-remainder measurement would count",
+    "signal geometry."
+  ],
+  "stackup": [
+    { "name": "GatPoly", "layer": "5/0", "role": "gate", "active_layer": "1/0" },
+    { "name": "Metal1", "layer": "8/0", "label_layer": "8/1" },
+    { "name": "Metal2", "layer": "10/0", "label_layer": "10/1" },
+    { "name": "Metal3", "layer": "30/0", "label_layer": "30/1" },
+    { "name": "Metal4", "layer": "50/0" },
+    { "name": "Metal5", "layer": "67/0", "label_layer": "67/25" },
+    { "name": "TopMetal1", "layer": "126/0" },
+    { "name": "TopMetal2", "layer": "134/0" }
+  ],
+  "vias": [
+    { "name": "Cont", "layer": "6/0", "between": ["GatPoly", "Metal1"] },
+    { "name": "Via1", "layer": "19/0", "between": ["Metal1", "Metal2"] },
+    { "name": "Via2", "layer": "29/0", "between": ["Metal2", "Metal3"] },
+    { "name": "Via3", "layer": "49/0", "between": ["Metal3", "Metal4"] },
+    { "name": "Via4", "layer": "66/0", "between": ["Metal4", "Metal5"] },
+    { "name": "TopVia1", "layer": "125/0", "between": ["Metal5", "TopMetal1"] },
+    { "name": "TopVia2", "layer": "133/0", "between": ["TopMetal1", "TopMetal2"] }
+  ],
+  "nets": [
+    { "name": "vdd", "kind": "supply" },
+    { "name": "vss", "kind": "supply" }
+  ],
+  "ties": [
+    {
+      "name": "nwell_vdd",
+      "well_layer": "31/0",
+      "tap_layer": "6/0",
+      "tap_requires": ["1/0"],
+      "tap_excludes": ["14/0"],
+      "connect_to": "Metal1",
+      "net": "vdd"
+    },
+    {
+      "name": "psub_vss",
+      "well_layer": null,
+      "well_complement_of": "31/0",
+      "tap_layer": "6/0",
+      "tap_requires": ["1/0", "14/0"],
+      "connect_to": "Metal1",
+      "net": "vss"
+    }
+  ]
+}

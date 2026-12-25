@@ -17,7 +17,7 @@
         "role": "source",
         "path": "design/rx/clk_buf_quad.sch",
         "passed": true,
-        "content_hash": "sha256:4b7bafec11de05141fc2b583c0484eaf5187ddd174400a2bd3d52a8c205bd440"
+        "content_hash": "sha256:769834751f71e915c6e4e7254353320a7f087722eafc55d7b9450a609b999b0f"
       },
       {
         "check": "present",
@@ -45,7 +45,7 @@
         "role": "source",
         "path": "design/rx/latch_cml.sch",
         "passed": true,
-        "content_hash": "sha256:c4b99ec8b7a87ec711f22a1c8b16641d947b6cefbfd33f45c9801bae2cab051f"
+        "content_hash": "sha256:f8079e0c995ac7bdaf5167519678a7d033f948bdeef8d249a2caa9ece5af442c"
       },
       {
         "check": "present",
@@ -101,7 +101,7 @@
         "role": "source",
         "path": "design/rx/tools/gen_schematics.py",
         "passed": true,
-        "content_hash": "sha256:f3767b8ca81efaa3a35ada2b2b0491d03d72affdb3423e85a258947965327520"
+        "content_hash": "sha256:b6bc2b9360ca05f6f1f8bdfc1101cd7536e62bc3ecd39eda72b2bd97b0fed102"
       },
       {
         "check": "present",
@@ -241,7 +241,7 @@
         "role": "source",
         "path": "rtl/serdes_cdr_filter.v",
         "passed": true,
-        "content_hash": "sha256:e02a41873bdf17796792a8555de455f99cdab9fbbbc07755a8118ef635264f1b"
+        "content_hash": "sha256:bb94bf4c9701ccd64363505ea5de0bd0317bb7b90bbcccd83a0c2c4b3a97274e"
       },
       {
         "check": "present",
@@ -269,7 +269,7 @@
         "role": "source",
         "path": "rtl/serdes_eye_mon.v",
         "passed": true,
-        "content_hash": "sha256:7fc6ec6006aaa1fa9695ebf7be35a2e4443be851b971224b78fbfea7fd8e5345"
+        "content_hash": "sha256:bb0d20d8f8c7d3fe1e0e16b08124092f6ee55931ade9351c80a60e9addc23939"
       },
       {
         "check": "present",
@@ -304,7 +304,7 @@
         "role": "derived",
         "path": "design/rx/netlists/clk_buf_quad.spice",
         "passed": true,
-        "content_hash": "sha256:95f3356809f3bff3f6d1c25738b3faa73182ce099689abf19f7417e2018ed148"
+        "content_hash": "sha256:aa4c0b4f7f73113c4439d82328939f69ae4d6c5ce19b04b29b2c662c71c3978c"
       },
       {
         "check": "present",
@@ -318,7 +318,7 @@
         "role": "derived",
         "path": "design/rx/netlists/latch_cml.spice",
         "passed": true,
-        "content_hash": "sha256:f829d16d83c2bc026d5aff9b7edc14206956a1c73b31df5d29fc2ca1b368166a"
+        "content_hash": "sha256:1d0996da4c387373e1c9137ed3e46752df900dc9a7eb03498f0e7b38ccadc30c"
       },
       {
         "check": "present",
@@ -339,7 +339,7 @@
         "role": "derived",
         "path": "design/rx/netlists/rx_top.spice",
         "passed": true,
-        "content_hash": "sha256:ff21846d075e001cf722d291a4bb1ea9447c9f52230c2738933f5dee96f56fd3"
+        "content_hash": "sha256:c686ce0101c0d16f32a89ee817bc6b14f907e99e8374261db78a745ddf01d60d"
       },
       {
         "check": "present",
@@ -402,14 +402,14 @@
         "role": "derived",
         "path": "rtl/synth/serdes_digital_top.synth.json",
         "passed": true,
-        "content_hash": "sha256:382131ffe82b868f18aec974b2bef769bcec844da82900949d264feba64f56c3"
+        "content_hash": "sha256:8d4437bfc8e11c559fad99ed37e40dd3a6dcd8cc8fe14b6ebd1fed25c5479861"
       },
       {
         "check": "present",
         "role": "derived",
         "path": "rtl/synth/serdes_digital_top_synth.v",
         "passed": true,
-        "content_hash": "sha256:08b90805a96b63df1e768a0055cf664b94796e26108ff1ada66ba285d709c7d8"
+        "content_hash": "sha256:62ea221534023037424ab74947303be40cc687e4dde40464533795cae78a752d"
       },
       {
         "check": "command",
@@ -733,11 +733,14 @@
         "passed": true,
         "local_only": true
       }
-    ]
+    ],
+    "description": "Item-1 design sources for the analog partitions. One file for the whole repo: the RX partition (issue #22) lists design/rx/; the TX partition (issue #21) lists design/tx/; the digital partition adds its entries here too. Netlists are checked with design/check-netlists.sh equivalents (klt netlist --check); they need PDK_ROOT (source scripts/env.sh)."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -754,7 +757,7 @@
             "path": "design/rx/clk_buf_quad.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:4b7bafec11de05141fc2b583c0484eaf5187ddd174400a2bd3d52a8c205bd440"
+          "content_hash": "sha256:769834751f71e915c6e4e7254353320a7f087722eafc55d7b9450a609b999b0f"
         },
         {
           "path": {
@@ -782,7 +785,7 @@
             "path": "design/rx/latch_cml.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:c4b99ec8b7a87ec711f22a1c8b16641d947b6cefbfd33f45c9801bae2cab051f"
+          "content_hash": "sha256:f8079e0c995ac7bdaf5167519678a7d033f948bdeef8d249a2caa9ece5af442c"
         },
         {
           "path": {
@@ -810,7 +813,7 @@
             "path": "design/rx/netlists/clk_buf_quad.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:95f3356809f3bff3f6d1c25738b3faa73182ce099689abf19f7417e2018ed148"
+          "content_hash": "sha256:aa4c0b4f7f73113c4439d82328939f69ae4d6c5ce19b04b29b2c662c71c3978c"
         },
         {
           "path": {
@@ -824,7 +827,7 @@
             "path": "design/rx/netlists/latch_cml.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:f829d16d83c2bc026d5aff9b7edc14206956a1c73b31df5d29fc2ca1b368166a"
+          "content_hash": "sha256:1d0996da4c387373e1c9137ed3e46752df900dc9a7eb03498f0e7b38ccadc30c"
         },
         {
           "path": {
@@ -845,7 +848,7 @@
             "path": "design/rx/netlists/rx_top.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:ff21846d075e001cf722d291a4bb1ea9447c9f52230c2738933f5dee96f56fd3"
+          "content_hash": "sha256:c686ce0101c0d16f32a89ee817bc6b14f907e99e8374261db78a745ddf01d60d"
         },
         {
           "path": {
@@ -880,7 +883,7 @@
             "path": "design/rx/tools/gen_schematics.py",
             "scope": "repo"
           },
-          "content_hash": "sha256:f3767b8ca81efaa3a35ada2b2b0491d03d72affdb3423e85a258947965327520"
+          "content_hash": "sha256:b6bc2b9360ca05f6f1f8bdfc1101cd7536e62bc3ecd39eda72b2bd97b0fed102"
         },
         {
           "path": {
@@ -1076,7 +1079,7 @@
             "path": "rtl/serdes_cdr_filter.v",
             "scope": "repo"
           },
-          "content_hash": "sha256:e02a41873bdf17796792a8555de455f99cdab9fbbbc07755a8118ef635264f1b"
+          "content_hash": "sha256:bb94bf4c9701ccd64363505ea5de0bd0317bb7b90bbcccd83a0c2c4b3a97274e"
         },
         {
           "path": {
@@ -1104,7 +1107,7 @@
             "path": "rtl/serdes_eye_mon.v",
             "scope": "repo"
           },
-          "content_hash": "sha256:7fc6ec6006aaa1fa9695ebf7be35a2e4443be851b971224b78fbfea7fd8e5345"
+          "content_hash": "sha256:bb0d20d8f8c7d3fe1e0e16b08124092f6ee55931ade9351c80a60e9addc23939"
         },
         {
           "path": {
@@ -1139,17 +1142,17 @@
             "path": "rtl/synth/serdes_digital_top.synth.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:382131ffe82b868f18aec974b2bef769bcec844da82900949d264feba64f56c3"
+          "content_hash": "sha256:8d4437bfc8e11c559fad99ed37e40dd3a6dcd8cc8fe14b6ebd1fed25c5479861"
         },
         {
           "path": {
             "path": "rtl/synth/serdes_digital_top_synth.v",
             "scope": "repo"
           },
-          "content_hash": "sha256:08b90805a96b63df1e768a0055cf664b94796e26108ff1ada66ba285d709c7d8"
+          "content_hash": "sha256:62ea221534023037424ab74947303be40cc687e4dde40464533795cae78a752d"
         }
       ],
-      "content_hash": "sha256:7e440e90000695e9ae8260332e334840b25d9e659276f0d5a8955f4f3a0c752d"
+      "content_hash": "sha256:e6c2ed9ad8a316e11155cad5fe93dcc012e048b9a28576a0f9c3d9f6a46da955"
     }
   }
 }

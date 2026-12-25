@@ -182,7 +182,7 @@
         "latch_q_max_v",
         "latch_q_min_v"
       ],
-      "limitations": "Regeneration time only: sampler offset/noise Monte Carlo is not in this bench; no record carries those statistics. The statistical eye (R8, R15) is link-r8-sensitivity / link-r15-method, which print the sampler offset/noise as UNFITTED ASSUMPTIONS. Regeneration is measured to two fixed absolute levels of |q|, neither swing-relative (a .meas card cannot reference an earlier .meas result and expr is unusable on the fleet runner, klayout-tools#4217): 0.25 V (the decision level the DR-002 fits need) and a 0.10 V floor level every corner crosses. At the six 1.080 V corners peak |q| asymptotes below 0.25 V, so latch_t_regen_up/dn are graded not_reached there (on_unreached: null) rather than erroring the corner -- a swing limit, not a speed limit: the same corners reach the 0.10 V floor in 6.6-17.5 ps. No corner in the grid misses the 100 ps first-look limit at either level. The request still exits 3 because the nine 1.320 V corners exceed the DR-003 collector limit; that is a separate, recorded finding and is not relaxed here. Newest record: sim/rx/records/20261114-050716-eb34d10 (errored 0, not_reached 12)"
+      "limitations": "The quiescent code-7 CTLE sets the common mode at each corner. An ideal differential data pulse, ideal clock and one latch isolate regeneration at 0.10 V and 0.25 V. A missing 0.25 V crossing has no decision-time verdict. The bench excludes converter loading, sampler offset and noise. See sim/rx/records/20261207-rx-collector-ceiling/record.md for the matched before/after results. Connected R8 and R12 remain open."
     },
     {
       "id": "rx-term-pad",
@@ -200,7 +200,52 @@
         "pad_idiff_0p1g_a",
         "pad_idiff_5g_a"
       ],
-      "limitations": "Ideal resistors and a placeholder pad capacitance (PDK bondpad is empty); |Zdiff| only, SDD11 is not extracted, resistor corners not applied"
+      "limitations": "Two-point |Zdiff| with ideal resistors (resistor corners not applied) and PDK clamp diodes. Each pad shunt represents only the routed RX net's quasi-static metal-to-substrate capacitance. The bench omits rail coupling, bondpads and package parasitics. SDD11 is benched by rx-return-loss."
+    },
+    {
+      "id": "rx-return-loss",
+      "partition": "analog",
+      "rows": [
+        "R9"
+      ],
+      "requests": [
+        "sim/rx/r9_sdd11.request.json"
+      ],
+      "description": "RX termination + routed pad + CTLE input from a 100 ohm differential port: SDD11 from 1 MHz to 10 GHz, as a band maximum to 5 GHz (the R9 target, the request's one limit) and to 7.5 GHz (the stretch), and |Zdiff| at 1 MHz, 0.1 GHz and 5 GHz",
+      "corner_set": "3 HBT/CAP/DIO ganged process corners x 1.08/1.2/1.32 V x -40/27/125 C x 3 resistor rows (0.9, 1.0, 1.1 on all four rx_term_pad resistors, a corners.params axis) = 81 corners",
+      "units_per_request": 81,
+      "required_measurements": [
+        "r9_sdd11_5g_db",
+        "r9_sdd11_max_to_5g_db",
+        "r9_sdd11_max_to_7p5g_db",
+        "r9_zdiff_1m_ohm",
+        "r9_zdiff_5g_ohm"
+      ],
+      "limitations": "Simulated, not measured. Same pad model as rx-term-pad: each pad shunt is the routed RX cell's quasi-static metal-to-substrate capacitance (26.284768 fF and 26.064676 fF, layout/analog/pads/records/2026-12-11-t024451-9d0c761), no bondpad, no bondwire or package, and the extraction's coupling to VDD and VSS (11.9 fF and 13.2 fF per leg) is omitted; the clamps are the schematic PDK diode models. The resistors are ideal: the resistor rows are the R9 window (0.9, 1.0, 1.1), not the PDK sheet-resistance corners (cornerRES.lib res_bcs and res_wcs are -14 % and +14 % on rsh_rsil), and the rows sit on the target's +-10 % edges by construction. The CTLE input is at peaking code 0 with its placeholder loads. DC is approximated by 1 MHz (AC-coupled port); SDD11 is not measured below 1 MHz and only the differential reflection is measured. R9 itself stays a proposal until the spec is ratified; the record grades this model against it (newest record: sim/rx/records/20261213-064209-2404b48-r9-sdd11, 81 of 81 corners inside -10 dB to 5 GHz, worst -18.42 dB)"
+    },
+    {
+      "id": "rx-mos-lvl-cml2cmos",
+      "partition": "analog",
+      "rows": [
+        "R2",
+        "R16"
+      ],
+      "requests": [
+        "sim/rx/lvl_cml2cmos.request.json"
+      ],
+      "description": "lvl_cml2cmos driven by the latch it loads in rx_top, with a 5 Gb/s half-rate latch input: output levels, delay from the latch hold edge, edge times, pulse widths and the converter's own supply current (evidence gate G3, issue #241)",
+      "corner_set": "5 MOS corners (tt/ff/ss/fs/sf, each ganged with an HBT/CAP/RES section as in sim/tx) x 1.08/1.2/1.32 V x -40/27/125 C (45-point subset of the 135-point mixed-stage PVT-full grid)",
+      "units_per_request": 45,
+      "required_measurements": [
+        "lvl_out_hi_v",
+        "lvl_out_lo_v",
+        "lvl_tck_lh90_s",
+        "lvl_tck_hl10_s",
+        "lvl_hi_margin_v",
+        "lvl_lo_margin_v",
+        "lvl_idd_avg"
+      ],
+      "limitations": "Schematic netlists with ideal clock and data sources and an assumed 20 fF load. The lvl_cml2cmos layout has clean DRC and matching LVS (layout/analog/rx/records/2026-11-23-9f3e17c). Extracted parasitics and the eventual CMOS deserializer load are absent from this timing run. The half-rate input changes every 200 ps outside the Xlat_d0 sample aperture. The receiver input UI is 100 ps. Xlat_d180 samples the alternate eye centre and has no separate run. At a transition Xlat_e90 and Xlat_e270 close near zero differential. The settled d0 case is an optimistic upper bound on their decision swing and settling margin. The two limits in the request (the output reaching 90 % of vdd rising and 10 % falling within 100 ps of the latch hold edge) are first-look bounds, not spec values: DR-008 item 3 leaves the converter unspecified, so a pass corner is not evidence against any row. The latch's own 1.080 V swing limit is part of the stimulus, since the converter sees the latch output. Event times are absolute `when` crossings combined by the record renderer. Newest record: sim/rx/records/20261123-025944-cd608e7-mos (2/45 corners inside both bounds at the archived default timestep, errored 0; numerically unverified and inconclusive, a finer step fails one of them)"
     },
     {
       "id": "pad-cap-extracted",
@@ -330,6 +375,17 @@
       ],
       "rtl_bench": "eye",
       "description": "cocotb + Icarus bench: eye monitor dwell controller",
+      "corner_set": "n/a (functional RTL simulation; timing is graded by STA, not here)",
+      "limitations": ""
+    },
+    {
+      "id": "rtl-eye-lock",
+      "partition": "digital",
+      "rows": [
+        "R22"
+      ],
+      "rtl_bench": "eye_lock",
+      "description": "cocotb + Icarus bench: eye monitor behind the PRBS checker, lock loss on a counted word",
       "corner_set": "n/a (functional RTL simulation; timing is graded by STA, not here)",
       "limitations": ""
     },

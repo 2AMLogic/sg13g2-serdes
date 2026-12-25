@@ -296,3 +296,65 @@ only the resistor section gave 1.32006 V at `res_typ` and 1.31969 V at
 `res_bcs`. The 0.32 mV exceedance is specific to the original `res_wcs`
 pairing. Resistor mismatch and statistical spread remain unquantified.
 [Paired runs and resistor sensitivity](../../sim/tx/records/20261207-090439-4c11c0e-mux-load-return/record.md) · [R3 follow-up](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+## 2026-12-25 note (PR #315, EE-key findings F1 to F3)
+
+Appended per the append-only rule; nothing above is edited. No new simulation
+was run. The operator ruling of 2026-12-25 on PR #315 asked for these three
+statements. Status stays `proposed`.
+
+**F1: R3 also fails at the nominal resistor section.** This corrects the
+2026-12-07 sentence "The 0.32 mV exceedance is specific to the original
+`res_wcs` pairing". Only the size of the exceedance is specific to that
+pairing. At 0.300 Vpp per input, `mos_ss`/`hbt_wcs`/`cap_wcs`, 1.320 V,
+−40 °C, the larger collector peak is over the 1.320 V ceiling by 0.32 mV at
+`res_wcs` (1.32032 V) and by 0.06 mV at the nominal `res_typ` (1.32006 V, klt
+status `fail`). Only `res_bcs` clears it, by 0.31 mV (1.31969 V). The
+`res_typ` run used the default solver settings and was not repeated at a finer
+timestep.
+[Paired runs](../../sim/tx/records/20261207-090439-4c11c0e-mux-load-return/record.md)
+
+**F2: clock edge rate.** The switching evidence uses 20 ps linear ramps across
+the full 0.400 V swing of each input, which is 20 mV/ps. The clock requirement
+now states this as the minimum slew at each loaded pin. A 0.400 Vpp, 5 GHz
+sinusoid reaches at most 6.28 mV/ps and does not meet it. Slower edges were not
+simulated, so the figure records the condition of the evidence and is not a
+measured switching threshold. Meeting it does not close the cold-corner miss
+(#336). [Clock interface](../clock-requirement.md#required-clock)
+
+**F3: mux swing and R3 headroom are coupled.** Both are read at `ss_wcs`,
+1.320 V, −40 °C. Swing is differential at the mux output; the peak is the
+larger collector.
+
+With the drive fixed at 0.300 Vpp per input and only the resistor section
+changed:
+
+| Resistor section | Mux swing (mVpp) | Collector peak (V) | R3 headroom (mV) |
+|---|---:|---:|---:|
+| `res_bcs` | 256.6 | 1.31969 | +0.31 |
+| `res_typ` | 284.3 | 1.32006 | −0.06 |
+| `res_wcs` | 308.9 | 1.32032 | −0.32 |
+
+Over these three points, each added mVpp of swing raises the peak by about
+0.012 mV. A change that gains swing through a larger load resistance therefore
+spends R3 headroom.
+
+With `res_wcs` fixed and the drive changed, the relation is not monotonic:
+
+| Drive per input (Vpp) | Mux swing (mVpp) | Collector peak (V) | R3 headroom (mV) |
+|---:|---:|---:|---:|
+| 0.100 | 45.1 | 1.31915 | +0.85 |
+| 0.200 | 144.0 | 1.31985 | +0.15 |
+| 0.300 | 308.9 | 1.32032 | −0.32 |
+| 0.400 | 494.4 | 1.31848 | +1.52 |
+
+So the 0.012 mV/mVpp slope cannot be used to predict R3 headroom from swing
+when drive or device sizing changes. A mux change made for switching (#336) or
+for R3 (#338) has to re-check both quantities across drive and PVT.
+
+R4's 500 mVppd is graded at the TX pads, not at the mux output, and no run here
+connects the two. The cold-corner switching miss is at 1.080 V supply, whereas
+the R3 failure is at 1.320 V. Raising swing for R4 can cost R3 headroom at the
+high-supply corner, and the size of that cost for any particular fix is not yet
+known.
+[December 1 drive sweep](../../sim/tx/records/20261201-004324-4bdf179-ckswing/record.md) · [0.400 Vpp report](../../sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json) · [Switching #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336) · [R3 #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)

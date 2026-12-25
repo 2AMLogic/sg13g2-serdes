@@ -121,3 +121,34 @@ had collector results below 1.32 V, including the two `ss_wcs/1.080V` points
 at -40 and 27 °C where the differential edge crossings were missing. The
 five selected MOS/HBT pairings cover 45 of R3's 135 mux points. The other
 90 points remain unverified.
+
+## Erratum (2026-12-04, PR #254, S4 switching)
+
+The two missing ±30 mV edge times correspond to a functional switching
+failure. At `ss_wcs/1.080V` the differential mux output spans only
+4.1 mVpp at −40 °C and 31.2 mVpp at 27 °C (`out_diff_max − out_diff_min`).
+The internal `sqa` gate swings 0.261–1.349 Vpp across the grid. The
+[archived mux report](tx_mos_mux2to1_cml.report.json) contains both extrema
+for both signals in all 45 corners, including the two graded `error`.
+Twelve positive peaks are below 120 mV. The bench times edges at ±30 mV.
+
+Peak positive differential mux output in mV (`1000 × out_diff_max`, 6–10 ns)
+at 0.4 Vpp per clock input, with the `XRSm` collector-load return:
+
+| Process | Supply | −40 °C | 27 °C | 125 °C |
+|---|---:|---:|---:|---:|
+| tt_typ | 1.080 V | 35.8 | 99.5 | 190.6 |
+| tt_typ | 1.200 V | 182.2 | 245.4 | 305.8 |
+| tt_typ | 1.320 V | 302.7 | 356.1 | 408.9 |
+| ff_bcs | 1.080 V | 117.8 | 170.9 | 232.8 |
+| ff_bcs | 1.200 V | 217.7 | 268.0 | 327.6 |
+| ff_bcs | 1.320 V | 309.1 | 363.2 | 422.5 |
+| ss_wcs | 1.080 V | 2.1 | 16.4 | 73.8 |
+| ss_wcs | 1.200 V | 51.5 | 118.8 | 216.8 |
+| ss_wcs | 1.320 V | 247.3 | 309.4 | 358.2 |
+| fs_typ | 1.080 V | 34.1 | 96.6 | 190.3 |
+| fs_typ | 1.200 V | 182.2 | 247.9 | 311.7 |
+| fs_typ | 1.320 V | 307.8 | 362.5 | 417.5 |
+| sf_typ | 1.080 V | 38.9 | 102.2 | 188.4 |
+| sf_typ | 1.200 V | 184.1 | 242.3 | 298.1 |
+| sf_typ | 1.320 V | 297.7 | 348.5 | 397.9 |

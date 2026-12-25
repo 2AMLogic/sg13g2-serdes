@@ -1,0 +1,5 @@
+cell,instance,target_ohm,a,b,substrate,model,length_um,width_um,measured_ohm,error_pct
+rx_term_pad,Rtp,50.0,padp,vcm,\$1,rsil,5.975,1.0,50.004902,+0.009804
+rx_term_pad,Rtn,50.0,padn,vcm,\$1,rsil,5.975,1.0,50.004902,+0.009804
+rx_term_pad,Rsp,4.0,padp,inp,\$1,rsil,3.295,8.0,4.000935,+0.023379
+rx_term_pad,Rsn,4.0,padn,inn,\$1,rsil,3.295,8.0,4.000935,+0.023379

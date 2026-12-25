@@ -9,6 +9,7 @@ results pass (`CLAUDE.md`).
 |---|---|
 | [`target-spec.md`](target-spec.md) | Every parameter: target / fallback / stretch, verification, PVT corners, basis; pads and ESD; open-question dispositions |
 | [`clock-requirement.md`](clock-requirement.md) | The clock this block needs, compared with `sg13g2-vco`, `sg13g2-pll` and `sg13g2-lc-pll` at pinned commits |
+| [`clock-domains.md`](clock-domains.md) | Per-stage clock-domain list for the TX and RX paths (clock, data rate per wire, CML/CMOS, DR-001/DR-008 status, instance) with the converter mapping and the timing record behind each implemented row; R2 evidence gate G3 in issue #241 |
 | [`channel/`](channel/README.md) | The channel model (`channel_model.py`) and its loss at Nyquist |
 | [`decisions/`](decisions/) | Decision records, append-only (all proposed) — every record present is listed under "Decision records" below |
 | [`validation-plan.md`](validation-plan.md) | Basis of each budget, remaining limits, bounded validation gates with stop conditions |
@@ -40,7 +41,8 @@ All listed records are **proposed**.
 | [`DR-013-r19-extracted-clamp-iv.md`](decisions/DR-013-r19-extracted-clamp-iv.md) | R19 evaluated as a DC clamp IV on the extracted `pad_esd` devices |
 | [`DR-014-ckd-cmos-rate.md`](decisions/DR-014-ckd-cmos-rate.md) | Proposed 625 MHz TX divided clock and its digital consumer, conditional on DR-008 B1 |
 | [`DR-015-mux-clock-swing.md`](decisions/DR-015-mux-clock-swing.md) | Proposed TX mux clock swing and missed switching thresholds at −40 °C and 27 °C (`ss_wcs`, 1.08 V) |
-| [`DR-016-pinned-input-edits-owe-erratum.md`](decisions/DR-016-pinned-input-edits-owe-erratum.md) | Any byte change to a file a record pins by sha256 owes every citing record a dated Erratum in the same PR (written convention, no tooling) |
+| [`DR-016-pinned-input-edits-owe-erratum.md`](decisions/DR-016-pinned-input-edits-owe-erratum.md) | Any byte change to a sha256-pinned input owes each citing record a dated Erratum in the same PR; repointing an evidence key owes a dated Erratum in the moving PR to each earlier record whose claim of current coverage the move invalidates, even if the old artifact's bytes are unchanged (written convention, no tooling) |
+| [`DR-018-rx-collector-ceiling-at-plus-10pct-supply.md`](decisions/DR-018-rx-collector-ceiling-at-plus-10pct-supply.md) | RX latch and clock-buffer collector ceiling at +10 % supply, and the swing and duty costs |
 
 **Two numbers are each carried by two different records**: DR-005 and DR-011.
 The collisions happened when records landed concurrently. The permanent ID is

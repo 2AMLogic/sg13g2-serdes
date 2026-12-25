@@ -12,7 +12,7 @@ reproduce steps.
 | `tools/record-dir-race-investigation.md` | issue #220 findings (append-only record, dated errata at the end): the hosted-runner double reservations came from the uutils coreutils 0.10.0 `mkdir` EEXIST rescue, which the python `os.mkdir` primitive `tools/record-dir.sh` delegates to is immune to (#244); the one-shot probe behind its measurements is removed, retrievable at `42fd372`, the revision that produced the full evidence set (the first-reproduction rows were taken at `de832e9`) |
 | `smoke/` | toolchain smoke grid: HBT Gummel at every HBT corner section, MOS inverter DC at `tt/ff/ss/fs/sf`, and a mixed MOS+HBT transient. Placeholder devices, not design values |
 | `smoke/records/<id>/` | append-only run records (reports, `record.md`); never edited after the fact |
-| `rx/` | RX sizing benches (CTLE AC per setting, latch regeneration at 5 GHz, HBT node stress, termination first look). `rx/tools/gen_requests.py` writes the bench bodies and `klt sim` requests; `rx/run_sizing.sh` submits the 27-point HBT PVT grid to the batch fleet and writes `rx/records/<id>/` (append-only). Sizing evidence, not spec results |
+| `rx/` | RX sizing benches (CTLE AC per setting, latch regeneration at 5 GHz, HBT node stress, termination first look). `rx/tools/gen_requests.py` writes the bench bodies and `klt sim` requests; `rx/run_sizing.sh` submits the 27-point HBT PVT grid to the batch fleet and writes `rx/records/<id>/` (append-only); `rx/run_sizing.sh mos` submits the 45-corner MOS set (`lvl_cml2cmos`, latch-driven, issue #241) into `rx/records/<id>-mos/`; `rx/run_sizing.sh r9` submits the 81-corner R9 return loss grid (`r9_sdd11`, issue #243) into `rx/records/<id>-r9-sdd11/`. Sizing evidence, not spec results |
 | `tx/` | TX sizing decks, requests and append-only records (issue #21); see `tx/README.md` |
 | `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009) |
 | `harness/` | fetched by `scripts/setup-env.sh` per `reuse.lock.json` (gitignored, never committed) |
@@ -49,11 +49,15 @@ gives the lookup command and the evidence to include (issue #323).
 ## Testbenches (T1 item 9)
 
 Graded against the PROPOSED draft rows (#2, not ratified) and DR-001 to DR-004; re-grade at ratification.
-Entry point: `scripts/run-bench.sh` (`--list`, `<id>`, `<id> --run`). Default mode is a **check**: the
-request is validated, the corner set expanded and the declared measurements asserted (no PDK, no fleet),
-so it runs from a fresh clone. `--run` submits the full grid with `klt sim --wait-for-capacity 600`
-(batch fleet) after `scripts/setup-env.sh` and `source scripts/env.sh`. Digital benches run the cocotb
-test for real. Every printed figure is simulated, never measured, and no bench result is recorded by
+Use `scripts/run-bench.sh --list` to list the bench IDs. For an analog bench,
+`scripts/run-bench.sh <id>` validates its requests locally, expands the corner set and checks the
+declared measurements. The `rx-mos-*` and `tx-mos-*` checks also validate their `osdi_preload`
+files. Run `scripts/setup-env.sh` to install the pinned IHP PDK and build its OSDI models, then
+run `source scripts/env.sh` to set `PDK_ROOT` and select the pinned klt. For example,
+`scripts/run-bench.sh rx-mos-lvl-cml2cmos` should report 45 corner units after setup.
+With the same environment, `scripts/run-bench.sh <id> --run` submits the full analog grid
+with `klt sim --backend batch --wait-for-capacity 600`. Digital benches run the cocotb test.
+Every printed figure is simulated, never measured, and no bench result is recorded by
 this item (recording is T1 item 5). Analog checks grade with the klt pinned in `layout/toolchain.json`:
 `run-bench.sh` resolves `.venv/bin/klt` by path (installed by `scripts/setup-env.sh`), so the pin holds even
 inside `klt signoff --attest 9`'s sanitized cold-start environment; with no `.venv` it falls back to PATH `klt` (#176).
@@ -68,6 +72,8 @@ inside `klt signoff --attest 9`'s sanitized cold-start environment; with no `.ve
 | `rx-ctle-op` | R3 | same | `rx/ctle_op` |
 | `rx-latch-regen` | R3 R8 (latch record only) | same | `rx/latch_regen` |
 | `rx-term-pad` | R9 (|Zdiff| only) | same | `rx/pad_ac` |
+| `rx-return-loss` | R9 (SDD11 to 5 GHz and 7.5 GHz from a 100 ohm differential port, and |Zdiff|; the request's one limit is the R9 target of -10 dB to 5 GHz) | 27-pt HBT PVT-full x 3 resistor rows (0.9, 1.0, 1.1) | `rx/r9_sdd11` |
+| `rx-mos-lvl-cml2cmos` | R2 R16 | 5 MOS corners x 3 V x 3 T | `rx/lvl_cml2cmos` |
 | `tx-return-loss` | R6 (SDD22 on the extracted pad load; driver on and off requests) | 27-pt HBT PVT-full per request | `bench/r6_tx_return_loss_{on,off}` |
 | `rx-clk-quality` | R20 (duty, quadrature; RJ is a gap) | 27-pt HBT PVT-full | `bench/r20_clk_quality` |
 | `link-r8-sensitivity` | R8 | 27-pt HBT PVT-full x sampler offset MC | `bench/link_bench.py r8` |
@@ -89,8 +95,14 @@ Each bench's `limitations` field in `bench/benches.json` states what it does not
 tabulates padp and takes padn as identical (PR #145, DR-012). The PDK `bondpad` SPICE model
 supplies no capacitance. R6's extracted per-leg load includes 25.41 fF from the bondpad
 top metal. The model excludes bondwire, package, pad-to-pad coupling and distributed 5 GHz effects.
-**R9** (`rx-term-pad`) uses ideal resistors and a placeholder 50 fF per pad in
-`design/rx/netlists/rx_term_pad.spice`, pending the extracted RX pad model (#143).
+**R9** (`rx-term-pad`) uses the routed RX cell's metal-to-substrate capacitance,
+26.284768 fF on `padp` and 26.064676 fF on `padn`, with ideal resistors and
+PDK clamp diodes. It reports differential impedance magnitude at 0.1 and 5 GHz.
+**R9** (`rx-return-loss`) drives the same network from a 100 ohm differential port and reports
+SDD11, with the ideal resistors scaled together by a `corners.params` row. Its
+[record](rx/records/20261213-064209-2404b48-r9-sdd11/record.md) grades the model against R9 (81 of 81
+corners inside -10 dB to 5 GHz, worst -18.42 dB): simulated, with no bondpad, package or PDK
+sheet-resistance corner in the model.
 Both benches report simulations. The R6/R20 decks are generated by `python3 -I sim/bench/gen_r6_r20.py`.
 
 **Declared gaps** (inventory `unbenched_rows`, none silently omitted): none (R18 and R19 are bench-backed by `pad-cap-extracted` and `pad-esd-iv-extracted`, #94). Not simulation rows: R1 (graded by R15),
@@ -120,8 +132,10 @@ process, no fleet, no `-j`/`-n`); add `--quick` for a short configuration. The c
 Chain: `sim/rx/records/<newest>/ctle_ac.report.json` (per-corner CTLE gain at 0.1/2.5/5 GHz) -> piecewise CTLE
 model -> `spec/channel/channel_model.py` (R14) pulse response -> statistical eye (PRBS-31 as independent symbols)
 -> dual-Dirac Q-scale wall/amplitude fit to 1e-12. The time-domain CDR uses `rtl/tests/serdes_ref.CdrFilter`
-(bit-exact against the RTL) with KP/KI/FMAX parsed from `rtl/serdes_cdr_filter.v` and the delay parsed from
-DR-007; its recovered-clock error feeds the R15 eye. Every printed figure carries its DR-002 label and the record
+(bit-exact against the RTL) with KP/KI/FMAX/FRAC/DECIM parsed from `rtl/serdes_cdr_filter.v` (the DR-011
+second-order loop since #134; the 27-corner R11/R12/R13/R15 grading of the RTL's own values is
+`bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`) and the delay parsed from
+DR-007; its recovered-clock error feeds the R15 eye. `--kp/--ki/--frac/--decim` are model what-ifs. Every printed figure carries its DR-002 label and the record
 it is fitted to. **The latch records carry the q swing and regeneration times, but no sampler offset/noise statistics.**
 `sim/rx/records/20261114-050716-eb34d10` is the first latch record with no `error` corner: regeneration is measured
 to two fixed \|q\| levels, and every corner returns a time to the 0.10 V floor level (1.5-17.5 ps) plus either a
