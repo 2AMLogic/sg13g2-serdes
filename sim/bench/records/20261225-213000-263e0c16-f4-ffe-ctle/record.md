@@ -35,3 +35,11 @@ None of the four requests produced a report, so this record carries **no transis
 | f4_ctle_ac_dense.request.json | error | not_launched | klt-sim-632d0f21c0ac, klt-sim-239f5db5d56c |
 
 The fleet refused every launch with `batch_no_capacity` (shared Spot vCPU budget exceeded; stale launch reservations held more than the whole budget) through two 600 s capacity-wait passes per request. The pending jobs were cancelled afterwards. Re-run `sim/bench/run_f4.sh` on a worker with fleet capacity, then this script on the new record directory.
+
+## Erratum (2026-12-25, PR #465)
+
+The `## Pins` line ``klt: `None` (`None`)`` states no version. No request returned a report, so no
+report provenance exists and no run klt version is recorded here. The repository pin at the time was
+`klayout-tools==0.10.0`, commit `9152898a2cde84ba0ec2d95b1053ba3274053108` (`layout/toolchain.json`);
+that is the pin, not a version read from a run. The renderer (`sim/bench/make_record_f4.py`) now
+prints the pin when no report exists, in the commit of PR #465 that appends this paragraph.

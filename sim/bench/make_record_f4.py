@@ -6,7 +6,9 @@
 Reads the directory's klt sim reports (f4_ffe_pulse_{typ,bcs,wcs}, f4_ctle_ac_dense), the bench
 generator sim/bench/gen_f4.py (deck geometry and frequency list, so the record cannot disagree
 with the deck), spec/channel/channel_model.py (CH-A), sim/pdk.json and layout/toolchain.json.
-Writes grade.json beside the reports, then record.md. Every number is simulated, never measured,
+Writes grade.json beside the reports, then record.md. Each section is graded over the corners its
+own reports hold: R5 needs the FFE reports, R10 the CTLE report, the combined response both.
+Every number is simulated, never measured,
 and R5 / R10 are PROPOSED rows (issue #2, not ratified).
 """
 import importlib.util
@@ -17,8 +19,7 @@ import sys
 
 import numpy as np
 
-out = pathlib.Path(sys.argv[1]).resolve()
-bench = out.parent.parent
+bench = pathlib.Path(__file__).resolve().parent
 repo = bench.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 sys.path.insert(0, str(bench))
@@ -37,12 +38,22 @@ KCUR = 12                        # cursors each side of the main one
 R10_LOW_TOL_DB = 1.0             # "0 dB" of R10: the lowest setting may peak up to this
 R5_LOW_TOL_DB = 0.5              # "0 dB" of R5: the FFE-off code may de-emphasize up to this
 R10_HIGH_DB, R5_HIGH_DB = 10.0, 6.0
+R4_FALLBACK_MVPPD = 300.0        # R4 fallback column of spec/target-spec.md (PROPOSED)
 PROC = {"typ": "hbt_typ", "bcs": "hbt_bcs", "wcs": "hbt_wcs"}
 FREQS = list(gen_f4.CTLE_FREQS_HZ)
 CODES = list(range(len(gen_f4.CODES)))
 
-reps, missing = rc.load_reports(out, [("f4_ffe_pulse_%s" % p, "f4_ffe_pulse_%s" % p) for p in PROC]
-                                + [("f4_ctle_ac_dense", "f4_ctle_ac_dense")])
+MEMBERS = ["f4_ffe_pulse_%s" % p for p in PROC] + ["f4_ctle_ac_dense"]
+# The 27 corners every member is expected to return, in table order.
+GRID = [(PROC[p], v, t) for p in PROC for v in gen_f4.SUPPLY_V for t in gen_f4.TEMPERATURE_C]
+
+
+def cid_of(k):
+    return "%s/%.3fV/%dC" % k
+
+
+def order(k):
+    return (list(PROC.values()).index(k[0]), k[1], k[2])
 
 
 def vals(corner):
@@ -54,7 +65,7 @@ def key(corner_id):
     return p, float(v[:-1]), int(t[:-1])
 
 
-def tx_data():
+def tx_data(reps):
     """{(hbt proc, V, T): {code: dict}} from the three FFE reports; corner_id kept."""
     data = {}
     for p in PROC:
@@ -79,7 +90,7 @@ def tx_data():
     return data
 
 
-def ctle_data():
+def ctle_data(reps):
     """{(hbt proc, V, T): {code: dict(g01, g5, H: complex[23])}} from the dense CTLE report."""
     rep = reps.get("f4_ctle_ac_dense")
     data = {}
@@ -182,30 +193,33 @@ def choose(res):
     return min(sorted(res), key=lambda kj: (round(res[kj]["isi"], 6), kj))
 
 
-def main():
-    tx, ct = tx_data(), ctle_data()
-    corners = sorted(set(tx) & set(ct), key=lambda k: (("hbt_typ", "hbt_bcs", "hbt_wcs").index(k[0]), k[1], k[2]))
-    grade = {"record": out.name, "corner_set": "27-point HBT-family grid (hbt_typ/bcs/wcs x 1.08/1.2/1.32 V x -40/27/125 C)",
-             "r10": {}, "r5": {}, "combined": {}, "tx_corners": sorted("/".join(map(str, k)) for k in tx),
-             "ctle_corners": len(ct)}
+def main(out):
+    out = pathlib.Path(out).resolve()
+    reps, missing = rc.load_reports(out, [(m, m) for m in MEMBERS])
+    tx, ct = tx_data(reps), ctle_data(reps)
     r10, r5, comb = {}, {}, {}
-    for k in corners:
-        cid = "%s/%.3fV/%dC" % k
+    for k in sorted(ct, key=order):
         peak, steps, reasons = r10_row(ct[k])
-        r10[cid] = dict(peaking=peak, steps=steps, reasons=reasons)
+        r10[cid_of(k)] = dict(peaking=peak, steps=steps, reasons=reasons)
+    for k in sorted(tx, key=order):
         rows, dsteps, dreasons = r5_row(tx[k]["codes"])
-        r5[cid] = dict(codes=rows, steps=dsteps, reasons=dreasons, tx_corner_id=tx[k]["corner_id"])
+        r5[cid_of(k)] = dict(codes=rows, steps=dsteps, reasons=dreasons, tx_corner_id=tx[k]["corner_id"])
+    for k in sorted(set(tx) & set(ct), key=order):
         res = combined(tx[k]["codes"], ct[k])
         best = choose(res)
-        comb[cid] = dict(best=list(best), isi=res[best]["isi"], cursor_v=res[best]["cursor_v"],
-                         cursors=res[best]["cursors"],
-                         isi_no_eq=res[(0, 0)]["isi"], isi_ctle_only=res[(0, choose({kj: v for kj, v in res.items() if kj[0] == 0})[1])]["isi"],
-                         isi_ffe_only=res[(choose({kj: v for kj, v in res.items() if kj[1] == 0})[0], 0)]["isi"],
-                         isi_grid=[[res[(a, b)]["isi"] for b in range(8)] for a in CODES],
-                         cursor_no_eq_v=res[(0, 0)]["cursor_v"])
-    grade.update(r10=r10, r5=r5, combined=comb)
+        comb[cid_of(k)] = dict(
+            best=list(best), isi=res[best]["isi"], cursor_v=res[best]["cursor_v"], cursors=res[best]["cursors"],
+            isi_no_eq=res[(0, 0)]["isi"], isi_ctle_only=res[(0, choose({kj: v for kj, v in res.items() if kj[0] == 0})[1])]["isi"],
+            isi_ffe_only=res[(choose({kj: v for kj, v in res.items() if kj[1] == 0})[0], 0)]["isi"],
+            isi_grid=[[res[(a, b)]["isi"] for b in range(8)] for a in CODES],
+            cursor_no_eq_v=res[(0, 0)]["cursor_v"])
+    grade = {"record": out.name, "corner_set": "27-point HBT-family grid (hbt_typ/bcs/wcs x 1.08/1.2/1.32 V x -40/27/125 C)",
+             "r10": r10, "r5": r5, "combined": comb, "tx_corners": sorted("/".join(map(str, k)) for k in tx),
+             "ctle_corners": len(ct)}
     (out / "grade.json").write_text(json.dumps(grade, indent=1, sort_keys=True) + "\n")
-    return render(grade, corners, tx, ct)
+    text = render(out, grade, reps, missing)
+    (out / "record.md").write_text(text)
+    return grade, text
 
 
 def fmt(x, spec="{:.2f}", none="n/a"):
@@ -219,12 +233,179 @@ def minmax(pairs):
     return lo, hi
 
 
-def render(grade, corners, tx, ct):
+def coverage_line(graded):
+    """Which of the 27 expected corners a section covers, naming the ones it does not."""
+    left = [cid_of(k) for k in GRID if cid_of(k) not in graded]
+    if not left:
+        return "Graded corners: all %d of the grid." % len(GRID)
+    return "Graded corners: %d of %d. **Not graded** (no complete data): %s." % (
+        len(GRID) - len(left), len(GRID), ", ".join(left))
+
+
+def why_not(members, reps):
+    """Plain statement of what each of `members` delivered."""
+    return "; ".join("`%s`: %s" % (m, "report present" if m in reps else "no report") for m in members)
+
+
+def missed(rows):
+    return ", ".join("%s (%s)" % (c, "; ".join(r["reasons"])) for c, r in rows.items() if r["reasons"]) or "none"
+
+
+def margin_sentence(r10):
+    """Code-7 peaking against the R10 figure and the CH-A loss, both taken from the data."""
+    c7 = [r10[c]["peaking"][7] for c in r10]
+    reach = sum(1 for x in c7 if x >= R10_HIGH_DB)
+    loss = -20.0 * math.log10(abs(channel_tf(np.array([5e9]))[0]))
+    head = "No graded corner reaches" if not reach else "%d of %d graded corners reach" % (reach, len(c7))
+    return ("%s the %.0f dB R10 asks for at code 7. The largest code-7 peaking is %.2f dB, %s the %.2f dB CH-A loses "
+            "at 5 GHz." % (head, R10_HIGH_DB, max(c7), "above" if max(c7) > loss else "not above", loss))
+
+
+def r10_section(w, r10):
+    ids = list(r10)
+    n = len(ids)
+    w(coverage_line(r10))
+    w("")
+    w("| code | min peaking (corner) | max peaking (corner) | mean peaking |")
+    w("|---|---|---|---|")
+    for k in range(8):
+        lo, hi = minmax([(c, r10[c]["peaking"][k]) for c in ids])
+        w("| %d | %s (%s) | %s (%s) | %s |" % (k, fmt(lo[1]), lo[0], fmt(hi[1]), hi[0],
+                                             fmt(sum(r10[c]["peaking"][k] for c in ids) / n)))
+    w("")
+    steps = [s for c in ids for s in r10[c]["steps"]]
+    w("Step sizes (peaking[k+1] - peaking[k]) over the graded corners: min %s dB, max %s dB (8 settings = 7 steps)."
+      % (fmt(min(steps)), fmt(max(steps))))
+    ok = sum(1 for c in ids if not r10[c]["reasons"])
+    w("")
+    w("R10 verdict: **%d of %d graded corners** meet the grade; %d do not. %s" % (ok, n, n - ok, margin_sentence(r10)))
+    w("")
+    w("| corner | c0 | c1 | c2 | c3 | c4 | c5 | c6 | c7 | grade |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    for c in ids:
+        w("| %s | %s | %s |" % (c, " | ".join(fmt(x) for x in r10[c]["peaking"]),
+                              "ok" if not r10[c]["reasons"] else "; ".join(r10[c]["reasons"])))
+    w("")
+    w("Missed R10 corners, plainly: %s." % missed(r10))
+    w("")
+
+
+def r4_sentences(r5):
+    """How the FFE codes move the steady swing and the transition amplitude, against the R4 fallback."""
+    ids = list(r5)
+    n = len(ids)
+    top = CODES[-1]
+    sw = {k: {c: r5[c]["codes"][k]["swing"] * 1e3 for c in ids} for k in (0, top)}
+    lower = sum(1 for c in ids if sw[top][c] < sw[0][c])
+    atr = [100.0 * (r5[c]["codes"][top]["a_tr"] / r5[c]["codes"][0]["a_tr"] - 1.0) for c in ids]
+    parts = ["R4 interplay, stated not graded: from code 0 to code %d the steady-state swing falls in %d of %d graded "
+             "corners and the transition-bit amplitude changes by %+.1f to %+.1f %%." % (top, lower, n, min(atr), max(atr))]
+    for k in (0, top):
+        worst = min(ids, key=lambda c: sw[k][c])
+        under = sum(1 for c in ids if sw[k][c] < R4_FALLBACK_MVPPD)
+        parts.append("Code %d: smallest swing %.1f mVppd (%s); %d of %d graded corners are below the proposed R4 "
+                     "fallback of %.0f mVppd." % (k, sw[k][worst], worst, under, n, R4_FALLBACK_MVPPD))
+    return " ".join(parts)
+
+
+def r5_section(w, r5):
+    ids = list(r5)
+    n = len(ids)
+    w(coverage_line(r5))
+    w("")
+    w("| code (slices) | min D (corner) | max D (corner) | steady swing, min..max (mVppd) | A_tr, min..max (mV) | r, min..max |")
+    w("|---|---|---|---|---|---|")
+    for k in CODES:
+        lo, hi = minmax([(c, r5[c]["codes"][k]["D"]) for c in ids])
+        sw = [r5[c]["codes"][k]["swing"] * 1e3 for c in ids]
+        at = [r5[c]["codes"][k]["a_tr"] * 1e3 for c in ids]
+        rr = [r5[c]["codes"][k]["r"] for c in ids]
+        w("| %d | %s (%s) | %s (%s) | %s..%s | %s..%s | %s..%s |" % (
+            k, fmt(lo[1]), lo[0], fmt(hi[1]), hi[0], fmt(min(sw), "{:.1f}"), fmt(max(sw), "{:.1f}"),
+            fmt(min(at), "{:.1f}"), fmt(max(at), "{:.1f}"), fmt(min(rr), "{:.3f}"), fmt(max(rr), "{:.3f}")))
+    w("")
+    dsteps = [s for c in ids for s in r5[c]["steps"]]
+    w("Step sizes (D[k+1] - D[k]) over the graded corners: min %s dB, max %s dB (4 settings = 3 steps)."
+      % (fmt(min(dsteps)), fmt(max(dsteps))))
+    ok = sum(1 for c in ids if not r5[c]["reasons"])
+    w("")
+    w("R5 verdict: **%d of %d graded corners** meet the grade; %d do not." % (ok, n, n - ok))
+    w("")
+    w("| corner | D c0 | D c1 | D c2 | D c3 | swing c0 / c3 (mVppd) | grade |")
+    w("|---|---|---|---|---|---|---|")
+    for c in ids:
+        rows = r5[c]["codes"]
+        w("| %s | %s | %s | %s | %s | %.1f / %.1f | %s |" % (
+            c, fmt(rows[0]["D"]), fmt(rows[1]["D"]), fmt(rows[2]["D"]), fmt(rows[3]["D"]),
+            rows[0]["swing"] * 1e3, rows[3]["swing"] * 1e3, "ok" if not r5[c]["reasons"] else "; ".join(r5[c]["reasons"])))
+    w("")
+    w("Missed R5 corners, plainly: %s." % missed(r5))
+    w("")
+    w(r4_sentences(r5))
+    w("")
+
+
+def combined_section(w, comb):
+    ids = list(comb)
+    w(coverage_line(comb))
+    w("")
+    w("| corner | pair FFE/CTLE | main cursor (mV) | pre | post | ISI chosen | ISI none | ISI ctle only | ISI ffe only |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    for c in ids:
+        cb = comb[c]
+        cur = cb["cursors"]
+        w("| %s | %d / %d | %.1f | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f |" % (
+            c, cb["best"][0], cb["best"][1], cb["cursor_v"] * 1e3, max(abs(x) for x in cur[:KCUR]),
+            max(abs(x) for x in cur[KCUR + 1:]), cb["isi"], cb["isi_no_eq"], cb["isi_ctle_only"], cb["isi_ffe_only"]))
+    w("")
+    w("Cursors of the chosen pair (normalised to the main cursor), -3..+6 UI:")
+    w("")
+    w("| corner | -3 | -2 | -1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 |")
+    w("|---|---|---|---|---|---|---|---|---|---|---|")
+    for c in ids:
+        cur = comb[c]["cursors"]
+        w("| %s | %s |" % (c, " | ".join("%.3f" % cur[KCUR + i] for i in range(-3, 7))))
+    w("")
+    mid = ids[len(ids) // 2]
+    w("ISI grid of one corner (rows FFE code, columns CTLE code): %s." % mid)
+    w("")
+    w("| FFE \\ CTLE | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    for a in CODES:
+        w("| %d | %s |" % (a, " | ".join("%.3f" % x for x in comb[mid]["isi_grid"][a])))
+    w("")
+    w("Per-corner numbers, the full cursor sets and the ISI grid of every corner are in `grade.json`.")
+    w("")
+
+
+def absent_requests(w, out, missing):
+    """Table of the requests that wrote no report, as the batch-set envelope records them."""
+    env = out / "batch-set.json"
+    if not missing or not env.exists():
+        return
+    w("## Requests without a report")
+    w("")
+    w("From the batch-set envelope beside this file (`batch-set.json`; `batch-set.stderr.txt` is the client's log).")
+    w("")
+    w("| request | status | code | job ids |")
+    w("|---|---|---|---|")
+    absent = {"%s.request.json" % label for label, _ in missing}
+    for r in json.loads(env.read_text()).get("requests", []):
+        if r.get("request") in absent:
+            err = r.get("error") or {}
+            w("| %s | %s | %s | %s |" % (r.get("request"), r.get("status"), err.get("code"),
+                                         ", ".join(r.get("job_ids") or [])))
+    w("")
+    log = out / "batch-set.stderr.txt"
+    if log.exists() and "batch_no_capacity" in log.read_text():
+        w("The client log holds `batch_no_capacity` launch refusals.")
+        w("")
+
+
+def render(out, grade, reps, missing):
     r10, r5, comb = grade["r10"], grade["r5"], grade["combined"]
     L = []
     w = L.append
-    ids = list(r10)
-    n = len(ids)
     w("# F4 record %s: CTLE and FFE settings across PVT and their combined CH-A pulse response (issue #460)" % out.name)
     w("")
     w("**Simulated, never measured; not a signoff.** R5 and R10 are PROPOSED rows of `spec/target-spec.md` (issue #2, "
@@ -247,8 +428,13 @@ def render(grade, corners, tx, ct):
     w("## Pins")
     w("")
     w("- PDK: %s %s, tarball sha256 `%s` (sim/pdk.json)" % (pdk["source"], pdk["release_tag"], pdk["tarball_sha256"]))
-    kt = next((r["provenance"] for r in reps.values() if r), {})
-    w("- klt: `%s` (`%s`)" % (kt.get("klt_version"), kt.get("klt_git_commit")))
+    versions = sorted({(r["provenance"].get("klt_version"), r["provenance"].get("klt_git_commit")) for r in reps.values()},
+                      key=str)
+    for version, commit in versions:
+        w("- klt: `%s` (`%s`), from the report provenance" % (version, commit))
+    if not versions:
+        w("- klt: n/a (no report returned, so no run version is recorded); repository pin `%s`, commit `%s` "
+          "(layout/toolchain.json)" % (tool["klt_install"], tool["klt_last_verified_commit"]))
     for label, rep in reps.items():
         env = rep["environment"]
         w("- `%s`: staged deck sha256 `%s`" % (label, env.get("netlist_sha256")))
@@ -263,27 +449,12 @@ def render(grade, corners, tx, ct):
     for line in rc.bad_corner_lines({label: rep["corners"] for label, rep in reps.items()}):
         w(line)
     w("")
-    if not ids:
+    absent_requests(w, out, missing)
+    if not r10 and not r5:
         w("## Result: no graded corner")
         w("")
-        w("None of the four requests produced a report, so this record carries **no transistor-level result**: "
-          "R5, R10 and the combined response are not graded here. The batch-set envelope beside this file "
-          "(`batch-set.json`, its `expected_report` paths made repository-relative) holds the per-request error "
-          "and the fleet job ids; `batch-set.stderr.txt` is the client's log. Simulated: nothing.")
-        env = out / "batch-set.json"
-        if env.exists():
-            e = json.loads(env.read_text())
-            w("")
-            w("| request | status | code | job ids |")
-            w("|---|---|---|---|")
-            for r in e.get("requests", []):
-                err = r.get("error") or {}
-                w("| %s | %s | %s | %s |" % (r.get("request"), r.get("status"), err.get("code"), ", ".join(r.get("job_ids") or [])))
-            w("")
-            w("The fleet refused every launch with `batch_no_capacity` (shared Spot vCPU budget exceeded; stale "
-              "launch reservations held more than the whole budget) through two 600 s capacity-wait passes per "
-              "request. The pending jobs were cancelled afterwards. Re-run `sim/bench/run_f4.sh` on a worker with "
-              "fleet capacity, then this script on the new record directory.")
+        w("No corner could be graded, so this record carries **no transistor-level result**: R5, R10 and the combined "
+          "response are not graded here. %s." % why_not(MEMBERS, reps))
         w("")
         return "\n".join(L)
 
@@ -295,32 +466,11 @@ def render(grade, corners, tx, ct):
       "`sim/rx/records/20261123-102613-14d2158`. Code = c2c1c0. Grade: all 8 settings present; per corner, "
       "code 0 <= %.1f dB, code 7 >= %.0f dB, peaking non-decreasing in the code. Simulated." % (R10_LOW_TOL_DB, R10_HIGH_DB))
     w("")
-    w("| code | min peaking (corner) | max peaking (corner) | mean peaking |")
-    w("|---|---|---|---|")
-    for k in range(8):
-        lo, hi = minmax([(c, r10[c]["peaking"][k]) for c in ids])
-        w("| %d | %s (%s) | %s (%s) | %s |" % (k, fmt(lo[1]), lo[0], fmt(hi[1]), hi[0],
-                                             fmt(sum(r10[c]["peaking"][k] for c in ids) / max(n, 1))))
-    w("")
-    steps = [s for c in ids for s in r10[c]["steps"]]
-    if steps:
-        w("Step sizes (peaking[k+1] - peaking[k]) over the grid: min %s dB, max %s dB; smallest step in any corner %s dB "
-          "(8 settings = 7 steps)." % (fmt(min(steps)), fmt(max(steps)), fmt(min(min(r10[c]["steps"]) for c in ids))))
-    ok10 = [c for c in ids if not r10[c]["reasons"]]
-    w("")
-    w("R10 verdict: **%d of %d corners** meet the grade; %d do not. CH-A loses 10.18 dB at 5 GHz; the largest peaking "
-      "in the grid is %s dB, so no corner has the margin R10 asks for." % (len(ok10), n, n - len(ok10),
-                                                                            fmt(max(r10[c]["peaking"][7] for c in ids)) if ids else None))
-    w("")
-    w("| corner | c0 | c1 | c2 | c3 | c4 | c5 | c6 | c7 | grade |")
-    w("|---|---|---|---|---|---|---|---|---|---|")
-    for c in ids:
-        w("| %s | %s | %s |" % (c, " | ".join(fmt(x) for x in r10[c]["peaking"]),
-                              "ok" if not r10[c]["reasons"] else "; ".join(r10[c]["reasons"])))
-    w("")
-    w("Missed R10 corners, plainly: %s." % (", ".join("%s (%s)" % (c, "; ".join(r10[c]["reasons"])) for c in ids if r10[c]["reasons"])
-                                            or "none"))
-    w("")
+    if r10:
+        r10_section(w, r10)
+    else:
+        w("**Not graded.** %s." % why_not(["f4_ctle_ac_dense"], reps))
+        w("")
 
     # ---- R5
     w("## R5: FFE de-emphasis per setting, loaded driver and pad")
@@ -336,40 +486,11 @@ def render(grade, corners, tx, ct):
       "same quantity negative). `r` = |post-cursor| / cursor of the sampled single-bit response 1 UI after the cursor. "
       "Grade: 4 settings present; per corner, code 0 <= %.1f dB, code 3 >= %.0f dB, D non-decreasing in the code." % (R5_LOW_TOL_DB, R5_HIGH_DB))
     w("")
-    w("| code (slices) | min D (corner) | max D (corner) | steady swing, min..max (mVppd) | A_tr, min..max (mV) | r, min..max |")
-    w("|---|---|---|---|---|---|")
-    for k in CODES:
-        lo, hi = minmax([(c, r5[c]["codes"][k]["D"]) for c in ids])
-        sw = [r5[c]["codes"][k]["swing"] * 1e3 for c in ids]
-        at = [r5[c]["codes"][k]["a_tr"] * 1e3 for c in ids]
-        rr = [r5[c]["codes"][k]["r"] for c in ids]
-        w("| %d | %s (%s) | %s (%s) | %s..%s | %s..%s | %s..%s |" % (
-            k, fmt(lo[1]), lo[0], fmt(hi[1]), hi[0], fmt(min(sw), "{:.1f}"), fmt(max(sw), "{:.1f}"),
-            fmt(min(at), "{:.1f}"), fmt(max(at), "{:.1f}"), fmt(min(rr), "{:.3f}"), fmt(max(rr), "{:.3f}")))
-    w("")
-    dsteps = [s for c in ids for s in r5[c]["steps"]]
-    if dsteps:
-        w("Step sizes (D[k+1] - D[k]): min %s dB, max %s dB over the grid; smallest step in any corner %s dB (4 settings = 3 steps)."
-          % (fmt(min(dsteps)), fmt(max(dsteps)), fmt(min(min(r5[c]["steps"]) for c in ids))))
-    ok5 = [c for c in ids if not r5[c]["reasons"]]
-    w("")
-    w("R5 verdict: **%d of %d corners** meet the grade; %d do not." % (len(ok5), n, n - len(ok5)))
-    w("")
-    w("| corner | D c0 | D c1 | D c2 | D c3 | swing c0 / c3 (mVppd) | grade |")
-    w("|---|---|---|---|---|---|---|")
-    for c in ids:
-        rows = r5[c]["codes"]
-        w("| %s | %s | %s | %s | %s | %.1f / %.1f | %s |" % (
-            c, fmt(rows[0]["D"]), fmt(rows[1]["D"]), fmt(rows[2]["D"]), fmt(rows[3]["D"]),
-            rows[0]["swing"] * 1e3, rows[3]["swing"] * 1e3, "ok" if not r5[c]["reasons"] else "; ".join(r5[c]["reasons"])))
-    w("")
-    w("Missed R5 corners, plainly: %s." % (", ".join("%s (%s)" % (c, "; ".join(r5[c]["reasons"])) for c in ids if r5[c]["reasons"])
-                                          or "none"))
-    w("")
-    w("R4 interplay, stated not graded: enabling slices leaves the transition-bit amplitude nearly fixed and lowers the "
-      "steady-state swing (the table above); at the FFE-off worst corner the swing is already below the proposed R4 "
-      "fallback (#286), and every FFE code lowers it further.")
-    w("")
+    if r5:
+        r5_section(w, r5)
+    else:
+        w("**Not graded.** %s." % why_not(MEMBERS[:3], reps))
+        w("")
 
     # ---- combined
     w("## Combined TX FFE -> CH-A -> CTLE single-bit response")
@@ -384,7 +505,8 @@ def render(grade, corners, tx, ct):
       "no dispersion, no reflections** -- an analytic model, fitted to no transistor-level record by design.")
     w("- CTLE: the **measured small-signal complex response** of this record's `f4_ctle_ac_dense` report at 23 frequencies "
       "from 10 MHz to 15 GHz (real and imaginary parts of `dif`), linearly interpolated between them, DC point real, held "
-      "flat above 15 GHz. No phase or delay assumption beyond that interpolation; the pulse is re-centred on its peak and "
+      "flat above 15 GHz (an assumption, not data; the composition grid runs to 160 GHz). "
+      "No phase or delay assumption beyond that interpolation; the pulse is re-centred on its peak and "
       "the cursors are read on a 1/32 UI grid.")
     w("")
     w("Rule for the setting pair: **least residual ISI per corner**, ISI = sum of |cursor| over +-12 UI excluding the "
@@ -392,38 +514,21 @@ def render(grade, corners, tx, ct):
       "columns: `none` = FFE 0 + CTLE 0; `ctle` = best CTLE code with FFE off; `ffe` = best FFE code with CTLE 0. "
       "pre / post = largest |cursor| before / after the main one. No spec row sets an ISI limit; nothing here is graded.")
     w("")
-    w("| corner | pair FFE/CTLE | main cursor (mV) | pre | post | ISI chosen | ISI none | ISI ctle only | ISI ffe only |")
-    w("|---|---|---|---|---|---|---|---|---|")
-    for c in ids:
-        cb = comb[c]
-        cur = cb["cursors"]
-        w("| %s | %d / %d | %.1f | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f |" % (
-            c, cb["best"][0], cb["best"][1], cb["cursor_v"] * 1e3, max(abs(x) for x in cur[:KCUR]),
-            max(abs(x) for x in cur[KCUR + 1:]), cb["isi"], cb["isi_no_eq"], cb["isi_ctle_only"], cb["isi_ffe_only"]))
-    w("")
-    w("Cursors of the chosen pair (normalised to the main cursor), -3..+6 UI:")
-    w("")
-    w("| corner | -3 | -2 | -1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 |")
-    w("|---|---|---|---|---|---|---|---|---|---|---|")
-    for c in ids:
-        cur = comb[c]["cursors"]
-        cells = [cur[KCUR + i] for i in range(-3, 7)]
-        w("| %s | %s |" % (c, " | ".join("%.3f" % x for x in cells)))
-    w("")
-    w("ISI grid of one corner (rows FFE code, columns CTLE code): %s." % (ids[len(ids) // 2] if ids else "n/a"))
-    w("")
-    w("| FFE \\ CTLE | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |")
-    w("|---|---|---|---|---|---|---|---|---|")
-    if ids:
-        for a in CODES:
-            w("| %d | %s |" % (a, " | ".join("%.3f" % x for x in comb[ids[len(ids) // 2]]["isi_grid"][a])))
-    w("")
-    w("Per-corner numbers, the full cursor sets and the ISI grid of every corner are in `grade.json`.")
-    w("")
+    if comb:
+        combined_section(w, comb)
+    else:
+        w("**Not composed.** It needs the FFE and CTLE data of the same corner. %s." % why_not(MEMBERS, reps))
+        w("")
+
     w("## Limits missed")
     w("")
-    w("- R10: %d of %d corners miss the grade (listed above). The row is not relaxed; any re-sizing is proposed in its own issue." % (n - len(ok10), n))
-    w("- R5: %d of %d corners miss the grade (listed above). The row is not relaxed; any re-sizing is proposed in its own issue." % (n - len(ok5), n))
+    for row, graded in (("R10", r10), ("R5", r5)):
+        if graded:
+            miss = sum(1 for v in graded.values() if v["reasons"])
+            w("- %s: %d of %d graded corners miss the grade (listed above). The row is not relaxed; any re-sizing is "
+              "proposed in its own issue." % (row, miss, len(graded)))
+        else:
+            w("- %s: not graded in this record." % row)
     w("- Neither run is PVT-full (see the corner set above).")
     w("")
     w("## Not simulated")
@@ -438,5 +543,4 @@ def render(grade, corners, tx, ct):
 
 
 if __name__ == "__main__":
-    text = main()
-    (out / "record.md").write_text(text)
+    main(sys.argv[1])

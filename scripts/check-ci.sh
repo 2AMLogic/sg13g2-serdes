@@ -152,6 +152,10 @@ check_harness() {
   uv run --no-project --with "${bench_install}" -- \
     python -I sim/bench/test_link_bench.py || {
     echo "::error file=sim/bench/test_link_bench.py::bench self-test failed" >&2; return 1; }
+  echo "harness: sim/bench/test_make_record_f4.py under ${bench_install}"
+  uv run --no-project --with "${bench_install}" -- \
+    python -I sim/bench/test_make_record_f4.py || {
+    echo "::error file=sim/bench/test_make_record_f4.py::F4 record rendering failed" >&2; return 1; }
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
