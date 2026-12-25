@@ -5,7 +5,7 @@ a spec result and not a measurement.**
 
 | Path | What |
 |---|---|
-| `make_tb.py` | generates the decks and requests below from `design/tx/netlists/`, except the frozen `tx_mosck_*` decks (issue #316; see the clock-swing note under MOS-set run status) |
+| `make_tb.py` | generates the decks and requests below from `design/tx/netlists/` |
 | `tx_sizing_ffe{0,1}_{typ,bcs,wcs}.sp` / `.request.json` | six `klt sim` requests, each 3 supplies (1.08/1.2/1.32 V) x 3 temperatures (-40/27/125 C) = 9 corners (54 over the six); FFE off or all three post-cursor slices on; HBT, capacitor and resistor corners move together |
 | `tx_mos_{mux2to1_cml,tx_lvl_cml2cmos,ffe_en}.sp` / `.request.json` | three MOS-cell `klt sim` requests (issue #80), each 5 process pairings x 3 supplies x 3 temperatures = 45 corners; PSP103 and the real `r3_cmc` resistors via `osdi_preload` |
 | `run_sizing.sh [mos\|vce\|ckswing\|vcbound]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), or five single-corner requests with `vcbound` (`tx_mosvc_*`, issue #272, pinned to `--backend batch`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing` or `-mux-vc-bound` for the named modes. |
@@ -60,17 +60,31 @@ MOS-set run status:
   - The issue #98 fleet sweep adds 0.1, 0.2 and 0.3 Vpp per side to the default
     0.4 Vpp point. Output swing kept rising through 0.4 Vpp per side. At that drive,
     `ss_wcs`/1.08 V produced only 4.1 mV differential peak-to-peak at −40 °C and
-    31 mV at 27 °C. A sufficient swing for full switching is still open.
+    31 mV at 27 °C. The later cold-corner study below gives the switching
+    bracket for a ±33 mV output criterion at −40 °C.
     [Sweep record](records/20261110-232100-f7361f7-ckswing/record.md) · [DR-015](../../spec/decisions/DR-015-mux-clock-swing.md)
-  - The three `tx_mosck_*` decks behind that sweep record are **frozen** (issue #316). They
-    were generated before PR #270 (#265) returned the `predriver` and `mux2to1_cml` loads
-    through the `RS` / `RSm` series resistors, and `make_tb.py` does not emit them: the
-    reproduce line above leaves the committed decks and requests byte-identical, so it
-    cannot rewrite the archived record's inputs with a load topology that record never ran.
-    To re-run the sweep, run the committed decks as they are
-    (`source scripts/env.sh && sim/tx/run_sizing.sh ckswing`); do not regenerate them. They
-    are regenerated, with the current load topology, only together with a fresh `-ckswing`
-    record at #98 step 3 (`EMIT_CKSWING` in `make_tb.py`; the re-record is #308).
+  - `records/20261201-004324-4bdf179-ckswing/` (issue #308): the same sweep re-run
+    on decks regenerated after `bad094e` (series-returned predriver and mux loads),
+    klt 0.9.0 client and runner, ngspice-47. Output swing is within 1 % of the
+    2026-11-10 record at all 135 points and still rises with swing, so DR-015's
+    result stands. The simulator reports 28 of the 29 former collector-ceiling
+    failures as passes (by collector measurement the count is 30 to 1; the
+    30th was a timing `error` point, `sw100` `ss_wcs/1.320V/-40C`, now 0.85 mV
+    under R3). All seven marginal samples stayed below R3 at their original drives
+    in the lower-drive study. At 0.300 Vpp per input (`ss_wcs/1.320V/-40C`), both
+    collectors exceed R3 at all three solver settings, reaching 1.32032 V on the
+    default and 1.32028 V on the finest. The 0.175 Vpp cold `sf_typ` peak is
+    solver-sensitive. [Lower-drive study](records/20261204-092628-09ffe70-mux-r3-swing/record.md)
+    Each original drive covers 45 of 135 PVT-full points. The 16 / 11 / 6
+    low-swing timing errors recur at the same corners.
+    [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338) ·
+    [Re-run record](records/20261201-004324-4bdf179-ckswing/record.md)
+  - The three `tx_mosck_*` decks were **frozen** by issue #316 while they were the inputs of the
+    2026-11-10 record, which ran before PR #270 (#265) returned the `predriver` and
+    `mux2to1_cml` loads through the `RS` / `RSm` series resistors. The #308 re-record
+    above regenerated them with the current load topology, so `make_tb.py` emits them again
+    (`EMIT_CKSWING`) and the fresh gate checks them; the 2026-11-10 record's as-run decks are
+    documented in its errata, not by the committed files.
   - Request bound: each 45-unit job finished in about 100 s, so the 45 x 1800 s
     `timeout_s` bound warning was advisory. `timeout_s` is now 75 s per unit in the MOS
     requests (45 x 75 s = 3375 s, under the fleet's 3600 s ceiling); per-unit runtime was
