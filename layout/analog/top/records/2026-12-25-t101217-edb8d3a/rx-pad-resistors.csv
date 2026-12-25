@@ -1,0 +1,5 @@
+cell,instance,target_ohm,a,b,substrate,model,length_um,width_um,measured_ohm,error_pct
+serdes_analog_top,Rtp,50.0,padp,vcm,vss,rsil,5.975,1.0,50.004902,+0.009804
+serdes_analog_top,Rtn,50.0,padn,vcm,vss,rsil,5.975,1.0,50.004902,+0.009804
+serdes_analog_top,Rsp,4.0,padp,inp,vss,rsil,3.295,8.0,4.000935,+0.023379
+serdes_analog_top,Rsn,4.0,padn,inn,vss,rsil,3.295,8.0,4.000935,+0.023379

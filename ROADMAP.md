@@ -24,13 +24,13 @@ into one top-level block ([README](README.md)).
 
 Position on the T1 checklist (`manifests/design-evidence-tiers.md`, tracker #5),
 read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
-(klt 0.10.9, kept current by CI): **13 of 22 items met**.
+(klt 0.10.9, kept current by CI): **14 of 22 items met**.
 
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
 | 1 Design sources | met | met | `manifests/evidence/item1.json` |
-| 2 Layout | met | met | `layout/analog/top/records/2026-12-11-t120604-6820176/`, `layout/digital/records/2026-12-24-t060842-d30eb10/` |
-| 3 DRC clean | unmet | met | The [routed analog DRC report](layout/analog/top/records/2026-12-11-t120604-6820176/drc.json) records 13 markers. The digital report is clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
+| 2 Layout | met | met | `layout/analog/top/records/2026-12-25-t101217-edb8d3a/`, `layout/digital/records/2026-12-24-t060842-d30eb10/` |
+| 3 DRC clean | met | met | The [routed analog DRC report](layout/analog/top/records/2026-12-25-t101217-edb8d3a/drc.json) and the digital report are clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
 | 4 LVS clean | met | met | `manifests/evidence/item4.json` (digital), `manifests/evidence/item4.analog.json` (analog, #128) |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
@@ -38,15 +38,15 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins `verification/testbench-inventory.json` |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
-| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-24-t062028-3cfd6e5/`; analog: `layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/` (#29) |
+| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-24-t062028-3cfd6e5/`; analog: `layout/analog/top/erc-records/2026-12-25-t101329-edb8d3a/` (#29) |
 
 Qualifications the table does not show:
 
-- **Analog DRC follows the routed top.** The analog cells are routed (#127
-  closed 2026-12-11); the routed top has eight TopMetal1 width, four Metal2
-  spacing and one Metal3 spacing marker, and gains eight more under the 0.10.0
-  deck ([layout/README.md](layout/README.md#drc-t1-item-3-26)). No open issue
-  owns clearing them.
+- **Analog DRC is clean within the curated deck's scope.** The routed top of
+  `2026-12-25-t101217-edb8d3a` has 0 markers and no waiver under the 0.10.0
+  deck (#456). The deck does not model the `LU.*`/`Pad.*` rules or check
+  `NW.b1` and four pSD rules, and the foundry DRC deck was not run on the top
+  ([layout/README.md](layout/README.md#drc-t1-item-3-26)).
 - **Analog LVS `met` rests on the foundry runset.** The strict comparison
   pairs 259/259 devices, 177/177 nets and 37/37 pins
   (`manifests/evidence/item4.analog.json`) and is graded `met` at klt 0.10.9
@@ -54,7 +54,7 @@ Qualifications the table does not show:
   and the report's `power_connectivity` is `unchecked`: that half of item 4
   was not asked on this engine.
 - **Analog item 11 is the structural half on one layout.** The ERC supply
-  record (`layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/`) grades
+  record (`layout/analog/top/erc-records/2026-12-25-t101329-edb8d3a/`) grades
   the GDS the analog LVS request names, with `vdd` and `vss` resolved through
   the child cells' supply labels as well as the top's ports. It declares no
   `nets[].roles`, so a severed unlabelled rail is not measured, and no
@@ -174,9 +174,6 @@ build; a snapshot of a moving tracker decays in hours. The live queues are
    corner to be closed (or re-scoped) under the B1 ruling on #253?
 3. Under B1 the RX converter moves to the 625 MHz word boundary. Is the 5 Gb/s
    converter work (#251, PR #372, #374) still wanted, or superseded?
-4. Who owns clearing the 21 DRC markers on the routed analog top under the
-   pinned 0.10.0 deck (item 3 analog)? The archived 0.9.0 report counts 13
-   on the same layout. [Deck comparison](layout/README.md#drc-t1-item-3-26)
-5. When should we file the drafted four-phase and jitter requirements with
+4. When should we file the drafted four-phase and jitter requirements with
    `sg13g2-lc-pll` for validation-plan G6? Swing and load are already tracked
    in VCO #319, PLL #312 and LC PLL #206. [Draft clock request](spec/clock-requirement.md#requirement-to-file-on-the-closest-sibling-sg13g2-lc-pll) · [Sibling issues in DR-015](spec/decisions/DR-015-mux-clock-swing.md)
