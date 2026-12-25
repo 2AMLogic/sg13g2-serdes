@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 39/39 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 40/40 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 39,
-    "passed_count": 39,
+    "check_count": 40,
+    "passed_count": 40,
     "checks": [
       {
         "check": "present",
@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "layout/analog/layout_common.py",
         "passed": true,
-        "content_hash": "sha256:347aa5e32655d3689938b0da44aee7df102df8e6c601f6d1b6527f19517528fe"
+        "content_hash": "sha256:3f0ab4e81bb11436b1cf7a51c28122dc5da7ade6d059d3e3aae93549b16d9271"
       },
       {
         "check": "present",
@@ -73,21 +73,21 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:d73c440755a942fd9b27f4d081d67d71511d20eda186e59c316f8543c12dedd9"
+        "content_hash": "sha256:9cadcd61ba6a81eb7f7697127336ca6d54b117c47b2b73213db07b3ea6fec188"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/erc-fresh-lib.sh",
         "passed": true,
-        "content_hash": "sha256:6cf6b671c5631d097262a0b9e851edf2f8b94f36f4bdf663c334fed587c400b0"
+        "content_hash": "sha256:491488cfb4721101a0b7b87bb0c7cd8c4db87da8b2c8342ae1df4ae077ad44da"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/erc-regen.sh",
         "passed": true,
-        "content_hash": "sha256:4c1936c1065dd53125da6b101fcb8c8a26e9206552612548c1755b318478e867"
+        "content_hash": "sha256:006c20d736551b559c9eed3f2b6284a2ca43f3c609ca4d7bb4e1361c83ab387c"
       },
       {
         "check": "present",
@@ -123,6 +123,13 @@
         "path": "scripts/synth-regen.sh",
         "passed": true,
         "content_hash": "sha256:e70e5acdbb3ab24f8de9c0ec53129d593e9e0475e8b4f1b8c9ed7b15bff813e2"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "scripts/test-analog-erc-fresh.sh",
+        "passed": true,
+        "content_hash": "sha256:6cd4f78987aa81e2ad6949a7a82acfa5176987e05257df03cdea5d1fb0cd1238"
       },
       {
         "check": "present",
@@ -171,7 +178,7 @@
         "role": "hygiene",
         "path": "scripts/test-reserve-record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:7fe729881c69208d4660f34a790d74c30ba6e77ea685fc7d68c376f9e64620f0"
+        "content_hash": "sha256:4cd005d7f60a433dca71a0dfa77bf141f02d53eb279a2c36bd9f0ba312f167e7"
       },
       {
         "check": "present",
@@ -320,7 +327,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:bb71c789b2ac4d5b4be9619c06add7c5b6608f16d1617cb4f31abb6d9da732b8"
+      "content_hash": "sha256:0d4e79179dd7997aa16aec56222588bc3d513822847008f9473aff33ff1d5a2b"
     }
   }
 }

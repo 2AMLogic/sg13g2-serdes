@@ -8,6 +8,31 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-24
+
+- **PR #453**: fix(rtl): flag eye-monitor points invalid on a last-word lock loss
+- **Issue #451** (closed): rtl: serdes_eye_mon reports a valid point when the checker loses lock on the last counted word
+
+### 2026-12-22
+
+- **PR #447**: feat(layout): add analog ERC supply evidence for T1 item 11
+- **Issue #29** (closed): T1 item 11 (power delivery, analog): ERC evidence for the CML supplies
+- **PR #444**: chore: bump klt_signoff_install to 0.10.9 so analog LVS grades met
+- **Issue #128** (closed): T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition
+
+### 2026-12-21
+
+- **PR #442**: docs: refresh the roadmap to 2026-12-21
+- **PR #441**: refactor(sim): share the RX and TX MOS corner grid in mos_corners
+- **PR #437**: test(layout): verify gen-compose via-crowding rejection at klt 0.10.0
+- **PR #439**: fix(layout): clear the mux metal2 notch and re-record TX at klt 0.10.0
+- **Issue #440** (closed): Share the RX and TX MOS PVT process grid and model preload definitions
+- **Issue #194** (closed): Verify gen-compose via-crowding rejection at the fleet-compatible klt pin
+- **Issue #427** (closed): layout: gen_tx_core.py at klt 0.10.0 composes mux2to1_cml with 2 metal2.space.1 markers
+- **Issue #425** (closed): klt_install 0.9.0 is refused by the batch fleet runner (now 0.10.0): every batch submit fails batch_runner_version_mismatch
+- **Issue #220** (closed): Root-cause the double record reservation seen on the 2-core CI runner (PR #216 hardened it without reproducing it)
+- **Issue #411** (closed): RX resistor checker fails on assembled GDS at the first CTLE resistor
+
 ### 2026-12-17
 
 - **PR #435**: Bump Repo Skills 0.26.1 -> 0.29.20
@@ -449,17 +474,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #30**: feat: add CMOS digital-partition RTL, benches and committed gate-level netlist
 - **Issue #22** (closed): T1 item 1 (design sources, analog): RX termination, CTLE, four CML sampling latches and 5 GHz clock path
 
-### 2026-10-22
-
-- **Issue #14** (closed): Remove unused sim harness import from reuse.lock.json and setup-env.sh
-
-### 2026-10-21
-
-- **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-18
-
-- **PR #12**: chore(config): remove unread toolchain.json keys, derive PDK_ROOT from sim/pdk.json
-- **PR #10**: refactor(sim): read OpenVAF pin from build-osdi.sh, drop duplicate pdk.json block
-- **Issue #11** (closed): Remove unread keys from toolchain.json files: floors that setup-env.sh never checks
-- **Issue #9** (closed): Remove duplicated OSDI pin block from sim/pdk.json: second source of truth for evidence records

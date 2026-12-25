@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 99/99 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 102/102 attestation checks passed (klt signoff --attest)",
   "source": "verification/testbench-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 99,
-    "passed_count": 99,
+    "check_count": 102,
+    "passed_count": 102,
     "checks": [
       {
         "check": "present",
@@ -39,6 +39,13 @@
         "path": "rtl/tests/test_eye.py",
         "passed": true,
         "content_hash": "sha256:eceeee29e8761709c39672782e8c5cc3c853af40e27d6781662b8127556087a3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "rtl/tests/test_eye_lock.py",
+        "passed": true,
+        "content_hash": "sha256:0dfcb94509ff7b790d1028224d3ab1599007e7f18111267085c4936fbf132411"
       },
       {
         "check": "present",
@@ -73,7 +80,7 @@
         "role": "testbench",
         "path": "sim/bench/benches.json",
         "passed": true,
-        "content_hash": "sha256:3d0ea7546117b06d3a7ff055996d6c01a2dc82956647700a44d58c8297cbd957"
+        "content_hash": "sha256:cfb582439c1f14e4dc99b73db9f7aa02c2a54375ea792e3622ddf3e41d74a691"
       },
       {
         "check": "present",
@@ -282,6 +289,19 @@
         "argv": [
           "scripts/run-bench.sh",
           "rtl-eye"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "rtl/tests/test_eye_lock.py",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rtl-eye-lock"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -723,6 +743,13 @@
       {
         "check": "dependency_binding",
         "role": "testbench",
+        "testbench": "rtl/tests/test_eye_lock.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
         "testbench": "rtl/tests/test_loopback.py",
         "declared": 0,
         "passed": true
@@ -959,7 +986,7 @@
         "path": "verification/testbench-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38"
+      "content_hash": "sha256:ffe644164c6307bde63d8289ee64d4b1c10a5e0aeaa76da1b42400876990545d"
     }
   }
 }

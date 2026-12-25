@@ -5,46 +5,46 @@
   "hdl_toplevel": "serdes_digital_top",
   "parameters": {},
   "defines": {},
-  "run_id": "run-9a1cea52b1d14581a7d65a7d2c77e271",
+  "run_id": "run-f69a4f97916d4c029b158f6f3460641f",
   "status": "ok",
-  "instance_count": 4840,
-  "area_um2": 73474.2414,
+  "instance_count": 4856,
+  "area_um2": 73532.2644,
   "sequential_area_um2": 36839.5776,
   "instance_counts_by_type": {
-    "sg13g2_a21o_1": 52,
-    "sg13g2_a21oi_1": 622,
-    "sg13g2_a221oi_1": 15,
-    "sg13g2_a22oi_1": 141,
-    "sg13g2_and2_1": 134,
-    "sg13g2_and3_1": 21,
-    "sg13g2_and4_1": 13,
-    "sg13g2_buf_1": 193,
+    "sg13g2_a21o_1": 51,
+    "sg13g2_a21oi_1": 615,
+    "sg13g2_a221oi_1": 16,
+    "sg13g2_a22oi_1": 142,
+    "sg13g2_and2_1": 143,
+    "sg13g2_and3_1": 22,
+    "sg13g2_and4_1": 10,
+    "sg13g2_buf_1": 191,
     "sg13g2_dfrbpq_1": 752,
-    "sg13g2_inv_1": 145,
-    "sg13g2_mux2_1": 7,
-    "sg13g2_nand2_1": 379,
-    "sg13g2_nand2b_1": 165,
-    "sg13g2_nand3_1": 101,
-    "sg13g2_nand3b_1": 19,
+    "sg13g2_inv_1": 149,
+    "sg13g2_mux2_1": 6,
+    "sg13g2_nand2_1": 369,
+    "sg13g2_nand2b_1": 168,
+    "sg13g2_nand3_1": 108,
+    "sg13g2_nand3b_1": 20,
     "sg13g2_nand4_1": 51,
-    "sg13g2_nor2_1": 223,
-    "sg13g2_nor2b_1": 73,
-    "sg13g2_nor3_1": 60,
-    "sg13g2_nor4_1": 42,
+    "sg13g2_nor2_1": 228,
+    "sg13g2_nor2b_1": 72,
+    "sg13g2_nor3_1": 73,
+    "sg13g2_nor4_1": 41,
     "sg13g2_o21ai_1": 444,
-    "sg13g2_or2_1": 29,
-    "sg13g2_or3_1": 7,
-    "sg13g2_or4_1": 16,
+    "sg13g2_or2_1": 39,
+    "sg13g2_or3_1": 6,
+    "sg13g2_or4_1": 9,
     "sg13g2_tiehi": 763,
     "sg13g2_tielo": 29,
-    "sg13g2_xnor2_1": 214,
-    "sg13g2_xor2_1": 130
+    "sg13g2_xnor2_1": 211,
+    "sg13g2_xor2_1": 128
   },
   "macros": [],
   "macro_instance_counts_by_type": {},
   "macro_instance_count": 0,
   "cells_without_area": [],
-  "leakage_power_nw": 820.9738694000002,
+  "leakage_power_nw": 821.9686757999999,
   "leakage_by_type_nw": {
     "sg13g2_a21o_1": 0.158296,
     "sg13g2_a21oi_1": 0.11447700000000001,
@@ -91,7 +91,7 @@
       },
       {
         "module": "serdes_eye_mon",
-        "critical_path_ps": 1116.1
+        "critical_path_ps": 1125.28
       },
       {
         "module": "serdes_loopback",
@@ -107,7 +107,7 @@
       },
       {
         "module": "serdes_prbs_chk",
-        "critical_path_ps": 1086.42
+        "critical_path_ps": 1112.17
       },
       {
         "module": "serdes_prbs_gen",
@@ -166,28 +166,29 @@
     "reason": null,
     "modules": [],
     "script_path": {
-      "path": "rtl/synth/.klt/synthesize/run-9a1cea52b1d14581a7d65a7d2c77e271/serdes_digital_top_memory_evidence.ys",
+      "path": "rtl/synth/.klt/synthesize/run-f69a4f97916d4c029b158f6f3460641f/serdes_digital_top_memory_evidence.ys",
       "scope": "repo"
     }
   },
   "blackbox_modules": [],
   "netlist_path": {
-    "path": "rtl/synth/.klt/synthesize/run-9a1cea52b1d14581a7d65a7d2c77e271/serdes_digital_top_synth.v",
+    "path": "rtl/synth/.klt/synthesize/run-f69a4f97916d4c029b158f6f3460641f/serdes_digital_top_synth.v",
     "scope": "repo"
   },
-  "netlist_sha256": "9003563840e4ab025f8edf577762173ae4079ddd6c362544e10cc28381655040",
+  "netlist_sha256": "62ea221534023037424ab74947303be40cc687e4dde40464533795cae78a752d",
+  "netlist_sha256_banner_normalised": "863a799b3e4707ff7b773bd76c63f5dc32042da3d0efafb94a36f53331fbf4e0",
   "script_path": {
-    "path": "rtl/synth/.klt/synthesize/run-9a1cea52b1d14581a7d65a7d2c77e271/synth_serdes_digital_top.ys",
+    "path": "rtl/synth/.klt/synthesize/run-f69a4f97916d4c029b158f6f3460641f/synth_serdes_digital_top.ys",
     "scope": "repo"
   },
   "run_script_path": {
-    "path": "rtl/synth/.klt/synthesize/run-9a1cea52b1d14581a7d65a7d2c77e271/synth_serdes_digital_top.run.ys",
+    "path": "rtl/synth/.klt/synthesize/run-f69a4f97916d4c029b158f6f3460641f/synth_serdes_digital_top.run.ys",
     "scope": "repo"
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
-    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
     "klayout_version": "0.30.14",
     "pdk": {
       "name": "ihp-sg13g2",
@@ -195,7 +196,9 @@
       "version": null,
       "ambiguous_sources": [
         "search root: ~/share/pdk"
-      ]
+      ],
+      "install": null,
+      "store_layout": "flat"
     },
     "deck": {
       "name": "sg13g2_stdcell__typ_1p20V_25C",
@@ -203,7 +206,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:43ed27f4edd854477083ccd69091a06f632edce1ec3a062d565582e00eee1617",
+      "content_hash": "sha256:fcd891d268601bf7ce5b2a08fe647133b321340a4ef8d1a9cbeb369355fd9e9d",
       "role": "source"
     },
     "parameters": {},

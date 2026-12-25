@@ -795,7 +795,11 @@ def build_mux_routed(subs, out, klt):
         # --- sq{s}: inverter-2 drains to the tail gate
         d2n, d2p, gt = p(mn2, "U0_D"), p(mp2, "U0_D"), p(t, "U0_G")
         x_l2 = round(d2p[0] + 0.9, 3)
-        y_s = round(dy + 9.5, 3)
+        # y_s follows the pfet drain, not the nfet row: the tail-gate run's via2
+        # landing (0.21 half-height) sits over the XMP2 drain jog (0.10), and the
+        # taller 0.10.0 PFET well lifts that drain 0.16 um -- a row-fixed y_s left
+        # a 0.19 um notch against metal2.space.1 (0.21); +0.75 leaves 0.44 (issue #427).
+        y_s = round(d2p[1] + 0.75, 3)
         nets.append({"net": f"sq{s}", "layer_role": "metal2",
                      "pins": [P(mn2, "U0_D"), P(mp2, "U0_D"), P(t, "U0_G")],
                      "legs": [{"a": P(mn2, "U0_D"), "b": P(mp2, "U0_D"), "waypoints_um": [[x_l2, d2n[1]], [x_l2, d2p[1]]]},
