@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+"""Grade the F4 benches and render record.md for a sim/bench/records/<id>-f4-ffe-ctle/ directory (issue #460).
+
+    python3 -I sim/bench/make_record_f4.py sim/bench/records/<id>
+
+Reads the directory's klt sim reports (f4_ffe_pulse_{typ,bcs,wcs}, f4_ctle_ac_dense), the bench
+generator sim/bench/gen_f4.py (deck geometry and frequency list, so the record cannot disagree
+with the deck), spec/channel/channel_model.py (CH-A), sim/pdk.json and layout/toolchain.json.
+Writes grade.json beside the reports, then record.md. Every number is simulated, never measured,
+and R5 / R10 are PROPOSED rows (issue #2, not ratified).
+"""
+import importlib.util
+import json
+import math
+import pathlib
+import sys
+
+import numpy as np
+
+out = pathlib.Path(sys.argv[1]).resolve()
+bench = out.parent.parent
+repo = bench.parent.parent
+sys.path.insert(0, str(repo / "sim" / "tools"))
+sys.path.insert(0, str(bench))
+import record_common as rc  # noqa: E402
+import gen_f4  # noqa: E402
+
+pdk, tool = rc.load_pins(repo)
+_spec = importlib.util.spec_from_file_location("channel_model", repo / "spec/channel/channel_model.py")
+channel_model = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(channel_model)
+
+UI, M = gen_f4.UI, gen_f4.M
+NS = 6 * M                       # samples in the TX single-bit record: -1..+5 UI
+NFFT = 256 * M
+KCUR = 12                        # cursors each side of the main one
+R10_LOW_TOL_DB = 1.0             # "0 dB" of R10: the lowest setting may peak up to this
+R5_LOW_TOL_DB = 0.5              # "0 dB" of R5: the FFE-off code may de-emphasize up to this
+R10_HIGH_DB, R5_HIGH_DB = 10.0, 6.0
+PROC = {"typ": "hbt_typ", "bcs": "hbt_bcs", "wcs": "hbt_wcs"}
+FREQS = list(gen_f4.CTLE_FREQS_HZ)
+CODES = list(range(len(gen_f4.CODES)))
+
+reps, missing = rc.load_reports(out, [("f4_ffe_pulse_%s" % p, "f4_ffe_pulse_%s" % p) for p in PROC]
+                                + [("f4_ctle_ac_dense", "f4_ctle_ac_dense")])
+
+
+def vals(corner):
+    return {m["name"]: m.get("value") for m in corner.get("measurements", [])}
+
+
+def key(corner_id):
+    p, v, t = corner_id.split("/")
+    return p, float(v[:-1]), int(t[:-1])
+
+
+def tx_data():
+    """{(hbt proc, V, T): {code: dict}} from the three FFE reports; corner_id kept."""
+    data = {}
+    for p in PROC:
+        rep = reps.get("f4_ffe_pulse_%s" % p)
+        if rep is None:
+            continue
+        for c in rep["corners"]:
+            if c.get("status") != "pass":
+                continue
+            v = vals(c)
+            per = {}
+            for k in CODES:
+                g = lambda n: v.get("ffe%d_%s" % (k, n))
+                h = [v.get("ffe%d_h%03d" % (k, j)) for j in range(NS)]
+                if any(x is None for x in h) or g("ss_lo_v") is None or g("ss_hi_v") is None \
+                        or g("tr_hi_v") is None or g("tr_lo_v") is None:
+                    continue
+                per[k] = dict(ss_lo=g("ss_lo_v"), ss_hi=g("ss_hi_v"), tr_hi=g("tr_hi_v"),
+                              tr_lo=g("tr_lo_v"), vbn=g("vbn_v"), h=h)
+            if len(per) == len(CODES):
+                data[(PROC[p],) + key(c["corner_id"])[1:]] = dict(codes=per, corner_id=c["corner_id"])
+    return data
+
+
+def ctle_data():
+    """{(hbt proc, V, T): {code: dict(g01, g5, H: complex[23])}} from the dense CTLE report."""
+    rep = reps.get("f4_ctle_ac_dense")
+    data = {}
+    if rep is None:
+        return data
+    for c in rep["corners"]:
+        if c.get("status") != "pass":
+            continue
+        v = vals(c)
+        per = {}
+        for k in range(8):
+            g = lambda part, f: v.get("ctle_c%d_%s%s_%s" % (k, part, gen_f4.freq_tag(f), "db" if part == "g" else "v"))
+            H = np.array([complex(g("re", f), g("im", f)) for f in FREQS])
+            if any(x is None for x in H) or g("g", 1e8) is None or g("g", 5e9) is None:
+                continue
+            per[k] = dict(g01=g("g", 1e8), g5=g("g", 5e9), H=H)
+        if len(per) == 8:
+            data[key(c["corner_id"])] = per
+    return data
+
+
+# ---- R10 -------------------------------------------------------------------------------------
+def r10_row(per):
+    peak = [per[k]["g5"] - per[k]["g01"] for k in range(8)]
+    reasons = []
+    if peak[0] > R10_LOW_TOL_DB:
+        reasons.append("c0 %.2f dB > %.1f" % (peak[0], R10_LOW_TOL_DB))
+    if peak[7] < R10_HIGH_DB:
+        reasons.append("c7 %.2f dB < %.0f" % (peak[7], R10_HIGH_DB))
+    steps = [b - a for a, b in zip(peak, peak[1:])]
+    if min(steps) < 0:
+        reasons.append("non-monotonic (min step %.2f dB)" % min(steps))
+    return peak, steps, reasons
+
+
+# ---- R5 --------------------------------------------------------------------------------------
+def r5_row(per):
+    """Per code: de-emphasis D (dB), post-cursor ratio r, steady swing (V ppd), transition half-swing."""
+    rows = []
+    for k in CODES:
+        d = per[k]
+        a_ss = (d["ss_hi"] - d["ss_lo"]) / 2.0
+        mid = (d["ss_hi"] + d["ss_lo"]) / 2.0
+        a_tr = ((d["tr_hi"] - mid) + (mid - d["tr_lo"])) / 2.0
+        h = np.array(d["h"])
+        base = h[:M // 2].mean()
+        ci = 3 * M // 2 + int(np.argmax(h[3 * M // 2:2 * M]))     # cursor: max over 0.5..1.0 UI after the input edge
+        r = abs(h[ci + M] - base) / (h[ci] - base)
+        rows.append(dict(D=20.0 * math.log10(a_tr / a_ss), r=float(r), swing=2.0 * a_ss, a_tr=a_tr,
+                         D_pulse=20.0 * math.log10((1.0 + r) / (1.0 - r)) if r < 1 else float("nan")))
+    reasons = []
+    if rows[0]["D"] > R5_LOW_TOL_DB:
+        reasons.append("code 0 %.2f dB > %.1f" % (rows[0]["D"], R5_LOW_TOL_DB))
+    if rows[-1]["D"] < R5_HIGH_DB:
+        reasons.append("code 3 %.2f dB < %.0f" % (rows[-1]["D"], R5_HIGH_DB))
+    steps = [b["D"] - a["D"] for a, b in zip(rows, rows[1:])]
+    if min(steps) <= 0:
+        reasons.append("non-monotonic (min step %.2f dB)" % min(steps))
+    return rows, steps, reasons
+
+
+# ---- combined response ----------------------------------------------------------------------
+def channel_tf(f_hz):
+    il = channel_model.CHANNELS["CH-A"][0] * np.sqrt(np.maximum(f_hz, 0.0) / 1e9) \
+        + channel_model.CHANNELS["CH-A"][1] * f_hz / 1e9
+    return 10 ** (-il / 20.0) * np.exp(-2j * np.pi * f_hz * channel_model.TD_NS * 1e-9)
+
+
+def ctle_tf(H, f_hz):
+    """Complex CTLE response on the FFT grid: DC point real (the 10 MHz magnitude), then linear
+    interpolation of the measured re / im parts, held flat above 15 GHz."""
+    fi = np.array([0.0] + FREQS)
+    hi = np.concatenate(([abs(H[0]).real], H))
+    return np.interp(f_hz, fi, hi.real) + 1j * np.interp(f_hz, fi, hi.imag)
+
+
+def combined(per_tx, per_ctle):
+    """{(ffe, ctle): dict(cursors over -KCUR..+KCUR UI normalised to the main cursor, cursor V, isi)}
+    for one corner: TX single-bit record -> CH-A -> CTLE, on a 256-UI record."""
+    f = np.fft.rfftfreq(NFFT, UI / M)
+    hch = channel_tf(f)
+    tx = np.zeros((len(CODES), NFFT))
+    for k in CODES:
+        h = np.array(per_tx[k]["h"])
+        tx[k, :NS] = (h - h[:M // 2].mean()) / 2.0      # single-bit response per unit symbol, volts
+    htx = np.fft.rfft(tx, axis=1)
+    res = {}
+    for k in CODES:
+        for j in range(8):
+            p = np.fft.irfft(htx[k] * hch * ctle_tf(per_ctle[j]["H"], f), NFFT)
+            c0 = int(np.argmax(p))
+            cur = p[[c0 + i * M for i in range(-KCUR, KCUR + 1)]] / p[c0]
+            isi = float(np.abs(cur).sum() - 1.0)
+            res[(k, j)] = dict(cursors=[float(x) for x in cur], cursor_v=float(p[c0]), isi=isi)
+    return res
+
+
+def choose(res):
+    """The setting pair with the least residual ISI (ties: fewest FFE slices, then lowest CTLE code)."""
+    return min(sorted(res), key=lambda kj: (round(res[kj]["isi"], 6), kj))
+
+
+def main():
+    tx, ct = tx_data(), ctle_data()
+    corners = sorted(set(tx) & set(ct), key=lambda k: (("hbt_typ", "hbt_bcs", "hbt_wcs").index(k[0]), k[1], k[2]))
+    grade = {"record": out.name, "corner_set": "27-point HBT-family grid (hbt_typ/bcs/wcs x 1.08/1.2/1.32 V x -40/27/125 C)",
+             "r10": {}, "r5": {}, "combined": {}, "tx_corners": sorted("/".join(map(str, k)) for k in tx),
+             "ctle_corners": len(ct)}
+    r10, r5, comb = {}, {}, {}
+    for k in corners:
+        cid = "%s/%.3fV/%dC" % k
+        peak, steps, reasons = r10_row(ct[k])
+        r10[cid] = dict(peaking=peak, steps=steps, reasons=reasons)
+        rows, dsteps, dreasons = r5_row(tx[k]["codes"])
+        r5[cid] = dict(codes=rows, steps=dsteps, reasons=dreasons, tx_corner_id=tx[k]["corner_id"])
+        res = combined(tx[k]["codes"], ct[k])
+        best = choose(res)
+        comb[cid] = dict(best=list(best), isi=res[best]["isi"], cursor_v=res[best]["cursor_v"],
+                         cursors=res[best]["cursors"],
+                         isi_no_eq=res[(0, 0)]["isi"], isi_ctle_only=res[(0, choose({kj: v for kj, v in res.items() if kj[0] == 0})[1])]["isi"],
+                         isi_ffe_only=res[(choose({kj: v for kj, v in res.items() if kj[1] == 0})[0], 0)]["isi"],
+                         isi_grid=[[res[(a, b)]["isi"] for b in range(8)] for a in CODES],
+                         cursor_no_eq_v=res[(0, 0)]["cursor_v"])
+    grade.update(r10=r10, r5=r5, combined=comb)
+    (out / "grade.json").write_text(json.dumps(grade, indent=1, sort_keys=True) + "\n")
+    return render(grade, corners, tx, ct)
+
+
+def fmt(x, spec="{:.2f}", none="n/a"):
+    return none if x is None or (isinstance(x, float) and math.isnan(x)) else spec.format(x)
+
+
+def minmax(pairs):
+    """(min value, corner), (max value, corner) over [(corner, value)]."""
+    lo = min(pairs, key=lambda t: t[1])
+    hi = max(pairs, key=lambda t: t[1])
+    return lo, hi
+
+
+def render(grade, corners, tx, ct):
+    r10, r5, comb = grade["r10"], grade["r5"], grade["combined"]
+    L = []
+    w = L.append
+    ids = list(r10)
+    n = len(ids)
+    w("# F4 record %s: CTLE and FFE settings across PVT and their combined CH-A pulse response (issue #460)" % out.name)
+    w("")
+    w("**Simulated, never measured; not a signoff.** R5 and R10 are PROPOSED rows of `spec/target-spec.md` (issue #2, "
+      "not ratified) and are graded here against the first-look rules stated in each section. The operator ruling of "
+      "2026-12-25 on PR #47 holds ratification until EE findings F1 to F4 are simulated; this record is F4.")
+    w("")
+    w("## Corner set against the spec")
+    w("")
+    w("Every run in this record uses the **27-point HBT-family grid**: `hbt_typ/bcs/wcs` x 1.08/1.2/1.32 V x -40/27/125 C, "
+      "with CAP and DIO sections ganged to the same typ/bcs/wcs index. It is **not PVT-full** (the spec's 135 points). "
+      "Left out, and why:")
+    w("")
+    w("- the five MOS sections (`mos_tt/ff/ss/fs/sf`): no MOS device is in either deck. The TX deck drives `vbp0..2` "
+      "from ideal sources at `en*vbn`, so the `ffe_en` CMOS cell (its own bench: `tx_mos_ffe_en`) is not exercised here.")
+    w("- resistor corners on the RX side: every resistor in `design/rx/netlists/ctle.spice` is an ideal `res`, so "
+      "`res_typ/bcs/wcs` cannot act on the CTLE result. The TX deck's `rsil` stand-in carries the ganged `rsh` corner "
+      "(`res_bcs/typ/wcs`, as `sim/tx/tx_sizing_*`).")
+    w("- Monte Carlo (mismatch): none.")
+    w("")
+    w("## Pins")
+    w("")
+    w("- PDK: %s %s, tarball sha256 `%s` (sim/pdk.json)" % (pdk["source"], pdk["release_tag"], pdk["tarball_sha256"]))
+    kt = next((r["provenance"] for r in reps.values() if r), {})
+    w("- klt: `%s` (`%s`)" % (kt.get("klt_version"), kt.get("klt_git_commit")))
+    for label, rep in reps.items():
+        env = rep["environment"]
+        w("- `%s`: staged deck sha256 `%s`" % (label, env.get("netlist_sha256")))
+    w("")
+    w("## Runs")
+    w("")
+    w("- command per request: `cd sim/bench && klt sim --backend batch --format json --wait-for-capacity 600 "
+      "--report-out records/%s/<req>.report.json <req>.request.json` (`sim/bench/run_f4.sh`)" % out.name)
+    for line in rc.run_status_lines(reps, missing):
+        w(line)
+    for line in rc.bad_corner_lines({label: rep["corners"] for label, rep in reps.items()}):
+        w(line)
+    w("")
+
+    # ---- R10
+    w("## R10: CTLE peaking per setting (dB, gain at 5 GHz minus gain at 0.1 GHz)")
+    w("")
+    w("Deck `f4_ctle_ac.sp` is `sim/rx/ctle_ac.sp` byte for byte (ideal-source drive, 80 fF placeholder load, "
+      "ideal resistors); its 0.1 / 2.5 / 5 GHz readings are the same cards as record "
+      "`sim/rx/records/20261123-102613-14d2158`. Code = c2c1c0. Grade: all 8 settings present; per corner, "
+      "code 0 <= %.1f dB, code 7 >= %.0f dB, peaking non-decreasing in the code. Simulated." % (R10_LOW_TOL_DB, R10_HIGH_DB))
+    w("")
+    w("| code | min peaking (corner) | max peaking (corner) | mean peaking |")
+    w("|---|---|---|---|")
+    for k in range(8):
+        lo, hi = minmax([(c, r10[c]["peaking"][k]) for c in ids])
+        w("| %d | %s (%s) | %s (%s) | %s |" % (k, fmt(lo[1]), lo[0], fmt(hi[1]), hi[0],
+                                             fmt(sum(r10[c]["peaking"][k] for c in ids) / max(n, 1))))
+    w("")
+    steps = [s for c in ids for s in r10[c]["steps"]]
+    if steps:
+        w("Step sizes (peaking[k+1] - peaking[k]) over the grid: min %s dB, max %s dB; smallest step in any corner %s dB "
+          "(8 settings = 7 steps)." % (fmt(min(steps)), fmt(max(steps)), fmt(min(min(r10[c]["steps"]) for c in ids))))
+    ok10 = [c for c in ids if not r10[c]["reasons"]]
+    w("")
+    w("R10 verdict: **%d of %d corners** meet the grade; %d do not. CH-A loses 10.18 dB at 5 GHz; the largest peaking "
+      "in the grid is %s dB, so no corner has the margin R10 asks for." % (len(ok10), n, n - len(ok10),
+                                                                            fmt(max(r10[c]["peaking"][7] for c in ids)) if ids else None))
+    w("")
+    w("| corner | c0 | c1 | c2 | c3 | c4 | c5 | c6 | c7 | grade |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    for c in ids:
+        w("| %s | %s | %s |" % (c, " | ".join(fmt(x) for x in r10[c]["peaking"]),
+                              "ok" if not r10[c]["reasons"] else "; ".join(r10[c]["reasons"])))
+    w("")
+    w("Missed R10 corners, plainly: %s." % (", ".join("%s (%s)" % (c, "; ".join(r10[c]["reasons"])) for c in ids if r10[c]["reasons"])
+                                            or "none"))
+    w("")
+
+    # ---- R5
+    w("## R5: FFE de-emphasis per setting, loaded driver and pad")
+    w("")
+    w("Deck `f4_ffe_pulse_*.sp`: bias, two predrivers and `driver_ffe` with the `tx_sizing_*` pad load (4 ohm stand-in, "
+      "70.66 fF extracted pad-metal C, PDK ESD clamps, 100 ohm differential). One transient per process corner steps the "
+      "enable codes 000, 001, 011, 111 (`en2..en0`, 0..3 post-cursor slices) through a steady-low run, an isolated 1-UI "
+      "pulse, a steady-high run and an isolated low pulse. Simulated.")
+    w("")
+    w("Definitions, from the simulated waveform: `A_ss` = half the steady-state swing after 6 identical bits; `A_tr` = "
+      "mean of (isolated-pulse top - mid level) and (mid level - isolated-low-pulse bottom), the transition-bit amplitude. "
+      "**De-emphasis D = 20 log10(A_tr / A_ss)** (the transition bit is boosted relative to the run; PCIe reports the "
+      "same quantity negative). `r` = |post-cursor| / cursor of the sampled single-bit response 1 UI after the cursor. "
+      "Grade: 4 settings present; per corner, code 0 <= %.1f dB, code 3 >= %.0f dB, D non-decreasing in the code." % (R5_LOW_TOL_DB, R5_HIGH_DB))
+    w("")
+    w("| code (slices) | min D (corner) | max D (corner) | steady swing, min..max (mVppd) | A_tr, min..max (mV) | r, min..max |")
+    w("|---|---|---|---|---|---|")
+    for k in CODES:
+        lo, hi = minmax([(c, r5[c]["codes"][k]["D"]) for c in ids])
+        sw = [r5[c]["codes"][k]["swing"] * 1e3 for c in ids]
+        at = [r5[c]["codes"][k]["a_tr"] * 1e3 for c in ids]
+        rr = [r5[c]["codes"][k]["r"] for c in ids]
+        w("| %d | %s (%s) | %s (%s) | %s..%s | %s..%s | %s..%s |" % (
+            k, fmt(lo[1]), lo[0], fmt(hi[1]), hi[0], fmt(min(sw), "{:.1f}"), fmt(max(sw), "{:.1f}"),
+            fmt(min(at), "{:.1f}"), fmt(max(at), "{:.1f}"), fmt(min(rr), "{:.3f}"), fmt(max(rr), "{:.3f}")))
+    w("")
+    dsteps = [s for c in ids for s in r5[c]["steps"]]
+    if dsteps:
+        w("Step sizes (D[k+1] - D[k]): min %s dB, max %s dB over the grid; smallest step in any corner %s dB (4 settings = 3 steps)."
+          % (fmt(min(dsteps)), fmt(max(dsteps)), fmt(min(min(r5[c]["steps"]) for c in ids))))
+    ok5 = [c for c in ids if not r5[c]["reasons"]]
+    w("")
+    w("R5 verdict: **%d of %d corners** meet the grade; %d do not." % (len(ok5), n, n - len(ok5)))
+    w("")
+    w("| corner | D c0 | D c1 | D c2 | D c3 | swing c0 / c3 (mVppd) | grade |")
+    w("|---|---|---|---|---|---|---|")
+    for c in ids:
+        rows = r5[c]["codes"]
+        w("| %s | %s | %s | %s | %s | %.1f / %.1f | %s |" % (
+            c, fmt(rows[0]["D"]), fmt(rows[1]["D"]), fmt(rows[2]["D"]), fmt(rows[3]["D"]),
+            rows[0]["swing"] * 1e3, rows[3]["swing"] * 1e3, "ok" if not r5[c]["reasons"] else "; ".join(r5[c]["reasons"])))
+    w("")
+    w("Missed R5 corners, plainly: %s." % (", ".join("%s (%s)" % (c, "; ".join(r5[c]["reasons"])) for c in ids if r5[c]["reasons"])
+                                          or "none"))
+    w("")
+    w("R4 interplay, stated not graded: enabling slices leaves the transition-bit amplitude nearly fixed and lowers the "
+      "steady-state swing (the table above); at the FFE-off worst corner the swing is already below the proposed R4 "
+      "fallback (#286), and every FFE code lowers it further.")
+    w("")
+
+    # ---- combined
+    w("## Combined TX FFE -> CH-A -> CTLE single-bit response")
+    w("")
+    w("**Simulated (behavioural composition over transistor-level records), never measured.** Per corner, all 32 setting "
+      "pairs (4 FFE x 8 CTLE):")
+    w("")
+    w("- TX: the sampled single-bit response of this record's `f4_ffe_pulse_*` reports (32 samples per UI, -1..+5 UI), "
+      "baseline-subtracted and taken as linear (superposition); the driver's pattern dependence enters only through the "
+      "isolated pulse.")
+    w("- Channel: CH-A of `spec/channel/channel_model.py` (R14, DR-004): IL = 1.2 sqrt(f) + 1.5 f dB, **pure 1.0 ns delay, "
+      "no dispersion, no reflections** -- an analytic model, fitted to no transistor-level record by design.")
+    w("- CTLE: the **measured small-signal complex response** of this record's `f4_ctle_ac_dense` report at 23 frequencies "
+      "from 10 MHz to 15 GHz (real and imaginary parts of `dif`), linearly interpolated between them, DC point real, held "
+      "flat above 15 GHz. No phase or delay assumption beyond that interpolation; the pulse is re-centred on its peak and "
+      "the cursors are read on a 1/32 UI grid.")
+    w("")
+    w("Rule for the setting pair: **least residual ISI per corner**, ISI = sum of |cursor| over +-12 UI excluding the "
+      "main cursor, divided by the main cursor (worst-case figure). Ties: fewest slices, then lowest CTLE code. `isi` "
+      "columns: `none` = FFE 0 + CTLE 0; `ctle` = best CTLE code with FFE off; `ffe` = best FFE code with CTLE 0. "
+      "pre / post = largest |cursor| before / after the main one. No spec row sets an ISI limit; nothing here is graded.")
+    w("")
+    w("| corner | pair FFE/CTLE | main cursor (mV) | pre | post | ISI chosen | ISI none | ISI ctle only | ISI ffe only |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    for c in ids:
+        cb = comb[c]
+        cur = cb["cursors"]
+        w("| %s | %d / %d | %.1f | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f |" % (
+            c, cb["best"][0], cb["best"][1], cb["cursor_v"] * 1e3, max(abs(x) for x in cur[:KCUR]),
+            max(abs(x) for x in cur[KCUR + 1:]), cb["isi"], cb["isi_no_eq"], cb["isi_ctle_only"], cb["isi_ffe_only"]))
+    w("")
+    w("Cursors of the chosen pair (normalised to the main cursor), -3..+6 UI:")
+    w("")
+    w("| corner | -3 | -2 | -1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 |")
+    w("|---|---|---|---|---|---|---|---|---|---|---|")
+    for c in ids:
+        cur = comb[c]["cursors"]
+        cells = [cur[KCUR + i] for i in range(-3, 7)]
+        w("| %s | %s |" % (c, " | ".join("%.3f" % x for x in cells)))
+    w("")
+    w("ISI grid of one corner (rows FFE code, columns CTLE code): %s." % (ids[len(ids) // 2] if ids else "n/a"))
+    w("")
+    w("| FFE \\ CTLE | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    if ids:
+        for a in CODES:
+            w("| %d | %s |" % (a, " | ".join("%.3f" % x for x in comb[ids[len(ids) // 2]]["isi_grid"][a])))
+    w("")
+    w("Per-corner numbers, the full cursor sets and the ISI grid of every corner are in `grade.json`.")
+    w("")
+    w("## Limits missed")
+    w("")
+    w("- R10: %d of %d corners miss the grade (listed above). The row is not relaxed; any re-sizing is proposed in its own issue." % (n - len(ok10), n))
+    w("- R5: %d of %d corners miss the grade (listed above). The row is not relaxed; any re-sizing is proposed in its own issue." % (n - len(ok5), n))
+    w("- Neither run is PVT-full (see the corner set above).")
+    w("")
+    w("## Not simulated")
+    w("")
+    w("- The `ffe_en` CMOS cell loaded by the `vbp` tail bases (`tx_mos_ffe_en` covers its unloaded bias only).")
+    w("- Bondwire, package, pad-to-pad coupling and a channel with reflections or dispersion; a fitted sampler, offset or "
+      "noise (no Monte Carlo record exists, DR-002).")
+    w("- Resistor corners on the CTLE, MOS corners anywhere in these decks, mismatch.")
+    w("- Post-layout parasitics: every deck is a schematic bench.")
+    w("")
+    return "\n".join(L)
+
+
+if __name__ == "__main__":
+    text = main()
+    (out / "record.md").write_text(text)
