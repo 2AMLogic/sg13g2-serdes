@@ -9,9 +9,8 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 13,
+  "t1_met_count": 14,
   "unmet_reason_counts": {
-    "check_failed": 1,
     "no_evidence": 8
   },
   "source_doc": "manifests/design-evidence-tiers.md",
@@ -1046,19 +1045,19 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+        "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 2,
           "path": {
-            "path": "layout/analog/top/records/2026-12-11-t120604-6820176/serdes_analog_top.gds",
+            "path": "layout/analog/top/records/2026-12-25-t101217-edb8d3a/serdes_analog_top.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+          "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-          "source": "layout/analog/top/records/2026-12-11-t120604-6820176/serdes_analog_top.gds",
+          "source": "layout/analog/top/records/2026-12-25-t101217-edb8d3a/serdes_analog_top.gds",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": null,
@@ -1114,82 +1113,75 @@
       "partition_boundary": "design/tx and design/rx CML cells (HBT CML from the serial pad down to the 625 MHz word boundary, including the CML-to-CMOS level converter design/rx/lvl_cml2cmos and its TX counterpart); the pads and ESD",
       "text": "latest `klt drc` JSON report: `status: clean`, fresh, with the deck identified (content hash). Known deck coverage gaps (rule-free layers, skipped rules) must be enumerated in the claim, not hidden behind \"clean\" \u2014 a clean verdict from a deck with undisclosed holes is a false claim. The report already states its own gaps, so the disclosure is those fields quoted from the cited envelope's `coverage` block (`docs/cli/drc.md`), not prose written from memory: `coverage.layers_in_stream_without_rules` (layers drawn in this stream that the deck has no rule for), `coverage.rules_skipped` (rules the deck carries but this run did not evaluate), and `coverage.deck_scope` (which chapters of the foundry DRM the deck transcribes at all). A claim that leaves a non-empty `layers_in_stream_without_rules` or `rules_skipped` unstated, or that never states the `deck_scope` its \"clean\" was measured inside, has not satisfied this item however clean the `status` is. **This disclosure is claimant-enforced, not tool-enforced**: `klt signoff` grades item 3 on `status: \"clean\"` alone \u2014 a deck with rule-free drawn layers or skipped rules grades `met` exactly like a fully-covering one. Since #2002 it does *report* all three fields (item 3's citation carries a `coverage` block quoting them verbatim, `docs/cli/signoff.md` \u2192 \"DRC coverage is reported, not graded\"), so a reviewer no longer has to re-open the DRC envelope to find them \u2014 but reporting is not enforcing: nothing compares them against what the claim actually disclosed, so a `met` verdict from `klt signoff` is still not evidence that the gaps were disclosed. A reviewer must read the reported `coverage` against the claim themselves. **Opt-in exception (#5789)**: a manifest that sets `require_coverage_disclosure: true` and enumerates its gaps on item 3's evidence entry (`coverage_disclosed`) has the comparison graded \u2014 a declaration that is not set-equal to the reported coverage renders the item `unmet` / `coverage_undisclosed`. The default remains claimant-enforced; the tool-enforced form is something a project opts into per manifest. **Disclosed exception for unmodified foundry cells** (operator ruling 2026-10-28): DRC violations inside an unmodified foundry-library cell (a stock I/O pad, a foundry SRAM macro) do not block `met`, provided all three of these hold: (1) the same violations \u2014 same rules, same counts \u2014 reproduce when the unmodified PDK cell is checked alone, with none of the block's own geometry; (2) the exception is pinned to the stock cell by content hash and names its rules and counts, and lapses if the cell or the counts change; (3) the T1 claim lists every such exception, and says nothing about the internals of those cells. `klt signoff` grades this from a `foundry_cell_exceptions` list on the item 3 evidence entry (`docs/cli/signoff.md` \u2192 \"Foundry-cell DRC exceptions\") and lists each applied exception in item 3's citation. A report capped by `--max-violations` (`violations_truncated: true`) cannot carry the exception: only its first N violations are serialized, so the dropped ones cannot be checked against the excepted cells, and the item stays `unmet` (`violations_truncated`) until an uncapped report is cited.",
       "notes": [],
-      "status": "unmet",
-      "reason": "check_failed",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null,
-      "detail": {
-        "critical_metric_blockers": [
-          {
-            "metric": "drc__error__count",
-            "value": 13,
-            "higher_is_better": false
-          }
-        ],
-        "cited_evidence": {
-          "file": "layout/analog/top/records/2026-12-11-t120604-6820176/drc.json",
-          "command": null,
-          "kind": "drc",
-          "check_status": "violations",
-          "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
-          "input_verified": true,
-          "exit_status": 0,
-          "coverage": {
-            "layers_in_stream_without_rules": [
-              "7/21",
-              "8/1",
-              "8/2",
-              "9/0",
-              "10/1",
-              "10/2",
-              "24/0",
-              "26/0",
-              "28/0",
-              "30/1",
-              "33/0",
-              "41/0",
-              "51/0",
-              "63/0",
-              "67/1",
-              "67/25",
-              "99/30",
-              "99/31",
-              "111/0",
-              "126/1",
-              "128/0",
-              "129/0"
-            ],
-            "rules_skipped": [],
-            "deck_scope": [
-              "Act",
-              "Cnt",
-              "Gat",
-              "M1",
-              "M2",
-              "M3",
-              "M4",
-              "M5",
-              "MIM",
-              "NW",
-              "TM1",
-              "TM2",
-              "TV1",
-              "TV2",
-              "V1",
-              "V2",
-              "V3",
-              "V4",
-              "pSD"
-            ]
-          },
-          "deck_drift": {
-            "state": "stale",
-            "cited_deck_content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
-            "running_deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
-            "cited_klt_version": "0.9.0"
-          }
+      "citation": {
+        "file": "layout/analog/top/records/2026-12-25-t101217-edb8d3a/drc.json",
+        "command": null,
+        "kind": "drc",
+        "check_status": "clean",
+        "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
+        "input_verified": true,
+        "exit_status": 0,
+        "coverage": {
+          "layers_in_stream_without_rules": [
+            "8/1",
+            "8/2",
+            "9/0",
+            "10/1",
+            "10/2",
+            "24/0",
+            "26/0",
+            "28/0",
+            "30/1",
+            "33/0",
+            "41/0",
+            "51/0",
+            "67/1",
+            "67/25",
+            "99/30",
+            "99/31",
+            "111/0",
+            "126/1",
+            "128/0",
+            "129/0"
+          ],
+          "rules_skipped": [],
+          "deck_scope": [
+            "Act",
+            "Cnt",
+            "Cont upper-landing containment (curated)",
+            "Gat",
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M5",
+            "MIM",
+            "NW",
+            "Offgrid",
+            "TM1",
+            "TM2",
+            "TV1",
+            "TV2",
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "Via1 upper-landing containment (curated)",
+            "Via2 upper-landing containment (curated)",
+            "Via3 upper-landing containment (curated)",
+            "Via4 upper-landing containment (curated)",
+            "pSD"
+          ]
         },
-        "content_hash_pin": "verified"
+        "deck_drift": {
+          "state": "stale",
+          "cited_deck_content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
+          "running_deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+          "cited_klt_version": "0.10.0"
+        }
       }
     },
     {
@@ -1284,7 +1276,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+        "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
         "input_verified": true,
         "exit_status": 0,
         "engine": "klayout-runset",
@@ -1726,11 +1718,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/erc.report.json",
+        "file": "layout/analog/top/erc-records/2026-12-25-t101329-edb8d3a/erc.report.json",
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+        "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
         "input_verified": true,
         "exit_status": 0,
         "deck_drift": {
@@ -1741,11 +1733,11 @@
         },
         "parts": [
           {
-            "file": "layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/erc.report.json",
+            "file": "layout/analog/top/erc-records/2026-12-25-t101329-edb8d3a/erc.report.json",
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+            "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
             "input_verified": true,
             "exit_status": 0,
             "deck_drift": {
@@ -1760,7 +1752,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d",
+            "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
             "input_verified": true,
             "exit_status": 0,
             "engine": "klayout-runset",

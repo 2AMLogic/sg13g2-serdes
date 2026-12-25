@@ -431,3 +431,21 @@ passing production reference still changes the verdict to `mismatch` (exit 3)
 at 0.10.9. The layout retains 81 HBTs; the reference drops to 80 and its
 source census from 56 to 55. The replay block above reads the pin from
 `layout/toolchain.json` and runs unchanged.
+
+## Erratum (2026-12-25, #456) — new routed top
+
+The request now names
+`../records/2026-12-25-t101217-edb8d3a/serdes_analog_top.gds`. This supersedes
+the GDS and request hashes of the preceding paragraphs, which stay as written.
+The reference and the foundry runset are unchanged. At klt 0.10.9 the strict
+comparison reports **match** (259/259 devices, 177/177 nets, 37/37 pins);
+`klt lvs --check` and `--check --rerun` return 0. Removing only `QQref` from the
+reference gives `mismatch` (exit 3), 81 layout against 80 reference HBTs.
+
+| Input | SHA-256 |
+| --- | --- |
+| Routed GDS | `c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6` |
+| Strict request | `f9cc99ce619be422ee9d207611eb20a978b5001338a4b0f10f10296bf09e854b` |
+
+[Production report](../../../../manifests/evidence/item4.analog.json) ·
+[Assembly record](../records/2026-12-25-t101217-edb8d3a/record.md)
