@@ -366,7 +366,7 @@ Since #425 the pin is klayout-tools 0.10.0, whose curated deck is a third revisi
 | Partition | Report | status | violations |
 |---|---|---|---|
 | digital | `layout/digital/records/2026-12-24-t060842-d30eb10/drc.json` (0.10.0 deck) | `clean` | 0 |
-| analog | [2026-12-11-t120604-6820176/drc.json](analog/top/records/2026-12-11-t120604-6820176/drc.json) | `violations` | 13 (8 `topmetal1.width.1`, 4 `metal2.space.1`, 1 `metal3.space.1`) |
+| analog | [2026-12-25-t121015-68a3579b/drc.json](analog/top/records/2026-12-25-t121015-68a3579b/drc.json) (0.10.0 deck) | `violations` | 21 (8 `topmetal1.width.1`, 8 `cont.ongrid.1`, 4 `metal2.space.1`, 1 `metal3.space.1`) |
 | analog (superseded, placed-only top) | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
 
 The table is partition-level only (the digital and analog-top GDS): per-cell reports sit in their own records, e.g. the `pad_esd` and `rx_term_pad` DRC reports in `layout/analog/pads/records/2026-11-12-fc8a7fa/`, summarised in the `analog/pads/` entry above.
@@ -391,6 +391,6 @@ The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) w
 - `coverage.deck_scope`: `["Act", "Cnt", "Cont upper-landing containment (curated)", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "Offgrid", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "Via1 upper-landing containment (curated)", "Via2 upper-landing containment (curated)", "Via3 upper-landing containment (curated)", "Via4 upper-landing containment (curated)", "pSD"]`
 
 **analog**
-- `coverage.layers_in_stream_without_rules`: `["7/21", "8/1", "8/2", "9/0", "10/1", "10/2", "24/0", "26/0", "28/0", "30/1", "33/0", "41/0", "51/0", "63/0", "67/1", "67/25", "99/30", "99/31", "111/0", "126/1", "128/0", "129/0"]`
+- `coverage.layers_in_stream_without_rules`: `["8/1", "8/2", "9/0", "10/1", "10/2", "24/0", "26/0", "28/0", "30/1", "33/0", "41/0", "51/0", "67/1", "67/25", "99/30", "99/31", "111/0", "126/1", "128/0", "129/0"]`
 - `coverage.rules_skipped`: `[]`
-- `coverage.deck_scope`: `["Act", "Cnt", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "pSD"]`
+- `coverage.deck_scope`: `["Act", "Cnt", "Cont upper-landing containment (curated)", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "Offgrid", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "Via1 upper-landing containment (curated)", "Via2 upper-landing containment (curated)", "Via3 upper-landing containment (curated)", "Via4 upper-landing containment (curated)", "pSD"]`

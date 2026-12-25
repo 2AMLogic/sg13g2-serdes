@@ -131,3 +131,25 @@ The lowest corrected drive in the low-drive record is 0.170 Vpp per input at
 `sf_typ`. Coverage down to 0.100 Vpp and the remaining PVT points belong to
 #338. The decks include the capacitor model's plate resistance. The bypass
 loop's 0.2 µm metal3 routing resistance and inductance remain unextracted.
+
+## Note 2026-12-25: catalog-tier scope of the mux bypass (PR #426)
+
+This decision record's claim for the mux load-return bypass is **catalog tier**
+only. It is not a claim of competitive or full-PVT operation of the TX mux.
+This note applies the operator's rulings of 2026-12-19 and 2026-12-25 on
+PR #426. It changes no limit: R3 stays at 1.320 V and the clock-swing bound of
+DR-015 stays at 0.4 Vpp per input.
+
+Within that tier, the claim is the sampled collector-ceiling correction and its
+paired regression comparison, as recorded in the 2026-12-15 note.
+
+Both switching failures are **open**:
+
+| Failing corner (0.4 Vpp per input) | Baseline | With bypass | State |
+|---|---|---|---|
+| `ss_wcs`, 1.08 V, −40 °C | misses ±30 mV | misses ±30 mV | open under #336 and #338 |
+| `ss_wcs`, 1.08 V, 27 °C | misses ±30 mV | misses ±30 mV | open under #336 and #338 |
+
+#336 owns the switching failure and any squarer or tail change. #338 owns the
+remaining drive and PVT range of the corrected mux, which includes these two
+corners. Neither failure is waived, and R20 closure remains open.

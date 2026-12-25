@@ -463,3 +463,16 @@ The production reader returns `null` for `device_census.reference_source`
 on the three-terminal ESD cards. Analog item 4 therefore grades
 `unmet/runset_unrecognised_device`, with 11 of 22 T1 items met.
 [Production signoff record](../../../../manifests/sg13g2-serdes.signoff.json)
+
+## Erratum (2026-12-25, PR #426) — merged assembly with the TX bypass
+
+The two sections above describe different assemblies: the December 16 one with
+the `Cvlm` bypass, and the December 22 one without it. PR #426 merges both.
+The [December 25 assembly](../records/2026-12-25-t121015-68a3579b/record.md)
+(GDS sha256 `e80eb0176698577922e4faaaa5c8c8948ced3a4ddb2bf3ed1566a5c4ce86eea8`,
+reference sha256
+`1d1f21fa94573edf9dd5b61c9e03d64c460600d7ab897d261ff161068a3fb7bf`) matches at
+`klayout-tools==0.10.9`: 261 devices, 177 nets, 37 pins, zero errors. Removing
+`CCvlm` from the reference gives `mismatch` with five errors. The
+[production report](../../../../manifests/evidence/item4.analog.json) now
+describes this assembly.

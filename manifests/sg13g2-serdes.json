@@ -4,7 +4,7 @@
   "evidence": {
     "1": {
       "file": "manifests/evidence/item1.json",
-      "content_hash": "sha256:e6c2ed9ad8a316e11155cad5fe93dcc012e048b9a28576a0f9c3d9f6a46da955"
+      "content_hash": "sha256:0bd57434555b6d5dcdb7a4fe93e8d7102e54f8baa5d66eb018725c1e42d8a377"
     },
     "9": {
       "file": "manifests/evidence/item9.json",
@@ -20,15 +20,15 @@
     },
     "2.analog": {
       "file": "manifests/evidence/item2.analog-top.json",
-      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+      "content_hash": "sha256:e80eb0176698577922e4faaaa5c8c8948ced3a4ddb2bf3ed1566a5c4ce86eea8"
     },
     "3.digital": {
       "file": "layout/digital/records/2026-12-24-t060842-d30eb10/drc.json",
       "content_hash": "sha256:0b08ef4c57ee519337980368a2b94ecbe8dc0d3340493e98aa852e7d1cb20407"
     },
     "3.analog": {
-      "file": "layout/analog/top/records/2026-12-11-t120604-6820176/drc.json",
-      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+      "file": "layout/analog/top/records/2026-12-25-t121015-68a3579b/drc.json",
+      "content_hash": "sha256:e80eb0176698577922e4faaaa5c8c8948ced3a4ddb2bf3ed1566a5c4ce86eea8"
     },
     "4.digital": {
       "file": "manifests/evidence/item4.json",
@@ -36,7 +36,7 @@
     },
     "4.analog": {
       "file": "manifests/evidence/item4.analog.json",
-      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+      "content_hash": "sha256:e80eb0176698577922e4faaaa5c8c8948ced3a4ddb2bf3ed1566a5c4ce86eea8"
     },
     "11.digital": [
       {
@@ -54,12 +54,12 @@
     ],
     "11.analog": [
       {
-        "file": "layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/erc.report.json",
-        "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+        "file": "layout/analog/top/erc-records/2026-12-25-t121046-68a3579/erc.report.json",
+        "content_hash": "sha256:e80eb0176698577922e4faaaa5c8c8948ced3a4ddb2bf3ed1566a5c4ce86eea8"
       },
       {
         "file": "manifests/evidence/item4.analog.json",
-        "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+        "content_hash": "sha256:e80eb0176698577922e4faaaa5c8c8948ced3a4ddb2bf3ed1566a5c4ce86eea8"
       }
     ]
   },
