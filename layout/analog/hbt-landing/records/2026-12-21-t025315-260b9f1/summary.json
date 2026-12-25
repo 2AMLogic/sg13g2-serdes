@@ -1,0 +1,251 @@
+{
+ "probe": "npn13G2 terminal landing, one block Nx=1, legs C/E/B -> resistors on metal2",
+ "modes": {
+  "plain": {
+   "legs": [
+    {
+     "net": "n_C",
+     "from": [
+      "Q",
+      "Q1_C"
+     ],
+     "to": [
+      "RC",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "this leg's drawn 0.2um metal comes within 0.15um of block 'Q''s own drawn geometry on layer (10, 0) -- closer than the resolved deck's own 'metal2.space.1' minimum same-layer spacing rule (no overlap, so no short, but a real `klt drc` violation on the composed layout, issue #1904). The approach threads a gap in that block's own drawn metal too narrow for this route: reach the net at a port that is"
+    },
+    {
+     "net": "n_C",
+     "from": [
+      "Q",
+      "Q1_C"
+     ],
+     "to": [
+      "RC",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "this leg's drawn 0.2um metal comes within 0.15um of block 'Q''s own drawn geometry on layer (10, 0) -- closer than the resolved deck's own 'metal2.space.1' minimum same-layer spacing rule (no overlap, so no short, but a real `klt drc` violation on the composed layout, issue #1904). The approach threads a gap in that block's own drawn metal too narrow for this route: reach the net at a port that is"
+    },
+    {
+     "net": "n_E",
+     "from": [
+      "Q",
+      "Q1_E"
+     ],
+     "to": [
+      "RE",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "draws a via cut on layer (19, 0) at (3.35, 3.325) that comes within 0.018um of block 'Q''s own via cuts on that layer -- closer than the resolved deck's own 'via1.space.1' minimum same-layer spacing rule (no overlap, but a real `klt drc` violation on the composed layout, issue #5398: the pin sits inside a cell that already draws its own via array). Reach the net at a port outside that array, or ro"
+    },
+    {
+     "net": "n_E",
+     "from": [
+      "Q",
+      "Q1_E"
+     ],
+     "to": [
+      "RE",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "draws a via cut on layer (19, 0) at (3.35, 3.325) that comes within 0.018um of block 'Q''s own via cuts on that layer -- closer than the resolved deck's own 'via1.space.1' minimum same-layer spacing rule (no overlap, but a real `klt drc` violation on the composed layout, issue #5398: the pin sits inside a cell that already draws its own via array). Reach the net at a port outside that array, or ro"
+    },
+    {
+     "net": "n_B",
+     "from": [
+      "Q",
+      "Q1_B"
+     ],
+     "to": [
+      "RB",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "this leg's drawn 0.2um metal comes within 0.055um of block 'Q''s own drawn geometry on layer (10, 0) -- closer than the resolved deck's own 'metal2.space.1' minimum same-layer spacing rule (no overlap, so no short, but a real `klt drc` violation on the composed layout, issue #1904). The approach threads a gap in that block's own drawn metal too narrow for this route: reach the net at a port that i"
+    },
+    {
+     "net": "n_B",
+     "from": [
+      "Q",
+      "Q1_B"
+     ],
+     "to": [
+      "RB",
+      "R0_A"
+     ],
+     "routed": false,
+     "reason": "this leg's drawn 0.2um metal comes within 0.145um of block 'Q''s own drawn geometry on layer (10, 0) -- closer than the resolved deck's own 'metal2.space.1' minimum same-layer spacing rule (no overlap, so no short, but a real `klt drc` violation on the composed layout, issue #1904). The approach threads a gap in that block's own drawn metal too narrow for this route: reach the net at a port that i"
+    }
+   ],
+   "unrouted_nets": [
+    "n_C",
+    "n_E",
+    "n_B"
+   ],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "by_rule_and_source_cell": {}
+   },
+   "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klayout_version": "0.30.14",
+    "klayout_version_mismatch": true
+   },
+   "deck_content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
+   "layout_content_hash": "sha256:a23d571d2074a8ed2b4e300240635689f7bdb3975490e0a0c13368c8c5fc5e0d"
+  },
+  "stubs": {
+   "legs": [
+    {
+     "net": "n_C",
+     "from": [
+      "Q",
+      "C_X"
+     ],
+     "to": [
+      "RC",
+      "R0_A"
+     ],
+     "routed": true,
+     "reason": null
+    },
+    {
+     "net": "n_E",
+     "from": [
+      "Q",
+      "E_M2"
+     ],
+     "to": [
+      "RE",
+      "R0_A"
+     ],
+     "routed": true,
+     "reason": null
+    },
+    {
+     "net": "n_B",
+     "from": [
+      "Q",
+      "B_X"
+     ],
+     "to": [
+      "RB",
+      "R0_A"
+     ],
+     "routed": true,
+     "reason": null
+    }
+   ],
+   "unrouted_nets": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "by_rule_and_source_cell": {}
+   },
+   "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klayout_version": "0.30.14",
+    "klayout_version_mismatch": true
+   },
+   "deck_content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
+   "layout_content_hash": "sha256:82971fac7064ddee58047ff2431159f21db5ff9ca6231f40123df25e0667a3c2"
+  }
+ },
+ "block_geometry_um": {
+  "Metal1": {
+   "count": 3,
+   "boxes_um": [
+    [
+     2.375,
+     2.07,
+     4.325,
+     2.31
+    ],
+    [
+     3.0,
+     2.545,
+     3.7,
+     4.1
+    ],
+    [
+     2.425,
+     4.34,
+     4.275,
+     4.58
+    ]
+   ]
+  },
+  "Metal2": {
+   "count": 1,
+   "boxes_um": [
+    [
+     2.425,
+     2.545,
+     4.275,
+     4.1
+    ]
+   ]
+  },
+  "Via1": {
+   "count": 8,
+   "boxes_um": [
+    [
+     3.05,
+     2.61,
+     3.24,
+     2.8
+    ],
+    [
+     3.46,
+     2.61,
+     3.65,
+     2.8
+    ],
+    [
+     3.05,
+     3.02,
+     3.24,
+     3.21
+    ],
+    [
+     3.46,
+     3.02,
+     3.65,
+     3.21
+    ],
+    [
+     3.05,
+     3.43,
+     3.24,
+     3.62
+    ],
+    [
+     3.46,
+     3.43,
+     3.65,
+     3.62
+    ],
+    [
+     3.05,
+     3.84,
+     3.24,
+     4.03
+    ],
+    [
+     3.46,
+     3.84,
+     3.65,
+     4.03
+    ]
+   ]
+  }
+ }
+}

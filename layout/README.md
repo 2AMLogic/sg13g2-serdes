@@ -36,10 +36,18 @@
     the newest place-and-route record into a new dated, append-only
     `erc-records/<date>-t<HHMMSS>-<sha>/`, with the spec copy it graded
     committed beside the report (the document `klt signoff` re-reads).
-    `scripts/check-erc-fresh.sh` is the `klt erc --check` freshness gate
-    (exit 3 = a newer place-and-route record or drifted inputs). Neither needs
+    `erc/analog.erc.json` is the analog counterpart (`11.analog`, #29):
+    `scripts/erc-regen.sh analog` runs the same flags against the GDS
+    `layout/analog/top/lvs/top.request.json` names, so the ERC and LVS halves
+    of the item grade one layout, into `layout/analog/top/erc-records/`. It
+    resolves the supplies through the child cells' `Metal*.label` pins as well
+    as the top's `Metal5.text` ports, and declares the PDK's own well-tie
+    form, which covers both the generated `nSD`-marked straps and the foundry
+    ESD diode tubs.
+    `scripts/check-erc-fresh.sh [digital|analog]` is the `klt erc --check`
+    freshness gate (exit 3 = a newer layout or drifted inputs). Neither needs
     the PDK or `openroad`; the PDK-free hash axes are mirrored in
-    `scripts/check-ci.sh`'s `fresh` mode. Analog supply ERC stays on #29.
+    `scripts/check-ci.sh`'s `fresh` mode.
 - `analog/rx/` — RX core analog cells (`ctle`, `latch_cml`, `clk_buf_quad`,
   `lvl_cml2cmos`), T1 item 2, Analog column (#112, part of #24).
   `gen_rx_cells.py` reads `design/rx/netlists/rx_top.spice`, builds each device
@@ -91,17 +99,25 @@
     coordinates and attribution:
     [2026-12-11 record erratum](analog/pads/records/2026-12-11-t024451-9d0c761/record.md#erratum-2026-12-11-369-contongrid1-under-the-092-curated-deck);
     the 0.10.0 reading: [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
+  - The newest record, [`2026-12-25-t100935-a1e244f`](analog/pads/records/2026-12-25-t100935-a1e244f/record.md)
+    (#456), generated at 0.10.0, is `clean` on both cells under that deck and
+    is the one the routed top now selects.
   - LVS **not run** (#27).
 - `analog/top/` — routed analog assembly `serdes_analog_top` (`tx_top`
   and `rx_top`, including their pad cells). `gen_analog_top.py` places one
   instance per SPICE call using the newest `tx`/`rx`/`pads` records and
   connects the core-to-pad nets on Metal4/Metal5. At the assembly level, only
-  `vdd` and `vss` are shared. TX and RX pad ports remain distinct.
+  `vdd` and `vss` are shared. TX and RX pad ports remain distinct. A landing
+  is rejected if it leaves a width or space violation in its own net's merged
+  metal (#456).
   `regen.sh` writes a dated, append-only record and checks the saved GDS
   against both SPICE hierarchies for opens and shorts. This is metal connectivity,
   not a DRC, LVS, extraction, capacitance or 5 GHz result. The `2.analog`
   attestation (`manifests/evidence/item2.analog-top.json`) is bound to the
-  newest record's stream.
+  newest record's stream. `lvs/` holds the strict foundry LVS comparison
+  (#128) and `erc-records/` the append-only `klt erc` supply records
+  (`11.analog`, #29); both are bound to the newest record's GDS by
+  `scripts/check-ci.sh fresh`.
 - `analog/tx/` — analog layout of the TX CML core cells (`bias`, `ffe_en`,
   `mux2to1_cml`, `predriver`, `driver_ffe`, `tx_lvl_cml2cmos`), T1 item 2,
   Analog column. `gen_tx_core.py` builds one GDS per subckt (cell name = subckt
@@ -147,11 +163,15 @@
   one planned metal2 leg per terminal (C, E, B), in two modes: `plain` (the
   block's own Metal1 ports) and `stubs` (generator-drawn Metal1 extensions on
   the C and B pads and a port on the emitter's own Metal2 bar). Outcome
-  (2026-12-05, `records/2026-12-05-f99fd49`): `plain` — the C and B legs are
-  rejected against the emitter's Metal2 bar (`metal2.space.1`) and the E leg
-  drops a via into the foundry cell's via array (8 `via1.space.1` markers);
-  `stubs` — all three legs drawn, `klt drc --deck sg13g2` `clean`. So
-  HBT-terminal nets are routable at the pin from an explicit plan (the
+  (2026-12-05, `records/2026-12-05-f99fd49`, klt 0.9.0): `plain` — the C and
+  B legs are rejected against the emitter's Metal2 bar (`metal2.space.1`) and
+  the E leg drops a via into the foundry cell's via array (8 `via1.space.1`
+  markers); `stubs` — all three legs drawn, `klt drc --deck sg13g2` `clean`.
+  At the pinned klt 0.10.0 (`records/2026-12-21-t025315-260b9f1`) the E leg is
+  rejected too (`via1.space.1` against the block's own via cuts, the
+  via-crowding check of upstream PR #5399), so `plain` draws nothing and is
+  `clean`; `stubs` is unchanged. So HBT-terminal nets are routable at the pin
+  from an explicit plan (the
   "HBT terminals" step of the recipe below). `regen.sh` re-runs both modes into
   a new dated, append-only `records/<date>-t<HHMMSS>-<sha>/`
   (`summary.json` digests the legs, the DRC verdicts and the provenance); it
@@ -266,13 +286,18 @@ The recipe for the next cell (what worked, in order):
    with gen-compose `orientation: mirror_y` (as `ffe_en` does) and the two
    gate pads face each other, one straight vertical
    (`layout_common.composed_pin` and `bbox_um` take the block's orientation).
-2. **HBT terminals** (`layout/analog/hbt-landing/records/2026-12-05-f99fd49`):
-   the `npn13G2` block's three ports are 0.16 um Metal1 pads in one column,
-   and the emitter's own Metal2 bar sits 0.24 um from the C pad and 0.235 um
-   from the B pad. At the pin a planned metal2 leg onto C or B is rejected
-   (`metal2.space.1` against the block's own geometry) and the leg onto E is
-   drawn as a via drop inside the foundry cell's via array (8 `via1.space.1`
-   markers). What works: before composition, extend the C and B pads with a
+2. **HBT terminals** (`layout/analog/hbt-landing/records/2026-12-05-f99fd49`,
+   klt 0.9.0; re-read at the pin in
+   `records/2026-12-21-t025315-260b9f1`): the `npn13G2` block's three ports
+   are 0.16 um Metal1 pads in one column, and the emitter's own Metal2 bar
+   sits 0.24 um from the C pad and 0.235 um from the B pad. A planned metal2
+   leg onto C or B is rejected at both klt versions (`metal2.space.1` against
+   the block's own geometry); the leg onto E was drawn at 0.9.0 as a via drop
+   inside the foundry cell's via array (8 `via1.space.1` markers) and is
+   rejected at the pinned 0.10.0 (`via1.space.1` against the block's own via
+   cuts, 18 nm away -- the via-crowding check of upstream PR #5399, verified
+   at the pin in `pin-records/2026-12-21-t025050-260b9f1`). What works:
+   before composition, extend the C and B pads with a
    Metal1 stub (0.40 um tall, so a 0.19 um via keeps its enclosure) to a port
    clear of the bar, and declare the emitter port on the bar's own Metal2;
    all three legs then draw and the deck is `clean`. For a cell, use
@@ -341,36 +366,36 @@ The recipe for the next cell (what worked, in order):
 
 `klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`) checked each partition's committed GDS using the curated deck with content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement. The deck's coverage has known gaps: it transcribes no pSD-enclosure rule (`pSD.c1`, `Cnt.g2`; 2AMLogic/klayout-tools#7640), which let every routed cell's body-tie strap fail the PDK's own deck while its per-cell report read `clean` (issue #359, "The foundry rule deck" above).
 
-Since #425 the pin is klayout-tools 0.10.0, whose curated deck is a third revision (`sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1`). Every report in this section and every committed per-cell `drc.json`/`drc.report.json` stays the 0.9.0-deck reading it records; none was re-graded in place. The 0.10.0 deck newly checks `cont.ongrid.1` and the `metal*.enclosing.{cont,via*}.1` upper-landing enclosures, and declares `pSD.c`, `pSD.c1`, `pSD.d`, `pSD.d1` as unchecked instead of omitting them (`Cnt.g2` is still not mentioned). Re-read under it, the committed TX and RX routed cells are `clean`; the historical `2026-12-11-t024451-9d0c761` `pad_esd` and `rx_term_pad` carry their #369 `cont.ongrid.1` markers (8 and 16), while the current `2026-12-11-t114105-f595801` `rx_term_pad` is `clean` (0) and its `pad_esd` still has 8; the routed analog top of `2026-12-11-t120604-6820176` keeps its 13 markers and gains the same 8 `pad_esd` `cont.ongrid.1` markers (21, 62 -> 68 rules checked), so item 3 analog stays `violations` either way. Readings, rule counts and the generator delta: [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
+Since #425 the pin is klayout-tools 0.10.0, whose curated deck is a third revision (`sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1`). Every report in this section and every committed per-cell `drc.json`/`drc.report.json` stays the 0.9.0-deck reading it records; none was re-graded in place. The exceptions are the current analog top report (#456) and the digital report of `2026-12-24-t060842-d30eb10`: issue #451 re-routed the partition, and its `drc.json` was run at the 0.10.0 pin, where the stream is `clean` under the six added rules as well. The 0.10.0 deck newly checks `cont.ongrid.1` and the `metal*.enclosing.{cont,via*}.1` upper-landing enclosures, and declares `pSD.c`, `pSD.c1`, `pSD.d`, `pSD.d1` as unchecked instead of omitting them (`Cnt.g2` is still not mentioned). Re-read under it, the committed TX and RX routed cells are `clean`; the historical `2026-12-11-t024451-9d0c761` `pad_esd` and `rx_term_pad` carry their #369 `cont.ongrid.1` markers (8 and 16), while the current `2026-12-11-t114105-f595801` `rx_term_pad` is `clean` (0) and its `pad_esd` still has 8; the routed analog top of `2026-12-11-t120604-6820176` keeps its 13 markers and gains the same 8 `pad_esd` `cont.ongrid.1` markers (21, 62 -> 68 rules checked), so item 3 analog stayed `violations` on that top either way; #456 replaced it (table below). Readings, rule counts and the generator delta: [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
 
 | Partition | Report | status | violations |
 |---|---|---|---|
-| digital | `layout/digital/records/2026-11-14-d19ba10/drc.json` | `clean` | 0 |
-| analog | [2026-12-11-t120604-6820176/drc.json](analog/top/records/2026-12-11-t120604-6820176/drc.json) | `violations` | 13 (8 `topmetal1.width.1`, 4 `metal2.space.1`, 1 `metal3.space.1`) |
+| digital | `layout/digital/records/2026-12-24-t060842-d30eb10/drc.json` (0.10.0 deck) | `clean` | 0 |
+| analog | [2026-12-25-t101217-edb8d3a/drc.json](analog/top/records/2026-12-25-t101217-edb8d3a/drc.json) (0.10.0 deck) | `clean` | 0 |
 | analog (superseded, placed-only top) | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
 
 The table is partition-level only (the digital and analog-top GDS): per-cell reports sit in their own records, e.g. the `pad_esd` and `rx_term_pad` DRC reports in `layout/analog/pads/records/2026-11-12-fc8a7fa/`, summarised in the `analog/pads/` entry above.
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog.** The manifest pins `3.analog` to the routed assembly `2026-12-11-t120604-6820176` (#404, #268). Its 13 DRC markers leave the item `unmet`. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
+**Analog.** The manifest pins `3.analog` to the routed assembly [`2026-12-25-t101217-edb8d3a`](analog/top/records/2026-12-25-t101217-edb8d3a/record.md) (#456): `clean`, 0 markers, no waiver, under the pinned deck. The record names the cause of each of the 21 markers the superseded `2026-12-11-t120604-6820176` top carried under this deck, and its negative controls. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).
-2. `gen-compose` routing dropped via1/metal1 stubs inside the `npn13G2` cell's own via array, 15 nm from existing vias (826 `metal1/metal2/via1.space.1` markers, attributed to the foundry cell as `source_cell`). The same cells unrouted, and a single HBT device alone, are clean. Gap filed at `2AMLogic/klayout-tools#5398`, which closed as completed 2026-11-12 via upstream PR #5399 — first released in `v0.9.2` and in this repo's pin since #425 (0.10.0). At 0.10.0 none of the current route plans triggers that rejection ([pin record](pin-records/2026-12-15-t184800-4d8b847/record.md)); #194 tracks its verification. The underlying routing gap remains open (`klayout-tools#1962`, as of 2026-11-15). This corrects the earlier "possible deck false positive" reading (`klayout-tools#5386`, closed with the cause unverified, measured 0 markers on bare foundry cells).
+2. `gen-compose` routing dropped via1/metal1 stubs inside the `npn13G2` cell's own via array, 15 nm from existing vias (826 `metal1/metal2/via1.space.1` markers, attributed to the foundry cell as `source_cell`). The same cells unrouted, and a single HBT device alone, are clean. Gap filed at `2AMLogic/klayout-tools#5398`, which closed as completed 2026-11-12 via upstream PR #5399 — first released in `v0.9.2` and in this repo's pin since #425 (0.10.0). At 0.10.0 none of the current route plans triggers that rejection ([pin record](pin-records/2026-12-15-t184800-4d8b847/record.md)). The rejection itself is verified at the pin (#194, [pin record](pin-records/2026-12-21-t025050-260b9f1/record.md)): on upstream #5399's minimal case, a 1 x 2 `npn13G2` block with `Q1_E`–`Q2_E` routed on metal2 and the same block GDS at both klt versions, klt 0.9.0 reports the net `routed` and the composed cell carries 16 `via1.space.1` markers from two drawn via1 drops inside the foundry via arrays, while klt 0.10.0 (tag `v0.10.0`, `9152898a2cde`, which contains fix commit `70b93f22`) lists the net in `unrouted_nets` with the `via1.space.1` via-cut reason and leaves the composed cell `clean`; this repository's own `plain` landing probe reads the same way at the pin ([re-run](analog/hbt-landing/records/2026-12-21-t025315-260b9f1/record.md)). The underlying routing gap remains open (`klayout-tools#1962`, as of 2026-11-15). This corrects the earlier "possible deck false positive" reading (`klayout-tools#5386`, closed with the cause unverified, measured 0 markers on bare foundry cells).
 
 **Negative control.** The [November placed-only record's control](analog/top/records/2026-11-12-0193777/drc-negative-control.json) ran the same deck on the preceding analog top. It detected all 830 violations (`gatpoly.space.1`, `metal1.space.1`, `metal2.space.1`, `via1.space.1`).
 
-**KLayout version.** The digital report used 0.30.13 and the current analog report used 0.30.14. Both record `klayout_version_mismatch: true`. Per the `klayout-tools` docs (PR 5395), engine-dependent report details such as `rules_skipped` and category counts can differ from those of the tested version.
+**KLayout version.** The current digital and analog reports both used 0.30.14 (the digital reports up to 2026-11-21 used 0.30.13). Both record `klayout_version_mismatch: true`. Per the `klayout-tools` docs (PR 5395), engine-dependent report details such as `rules_skipped` and category counts can differ from those of the tested version.
 
 ### Coverage, quoted verbatim from each report
 
 **digital**
-- `coverage.layers_in_stream_without_rules`: `["8/2", "8/25", "30/2", "30/25", "63/0", "99/31", "134/2", "134/25", "189/4"]`
+- `coverage.layers_in_stream_without_rules`: `["8/2", "8/25", "30/2", "30/25", "99/31", "134/2", "134/25", "189/4"]`
 - `coverage.rules_skipped`: `["metal5.enclosing.mim.1", "mim.enclosing.topvia1.1", "nwell.enclosing.nactiv.1", "nwell.enclosing.nactiv.dig.1", "nwell.enclosing.nactiv.hv.1", "nwell.space.nactiv.1", "nwell.space.nactiv.dig.1", "nwell.space.nactiv.hv.1"]`
-- `coverage.deck_scope`: `["Act", "Cnt", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "pSD"]`
+- `coverage.deck_scope`: `["Act", "Cnt", "Cont upper-landing containment (curated)", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "Offgrid", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "Via1 upper-landing containment (curated)", "Via2 upper-landing containment (curated)", "Via3 upper-landing containment (curated)", "Via4 upper-landing containment (curated)", "pSD"]`
 
 **analog**
-- `coverage.layers_in_stream_without_rules`: `["7/21", "8/1", "8/2", "9/0", "10/1", "10/2", "24/0", "26/0", "28/0", "30/1", "33/0", "41/0", "51/0", "63/0", "67/1", "67/25", "99/30", "99/31", "111/0", "126/1", "128/0", "129/0"]`
+- `coverage.layers_in_stream_without_rules`: `["8/1", "8/2", "9/0", "10/1", "10/2", "24/0", "26/0", "28/0", "30/1", "33/0", "41/0", "51/0", "67/1", "67/25", "99/30", "99/31", "111/0", "126/1", "128/0", "129/0"]`
 - `coverage.rules_skipped`: `[]`
-- `coverage.deck_scope`: `["Act", "Cnt", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "pSD"]`
+- `coverage.deck_scope`: `["Act", "Cnt", "Cont upper-landing containment (curated)", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "Offgrid", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "Via1 upper-landing containment (curated)", "Via2 upper-landing containment (curated)", "Via3 upper-landing containment (curated)", "Via4 upper-landing containment (curated)", "pSD"]`

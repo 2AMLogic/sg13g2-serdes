@@ -83,6 +83,7 @@ for f in layers_in_stream_without_rules rules_skipped deck_scope; do
   readme_case "$f" 'l + "\n" + l' "README $f duplicated"
   readme_case "$f" 'l.replace("[", "[,", 1)' "README $f malformed JSON"
 done
-readme_case layers_in_stream_without_rules 'l.replace("\"7/21\", \"8/1\"", "\"8/1\", \"7/21\"")' "README order swapped"
+# swap the first two entries, whichever layers the newest report lists
+readme_case layers_in_stream_without_rules 're.sub(r"\[(\"[^\"]*\"), (\"[^\"]*\")", r"[\2, \1", l, count=1)' "README order swapped"
 fresh; [ "$RC" = 0 ] || fail "restored README: fresh exited $RC"
 echo "test-analog-top-drc-fresh: ok"

@@ -63,6 +63,15 @@ votes, loop-filter fixed-point arithmetic. Beyond the reference:
   acquisition 616 LSB, mean integrator 39.3 (the former KP 16 / KI 1 integer loop rang at
   1618 LSB and 39.8; half a UI = 4096 LSB is the no-slip bound the bench enforces). The loop
   analysis and the link-level grading are DR-007 / DR-010 / DR-011 (`sim/bench/`).
+- Eye monitor: settle and dwell counting, idle gaps between words, error and bit counts
+  against the bench model, dwell 0 counted as one word, restart while busy ignored
+  (`test_eye`, which drives `chk_locked` itself). `eye_lock` is the bench that connects
+  the monitor to the real checker (`serdes_prbs_gen` -> `serdes_prbs_chk` ->
+  `serdes_eye_mon`, one word inverted on the line in a chosen clock). The checker drops
+  `locked` one clock after the word that loses it, so a loss on the last counted word
+  reaches the monitor in its closing cycle only; the monitor reads `chk_locked` there
+  too (issue #451). The sweep moves the inverted word one clock per row: every counted
+  word that loses lock flags the point, the word after the dwell does not.
 - SPI: reset values, round trips, field masking, write-1 pulses, snapshot, aborted frames.
 - `top_gl` runs the top bench against the committed gate-level netlist (functional
   `sg13g2_stdcell` models from the repo-local PDK fetch, `scripts/setup-env.sh`). It passes
@@ -82,8 +91,8 @@ scripts/check-synth-fresh.sh   # exit 0 fresh, 3 stale (klt synthesize --check);
 Both run the klt pinned in `layout/toolchain.json` through `uvx`, never the host install.
 The check hashes the RTL files byte for byte, so even a comment edit needs a regenerate.
 
-Last regeneration (klt `0.9.0` = `5dbbad0`, Yosys 0.67; RTL at `e582a86`): 4840 cells,
-73 474 um2 (36 840 um2 sequential), no latches, loops or multiple drivers. Gate-level STA (OpenSTA via `klt sta`,
+Last regeneration (klt `0.10.0` = `9152898a`, Yosys 0.67; RTL at `1daf0af`): 4856 cells,
+73 532 um2 (36 840 um2 sequential), no latches, loops or multiple drivers. Gate-level STA (OpenSTA via `klt sta`,
 `scripts/sta-paths.sh`; typ_1p20V_25C, ideal clock, no wires or placement, so a pre-layout
 *estimate* at **one corner**, not a post-route or PVT number) puts the worst setup slack at
 **+0.014 ns** against the 1.6 ns period (fmax 630.5 MHz, 0 violating endpoints, hold +0.20 ns).
@@ -91,8 +100,16 @@ That is a margin of about 1 %: layout parasitics and clock skew will consume it,
 shows the RTL *can* be structured for 625 MHz, not that the placed design meets it.
 Before issue #36 the worst slack was -2.09 ns (DR-005). Record: `synth/sta/`; the change and
 what it cost: `spec/decisions/DR-006-digital-timing-restructure.md`.
-Worst setup slack by endpoint module: checker +0.07 ns, phase detector +0.20 ns, eye monitor
-+0.09 ns, loop filter +0.16 ns, loopback +0.43 ns, control +0.01 ns, PRBS generator +0.27 ns.
+Worst setup slack by endpoint module: checker +0.08 ns, phase detector +0.19 ns, eye monitor
++0.07 ns, loop filter +0.16 ns, loopback +0.42 ns, control +0.01 ns, PRBS generator +0.27 ns.
+The previous regeneration (klt 0.9.0, RTL at `e582a86`, 4840 cells, 73 474 um2) read checker
++0.07, phase detector +0.20, eye monitor +0.09, loop filter +0.16, loopback +0.43, control
++0.01, PRBS generator +0.27 ns with the same global +0.014 ns. Since then only
+`serdes_eye_mon.v` changed (issue #451: `chk_locked` is read in the closing cycle as well) and
+the pin moved from klt 0.9.0 to 0.10.0. The eye monitor's worst path is the same one as before,
+the checker's `word_valid` register through the bit-count carry chain to `bit_cnt[31]`
+(`u_chk/_2105_` -> `u_eye/_1115_` in this netlist). That counter did not change, so its 20 ps
+are abc re-mapping the whole design; the `invalid` register the fix feeds is not on that path.
 
 Pipeline latency added by the restructure (all in clocks of the 625 MHz word clock):
 RX words registered in `serdes_loopback` (+1), phase detector 1 -> 3 stages, filter `pi_code`

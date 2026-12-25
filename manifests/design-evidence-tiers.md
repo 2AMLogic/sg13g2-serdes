@@ -267,10 +267,13 @@ written to every block.
    than the tool that grades it. What the check verifies is
    per-standard-cell-instance *pin-to-net* correctness: on every abstracted
    instance, each pin the PDK library declares power/ground must reach the
-   net the caller declared (`options.power_connectivity.expected_nets`) or,
-   absent a declaration, the same net every other instance's same-named pin
-   reaches; a disagreement renders `power.inconsistent_pin_net` /
-   `power.unexpected_pin_net`, and a pin on no net at all renders
+   net the caller declared (`options.power_connectivity.expected_nets`), or
+   the net of the power domain an `options.power_connectivity.domains`
+   entry claims it for (issue #8996), or, absent a declaration, the same net
+   every other instance's same-named pin reaches; a disagreement renders
+   `power.inconsistent_pin_net` / `power.unexpected_pin_net`, a declared
+   domain sharing its net with the instances outside it renders
+   `power.merged_domains`, and a pin on no net at all renders
    `power.unconnected_pin`. **The check's reach is narrower than "the power
    grid is verified", and a claim must not say otherwise.** A
    `power_connectivity.status` of `"unchecked"` — every `reference.form`
@@ -541,6 +544,18 @@ written to every block.
      `body_verification` block says whether the compare verified the body
      ties at all, and `"unchecked"` (a pre-extracted netlist) is not
      `"verified"`.
+    - For a `mixed-signal` block the Analog column's claim is read with the
+      digital partition in place: the analog partition's spec suite re-run
+      on parasitics extracted with the routed digital partition placed,
+      while the digital logic switches. A `klt pex` of the analog cell alone
+      does not make that claim. Until a tool can, a block manifest records
+      the shortfall as a declared gap beside its `klt pex` citation (a
+      `spec_rows."7"` row in the gap forms item 5 uses), and `klt signoff`
+      keeps item 7 `unmet` / `partial_coverage`, naming both the cited
+      report and the gap. The declaration **records** the missing claim and
+      never satisfies it (#9559; see
+      [`docs/cli/signoff.md`](cli/signoff.md)'s "Item 7: a declared gap
+      records the claim it cannot make" section).
 8. **Characterization report** — one aggregated, current artifact
    summarizing per-spec-row performance across conditions, with the
    evidence record each verdict rests on (#309 tracks the aggregation
@@ -726,9 +741,11 @@ written to every block.
       provenance, not a weaker bar: a met citation's
       `power_delivery.ties_checked_by_well_assertion` names which ties
       rested on the caller's word about the well side, beside
-      `ties_checked_by_assertion` for the tap side — two distinct claims,
-      reported distinctly, so "the well itself was the caller's word" never
-      hides inside "a tap box was asserted".
+      `ties_checked_by_assertion`, which names those whose tap region or
+      net did (`ties[].tap_boxes`, issue #2234, or `ties[].anchor`, issue
+      #9067) — two distinct claims, reported distinctly, so "the well
+      itself was the caller's word" never hides inside "a tap box or a net
+      was asserted".
       **A block whose one drawn tub layer carries two differently-biased
       well classes** — device-body wells on one rail beside a vertical
       bipolar's base tub on the other, ordinary for a bandgap/bias block on
@@ -819,7 +836,11 @@ written to every block.
       (`uncovered_tap_area_um2` / `uncovered_tap_fraction`). Zero
       `erc.missing_tie` covers only what the assertion covers; tap geometry
       outside it was never examined, and a non-zero uncovered fraction means
-      the assertion no longer spans the drawn device contacts. Reporting
+      the assertion no longer spans the drawn device contacts. Both figures
+      are over the substrate side of the `tap_layer` — the geometry outside
+      every drawn well a sibling tie declares (issue #9344) — so a block
+      with a drawn n-well beside its asserted substrate carries none of the
+      well-side diffusion in either number. Reporting
       only — `klt signoff` does not grade it.
       **The spec's own coverage of the layout must be disclosed, not
       assumed** (issue #2389), on the same principle item 3 applies to a

@@ -389,3 +389,63 @@ test "$rc" -eq 3
 jq -e '.status == "mismatch" and .device_census.layout.npn13G2 == 81
        and .device_census.reference.NPN13G2 == 80' "$scratch/removed.json"
 ```
+
+## Erratum (2026-12-22, #128) — analog item 4 grades met
+
+The dedicated signoff pin now reads `klayout-tools==0.10.9`, the newest
+published release and one that carries upstream PR #9818. The request, the
+routed GDS and the reference are unchanged from the December 16 record.
+The SG13G2 v0.3.0 foundry runset with strict port names reports **match**
+(exit 0) at the new pin, pairing all 259 devices, 177 nets and 37 pins. The
+source census now counts four `DIODEVDD_2KV` and four `DIODEVSS_2KV` devices,
+so the grader accepts the report.
+[Production LVS report](../../../../manifests/evidence/item4.analog.json)
+
+| Input | SHA-256 |
+| --- | --- |
+| Routed GDS | `fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d` |
+| Generated reference | `af9566a22edf819ae590784e91295b01d1a2e2dc1977d0ce3196cee65a39f751` |
+| Strict request | `8b61eb2a39fc15182dd52b720a9d10160a3f2cdee0885841248dae63a05c6ba4` |
+| Foundry runset | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
+
+**Production signoff.** `4.analog` grades **met** and 12 of 22 T1 items are
+met. No other item changed status. The report carries
+`klt_reinstall_spec: klayout-tools==0.10.9`, the wheel's build commit
+`af4268097dde` is the v0.10.9 tag commit, and both `klt lvs --check` and
+`--check --rerun` return 0. All 13 freshness axes and the byte-for-byte
+signoff check pass at the pin. The citation still qualifies coverage as
+partial: the runset discloses 35 classes the design does not instantiate, and
+`power_connectivity` is `unchecked` because this engine reports no
+instance-level power connectivity.
+[Signoff record](../../../../manifests/sg13g2-serdes.signoff.json)
+
+The comparison body is identical to the v0.10.4 tag comparison linked above;
+only the provenance version fields differ. The 0.10.9 grader additionally
+discloses `deck_drift` on the DRC and ERC citations: the curated deck it
+bundles (`sha256:bcfa8067d9f7…`) differs from the 0.9.0 and 0.10.0 decks those
+reports ran with. The disclosure changes no grade. Regenerating that evidence
+belongs to the next `klt_install` bump, which stays at 0.10.0.
+
+**Removed-device control.** Removing only the TX bias `QQref` from the
+passing production reference still changes the verdict to `mismatch` (exit 3)
+at 0.10.9. The layout retains 81 HBTs; the reference drops to 80 and its
+source census from 56 to 55. The replay block above reads the pin from
+`layout/toolchain.json` and runs unchanged.
+
+## Erratum (2026-12-25, #456) — new routed top
+
+The request now names
+`../records/2026-12-25-t101217-edb8d3a/serdes_analog_top.gds`. This supersedes
+the GDS and request hashes of the preceding paragraphs, which stay as written.
+The reference and the foundry runset are unchanged. At klt 0.10.9 the strict
+comparison reports **match** (259/259 devices, 177/177 nets, 37/37 pins);
+`klt lvs --check` and `--check --rerun` return 0. Removing only `QQref` from the
+reference gives `mismatch` (exit 3), 81 layout against 80 reference HBTs.
+
+| Input | SHA-256 |
+| --- | --- |
+| Routed GDS | `c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6` |
+| Strict request | `f9cc99ce619be422ee9d207611eb20a978b5001338a4b0f10f10296bf09e854b` |
+
+[Production report](../../../../manifests/evidence/item4.analog.json) ·
+[Assembly record](../records/2026-12-25-t101217-edb8d3a/record.md)
