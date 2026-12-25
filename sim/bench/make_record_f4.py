@@ -255,13 +255,37 @@ def render(grade, corners, tx, ct):
     w("")
     w("## Runs")
     w("")
-    w("- command per request: `cd sim/bench && klt sim --backend batch --format json --wait-for-capacity 600 "
-      "--report-out records/%s/<req>.report.json <req>.request.json` (`sim/bench/run_f4.sh`)" % out.name)
+    w("- command: `cd sim/bench && klt sim --batch-set f4_ffe_pulse_{typ,bcs,wcs} f4_ctle_ac_dense (.request.json) "
+      "--max-in-flight 4 --wait-for-capacity 600 --capacity-retries 1 --format json -o records/%s/members` "
+      "(`sim/bench/run_f4.sh`; the set envelope is `batch-set.json`)" % out.name)
     for line in rc.run_status_lines(reps, missing):
         w(line)
     for line in rc.bad_corner_lines({label: rep["corners"] for label, rep in reps.items()}):
         w(line)
     w("")
+    if not ids:
+        w("## Result: no graded corner")
+        w("")
+        w("None of the four requests produced a report, so this record carries **no transistor-level result**: "
+          "R5, R10 and the combined response are not graded here. The batch-set envelope beside this file "
+          "(`batch-set.json`, its `expected_report` paths made repository-relative) holds the per-request error "
+          "and the fleet job ids; `batch-set.stderr.txt` is the client's log. Simulated: nothing.")
+        env = out / "batch-set.json"
+        if env.exists():
+            e = json.loads(env.read_text())
+            w("")
+            w("| request | status | code | job ids |")
+            w("|---|---|---|---|")
+            for r in e.get("requests", []):
+                err = r.get("error") or {}
+                w("| %s | %s | %s | %s |" % (r.get("request"), r.get("status"), err.get("code"), ", ".join(r.get("job_ids") or [])))
+            w("")
+            w("The fleet refused every launch with `batch_no_capacity` (shared Spot vCPU budget exceeded; stale "
+              "launch reservations held more than the whole budget) through two 600 s capacity-wait passes per "
+              "request. The pending jobs were cancelled afterwards. Re-run `sim/bench/run_f4.sh` on a worker with "
+              "fleet capacity, then this script on the new record directory.")
+        w("")
+        return "\n".join(L)
 
     # ---- R10
     w("## R10: CTLE peaking per setting (dB, gain at 5 GHz minus gain at 0.1 GHz)")

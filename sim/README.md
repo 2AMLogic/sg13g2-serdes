@@ -14,7 +14,7 @@ reproduce steps.
 | `smoke/records/<id>/` | append-only run records (reports, `record.md`); never edited after the fact |
 | `rx/` | RX sizing benches (CTLE AC per setting, latch regeneration at 5 GHz, HBT node stress, termination first look). `rx/tools/gen_requests.py` writes the bench bodies and `klt sim` requests; `rx/run_sizing.sh` submits the 27-point HBT PVT grid to the batch fleet and writes `rx/records/<id>/` (append-only); `rx/run_sizing.sh mos` submits the 45-corner MOS set (`lvl_cml2cmos`, latch-driven, issue #241) into `rx/records/<id>-mos/`; `rx/run_sizing.sh r9` submits the 81-corner R9 return loss grid (`r9_sdd11`, issue #243) into `rx/records/<id>-r9-sdd11/`. Sizing evidence, not spec results |
 | `tx/` | TX sizing decks, requests and append-only records (issue #21); see `tx/README.md` |
-| `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009) |
+| `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009). The F4 benches of issue #460: `gen_f4.py` (the loaded TX FFE single-bit response decks `f4_ffe_pulse_*`, the dense CTLE AC request `f4_ctle_ac_dense` on a verbatim copy of `rx/ctle_ac.sp`), `run_f4.sh` (one `--batch-set` to the fleet, append-only `records/<id>-f4-ffe-ctle/`) and `make_record_f4.py` (the R5 / R10 grade and the combined TX FFE -> CH-A -> CTLE response, `grade.json` + `record.md`) |
 | `harness/` | fetched by `scripts/setup-env.sh` per `reuse.lock.json` (gitignored, never committed) |
 
 ## HBT models
@@ -145,3 +145,24 @@ at the decision level -- a swing limit, not a speed limit; no corner in the grid
 loop delay are still printed as `UNFITTED ASSUMPTION`s; they are inputs, not results. Fit validation on held-out corners
 (DR-002 step 3) is not done. PVT-edge for R11/R13 is corner-independent in this model (no per-corner PI/sampler
 record); the latch/CTLE fits enter R12 through the per-corner eye.
+
+### F4 setting grade: CTLE and FFE codes, and their combined CH-A response (R5, R10; issue #460)
+
+Three transistor-level benches and one behavioural composition, all simulated:
+
+- `sim/bench/f4_ffe_pulse_{typ,bcs,wcs}.sp`: bias, two predrivers and `driver_ffe` with the `tx_sizing_*` pad
+  load; one transient per process corner steps the enable codes 000/001/011/111 and samples the pad
+  single-bit response at 32 points per UI over -1..+5 UI, plus the steady-state and transition instants.
+- `sim/bench/f4_ctle_ac.sp` is `sim/rx/ctle_ac.sp` byte for byte; `f4_ctle_ac_dense.request.json` measures it at
+  23 frequencies from 10 MHz to 15 GHz. The phase is `atan2(vi, vr)` of the report: ngspice 47's
+  `.meas ac find vp(x) at=f` returns a wrong value through `klt sim` (an RC low-pass reads -0.56 deg at
+  100 MHz where the phase is -32 deg), so no `vp()` card is used.
+- `sim/bench/make_record_f4.py <record>` grades R10 (peaking per CTLE code), R5 (de-emphasis per FFE code from
+  the loaded driver) and, per corner over all 32 setting pairs, the combined TX FFE -> CH-A -> CTLE single-bit
+  response with a least-residual-ISI rule; it needs numpy (`uv run --no-project --with "numpy==2.3.4" -- python -I ...`).
+
+    source scripts/env.sh && python3 -I sim/bench/gen_f4.py && sim/bench/run_f4.sh
+    uv run --no-project --with "numpy==2.3.4" -- python -I sim/bench/make_record_f4.py sim/bench/records/<id>
+
+Both runs are the 27-point HBT-family grid, not PVT-full: no MOS device is in either deck (the TX bench drives
+`vbp0..2` from ideal sources) and the CTLE resistors are ideal, so the MOS and resistor axes are absent.

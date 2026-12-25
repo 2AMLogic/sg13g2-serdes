@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 4,
+  "refused": 4,
+  "refused_codes": [
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "f4_ffe_pulse_typ.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-79333666cda2",
+        "klt-sim-f2a36cb711ba"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f2a36cb711ba was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-f2a36cb711ba; cancel it with klt sim --cancel klt-sim-f2a36cb711ba, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-79333666cda2",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-f2a36cb711ba",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "sim/bench/records/20261225-213000-263e0c16-f4-ffe-ctle/members/f4_ffe_pulse_typ/report.json",
+      "capacity_retries": 1
+    },
+    {
+      "index": 1,
+      "request": "f4_ffe_pulse_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-87e39533651a",
+        "klt-sim-b925fd9ddc96"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-b925fd9ddc96 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-b925fd9ddc96; cancel it with klt sim --cancel klt-sim-b925fd9ddc96, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-87e39533651a",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-b925fd9ddc96",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "sim/bench/records/20261225-213000-263e0c16-f4-ffe-ctle/members/f4_ffe_pulse_bcs/report.json",
+      "capacity_retries": 1
+    },
+    {
+      "index": 2,
+      "request": "f4_ffe_pulse_wcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-41dd7196988f",
+        "klt-sim-55871e760a5a"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-55871e760a5a was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-55871e760a5a; cancel it with klt sim --cancel klt-sim-55871e760a5a, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-41dd7196988f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-55871e760a5a",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "sim/bench/records/20261225-213000-263e0c16-f4-ffe-ctle/members/f4_ffe_pulse_wcs/report.json",
+      "capacity_retries": 1
+    },
+    {
+      "index": 3,
+      "request": "f4_ctle_ac_dense.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-632d0f21c0ac",
+        "klt-sim-239f5db5d56c"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-239f5db5d56c was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-239f5db5d56c; cancel it with klt sim --cancel klt-sim-239f5db5d56c, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-632d0f21c0ac",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-239f5db5d56c",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "sim/bench/records/20261225-213000-263e0c16-f4-ffe-ctle/members/f4_ctle_ac_dense/report.json",
+      "capacity_retries": 1
+    }
+  ]
+}
