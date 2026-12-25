@@ -140,6 +140,16 @@ rework, not of this record.
    Decision 1 fixes where the boundary sits. Whether the CMOS side closes
    remains decision 2's question, graded by G2 and digital timing G3, with
    B3 (decision 4) as the fallback.
+
+   *Current route record (2026-12-25).*
+   [`layout/digital/records/2026-12-24-t060842-d30eb10/`](../../layout/digital/records/2026-12-24-t060842-d30eb10/record.md)
+   is the current post-route record (netlist sha256 `62ea2215…`). It
+   supersedes the 2026-12-07 record that the note above calls current and names
+   for #197: that route no longer matches the netlist. At `slow_1p08V_125C` on
+   the 1.6 ns clock, setup slack is -0.69597 ns (TNS -118.857 ns, 445 violating
+   endpoints). The tool version changed along with the netlist, so the record
+   does not attribute the difference. The sign and the open feasibility
+   question are unchanged.
 3. **Level conversion is unresolved**: the CML-to-CMOS converter (RX) and
    CMOS-to-CML converter (TX) at 1.2 V are not sized, simulated or specified
    (swing, input common mode, delay variation over PVT, supply isolation between
@@ -432,6 +442,14 @@ alignment.
   (L3–L5) still describes the earlier two-stage CML partition.
 - **TX side.** `tx_top` has the clock converter (`Xlvl`, DR-014) but no S1 to
   S3 and no word-data converter; `ckd_cmos` is not wired to `clk`.
+- **TX S4 clock squarer (added 2026-12-25).** The implemented S4 mux,
+  [`mux2to1_cml.spice`](../../design/tx/netlists/mux2to1_cml.spice), has a
+  5 GHz CMOS clock squarer: two inverter stages per clock phase, whose outputs
+  `sqa/sqb` drive the `XMTa/XMTb` tail-switch gates. This conflicts with
+  decision 1's clock-path wording, which puts the 5 GHz clock path in HBT CML
+  and CMOS from the word boundary down. The conflict is open: this record does
+  not decide whether that wording reaches the cell's tail-switch drive, and
+  makes no new choice.
 - **Rework.** Moving `rx_top.spice` to this boundary and designing the CML
   stages is follow-up work, to be filed as staged issues blocked on issue #253.
   Gate G3 (#241) stays open until that evidence exists.
