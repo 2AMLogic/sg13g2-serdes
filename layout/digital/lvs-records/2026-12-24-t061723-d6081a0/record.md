@@ -63,3 +63,17 @@ is 0. The categories and counts are those of the 2026-12-07 record.
 The negative controls of the 2026-11-21 record (a swapped pin pair gives a
 mismatch; an appended layout line makes `klt lvs --check` report drift) were
 not re-run on this record; `scripts/check-lvs-fresh.sh` passes on it.
+
+## Erratum (2026-12-25, issue #462)
+
+Two claims of current coverage above no longer hold. `4.digital` cited this
+record's report (as `manifests/evidence/item4.json`, a byte copy of
+`lvs.report.json`) until issue #462 re-routed the partition
+(`layout/digital/records/2026-12-25-t233012-b990901/`): the key now cites
+`manifests/evidence/item4.json` holding the report of
+`layout/digital/lvs-records/2026-12-25-t233925-2059d0d/` (commit `05e1e11`).
+`11.digital` moved with it, to that LVS evidence, the ERC report of
+`layout/digital/erc-records/2026-12-25-t234323-05e1e11/` (commit `ece0059`) and
+the new route's place-and-route report. This record's `match`, power
+connectivity included, stands for the GDS and the post-route netlist it
+compared.
