@@ -143,7 +143,7 @@
         "role": "hygiene",
         "path": "scripts/test-analog-top-drc-fresh.sh",
         "passed": true,
-        "content_hash": "sha256:ad7625f980a30096a804ccd193dd410aea3a5ea0404f5be0249d2609815cda63"
+        "content_hash": "sha256:0730ed31e4dfbfcf8d83a00f105c2f94a563dc41268e0d0a652ada65300f67d6"
       },
       {
         "check": "present",
