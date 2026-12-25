@@ -8,17 +8,51 @@ import klayout.db as kdb
 from gen_analog_top import (
     M4,
     M5,
+    MIN_SPACE,
+    MIN_WIDTH,
     REPO,
     SG13G2_METALS,
     SG13G2_VIAS,
     SUPPLY_X,
+    TM1,
     TOP,
     channel_tracks,
     generate,
+    merges_cleanly,
     partition_spec,
     pin_labels,
     verify,
 )
+
+
+class LandingMergeTest(unittest.TestCase):
+    """Each shape the assembler once drew against its own net's leaf metal."""
+
+    def check(self, index, leaf, bad, good):
+        own = kdb.Region(leaf)
+        self.assertFalse(merges_cleanly(own, bad, index))
+        self.assertTrue(merges_cleanly(own, good, index))
+
+    def test_metal2_and_metal3_notch(self):
+        leaf = kdb.Box(0, 0, 200, 2000)
+        for index in (1, 2):  # Metal2, Metal3
+            with self.subTest(index=index):
+                gap = MIN_SPACE[index] - 60
+                self.check(
+                    index,
+                    leaf,
+                    kdb.Box(-400 - gap, 1700, -gap, 2100),
+                    kdb.Box(-300, 1600, 100, 2000),
+                )
+
+    def test_topmetal1_step_off_a_cap_plate(self):
+        plate = kdb.Box(0, 0, MIN_WIDTH[TM1], 7000)
+        self.check(
+            TM1,
+            plate,
+            kdb.Box(-310, 1000, 950, 2260),  # the old 1.26 um pad
+            kdb.Box(-310, 1000, MIN_WIDTH[TM1] - 310, 1000 + MIN_WIDTH[TM1]),
+        )
 
 
 class RoutedTopTest(unittest.TestCase):

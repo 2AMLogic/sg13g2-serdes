@@ -39,6 +39,11 @@ GRID = 10
 GAP = 20_000
 PITCH = 2_000
 METAL_CLEARANCE = 230
+# SG13G2 minimum width / space per metal (Metal1..TopMetal2), nm. A landing
+# touches its own net's leaf metal, so the clearances above do not protect it
+# from leaving a notch or a narrow step in the merged shape.
+MIN_WIDTH = (160, 200, 200, 200, 200, 1640, 2000)
+MIN_SPACE = (180, 210, 210, 210, 210, 1640, 2000)
 VIA_HALF = (95, 95, 95, 95, 210)
 VIA_CLEARANCE = (230, 230, 230, 230, 430)
 SUPPLY_X = {"vdd": -6_000, "vss": -9_000}
@@ -69,6 +74,20 @@ def region(ly, cell, layer):
 
 def box_hit(region_, box):
     return not region_.overlapping(kdb.Region(box)).is_empty()
+
+
+def merges_cleanly(own, box, index):
+    """True if `box` drawn on top of its own net's metal breaks no width/space rule."""
+    near = own.interacting(kdb.Region(box.enlarged(MIN_SPACE[index])))
+    merged = (near + kdb.Region(box)).merged()
+    return not any(
+        pair.bbox().touches(box)
+        for pairs in (
+            merged.width_check(MIN_WIDTH[index]),
+            merged.space_check(MIN_SPACE[index]),
+        )
+        for pair in pairs
+    )
 
 
 def pin_labels(ly, cell):
@@ -169,10 +188,8 @@ class Leaf:
             if conductor is None:
                 continue
             span = range(min(i, M4), max(i, M4) + 1)
-            foreign = {
-                j: self.metals[j] - self.conductors[j].get(root, kdb.Region())
-                for j in span
-            }
+            own = {j: self.conductors[j].get(root, kdb.Region()) for j in span}
+            foreign = {j: self.metals[j] - own[j] for j in span}
             candidates = set()
             for polygon in conductor.each():
                 for piece in polygon.decompose_trapezoids():
@@ -200,14 +217,20 @@ class Leaf:
                 if y <= floor or not box_hit(conductor, slab(x, y, x, y, 5)):
                     continue
                 # TopVia1 needs the larger 0.42 / 0.10 um enclosures on
-                # TopMetal1 / Metal5. The other landings enclose a 0.19 um cut.
-                half_pads = {TM1: 630, M5: 320 if i == TM1 else 200}
+                # TopMetal1 / Metal5, and the TopMetal1 pad is at least the
+                # minimum width so it may overhang a plate. The other landings
+                # enclose a 0.19 um cut.
+                half_pads = {TM1: MIN_WIDTH[TM1] // 2, M5: 320 if i == TM1 else 200}
                 landing = {j: slab(x, y, x, y, half_pads.get(j, 200)) for j in span}
                 landing[M4] = slab(x, y, x, floor)
                 if any(
                     box_hit(foreign[j], box.enlarged(METAL_CLEARANCE))
                     or box_hit(occupied[j], box.enlarged(METAL_CLEARANCE))
                     for j, box in landing.items()
+                ):
+                    continue
+                if not all(
+                    merges_cleanly(own[j], box, j) for j, box in landing.items()
                 ):
                     continue
                 cuts = {
