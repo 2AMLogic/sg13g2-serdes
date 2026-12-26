@@ -17,6 +17,8 @@ import json, os, pathlib, sys
 args = sys.argv[1:]
 requests = args[2:args.index("--max-in-flight")]
 members = pathlib.Path(args[args.index("-o") + 1])
+members.mkdir(parents=True, exist_ok=True)
+(members / "argv.txt").write_text("\\n".join(args))
 results = []
 for request, status in zip(requests, os.environ["F4_TEST_STATUSES"].split(","), strict=True):
     name = request.removesuffix(".request.json")
@@ -46,7 +48,7 @@ def executable(path, script):
     path.chmod(0o755)
 
 
-def run(root, statuses=(), batch_rc=0, *, stale_deck=False, klt=KLT_STUB):
+def run(root, statuses=(), batch_rc=0, *, stale_deck=False, klt=KLT_STUB, capacity_retries=None):
     subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(REPO), str(root)], check=True)
     sources = [REPO / rel for rel in ("sim/bench/run_f4.sh", "sim/tools/record-dir.sh", "scripts/klt-lib.sh",
                                       "design/rx/netlists/ctle.spice")]
@@ -63,7 +65,16 @@ def run(root, statuses=(), batch_rc=0, *, stale_deck=False, klt=KLT_STUB):
                F4_TEST_REPO=str(root),
                F4_TEST_STATUSES=",".join(statuses), F4_TEST_BATCH_RC=str(batch_rc),
                F4_TEST_STALE=str(int(stale_deck)))
+    env.pop("F4_CAPACITY_RETRIES", None)
+    if capacity_retries is not None:
+        env["F4_CAPACITY_RETRIES"] = str(capacity_retries)
     return subprocess.run(["bash", str(root / "sim/bench/run_f4.sh")], env=env, text=True, capture_output=True)
+
+
+def flag(record, name):
+    """The value the stubbed klt received for `name` in the one record's batch invocation."""
+    argv = (record / "members/argv.txt").read_text().split("\n")
+    return argv[argv.index(name) + 1]
 
 
 def only_record(repo):
@@ -188,6 +199,16 @@ def main():
             assert (record / "exit-codes.txt").read_text().startswith(f"batch-set exit={rc}\n")
             moved = record.rename(root / f"{name}-moved")
             assert_portable(moved, statuses)
+
+        assert flag(root / "success-moved", "--wait-for-capacity") == "600"
+        assert flag(root / "success-moved", "--capacity-retries") == "1"
+        result = run(root / "retries", ("pass",) * 4, 0, capacity_retries=4)
+        assert result.returncode == 0, result.stderr
+        assert flag(only_record(root / "retries"), "--wait-for-capacity") == "600"
+        assert flag(only_record(root / "retries"), "--capacity-retries") == "4"
+        result = run(root / "retries-bad", ("pass",) * 4, 0, capacity_retries="two")
+        assert result.returncode == 3 and "F4_CAPACITY_RETRIES" in result.stderr
+        assert not (root / "retries-bad/sim/bench/records").exists()
 
         result = run(root / "lost-report", ("pass", "lost", "pass", "pass"), 0)
         assert result.returncode != 0 and "NO REPORT" in result.stdout

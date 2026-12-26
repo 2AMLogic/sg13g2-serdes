@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "f4_ffe_pulse_typ.request.json",
+      "dir": "../../../members/f4_ffe_pulse_typ",
+      "status": "pass",
+      "job_id": "klt-sim-d973abf5af85",
+      "job_ids": [
+        "klt-sim-d973abf5af85"
+      ],
+      "attempts": 3
+    },
+    {
+      "index": 1,
+      "request": "f4_ffe_pulse_bcs.request.json",
+      "dir": "../../../members/f4_ffe_pulse_bcs",
+      "status": "pass",
+      "job_id": "klt-sim-6453acdecd2a",
+      "job_ids": [
+        "klt-sim-6453acdecd2a"
+      ],
+      "attempts": 3
+    },
+    {
+      "index": 2,
+      "request": "f4_ffe_pulse_wcs.request.json",
+      "dir": "../../../members/f4_ffe_pulse_wcs",
+      "status": "pass",
+      "job_id": "klt-sim-72b3864c2f37",
+      "job_ids": [
+        "klt-sim-72b3864c2f37"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 3,
+      "request": "f4_ctle_ac_dense.request.json",
+      "dir": "../../../members/f4_ctle_ac_dense",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-472bd6414f34",
+        "klt-sim-c5de87deebcb",
+        "klt-sim-1ca847917b09",
+        "klt-sim-fbc07203dc94",
+        "klt-sim-62f58a016382"
+      ],
+      "attempts": 5,
+      "error_code": "not_launched"
+    }
+  ]
+}

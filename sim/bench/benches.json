@@ -165,7 +165,7 @@
         "ctle_c7_re5g_v",
         "ctle_c7_im5g_v"
       ],
-      "limitations": "Schematic-only, ideal-source drive, 80 fF placeholder load, ideal resistors (resistor corners cannot act). Same deck as rx-ctle-ac. No limits are attached; sim/bench/make_record_f4.py grades R10 (proposed row). No transistor-level record yet, as for tx-ffe-pulse"
+      "limitations": "Schematic-only, ideal-source drive, 80 fF placeholder load, ideal resistors (resistor corners cannot act). Same deck as rx-ctle-ac. No limits are attached; sim/bench/make_record_f4.py grades R10 (proposed row). The transistor-level record is sim/bench/records/20261226-105239-43fbdc0-f4-ffe-ctle, R10 graded at all 27 corners; the combined TX FFE -> CH-A -> CTLE response over all 32 setting pairs per corner is in sim/bench/records/20261226-122000-43fbdc0-f4-ffe-ctle-composed, composed from the two fleet records by sim/bench/compose_f4.py"
     },
     {
       "id": "rx-ctle-op",
@@ -454,7 +454,7 @@
         "ffe3_h000",
         "ffe3_h191"
       ],
-      "limitations": "Schematic-only. vbp0..2 come from ideal sources at en*vbn, so the ffe_en CMOS cell and MOS corners are absent. rsil is the behavioural stand-in carrying the ganged rsh corner. Pad load is the tx_sizing one (4 ohm stand-in, 70.66 fF extracted pad-metal C, PDK ESD clamps, 100 ohm), no bondwire or package. No limits are attached; sim/bench/make_record_f4.py grades R5 (proposed row). No transistor-level record yet: the fleet refused the launches (sim/bench/records/20261225-213000-263e0c16-f4-ffe-ctle)"
+      "limitations": "Schematic-only. vbp0..2 come from ideal sources at en*vbn, so the ffe_en CMOS cell and MOS corners are absent. rsil is the behavioural stand-in carrying the ganged rsh corner. Pad load is the tx_sizing one (4 ohm stand-in, 70.66 fF extracted pad-metal C, PDK ESD clamps, 100 ohm), no bondwire or package. No limits are attached; sim/bench/make_record_f4.py grades R5 (proposed row). The transistor-level record is sim/bench/records/20261226-111622-43fbdc0-f4-ffe-ctle, R5 graded at all 27 corners (sim/bench/records/20261225-213000-263e0c16-f4-ffe-ctle holds the fleet refusal of 2026-12-25)"
     },
     {
       "id": "rx-clk-quality",
