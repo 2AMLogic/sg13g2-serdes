@@ -3,7 +3,7 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-26T13:26:45Z (snapshot; compare against live labels)_
+_Generated: 2026-12-26T21:11:12Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -26,8 +26,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(held)*
 - **#429**: rx: the latch collector misses R3 at hbt_bcs/1.320 V/125 C on the drawn PDK resistors (3 of 100 samples, mean+3sigma 1.32128 V) *(held)*
-- **#460**: Grade all CTLE and FFE settings across PVT and their combined CH-A pulse response (EE finding F4 on #47)
-- **#475**: rx: the CTLE does not equalize CH-A: code 7 below 10 dB at 14 of 27 corners and no code lowers residual ISI (R10, F4 records) *(held)*
+- **#475**: rx: the CTLE does not equalize CH-A: code 7 below 10 dB at 14 of 27 corners and no code lowers residual ISI (R10, F4 records)
 
 ## Ready
 
@@ -50,16 +49,12 @@ Issues currently being built (`loom:building`).
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
 - **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads
-- **#457**: Measure RX latch input-offset statistics by mismatch Monte Carlo and use them in the link bench
-- **#460**: Grade all CTLE and FFE settings across PVT and their combined CH-A pulse response (EE finding F4 on #47)
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
 - **#372**: fix(rx): restore latch-driven CMOS levels at 28 of 45 simulated corners *(held)*
-- **#473**: fix(sim): withdraw the write-order-biased RX latch fit and restore R8 grading (#457)
-- **#476**: sim(bench): F4 fleet records -- R10 and R5 at all 27 HBT corners, combined CH-A response (issue #460)
 
 ## Approved (Awaiting Merge)
 
@@ -82,17 +77,13 @@ Issues carrying `loom:curated`.
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
 - **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads *(curated)*
-- **#457**: Measure RX latch input-offset statistics by mismatch Monte Carlo and use them in the link bench *(curated)*
-- **#460**: Grade all CTLE and FFE settings across PVT and their combined CH-A pulse response (EE finding F4 on #47) *(curated)*
-- **#475**: rx: the CTLE does not equalize CH-A: code 7 below 10 dB at 14 of 27 corners and no code lowers residual ISI (R10, F4 records) *(curated)* *(held)*
+- **#475**: rx: the CTLE does not equalize CH-A: code 7 below 10 dB at 14 of 27 corners and no code lowers residual ISI (R10, F4 records) *(curated)*
 
 ## Proposed (Architect / Hermit)
 
 - **#469**: Remove the unused record overrides from the CI freshness gate *(hermit)* *(held)*
 - **#470**: Remove the unused Vce opt-out from the RX stress-card generator *(hermit)* *(held)*
-- **#472**: Use the R14 channel model for insertion loss in both simulation benches *(hermit)*
-- **#474**: Reuse the shared HBT corner grid in the F4 request generator *(hermit)*
-- **#477**: Remove the statistical-eye import from the standalone CDR model *(hermit)*
+- **#477**: Remove the statistical-eye import from the standalone CDR model *(hermit)* *(held)*
 
 ## Epics
 
@@ -104,13 +95,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 1 |
 | Very important | 2 |
-| Important | 7 |
+| Important | 6 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 7 |
+| In Progress (`loom:building`) | 5 |
 | Held, no other bucket | 8 |
-| PRs awaiting review | 3 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 14 |
-| Architect / Hermit proposals | 5 |
+| Curated | 12 |
+| Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

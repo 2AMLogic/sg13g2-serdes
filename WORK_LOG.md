@@ -8,8 +8,29 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-26
+
+- **PR #482**: refactor(sim): count R10 passes while rendering the RX sizing table (issue #481)
+- **PR #476**: sim(bench): F4 fleet records -- R10 and R5 at all 27 HBT corners, combined CH-A response (issue #460)
+- **PR #480**: refactor(sim): take the R14 insertion loss from the channel model in both benches (issue #472)
+- **PR #473**: fix(sim): withdraw the write-order-biased RX latch fit and restore R8 grading (#457)
+- **PR #479**: refactor(sim): derive the F4 requests from the shared HBT corner grid
+- **PR #471**: refactor(sim): share the per-request report capture across the sim runners
+- **PR #465**: sim(bench): F4 benches -- loaded TX FFE pulse response, dense CTLE AC, grade and combined CH-A response (fleet run refused)
+- **PR #467**: feat(sim): latch input-offset mismatch Monte Carlo bench and R8 sampler-offset record input (#457, bench half)
+- **PR #466**: rtl: sticky lost-lock flag in STATUS for a lock lost between reads
+- **Issue #481** (closed): Count R10 passes while rendering the RX sizing table
+- **Issue #460** (closed): Grade all CTLE and FFE settings across PVT and their combined CH-A pulse response (EE finding F4 on #47)
+- **Issue #472** (closed): Use the R14 channel model for insertion loss in both simulation benches
+- **Issue #457** (closed): Measure RX latch input-offset statistics by mismatch Monte Carlo and use them in the link bench
+- **Issue #474** (closed): Reuse the shared HBT corner grid in the F4 request generator
+- **Issue #468** (closed): Share per-request report capture across the simulation runners
+- **Issue #462** (closed): rtl: a lock lost and recovered between two reads leaves no trace (no sticky lost-lock flag)
+
 ### 2026-12-25
 
+- **PR #464**: Remove seven unused imports from the TX core layout generator
+- **Issue #461** (closed): Remove seven unused imports from the TX core layout generator
 - **PR #459**: layout: clear the routed analog top DRC markers (T1 item 3 analog)
 - **Issue #180** (closed): Remove scripts/klt-pin.env: derive the klt version from layout/toolchain.json in check-ci.sh
 - **Issue #456** (closed): Clear the remaining DRC markers on the routed analog top (T1 item 3 analog)
