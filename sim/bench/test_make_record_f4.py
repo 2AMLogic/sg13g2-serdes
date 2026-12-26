@@ -30,10 +30,16 @@ def meas(d):
 
 def report(corners, member=TX[0]):
     deck = mr.bench / ("f4_ctle_ac.sp" if member == CTLE else member + ".sp")
+    env = {"netlist_sha256": mr.rc.sha(deck)}
+    if member == CTLE:
+        env["netlist_closure"] = [
+            {"scope": "repo", "path": str(path.relative_to(mr.repo)), "sha256": mr.rc.sha(path)}
+            for path in (deck, mr.repo / "design/rx/netlists/ctle.spice")
+        ]
     errors = sum(c["status"] == "error" for c in corners)
     return {"status": "error" if errors else "pass", "passed": len(corners) - errors,
             "corner_count": len(corners), "errored": errors,
-            "environment": {"netlist_sha256": mr.rc.sha(deck)}, "corners": corners,
+            "environment": env, "corners": corners,
             "provenance": {"klt_version": "9.9.9", "klt_git_commit": "abc"}}
 
 
@@ -389,6 +395,34 @@ def test_standalone_report_requires_the_expected_load():
         path.write_text(json.dumps(tx))
         grade, _ = mr.main(out)
         assert len(grade["r5"]) == 1
+
+
+def test_standalone_ctle_requires_the_complete_circuit():
+    ct = report(ctle_report(10.5)["corners"][:1], CTLE)
+    env = ct["environment"]
+    deck, circuit = env["netlist_closure"]
+    source = (mr.repo / circuit["path"]).read_bytes()
+    modified = source.replace(b"vcm 2000 m=1", b"vcm 200 m=1")
+    assert modified != source
+    other = dict(circuit, sha256=hashlib.sha256(modified).hexdigest())
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        path = out / (CTLE + ".report.json")
+        for closure in ([deck, other], [deck], None, [deck, circuit, other]):
+            env["netlist_closure"] = closure
+            path.write_text(json.dumps(ct))
+            try:
+                mr.main(out)
+            except ValueError as exc:
+                assert CTLE in str(exc) and "netlist_closure" in str(exc)
+            else:
+                raise AssertionError("Published R10 without verifying the included CTLE")
+            assert not (out / "grade.json").exists() and not (out / "record.md").exists()
+
+        env["netlist_closure"] = [deck, circuit]
+        path.write_text(json.dumps(ct))
+        grade, _ = mr.main(out)
+        assert len(grade["r10"]) == 1
 
 
 def test_original_member_is_authoritative_and_conflicting_copy_refuses():

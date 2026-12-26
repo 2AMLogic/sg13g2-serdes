@@ -267,18 +267,27 @@ def report_job_ids(rep):
 
 
 def verify_deck(member, rep):
-    """Compare the staged top-level netlist with the generator input for this member."""
+    """Verify the simulated circuit against the inputs used to generate this member."""
     if member == "f4_ctle_ac_dense":
-        # gen_f4 copies the RX deck verbatim. Its hash covers the .include line,
-        # not the contents of the referenced CTLE subcircuit.
         expected = rc.sha(gen_f4.RXDECK)
     else:
         process = member.removeprefix("f4_ffe_pulse_")
         deck = gen_f4.ffe_deck(gen_f4.RSCALE[process])
         expected = hashlib.sha256(deck.encode("utf-8")).hexdigest()
-    actual = rep.get("environment", {}).get("netlist_sha256")
+    env = rep.get("environment", {})
+    actual = env.get("netlist_sha256")
     if actual != expected:
         raise ValueError(f"{member}: netlist_sha256 {actual!r} does not match the expected deck {expected}")
+
+    if member == "f4_ctle_ac_dense":
+        # klt lists the root deck first, then the resolved includes. Compare
+        # original bytes in that order so the check also works in relocated runs.
+        circuit = "design/rx/netlists/ctle.spice"
+        expected_hashes = (expected, rc.sha(repo / circuit))
+        match env.get("netlist_closure"):
+            case [{"sha256": root}, {"sha256": include}] if (root, include) == expected_hashes:
+                return
+        raise ValueError(f"{member}: netlist_closure must match the RX deck and its {circuit} include")
 
 
 def collected_reports(out):
