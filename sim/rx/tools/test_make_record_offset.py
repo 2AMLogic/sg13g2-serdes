@@ -125,6 +125,8 @@ class OffsetRecordTests(unittest.TestCase):
         self.assertEqual(s["link"]["default_corner"], SLOW)
         self.assertEqual(s["controls"]["known_answer"]["paired"], 8)
         self.assertEqual(s["controls"]["independence"]["n"], 24)
+        self.assertEqual(s["controls"]["order_nominal"]["paired"], 6)
+        self.assertEqual(s["controls"]["order_mismatch"]["paired"], 8)
         self.assertEqual((self.out / "record.md").read_text().count("**HOLDS**"), 5)
 
     def test_real_klt_report_and_submitted_search_bounds(self):
@@ -313,6 +315,54 @@ class OffsetRecordTests(unittest.TestCase):
                     self.assertTrue(s["controls"]["negative"]["ok"])
                     self.assertFalse(s["controls"][control]["ok"])
                     save(self.report_path(stem), original)
+
+    def test_population_rejects_failed_first_write_outside_reversed_subset(self):
+        cid = f"{TYP}/mc2"
+        for value in (0.28, 0.0):
+            with self.subTest(value=value):
+                report = self.report(mr.POP)
+                unit = next(u for u in report["corners"] if u["corner_id"] == cid)
+                next(m for m in unit["measurements"] if m["name"] == "latch_q_set_v")["value"] = value
+                save(self.report_path(mr.POP), report)
+                summary = self.render()
+                self.assertEqual(summary["corners"][TYP]["n"], 31)
+                reason = summary["runs"][mr.POP]["failed"][cid][0]
+                self.assertIn("expected a negative first-write state", reason)
+                self.assertIn(f"{cid}: {reason}", (self.out / "record.md").read_text())
+
+    def test_shortened_reverse_requests_do_not_qualify(self):
+        for stem, control in ((mr.NOM_REV, "order_nominal"), (mr.REV, "order_mismatch")):
+            with self.subTest(stem=stem):
+                path = self.out / "inputs" / f"{stem}.request.json"
+                original_request = path.read_bytes()
+                original_report = self.report_path(stem).read_bytes()
+                req = json.loads(original_request)
+                req["monte_carlo"]["n"] = 1
+                save(path, req)
+                report = json.loads(original_report)
+                report["environment"]["monte_carlo"] = req["monte_carlo"]
+                omitted = [u["corner_id"] for u in report["corners"] if u["monte_carlo"]["sample_index"] != 0]
+                report["corners"] = [u for u in report["corners"] if u["monte_carlo"]["sample_index"] == 0]
+                save(self.report_path(stem), report)
+
+                summary = self.render()
+                self.assertEqual(summary["runs"][stem]["failed"], {})
+                self.assertFalse(summary["controls"][control]["ok"])
+                self.assertCountEqual(summary["controls"][control]["unpaired"], omitted)
+                self.assertIn(omitted[0], (self.out / "record.md").read_text())
+
+                path.write_bytes(original_request)
+                self.report_path(stem).write_bytes(original_report)
+
+    def test_method_reports_both_archived_readout_times(self):
+        path = self.out / "inputs" / f"{mr.POP}.request.json"
+        request = json.loads(path.read_text())
+        request["measurements"][1]["search"]["analysis"]["args"] = "2p 1.095n 0 0.5p"
+        save(path, request)
+        self.render()
+        method = (self.out / "record.md").read_text().split("## Population")[0]
+        self.assertIn("`0.495n` for the rising threshold", method)
+        self.assertIn("`1.095n` for the falling threshold", method)
 
     def test_mismatched_read_time_and_unreversed_search_order_are_rejected(self):
         path = self.out / "inputs" / f"{mr.REV}.request.json"

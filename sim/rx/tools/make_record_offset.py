@@ -155,7 +155,7 @@ def valid_search(search, spec, value):
             and math.isclose(value, (lo + hi) / 2, abs_tol=1e-12))
 
 
-def read_units(run):
+def read_units(run, first_write_sign):
     expected = {(cid, i) for cid in run.sections for i in range(run.n)}
     seen = set()
     used_seeds = set()
@@ -193,6 +193,9 @@ def read_units(run):
                 problems.append(f"{n}: missing or failed measurement")
             elif n in run.searches and not valid_search(m.get("search") or {}, run.searches[n], v):
                 problems.append(f"{n}: invalid or unconverged threshold search")
+            elif run.searches and n == "latch_q_set_v" and first_write_sign * v <= 0:
+                polarity = "positive" if first_write_sign > 0 else "negative"
+                problems.append(f"{n}: expected a {polarity} first-write state, got {v:g} V")
             else:
                 values[n] = v
         if problems:
@@ -234,7 +237,7 @@ def load_run(out, stem, latch_sha):
         for k in ("n", "seed", "vary", "seed_scope"):
             if (env.get("monte_carlo") or {}).get(k) != run.request["monte_carlo"][k]:
                 run.errors.append(f"reported monte_carlo.{k} differs from request")
-        read_units(run)
+        read_units(run, first_write_sign=1 if stem in (REV, NOM_REV) else -1)
     except (OSError, KeyError, ValueError, TypeError) as exc:
         run.errors.append(str(exc))
     return run
@@ -281,14 +284,14 @@ def known_answer(pop, ka, vos_mv):
             "draw_fingerprint_max_dqcm_mv": max(dq, default=None), "ok": ok}
 
 
-def order_control(forward, reverse):
-    """Each reversed-order midpoint must reproduce the same die within one search resolution."""
+def order_control(forward, reverse, required):
+    """Check required draw pairs and any additional reversed draws."""
     deltas = []
     unpaired = []
-    for key, swapped in reverse.good.items():
+    for key in sorted(required | reverse.good.keys()):
         first = forward.good.get(key)
-        if (first is None or forward.seeds[key] != reverse.seeds[key]
-                or first["latch_q_set_v"] >= 0 or swapped["latch_q_set_v"] <= 0):
+        swapped = reverse.good.get(key)
+        if first is None or swapped is None or forward.seeds[key] != reverse.seeds[key]:
             unpaired.append(f"{key[0]}/mc{key[1]}")
             continue
         delta = (swapped[UP] + swapped[DN] - first[UP] - first[DN]) * 1e3 / 2
@@ -315,6 +318,15 @@ def independence(run):
     ok = run.ok and len(corr) == 6 and max(map(abs, corr)) < 0.6 and min(ratio_cv) > 0.02
     return {"n": n, "ic_ua": [mean(c) * 1e6 for c in cols] if n else [], "ic_cv": ic_cv,
             "pair_correlation": corr, "pair_ratio_cv": ratio_cv, "ok": ok}
+
+
+def readout_time(search):
+    analysis = search.get("analysis")
+    if not isinstance(analysis, dict) or analysis.get("kind") != "tran":
+        return None
+    args = analysis.get("args")
+    fields = args.split() if isinstance(args, str) else []
+    return fields[1] if len(fields) >= 2 else None
 
 
 def summarize(out):
@@ -351,10 +363,13 @@ def summarize(out):
         if c["pooled_mv"]["ci95_sigma"] is None:
             issues.append(f"{cid}: insufficient independent dies for pooled uncertainty")
 
+    mismatch_pairs = {(cid, i) for cid in pop.sections for i in range(2)}
+    nominal_pairs = nom.good.keys() | nom.failed.keys()
     controls = {"negative": negative_control(nom),
                 "known_answer": known_answer(pop, ka, 5.0),
                 "independence": independence(indep),
-                "order_mismatch": order_control(pop, rev), "order_nominal": order_control(nom, nom_rev)}
+                "order_mismatch": order_control(pop, rev, mismatch_pairs),
+                "order_nominal": order_control(nom, nom_rev, nominal_pairs)}
     dependencies = {"negative": (NOM,), "known_answer": (POP, KA), "independence": (INDEP,),
                     "order_nominal": (NOM, NOM_REV), "order_mismatch": (POP, REV)}
     for label, control in controls.items():
@@ -382,6 +397,7 @@ def summarize(out):
         "monte_carlo": pop.request.get("monte_carlo"), "sections": pop.sections,
         "search": {"sources": {k: v["source"] for k, v in pop.searches.items()},
                    "analysis": search.get("analysis"), "bracket_mv": bracket_mv,
+                   "readout": {k: readout_time(v) for k, v in pop.searches.items()},
                    "tol_mv": pop.tol_mv, "prior_state": {UP: 0, DN: 1}},
         "corners": corners, "controls": controls, "link": link,
         "runs": {stem: {"status": r.report.get("status"), "request_sha256": r.request_sha,
@@ -401,6 +417,7 @@ def interval(pair):
 
 
 def markdown(s):
+    readout = s["search"]["readout"]
     lines = [
         "# RX latch input offset under mismatch (#457)", "",
         "**Simulated sizing evidence.** " + ("Qualified for R8." if s["qualified"] else "Unqualified for R8."),
@@ -409,12 +426,12 @@ def markdown(s):
         "The 5 GHz clock buffer and CTLE use nominal HBTs (mm_ok=0). Mismatch applies to the six latch HBTs "
         "and five rsil resistors. The PDK models HBT mismatch by a per-instance area factor "
         "agauss(1, 0.1, 1), independent of Nx.",
-        f"The two bisections per die use differential input Vd in {interval(s['search']['bracket_mv'])} mV "
-        f"at {fmt(s['search']['tol_mv'])} mV resolution. Both probes require matched conditioning and "
-        "start a fresh transient at zero differential input. "
-        "The prior-state write ramps to −0.3 V or +0.3 V at 20 ps and tapers from 250 to 270 ps as the test "
-        "voltage is applied. Both decisions are read at 495 ps with self-heating enabled. "
-        "The sign of q at the end of hold determines the decision. Every probe uses the same die.",
+        f"The two bisections per die vary the differential input in {interval(s['search']['bracket_mv'])} mV "
+        f"at {fmt(s['search']['tol_mv'])} mV resolution. The requested transient stop times are "
+        f"`{readout.get(UP) or 'n/a'}` for the rising threshold and "
+        f"`{readout.get(DN) or 'n/a'}` for the falling threshold. "
+        "The sign of q at the end of hold determines the decision. Every probe uses the same die. "
+        "Qualification requires matched conditioning and readout in both write orders.",
         f"PDK {s['pdk']}, ngspice {s['engine_version']}. Submitted latch SHA-256 "
         f"`{s['latch_netlist_sha256']}`, population deck SHA-256 `{s['bench_netlist_sha256']}`. "
         "The submitted requests, decks and latch are archived in `inputs/`. Seeds, sections, hashes, "
