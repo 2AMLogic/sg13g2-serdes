@@ -115,12 +115,14 @@ def test_cdr_constants_are_not_re_typed():
             assert not re.search(rf"(?m)^{name}\s*=", src), (rel, name)
 
 
-def test_entry_points_run():
+@patch.object(lc, "latest_offset_record", return_value=None)
+def test_entry_points_run(_no_record):
+    # Exercise the no-record cold start. Dedicated tests below cover fitted and rejected inputs.
     for b in ("r8", "r11", "r12", "r13", "r15"):
         rc, out = run_bench(b, "--quick", "--corners", CORNER)
         assert rc in (0, 3), (b, rc)
         assert "nothing below is measured" in out, b
-        assert "UNFITTED ASSUMPTIONS (no transistor-level record): sampler noise" in out, b
+        assert "UNFITTED ASSUMPTIONS (no applicable transistor-level record): sampler noise" in out, b
         assert "PD decision noise 0.02 UI rms, CTLE >5 GHz roll-off, TX FFE off" in out, b
         assert "measured)" not in out.replace("not measured", "").replace("nothing below is measured)", ""), b
 
@@ -255,13 +257,15 @@ def test_sensitivity_runs():
 def _synthetic_offset_record(path, latch_sha=None):
     """A minimal latch offset record (the shape make_record_offset.py writes) under `path`."""
     import hashlib
-    rec = {"schema": 2, "qualified": True, "diagnostics": [],
-           "controls": {name: {"ok": True} for name in ("negative", "known_answer", "independence")},
+    rec = {"schema": 5, "qualified": True, "diagnostics": [],
+           "controls": {name: {"ok": True} for name in ("negative", "known_answer", "independence", "order_mismatch", "order_nominal")},
            "latch_netlist": lc.LATCH_NETLIST,
            "latch_netlist_sha256": latch_sha or hashlib.sha256((REPO / lc.LATCH_NETLIST).read_bytes()).hexdigest(),
-           "monte_carlo": {"n": 8, "seed": 1, "vary": "mismatch", "seed_scope": "point"},
+           "monte_carlo": {"n": 32, "seed": 1, "vary": "mismatch", "seed_scope": "point"},
            "corners": {CORNER: {"pooled_mv": {"mean": 1.0, "sigma": 2.0}},
-                       "hbt_wcs/1.200V/-40C": {"pooled_mv": {"mean": -0.5, "sigma": 3.0}}},
+                       "hbt_wcs/1.200V/-40C": {"pooled_mv": {"mean": -0.5, "sigma": 3.0}},
+                       "hbt_bcs/1.080V/27C": {"pooled_mv": {"mean": 0.3, "sigma": 1.5}},
+                       "hbt_wcs/1.080V/-40C": {"pooled_mv": {"mean": 0.1, "sigma": 2.5}}},
            "link": {"rule": "synthetic rule", "default_corner": "hbt_wcs/1.200V/-40C", "mean_mv": -0.5, "sigma_mv": 3.0}}
     path.mkdir(parents=True, exist_ok=True)
     (path / "offset-summary.json").write_text(json.dumps(rec))
@@ -285,7 +289,7 @@ def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
         with patch.object(lc, "latest_offset_record", return_value=good):
             rc, out = run_bench("r8", "--quick", "--corners", CORNER)
         assert rc in (0, 3) and "sampler offset fitted to" in out and "offset-summary.json" in out, out
-        assert "2 corners simulated" in out, out
+        assert "4 corners simulated" in out, out
         unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
         assert "sampler noise" in unfitted and "sampler offset" not in unfitted, unfitted
         stale = _synthetic_offset_record(pathlib.Path(tmp) / "20260101-000001-abcdef0-latch-offset", latch_sha="0" * 64)
@@ -302,8 +306,11 @@ def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
                     rc, out = run_bench(row, "--quick")
                     assert rc == 0 and "sampler offset" not in out
 
-        for invalid in ({"qualified": False}, {"schema": 1}, {"controls": {}}, {"link": None},
-                        {"diagnostics": ["failed draw"]}, {"latch_netlist": "other.spice"}):
+        missing_order = json.loads(good.read_text())["controls"]
+        del missing_order["order_nominal"]
+        for invalid in ({"controls": missing_order}, {"qualified": False}, {"schema": 1}, {"schema": 2}, {"schema": 3},
+                        {"schema": 4}, {"withdrawal": {}},
+                        {"controls": {}}, {"link": None}, {"diagnostics": ["failed draw"]}, {"latch_netlist": "other.spice"}):
             data = dict(json.loads(good.read_text()), **invalid)
             stale.write_text(json.dumps(data))
             try:
@@ -332,14 +339,29 @@ def test_r8_same_draws_for_assumed_and_recorded_offsets_and_corner_subsets():
         assert results(run_bench("r8", "--quick", "--corners", last)[1]) == edge[-1:]
 
 
+def test_r8_withdrawal_overrides_a_passing_fit():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = _synthetic_offset_record(pathlib.Path(tmp))
+        data = json.loads(path.read_text())
+        data["withdrawal"] = {"reason": "write-order bias"}
+        path.write_text(json.dumps(data))
+        with patch.object(lc, "latest_offset_record", return_value=path):
+            rc, out = run_bench("r8", "--quick", "--corners", CORNER)
+        assert rc == 0 and "write-order bias" in out and "sampler offset/noise are UNFITTED" in out
+        assert "sampler offset fitted to" not in out
+
+
 def test_r8_offset_label_is_true_to_the_tree():
-    """With a latch offset record committed the offset is fitted and the record is cited; without one it is
-    printed as the assumption it is. Either way R8 says which."""
+    """The live tree determines whether R8 reports a fit, uses the assumption or rejects the old method."""
+    rec = lc.latest_offset_record()
+    withdrawal = json.loads(rec.read_text()).get("withdrawal") if rec else None
     rc, out = run_bench("r8", "--quick", "--corners", CORNER)
     unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
     assert "sampler noise" in unfitted                                   # noise has no record either way
-    rec = lc.latest_offset_record()
-    if rec is None:
+    assert rc == 0
+    if withdrawal:
+        assert withdrawal["reason"] in out and rec.parent.name in out
+    if rec is None or withdrawal:
         assert f"sampler offset {lb.A['sigma_offset_mv']} mV 1-sigma" in unfitted and "sampler offset/noise are UNFITTED" in out
     else:
         assert "sampler offset" not in unfitted and rec.parent.name in out and "sampler offset fitted to" in out, out

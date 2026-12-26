@@ -12,8 +12,10 @@ over the R14 channel -> dual-Dirac tail extrapolation.
                 so the pulse is symmetric about its peak: pessimistic precursor ISI).
   * CTLE      : per-corner piecewise-linear |H| fitted to the ctle_ac record's
                 gain at 0.1 / 2.5 / 5 GHz; -20 dB/dec beyond 5 GHz (UNFITTED).
-  * sampler   : R8 assumes offset and noise until the latch offset population
-                is recorded and qualified (#457). Sampler noise has no record.
+  * sampler   : R8 requires a latch mismatch record with matched prior-state conditioning and
+                passing reversed-order controls (#457). R8 reports any withdrawal reason.
+                With no record or a withdrawn fit, the fallback is an UNFITTED 5 mV assumption.
+                Sampler noise has no record.
 
 Both link benches (link_bench.py and link_sensitivity.py) compose their figures from the
 primitives here, so the compositions and grading rules they share -- the per-corner eye
@@ -43,7 +45,7 @@ KCUR = 24                   # cursors each side
 
 ASSUMPTIONS = {             # UNFITTED: no transistor-level record exists for these
     "sigma_noise_mv": 2.0,  # sampler input-referred rms noise, differential, at the latch input
-    "sigma_offset_mv": 5.0, # sampler input-referred offset, 1 sigma -- used only while no latch
+    "sigma_offset_mv": 5.0, # sampler input-referred offset, 1 sigma -- used while no usable latch
                             # offset record exists (sampler_offset() below returns None)
     "rj_ui": 0.02,          # random jitter, rms
     "dj_uipp": 0.0625,      # dual-Dirac deterministic jitter, pk-pk
@@ -113,13 +115,13 @@ OFFSET_SUMMARY = "sim/rx/records/*-latch-offset/offset-summary.json"
 
 
 def latest_offset_record():
-    """Path of the newest latch offset record's offset-summary.json, or None (none committed)."""
+    """Path of the newest latch offset record's offset-summary.json, or None if absent."""
     recs = sorted(REPO.glob(OFFSET_SUMMARY))
     return recs[-1] if recs else None
 
 
 def sampler_offset(record=None):
-    """The latch input-offset record (issue #457) as a dict, else None when no record exists and
+    """The latch input-offset record (issue #457) as a dict, else None when absent or withdrawn and
     the offset stays an UNFITTED ASSUMPTION. A record is bound to the latch it measured: its
     latch_netlist_sha256 must equal the committed latch netlist, and a stale record stops the
     bench instead of silently feeding an offset measured on another latch."""
@@ -130,12 +132,8 @@ def sampler_offset(record=None):
         rec = json.loads(path.read_text())
     except (OSError, ValueError) as exc:
         raise SystemExit(f"linkcore: cannot read latch offset record {path}: {exc}") from exc
-    controls = rec.get("controls", {}) if isinstance(rec, dict) else {}
-    checks = ("negative", "known_answer", "independence")
-    if (not isinstance(rec, dict) or rec.get("schema") != 2 or rec.get("qualified") is not True
-            or rec.get("diagnostics") != [] or not rec.get("link") or not isinstance(controls, dict)
-            or not all(isinstance(controls.get(k), dict) and controls[k].get("ok") is True for k in checks)):
-        raise SystemExit(f"linkcore: unqualified latch offset record {path}. See its record.md diagnostics.")
+    if not isinstance(rec, dict):
+        raise SystemExit(f"linkcore: unqualified latch offset record {path}")
     if rec.get("latch_netlist") != LATCH_NETLIST:
         raise SystemExit(f"linkcore: {path} does not identify the canonical latch {LATCH_NETLIST}")
     have = hashlib.sha256((REPO / LATCH_NETLIST).read_bytes()).hexdigest()
@@ -144,6 +142,19 @@ def sampler_offset(record=None):
             f"linkcore: the latch offset record {path.name} in {path.parent.name} is stale: it was "
             f"measured on {rec['latch_netlist']} sha256 {rec.get('latch_netlist_sha256')}, but the committed "
             f"latch is {have}. Re-run sim/rx/run_sizing.sh offset; the sampler offset would not describe this latch.")
+    if "withdrawal" in rec:
+        withdrawal = rec["withdrawal"]
+        reason = withdrawal.get("reason") if isinstance(withdrawal, dict) else None
+        if not isinstance(reason, str) or not reason.strip():
+            raise SystemExit(f"linkcore: unqualified latch offset record {path}: missing withdrawal reason")
+        print(f"R8 rejected withdrawn latch offset record {path.parent.name}: {reason}")
+        return None
+    controls = rec.get("controls", {})
+    checks = ("negative", "known_answer", "independence", "order_mismatch", "order_nominal")
+    if (rec.get("schema") != 5 or rec.get("qualified") is not True
+            or rec.get("diagnostics") != [] or not rec.get("link") or not isinstance(controls, dict)
+            or not all(isinstance(controls.get(k), dict) and controls[k].get("ok") is True for k in checks)):
+        raise SystemExit(f"linkcore: unqualified latch offset record {path}. See its record.md diagnostics.")
     rec["record_id"] = path.parent.name
     rec["path"] = str(path.relative_to(REPO)) if path.is_relative_to(REPO) else str(path)
     return rec

@@ -65,14 +65,14 @@
       "name": "latch_offset_dn_v",
       "unit": "V",
       "search": {
-        "source": "Vd",
+        "source": "Vd2",
         "lo": -0.06,
         "hi": 0.06,
         "tol": 0.0002,
         "max_iter": 20,
         "analysis": {
           "kind": "tran",
-          "args": "2p 1.095n 0 0.5p"
+          "args": "2p 0.495n 0 0.5p"
         },
         "predicate": {
           "expr": "v(q) > 0",

@@ -7,8 +7,8 @@
 Every figure is labelled per DR-002: `simulated (behavioural, fitted to <record>)` or
 `extrapolated (<method>, <fit range>)`. Nothing is measured. A model input with no
 transistor-level record is printed as an UNFITTED ASSUMPTION, never as a result.
-R8 currently assumes a 5 mV sampler offset sigma. Its latch mismatch population
-and fitted R8 result are pending under issue #457.
+R8 checks the latch mismatch record for reversed-order controls before using its offset
+(issue #457). Sampler noise stays an UNFITTED ASSUMPTION.
 Exit 0 whenever the bench ran (the cold start must complete; the verdict is in the output). With --strict:
 3 when a proposed-spec threshold is not met (reported, never relaxed).
 The benches run locally in one process (numpy only); multi-corner TRANSISTOR-LEVEL inputs
@@ -61,7 +61,7 @@ def header(row, args, fits, rec_id):
         unfitted.append(f"sampler offset {A['sigma_offset_mv']} mV 1-sigma")
     unfitted += [f"RJ {A['rj_ui']} UI rms", f"DJ {A['dj_uipp']} UIpp",
                  f"PD decision noise {args.vote_noise_ui} UI rms", "CTLE >5 GHz roll-off", "TX FFE off"]
-    print("UNFITTED ASSUMPTIONS (no transistor-level record): " + ", ".join(unfitted))
+    print("UNFITTED ASSUMPTIONS (no applicable transistor-level record): " + ", ".join(unfitted))
     if off is not None:
         sig = [lc.offset_corner(off, c)[1] for c in pick_corners(args, fits)]
         print(f"sampler offset : {off['monte_carlo']['n']} mismatch draws per corner of the RX latch, both trip "

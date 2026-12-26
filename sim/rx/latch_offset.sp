@@ -6,10 +6,10 @@
 * Both cells are at nominal devices: their HBTs sit behind npn13G2_nom, which
 * sets the PDK's mm_ok=0, so under an HBT _mismatch section only the six
 * latch HBTs and its five rsil resistors draw.
-* v(dp)-v(dn) = Vset + Vd. For the initial diagnostics Vd is zero.
-* Vset writes the prior state (-0.3 V, then
-* +0.3 V, each inside a hold phase); each event is the sign of q at the end
-* of the hold phase that follows its sample phase. Simulated, never measured.
+* Each search starts a fresh transient on this die from zero differential drive.
+* Apply opposite writes over the same 0-270 ps window, then probe at 495 ps.
+* Vd2 starts outside the search bracket. Altering it selects the second prior
+* state and its own test voltage, independent of the last Vd probe.
 .subckt npn13G2_nom c b e bn params: Nx=1
 Xq c b e bn npn13G2 Nx={Nx} mm_ok=0
 .ends
@@ -137,10 +137,14 @@ Bin_cm in_cm 0 V=0.7917*v(vdd)
 Bkl kl 0 V=v(vdd)-0.25
 Xref in_cm in_cm in_cm vdd 0 vdd kl vdd kl vdd kl op on ctle
 Bdcm dcm 0 V=(v(op)+v(on))/2
-Vset setl 0 PWL(0 -0.3 0.25n -0.3 0.27n 0 0.65n 0 0.67n 0.3 0.85n 0.3 0.87n 0)
-Vd ctl 0 0
-Bdp dp dcm V=0.5*(v(ctl)+v(setl))
-Bdn dn dcm V=-0.5*(v(ctl)+v(setl))
+Vwrite wr 0 PWL(0 0 0.02n 0.3 0.25n 0.3 0.27n 0)
+Vprobe probe 0 PWL(0 0 0.25n 0 0.27n 1)
+Vd first 0 0
+Vd2 second 0 1
+Bctl ctl 0 V=(v(second)>0.5) ? v(first) : v(second)
+Bset setl 0 V=v(wr)*((v(second)>0.5) ? -1 : 1)
+Bdp dp dcm V=0.5*(v(setl)+v(probe)*(v(ctl)))
+Bdn dn dcm V=-0.5*(v(setl)+v(probe)*(v(ctl)))
 Xl dp dn b0 b180 vdd 0 qp qn latch_cml
 Bq q 0 V=v(qp)-v(qn)
 Bqcm qcm 0 V=(v(qp)+v(qn))/2
