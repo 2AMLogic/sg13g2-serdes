@@ -213,7 +213,7 @@
         "role": "hygiene",
         "path": "sim/bench/compose_f4.py",
         "passed": true,
-        "content_hash": "sha256:352a90866da9d21d85add362954cf1111b881fd2143e2bae8651a26c9945c66d"
+        "content_hash": "sha256:4a70e32817c416aba895d0bf3b993371a56de8605d636dab9a2ab627c4fa1881"
       },
       {
         "check": "present",
@@ -234,7 +234,7 @@
         "role": "hygiene",
         "path": "sim/bench/make_record_f4.py",
         "passed": true,
-        "content_hash": "sha256:3a2d3c08cff6d852d5daf0bc9e5dd50b3d19a0b215e6e1409e5be02a85794999"
+        "content_hash": "sha256:6817be9bfe431eedeb9f4890710f9fb87a8822110caedaae0b2a2c7d75cd4533"
       },
       {
         "check": "present",
@@ -248,7 +248,7 @@
         "role": "hygiene",
         "path": "sim/bench/test_compose_f4.py",
         "passed": true,
-        "content_hash": "sha256:173f0fe08d44a91fd358021b9346da8891b3df2ed646d1906515d6ae5bae7d17"
+        "content_hash": "sha256:ae2c20d36a928b640238a62fe54498768a50154bc9e1bbbfff7ed2648ac0f0a6"
       },
       {
         "check": "present",
