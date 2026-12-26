@@ -10,6 +10,7 @@ import errno
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
@@ -117,6 +118,110 @@ def test_model_provenance_before_composition():
             else:
                 raise AssertionError(f"Published {case}")
             assert not out.exists()
+
+
+def test_changed_published_inputs_are_refused_on_either_source():
+    reps = fleet_reports()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        tx, ctle, out = root / "tx", root / "ctle", root / "composed"
+        record(tx, {m: reps[m] for m in t.TX})
+        record(ctle, {t.CTLE: reps[t.CTLE]})
+        for source, member, measurement in ((tx, t.TX[0], "ffe0_ss_hi_v"), (ctle, t.CTLE, "ctle_c7_g5g_db")):
+            report = source / (member + ".report.json")
+            original = report.read_bytes()
+            changed = json.loads(original)
+            next(m for m in changed["corners"][0]["measurements"] if m["name"] == measurement)["value"] -= 3
+            report.write_text(json.dumps(changed))
+            try:
+                cf.main(tx, ctle, out)
+            except ValueError as exc:
+                assert source.name in str(exc) and report.name in str(exc), str(exc)
+            else:
+                raise AssertionError(f"Published a result using changed bytes from {report}")
+            assert not out.exists()
+            report.write_bytes(original)
+
+        # Unpublished runs can still be composed from their verified inputs.
+        for source in (tx, ctle):
+            (source / "grade.json").unlink()
+            (source / "record.md").unlink()
+        grade, _ = cf.main(tx, ctle, out)
+        assert len(grade["combined"]) == 27
+
+
+def test_selected_members_keep_their_own_late_reports_and_pins():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        tx, ctle = root / "tx", root / "ctle"
+        grades = {}
+        for source in (tx, ctle):
+            reps = fleet_reports()
+            if source == ctle:
+                for member, metric in ((t.TX[0], "ffe0_ss_hi_v"), (t.CTLE, "ctle_c7_g5g_db")):
+                    measurements = reps[member]["corners"][0]["measurements"]
+                    next(m for m in measurements if m["name"] == metric)["value"] *= 0.9
+            for member, rep in reps.items():
+                rep["environment"]["remote"]["job_id"] = f"{source.name}-{member}"
+            batch = t.write_members(source, reps)
+            for entry in batch["requests"]:
+                member = entry["request"].removesuffix(".request.json")
+                if member in (t.TX[0], t.CTLE) or (member == t.TX[1] and source == ctle):
+                    entry.update(status="error", expected_report=entry["report"], report=None,
+                                 job_ids=[f"{source.name}-{member}"], error={"code": "not_launched"})
+            (source / "batch-set.json").write_text(json.dumps(batch))
+            grades[source], _ = mr.main(source)
+
+        composed, text = cf.main(tx, ctle, root / "out")
+        assert composed["r5"] == grades[tx]["r5"] != grades[ctle]["r5"]
+        assert composed["r10"] == grades[ctle]["r10"] != grades[tx]["r10"]
+        assert set(composed["late_reports"]) == {t.TX[0], t.CTLE}
+        expected_pins = {f"{s.name}/batch-set.json": grades[s]["input_sha256"]["batch-set.json"] for s in (tx, ctle)}
+        for member in mr.MEMBERS:
+            source = ctle if member == t.CTLE else tx
+            for path in (f"members/{member}/report.json", f"inputs/sim/bench/{member}.request.json"):
+                expected_pins[f"{source.name}/{path}"] = grades[source]["input_sha256"][path]
+            if member in (t.TX[0], t.CTLE):
+                job = f"{source.name}-{member}"
+                status = grades[source]["late_reports"][member]
+                assert composed["late_reports"][member] == status
+                assert f"| {member}.request.json | error | not_launched | {job} | {status} |" in text
+                assert f"backend job `{job}`" in text
+        assert composed["input_sha256"] == expected_pins
+
+
+def test_destination_claimed_while_staging_keeps_its_inode_and_contents():
+    reps = fleet_reports()
+    publish = mr.publish
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        tx, ctle = root / "tx", root / "ctle"
+        record(tx, {m: reps[m] for m in t.TX})
+        record(ctle, {t.CTLE: reps[t.CTLE]})
+        for populated in (False, True):
+            out = root / ("completed" if populated else "reserved")
+            inode = None
+
+            def reserve_after_staging(*args):
+                nonlocal inode
+                publish(*args)
+                subprocess.run(["bash", "-c", '. "$1" && reserve_record_dir "$2" test', "_",
+                                mr.repo / "scripts/klt-lib.sh", out], check=True)
+                inode = out.stat().st_ino
+                if populated:
+                    (out / "grade.json").write_bytes(b"another grade")
+                    (out / "record.md").write_bytes(b"another record")
+
+            with patch.object(mr, "publish", reserve_after_staging):
+                try:
+                    cf.main(tx, ctle, out)
+                except FileExistsError:
+                    pass
+                else:
+                    raise AssertionError(f"Replaced another writer's directory: {out}")
+            assert out.stat().st_ino == inode
+            contents = {p.name: p.read_bytes() for p in out.iterdir()}
+            assert contents == ({"grade.json": b"another grade", "record.md": b"another record"} if populated else {})
 
 
 def test_zero_pair_corner_in_both_grading_paths():

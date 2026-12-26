@@ -184,7 +184,11 @@ R5 and R10 grades and the combined TX FFE -> CH-A -> CTLE response over the 32 s
 holds `grade.json` and `record.md` and names the source records under `sources`. Before composition,
 the filenames and SHA-256 digests of the HBT, CAP and DIO libraries and their dependencies must agree
 across the returning workers of all four members and with each available staged model manifest.
-The composer publishes both files together by renaming a directory on the destination filesystem.
+If a source has a published `grade.json`, its `input_sha256` map must match the paths and bytes
+the renderer collected for that source. The composed grade pins both batch envelopes and only the
+report and request snapshot used for each member. A late report's job IDs and status come from
+that member's source. The composer publishes both files together with an exclusive directory rename.
+A competing writer that reserves the destination keeps it, even while the directory is empty.
 If publication is interrupted before the rename, the same command can be retried.
 
 The runner checks all eight generated F4 files before submitting to the fleet. If the batch fails, the runner

@@ -11,6 +11,7 @@ the survivor. Each section is graded over the corners its own reports hold: R5 n
 R10 the CTLE report, the combined response both. Every number is simulated, never measured, and
 R5 / R10 are PROPOSED rows (issue #2, not ratified).
 """
+from dataclasses import dataclass, field
 import hashlib
 import importlib.util
 import json
@@ -387,6 +388,24 @@ def verify_deck(member, rep):
         raise ValueError(f"{member}: netlist_closure must match the RX deck and its {circuit} include")
 
 
+@dataclass
+class CollectedMember:
+    request: dict
+    report: dict | None = None
+    points: set = field(default_factory=set)
+    inputs: dict = field(default_factory=dict)
+    late: str | None = None
+    missing: str | None = None
+
+
+def input_hashes(batch_digest, members):
+    pins = {"batch-set.json": batch_digest}
+    for name in MEMBERS:  # stable renderer order, independent of the batch envelope's request order
+        if name in members:
+            pins.update(members[name].inputs)
+    return pins
+
+
 def collected_reports(out):
     """Resolve original member reports and verify any legacy flat copies."""
     batch = out / "batch-set.json"
@@ -394,20 +413,21 @@ def collected_reports(out):
         raise ValueError("No completed batch-set.json: only run_f4.sh record directories can be graded")
     data = batch.read_bytes()
     requests = json.loads(data)["requests"]
-    entries = {r["request"]: r for r in requests}
     if sorted(r["request"] for r in requests) != sorted(m + ".request.json" for m in MEMBERS):
         raise ValueError("Incomplete batch-set.json: expected one entry per F4 request")
-    inputs = {batch.name: hashlib.sha256(data).hexdigest()}
+    batch_digest = hashlib.sha256(data).hexdigest()
+    members = {}
 
-    reps, missing, late, executed = {}, [], {}, {}
-    for member in MEMBERS:
+    for entry in requests:
+        member = entry["request"].removesuffix(".request.json")
+        collected = CollectedMember(entry)
+        members[member] = collected
         flat = member + ".report.json"
         original = f"members/{member}/report.json"
         copies = {path: (out / path).read_bytes() for path in (original, flat) if (out / path).exists()}
         if len(copies) == 2 and copies[flat] != copies[original]:
             raise ValueError(f"Conflicting reports for {member}: {flat} disagrees with {original}")
 
-        entry = entries[member + ".request.json"]
         if entry["report"] is not None:
             # Batch records point directly at the member file in its original
             # directory; a legacy envelope may name a flat copy.
@@ -433,8 +453,7 @@ def collected_reports(out):
             if entry["status"] != "error":
                 raise ValueError(f"Incomplete report collection for {member}: null report with {entry['status']} status")
             if not copies:
-                _, msg = rc.report_or_error(out, member)
-                missing.append((member, msg))
+                _, collected.missing = rc.report_or_error(out, member)
                 continue
 
             # klt can freeze a not_launched outcome and still collect a report
@@ -452,19 +471,18 @@ def collected_reports(out):
                     raise ValueError(f"job IDs {jobs} do not match the recorded request")
                 verify_deck(member, rep)
                 points, snapshot, digest = verify_request(member, out)
-                late[member] = f"Late report accepted (status {rep['status']}, jobs {', '.join(jobs)})"
+                collected.late = f"Late report accepted (status {rep['status']}, jobs {', '.join(jobs)})"
             except (ValueError, KeyError, TypeError, AttributeError) as exc:
-                late[member] = f"Late report excluded: {exc}"
-                missing.append((member, late[member]))
-                inputs[path] = hashlib.sha256(data).hexdigest()
+                collected.late = collected.missing = f"Late report excluded: {exc}"
+                collected.inputs[path] = hashlib.sha256(data).hexdigest()
                 continue
 
-        inputs[path] = hashlib.sha256(data).hexdigest()
-        inputs[snapshot] = digest
-        executed[member] = points
-        reps[member] = rep
+        collected.inputs[path] = hashlib.sha256(data).hexdigest()
+        collected.inputs[snapshot] = digest
+        collected.points = points
+        collected.report = rep
 
-    return reps, missing, requests, inputs, late, executed
+    return batch_digest, members
 
 
 def grade_corners(tx, ct):
@@ -499,19 +517,30 @@ def grade_corners(tx, ct):
     return r10, r5, comb
 
 
-def main(out):
-    out = pathlib.Path(out).resolve()
-    if all(os.path.lexists(out / name) for name in ("grade.json", "record.md")):
-        raise FileExistsError(f"{out}: both outputs already exist. F4 records are append-only.")
-    reps, missing, requests, inputs, late, executed = collected_reports(out)
-    tx, ct, excluded = corner_data(reps, executed)
+def build_record(out, members, inputs, sources=None):
+    requests = [m.request for m in members.values()]
+    reps = {name: members[name].report for name in MEMBERS if members[name].report is not None}
+    missing = [(name, members[name].missing) for name in MEMBERS if members[name].missing is not None]
+    late = {name: m.late for name, m in members.items() if m.late is not None}
+    tx, ct, excluded = corner_data(reps, {name: members[name].points for name in reps})
     r10, r5, comb = grade_corners(tx, ct)
     grade = {"record": out.name, "corner_set": "27-point HBT-family grid (hbt_typ/bcs/wcs x 1.08/1.2/1.32 V x -40/27/125 C)",
              "r10": r10, "r5": r5, "combined": comb, "tx_corners": sorted("/".join(map(str, k)) for k in tx),
              "ctle_corners": len(ct), "excluded_corners": excluded,
              "input_sha256": inputs, "late_reports": late}
+    if sources is not None:
+        grade["sources"] = sources
     text = render(out, grade, reps, missing, requests)
     grade["rendered_record_sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return grade, text
+
+
+def main(out):
+    out = pathlib.Path(out).resolve()
+    if all(os.path.lexists(out / name) for name in ("grade.json", "record.md")):
+        raise FileExistsError(f"{out}: both outputs already exist. F4 records are append-only.")
+    batch_digest, members = collected_reports(out)
+    grade, text = build_record(out, members, input_hashes(batch_digest, members))
     publish(out, json.dumps(grade, indent=1, sort_keys=True, allow_nan=False) + "\n", text)
     return grade, text
 
@@ -767,14 +796,18 @@ def combined_section(w, comb):
     w("")
 
 
-def absent_requests(w, out, requests, late):
+def absent_requests(w, out, requests, late, sources):
     """Preserve the original outcomes, including any separately verified late reports."""
     absent = [r for r in requests if r["report"] is None]
     if not absent:
         return
     w("## Requests without a report in the batch outcome")
     w("")
-    w("From the batch-set envelope beside this file (`batch-set.json`; `batch-set.stderr.txt` is the client's log).")
+    if sources:
+        w(f"The TX requests come from `{sources['tx']}/batch-set.json` and the CTLE request "
+          f"from `{sources['ctle']}/batch-set.json`.")
+    else:
+        w("From the batch-set envelope beside this file (`batch-set.json`; `batch-set.stderr.txt` is the client's log).")
     w("")
     w("| request | status | code | job ids | subsequent report |")
     w("|---|---|---|---|---|")
@@ -785,7 +818,7 @@ def absent_requests(w, out, requests, late):
                                          ", ".join(r.get("job_ids") or []), late.get(member, "none")))
     w("")
     log = out / "batch-set.stderr.txt"
-    if log.exists() and "batch_no_capacity" in log.read_text():
+    if not sources and log.exists() and "batch_no_capacity" in log.read_text():
         w("The client log holds `batch_no_capacity` launch refusals.")
         w("")
 
@@ -801,6 +834,13 @@ def render(out, grade, reps, missing, requests):
       "not ratified) and are graded here against the first-look rules stated in each section. The operator ruling of "
       "2026-12-25 on PR #47 holds ratification until EE findings F1 to F4 are simulated; this record is F4.")
     w("")
+    if "sources" in grade:
+        tx, ctle = grade["sources"]["tx"], grade["sources"]["ctle"]
+        w(f"**Composed from two fleet records.** The TX members come from `{tx}` and the CTLE member from `{ctle}`; "
+          "no member was re-run and no report was altered. Each source record passes the renderer's checks on its "
+          "own; the reports stay where their batch envelopes put them, and every CTLE input path below is "
+          f"prefixed with `{ctle}`. Only the combined response needed both in one place.")
+        w("")
     w("## Corner set against the spec")
     w("")
     w("The F4 requests target the **27-point HBT-family grid**: `hbt_typ/bcs/wcs` x 1.08/1.2/1.32 V x -40/27/125 C, "
@@ -852,7 +892,7 @@ def render(out, grade, reps, missing, requests):
     for reason in grade["excluded_corners"]:
         w("- Excluded corner: " + reason)
     w("")
-    absent_requests(w, out, requests, late)
+    absent_requests(w, out, requests, late, grade.get("sources"))
     if not r10 and not r5:
         w("## Result: no graded corner")
         w("")
