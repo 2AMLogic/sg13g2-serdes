@@ -110,6 +110,7 @@ if ac:
           "Code = c2c1c0. First-look comparison with R10: 0-10 dB peaking at 5 GHz in >= 8 steps (code 0 <= 1 dB, code 7 >= 10 dB, monotonic in between); the `check` column applies that.", "",
           "| corner | " + " | ".join(f"c{k}" for k in range(8)) + " | gain@0.1G c0 / c7 | gain@5G c7 | check |",
           "|---|" + "---|" * 11]
+    r10_met = 0
     for c in ac["corners"]:
         pk = [peak(c, k) for k in range(8)]
         row = [f(x) for x in pk]
@@ -122,13 +123,9 @@ if ac:
                 why.append("c7 < 10 dB")
             if any(b < a for a, b in zip(pk, pk[1:])):
                 why.append("not monotonic")
+            r10_met += not why
         L.append(f"| {c['corner_id']} | " + " | ".join(row) + f" | {f(val(c,'ctle_c0_g0p1g_db'))} / {f(val(c,'ctle_c7_g0p1g_db'))} | {f(val(c,'ctle_c7_g5g_db'))} | {'no data' if not ok else ('ok' if not why else '; '.join(why))} |")
-    bad = []
-    for c in ac["corners"]:
-        pk = [peak(c, k) for k in range(8)]
-        if any(x is None for x in pk) or pk[0] > 1.0 or pk[7] < 10.0 or any(b < a for a, b in zip(pk, pk[1:])):
-            bad.append(c["corner_id"])
-    L += ["", f"- Corners meeting the first-look R10 check (c0 <= 1 dB, c7 >= 10 dB, monotonic): {len(ac['corners']) - len(bad)} of {len(ac['corners'])}."]
+    L += ["", f"- Corners meeting the first-look R10 check (c0 <= 1 dB, c7 >= 10 dB, monotonic): {r10_met} of {len(ac['corners'])}."]
 op = reports["ctle_op"]
 viol = []
 if op:
