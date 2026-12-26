@@ -1,0 +1,11 @@
+latch_offset exit=4
+latch_offset_nom exit=1
+latch_offset_ka exit=0
+hbt_mismatch_indep exit=1
+hbt_mismatch_indep retry-pass1 exit=1
+latch_offset_nom retry-pass1 exit=1
+hbt_mismatch_indep retry-pass2 exit=0
+latch_offset_nom retry-pass2 exit=1
+latch_offset_nom retry-pass3 exit=0
+latch_offset resume-pass1 (wrapper lost) status=error
+latch_offset resume-pass2 exit=0

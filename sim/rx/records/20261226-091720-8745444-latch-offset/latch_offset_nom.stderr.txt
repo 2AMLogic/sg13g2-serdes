@@ -1,0 +1,36 @@
+klt: batch job klt-sim-b2abe34433cc submitting to s3://<bucket>/jobs/klt-sim-b2abe34433cc
+klt sim: batch job klt-sim-b2abe34433cc: submitted
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 64 vCPU already running + 128 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 64 vCPU of it under 2 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 160 vCPU held by 5 other launch(es) with unconfirmed admission, counted here (2am#10327) + 32 vCPU held by 1 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -128 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 900s exhausted after 7 launch attempt(s))",
+    "code": "batch_no_capacity"
+  }
+}
+klt: batch job klt-sim-6f8d52c31e0d submitting to s3://<bucket>/jobs/klt-sim-6f8d52c31e0d
+klt sim: batch job klt-sim-6f8d52c31e0d: submitted
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 48 vCPU already running + 192 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 64 vCPU of it under 2 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 32 vCPU held by 1 other launch(es) with unconfirmed admission, counted here (2am#10327) + 224 vCPU held by 7 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -48 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 900s exhausted after 7 launch attempt(s))",
+    "code": "batch_no_capacity"
+  }
+}
+klt: batch job klt-sim-33a73b8832b8 submitting to s3://<bucket>/jobs/klt-sim-33a73b8832b8
+klt sim: batch job klt-sim-33a73b8832b8: submitted
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 48 vCPU already running + 224 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 64 vCPU of it under 2 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -48 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 900s exhausted after 6 launch attempt(s))",
+    "code": "batch_no_capacity"
+  }
+}
+klt: batch job klt-sim-2b6eee63543e submitting to s3://<bucket>/jobs/klt-sim-2b6eee63543e
+klt sim: batch job klt-sim-2b6eee63543e: submitted
+klt sim: batch job klt-sim-2b6eee63543e launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-2b6eee63543e`
+klt sim: batch job klt-sim-2b6eee63543e state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-2b6eee63543e: done
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-457/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.

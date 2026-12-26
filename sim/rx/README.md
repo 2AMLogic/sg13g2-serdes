@@ -72,12 +72,21 @@ and so no reflection coefficient. The SDD11 bench is a new deck with the same ne
 found: every corner errored because the pinned klt 0.9.0 client met a 0.10.0 fleet runner
 (`batch_runner_version_mismatch`). The run record was submitted from klt 0.10.0.
 
+The latch input-offset record (issue #457) is the population with its three controls beside it: 4 PVT points x 32
+mismatch draws, both trip points pooled, qualified for R8. Pooled sigma 5.29-5.87 mV per corner; the typical
+point has the widest spread and a +3.66 mV mean [1.54, 5.77], so every other R8 corner takes its distribution.
+[Latch input offset](records/20261226-091720-8745444-latch-offset/record.md). The fleet refused most launches
+for capacity (`batch_no_capacity`, shared vCPU budget) during the run, so the population and two controls were
+completed by `klt sim --resume` of the same archived requests; `exit-codes.txt` lists every pass, and
+`latch_offset.interim-resume1.report.json` is the 102/128 report of the first resume, kept as found.
+
 `records/20261123-025944-cd608e7-mos` is the MOS-set record (`run_sizing.sh mos`, issue #241), the first that simulates `lvl_cml2cmos`. The HBT records above say the converter is "not simulated"; that statement is superseded for that cell only.
 
 ## Latch input offset (issue #457)
 
-The bench estimates the input-referred decision offset of `latch_cml` under mismatch. The population,
-controls and fitted R8 result are pending under #457. R8 currently assumes a 5 mV offset sigma.
+The bench estimates the input-referred decision offset of `latch_cml` under mismatch. The population and
+its controls are recorded in `records/20261226-091720-8745444-latch-offset/` (#457), and R8 reads that record.
+[Latch input offset](records/20261226-091720-8745444-latch-offset/record.md).
 `run_sizing.sh offset` archives the submitted requests, decks and latch in the record's `inputs/` directory.
 `latch_offset.sp` keeps the `latch_regen.sp` clock buffer and common mode
 (a quiescent code-7 CTLE with ideal resistors) and gives the latch physical `rsil` resistors; the HBT `_mismatch`

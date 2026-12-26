@@ -1,0 +1,26 @@
+klt: batch job klt-sim-d6e7f16e9e41 submitting to s3://<bucket>/jobs/klt-sim-d6e7f16e9e41
+klt sim: batch job klt-sim-d6e7f16e9e41: submitted
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 64 vCPU already running + 192 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 64 vCPU of it under 2 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 900s exhausted after 6 launch attempt(s))",
+    "code": "batch_no_capacity"
+  }
+}
+klt: batch job klt-sim-ec1accaa2130 submitting to s3://<bucket>/jobs/klt-sim-ec1accaa2130
+klt sim: batch job klt-sim-ec1accaa2130: submitted
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 48 vCPU already running + 160 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 64 vCPU of it under 2 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 256 vCPU held by 8 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -240 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 900s exhausted after 7 launch attempt(s))",
+    "code": "batch_no_capacity"
+  }
+}
+klt: batch job klt-sim-e532b5eacb46 submitting to s3://<bucket>/jobs/klt-sim-e532b5eacb46
+klt sim: batch job klt-sim-e532b5eacb46: submitted
+klt sim: batch job klt-sim-e532b5eacb46 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-e532b5eacb46`
+klt sim: batch job klt-sim-e532b5eacb46 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-e532b5eacb46: done
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-457/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.

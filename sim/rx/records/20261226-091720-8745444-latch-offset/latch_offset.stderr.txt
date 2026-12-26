@@ -1,0 +1,199 @@
+klt sim: notice: splitting 128 units into 10 batch jobs of at most 13 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-00f294374acb submitting to s3://<bucket>/jobs/klt-sim-00f294374acb
+klt: batch job klt-sim-5c14ea62a846 submitting to s3://<bucket>/jobs/klt-sim-5c14ea62a846
+klt: batch job klt-sim-bd009ed1856c submitting to s3://<bucket>/jobs/klt-sim-bd009ed1856c
+klt: batch job klt-sim-5f1b324e102c submitting to s3://<bucket>/jobs/klt-sim-5f1b324e102c
+klt: batch job klt-sim-acc1127c29f9 submitting to s3://<bucket>/jobs/klt-sim-acc1127c29f9
+klt: batch job klt-sim-f04a8abf1999 submitting to s3://<bucket>/jobs/klt-sim-f04a8abf1999
+klt: batch job klt-sim-a8304773fedb submitting to s3://<bucket>/jobs/klt-sim-a8304773fedb
+klt: batch job klt-sim-6aa478dbc5d4 submitting to s3://<bucket>/jobs/klt-sim-6aa478dbc5d4
+klt: batch job klt-sim-14666d45a95b submitting to s3://<bucket>/jobs/klt-sim-14666d45a95b
+klt: batch job klt-sim-b8fdb3f5f0cd submitting to s3://<bucket>/jobs/klt-sim-b8fdb3f5f0cd
+klt sim: batch job klt-sim-bd009ed1856c: submitted
+klt sim: shards 0/10 launched, 1 launching, 9 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-5f1b324e102c: submitted
+klt sim: batch job klt-sim-5c14ea62a846: submitted
+klt sim: batch job klt-sim-6aa478dbc5d4: submitted
+klt sim: batch job klt-sim-00f294374acb: submitted
+klt sim: batch job klt-sim-f04a8abf1999: submitted
+klt sim: batch job klt-sim-acc1127c29f9: submitted
+klt sim: batch job klt-sim-a8304773fedb: submitted
+klt sim: batch job klt-sim-14666d45a95b: submitted
+klt sim: batch job klt-sim-b8fdb3f5f0cd: submitted
+klt sim: waiting for capacity: 10 of 10 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 3 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 4 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 5 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 6 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 7 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 8 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 9 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 10 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-00f294374acb launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-00f294374acb`
+klt sim: batch job klt-sim-00f294374acb state=no status.json yet elapsed=1s
+klt sim: waiting for capacity: 10 of 10 shards pending, 9 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-00f294374acb: running
+klt sim: batch job klt-sim-00f294374acb state=running elapsed=39s
+klt sim: batch job klt-sim-00f294374acb: done
+klt sim: batch job klt-sim-bd009ed1856c launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-bd009ed1856c`
+klt sim: batch job klt-sim-bd009ed1856c state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-bd009ed1856c: running
+klt sim: batch job klt-sim-bd009ed1856c state=running elapsed=32s
+klt sim: waiting for capacity: 9 of 10 shards pending, 8 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-bd009ed1856c: done
+klt sim: shards 2/10 launched, 0 launching, 8 pending, 2 collected; launch rate 0.3/min, ETA 23m
+klt sim: shards 2/10 launched, 1 launching, 7 pending, 2 collected; launch rate 0.1/min, ETA 1h 21m
+klt sim: waiting for capacity: 8 of 10 shards pending, 8 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: shard 4 (klt-sim-6aa478dbc5d4): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 9 (klt-sim-5c14ea62a846): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 7 (klt-sim-f04a8abf1999): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 2 (klt-sim-5f1b324e102c): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 8 (klt-sim-14666d45a95b): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 1 (klt-sim-acc1127c29f9): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 0 (klt-sim-a8304773fedb): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 3 (klt-sim-b8fdb3f5f0cd): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shards 2/10 launched, 0 launching, 0 pending, 8 never launched, 2 collected
+klt sim: 8 of 10 batch job(s) were submitted but never launched; rerun with --resume and the same outdir to launch them (shard map: /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-457/sim/rx/records/20261226-091720-8745444-latch-offset/inputs/.klt/sim/batch-shards.json)
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-457/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.
+klt sim: notice: splitting 128 units into 10 batch jobs of at most 13 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-14b65cabeae2 submitting to s3://<bucket>/jobs/klt-sim-14b65cabeae2
+klt: batch job klt-sim-98ef4116750d submitting to s3://<bucket>/jobs/klt-sim-98ef4116750d
+klt: batch job klt-sim-318b88167dbf submitting to s3://<bucket>/jobs/klt-sim-318b88167dbf
+klt: batch job klt-sim-e42da7857de3 submitting to s3://<bucket>/jobs/klt-sim-e42da7857de3
+klt: batch job klt-sim-276afe240385 submitting to s3://<bucket>/jobs/klt-sim-276afe240385
+klt: batch job klt-sim-107fb03c345e submitting to s3://<bucket>/jobs/klt-sim-107fb03c345e
+klt: batch job klt-sim-5a0a5df3fe93 submitting to s3://<bucket>/jobs/klt-sim-5a0a5df3fe93
+klt: batch job klt-sim-179f6ed8d204 submitting to s3://<bucket>/jobs/klt-sim-179f6ed8d204
+klt: batch job klt-sim-f1c377b6502b submitting to s3://<bucket>/jobs/klt-sim-f1c377b6502b
+klt: batch job klt-sim-1e7f3503a21f submitting to s3://<bucket>/jobs/klt-sim-1e7f3503a21f
+klt sim: batch job klt-sim-14b65cabeae2: submitted
+klt sim: shards 0/10 launched, 1 launching, 9 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-e42da7857de3: submitted
+klt sim: batch job klt-sim-107fb03c345e: submitted
+klt sim: batch job klt-sim-179f6ed8d204: submitted
+klt sim: batch job klt-sim-276afe240385: submitted
+klt sim: batch job klt-sim-318b88167dbf: submitted
+klt sim: batch job klt-sim-5a0a5df3fe93: submitted
+klt sim: batch job klt-sim-98ef4116750d: submitted
+klt sim: batch job klt-sim-f1c377b6502b: submitted
+klt sim: batch job klt-sim-1e7f3503a21f: submitted
+klt sim: waiting for capacity: 10 of 10 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 3 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 4 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 5 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 6 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 7 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 8 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 9 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 10 of 10 shards pending, 10 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-107fb03c345e launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-107fb03c345e`
+klt sim: batch job klt-sim-107fb03c345e state=no status.json yet elapsed=1s
+klt sim: waiting for capacity: 10 of 10 shards pending, 9 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-107fb03c345e: running
+klt sim: batch job klt-sim-107fb03c345e state=running elapsed=37s
+klt sim: batch job klt-sim-107fb03c345e: done
+klt sim: batch job klt-sim-98ef4116750d launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-98ef4116750d`
+klt sim: batch job klt-sim-98ef4116750d state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-98ef4116750d: running
+klt sim: batch job klt-sim-98ef4116750d state=running elapsed=32s
+klt sim: waiting for capacity: 9 of 10 shards pending, 8 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-98ef4116750d: done
+klt sim: shards 2/10 launched, 1 launching, 7 pending, 2 collected; launch rate 0.2/min, ETA 38m
+klt sim: shards 2/10 launched, 0 launching, 8 pending, 2 collected; launch rate 0.1/min, ETA 1h 24m
+klt sim: waiting for capacity: 8 of 10 shards pending, 8 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: shard 1 (klt-sim-e42da7857de3): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 5 (klt-sim-f1c377b6502b): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: batch job klt-sim-276afe240385 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-276afe240385`
+klt sim: batch job klt-sim-276afe240385 state=no status.json yet elapsed=1s
+klt sim: shard 9 (klt-sim-14b65cabeae2): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 8 (klt-sim-179f6ed8d204): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 3 (klt-sim-5a0a5df3fe93): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 6 (klt-sim-318b88167dbf): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 0 (klt-sim-1e7f3503a21f): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: batch job klt-sim-276afe240385: running
+klt sim: batch job klt-sim-276afe240385 state=running elapsed=32s
+klt sim: batch job klt-sim-276afe240385: done
+klt sim: waiting for capacity: 7 of 10 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 7 of 10 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 7 of 10 shards pending, 3 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 7 of 10 shards pending, 4 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 7 of 10 shards pending, 5 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 7 of 10 shards pending, 6 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 7 of 10 shards pending, 7 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: shards 3/10 launched, 6 launching, 1 pending, 3 collected; launch rate 0.1/min, ETA 54m
+klt sim: batch job klt-sim-14b65cabeae2 had been submitted but never launched; launched it
+klt sim: batch job klt-sim-14b65cabeae2 state=no status.json yet elapsed=1s
+klt sim: waiting for capacity: 7 of 10 shards pending, 6 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-14b65cabeae2: running
+klt sim: batch job klt-sim-14b65cabeae2 state=running elapsed=32s
+klt sim: batch job klt-sim-14b65cabeae2: done
+klt sim: shards 4/10 launched, 1 launching, 5 pending, 4 collected; launch rate 0.1/min, ETA 42m
+klt sim: batch job klt-sim-1e7f3503a21f had been submitted but never launched; launched it
+klt sim: batch job klt-sim-1e7f3503a21f state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-1e7f3503a21f: running
+klt sim: batch job klt-sim-1e7f3503a21f state=running elapsed=32s
+klt sim: batch job klt-sim-1e7f3503a21f: done
+klt sim: shards 5/10 launched, 1 launching, 4 pending, 5 collected; launch rate 0.2/min, ETA 33m
+klt sim: waiting for capacity: 5 of 10 shards pending, 5 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: shard 8 (klt-sim-179f6ed8d204): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 1 (klt-sim-e42da7857de3): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 3 (klt-sim-5a0a5df3fe93): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 6 (klt-sim-318b88167dbf): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 5 (klt-sim-f1c377b6502b): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: waiting for capacity: 5 of 10 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 5 of 10 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 5 of 10 shards pending, 3 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 5 of 10 shards pending, 4 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: shards 5/10 launched, 4 launching, 1 pending, 5 collected; launch rate 0.1/min, ETA 39m
+klt sim: batch job klt-sim-179f6ed8d204 had been submitted but never launched; launched it
+klt sim: batch job klt-sim-179f6ed8d204 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-179f6ed8d204: running
+klt sim: batch job klt-sim-179f6ed8d204 state=running elapsed=32s
+klt sim: batch job klt-sim-179f6ed8d204: done
+klt sim: batch job klt-sim-e42da7857de3 had been submitted but never launched; launched it
+klt sim: batch job klt-sim-e42da7857de3 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-e42da7857de3: running
+klt sim: batch job klt-sim-e42da7857de3 state=running elapsed=32s
+klt sim: shards 7/10 launched, 1 launching, 2 pending, 6 collected; launch rate 0.2/min, ETA 18m
+klt sim: batch job klt-sim-e42da7857de3: done
+klt sim: waiting for capacity: 3 of 10 shards pending, 3 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-318b88167dbf had been submitted but never launched; launched it
+klt sim: batch job klt-sim-318b88167dbf state=no status.json yet elapsed=1s
+klt sim: waiting for capacity: 3 of 10 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-318b88167dbf: running
+klt sim: batch job klt-sim-318b88167dbf state=running elapsed=32s
+klt sim: batch job klt-sim-318b88167dbf: done
+klt sim: shards 8/10 launched, 1 launching, 1 pending, 8 collected; launch rate 0.2/min, ETA 13m
+klt sim: waiting for capacity: 2 of 10 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: shard 5 (klt-sim-f1c377b6502b): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shard 3 (klt-sim-5a0a5df3fe93): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shards 8/10 launched, 0 launching, 0 pending, 2 never launched, 8 collected
+klt sim: 2 of 10 batch job(s) were submitted but never launched; rerun with --resume and the same outdir to launch them (shard map: /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-457/sim/rx/records/20261226-091720-8745444-latch-offset/inputs/.klt/sim/batch-shards.json)
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-457/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.
+klt sim: notice: splitting 26 units into 2 batch jobs of at most 13 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-850fa2e5208a submitting to s3://<bucket>/jobs/klt-sim-850fa2e5208a
+klt: batch job klt-sim-bfd10894d066 submitting to s3://<bucket>/jobs/klt-sim-bfd10894d066
+klt sim: batch job klt-sim-850fa2e5208a: submitted
+klt sim: shards 0/2 launched, 1 launching, 1 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-bfd10894d066: submitted
+klt sim: waiting for capacity: 2 of 2 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 2 of 2 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: shards 0/2 launched, 0 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: waiting for capacity: 2 of 2 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-bfd10894d066 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-bfd10894d066`
+klt sim: batch job klt-sim-bfd10894d066 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-bfd10894d066: running
+klt sim: batch job klt-sim-bfd10894d066 state=running elapsed=32s
+klt sim: batch job klt-sim-bfd10894d066: done
+klt sim: shards 1/2 launched, 1 launching, 0 pending, 1 collected; launch rate unknown, ETA unknown
+klt sim: waiting for capacity: 1 of 2 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: shard 0 (klt-sim-850fa2e5208a): launch refused [batch_no_capacity] -- capacity wait budget of 900s exhausted; shard left submitted, not launched
+klt sim: shards 2/2 launched, 0 launching, 0 pending, 1 collected; launch rate 0.1/min, ETA 0m
+klt sim: batch job klt-sim-850fa2e5208a had been submitted but never launched; launched it
+klt sim: batch job klt-sim-850fa2e5208a state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-850fa2e5208a: running
+klt sim: batch job klt-sim-850fa2e5208a state=running elapsed=32s
+klt sim: batch job klt-sim-850fa2e5208a: done
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-457/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.

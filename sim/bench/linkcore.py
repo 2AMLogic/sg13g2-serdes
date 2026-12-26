@@ -12,8 +12,10 @@ over the R14 channel -> dual-Dirac tail extrapolation.
                 so the pulse is symmetric about its peak: pessimistic precursor ISI).
   * CTLE      : per-corner piecewise-linear |H| fitted to the ctle_ac record's
                 gain at 0.1 / 2.5 / 5 GHz; -20 dB/dec beyond 5 GHz (UNFITTED).
-  * sampler   : R8 assumes offset and noise until the latch offset population
-                is recorded and qualified (#457). Sampler noise has no record.
+  * sampler   : R8's offset is the qualified latch mismatch record under sim/rx/records
+                (#457, sampler_offset below), bound to the committed latch by hash; only
+                while no such record is committed is it an UNFITTED 5 mV assumption.
+                Sampler noise has no record.
 
 Both link benches (link_bench.py and link_sensitivity.py) compose their figures from the
 primitives here, so the compositions and grading rules they share -- the per-corner eye
