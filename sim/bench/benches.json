@@ -144,6 +144,30 @@
       "limitations": "Placeholder CTLE load; combined channel+FFE+CTLE pulse response is not part of this bench"
     },
     {
+      "id": "rx-ctle-ac-dense",
+      "partition": "analog",
+      "rows": [
+        "R10"
+      ],
+      "requests": [
+        "sim/bench/f4_ctle_ac_dense.request.json"
+      ],
+      "description": "CTLE AC response of all 8 peaking codes at 23 frequencies from 10 MHz to 15 GHz (magnitude, real and imaginary parts), for R10 peaking and the combined CH-A response",
+      "corner_set": "3 HBT/CAP/DIO ganged process corners x 1.08/1.2/1.32 V x -40/27/125 C (27-point HBT-family grid)",
+      "units_per_request": 27,
+      "required_measurements": [
+        "ctle_c0_g0p1g_db",
+        "ctle_c0_g5g_db",
+        "ctle_c0_re5g_v",
+        "ctle_c0_im5g_v",
+        "ctle_c7_g0p1g_db",
+        "ctle_c7_g5g_db",
+        "ctle_c7_re5g_v",
+        "ctle_c7_im5g_v"
+      ],
+      "limitations": "Schematic-only, ideal-source drive, 80 fF placeholder load, ideal resistors (resistor corners cannot act). Same deck as rx-ctle-ac. No limits are attached; sim/bench/make_record_f4.py grades R10 (proposed row). No transistor-level record yet, as for tx-ffe-pulse"
+    },
+    {
       "id": "rx-ctle-op",
       "partition": "analog",
       "rows": [
@@ -389,6 +413,48 @@
         "r6_sdd22_max_to_7p5g_db"
       ],
       "limitations": "Pad: the PDK bondpad model has no capacitance, so each bondpad is the extracted pad-metal C (70.66 fF to ground, quasi-static lumped, layout/analog/pads/records/2026-11-12-fc8a7fa) plus the PDK ESD diodes; no bondwire/package, no pad-to-pad coupling, no distributed 5 GHz effect; PDK dantenna/dpantenna equivalence to the clamp not established (LVS #27); both TX legs carry the same extracted per-leg capacitance (the extraction covers the padp leg and takes padn as identical); simulated, not measured. DC is approximated by 1 MHz (AC-coupled port). Driver-on is the FFE-off balanced-pair small-signal point; FFE-on slices and the mux/predriver input stage are not exercised (mux outputs replaced by their DC mid level). rsil is the behavioural stand-in at typical rsh, no resistor corner. No limits are attached: the bench reports SDD22, it does not claim a pass"
+    },
+    {
+      "id": "tx-ffe-pulse",
+      "partition": "analog",
+      "rows": [
+        "R5"
+      ],
+      "requests": [
+        "sim/bench/f4_ffe_pulse_typ.request.json",
+        "sim/bench/f4_ffe_pulse_bcs.request.json",
+        "sim/bench/f4_ffe_pulse_wcs.request.json"
+      ],
+      "description": "Loaded TX FFE single-bit response: bias, predrivers and driver_ffe with pad load, the four enable codes, 32 samples per UI and the steady-state and transition levels",
+      "corner_set": "per request: one HBT/CAP/DIO ganged process corner x 1.08/1.2/1.32 V x -40/27/125 C; three requests give the 27-point HBT-family grid (no MOS sections, so not PVT-full)",
+      "units_per_request": 9,
+      "required_measurements": [
+        "ffe0_ss_lo_v",
+        "ffe0_ss_hi_v",
+        "ffe0_tr_hi_v",
+        "ffe0_tr_lo_v",
+        "ffe0_h000",
+        "ffe0_h191",
+        "ffe1_ss_lo_v",
+        "ffe1_ss_hi_v",
+        "ffe1_tr_hi_v",
+        "ffe1_tr_lo_v",
+        "ffe1_h000",
+        "ffe1_h191",
+        "ffe2_ss_lo_v",
+        "ffe2_ss_hi_v",
+        "ffe2_tr_hi_v",
+        "ffe2_tr_lo_v",
+        "ffe2_h000",
+        "ffe2_h191",
+        "ffe3_ss_lo_v",
+        "ffe3_ss_hi_v",
+        "ffe3_tr_hi_v",
+        "ffe3_tr_lo_v",
+        "ffe3_h000",
+        "ffe3_h191"
+      ],
+      "limitations": "Schematic-only. vbp0..2 come from ideal sources at en*vbn, so the ffe_en CMOS cell and MOS corners are absent. rsil is the behavioural stand-in carrying the ganged rsh corner. Pad load is the tx_sizing one (4 ohm stand-in, 70.66 fF extracted pad-metal C, PDK ESD clamps, 100 ohm), no bondwire or package. No limits are attached; sim/bench/make_record_f4.py grades R5 (proposed row). No transistor-level record yet: the fleet refused the launches (sim/bench/records/20261225-213000-263e0c16-f4-ffe-ctle)"
     },
     {
       "id": "rx-clk-quality",
