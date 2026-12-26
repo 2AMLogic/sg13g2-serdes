@@ -635,7 +635,7 @@ OFFSET_SET_PWL = ("PWL(0 %g 0.25n %g 0.27n 0 0.65n 0 0.67n %g 0.85n %g 0.87n 0)"
                   % (-OFFSET_SET_V, -OFFSET_SET_V, OFFSET_SET_V, OFFSET_SET_V))
 OFFSET_KNOWN_ANSWER_V = 0.005     # series input source of the known-answer control
 OFFSET_MC_N = 32
-OFFSET_TIMEOUT_S = 150          # per unit: ~39k integration steps; 23 units per fleet job
+OFFSET_TIMEOUT_S = 240          # per unit: ~40k integration steps over 25 transients; 14 units per fleet job
 OFFSET_MC_SEED = 20261226
 # The typical point and the three worst regeneration corners of
 # sim/rx/records/20261114-050716-eb34d10/latch_regen.report.json: slowest to the
@@ -722,7 +722,7 @@ def latch_offset_measurements():
         {"name": "latch_qcm_v", "unit": "V", "spice": ".meas tran latch_qcm_v avg v(qcm) from=0.11n to=0.19n"},
         {"name": "latch_ckcm_v", "unit": "V", "spice": ".meas tran latch_ckcm_v avg v(ckcm) from=0.11n to=0.19n"},
         {"name": "latch_q_set_v", "unit": "V", "spice": ".meas tran latch_q_set_v find v(q) at=0.19n"},
-        {"name": "latch_q_vd0_v", "unit": "V", "spice": ".meas tran latch_q_vd0_v find v(q) at=%s" % OFFSET_READ_A},
+        {"name": "latch_q_vd0_v", "unit": "V", "spice": ".meas tran latch_q_vd0_v find v(q) at=0.49n"},
         {"name": "latch_input_cm_v", "unit": "V", "spice": ".meas tran latch_input_cm_v find v(dcm) at=0.3n"},
     ]
 

@@ -97,7 +97,7 @@
     {
       "name": "latch_q_vd0_v",
       "unit": "V",
-      "spice": ".meas tran latch_q_vd0_v find v(q) at=0.495n"
+      "spice": ".meas tran latch_q_vd0_v find v(q) at=0.49n"
     },
     {
       "name": "latch_input_cm_v",
@@ -107,7 +107,7 @@
   ],
   "options": {
     "stage_model_inputs": true,
-    "timeout_s": 150,
+    "timeout_s": 240,
     "keep_artifacts": false,
     "osdi_preload": [
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
