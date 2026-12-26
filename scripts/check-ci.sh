@@ -294,19 +294,22 @@ check_harness() {
 # grid), and compare the generated and checked-in path sets, then each
 # matching pair, with cmp. The whole body runs in a subshell so the EXIT trap
 # removes the scratch tree on success and failure alike; the checkout itself
-# is only ever read, so locally edited generated files survive the check.
+# is only ever read, so locally edited generated files survive the check. The
+# latch offset decks (issue #457) size their rsil stripes with
+# layout/analog/rx_resistors.py, so that module is staged as well.
 fresh_sim_decks() (
   local scratch gen f rc=0 committed generated
   scratch=$(mktemp -d) \
     || { echo "::error::fresh axis 5 (sim decks): cannot create scratch tree"; return 1; }
   trap 'rm -rf "$scratch"' EXIT
   mkdir -p "$scratch/sim/rx/tools" "$scratch/sim/bench" "$scratch/sim/tools" \
-           "$scratch/design/rx/netlists" "$scratch/design/tx/netlists" \
+           "$scratch/design/rx/netlists" "$scratch/design/tx/netlists" "$scratch/layout/analog" \
     || { echo "::error::fresh axis 5 (sim decks): cannot populate scratch tree"; return 1; }
   cp sim/rx/tools/gen_requests.py "$scratch/sim/rx/tools/" \
     && cp sim/bench/gen_r6_r20.py "$scratch/sim/bench/" \
     && cp design/rx/netlists/*.spice "$scratch/design/rx/netlists/" \
     && cp design/tx/netlists/*.spice "$scratch/design/tx/netlists/" \
+    && cp layout/analog/rx_resistors.py "$scratch/layout/analog/" \
     || { echo "::error::fresh axis 5 (sim decks): cannot stage generator inputs"; return 1; }
   for f in sim/tools/*.py; do          # shared support modules; none is fine
     [ -f "$f" ] && cp "$f" "$scratch/sim/tools/"

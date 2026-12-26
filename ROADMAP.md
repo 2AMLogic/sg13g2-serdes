@@ -126,8 +126,10 @@ checked instead of trusted.
 - **Behavioural-model fit validation** (DR-002, validation-plan G4). The latch
   records are fit inputs only; no model is validated on held-out corners
   ([evidence map](verification/evidence-map.md)).
-- **Sampler offset and noise statistics.** The link benches print these as
-  unfitted assumptions ([sim/README.md](sim/README.md)).
+- **Sampler noise statistics.** The sampler offset is fitted to a mismatch
+  Monte Carlo record of the RX latch (issue #457,
+  `sim/rx/records/*-latch-offset`); sampler noise is still printed as an
+  unfitted assumption ([sim/README.md](sim/README.md)).
 - **Clock provider and R20 random jitter** (validation-plan G6,
   [`spec/clock-requirement.md`](spec/clock-requirement.md)). No sibling is a
   complete provider today.

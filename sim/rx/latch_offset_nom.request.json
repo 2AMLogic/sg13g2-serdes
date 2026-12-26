@@ -1,0 +1,125 @@
+{
+  "engine": "ngspice",
+  "netlist": "latch_offset.sp",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerHBT.lib"
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "hbt_typ",
+          "sections": [
+            {
+              "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+              "section": "hbt_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+              "section": "dio_tt"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "vdd": 1.2
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "2p 0.495n 0 0.5p"
+  },
+  "measurements": [
+    {
+      "name": "latch_offset_up_v",
+      "unit": "V",
+      "search": {
+        "source": "Vd",
+        "lo": -0.06,
+        "hi": 0.06,
+        "tol": 0.0002,
+        "max_iter": 20,
+        "analysis": {
+          "kind": "tran",
+          "args": "2p 0.495n 0 0.5p"
+        },
+        "predicate": {
+          "expr": "v(q) > 0",
+          "at": "end"
+        }
+      }
+    },
+    {
+      "name": "latch_offset_dn_v",
+      "unit": "V",
+      "search": {
+        "source": "Vd",
+        "lo": -0.06,
+        "hi": 0.06,
+        "tol": 0.0002,
+        "max_iter": 20,
+        "analysis": {
+          "kind": "tran",
+          "args": "2p 1.095n 0 0.5p"
+        },
+        "predicate": {
+          "expr": "v(q) > 0",
+          "at": "end"
+        }
+      }
+    },
+    {
+      "name": "latch_qcm_v",
+      "unit": "V",
+      "spice": ".meas tran latch_qcm_v avg v(qcm) from=0.11n to=0.19n"
+    },
+    {
+      "name": "latch_ckcm_v",
+      "unit": "V",
+      "spice": ".meas tran latch_ckcm_v avg v(ckcm) from=0.11n to=0.19n"
+    },
+    {
+      "name": "latch_q_set_v",
+      "unit": "V",
+      "spice": ".meas tran latch_q_set_v find v(q) at=0.19n"
+    },
+    {
+      "name": "latch_q_vd0_v",
+      "unit": "V",
+      "spice": ".meas tran latch_q_vd0_v find v(q) at=0.495n"
+    },
+    {
+      "name": "latch_input_cm_v",
+      "unit": "V",
+      "spice": ".meas tran latch_input_cm_v find v(dcm) at=0.3n"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "timeout_s": 150,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ]
+  },
+  "monte_carlo": {
+    "n": 6,
+    "seed": 20261226,
+    "vary": "mismatch",
+    "seed_scope": "point"
+  },
+  "batch": {
+    "job_ceiling_check": "split"
+  }
+}

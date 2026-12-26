@@ -20,9 +20,11 @@ SIM = os.path.join(HERE, "..")
 NET = os.path.join(SIM, "..", "..", "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(SIM, "..", "tools"))
-from gen_common import inline, ngspice_request, write_pair  # noqa: E402
-from hbt_corners import HBT_LIB, SUPPLY_V, TEMPERATURE_C, corner_axes  # noqa: E402
-from mos_corners import MOS_LIB, OSDI, mos_processes  # noqa: E402
+sys.path.insert(0, os.path.join(SIM, "..", "..", "layout", "analog"))
+from gen_common import inline, ngspice_request, write_pair, write_request  # noqa: E402
+from hbt_corners import CAP_LIB, DIO_LIB, HBT_LIB, SUPPLY_V, TEMPERATURE_C, corner_axes  # noqa: E402
+from mos_corners import MOS_LIB, OSDI, RES_LIB, mos_processes  # noqa: E402
+from rx_resistors import physical_resistor  # noqa: E402
 
 VC_MAX = 1.32   # DR-003: no HBT collector node above this
 VCE_MAX = 1.4   # DR-003: npn13G2 open-base BVCEO (target-spec HBT breakdown table), hard limit (issues #242, #256)
@@ -606,6 +608,179 @@ def lvl_meas():
     ]
 
 
+# ---------------------------------------------------------- latch offset bench (issue #457)
+# The input-referred decision offset of latch_cml under per-device mismatch: the
+# model input sim/bench/link_bench.py r8 had no transistor-level record for
+# (DR-002). One Monte Carlo unit is one mismatch draw at one PVT point. Inside
+# that unit's single ngspice process, two klt sim threshold searches
+# (measurements[].search) bisect the top-level source Vd, the differential input
+# v(dp)-v(dn) at the latch port, so every probe of a unit sees the same devices:
+#   latch_offset_up_v  prior state 0: the Vd above which the latch decides 1
+#   latch_offset_dn_v  prior state 1: the Vd below which the latch decides 0
+# The prior state is written by a +-OFFSET_SET_V input during the previous
+# sample phase. A decision is the sign of q at the end of the hold phase: no
+# absolute |q| level, because the six 1.080 V corners of the regeneration
+# record never reach 0.25 V. The clock buffer and the quiescent code-7 CTLE
+# that sets the data common mode are those of latch_regen.sp, at nominal
+# devices: under an HBT `_mismatch` section every npn13G2 draws, so the two
+# environment cells are inlined with their HBTs behind npn13G2_nom, which sets
+# the PDK's own mm_ok=0 (0 spread). Only the latch's six HBTs and its five
+# resistors (rsil devices under a RES `_mismatch` section) draw.
+OFFSET_SET_V = 0.3                # prior-state input, differential V
+OFFSET_LO_V, OFFSET_HI_V = -0.06, 0.06   # search bracket, differential V
+OFFSET_TOL_V = 2e-4               # search resolution: final bracket width, V
+OFFSET_TMAX = "0.5p"              # transient max step (regen bench: 0.1p for ps timing)
+OFFSET_READ_A, OFFSET_READ_B = "0.495n", "1.095n"   # end of the hold phase of each event
+OFFSET_SET_PWL = ("PWL(0 %g 0.25n %g 0.27n 0 0.65n 0 0.67n %g 0.85n %g 0.87n 0)"
+                  % (-OFFSET_SET_V, -OFFSET_SET_V, OFFSET_SET_V, OFFSET_SET_V))
+OFFSET_KNOWN_ANSWER_V = 0.005     # series input source of the known-answer control
+OFFSET_MC_N = 32
+OFFSET_TIMEOUT_S = 150          # per unit: ~39k integration steps; 23 units per fleet job
+OFFSET_MC_SEED = 20261226
+# The typical point and the three worst regeneration corners of
+# sim/rx/records/20261114-050716-eb34d10/latch_regen.report.json: slowest to the
+# 0.25 V decision level (hbt_wcs/1.200V/-40C, 93.9 ps), next (hbt_bcs/1.080V/27C,
+# 92.5 ps, 11 mV of swing margin) and the lowest swing, never reaching the
+# decision level (hbt_wcs/1.080V/-40C, peak |q| 0.148 V).
+OFFSET_CORNERS = (("hbt_typ", 1.2, 27), ("hbt_wcs", 1.2, -40), ("hbt_bcs", 1.08, 27), ("hbt_wcs", 1.08, -40))
+OFFSET_OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"]
+
+
+def _latch_with_rsil():
+    """design/rx/netlists/latch_cml.spice with every ideal resistor replaced by the
+    rsil stripe layout/analog/rx_resistors.py sizes for it (the layout cells' rule)."""
+    out = []
+    for line in inline(NET, "latch_cml").splitlines():
+        t = line.split()
+        if t and t[0].startswith("R"):
+            r = physical_resistor(t)
+            out.append("X%s %s %s %s %s l=%s w=%s b=0 m=1" % (
+                r["name"], r["nodes"][0], r["nodes"][1], r["nodes"][2], r["model"], r["kv"]["l"], r["kv"]["w"]))
+        else:
+            out.append(line)
+    return out
+
+
+def _offset_search(name, read_at):
+    return {"name": name, "unit": "V",
+            "search": {"source": "Vd", "lo": OFFSET_LO_V, "hi": OFFSET_HI_V, "tol": OFFSET_TOL_V, "max_iter": 20,
+                       "analysis": {"kind": "tran", "args": "2p %s 0 %s" % (read_at, OFFSET_TMAX)},
+                       "predicate": {"expr": "v(q) > 0", "at": "end"}}}
+
+
+def latch_offset_body(known_answer=False):
+    """The latch offset deck; known_answer=True adds the series input source Vos."""
+    head = [
+        "* Latch input-offset bench (issue #457). Sizing evidence, not a spec result.",
+        "* Clock buffer and common mode as latch_regen.sp: ideal 5 GHz clock source,",
+        "* common mode 0.8333 vdd, +-150 mV per phase, ideal quadrature and 50 % duty;",
+        "* a quiescent code-7 CTLE supplies the corner-specific data common mode.",
+        "* Both cells are at nominal devices: their HBTs sit behind npn13G2_nom, which",
+        "* sets the PDK's mm_ok=0, so under an HBT _mismatch section only the six",
+        "* latch HBTs and its five rsil resistors draw. The searched source Vd is the",
+        "* differential input v(dp)-v(dn). Vset writes the prior state (-0.3 V, then",
+        "* +0.3 V, each inside a hold phase); each event is the sign of q at the end",
+        "* of the hold phase that follows its sample phase. Simulated, never measured.",
+        ".subckt npn13G2_nom c b e bn params: Nx=1",
+        "Xq c b e bn npn13G2 Nx={Nx} mm_ok=0",
+        ".ends",
+    ]
+    drive = "0.5*(v(ctl)+v(setl)%s)" % ("+v(os)" if known_answer else "")
+    tail = [
+        "Vdd vdd 0 1.2",
+    ]
+    for n, ph in (("ck0", 0), ("ck180", 180), ("ck90", 90), ("ck270", 270)):
+        tail.append("B%s %s 0 V=0.8333*v(vdd)+0.15*sin(2*3.14159265*5e9*time+%g*3.14159265/180)" % (n, n, ph))
+    tail += [
+        "Xclk ck0 ck180 ck90 ck270 vdd 0 b0 b180 b90 b270 clk_buf_quad",
+        "Cb0 b0 0 20f", "Cb1 b180 0 20f", "Cb2 b90 0 20f", "Cb3 b270 0 20f",
+        "Bin_cm in_cm 0 V=0.7917*v(vdd)", "Bkl kl 0 V=v(vdd)-0.25",
+        "Xref in_cm in_cm in_cm vdd 0 vdd kl vdd kl vdd kl op on ctle",
+        "Bdcm dcm 0 V=(v(op)+v(on))/2",
+        "Vset setl 0 " + OFFSET_SET_PWL,
+        "Vd ctl 0 0",
+    ] + (["Vos os 0 %g" % OFFSET_KNOWN_ANSWER_V] if known_answer else []) + [
+        "Bdp dp dcm V=" + drive,
+        "Bdn dn dcm V=-" + drive,
+        "Xl dp dn b0 b180 vdd 0 qp qn latch_cml",
+        "Bq q 0 V=v(qp)-v(qn)",
+        "Bqcm qcm 0 V=(v(qp)+v(qn))/2",
+        "Bckcm ckcm 0 V=(v(b0)+v(b180))/2",
+        "Bdin din 0 V=v(dp)-v(dn)",
+    ]
+    env = lambda cell: inline(NET, cell).replace(" npn13G2 ", " npn13G2_nom ").rstrip("\n").split("\n")  # noqa: E731
+    return "\n".join(head + env("ctle") + _latch_with_rsil() + env("clk_buf_quad") + tail) + "\n"
+
+
+def latch_offset_measurements():
+    # Draw fingerprints on the corner's own analysis (Vd = 0, prior state 0):
+    # the latch output common mode moves with the draw; the clock buffer's does
+    # not (nominal devices), which is the check that the environment cells draw nothing.
+    return [
+        _offset_search("latch_offset_up_v", OFFSET_READ_A),
+        _offset_search("latch_offset_dn_v", OFFSET_READ_B),
+        {"name": "latch_qcm_v", "unit": "V", "spice": ".meas tran latch_qcm_v avg v(qcm) from=0.11n to=0.19n"},
+        {"name": "latch_ckcm_v", "unit": "V", "spice": ".meas tran latch_ckcm_v avg v(ckcm) from=0.11n to=0.19n"},
+        {"name": "latch_q_set_v", "unit": "V", "spice": ".meas tran latch_q_set_v find v(q) at=0.19n"},
+        {"name": "latch_q_vd0_v", "unit": "V", "spice": ".meas tran latch_q_vd0_v find v(q) at=%s" % OFFSET_READ_A},
+        {"name": "latch_input_cm_v", "unit": "V", "spice": ".meas tran latch_input_cm_v find v(dcm) at=0.3n"},
+    ]
+
+
+def _offset_sections(hbt, mismatch):
+    return [{"lib": HBT_LIB, "section": hbt + ("_mismatch" if mismatch else "")},
+            {"lib": CAP_LIB, "section": "cap_" + hbt[4:]},
+            {"lib": DIO_LIB, "section": {"typ": "dio_tt", "bcs": "dio_ff", "wcs": "dio_ss"}[hbt[4:]]},
+            {"lib": RES_LIB, "section": "res_" + hbt[4:] + ("_mismatch" if mismatch else "")}]
+
+
+def latch_offset_requests():
+    """The population, its two controls and the per-device independence check."""
+    ana = {"kind": "tran", "args": "2p %s 0 %s" % (OFFSET_READ_A, OFFSET_TMAX)}
+    typ = OFFSET_CORNERS[:1]
+
+    def req(netlist, points, n, mismatch=True):
+        r = ngspice_request(
+            netlist, HBT_LIB,
+            {"units": [{"process": {"name": hbt, "sections": _offset_sections(hbt, mismatch)},
+                        "temperature_c": temp, "supply_v": {"vdd": vdd}} for hbt, vdd, temp in points]},
+            ana, latch_offset_measurements(), OFFSET_TIMEOUT_S, osdi_preload=OFFSET_OSDI)
+        r["monte_carlo"] = {"n": n, "seed": OFFSET_MC_SEED, "vary": "mismatch", "seed_scope": "point"}
+        r["batch"] = {"job_ceiling_check": "split"}
+        return r
+
+    indep = ngspice_request(
+        "hbt_mismatch_indep.sp", HBT_LIB,
+        {"process": [{"name": "hbt_typ", "sections": [_offset_sections("hbt_typ", True)[0]]}],
+         "temperature_c": [27]},
+        {"kind": "dc", "args": "Vdmy 0 1m 1m"},
+        [{"name": "hbt_indep_ic%d" % k, "unit": "A", "spice": ".meas dc hbt_indep_ic%d find i(Vc%d) at=0" % (k, k)}
+         for k in range(1, 5)], 60)
+    indep["monte_carlo"] = {"n": 24, "seed": OFFSET_MC_SEED, "vary": "mismatch", "seed_scope": "point"}
+    return {
+        "latch_offset": (latch_offset_body(),
+                         req("latch_offset.sp", OFFSET_CORNERS, OFFSET_MC_N)),
+        "latch_offset_ka": (latch_offset_body(known_answer=True),
+                            req("latch_offset_ka.sp", typ, 8)),
+        "latch_offset_nom": (None, req("latch_offset.sp", typ, 6, mismatch=False)),
+        "hbt_mismatch_indep": (hbt_mismatch_indep_body(), indep),
+    }
+
+
+def hbt_mismatch_indep_body():
+    """Four npn13G2 at one bias point, each with its own collector source: the
+    per-instance independence check of the HBT mismatch draw (issue #457)."""
+    L = ["* HBT mismatch independence probe (issue #457): four npn13G2 Nx=2 at one bias, each",
+         "* with its own base and collector source, so the ratio of any two collector currents",
+         "* moves from draw to draw only if every instance draws its own area factor.",
+         "* Simulated, never measured."]
+    for k in range(1, 5):
+        L += ["Vb%d b%d 0 0.78" % (k, k), "Vc%d c%d 0 1.0" % (k, k),
+              "XQ%d c%d b%d 0 vss npn13G2 Nx=2" % (k, k, k)]
+    L.append("Vdmy dmy 0 0")
+    return "\n".join(L) + "\n"
+
+
 def main(argv):
     debug = len(argv) > 1 and argv[1] == "--debug"
     out = argv[2] if debug else SIM
@@ -640,6 +815,11 @@ def main(argv):
         else:
             req = request(name + ".sp", ana, meas, units, timeouts.get(name))
         write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
+    for name, (body, req) in latch_offset_requests().items():
+        if body is None:
+            write_request(out, name, req)       # latch_offset_nom runs the population deck at nominal sections
+        else:
+            write_pair(out, name, body, req)
     return 0
 
 

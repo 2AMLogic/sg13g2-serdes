@@ -249,6 +249,68 @@ def test_sensitivity_runs():
     assert rc == 0 and "KP=8 KI=0" in out and "ALL VARIED INPUTS ARE UNFITTED ASSUMPTIONS" in out and "nothing below is measured" in out
 
 
+def _synthetic_offset_record(path, latch_sha=None):
+    """A minimal latch offset record (the shape make_record_offset.py writes) under `path`."""
+    import hashlib
+    import json
+    rec = {"schema": 1, "latch_netlist": lc.LATCH_NETLIST,
+           "latch_netlist_sha256": latch_sha or hashlib.sha256((REPO / lc.LATCH_NETLIST).read_bytes()).hexdigest(),
+           "monte_carlo": {"n": 8, "seed": 1, "vary": "mismatch", "seed_scope": "point"},
+           "corners": {CORNER: {"pooled_mv": {"mean": 1.0, "sigma": 2.0}},
+                       "hbt_wcs/1.200V/-40C": {"pooled_mv": {"mean": -0.5, "sigma": 3.0}}},
+           "link": {"rule": "synthetic rule", "default_corner": "hbt_wcs/1.200V/-40C", "mean_mv": -0.5, "sigma_mv": 3.0}}
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "offset-summary.json").write_text(json.dumps(rec))
+    return path / "offset-summary.json"
+
+
+def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
+    """Issue #457: the sampler offset is a model input with a transistor-level record.
+
+    A measured corner draws from its own population, any other corner from the widest measured
+    one (the record's stated rule); the bench cites the record and stops calling the offset
+    unfitted. A record whose latch netlist hash is not the committed latch stops the bench
+    with a message naming both hashes' file -- never a silent offset from another latch.
+    """
+    import tempfile
+    saved = lc.latest_offset_record
+    with tempfile.TemporaryDirectory() as tmp:
+        good = _synthetic_offset_record(pathlib.Path(tmp) / "20260101-000000-abcdef0-latch-offset")
+        rec = lc.sampler_offset(good)
+        assert rec["record_id"] == "20260101-000000-abcdef0-latch-offset"
+        assert lc.offset_corner(rec, CORNER) == (1.0, 2.0)                  # measured: its own values
+        assert lc.offset_corner(rec, "hbt_typ/1.080V/27C") == (-0.5, 3.0)  # unmeasured: the widest measured corner
+        lc.latest_offset_record = lambda: good
+        rc, out = run_bench("r8", "--quick", "--corners", CORNER)
+        assert rc in (0, 3) and "sampler offset fitted to" in out and "offset-summary.json" in out, out
+        unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
+        assert "sampler noise" in unfitted and "sampler offset" not in unfitted, unfitted
+        stale = _synthetic_offset_record(pathlib.Path(tmp) / "20260101-000001-abcdef0-latch-offset", latch_sha="0" * 64)
+        lc.latest_offset_record = lambda: stale
+        try:
+            run_bench("r8", "--quick", "--corners", CORNER)
+        except SystemExit as e:
+            assert "stale" in str(e) and lc.LATCH_NETLIST in str(e), e
+        else:
+            raise AssertionError("a stale latch offset record must stop the bench")
+        finally:
+            lc.latest_offset_record = saved
+
+
+def test_r8_offset_label_is_true_to_the_tree():
+    """With a latch offset record committed the offset is fitted and the record is cited; without one it is
+    printed as the assumption it is. Either way R8 says which."""
+    rc, out = run_bench("r8", "--quick", "--corners", CORNER)
+    unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
+    assert "sampler noise" in unfitted                                   # noise has no record either way
+    rec = lc.latest_offset_record()
+    if rec is None:
+        assert f"sampler offset {lb.A['sigma_offset_mv']} mV 1-sigma" in unfitted and "sampler offset/noise are UNFITTED" in out
+    else:
+        assert "sampler offset" not in unfitted and rec.parent.name in out and "sampler offset fitted to" in out, out
+    assert "latch record carries q swing only - no sampler offset" not in out
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
