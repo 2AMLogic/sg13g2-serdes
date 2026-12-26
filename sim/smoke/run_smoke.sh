@@ -24,11 +24,8 @@ OUT="$(reserve_sim_record_dir "${HERE}/records")" || exit 3
 rc=0
 for req in hbt_gummel mos_inv_dc mixed_tran; do
   echo "run_smoke.sh: klt sim ${req}.request.json"
-  ( cd "${HERE}" && klt sim --format json --wait-for-capacity 900 \
-      --report-out "${OUT}/${req}.report.json" "${req}.request.json" \
-      >/dev/null 2>"${OUT}/${req}.stderr.txt" )
+  run_sim_request "${HERE}" "${OUT}" "${req}" klt sim --format json --wait-for-capacity 900
   r=$?
-  echo "${req} exit=${r}" | tee -a "${OUT}/exit-codes.txt"
   [[ ${r} -eq 0 ]] || rc=1
 done
 

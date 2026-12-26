@@ -55,11 +55,9 @@ OUT="$(reserve_sim_record_dir "${HERE}/records" "${SUFFIX}")" || exit 3
 r=0
 : > "${OUT}/exit-codes.txt"
 for tag in "${REQS[@]}"; do
-  ( cd "${HERE}" && klt sim --format json ${KLT_ARGS[@]+"${KLT_ARGS[@]}"} --wait-for-capacity "${CAPACITY_WAIT}" \
-      --report-out "${OUT}/${tag}.report.json" "${tag}.request.json" \
-      >/dev/null 2>"${OUT}/${tag}.stderr.txt" )
+  run_sim_request "${HERE}" "${OUT}" "${tag}" \
+    klt sim --format json ${KLT_ARGS[@]+"${KLT_ARGS[@]}"} --wait-for-capacity "${CAPACITY_WAIT}"
   e=$?
-  echo "${tag} exit=${e}" | tee -a "${OUT}/exit-codes.txt"
   # exit 3 = a declared limit failed: the report is still complete evidence
   [[ ${e} -eq 0 || ${e} -eq 3 ]] || r=1
 done
