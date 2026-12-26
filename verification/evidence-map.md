@@ -119,7 +119,7 @@ Targets and fallbacks are quoted from the proposed parameter table. Both are pro
 | Row | Parameter | Proposed target | Proposed fallback | Coverage | Traces |
 |---|---|---|---|---|---|
 | R1 | Line rate | 10 Gb/s | 5 Gb/s (full-rate, same 5 GHz clock) | missing | none |
-| R2 | Architecture | half-rate TX and RX at 5 GHz; 4-phase RX; HBT CML for the last 2:1 mux, driver, RX front end, 4 sampling latches and 5 GHz clock path; CMOS ≤ 625 MHz; **16:1, 16-bit word @ 625 MHz** (stage assignment and the 625 MHz CMOS assumption: DR-008, which proposes CML for S1 and the divider chain down to 625 MHz) | full-rate at 5 Gb/s | missing | none |
+| R2 | Architecture | half-rate TX and RX at 5 GHz; 4-phase RX; HBT CML for the whole 2:1 serializer/deserializer tree (S4 to S1), the divider chain 5 → 2.5 → 1.25 → 0.625 GHz, driver, RX front end, 4 sampling latches and 5 GHz clock path; level converters at the word boundary and CMOS from there down; **16:1, 16-bit word @ 625 MHz** (stage assignment: DR-008 decision 1, ratified 2026-12-06; the 625 MHz CMOS assumption stays proposed: DR-008 decisions 2 to 4) | full-rate at 5 Gb/s | missing | none |
 | R3 | Supplies and device flavours | CML 1.2 V ±10 % with `npn13G2` and thin-oxide MOS bias; digital 1.2 V thin-oxide; IO ring 3.3 V thick-oxide only; no HBT collector node > 1.32 V; no reverse Vbe > 1.0 V | `npn13G2V` on ~1.8–2.0 V CML rail | failed | rx-r3-ctle-vc-typ, rx-r3-latch-qs1-vc-bcs (failed, 1.39012 V), tx-r3-vc-pre-main-ffe1-wcs |
 | R4 | TX differential output swing into 100 Ω | 500 mVppd | 300 mVppd | failed | tx-r4-steady-ffe0-typ, tx-r4-steady-ffe0-wcs (failed, 194.138 mVppd) |
 | R5 | TX FFE | 2 taps (main + 1 post-cursor); post-cursor de-emphasis 0–6 dB in ≥ 4 steps | no FFE | missing | none |
