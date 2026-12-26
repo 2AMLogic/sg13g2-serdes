@@ -8,13 +8,13 @@ reproduce steps.
 | `pdk.json` | PDK pin (IHP-Open-PDK v0.3.0, tarball sha256) |
 | `toolchain.json` | simulator floors |
 | `tools/build-osdi.sh` | compiles the PDK's Verilog-A sources (PSP103, r3_cmc, mosvar) with a checksum-pinned OpenVAF-Reloaded; exit 5 = built, but the host ngspice cannot load OSDI v0.4 |
-| `tools/record-dir.sh` | record-directory reservation shared by the rx/tx/smoke runners: builds the `<ts>-<sha>` record id and delegates the exclusive creation to the single `reserve_record_dir` primitive in `scripts/klt-lib.sh` (reads the `mkdir(2)` result via python `os.mkdir`, immune to the uutils `mkdir` false-success of #220), so a same-second relaunch, a retry, or a double reservation refuses instead of overwriting saved evidence (issues #202, #220, #244); `tools/test-record-dir.sh` proves it with a fixed clock and a mock klt |
+| `tools/record-dir.sh` | the record storage contract shared by the rx/tx/smoke runners. `reserve_sim_record_dir` builds the `<ts>-<sha>` record id and delegates the exclusive creation to the single `reserve_record_dir` primitive in `scripts/klt-lib.sh` (reads the `mkdir(2)` result via python `os.mkdir`, immune to the uutils `mkdir` false-success of #220), so a same-second relaunch, a retry, or a double reservation refuses instead of overwriting saved evidence (issues #202, #220, #244). `run_sim_request` files one request's run in that directory (#468): it submits from the request directory, saves the report as `<stem>.report.json` and the stderr as `<stem>.stderr.txt`, appends `<stem> exit=<status>` to `exit-codes.txt` (the names `tools/record_common.py` reads) and returns the simulator's own status for the runner to judge; tx counts exit 3 as completed evidence, rx and smoke as a failed run; `tools/test-record-dir.sh` proves both halves with a fixed clock and a mock klt |
 | `tools/record-dir-race-investigation.md` | issue #220 findings (append-only record, dated errata at the end): the hosted-runner double reservations came from the uutils coreutils 0.10.0 `mkdir` EEXIST rescue, which the python `os.mkdir` primitive `tools/record-dir.sh` delegates to is immune to (#244); the one-shot probe behind its measurements is removed, retrievable at `42fd372`, the revision that produced the full evidence set (the first-reproduction rows were taken at `de832e9`) |
 | `smoke/` | toolchain smoke grid: HBT Gummel at every HBT corner section, MOS inverter DC at `tt/ff/ss/fs/sf`, and a mixed MOS+HBT transient. Placeholder devices, not design values |
 | `smoke/records/<id>/` | append-only run records (reports, `record.md`); never edited after the fact |
 | `rx/` | RX sizing benches (CTLE AC per setting, latch regeneration at 5 GHz, HBT node stress, termination first look). `rx/tools/gen_requests.py` writes the bench bodies and `klt sim` requests; `rx/run_sizing.sh` submits the 27-point HBT PVT grid to the batch fleet and writes `rx/records/<id>/` (append-only); `rx/run_sizing.sh mos` submits the 45-corner MOS set (`lvl_cml2cmos`, latch-driven, issue #241) into `rx/records/<id>-mos/`; `rx/run_sizing.sh r9` submits the 81-corner R9 return loss grid (`r9_sdd11`, issue #243) into `rx/records/<id>-r9-sdd11/`; `rx/run_sizing.sh offset` submits the latch input-offset population with its controls (issue #457) into `rx/records/<id>-latch-offset/`. Sizing evidence, not spec results |
 | `tx/` | TX sizing decks, requests and append-only records (issue #21); see `tx/README.md` |
-| `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009) |
+| `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009). The F4 benches of issue #460: `gen_f4.py` (the loaded TX FFE single-bit response decks `f4_ffe_pulse_*`, the dense CTLE AC request `f4_ctle_ac_dense` on a verbatim copy of `rx/ctle_ac.sp`), `run_f4.sh` (one `--batch-set` to the fleet, append-only `records/<id>-f4-ffe-ctle/`) and `make_record_f4.py` (the R5 / R10 grade and the combined TX FFE -> CH-A -> CTLE response, `grade.json` + `record.md`; each section is graded over the corners its own reports hold, renderer test `test_make_record_f4.py`) |
 | `harness/` | fetched by `scripts/setup-env.sh` per `reuse.lock.json` (gitignored, never committed) |
 
 ## HBT models
@@ -151,3 +151,67 @@ at the decision level -- a swing limit, not a speed limit; no corner in the grid
 loop delay are still printed as `UNFITTED ASSUMPTION`s; they are inputs, not results. Fit validation on held-out corners
 (DR-002 step 3) is not done. PVT-edge for R11/R13 is corner-independent in this model (no per-corner PI/sampler
 record); the latch/CTLE fits enter R12 through the per-corner eye.
+
+### F4 setting grade: CTLE and FFE codes, and their combined CH-A response (R5, R10; issue #460)
+
+Three transistor-level benches and one behavioural composition, all simulated:
+
+- `sim/bench/f4_ffe_pulse_{typ,bcs,wcs}.sp`: bias, two predrivers and `driver_ffe` with the `tx_sizing_*` pad
+  load; one transient per process corner steps the enable codes 000/001/011/111 and samples the pad
+  single-bit response at 32 points per UI over -1..+5 UI, plus the steady-state and transition instants.
+- `sim/bench/f4_ctle_ac.sp` is `sim/rx/ctle_ac.sp` byte for byte; `f4_ctle_ac_dense.request.json` measures it at
+  23 frequencies from 10 MHz to 15 GHz, all on the 10 MHz grid of the linear AC sweep. ngspice's
+  `.meas ac` returns `vp()` in radians by default. Setting `options.ngspice_init` to
+  `["set units=degrees"]` switches the whole session to degrees. The request records `vr` and `vi`
+  for complex composition. Those values give phase as `atan2(vi, vr)` independently of that setting.
+- `sim/bench/make_record_f4.py <record>` grades R10 (peaking per CTLE code) and R5 (de-emphasis per FFE code from
+  the loaded driver). For the combined TX FFE -> CH-A -> CTLE single-bit response, it selects the usable pair
+  with the least residual ISI. It needs numpy (`uv run --no-project --with "numpy==2.3.4" -- python -I ...`).
+
+    source scripts/env.sh && python3 -I sim/bench/gen_f4.py && sim/bench/run_f4.sh
+    uv run --no-project --with "numpy==2.3.4" -- python -I sim/bench/make_record_f4.py sim/bench/records/<id>
+
+The runner checks all eight generated F4 files before submitting to the fleet. If the batch fails, the runner
+returns its exit status and retains the original reports in `members/<member>/report.json`.
+The `report` and `expected_report` paths in `batch-set.json` are relative to the record directory.
+A `not_launched` error with a null `report` preserves the batch's outcome at its launch deadline,
+even if a report subsequently arrives at the expected path. The renderer accepts a late report only
+when all its remote job IDs belong to that entry's recorded job IDs. It records the original error and
+the late report's acceptance or exclusion separately. Other members remain independently gradable.
+
+The renderer grades only `run_f4.sh` record directories: a lone report without `batch-set.json` is refused.
+`run_f4.sh` submits the four requests from the record's `inputs/sim/bench/` directory on every attempt,
+including capacity retries. The archive mirrors the source paths of the decks and the CTLE include under
+`inputs/`. Since klt reports omit the model sections and `.meas` cards, the renderer checks the submitted
+request against the generator and grades only its requested corners (which may be a subset of the grid).
+Older records with only a pre-submission copy in `requests/` cannot establish which request ran.
+
+The report's `environment.netlist_sha256` must also match the generated FFE deck for that process or
+the RX CTLE deck. For CTLE reports,
+`environment.netlist_closure` must also contain exactly the RX deck and its
+`design/rx/netlists/ctle.spice` include, with both SHA-256 hashes matching the checkout.
+Hashes that klt marks `client-at-collection` describe the collecting checkout, so they count only when
+the worker or the submit receipt corroborates them. A lost shard (`null` in `environment.remote.fleet`)
+is noted in the record; the returning workers' job IDs must belong to the batch entry, and the
+completed corners are graded.
+The renderer also checks reports against the batch envelope. Older archives with flat
+`<member>.report.json` paths are supported. If both a flat copy and an original member report exist,
+they must agree byte for byte before publication. If the runner stops after klt writes the batch
+envelope but before path normalization, make the non-null `report` and `expected_report` paths
+relative to the record directory (for example, `members/f4_ffe_pulse_typ/report.json`).
+Preserve the original member files, statuses, job IDs, errors and null report entries.
+
+The renderer publishes `grade.json` and `record.md` once per record, including the SHA-256 hashes of
+the input reports and batch envelope. The grade also pins the original rendered Markdown. If only one
+output exists after an interrupted publication, rerun the same renderer command with the same inputs.
+The surviving output must agree with the recomputed content (an appended dated Erratum in
+`record.md` is allowed). The renderer creates the missing file and preserves the survivor. When
+both outputs exist, rerendering is refused.
+
+The record preserves ngspice diagnostics. After a completed analysis, R10 uses each code's
+0.1 and 5 GHz gains, and composition uses its complex frequency samples. R5 uses the steady-state
+and transition levels and the signed pulse cursors. The combined response also requires the full
+TX waveform. Missing measurements are shown alongside the surviving results.
+
+Both runs are the 27-point HBT-family grid, not PVT-full: no MOS device is in either deck (the TX bench drives
+`vbp0..2` from ideal sources) and the CTLE resistors are ideal, so the MOS and resistor axes are absent.

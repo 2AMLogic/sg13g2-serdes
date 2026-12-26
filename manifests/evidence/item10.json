@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 40/40 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 46/46 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 40,
-    "passed_count": 40,
+    "check_count": 46,
+    "passed_count": 46,
     "checks": [
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:7b2afe466d6ce15cc744c3b70212f8ee5e55699956b9ad0e89f727e8a2e4183f"
+        "content_hash": "sha256:e8fd0f172cfd5d490f5eb454ed6543b4d43cff64a4195ec343cf66fcbdd2261d"
       },
       {
         "check": "present",
@@ -211,9 +211,30 @@
       {
         "check": "present",
         "role": "hygiene",
+        "path": "sim/bench/gen_f4.py",
+        "passed": true,
+        "content_hash": "sha256:f4290c0cfd0d7a812e957779fc9f01b8838eff5643ca421658d0defe0c17d188"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
         "path": "sim/bench/gen_inventory.py",
         "passed": true,
         "content_hash": "sha256:1a21d0a927bdb99e20098fdda7b503e7212dc9f03e0dd6c048af33db71818786"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/bench/make_record_f4.py",
+        "passed": true,
+        "content_hash": "sha256:993c525e44b453784fdbecc448965e16752464722b66a604c7d6d32440d039ce"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/bench/run_f4.sh",
+        "passed": true,
+        "content_hash": "sha256:8e4631ae50f8d675f844f51a599c402fbf1b672fcd7f8f3cb62f064ff12f0982"
       },
       {
         "check": "present",
@@ -232,9 +253,30 @@
       {
         "check": "present",
         "role": "hygiene",
+        "path": "sim/bench/test_make_record_f4.py",
+        "passed": true,
+        "content_hash": "sha256:c51c1305847f55d8ab994862cb679ef1fc513ac36f774df90cb2fb9a850a1ffa"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/bench/test_run_f4.py",
+        "passed": true,
+        "content_hash": "sha256:cc5b892eaf32ae55714e9e55b8577f1c23ef0629e0abc2f90b2e660fd110e5da"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
         "path": "sim/rx/tools/test_make_record_mos.py",
         "passed": true,
         "content_hash": "sha256:e5e33d03120edb9eabbe3e9d494b0098b7100f64e2a43006be70b24d6913fa2b"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/rx/tools/test_make_record_offset.py",
+        "passed": true,
+        "content_hash": "sha256:2838c2e40d600b62916145fd4db74985c1b7da865938f7f982d5c2140067c647"
       },
       {
         "check": "present",
@@ -248,7 +290,7 @@
         "role": "hygiene",
         "path": "sim/tools/record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:c76406d7f0d6ef1d48908e73d1e3556207038059efc2bbce3fcf94bf633003ef"
+        "content_hash": "sha256:d9ed836e4f1c614d45499102876326711ed6111cab64f37247f70370abdabee4"
       },
       {
         "check": "present",
@@ -262,7 +304,7 @@
         "role": "hygiene",
         "path": "sim/tools/test-record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:84e5c353d3d7fd3d333622242e7f39f66ebe5a174a4a396564ecfcc5317df6a8"
+        "content_hash": "sha256:005fb21ced75bbee8312c40c7cf8b43f31d44d74b173babb5128753f05857451"
       },
       {
         "check": "command",
@@ -327,7 +369,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:0d4e79179dd7997aa16aec56222588bc3d513822847008f9473aff33ff1d5a2b"
+      "content_hash": "sha256:f018f1b205babadb2fb041cf33c39b59eb463d676af9cfacc0ed9441219acc4c"
     }
   }
 }

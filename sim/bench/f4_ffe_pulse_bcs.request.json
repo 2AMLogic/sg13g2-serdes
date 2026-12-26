@@ -1,0 +1,3992 @@
+{
+  "engine": "ngspice",
+  "netlist": "f4_ffe_pulse_bcs.sp",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerHBT.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ff"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd": [
+        1.08,
+        1.2,
+        1.32
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "1p 1.1e-08"
+  },
+  "measurements": [
+    {
+      "name": "ffe0_ss_lo_v",
+      "unit": "V",
+      "spice": ".meas tran ffe0_ss_lo_v find v(vd) at=1.55e-09"
+    },
+    {
+      "name": "ffe0_tr_hi_v",
+      "unit": "V",
+      "spice": ".meas tran ffe0_tr_hi_v find v(vd) at=1.65e-09"
+    },
+    {
+      "name": "ffe0_ss_hi_v",
+      "unit": "V",
+      "spice": ".meas tran ffe0_ss_hi_v find v(vd) at=2.85e-09"
+    },
+    {
+      "name": "ffe0_tr_lo_v",
+      "unit": "V",
+      "spice": ".meas tran ffe0_tr_lo_v find v(vd) at=2.95e-09"
+    },
+    {
+      "name": "ffe0_vbn_v",
+      "unit": "V",
+      "spice": ".meas tran ffe0_vbn_v find v(vbn) at=1.55e-09"
+    },
+    {
+      "name": "ffe0_h000",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h000 find v(vd) at=1.5e-09"
+    },
+    {
+      "name": "ffe0_h001",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h001 find v(vd) at=1.503125e-09"
+    },
+    {
+      "name": "ffe0_h002",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h002 find v(vd) at=1.50625e-09"
+    },
+    {
+      "name": "ffe0_h003",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h003 find v(vd) at=1.509375e-09"
+    },
+    {
+      "name": "ffe0_h004",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h004 find v(vd) at=1.5125e-09"
+    },
+    {
+      "name": "ffe0_h005",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h005 find v(vd) at=1.515625e-09"
+    },
+    {
+      "name": "ffe0_h006",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h006 find v(vd) at=1.51875e-09"
+    },
+    {
+      "name": "ffe0_h007",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h007 find v(vd) at=1.521875e-09"
+    },
+    {
+      "name": "ffe0_h008",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h008 find v(vd) at=1.525e-09"
+    },
+    {
+      "name": "ffe0_h009",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h009 find v(vd) at=1.528125e-09"
+    },
+    {
+      "name": "ffe0_h010",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h010 find v(vd) at=1.53125e-09"
+    },
+    {
+      "name": "ffe0_h011",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h011 find v(vd) at=1.534375e-09"
+    },
+    {
+      "name": "ffe0_h012",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h012 find v(vd) at=1.5375e-09"
+    },
+    {
+      "name": "ffe0_h013",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h013 find v(vd) at=1.540625e-09"
+    },
+    {
+      "name": "ffe0_h014",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h014 find v(vd) at=1.54375e-09"
+    },
+    {
+      "name": "ffe0_h015",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h015 find v(vd) at=1.546875e-09"
+    },
+    {
+      "name": "ffe0_h016",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h016 find v(vd) at=1.55e-09"
+    },
+    {
+      "name": "ffe0_h017",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h017 find v(vd) at=1.553125e-09"
+    },
+    {
+      "name": "ffe0_h018",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h018 find v(vd) at=1.55625e-09"
+    },
+    {
+      "name": "ffe0_h019",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h019 find v(vd) at=1.559375e-09"
+    },
+    {
+      "name": "ffe0_h020",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h020 find v(vd) at=1.5625e-09"
+    },
+    {
+      "name": "ffe0_h021",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h021 find v(vd) at=1.565625e-09"
+    },
+    {
+      "name": "ffe0_h022",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h022 find v(vd) at=1.56875e-09"
+    },
+    {
+      "name": "ffe0_h023",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h023 find v(vd) at=1.571875e-09"
+    },
+    {
+      "name": "ffe0_h024",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h024 find v(vd) at=1.575e-09"
+    },
+    {
+      "name": "ffe0_h025",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h025 find v(vd) at=1.578125e-09"
+    },
+    {
+      "name": "ffe0_h026",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h026 find v(vd) at=1.58125e-09"
+    },
+    {
+      "name": "ffe0_h027",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h027 find v(vd) at=1.584375e-09"
+    },
+    {
+      "name": "ffe0_h028",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h028 find v(vd) at=1.5875e-09"
+    },
+    {
+      "name": "ffe0_h029",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h029 find v(vd) at=1.590625e-09"
+    },
+    {
+      "name": "ffe0_h030",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h030 find v(vd) at=1.59375e-09"
+    },
+    {
+      "name": "ffe0_h031",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h031 find v(vd) at=1.596875e-09"
+    },
+    {
+      "name": "ffe0_h032",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h032 find v(vd) at=1.6e-09"
+    },
+    {
+      "name": "ffe0_h033",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h033 find v(vd) at=1.603125e-09"
+    },
+    {
+      "name": "ffe0_h034",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h034 find v(vd) at=1.60625e-09"
+    },
+    {
+      "name": "ffe0_h035",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h035 find v(vd) at=1.609375e-09"
+    },
+    {
+      "name": "ffe0_h036",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h036 find v(vd) at=1.6125e-09"
+    },
+    {
+      "name": "ffe0_h037",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h037 find v(vd) at=1.615625e-09"
+    },
+    {
+      "name": "ffe0_h038",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h038 find v(vd) at=1.61875e-09"
+    },
+    {
+      "name": "ffe0_h039",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h039 find v(vd) at=1.621875e-09"
+    },
+    {
+      "name": "ffe0_h040",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h040 find v(vd) at=1.625e-09"
+    },
+    {
+      "name": "ffe0_h041",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h041 find v(vd) at=1.628125e-09"
+    },
+    {
+      "name": "ffe0_h042",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h042 find v(vd) at=1.63125e-09"
+    },
+    {
+      "name": "ffe0_h043",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h043 find v(vd) at=1.634375e-09"
+    },
+    {
+      "name": "ffe0_h044",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h044 find v(vd) at=1.6375e-09"
+    },
+    {
+      "name": "ffe0_h045",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h045 find v(vd) at=1.640625e-09"
+    },
+    {
+      "name": "ffe0_h046",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h046 find v(vd) at=1.64375e-09"
+    },
+    {
+      "name": "ffe0_h047",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h047 find v(vd) at=1.646875e-09"
+    },
+    {
+      "name": "ffe0_h048",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h048 find v(vd) at=1.65e-09"
+    },
+    {
+      "name": "ffe0_h049",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h049 find v(vd) at=1.653125e-09"
+    },
+    {
+      "name": "ffe0_h050",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h050 find v(vd) at=1.65625e-09"
+    },
+    {
+      "name": "ffe0_h051",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h051 find v(vd) at=1.659375e-09"
+    },
+    {
+      "name": "ffe0_h052",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h052 find v(vd) at=1.6625e-09"
+    },
+    {
+      "name": "ffe0_h053",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h053 find v(vd) at=1.665625e-09"
+    },
+    {
+      "name": "ffe0_h054",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h054 find v(vd) at=1.66875e-09"
+    },
+    {
+      "name": "ffe0_h055",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h055 find v(vd) at=1.671875e-09"
+    },
+    {
+      "name": "ffe0_h056",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h056 find v(vd) at=1.675e-09"
+    },
+    {
+      "name": "ffe0_h057",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h057 find v(vd) at=1.678125e-09"
+    },
+    {
+      "name": "ffe0_h058",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h058 find v(vd) at=1.68125e-09"
+    },
+    {
+      "name": "ffe0_h059",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h059 find v(vd) at=1.684375e-09"
+    },
+    {
+      "name": "ffe0_h060",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h060 find v(vd) at=1.6875e-09"
+    },
+    {
+      "name": "ffe0_h061",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h061 find v(vd) at=1.690625e-09"
+    },
+    {
+      "name": "ffe0_h062",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h062 find v(vd) at=1.69375e-09"
+    },
+    {
+      "name": "ffe0_h063",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h063 find v(vd) at=1.696875e-09"
+    },
+    {
+      "name": "ffe0_h064",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h064 find v(vd) at=1.7e-09"
+    },
+    {
+      "name": "ffe0_h065",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h065 find v(vd) at=1.703125e-09"
+    },
+    {
+      "name": "ffe0_h066",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h066 find v(vd) at=1.70625e-09"
+    },
+    {
+      "name": "ffe0_h067",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h067 find v(vd) at=1.709375e-09"
+    },
+    {
+      "name": "ffe0_h068",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h068 find v(vd) at=1.7125e-09"
+    },
+    {
+      "name": "ffe0_h069",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h069 find v(vd) at=1.715625e-09"
+    },
+    {
+      "name": "ffe0_h070",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h070 find v(vd) at=1.71875e-09"
+    },
+    {
+      "name": "ffe0_h071",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h071 find v(vd) at=1.721875e-09"
+    },
+    {
+      "name": "ffe0_h072",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h072 find v(vd) at=1.725e-09"
+    },
+    {
+      "name": "ffe0_h073",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h073 find v(vd) at=1.728125e-09"
+    },
+    {
+      "name": "ffe0_h074",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h074 find v(vd) at=1.73125e-09"
+    },
+    {
+      "name": "ffe0_h075",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h075 find v(vd) at=1.734375e-09"
+    },
+    {
+      "name": "ffe0_h076",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h076 find v(vd) at=1.7375e-09"
+    },
+    {
+      "name": "ffe0_h077",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h077 find v(vd) at=1.740625e-09"
+    },
+    {
+      "name": "ffe0_h078",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h078 find v(vd) at=1.74375e-09"
+    },
+    {
+      "name": "ffe0_h079",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h079 find v(vd) at=1.746875e-09"
+    },
+    {
+      "name": "ffe0_h080",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h080 find v(vd) at=1.75e-09"
+    },
+    {
+      "name": "ffe0_h081",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h081 find v(vd) at=1.753125e-09"
+    },
+    {
+      "name": "ffe0_h082",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h082 find v(vd) at=1.75625e-09"
+    },
+    {
+      "name": "ffe0_h083",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h083 find v(vd) at=1.759375e-09"
+    },
+    {
+      "name": "ffe0_h084",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h084 find v(vd) at=1.7625e-09"
+    },
+    {
+      "name": "ffe0_h085",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h085 find v(vd) at=1.765625e-09"
+    },
+    {
+      "name": "ffe0_h086",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h086 find v(vd) at=1.76875e-09"
+    },
+    {
+      "name": "ffe0_h087",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h087 find v(vd) at=1.771875e-09"
+    },
+    {
+      "name": "ffe0_h088",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h088 find v(vd) at=1.775e-09"
+    },
+    {
+      "name": "ffe0_h089",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h089 find v(vd) at=1.778125e-09"
+    },
+    {
+      "name": "ffe0_h090",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h090 find v(vd) at=1.78125e-09"
+    },
+    {
+      "name": "ffe0_h091",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h091 find v(vd) at=1.784375e-09"
+    },
+    {
+      "name": "ffe0_h092",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h092 find v(vd) at=1.7875e-09"
+    },
+    {
+      "name": "ffe0_h093",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h093 find v(vd) at=1.790625e-09"
+    },
+    {
+      "name": "ffe0_h094",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h094 find v(vd) at=1.79375e-09"
+    },
+    {
+      "name": "ffe0_h095",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h095 find v(vd) at=1.796875e-09"
+    },
+    {
+      "name": "ffe0_h096",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h096 find v(vd) at=1.8e-09"
+    },
+    {
+      "name": "ffe0_h097",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h097 find v(vd) at=1.803125e-09"
+    },
+    {
+      "name": "ffe0_h098",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h098 find v(vd) at=1.80625e-09"
+    },
+    {
+      "name": "ffe0_h099",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h099 find v(vd) at=1.809375e-09"
+    },
+    {
+      "name": "ffe0_h100",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h100 find v(vd) at=1.8125e-09"
+    },
+    {
+      "name": "ffe0_h101",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h101 find v(vd) at=1.815625e-09"
+    },
+    {
+      "name": "ffe0_h102",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h102 find v(vd) at=1.81875e-09"
+    },
+    {
+      "name": "ffe0_h103",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h103 find v(vd) at=1.821875e-09"
+    },
+    {
+      "name": "ffe0_h104",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h104 find v(vd) at=1.825e-09"
+    },
+    {
+      "name": "ffe0_h105",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h105 find v(vd) at=1.828125e-09"
+    },
+    {
+      "name": "ffe0_h106",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h106 find v(vd) at=1.83125e-09"
+    },
+    {
+      "name": "ffe0_h107",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h107 find v(vd) at=1.834375e-09"
+    },
+    {
+      "name": "ffe0_h108",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h108 find v(vd) at=1.8375e-09"
+    },
+    {
+      "name": "ffe0_h109",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h109 find v(vd) at=1.840625e-09"
+    },
+    {
+      "name": "ffe0_h110",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h110 find v(vd) at=1.84375e-09"
+    },
+    {
+      "name": "ffe0_h111",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h111 find v(vd) at=1.846875e-09"
+    },
+    {
+      "name": "ffe0_h112",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h112 find v(vd) at=1.85e-09"
+    },
+    {
+      "name": "ffe0_h113",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h113 find v(vd) at=1.853125e-09"
+    },
+    {
+      "name": "ffe0_h114",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h114 find v(vd) at=1.85625e-09"
+    },
+    {
+      "name": "ffe0_h115",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h115 find v(vd) at=1.859375e-09"
+    },
+    {
+      "name": "ffe0_h116",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h116 find v(vd) at=1.8625e-09"
+    },
+    {
+      "name": "ffe0_h117",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h117 find v(vd) at=1.865625e-09"
+    },
+    {
+      "name": "ffe0_h118",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h118 find v(vd) at=1.86875e-09"
+    },
+    {
+      "name": "ffe0_h119",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h119 find v(vd) at=1.871875e-09"
+    },
+    {
+      "name": "ffe0_h120",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h120 find v(vd) at=1.875e-09"
+    },
+    {
+      "name": "ffe0_h121",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h121 find v(vd) at=1.878125e-09"
+    },
+    {
+      "name": "ffe0_h122",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h122 find v(vd) at=1.88125e-09"
+    },
+    {
+      "name": "ffe0_h123",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h123 find v(vd) at=1.884375e-09"
+    },
+    {
+      "name": "ffe0_h124",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h124 find v(vd) at=1.8875e-09"
+    },
+    {
+      "name": "ffe0_h125",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h125 find v(vd) at=1.890625e-09"
+    },
+    {
+      "name": "ffe0_h126",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h126 find v(vd) at=1.89375e-09"
+    },
+    {
+      "name": "ffe0_h127",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h127 find v(vd) at=1.896875e-09"
+    },
+    {
+      "name": "ffe0_h128",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h128 find v(vd) at=1.9e-09"
+    },
+    {
+      "name": "ffe0_h129",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h129 find v(vd) at=1.903125e-09"
+    },
+    {
+      "name": "ffe0_h130",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h130 find v(vd) at=1.90625e-09"
+    },
+    {
+      "name": "ffe0_h131",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h131 find v(vd) at=1.909375e-09"
+    },
+    {
+      "name": "ffe0_h132",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h132 find v(vd) at=1.9125e-09"
+    },
+    {
+      "name": "ffe0_h133",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h133 find v(vd) at=1.915625e-09"
+    },
+    {
+      "name": "ffe0_h134",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h134 find v(vd) at=1.91875e-09"
+    },
+    {
+      "name": "ffe0_h135",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h135 find v(vd) at=1.921875e-09"
+    },
+    {
+      "name": "ffe0_h136",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h136 find v(vd) at=1.925e-09"
+    },
+    {
+      "name": "ffe0_h137",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h137 find v(vd) at=1.928125e-09"
+    },
+    {
+      "name": "ffe0_h138",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h138 find v(vd) at=1.93125e-09"
+    },
+    {
+      "name": "ffe0_h139",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h139 find v(vd) at=1.934375e-09"
+    },
+    {
+      "name": "ffe0_h140",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h140 find v(vd) at=1.9375e-09"
+    },
+    {
+      "name": "ffe0_h141",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h141 find v(vd) at=1.940625e-09"
+    },
+    {
+      "name": "ffe0_h142",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h142 find v(vd) at=1.94375e-09"
+    },
+    {
+      "name": "ffe0_h143",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h143 find v(vd) at=1.946875e-09"
+    },
+    {
+      "name": "ffe0_h144",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h144 find v(vd) at=1.95e-09"
+    },
+    {
+      "name": "ffe0_h145",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h145 find v(vd) at=1.953125e-09"
+    },
+    {
+      "name": "ffe0_h146",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h146 find v(vd) at=1.95625e-09"
+    },
+    {
+      "name": "ffe0_h147",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h147 find v(vd) at=1.959375e-09"
+    },
+    {
+      "name": "ffe0_h148",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h148 find v(vd) at=1.9625e-09"
+    },
+    {
+      "name": "ffe0_h149",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h149 find v(vd) at=1.965625e-09"
+    },
+    {
+      "name": "ffe0_h150",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h150 find v(vd) at=1.96875e-09"
+    },
+    {
+      "name": "ffe0_h151",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h151 find v(vd) at=1.971875e-09"
+    },
+    {
+      "name": "ffe0_h152",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h152 find v(vd) at=1.975e-09"
+    },
+    {
+      "name": "ffe0_h153",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h153 find v(vd) at=1.978125e-09"
+    },
+    {
+      "name": "ffe0_h154",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h154 find v(vd) at=1.98125e-09"
+    },
+    {
+      "name": "ffe0_h155",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h155 find v(vd) at=1.984375e-09"
+    },
+    {
+      "name": "ffe0_h156",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h156 find v(vd) at=1.9875e-09"
+    },
+    {
+      "name": "ffe0_h157",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h157 find v(vd) at=1.990625e-09"
+    },
+    {
+      "name": "ffe0_h158",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h158 find v(vd) at=1.99375e-09"
+    },
+    {
+      "name": "ffe0_h159",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h159 find v(vd) at=1.996875e-09"
+    },
+    {
+      "name": "ffe0_h160",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h160 find v(vd) at=2e-09"
+    },
+    {
+      "name": "ffe0_h161",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h161 find v(vd) at=2.003125e-09"
+    },
+    {
+      "name": "ffe0_h162",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h162 find v(vd) at=2.00625e-09"
+    },
+    {
+      "name": "ffe0_h163",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h163 find v(vd) at=2.009375e-09"
+    },
+    {
+      "name": "ffe0_h164",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h164 find v(vd) at=2.0125e-09"
+    },
+    {
+      "name": "ffe0_h165",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h165 find v(vd) at=2.015625e-09"
+    },
+    {
+      "name": "ffe0_h166",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h166 find v(vd) at=2.01875e-09"
+    },
+    {
+      "name": "ffe0_h167",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h167 find v(vd) at=2.021875e-09"
+    },
+    {
+      "name": "ffe0_h168",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h168 find v(vd) at=2.025e-09"
+    },
+    {
+      "name": "ffe0_h169",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h169 find v(vd) at=2.028125e-09"
+    },
+    {
+      "name": "ffe0_h170",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h170 find v(vd) at=2.03125e-09"
+    },
+    {
+      "name": "ffe0_h171",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h171 find v(vd) at=2.034375e-09"
+    },
+    {
+      "name": "ffe0_h172",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h172 find v(vd) at=2.0375e-09"
+    },
+    {
+      "name": "ffe0_h173",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h173 find v(vd) at=2.040625e-09"
+    },
+    {
+      "name": "ffe0_h174",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h174 find v(vd) at=2.04375e-09"
+    },
+    {
+      "name": "ffe0_h175",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h175 find v(vd) at=2.046875e-09"
+    },
+    {
+      "name": "ffe0_h176",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h176 find v(vd) at=2.05e-09"
+    },
+    {
+      "name": "ffe0_h177",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h177 find v(vd) at=2.053125e-09"
+    },
+    {
+      "name": "ffe0_h178",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h178 find v(vd) at=2.05625e-09"
+    },
+    {
+      "name": "ffe0_h179",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h179 find v(vd) at=2.059375e-09"
+    },
+    {
+      "name": "ffe0_h180",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h180 find v(vd) at=2.0625e-09"
+    },
+    {
+      "name": "ffe0_h181",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h181 find v(vd) at=2.065625e-09"
+    },
+    {
+      "name": "ffe0_h182",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h182 find v(vd) at=2.06875e-09"
+    },
+    {
+      "name": "ffe0_h183",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h183 find v(vd) at=2.071875e-09"
+    },
+    {
+      "name": "ffe0_h184",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h184 find v(vd) at=2.075e-09"
+    },
+    {
+      "name": "ffe0_h185",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h185 find v(vd) at=2.078125e-09"
+    },
+    {
+      "name": "ffe0_h186",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h186 find v(vd) at=2.08125e-09"
+    },
+    {
+      "name": "ffe0_h187",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h187 find v(vd) at=2.084375e-09"
+    },
+    {
+      "name": "ffe0_h188",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h188 find v(vd) at=2.0875e-09"
+    },
+    {
+      "name": "ffe0_h189",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h189 find v(vd) at=2.090625e-09"
+    },
+    {
+      "name": "ffe0_h190",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h190 find v(vd) at=2.09375e-09"
+    },
+    {
+      "name": "ffe0_h191",
+      "unit": "V",
+      "spice": ".meas tran ffe0_h191 find v(vd) at=2.096875e-09"
+    },
+    {
+      "name": "ffe1_ss_lo_v",
+      "unit": "V",
+      "spice": ".meas tran ffe1_ss_lo_v find v(vd) at=4.05e-09"
+    },
+    {
+      "name": "ffe1_tr_hi_v",
+      "unit": "V",
+      "spice": ".meas tran ffe1_tr_hi_v find v(vd) at=4.15e-09"
+    },
+    {
+      "name": "ffe1_ss_hi_v",
+      "unit": "V",
+      "spice": ".meas tran ffe1_ss_hi_v find v(vd) at=5.35e-09"
+    },
+    {
+      "name": "ffe1_tr_lo_v",
+      "unit": "V",
+      "spice": ".meas tran ffe1_tr_lo_v find v(vd) at=5.45e-09"
+    },
+    {
+      "name": "ffe1_vbn_v",
+      "unit": "V",
+      "spice": ".meas tran ffe1_vbn_v find v(vbn) at=4.05e-09"
+    },
+    {
+      "name": "ffe1_h000",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h000 find v(vd) at=4e-09"
+    },
+    {
+      "name": "ffe1_h001",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h001 find v(vd) at=4.003125e-09"
+    },
+    {
+      "name": "ffe1_h002",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h002 find v(vd) at=4.00625e-09"
+    },
+    {
+      "name": "ffe1_h003",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h003 find v(vd) at=4.009375e-09"
+    },
+    {
+      "name": "ffe1_h004",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h004 find v(vd) at=4.0125e-09"
+    },
+    {
+      "name": "ffe1_h005",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h005 find v(vd) at=4.015625e-09"
+    },
+    {
+      "name": "ffe1_h006",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h006 find v(vd) at=4.01875e-09"
+    },
+    {
+      "name": "ffe1_h007",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h007 find v(vd) at=4.021875e-09"
+    },
+    {
+      "name": "ffe1_h008",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h008 find v(vd) at=4.025e-09"
+    },
+    {
+      "name": "ffe1_h009",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h009 find v(vd) at=4.028125e-09"
+    },
+    {
+      "name": "ffe1_h010",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h010 find v(vd) at=4.03125e-09"
+    },
+    {
+      "name": "ffe1_h011",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h011 find v(vd) at=4.034375e-09"
+    },
+    {
+      "name": "ffe1_h012",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h012 find v(vd) at=4.0375e-09"
+    },
+    {
+      "name": "ffe1_h013",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h013 find v(vd) at=4.040625e-09"
+    },
+    {
+      "name": "ffe1_h014",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h014 find v(vd) at=4.04375e-09"
+    },
+    {
+      "name": "ffe1_h015",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h015 find v(vd) at=4.046875e-09"
+    },
+    {
+      "name": "ffe1_h016",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h016 find v(vd) at=4.05e-09"
+    },
+    {
+      "name": "ffe1_h017",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h017 find v(vd) at=4.053125e-09"
+    },
+    {
+      "name": "ffe1_h018",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h018 find v(vd) at=4.05625e-09"
+    },
+    {
+      "name": "ffe1_h019",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h019 find v(vd) at=4.059375e-09"
+    },
+    {
+      "name": "ffe1_h020",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h020 find v(vd) at=4.0625e-09"
+    },
+    {
+      "name": "ffe1_h021",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h021 find v(vd) at=4.065625e-09"
+    },
+    {
+      "name": "ffe1_h022",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h022 find v(vd) at=4.06875e-09"
+    },
+    {
+      "name": "ffe1_h023",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h023 find v(vd) at=4.071875e-09"
+    },
+    {
+      "name": "ffe1_h024",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h024 find v(vd) at=4.075e-09"
+    },
+    {
+      "name": "ffe1_h025",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h025 find v(vd) at=4.078125e-09"
+    },
+    {
+      "name": "ffe1_h026",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h026 find v(vd) at=4.08125e-09"
+    },
+    {
+      "name": "ffe1_h027",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h027 find v(vd) at=4.084375e-09"
+    },
+    {
+      "name": "ffe1_h028",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h028 find v(vd) at=4.0875e-09"
+    },
+    {
+      "name": "ffe1_h029",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h029 find v(vd) at=4.090625e-09"
+    },
+    {
+      "name": "ffe1_h030",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h030 find v(vd) at=4.09375e-09"
+    },
+    {
+      "name": "ffe1_h031",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h031 find v(vd) at=4.096875e-09"
+    },
+    {
+      "name": "ffe1_h032",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h032 find v(vd) at=4.1e-09"
+    },
+    {
+      "name": "ffe1_h033",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h033 find v(vd) at=4.103125e-09"
+    },
+    {
+      "name": "ffe1_h034",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h034 find v(vd) at=4.10625e-09"
+    },
+    {
+      "name": "ffe1_h035",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h035 find v(vd) at=4.109375e-09"
+    },
+    {
+      "name": "ffe1_h036",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h036 find v(vd) at=4.1125e-09"
+    },
+    {
+      "name": "ffe1_h037",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h037 find v(vd) at=4.115625e-09"
+    },
+    {
+      "name": "ffe1_h038",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h038 find v(vd) at=4.11875e-09"
+    },
+    {
+      "name": "ffe1_h039",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h039 find v(vd) at=4.121875e-09"
+    },
+    {
+      "name": "ffe1_h040",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h040 find v(vd) at=4.125e-09"
+    },
+    {
+      "name": "ffe1_h041",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h041 find v(vd) at=4.128125e-09"
+    },
+    {
+      "name": "ffe1_h042",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h042 find v(vd) at=4.13125e-09"
+    },
+    {
+      "name": "ffe1_h043",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h043 find v(vd) at=4.134375e-09"
+    },
+    {
+      "name": "ffe1_h044",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h044 find v(vd) at=4.1375e-09"
+    },
+    {
+      "name": "ffe1_h045",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h045 find v(vd) at=4.140625e-09"
+    },
+    {
+      "name": "ffe1_h046",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h046 find v(vd) at=4.14375e-09"
+    },
+    {
+      "name": "ffe1_h047",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h047 find v(vd) at=4.146875e-09"
+    },
+    {
+      "name": "ffe1_h048",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h048 find v(vd) at=4.15e-09"
+    },
+    {
+      "name": "ffe1_h049",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h049 find v(vd) at=4.153125e-09"
+    },
+    {
+      "name": "ffe1_h050",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h050 find v(vd) at=4.15625e-09"
+    },
+    {
+      "name": "ffe1_h051",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h051 find v(vd) at=4.159375e-09"
+    },
+    {
+      "name": "ffe1_h052",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h052 find v(vd) at=4.1625e-09"
+    },
+    {
+      "name": "ffe1_h053",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h053 find v(vd) at=4.165625e-09"
+    },
+    {
+      "name": "ffe1_h054",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h054 find v(vd) at=4.16875e-09"
+    },
+    {
+      "name": "ffe1_h055",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h055 find v(vd) at=4.171875e-09"
+    },
+    {
+      "name": "ffe1_h056",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h056 find v(vd) at=4.175e-09"
+    },
+    {
+      "name": "ffe1_h057",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h057 find v(vd) at=4.178125e-09"
+    },
+    {
+      "name": "ffe1_h058",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h058 find v(vd) at=4.18125e-09"
+    },
+    {
+      "name": "ffe1_h059",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h059 find v(vd) at=4.184375e-09"
+    },
+    {
+      "name": "ffe1_h060",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h060 find v(vd) at=4.1875e-09"
+    },
+    {
+      "name": "ffe1_h061",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h061 find v(vd) at=4.190625e-09"
+    },
+    {
+      "name": "ffe1_h062",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h062 find v(vd) at=4.19375e-09"
+    },
+    {
+      "name": "ffe1_h063",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h063 find v(vd) at=4.196875e-09"
+    },
+    {
+      "name": "ffe1_h064",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h064 find v(vd) at=4.2e-09"
+    },
+    {
+      "name": "ffe1_h065",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h065 find v(vd) at=4.203125e-09"
+    },
+    {
+      "name": "ffe1_h066",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h066 find v(vd) at=4.20625e-09"
+    },
+    {
+      "name": "ffe1_h067",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h067 find v(vd) at=4.209375e-09"
+    },
+    {
+      "name": "ffe1_h068",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h068 find v(vd) at=4.2125e-09"
+    },
+    {
+      "name": "ffe1_h069",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h069 find v(vd) at=4.215625e-09"
+    },
+    {
+      "name": "ffe1_h070",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h070 find v(vd) at=4.21875e-09"
+    },
+    {
+      "name": "ffe1_h071",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h071 find v(vd) at=4.221875e-09"
+    },
+    {
+      "name": "ffe1_h072",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h072 find v(vd) at=4.225e-09"
+    },
+    {
+      "name": "ffe1_h073",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h073 find v(vd) at=4.228125e-09"
+    },
+    {
+      "name": "ffe1_h074",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h074 find v(vd) at=4.23125e-09"
+    },
+    {
+      "name": "ffe1_h075",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h075 find v(vd) at=4.234375e-09"
+    },
+    {
+      "name": "ffe1_h076",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h076 find v(vd) at=4.2375e-09"
+    },
+    {
+      "name": "ffe1_h077",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h077 find v(vd) at=4.240625e-09"
+    },
+    {
+      "name": "ffe1_h078",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h078 find v(vd) at=4.24375e-09"
+    },
+    {
+      "name": "ffe1_h079",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h079 find v(vd) at=4.246875e-09"
+    },
+    {
+      "name": "ffe1_h080",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h080 find v(vd) at=4.25e-09"
+    },
+    {
+      "name": "ffe1_h081",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h081 find v(vd) at=4.253125e-09"
+    },
+    {
+      "name": "ffe1_h082",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h082 find v(vd) at=4.25625e-09"
+    },
+    {
+      "name": "ffe1_h083",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h083 find v(vd) at=4.259375e-09"
+    },
+    {
+      "name": "ffe1_h084",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h084 find v(vd) at=4.2625e-09"
+    },
+    {
+      "name": "ffe1_h085",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h085 find v(vd) at=4.265625e-09"
+    },
+    {
+      "name": "ffe1_h086",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h086 find v(vd) at=4.26875e-09"
+    },
+    {
+      "name": "ffe1_h087",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h087 find v(vd) at=4.271875e-09"
+    },
+    {
+      "name": "ffe1_h088",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h088 find v(vd) at=4.275e-09"
+    },
+    {
+      "name": "ffe1_h089",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h089 find v(vd) at=4.278125e-09"
+    },
+    {
+      "name": "ffe1_h090",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h090 find v(vd) at=4.28125e-09"
+    },
+    {
+      "name": "ffe1_h091",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h091 find v(vd) at=4.284375e-09"
+    },
+    {
+      "name": "ffe1_h092",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h092 find v(vd) at=4.2875e-09"
+    },
+    {
+      "name": "ffe1_h093",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h093 find v(vd) at=4.290625e-09"
+    },
+    {
+      "name": "ffe1_h094",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h094 find v(vd) at=4.29375e-09"
+    },
+    {
+      "name": "ffe1_h095",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h095 find v(vd) at=4.296875e-09"
+    },
+    {
+      "name": "ffe1_h096",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h096 find v(vd) at=4.3e-09"
+    },
+    {
+      "name": "ffe1_h097",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h097 find v(vd) at=4.303125e-09"
+    },
+    {
+      "name": "ffe1_h098",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h098 find v(vd) at=4.30625e-09"
+    },
+    {
+      "name": "ffe1_h099",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h099 find v(vd) at=4.309375e-09"
+    },
+    {
+      "name": "ffe1_h100",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h100 find v(vd) at=4.3125e-09"
+    },
+    {
+      "name": "ffe1_h101",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h101 find v(vd) at=4.315625e-09"
+    },
+    {
+      "name": "ffe1_h102",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h102 find v(vd) at=4.31875e-09"
+    },
+    {
+      "name": "ffe1_h103",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h103 find v(vd) at=4.321875e-09"
+    },
+    {
+      "name": "ffe1_h104",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h104 find v(vd) at=4.325e-09"
+    },
+    {
+      "name": "ffe1_h105",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h105 find v(vd) at=4.328125e-09"
+    },
+    {
+      "name": "ffe1_h106",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h106 find v(vd) at=4.33125e-09"
+    },
+    {
+      "name": "ffe1_h107",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h107 find v(vd) at=4.334375e-09"
+    },
+    {
+      "name": "ffe1_h108",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h108 find v(vd) at=4.3375e-09"
+    },
+    {
+      "name": "ffe1_h109",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h109 find v(vd) at=4.340625e-09"
+    },
+    {
+      "name": "ffe1_h110",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h110 find v(vd) at=4.34375e-09"
+    },
+    {
+      "name": "ffe1_h111",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h111 find v(vd) at=4.346875e-09"
+    },
+    {
+      "name": "ffe1_h112",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h112 find v(vd) at=4.35e-09"
+    },
+    {
+      "name": "ffe1_h113",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h113 find v(vd) at=4.353125e-09"
+    },
+    {
+      "name": "ffe1_h114",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h114 find v(vd) at=4.35625e-09"
+    },
+    {
+      "name": "ffe1_h115",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h115 find v(vd) at=4.359375e-09"
+    },
+    {
+      "name": "ffe1_h116",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h116 find v(vd) at=4.3625e-09"
+    },
+    {
+      "name": "ffe1_h117",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h117 find v(vd) at=4.365625e-09"
+    },
+    {
+      "name": "ffe1_h118",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h118 find v(vd) at=4.36875e-09"
+    },
+    {
+      "name": "ffe1_h119",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h119 find v(vd) at=4.371875e-09"
+    },
+    {
+      "name": "ffe1_h120",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h120 find v(vd) at=4.375e-09"
+    },
+    {
+      "name": "ffe1_h121",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h121 find v(vd) at=4.378125e-09"
+    },
+    {
+      "name": "ffe1_h122",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h122 find v(vd) at=4.38125e-09"
+    },
+    {
+      "name": "ffe1_h123",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h123 find v(vd) at=4.384375e-09"
+    },
+    {
+      "name": "ffe1_h124",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h124 find v(vd) at=4.3875e-09"
+    },
+    {
+      "name": "ffe1_h125",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h125 find v(vd) at=4.390625e-09"
+    },
+    {
+      "name": "ffe1_h126",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h126 find v(vd) at=4.39375e-09"
+    },
+    {
+      "name": "ffe1_h127",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h127 find v(vd) at=4.396875e-09"
+    },
+    {
+      "name": "ffe1_h128",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h128 find v(vd) at=4.4e-09"
+    },
+    {
+      "name": "ffe1_h129",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h129 find v(vd) at=4.403125e-09"
+    },
+    {
+      "name": "ffe1_h130",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h130 find v(vd) at=4.40625e-09"
+    },
+    {
+      "name": "ffe1_h131",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h131 find v(vd) at=4.409375e-09"
+    },
+    {
+      "name": "ffe1_h132",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h132 find v(vd) at=4.4125e-09"
+    },
+    {
+      "name": "ffe1_h133",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h133 find v(vd) at=4.415625e-09"
+    },
+    {
+      "name": "ffe1_h134",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h134 find v(vd) at=4.41875e-09"
+    },
+    {
+      "name": "ffe1_h135",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h135 find v(vd) at=4.421875e-09"
+    },
+    {
+      "name": "ffe1_h136",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h136 find v(vd) at=4.425e-09"
+    },
+    {
+      "name": "ffe1_h137",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h137 find v(vd) at=4.428125e-09"
+    },
+    {
+      "name": "ffe1_h138",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h138 find v(vd) at=4.43125e-09"
+    },
+    {
+      "name": "ffe1_h139",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h139 find v(vd) at=4.434375e-09"
+    },
+    {
+      "name": "ffe1_h140",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h140 find v(vd) at=4.4375e-09"
+    },
+    {
+      "name": "ffe1_h141",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h141 find v(vd) at=4.440625e-09"
+    },
+    {
+      "name": "ffe1_h142",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h142 find v(vd) at=4.44375e-09"
+    },
+    {
+      "name": "ffe1_h143",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h143 find v(vd) at=4.446875e-09"
+    },
+    {
+      "name": "ffe1_h144",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h144 find v(vd) at=4.45e-09"
+    },
+    {
+      "name": "ffe1_h145",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h145 find v(vd) at=4.453125e-09"
+    },
+    {
+      "name": "ffe1_h146",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h146 find v(vd) at=4.45625e-09"
+    },
+    {
+      "name": "ffe1_h147",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h147 find v(vd) at=4.459375e-09"
+    },
+    {
+      "name": "ffe1_h148",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h148 find v(vd) at=4.4625e-09"
+    },
+    {
+      "name": "ffe1_h149",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h149 find v(vd) at=4.465625e-09"
+    },
+    {
+      "name": "ffe1_h150",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h150 find v(vd) at=4.46875e-09"
+    },
+    {
+      "name": "ffe1_h151",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h151 find v(vd) at=4.471875e-09"
+    },
+    {
+      "name": "ffe1_h152",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h152 find v(vd) at=4.475e-09"
+    },
+    {
+      "name": "ffe1_h153",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h153 find v(vd) at=4.478125e-09"
+    },
+    {
+      "name": "ffe1_h154",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h154 find v(vd) at=4.48125e-09"
+    },
+    {
+      "name": "ffe1_h155",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h155 find v(vd) at=4.484375e-09"
+    },
+    {
+      "name": "ffe1_h156",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h156 find v(vd) at=4.4875e-09"
+    },
+    {
+      "name": "ffe1_h157",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h157 find v(vd) at=4.490625e-09"
+    },
+    {
+      "name": "ffe1_h158",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h158 find v(vd) at=4.49375e-09"
+    },
+    {
+      "name": "ffe1_h159",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h159 find v(vd) at=4.496875e-09"
+    },
+    {
+      "name": "ffe1_h160",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h160 find v(vd) at=4.5e-09"
+    },
+    {
+      "name": "ffe1_h161",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h161 find v(vd) at=4.503125e-09"
+    },
+    {
+      "name": "ffe1_h162",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h162 find v(vd) at=4.50625e-09"
+    },
+    {
+      "name": "ffe1_h163",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h163 find v(vd) at=4.509375e-09"
+    },
+    {
+      "name": "ffe1_h164",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h164 find v(vd) at=4.5125e-09"
+    },
+    {
+      "name": "ffe1_h165",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h165 find v(vd) at=4.515625e-09"
+    },
+    {
+      "name": "ffe1_h166",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h166 find v(vd) at=4.51875e-09"
+    },
+    {
+      "name": "ffe1_h167",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h167 find v(vd) at=4.521875e-09"
+    },
+    {
+      "name": "ffe1_h168",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h168 find v(vd) at=4.525e-09"
+    },
+    {
+      "name": "ffe1_h169",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h169 find v(vd) at=4.528125e-09"
+    },
+    {
+      "name": "ffe1_h170",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h170 find v(vd) at=4.53125e-09"
+    },
+    {
+      "name": "ffe1_h171",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h171 find v(vd) at=4.534375e-09"
+    },
+    {
+      "name": "ffe1_h172",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h172 find v(vd) at=4.5375e-09"
+    },
+    {
+      "name": "ffe1_h173",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h173 find v(vd) at=4.540625e-09"
+    },
+    {
+      "name": "ffe1_h174",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h174 find v(vd) at=4.54375e-09"
+    },
+    {
+      "name": "ffe1_h175",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h175 find v(vd) at=4.546875e-09"
+    },
+    {
+      "name": "ffe1_h176",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h176 find v(vd) at=4.55e-09"
+    },
+    {
+      "name": "ffe1_h177",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h177 find v(vd) at=4.553125e-09"
+    },
+    {
+      "name": "ffe1_h178",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h178 find v(vd) at=4.55625e-09"
+    },
+    {
+      "name": "ffe1_h179",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h179 find v(vd) at=4.559375e-09"
+    },
+    {
+      "name": "ffe1_h180",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h180 find v(vd) at=4.5625e-09"
+    },
+    {
+      "name": "ffe1_h181",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h181 find v(vd) at=4.565625e-09"
+    },
+    {
+      "name": "ffe1_h182",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h182 find v(vd) at=4.56875e-09"
+    },
+    {
+      "name": "ffe1_h183",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h183 find v(vd) at=4.571875e-09"
+    },
+    {
+      "name": "ffe1_h184",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h184 find v(vd) at=4.575e-09"
+    },
+    {
+      "name": "ffe1_h185",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h185 find v(vd) at=4.578125e-09"
+    },
+    {
+      "name": "ffe1_h186",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h186 find v(vd) at=4.58125e-09"
+    },
+    {
+      "name": "ffe1_h187",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h187 find v(vd) at=4.584375e-09"
+    },
+    {
+      "name": "ffe1_h188",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h188 find v(vd) at=4.5875e-09"
+    },
+    {
+      "name": "ffe1_h189",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h189 find v(vd) at=4.590625e-09"
+    },
+    {
+      "name": "ffe1_h190",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h190 find v(vd) at=4.59375e-09"
+    },
+    {
+      "name": "ffe1_h191",
+      "unit": "V",
+      "spice": ".meas tran ffe1_h191 find v(vd) at=4.596875e-09"
+    },
+    {
+      "name": "ffe2_ss_lo_v",
+      "unit": "V",
+      "spice": ".meas tran ffe2_ss_lo_v find v(vd) at=6.55e-09"
+    },
+    {
+      "name": "ffe2_tr_hi_v",
+      "unit": "V",
+      "spice": ".meas tran ffe2_tr_hi_v find v(vd) at=6.65e-09"
+    },
+    {
+      "name": "ffe2_ss_hi_v",
+      "unit": "V",
+      "spice": ".meas tran ffe2_ss_hi_v find v(vd) at=7.85e-09"
+    },
+    {
+      "name": "ffe2_tr_lo_v",
+      "unit": "V",
+      "spice": ".meas tran ffe2_tr_lo_v find v(vd) at=7.95e-09"
+    },
+    {
+      "name": "ffe2_vbn_v",
+      "unit": "V",
+      "spice": ".meas tran ffe2_vbn_v find v(vbn) at=6.55e-09"
+    },
+    {
+      "name": "ffe2_h000",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h000 find v(vd) at=6.5e-09"
+    },
+    {
+      "name": "ffe2_h001",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h001 find v(vd) at=6.503125e-09"
+    },
+    {
+      "name": "ffe2_h002",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h002 find v(vd) at=6.50625e-09"
+    },
+    {
+      "name": "ffe2_h003",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h003 find v(vd) at=6.509375e-09"
+    },
+    {
+      "name": "ffe2_h004",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h004 find v(vd) at=6.5125e-09"
+    },
+    {
+      "name": "ffe2_h005",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h005 find v(vd) at=6.515625e-09"
+    },
+    {
+      "name": "ffe2_h006",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h006 find v(vd) at=6.51875e-09"
+    },
+    {
+      "name": "ffe2_h007",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h007 find v(vd) at=6.521875e-09"
+    },
+    {
+      "name": "ffe2_h008",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h008 find v(vd) at=6.525e-09"
+    },
+    {
+      "name": "ffe2_h009",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h009 find v(vd) at=6.528125e-09"
+    },
+    {
+      "name": "ffe2_h010",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h010 find v(vd) at=6.53125e-09"
+    },
+    {
+      "name": "ffe2_h011",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h011 find v(vd) at=6.534375e-09"
+    },
+    {
+      "name": "ffe2_h012",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h012 find v(vd) at=6.5375e-09"
+    },
+    {
+      "name": "ffe2_h013",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h013 find v(vd) at=6.540625e-09"
+    },
+    {
+      "name": "ffe2_h014",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h014 find v(vd) at=6.54375e-09"
+    },
+    {
+      "name": "ffe2_h015",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h015 find v(vd) at=6.546875e-09"
+    },
+    {
+      "name": "ffe2_h016",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h016 find v(vd) at=6.55e-09"
+    },
+    {
+      "name": "ffe2_h017",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h017 find v(vd) at=6.553125e-09"
+    },
+    {
+      "name": "ffe2_h018",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h018 find v(vd) at=6.55625e-09"
+    },
+    {
+      "name": "ffe2_h019",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h019 find v(vd) at=6.559375e-09"
+    },
+    {
+      "name": "ffe2_h020",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h020 find v(vd) at=6.5625e-09"
+    },
+    {
+      "name": "ffe2_h021",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h021 find v(vd) at=6.565625e-09"
+    },
+    {
+      "name": "ffe2_h022",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h022 find v(vd) at=6.56875e-09"
+    },
+    {
+      "name": "ffe2_h023",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h023 find v(vd) at=6.571875e-09"
+    },
+    {
+      "name": "ffe2_h024",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h024 find v(vd) at=6.575e-09"
+    },
+    {
+      "name": "ffe2_h025",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h025 find v(vd) at=6.578125e-09"
+    },
+    {
+      "name": "ffe2_h026",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h026 find v(vd) at=6.58125e-09"
+    },
+    {
+      "name": "ffe2_h027",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h027 find v(vd) at=6.584375e-09"
+    },
+    {
+      "name": "ffe2_h028",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h028 find v(vd) at=6.5875e-09"
+    },
+    {
+      "name": "ffe2_h029",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h029 find v(vd) at=6.590625e-09"
+    },
+    {
+      "name": "ffe2_h030",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h030 find v(vd) at=6.59375e-09"
+    },
+    {
+      "name": "ffe2_h031",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h031 find v(vd) at=6.596875e-09"
+    },
+    {
+      "name": "ffe2_h032",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h032 find v(vd) at=6.6e-09"
+    },
+    {
+      "name": "ffe2_h033",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h033 find v(vd) at=6.603125e-09"
+    },
+    {
+      "name": "ffe2_h034",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h034 find v(vd) at=6.60625e-09"
+    },
+    {
+      "name": "ffe2_h035",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h035 find v(vd) at=6.609375e-09"
+    },
+    {
+      "name": "ffe2_h036",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h036 find v(vd) at=6.6125e-09"
+    },
+    {
+      "name": "ffe2_h037",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h037 find v(vd) at=6.615625e-09"
+    },
+    {
+      "name": "ffe2_h038",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h038 find v(vd) at=6.61875e-09"
+    },
+    {
+      "name": "ffe2_h039",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h039 find v(vd) at=6.621875e-09"
+    },
+    {
+      "name": "ffe2_h040",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h040 find v(vd) at=6.625e-09"
+    },
+    {
+      "name": "ffe2_h041",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h041 find v(vd) at=6.628125e-09"
+    },
+    {
+      "name": "ffe2_h042",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h042 find v(vd) at=6.63125e-09"
+    },
+    {
+      "name": "ffe2_h043",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h043 find v(vd) at=6.634375e-09"
+    },
+    {
+      "name": "ffe2_h044",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h044 find v(vd) at=6.6375e-09"
+    },
+    {
+      "name": "ffe2_h045",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h045 find v(vd) at=6.640625e-09"
+    },
+    {
+      "name": "ffe2_h046",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h046 find v(vd) at=6.64375e-09"
+    },
+    {
+      "name": "ffe2_h047",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h047 find v(vd) at=6.646875e-09"
+    },
+    {
+      "name": "ffe2_h048",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h048 find v(vd) at=6.65e-09"
+    },
+    {
+      "name": "ffe2_h049",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h049 find v(vd) at=6.653125e-09"
+    },
+    {
+      "name": "ffe2_h050",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h050 find v(vd) at=6.65625e-09"
+    },
+    {
+      "name": "ffe2_h051",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h051 find v(vd) at=6.659375e-09"
+    },
+    {
+      "name": "ffe2_h052",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h052 find v(vd) at=6.6625e-09"
+    },
+    {
+      "name": "ffe2_h053",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h053 find v(vd) at=6.665625e-09"
+    },
+    {
+      "name": "ffe2_h054",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h054 find v(vd) at=6.66875e-09"
+    },
+    {
+      "name": "ffe2_h055",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h055 find v(vd) at=6.671875e-09"
+    },
+    {
+      "name": "ffe2_h056",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h056 find v(vd) at=6.675e-09"
+    },
+    {
+      "name": "ffe2_h057",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h057 find v(vd) at=6.678125e-09"
+    },
+    {
+      "name": "ffe2_h058",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h058 find v(vd) at=6.68125e-09"
+    },
+    {
+      "name": "ffe2_h059",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h059 find v(vd) at=6.684375e-09"
+    },
+    {
+      "name": "ffe2_h060",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h060 find v(vd) at=6.6875e-09"
+    },
+    {
+      "name": "ffe2_h061",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h061 find v(vd) at=6.690625e-09"
+    },
+    {
+      "name": "ffe2_h062",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h062 find v(vd) at=6.69375e-09"
+    },
+    {
+      "name": "ffe2_h063",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h063 find v(vd) at=6.696875e-09"
+    },
+    {
+      "name": "ffe2_h064",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h064 find v(vd) at=6.7e-09"
+    },
+    {
+      "name": "ffe2_h065",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h065 find v(vd) at=6.703125e-09"
+    },
+    {
+      "name": "ffe2_h066",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h066 find v(vd) at=6.70625e-09"
+    },
+    {
+      "name": "ffe2_h067",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h067 find v(vd) at=6.709375e-09"
+    },
+    {
+      "name": "ffe2_h068",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h068 find v(vd) at=6.7125e-09"
+    },
+    {
+      "name": "ffe2_h069",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h069 find v(vd) at=6.715625e-09"
+    },
+    {
+      "name": "ffe2_h070",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h070 find v(vd) at=6.71875e-09"
+    },
+    {
+      "name": "ffe2_h071",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h071 find v(vd) at=6.721875e-09"
+    },
+    {
+      "name": "ffe2_h072",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h072 find v(vd) at=6.725e-09"
+    },
+    {
+      "name": "ffe2_h073",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h073 find v(vd) at=6.728125e-09"
+    },
+    {
+      "name": "ffe2_h074",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h074 find v(vd) at=6.73125e-09"
+    },
+    {
+      "name": "ffe2_h075",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h075 find v(vd) at=6.734375e-09"
+    },
+    {
+      "name": "ffe2_h076",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h076 find v(vd) at=6.7375e-09"
+    },
+    {
+      "name": "ffe2_h077",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h077 find v(vd) at=6.740625e-09"
+    },
+    {
+      "name": "ffe2_h078",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h078 find v(vd) at=6.74375e-09"
+    },
+    {
+      "name": "ffe2_h079",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h079 find v(vd) at=6.746875e-09"
+    },
+    {
+      "name": "ffe2_h080",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h080 find v(vd) at=6.75e-09"
+    },
+    {
+      "name": "ffe2_h081",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h081 find v(vd) at=6.753125e-09"
+    },
+    {
+      "name": "ffe2_h082",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h082 find v(vd) at=6.75625e-09"
+    },
+    {
+      "name": "ffe2_h083",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h083 find v(vd) at=6.759375e-09"
+    },
+    {
+      "name": "ffe2_h084",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h084 find v(vd) at=6.7625e-09"
+    },
+    {
+      "name": "ffe2_h085",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h085 find v(vd) at=6.765625e-09"
+    },
+    {
+      "name": "ffe2_h086",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h086 find v(vd) at=6.76875e-09"
+    },
+    {
+      "name": "ffe2_h087",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h087 find v(vd) at=6.771875e-09"
+    },
+    {
+      "name": "ffe2_h088",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h088 find v(vd) at=6.775e-09"
+    },
+    {
+      "name": "ffe2_h089",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h089 find v(vd) at=6.778125e-09"
+    },
+    {
+      "name": "ffe2_h090",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h090 find v(vd) at=6.78125e-09"
+    },
+    {
+      "name": "ffe2_h091",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h091 find v(vd) at=6.784375e-09"
+    },
+    {
+      "name": "ffe2_h092",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h092 find v(vd) at=6.7875e-09"
+    },
+    {
+      "name": "ffe2_h093",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h093 find v(vd) at=6.790625e-09"
+    },
+    {
+      "name": "ffe2_h094",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h094 find v(vd) at=6.79375e-09"
+    },
+    {
+      "name": "ffe2_h095",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h095 find v(vd) at=6.796875e-09"
+    },
+    {
+      "name": "ffe2_h096",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h096 find v(vd) at=6.8e-09"
+    },
+    {
+      "name": "ffe2_h097",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h097 find v(vd) at=6.803125e-09"
+    },
+    {
+      "name": "ffe2_h098",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h098 find v(vd) at=6.80625e-09"
+    },
+    {
+      "name": "ffe2_h099",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h099 find v(vd) at=6.809375e-09"
+    },
+    {
+      "name": "ffe2_h100",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h100 find v(vd) at=6.8125e-09"
+    },
+    {
+      "name": "ffe2_h101",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h101 find v(vd) at=6.815625e-09"
+    },
+    {
+      "name": "ffe2_h102",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h102 find v(vd) at=6.81875e-09"
+    },
+    {
+      "name": "ffe2_h103",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h103 find v(vd) at=6.821875e-09"
+    },
+    {
+      "name": "ffe2_h104",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h104 find v(vd) at=6.825e-09"
+    },
+    {
+      "name": "ffe2_h105",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h105 find v(vd) at=6.828125e-09"
+    },
+    {
+      "name": "ffe2_h106",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h106 find v(vd) at=6.83125e-09"
+    },
+    {
+      "name": "ffe2_h107",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h107 find v(vd) at=6.834375e-09"
+    },
+    {
+      "name": "ffe2_h108",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h108 find v(vd) at=6.8375e-09"
+    },
+    {
+      "name": "ffe2_h109",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h109 find v(vd) at=6.840625e-09"
+    },
+    {
+      "name": "ffe2_h110",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h110 find v(vd) at=6.84375e-09"
+    },
+    {
+      "name": "ffe2_h111",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h111 find v(vd) at=6.846875e-09"
+    },
+    {
+      "name": "ffe2_h112",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h112 find v(vd) at=6.85e-09"
+    },
+    {
+      "name": "ffe2_h113",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h113 find v(vd) at=6.853125e-09"
+    },
+    {
+      "name": "ffe2_h114",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h114 find v(vd) at=6.85625e-09"
+    },
+    {
+      "name": "ffe2_h115",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h115 find v(vd) at=6.859375e-09"
+    },
+    {
+      "name": "ffe2_h116",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h116 find v(vd) at=6.8625e-09"
+    },
+    {
+      "name": "ffe2_h117",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h117 find v(vd) at=6.865625e-09"
+    },
+    {
+      "name": "ffe2_h118",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h118 find v(vd) at=6.86875e-09"
+    },
+    {
+      "name": "ffe2_h119",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h119 find v(vd) at=6.871875e-09"
+    },
+    {
+      "name": "ffe2_h120",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h120 find v(vd) at=6.875e-09"
+    },
+    {
+      "name": "ffe2_h121",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h121 find v(vd) at=6.878125e-09"
+    },
+    {
+      "name": "ffe2_h122",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h122 find v(vd) at=6.88125e-09"
+    },
+    {
+      "name": "ffe2_h123",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h123 find v(vd) at=6.884375e-09"
+    },
+    {
+      "name": "ffe2_h124",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h124 find v(vd) at=6.8875e-09"
+    },
+    {
+      "name": "ffe2_h125",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h125 find v(vd) at=6.890625e-09"
+    },
+    {
+      "name": "ffe2_h126",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h126 find v(vd) at=6.89375e-09"
+    },
+    {
+      "name": "ffe2_h127",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h127 find v(vd) at=6.896875e-09"
+    },
+    {
+      "name": "ffe2_h128",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h128 find v(vd) at=6.9e-09"
+    },
+    {
+      "name": "ffe2_h129",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h129 find v(vd) at=6.903125e-09"
+    },
+    {
+      "name": "ffe2_h130",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h130 find v(vd) at=6.90625e-09"
+    },
+    {
+      "name": "ffe2_h131",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h131 find v(vd) at=6.909375e-09"
+    },
+    {
+      "name": "ffe2_h132",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h132 find v(vd) at=6.9125e-09"
+    },
+    {
+      "name": "ffe2_h133",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h133 find v(vd) at=6.915625e-09"
+    },
+    {
+      "name": "ffe2_h134",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h134 find v(vd) at=6.91875e-09"
+    },
+    {
+      "name": "ffe2_h135",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h135 find v(vd) at=6.921875e-09"
+    },
+    {
+      "name": "ffe2_h136",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h136 find v(vd) at=6.925e-09"
+    },
+    {
+      "name": "ffe2_h137",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h137 find v(vd) at=6.928125e-09"
+    },
+    {
+      "name": "ffe2_h138",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h138 find v(vd) at=6.93125e-09"
+    },
+    {
+      "name": "ffe2_h139",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h139 find v(vd) at=6.934375e-09"
+    },
+    {
+      "name": "ffe2_h140",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h140 find v(vd) at=6.9375e-09"
+    },
+    {
+      "name": "ffe2_h141",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h141 find v(vd) at=6.940625e-09"
+    },
+    {
+      "name": "ffe2_h142",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h142 find v(vd) at=6.94375e-09"
+    },
+    {
+      "name": "ffe2_h143",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h143 find v(vd) at=6.946875e-09"
+    },
+    {
+      "name": "ffe2_h144",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h144 find v(vd) at=6.95e-09"
+    },
+    {
+      "name": "ffe2_h145",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h145 find v(vd) at=6.953125e-09"
+    },
+    {
+      "name": "ffe2_h146",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h146 find v(vd) at=6.95625e-09"
+    },
+    {
+      "name": "ffe2_h147",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h147 find v(vd) at=6.959375e-09"
+    },
+    {
+      "name": "ffe2_h148",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h148 find v(vd) at=6.9625e-09"
+    },
+    {
+      "name": "ffe2_h149",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h149 find v(vd) at=6.965625e-09"
+    },
+    {
+      "name": "ffe2_h150",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h150 find v(vd) at=6.96875e-09"
+    },
+    {
+      "name": "ffe2_h151",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h151 find v(vd) at=6.971875e-09"
+    },
+    {
+      "name": "ffe2_h152",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h152 find v(vd) at=6.975e-09"
+    },
+    {
+      "name": "ffe2_h153",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h153 find v(vd) at=6.978125e-09"
+    },
+    {
+      "name": "ffe2_h154",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h154 find v(vd) at=6.98125e-09"
+    },
+    {
+      "name": "ffe2_h155",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h155 find v(vd) at=6.984375e-09"
+    },
+    {
+      "name": "ffe2_h156",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h156 find v(vd) at=6.9875e-09"
+    },
+    {
+      "name": "ffe2_h157",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h157 find v(vd) at=6.990625e-09"
+    },
+    {
+      "name": "ffe2_h158",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h158 find v(vd) at=6.99375e-09"
+    },
+    {
+      "name": "ffe2_h159",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h159 find v(vd) at=6.996875e-09"
+    },
+    {
+      "name": "ffe2_h160",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h160 find v(vd) at=7e-09"
+    },
+    {
+      "name": "ffe2_h161",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h161 find v(vd) at=7.003125e-09"
+    },
+    {
+      "name": "ffe2_h162",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h162 find v(vd) at=7.00625e-09"
+    },
+    {
+      "name": "ffe2_h163",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h163 find v(vd) at=7.009375e-09"
+    },
+    {
+      "name": "ffe2_h164",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h164 find v(vd) at=7.0125e-09"
+    },
+    {
+      "name": "ffe2_h165",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h165 find v(vd) at=7.015625e-09"
+    },
+    {
+      "name": "ffe2_h166",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h166 find v(vd) at=7.01875e-09"
+    },
+    {
+      "name": "ffe2_h167",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h167 find v(vd) at=7.021875e-09"
+    },
+    {
+      "name": "ffe2_h168",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h168 find v(vd) at=7.025e-09"
+    },
+    {
+      "name": "ffe2_h169",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h169 find v(vd) at=7.028125e-09"
+    },
+    {
+      "name": "ffe2_h170",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h170 find v(vd) at=7.03125e-09"
+    },
+    {
+      "name": "ffe2_h171",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h171 find v(vd) at=7.034375e-09"
+    },
+    {
+      "name": "ffe2_h172",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h172 find v(vd) at=7.0375e-09"
+    },
+    {
+      "name": "ffe2_h173",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h173 find v(vd) at=7.040625e-09"
+    },
+    {
+      "name": "ffe2_h174",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h174 find v(vd) at=7.04375e-09"
+    },
+    {
+      "name": "ffe2_h175",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h175 find v(vd) at=7.046875e-09"
+    },
+    {
+      "name": "ffe2_h176",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h176 find v(vd) at=7.05e-09"
+    },
+    {
+      "name": "ffe2_h177",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h177 find v(vd) at=7.053125e-09"
+    },
+    {
+      "name": "ffe2_h178",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h178 find v(vd) at=7.05625e-09"
+    },
+    {
+      "name": "ffe2_h179",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h179 find v(vd) at=7.059375e-09"
+    },
+    {
+      "name": "ffe2_h180",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h180 find v(vd) at=7.0625e-09"
+    },
+    {
+      "name": "ffe2_h181",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h181 find v(vd) at=7.065625e-09"
+    },
+    {
+      "name": "ffe2_h182",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h182 find v(vd) at=7.06875e-09"
+    },
+    {
+      "name": "ffe2_h183",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h183 find v(vd) at=7.071875e-09"
+    },
+    {
+      "name": "ffe2_h184",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h184 find v(vd) at=7.075e-09"
+    },
+    {
+      "name": "ffe2_h185",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h185 find v(vd) at=7.078125e-09"
+    },
+    {
+      "name": "ffe2_h186",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h186 find v(vd) at=7.08125e-09"
+    },
+    {
+      "name": "ffe2_h187",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h187 find v(vd) at=7.084375e-09"
+    },
+    {
+      "name": "ffe2_h188",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h188 find v(vd) at=7.0875e-09"
+    },
+    {
+      "name": "ffe2_h189",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h189 find v(vd) at=7.090625e-09"
+    },
+    {
+      "name": "ffe2_h190",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h190 find v(vd) at=7.09375e-09"
+    },
+    {
+      "name": "ffe2_h191",
+      "unit": "V",
+      "spice": ".meas tran ffe2_h191 find v(vd) at=7.096875e-09"
+    },
+    {
+      "name": "ffe3_ss_lo_v",
+      "unit": "V",
+      "spice": ".meas tran ffe3_ss_lo_v find v(vd) at=9.05e-09"
+    },
+    {
+      "name": "ffe3_tr_hi_v",
+      "unit": "V",
+      "spice": ".meas tran ffe3_tr_hi_v find v(vd) at=9.15e-09"
+    },
+    {
+      "name": "ffe3_ss_hi_v",
+      "unit": "V",
+      "spice": ".meas tran ffe3_ss_hi_v find v(vd) at=1.035e-08"
+    },
+    {
+      "name": "ffe3_tr_lo_v",
+      "unit": "V",
+      "spice": ".meas tran ffe3_tr_lo_v find v(vd) at=1.045e-08"
+    },
+    {
+      "name": "ffe3_vbn_v",
+      "unit": "V",
+      "spice": ".meas tran ffe3_vbn_v find v(vbn) at=9.05e-09"
+    },
+    {
+      "name": "ffe3_h000",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h000 find v(vd) at=9e-09"
+    },
+    {
+      "name": "ffe3_h001",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h001 find v(vd) at=9.003125e-09"
+    },
+    {
+      "name": "ffe3_h002",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h002 find v(vd) at=9.00625e-09"
+    },
+    {
+      "name": "ffe3_h003",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h003 find v(vd) at=9.009375e-09"
+    },
+    {
+      "name": "ffe3_h004",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h004 find v(vd) at=9.0125e-09"
+    },
+    {
+      "name": "ffe3_h005",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h005 find v(vd) at=9.015625e-09"
+    },
+    {
+      "name": "ffe3_h006",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h006 find v(vd) at=9.01875e-09"
+    },
+    {
+      "name": "ffe3_h007",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h007 find v(vd) at=9.021875e-09"
+    },
+    {
+      "name": "ffe3_h008",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h008 find v(vd) at=9.025e-09"
+    },
+    {
+      "name": "ffe3_h009",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h009 find v(vd) at=9.028125e-09"
+    },
+    {
+      "name": "ffe3_h010",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h010 find v(vd) at=9.03125e-09"
+    },
+    {
+      "name": "ffe3_h011",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h011 find v(vd) at=9.034375e-09"
+    },
+    {
+      "name": "ffe3_h012",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h012 find v(vd) at=9.0375e-09"
+    },
+    {
+      "name": "ffe3_h013",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h013 find v(vd) at=9.040625e-09"
+    },
+    {
+      "name": "ffe3_h014",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h014 find v(vd) at=9.04375e-09"
+    },
+    {
+      "name": "ffe3_h015",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h015 find v(vd) at=9.046875e-09"
+    },
+    {
+      "name": "ffe3_h016",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h016 find v(vd) at=9.05e-09"
+    },
+    {
+      "name": "ffe3_h017",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h017 find v(vd) at=9.053125e-09"
+    },
+    {
+      "name": "ffe3_h018",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h018 find v(vd) at=9.05625e-09"
+    },
+    {
+      "name": "ffe3_h019",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h019 find v(vd) at=9.059375e-09"
+    },
+    {
+      "name": "ffe3_h020",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h020 find v(vd) at=9.0625e-09"
+    },
+    {
+      "name": "ffe3_h021",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h021 find v(vd) at=9.065625e-09"
+    },
+    {
+      "name": "ffe3_h022",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h022 find v(vd) at=9.06875e-09"
+    },
+    {
+      "name": "ffe3_h023",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h023 find v(vd) at=9.071875e-09"
+    },
+    {
+      "name": "ffe3_h024",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h024 find v(vd) at=9.075e-09"
+    },
+    {
+      "name": "ffe3_h025",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h025 find v(vd) at=9.078125e-09"
+    },
+    {
+      "name": "ffe3_h026",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h026 find v(vd) at=9.08125e-09"
+    },
+    {
+      "name": "ffe3_h027",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h027 find v(vd) at=9.084375e-09"
+    },
+    {
+      "name": "ffe3_h028",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h028 find v(vd) at=9.0875e-09"
+    },
+    {
+      "name": "ffe3_h029",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h029 find v(vd) at=9.090625e-09"
+    },
+    {
+      "name": "ffe3_h030",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h030 find v(vd) at=9.09375e-09"
+    },
+    {
+      "name": "ffe3_h031",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h031 find v(vd) at=9.096875e-09"
+    },
+    {
+      "name": "ffe3_h032",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h032 find v(vd) at=9.1e-09"
+    },
+    {
+      "name": "ffe3_h033",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h033 find v(vd) at=9.103125e-09"
+    },
+    {
+      "name": "ffe3_h034",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h034 find v(vd) at=9.10625e-09"
+    },
+    {
+      "name": "ffe3_h035",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h035 find v(vd) at=9.109375e-09"
+    },
+    {
+      "name": "ffe3_h036",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h036 find v(vd) at=9.1125e-09"
+    },
+    {
+      "name": "ffe3_h037",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h037 find v(vd) at=9.115625e-09"
+    },
+    {
+      "name": "ffe3_h038",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h038 find v(vd) at=9.11875e-09"
+    },
+    {
+      "name": "ffe3_h039",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h039 find v(vd) at=9.121875e-09"
+    },
+    {
+      "name": "ffe3_h040",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h040 find v(vd) at=9.125e-09"
+    },
+    {
+      "name": "ffe3_h041",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h041 find v(vd) at=9.128125e-09"
+    },
+    {
+      "name": "ffe3_h042",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h042 find v(vd) at=9.13125e-09"
+    },
+    {
+      "name": "ffe3_h043",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h043 find v(vd) at=9.134375e-09"
+    },
+    {
+      "name": "ffe3_h044",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h044 find v(vd) at=9.1375e-09"
+    },
+    {
+      "name": "ffe3_h045",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h045 find v(vd) at=9.140625e-09"
+    },
+    {
+      "name": "ffe3_h046",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h046 find v(vd) at=9.14375e-09"
+    },
+    {
+      "name": "ffe3_h047",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h047 find v(vd) at=9.146875e-09"
+    },
+    {
+      "name": "ffe3_h048",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h048 find v(vd) at=9.15e-09"
+    },
+    {
+      "name": "ffe3_h049",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h049 find v(vd) at=9.153125e-09"
+    },
+    {
+      "name": "ffe3_h050",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h050 find v(vd) at=9.15625e-09"
+    },
+    {
+      "name": "ffe3_h051",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h051 find v(vd) at=9.159375e-09"
+    },
+    {
+      "name": "ffe3_h052",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h052 find v(vd) at=9.1625e-09"
+    },
+    {
+      "name": "ffe3_h053",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h053 find v(vd) at=9.165625e-09"
+    },
+    {
+      "name": "ffe3_h054",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h054 find v(vd) at=9.16875e-09"
+    },
+    {
+      "name": "ffe3_h055",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h055 find v(vd) at=9.171875e-09"
+    },
+    {
+      "name": "ffe3_h056",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h056 find v(vd) at=9.175e-09"
+    },
+    {
+      "name": "ffe3_h057",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h057 find v(vd) at=9.178125e-09"
+    },
+    {
+      "name": "ffe3_h058",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h058 find v(vd) at=9.18125e-09"
+    },
+    {
+      "name": "ffe3_h059",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h059 find v(vd) at=9.184375e-09"
+    },
+    {
+      "name": "ffe3_h060",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h060 find v(vd) at=9.1875e-09"
+    },
+    {
+      "name": "ffe3_h061",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h061 find v(vd) at=9.190625e-09"
+    },
+    {
+      "name": "ffe3_h062",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h062 find v(vd) at=9.19375e-09"
+    },
+    {
+      "name": "ffe3_h063",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h063 find v(vd) at=9.196875e-09"
+    },
+    {
+      "name": "ffe3_h064",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h064 find v(vd) at=9.2e-09"
+    },
+    {
+      "name": "ffe3_h065",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h065 find v(vd) at=9.203125e-09"
+    },
+    {
+      "name": "ffe3_h066",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h066 find v(vd) at=9.20625e-09"
+    },
+    {
+      "name": "ffe3_h067",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h067 find v(vd) at=9.209375e-09"
+    },
+    {
+      "name": "ffe3_h068",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h068 find v(vd) at=9.2125e-09"
+    },
+    {
+      "name": "ffe3_h069",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h069 find v(vd) at=9.215625e-09"
+    },
+    {
+      "name": "ffe3_h070",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h070 find v(vd) at=9.21875e-09"
+    },
+    {
+      "name": "ffe3_h071",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h071 find v(vd) at=9.221875e-09"
+    },
+    {
+      "name": "ffe3_h072",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h072 find v(vd) at=9.225e-09"
+    },
+    {
+      "name": "ffe3_h073",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h073 find v(vd) at=9.228125e-09"
+    },
+    {
+      "name": "ffe3_h074",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h074 find v(vd) at=9.23125e-09"
+    },
+    {
+      "name": "ffe3_h075",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h075 find v(vd) at=9.234375e-09"
+    },
+    {
+      "name": "ffe3_h076",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h076 find v(vd) at=9.2375e-09"
+    },
+    {
+      "name": "ffe3_h077",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h077 find v(vd) at=9.240625e-09"
+    },
+    {
+      "name": "ffe3_h078",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h078 find v(vd) at=9.24375e-09"
+    },
+    {
+      "name": "ffe3_h079",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h079 find v(vd) at=9.246875e-09"
+    },
+    {
+      "name": "ffe3_h080",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h080 find v(vd) at=9.25e-09"
+    },
+    {
+      "name": "ffe3_h081",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h081 find v(vd) at=9.253125e-09"
+    },
+    {
+      "name": "ffe3_h082",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h082 find v(vd) at=9.25625e-09"
+    },
+    {
+      "name": "ffe3_h083",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h083 find v(vd) at=9.259375e-09"
+    },
+    {
+      "name": "ffe3_h084",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h084 find v(vd) at=9.2625e-09"
+    },
+    {
+      "name": "ffe3_h085",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h085 find v(vd) at=9.265625e-09"
+    },
+    {
+      "name": "ffe3_h086",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h086 find v(vd) at=9.26875e-09"
+    },
+    {
+      "name": "ffe3_h087",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h087 find v(vd) at=9.271875e-09"
+    },
+    {
+      "name": "ffe3_h088",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h088 find v(vd) at=9.275e-09"
+    },
+    {
+      "name": "ffe3_h089",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h089 find v(vd) at=9.278125e-09"
+    },
+    {
+      "name": "ffe3_h090",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h090 find v(vd) at=9.28125e-09"
+    },
+    {
+      "name": "ffe3_h091",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h091 find v(vd) at=9.284375e-09"
+    },
+    {
+      "name": "ffe3_h092",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h092 find v(vd) at=9.2875e-09"
+    },
+    {
+      "name": "ffe3_h093",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h093 find v(vd) at=9.290625e-09"
+    },
+    {
+      "name": "ffe3_h094",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h094 find v(vd) at=9.29375e-09"
+    },
+    {
+      "name": "ffe3_h095",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h095 find v(vd) at=9.296875e-09"
+    },
+    {
+      "name": "ffe3_h096",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h096 find v(vd) at=9.3e-09"
+    },
+    {
+      "name": "ffe3_h097",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h097 find v(vd) at=9.303125e-09"
+    },
+    {
+      "name": "ffe3_h098",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h098 find v(vd) at=9.30625e-09"
+    },
+    {
+      "name": "ffe3_h099",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h099 find v(vd) at=9.309375e-09"
+    },
+    {
+      "name": "ffe3_h100",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h100 find v(vd) at=9.3125e-09"
+    },
+    {
+      "name": "ffe3_h101",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h101 find v(vd) at=9.315625e-09"
+    },
+    {
+      "name": "ffe3_h102",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h102 find v(vd) at=9.31875e-09"
+    },
+    {
+      "name": "ffe3_h103",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h103 find v(vd) at=9.321875e-09"
+    },
+    {
+      "name": "ffe3_h104",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h104 find v(vd) at=9.325e-09"
+    },
+    {
+      "name": "ffe3_h105",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h105 find v(vd) at=9.328125e-09"
+    },
+    {
+      "name": "ffe3_h106",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h106 find v(vd) at=9.33125e-09"
+    },
+    {
+      "name": "ffe3_h107",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h107 find v(vd) at=9.334375e-09"
+    },
+    {
+      "name": "ffe3_h108",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h108 find v(vd) at=9.3375e-09"
+    },
+    {
+      "name": "ffe3_h109",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h109 find v(vd) at=9.340625e-09"
+    },
+    {
+      "name": "ffe3_h110",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h110 find v(vd) at=9.34375e-09"
+    },
+    {
+      "name": "ffe3_h111",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h111 find v(vd) at=9.346875e-09"
+    },
+    {
+      "name": "ffe3_h112",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h112 find v(vd) at=9.35e-09"
+    },
+    {
+      "name": "ffe3_h113",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h113 find v(vd) at=9.353125e-09"
+    },
+    {
+      "name": "ffe3_h114",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h114 find v(vd) at=9.35625e-09"
+    },
+    {
+      "name": "ffe3_h115",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h115 find v(vd) at=9.359375e-09"
+    },
+    {
+      "name": "ffe3_h116",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h116 find v(vd) at=9.3625e-09"
+    },
+    {
+      "name": "ffe3_h117",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h117 find v(vd) at=9.365625e-09"
+    },
+    {
+      "name": "ffe3_h118",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h118 find v(vd) at=9.36875e-09"
+    },
+    {
+      "name": "ffe3_h119",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h119 find v(vd) at=9.371875e-09"
+    },
+    {
+      "name": "ffe3_h120",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h120 find v(vd) at=9.375e-09"
+    },
+    {
+      "name": "ffe3_h121",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h121 find v(vd) at=9.378125e-09"
+    },
+    {
+      "name": "ffe3_h122",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h122 find v(vd) at=9.38125e-09"
+    },
+    {
+      "name": "ffe3_h123",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h123 find v(vd) at=9.384375e-09"
+    },
+    {
+      "name": "ffe3_h124",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h124 find v(vd) at=9.3875e-09"
+    },
+    {
+      "name": "ffe3_h125",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h125 find v(vd) at=9.390625e-09"
+    },
+    {
+      "name": "ffe3_h126",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h126 find v(vd) at=9.39375e-09"
+    },
+    {
+      "name": "ffe3_h127",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h127 find v(vd) at=9.396875e-09"
+    },
+    {
+      "name": "ffe3_h128",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h128 find v(vd) at=9.4e-09"
+    },
+    {
+      "name": "ffe3_h129",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h129 find v(vd) at=9.403125e-09"
+    },
+    {
+      "name": "ffe3_h130",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h130 find v(vd) at=9.40625e-09"
+    },
+    {
+      "name": "ffe3_h131",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h131 find v(vd) at=9.409375e-09"
+    },
+    {
+      "name": "ffe3_h132",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h132 find v(vd) at=9.4125e-09"
+    },
+    {
+      "name": "ffe3_h133",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h133 find v(vd) at=9.415625e-09"
+    },
+    {
+      "name": "ffe3_h134",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h134 find v(vd) at=9.41875e-09"
+    },
+    {
+      "name": "ffe3_h135",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h135 find v(vd) at=9.421875e-09"
+    },
+    {
+      "name": "ffe3_h136",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h136 find v(vd) at=9.425e-09"
+    },
+    {
+      "name": "ffe3_h137",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h137 find v(vd) at=9.428125e-09"
+    },
+    {
+      "name": "ffe3_h138",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h138 find v(vd) at=9.43125e-09"
+    },
+    {
+      "name": "ffe3_h139",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h139 find v(vd) at=9.434375e-09"
+    },
+    {
+      "name": "ffe3_h140",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h140 find v(vd) at=9.4375e-09"
+    },
+    {
+      "name": "ffe3_h141",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h141 find v(vd) at=9.440625e-09"
+    },
+    {
+      "name": "ffe3_h142",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h142 find v(vd) at=9.44375e-09"
+    },
+    {
+      "name": "ffe3_h143",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h143 find v(vd) at=9.446875e-09"
+    },
+    {
+      "name": "ffe3_h144",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h144 find v(vd) at=9.45e-09"
+    },
+    {
+      "name": "ffe3_h145",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h145 find v(vd) at=9.453125e-09"
+    },
+    {
+      "name": "ffe3_h146",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h146 find v(vd) at=9.45625e-09"
+    },
+    {
+      "name": "ffe3_h147",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h147 find v(vd) at=9.459375e-09"
+    },
+    {
+      "name": "ffe3_h148",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h148 find v(vd) at=9.4625e-09"
+    },
+    {
+      "name": "ffe3_h149",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h149 find v(vd) at=9.465625e-09"
+    },
+    {
+      "name": "ffe3_h150",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h150 find v(vd) at=9.46875e-09"
+    },
+    {
+      "name": "ffe3_h151",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h151 find v(vd) at=9.471875e-09"
+    },
+    {
+      "name": "ffe3_h152",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h152 find v(vd) at=9.475e-09"
+    },
+    {
+      "name": "ffe3_h153",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h153 find v(vd) at=9.478125e-09"
+    },
+    {
+      "name": "ffe3_h154",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h154 find v(vd) at=9.48125e-09"
+    },
+    {
+      "name": "ffe3_h155",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h155 find v(vd) at=9.484375e-09"
+    },
+    {
+      "name": "ffe3_h156",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h156 find v(vd) at=9.4875e-09"
+    },
+    {
+      "name": "ffe3_h157",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h157 find v(vd) at=9.490625e-09"
+    },
+    {
+      "name": "ffe3_h158",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h158 find v(vd) at=9.49375e-09"
+    },
+    {
+      "name": "ffe3_h159",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h159 find v(vd) at=9.496875e-09"
+    },
+    {
+      "name": "ffe3_h160",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h160 find v(vd) at=9.5e-09"
+    },
+    {
+      "name": "ffe3_h161",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h161 find v(vd) at=9.503125e-09"
+    },
+    {
+      "name": "ffe3_h162",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h162 find v(vd) at=9.50625e-09"
+    },
+    {
+      "name": "ffe3_h163",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h163 find v(vd) at=9.509375e-09"
+    },
+    {
+      "name": "ffe3_h164",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h164 find v(vd) at=9.5125e-09"
+    },
+    {
+      "name": "ffe3_h165",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h165 find v(vd) at=9.515625e-09"
+    },
+    {
+      "name": "ffe3_h166",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h166 find v(vd) at=9.51875e-09"
+    },
+    {
+      "name": "ffe3_h167",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h167 find v(vd) at=9.521875e-09"
+    },
+    {
+      "name": "ffe3_h168",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h168 find v(vd) at=9.525e-09"
+    },
+    {
+      "name": "ffe3_h169",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h169 find v(vd) at=9.528125e-09"
+    },
+    {
+      "name": "ffe3_h170",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h170 find v(vd) at=9.53125e-09"
+    },
+    {
+      "name": "ffe3_h171",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h171 find v(vd) at=9.534375e-09"
+    },
+    {
+      "name": "ffe3_h172",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h172 find v(vd) at=9.5375e-09"
+    },
+    {
+      "name": "ffe3_h173",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h173 find v(vd) at=9.540625e-09"
+    },
+    {
+      "name": "ffe3_h174",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h174 find v(vd) at=9.54375e-09"
+    },
+    {
+      "name": "ffe3_h175",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h175 find v(vd) at=9.546875e-09"
+    },
+    {
+      "name": "ffe3_h176",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h176 find v(vd) at=9.55e-09"
+    },
+    {
+      "name": "ffe3_h177",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h177 find v(vd) at=9.553125e-09"
+    },
+    {
+      "name": "ffe3_h178",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h178 find v(vd) at=9.55625e-09"
+    },
+    {
+      "name": "ffe3_h179",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h179 find v(vd) at=9.559375e-09"
+    },
+    {
+      "name": "ffe3_h180",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h180 find v(vd) at=9.5625e-09"
+    },
+    {
+      "name": "ffe3_h181",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h181 find v(vd) at=9.565625e-09"
+    },
+    {
+      "name": "ffe3_h182",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h182 find v(vd) at=9.56875e-09"
+    },
+    {
+      "name": "ffe3_h183",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h183 find v(vd) at=9.571875e-09"
+    },
+    {
+      "name": "ffe3_h184",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h184 find v(vd) at=9.575e-09"
+    },
+    {
+      "name": "ffe3_h185",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h185 find v(vd) at=9.578125e-09"
+    },
+    {
+      "name": "ffe3_h186",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h186 find v(vd) at=9.58125e-09"
+    },
+    {
+      "name": "ffe3_h187",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h187 find v(vd) at=9.584375e-09"
+    },
+    {
+      "name": "ffe3_h188",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h188 find v(vd) at=9.5875e-09"
+    },
+    {
+      "name": "ffe3_h189",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h189 find v(vd) at=9.590625e-09"
+    },
+    {
+      "name": "ffe3_h190",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h190 find v(vd) at=9.59375e-09"
+    },
+    {
+      "name": "ffe3_h191",
+      "unit": "V",
+      "spice": ".meas tran ffe3_h191 find v(vd) at=9.596875e-09"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "timeout_s": 120,
+    "keep_artifacts": false
+  }
+}
