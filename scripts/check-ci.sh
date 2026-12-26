@@ -157,7 +157,8 @@ check_harness() {
     python -I sim/bench/test_make_record_f4.py || {
     echo "::error file=sim/bench/test_make_record_f4.py::F4 record rendering failed" >&2; return 1; }
   echo "harness: sim/bench/test_run_f4.py"
-  python3 -I sim/bench/test_run_f4.py || {
+  uv run --no-project --with "${bench_install}" --with "klayout-tools==${KLT_VERSION}" -- \
+    python -I sim/bench/test_run_f4.py || {
     echo "::error file=sim/bench/test_run_f4.py::F4 report collection failed" >&2; return 1; }
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {

@@ -174,9 +174,11 @@ when all its remote job IDs belong to that entry's recorded job IDs. It records 
 the late report's acceptance or exclusion separately. Other members remain independently gradable.
 
 The renderer grades only `run_f4.sh` record directories: a lone report without `batch-set.json` is refused.
-`run_f4.sh` copies the four submitted request files into `requests/`, because klt reports name neither
-the model sections nor the `.meas` cards. A report is graded only if its snapshot equals the generated
-request (the corner axes may be a subset of the grid), and only for the corners that snapshot ran.
+`run_f4.sh` submits the four requests from the record's `inputs/sim/bench/` directory on every attempt,
+including capacity retries. The archive mirrors the source paths of the decks and the CTLE include under
+`inputs/`. Since klt reports omit the model sections and `.meas` cards, the renderer checks the submitted
+request against the generator and grades only its requested corners (which may be a subset of the grid).
+Older records with only a pre-submission copy in `requests/` cannot establish which request ran.
 
 The report's `environment.netlist_sha256` must also match the generated FFE deck for that process or
 the RX CTLE deck. For CTLE reports,

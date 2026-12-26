@@ -85,9 +85,9 @@ def envelope(reports):
 
 def write_requests(out):
     """The submitted-request snapshot run_f4.sh leaves in a record directory."""
-    (out / "requests").mkdir(exist_ok=True)
+    (out / "inputs/sim/bench").mkdir(parents=True, exist_ok=True)
     for name in mr.MEMBERS:
-        (out / "requests" / (name + ".request.json")).write_bytes((mr.bench / (name + ".request.json")).read_bytes())
+        (out / "inputs/sim/bench" / (name + ".request.json")).write_bytes((mr.bench / (name + ".request.json")).read_bytes())
 
 
 def run(reports):
@@ -486,12 +486,16 @@ def test_executed_request_binds_sections_measurements_and_corners():
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp)
         write_members(out, {CTLE: ct})
-        path = out / "requests" / name
+        path = out / "inputs/sim/bench" / name
         for change in (wrong_sections, moved_reference, extra_temperature):
             req = json.loads(json.dumps(canonical))
             change(req)
             path.write_text(json.dumps(req))
             assert_refused(out, CTLE, "submitted request differs")
+        # A legacy runner could archive the right request and dispatch a different one.
+        legacy = out / "requests" / name
+        legacy.parent.mkdir()
+        legacy.write_text(json.dumps(canonical))
         path.unlink()
         assert_refused(out, CTLE, "no submitted request snapshot")
 
@@ -501,7 +505,7 @@ def test_executed_request_binds_sections_measurements_and_corners():
         path.write_text(json.dumps(req))
         grade, _ = mr.main(out)
         assert list(grade["r10"]) == ["hbt_wcs/1.080V/-40C"]
-        assert grade["input_sha256"]["requests/" + name] == mr.rc.sha(path)
+        assert grade["input_sha256"][str(path.relative_to(out))] == mr.rc.sha(path)
 
 
 def test_lost_shard_keeps_the_surviving_grades():

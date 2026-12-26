@@ -29,13 +29,17 @@ OUT="$(reserve_sim_record_dir "${HERE}/records" "-f4-ffe-ctle")" || exit 3
 echo "run_f4.sh: record ${OUT}"
 ARGS=()
 for req in "${REQS[@]}"; do ARGS+=("${req}.request.json"); done
-# klt reports name neither the model sections nor the .meas cards: keep what was submitted,
-# so the renderer can verify it.
-mkdir "${OUT}/requests"
-for req in "${ARGS[@]}"; do cp "${HERE}/${req}" "${OUT}/requests/${req}"; done
+# klt reopens each request on a capacity retry. Run every attempt from the
+# archived inputs, preserving request-relative decks and the CTLE .include.
+inputs="${OUT}/inputs"
+mkdir -p "${inputs}/sim/bench" "${inputs}/design/rx/netlists"
+for req in "${ARGS[@]}"; do cp "${HERE}/${req}" "${inputs}/sim/bench/"; done
+cp "${HERE}"/f4_ffe_pulse_{typ,bcs,wcs}.sp "${HERE}/f4_ctle_ac.sp" "${inputs}/sim/bench/"
+cp "${REPO_DIR}/design/rx/netlists/ctle.spice" "${inputs}/design/rx/netlists/"
+
 batch_rc=0
-( cd "${HERE}" && klt sim --batch-set "${ARGS[@]}" --max-in-flight 4 \
-      --wait-for-capacity 600 --capacity-retries 1 --format json -o "records/${OUT##*/}/members" \
+( cd "${inputs}/sim/bench" && klt sim --batch-set "${ARGS[@]}" --max-in-flight 4 \
+      --wait-for-capacity 600 --capacity-retries 1 --format json -o ../../../members \
       >"${OUT}/batch-set.json" 2>"${OUT}/batch-set.stderr.txt" ) || batch_rc=$?
 printf 'batch-set exit=%s\n' "$batch_rc" | tee "${OUT}/exit-codes.txt"
 # Keep klt's member reports at their original paths. Canonicalize only the
@@ -43,7 +47,7 @@ printf 'batch-set exit=%s\n' "$batch_rc" | tee "${OUT}/exit-codes.txt"
 # disk while its original batch outcome still has report: null.
 jq -e --arg out "$OUT" --arg base "records/${OUT##*/}" '
   def portable($path; $archive):
-    if [$archive, ($out + "/" + $archive), ($base + "/" + $archive),
+    if [$archive, ("../../../" + $archive), ($out + "/" + $archive), ($base + "/" + $archive),
         ("sim/bench/" + $base + "/" + $archive)] | index($path) != null
     then $archive
     else error("unexpected member report path: " + $path)

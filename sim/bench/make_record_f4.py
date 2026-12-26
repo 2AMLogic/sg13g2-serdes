@@ -298,7 +298,7 @@ def verify_request(member, out):
     submitted request is what binds them. It must equal the generated request, except that
     the corner axes may be a subset of the grid.
     """
-    path = out / "requests" / (member + ".request.json")
+    path = out / "inputs/sim/bench" / (member + ".request.json")
     if not path.is_file():
         raise ValueError(f"{member}: no submitted request snapshot {path.relative_to(out)}")
     data = path.read_bytes()
@@ -769,9 +769,8 @@ def render(out, grade, reps, missing, requests):
     w("")
     w("## Runs")
     w("")
-    w("- command: `cd sim/bench && klt sim --batch-set f4_ffe_pulse_{typ,bcs,wcs} f4_ctle_ac_dense (.request.json) "
-          "--max-in-flight 4 --wait-for-capacity 600 --capacity-retries 1 --format json -o records/%s/members` "
-          "(`sim/bench/run_f4.sh`; the set envelope is `batch-set.json`)" % out.name)
+    w("- Runner: `sim/bench/run_f4.sh`. The set envelope is `batch-set.json` "
+      "(four members, up to four in flight, 600 s capacity wait and one capacity retry).")
     for line in rc.run_status_lines(reps, [(m, msg) for m, msg in missing if m not in late]):
         w(line)
     for label, rep in reps.items():
