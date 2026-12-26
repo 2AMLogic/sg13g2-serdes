@@ -206,7 +206,87 @@
         "latch_q_max_v",
         "latch_q_min_v"
       ],
-      "limitations": "The quiescent code-7 CTLE sets the common mode at each corner. An ideal differential data pulse, ideal clock and one latch isolate regeneration at 0.10 V and 0.25 V. A missing 0.25 V crossing has no decision-time verdict. The bench excludes converter loading, sampler offset and noise. See sim/rx/records/20261207-rx-collector-ceiling/record.md for the matched before/after results. Connected R8 and R12 remain open."
+      "limitations": "The quiescent code-7 CTLE sets the common mode at each corner. An ideal differential data pulse, ideal clock and one latch isolate regeneration at 0.10 V and 0.25 V. A missing 0.25 V crossing has no decision-time verdict. The bench excludes converter loading, sampler offset and noise (the offset has its own bench, rx-latch-offset). See sim/rx/records/20261207-rx-collector-ceiling/record.md for the matched before/after results. Connected R8 and R12 remain open."
+    },
+    {
+      "id": "rx-latch-offset",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/latch_offset.request.json"
+      ],
+      "description": "RX latch input-referred decision offset: 32 mismatch draws at each of 4 PVT points, each draw bisected twice (prior state 0 and 1) inside its own ngspice process; the population and fitted R8 result are pending under issue #457",
+      "corner_set": "hbt_typ/1.200V/27C, hbt_wcs/1.200V/-40C, hbt_bcs/1.080V/27C, hbt_wcs/1.080V/-40C x 32 mismatch Monte Carlo draws (seed 20261226, scope point)",
+      "units_per_request": 128,
+      "required_measurements": [
+        "latch_offset_up_v",
+        "latch_offset_dn_v",
+        "latch_qcm_v",
+        "latch_ckcm_v",
+        "latch_input_cm_v",
+        "latch_diag_drive_error_v"
+      ],
+      "limitations": "Latch-only mismatch: the six latch HBTs (hbt_<idx>_mismatch, a per-instance area factor agauss(1, 0.1, 1) with no Nx dependence) and its five rsil resistors (res_<idx>_mismatch) draw; the clock buffer and the quiescent code-7 CTLE common mode are at nominal devices (mm_ok=0), with the ideal-resistor CTLE common mode of latch_regen, not the physical-resistor one. Decision = sign of q at the end of the hold phase at 5 GHz with 100 ps sample phases; a +-0.3 V input writes the prior state. Search resolution 0.2 mV in a +-60 mV bracket; a draw outside the bracket is a failed draw. Sampler noise, timing offset of the clock path and hysteresis as a separate model input are not covered."
+    },
+    {
+      "id": "rx-latch-offset-nom",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/latch_offset_nom.request.json"
+      ],
+      "description": "Negative control of rx-latch-offset: the same deck at plain sections, so every seed must give the same offset within the search resolution",
+      "corner_set": "hbt_typ/1.200V/27C x 6 Monte Carlo draws at plain hbt/cap/dio/res sections",
+      "units_per_request": 6,
+      "required_measurements": [
+        "latch_offset_up_v",
+        "latch_offset_dn_v"
+      ],
+      "limitations": "A control, not a result: it shows the search and the deck give one offset when nothing varies."
+    },
+    {
+      "id": "rx-latch-offset-ka",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/latch_offset_ka.request.json"
+      ],
+      "description": "Known-answer control of rx-latch-offset: a +5 mV ideal source in series with the input must move every paired draw's trip point by -5 mV",
+      "corner_set": "hbt_typ/1.200V/27C x 8 mismatch Monte Carlo draws (the same draws as samples 0-7 of rx-latch-offset)",
+      "units_per_request": 8,
+      "required_measurements": [
+        "latch_offset_up_v",
+        "latch_offset_dn_v",
+        "latch_qcm_v",
+        "latch_diag_drive_error_v"
+      ],
+      "limitations": "A control, not a result."
+    },
+    {
+      "id": "rx-hbt-mismatch-indep",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/hbt_mismatch_indep.request.json"
+      ],
+      "description": "Per-device independence of the HBT mismatch draw: four npn13G2 Nx=2 at one bias, one collector current each per draw",
+      "corner_set": "hbt_typ at 27 C x 24 mismatch Monte Carlo draws",
+      "units_per_request": 24,
+      "required_measurements": [
+        "hbt_indep_ic1",
+        "hbt_indep_ic2",
+        "hbt_indep_ic3",
+        "hbt_indep_ic4"
+      ],
+      "limitations": "Shows the agauss area factor is drawn per instance under hbt_typ_mismatch; it does not validate the 10 % magnitude against silicon."
     },
     {
       "id": "rx-term-pad",
@@ -513,7 +593,7 @@
       ],
       "description": "Statistical eye over R14 with sampler offset Monte Carlo: pad amplitude for BER 1e-12 by dual-Dirac Q-scale extrapolation",
       "corner_set": "27-pt HBT PVT-full (ctle_ac record corners) x sampler offset MC draws",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). R8 assumes a 5 mV sampler offset sigma until the latch mismatch population and controls qualify (#457). Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     },
     {
       "id": "link-r11-cdr-lock",
@@ -527,7 +607,7 @@
       ],
       "description": "Behavioural bang-bang CDR (rtl/serdes_cdr_filter.v loop via serdes_ref) lock and hold from a phase offset, PRBS-31",
       "corner_set": "PVT-edge declared corner-independent: loop model has no per-corner input",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). This row does not use the R8 offset population. Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     },
     {
       "id": "link-r12-jtol",
@@ -541,7 +621,7 @@
       ],
       "description": "SJ amplitude vs frequency through the behavioural CDR, graded against the R12 mask and the per-corner 1e-12 eye",
       "corner_set": "4 PVT-edge corners (bcs, wcs x {1.08 V, 125 C} and {1.32 V, -40 C}) for the eye; loop corner-independent",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). This row does not use the R8 offset population. Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     },
     {
       "id": "link-r13-offset",
@@ -555,7 +635,7 @@
       ],
       "description": "+-300 ppm offset behavioural run, zero slips over 1e6 UI, with analog-delay sensitivity",
       "corner_set": "PVT-edge declared corner-independent; analog delay 0/assumed/2 instead",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). This row does not use the R8 offset population. Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     },
     {
       "id": "link-r15-method",
@@ -569,7 +649,7 @@
       ],
       "description": "Error-rate method entry point: PRBS-31 statistical eye + behavioural CDR jitter, 1e-12 by dual-Dirac wall extrapolation",
       "corner_set": "27-pt HBT PVT-full (ctle_ac record corners)",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). This row does not use the R8 offset population. Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     }
   ]
 }

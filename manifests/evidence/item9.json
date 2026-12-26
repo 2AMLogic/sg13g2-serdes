@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 114/114 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 126/126 attestation checks passed (klt signoff --attest)",
   "source": "verification/testbench-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 114,
-    "passed_count": 114,
+    "check_count": 126,
+    "passed_count": 126,
     "checks": [
       {
         "check": "present",
@@ -80,7 +80,7 @@
         "role": "testbench",
         "path": "sim/bench/benches.json",
         "passed": true,
-        "content_hash": "sha256:38bb3bdf848358cccdfdc1b2cfe983b99eb32bc8bfa11ddd8e55764db1467e87"
+        "content_hash": "sha256:8e076eda784a07023249c2d0c1747f361198af0ec78653b1bc698b664c55c341"
       },
       {
         "check": "present",
@@ -122,14 +122,14 @@
         "role": "testbench",
         "path": "sim/bench/link_bench.py",
         "passed": true,
-        "content_hash": "sha256:2e14acd2793fa044416331b8055aeb319b1ee183d1876d6ca75414903caff7e7"
+        "content_hash": "sha256:4bccd901b8539dd2e4cc5adf994280a7d8d8bf87e41223f3443d9d7ef930c501"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bench/linkcore.py",
         "passed": true,
-        "content_hash": "sha256:0f77cd22fe50ab58a308a6ce4987571a94c949c522e49131e9379f6718aab157"
+        "content_hash": "sha256:17a43029f0a19bccf393ea2c8eb438caa2e631375576e4b6f68750efda03319b"
       },
       {
         "check": "present",
@@ -165,6 +165,34 @@
         "path": "sim/rx/ctle_op.request.json",
         "passed": true,
         "content_hash": "sha256:1ce986460eff4936bd892b6c0fa83d33b55dea1aa71eff40348a30f21a138bf3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/hbt_mismatch_indep.request.json",
+        "passed": true,
+        "content_hash": "sha256:f515c582cf35938815b42f5d04f922624d3898359599572cd80bb200b88827a6"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/latch_offset.request.json",
+        "passed": true,
+        "content_hash": "sha256:f3fbf321ca6908829c45619b6d5871c73ce4c127e256d784449b615ac550f0f7"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/latch_offset_ka.request.json",
+        "passed": true,
+        "content_hash": "sha256:8109eeac16ee5f5981fb3eb854054b4be185a1e21e1e70f19280fd3a5557a4f0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/latch_offset_nom.request.json",
+        "passed": true,
+        "content_hash": "sha256:6e57a06c49446e0390c9ede9f69e7f9d76d5b5c3cf5323dcbc54ac5dce21ed65"
       },
       {
         "check": "present",
@@ -578,6 +606,66 @@
       {
         "check": "command",
         "role": "cold_start",
+        "testbench": "sim/rx/hbt_mismatch_indep.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-hbt-mismatch-indep",
+          "--request",
+          "sim/rx/hbt_mismatch_indep.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/rx/latch_offset.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset",
+          "--request",
+          "sim/rx/latch_offset.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/rx/latch_offset_ka.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-ka",
+          "--request",
+          "sim/rx/latch_offset_ka.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/rx/latch_offset_nom.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-nom",
+          "--request",
+          "sim/rx/latch_offset_nom.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
         "testbench": "sim/rx/latch_regen.request.json",
         "argv": [
           "scripts/run-bench.sh",
@@ -957,6 +1045,34 @@
       {
         "check": "dependency_binding",
         "role": "testbench",
+        "testbench": "sim/rx/hbt_mismatch_indep.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/latch_offset.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/latch_offset_ka.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/latch_offset_nom.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
         "testbench": "sim/rx/latch_regen.request.json",
         "declared": 0,
         "passed": true
@@ -1102,7 +1218,7 @@
         "path": "verification/testbench-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:e6858580950d7d2623c47479c5f9fd15e0a7c9bf8f189d019f7997dfa2e3fee2"
+      "content_hash": "sha256:6e853fdb8aaced1cdc5b06352fa2a40b018a0af01b8981db39102d255509bcea"
     }
   }
 }

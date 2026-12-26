@@ -37,6 +37,7 @@
     "sim/bench/test_make_record_f4.py",
     "sim/bench/test_run_f4.py",
     "sim/rx/tools/test_make_record_mos.py",
+    "sim/rx/tools/test_make_record_offset.py",
     "sim/rx/tools/test_make_record_r9.py",
     "sim/tools/test-record-dir.sh",
     "sim/tools/test-osdi-missing-dpkg-deb.sh",
