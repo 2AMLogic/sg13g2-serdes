@@ -6,7 +6,9 @@
 <tx record> returned the three loaded TX reports (`f4_ffe_pulse_{typ,bcs,wcs}`) and <ctle record>
 the dense CTLE report (`f4_ctle_ac_dense`); no fleet attempt launched all four members
 (shared-budget refusals, `batch_no_capacity`). Both directories first pass the renderer's own
-checks (deck hashes, submitted request snapshots, batch envelope and job IDs). The grade is then
+checks (deck hashes, submitted request snapshots, batch envelope and job IDs), and every
+`grade.json` or `record.md` it already holds must agree with what the renderer computes from those
+inputs (an appended dated Erratum in `record.md` is allowed). The grade is then
 the one `make_record_f4.main` takes inside one record: R5 from the TX reports, R10 from the CTLE
 report, the combined TX FFE -> CH-A -> CTLE response from both, per corner. The new directory
 holds only `grade.json` and `record.md`; the reports stay in their records, which `grade.json`
@@ -32,24 +34,9 @@ CTLE = mr.MEMBERS[3]
 def load(source, wanted):
     """Check the whole source record, then select the members it contributes."""
     batch_digest, members = mr.collected_reports(source)
-    actual = mr.input_hashes(batch_digest, members)
-    grade = source / "grade.json"
-    markdown = source / "record.md"
-    if os.path.lexists(grade):
-        try:
-            published = json.loads(grade.read_bytes())
-        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-            raise ValueError(f"{grade}: invalid published grade: {exc}") from exc
-        pins = published.get("input_sha256") if isinstance(published, dict) else None
-        if not isinstance(pins, dict):
-            raise ValueError(f"{grade}: missing input_sha256 map")
-        changed = actual.keys() ^ pins.keys()
-        changed.update(path for path in actual.keys() & pins.keys() if actual[path] != pins[path])
-        if changed:
-            raise ValueError(f"{grade}: input_sha256 disagrees with the collected inputs: {', '.join(sorted(changed))}")
-    elif os.path.lexists(markdown):
-        _, text = mr.build_record(source, members, actual)
-        mr.verify_existing(markdown, text)
+    if any(os.path.lexists(source / name) for name in ("grade.json", "record.md")):
+        grade, text = mr.build_record(source, members, mr.input_hashes(batch_digest, members))
+        mr.verify_survivors(source, mr.grade_json(grade), text)
 
     selected = {name: members[name] for name in wanted}
     if any(m.report is None for m in selected.values()):
@@ -152,7 +139,7 @@ def main(tx_dir, ctle_dir, out):
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         stage = pathlib.Path(tmp) / "record"
         stage.mkdir()
-        mr.publish(stage, json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n", text)
+        mr.publish(stage, mr.grade_json(record), text)
         rename_exclusive(stage, out)
     return record, text
 

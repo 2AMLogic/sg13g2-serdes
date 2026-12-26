@@ -541,8 +541,13 @@ def main(out):
         raise FileExistsError(f"{out}: both outputs already exist. F4 records are append-only.")
     batch_digest, members = collected_reports(out)
     grade, text = build_record(out, members, input_hashes(batch_digest, members))
-    publish(out, json.dumps(grade, indent=1, sort_keys=True, allow_nan=False) + "\n", text)
+    publish(out, grade_json(grade), text)
     return grade, text
+
+
+def grade_json(grade):
+    """The published bytes of a grade."""
+    return json.dumps(grade, indent=1, sort_keys=True, allow_nan=False) + "\n"
 
 
 def verify_existing(path, content):
@@ -555,16 +560,31 @@ def verify_existing(path, content):
         suffix = existing[len(expected):].lstrip()
         if re.match(rb"(?:#+ *)?Erratum *\(?\d{4}-\d{2}-\d{2}\b", suffix):
             return
-    raise ValueError(f"{path} disagrees with the current inputs. F4 records are append-only.")
+    detail = ""
+    if path.name == "grade.json":
+        # Name the changed inputs, when the difference is in the input pins.
+        try:
+            old, new = json.loads(existing)["input_sha256"], json.loads(content)["input_sha256"]
+            changed = sorted(name for name in old.keys() | new.keys() if old.get(name) != new.get(name))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            changed = []
+        if changed:
+            detail = f" Changed input_sha256: {', '.join(changed)}."
+    raise ValueError(f"{path} disagrees with the current inputs.{detail} F4 records are append-only.")
+
+
+def verify_survivors(out, grade, record):
+    """Read-only: every output already in `out` must agree with the recomputed one."""
+    for name, content in (("grade.json", grade), ("record.md", record)):
+        if os.path.lexists(out / name):
+            verify_existing(out / name, content)
 
 
 def publish(out, grade, record):
     """Publish missing outputs exclusively, with a checked retry after interruption."""
     outputs = {"grade.json": grade, "record.md": record}
     # Validate every survivor before writing either missing output.
-    for name, content in outputs.items():
-        if os.path.lexists(out / name):
-            verify_existing(out / name, content)
+    verify_survivors(out, grade, record)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         stage = pathlib.Path(tmp)
         for name, content in outputs.items():

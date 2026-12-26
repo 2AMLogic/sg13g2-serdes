@@ -185,6 +185,49 @@ def test_markdown_only_sources_must_match_before_composition():
         assert all(not (source / "grade.json").exists() for source in (tx, ctle))
 
 
+def test_every_surviving_source_output_must_agree_with_the_inputs():
+    reps = fleet_reports()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        tx, ctle, out = root / "tx", root / "ctle", root / "composed"
+        record(tx, {m: reps[m] for m in t.TX})
+        record(ctle, {t.CTLE: reps[t.CTLE]})
+
+        def refused(path, changed, keep_other=True):
+            other = path.with_name("record.md" if path.name == "grade.json" else "grade.json")
+            original, other_original = path.read_bytes(), other.read_bytes()
+            assert changed != original
+            path.write_bytes(changed)
+            if not keep_other:
+                other.unlink()
+            try:
+                cf.main(tx, ctle, out)
+            except ValueError as exc:
+                assert f"{path} disagrees with the current inputs" in str(exc), str(exc)
+            else:
+                raise AssertionError(f"Published despite the conflicting {path}")
+            assert not out.exists() and path.read_bytes() == changed and other.exists() == keep_other
+            path.write_bytes(original)
+            other.write_bytes(other_original)
+
+        for source, section in ((tx, "r5"), (ctle, "r10")):
+            # A changed result with intact input pins, with and without the Markdown beside it.
+            path = source / "grade.json"
+            grade = json.loads(path.read_bytes())
+            row = next(iter(grade[section].values()))
+            row["complete"] = not row["complete"]
+            for keep_other in (True, False):
+                refused(path, mr.grade_json(grade).encode(), keep_other)
+            # A changed Markdown beside an intact grade.
+            path = source / "record.md"
+            refused(path, path.read_bytes().replace(b"0", b"9", 1))
+
+        for source in (tx, ctle):
+            md = source / "record.md"
+            md.write_bytes(md.read_bytes() + b"\n## Erratum (2026-12-26): corrected tool pin.\n")
+        cf.main(tx, ctle, out)
+
+
 def test_selected_members_keep_their_own_late_reports_and_pins():
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
