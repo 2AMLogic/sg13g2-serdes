@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 4,
+  "refused": 3,
+  "refused_codes": [
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "f4_ffe_pulse_typ.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-1933cc835f3f",
+        "klt-sim-982095f8023e"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-982095f8023e was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-982095f8023e; cancel it with klt sim --cancel klt-sim-982095f8023e, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-1933cc835f3f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-982095f8023e",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "members/f4_ffe_pulse_typ/report.json",
+      "capacity_retries": 1
+    },
+    {
+      "index": 1,
+      "request": "f4_ffe_pulse_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-9fd36cd45d8d",
+        "klt-sim-3b328cdf543f"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-3b328cdf543f was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-3b328cdf543f; cancel it with klt sim --cancel klt-sim-3b328cdf543f, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-9fd36cd45d8d",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-3b328cdf543f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "members/f4_ffe_pulse_bcs/report.json",
+      "capacity_retries": 1
+    },
+    {
+      "index": 2,
+      "request": "f4_ffe_pulse_wcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-b862bb2fbc2e",
+        "klt-sim-9e2a560f9adb"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-9e2a560f9adb was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-9e2a560f9adb; cancel it with klt sim --cancel klt-sim-9e2a560f9adb, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-b862bb2fbc2e",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-9e2a560f9adb",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "members/f4_ffe_pulse_wcs/report.json",
+      "capacity_retries": 1
+    },
+    {
+      "index": 3,
+      "request": "f4_ctle_ac_dense.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-23e1b1d739a5",
+      "job_ids": [
+        "klt-sim-23e1b1d739a5"
+      ],
+      "report": "members/f4_ctle_ac_dense/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-23e1b1d739a5",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": null
+    }
+  ]
+}

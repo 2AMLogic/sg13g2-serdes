@@ -199,6 +199,7 @@ def test_one_missing_process_names_the_ungraded_corners():
     del reps[TX[2]]
     grade, text = run(reps)
     assert len(grade["r5"]) == len(grade["combined"]) == 18 and len(grade["r10"]) == 27
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 18 of 27 corners" in text
     assert "Graded corners: 18 of 27" in text and "hbt_wcs/1.080V/-40C" in text
 
 
@@ -268,7 +269,12 @@ def test_no_usable_tx_code_keeps_the_ctle_grade():
     corner = tx_report("typ")["corners"][0]
     corner["measurements"] = []
     grade, text = run({TX[0]: report([corner]), CTLE: ctle_report(10.5)})
-    assert len(grade["r5"]) == 1 and len(grade["r10"]) == 27 and not grade["combined"]
+    assert len(grade["r5"]) == 1 and len(grade["r10"]) == 27
+    row, = grade["combined"].values()
+    assert row["pairs"] == 0 and row["best"] is None and len(row["excluded_pairs"]) == 32
+    assert row["cursors"] is row["cursor_v"] is row["isi"] is None
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 0 of 27 corners" in text
+    assert "Cursors of the chosen pair" not in text
     assert "No adjacent codes have defined de-emphasis values" in text
     assert "No corner has both CTLE data and a usable FFE/CTLE setting pair" in text
 
@@ -334,6 +340,29 @@ def test_gain_and_waveform_errors_are_confined_to_their_consumers():
     assert grade["r5"][cid]["codes"][1]["D_pulse"] is not None
     grid = grade["combined"][cid]["isi_grid"]
     assert grid[1] == [None] * 8 and all(x is not None for k in (0, 2, 3) for x in grid[k])
+
+
+def test_combined_accounts_for_every_setting_pair():
+    grade, text = run(full())
+    assert all(c["pairs"] == 32 and not c["excluded_pairs"] for c in grade["combined"].values())
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 27 of 27 corners." in text and "Not composed" not in text
+    reps = full(10.5)
+    tx, ct = reps[TX[0]]["corners"][0], reps[CTLE]["corners"][0]
+    for m in tx["measurements"]:
+        if m["name"].startswith("ffe3_") and m["name"] != "ffe3_vbn_v":
+            m["value"] = 0.0
+    fail_measurement(ct, "ctle_c4_im15g_v")
+    grade, text = run(reps)
+    cid = ct["corner_id"]
+    comb = grade["combined"][cid]
+    assert comb["pairs"] == 21 and len(comb["excluded_pairs"]) == 11
+    assert sorted(c["pairs"] for c in grade["combined"].values()) == [21] + [32] * 26
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 26 of 27 corners" in text
+    line = next(l for l in text.splitlines() if l.startswith("- `%s`: 21 of 32" % cid))
+    assert ("FFE code 3: non-positive steady-state or transition swing; non-positive pulse main cursor "
+            "(FFE 3 with CTLE 0..7)") in line
+    assert "CTLE code 4: missing or non-finite complex samples (FFE 0..2 with CTLE 4)" in line
+    assert "omitted axis is graded" in text
 
 
 def test_engine_errors_disqualify_even_finite_passing_measurements():

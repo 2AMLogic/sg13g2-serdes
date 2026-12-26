@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 46/46 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 48/48 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 46,
-    "passed_count": 46,
+    "check_count": 48,
+    "passed_count": 48,
     "checks": [
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:e8fd0f172cfd5d490f5eb454ed6543b4d43cff64a4195ec343cf66fcbdd2261d"
+        "content_hash": "sha256:b87bc660619936d3b7563fd15121feb30c37ead2800f615827562c4bbe1e8b1c"
       },
       {
         "check": "present",
@@ -211,6 +211,13 @@
       {
         "check": "present",
         "role": "hygiene",
+        "path": "sim/bench/compose_f4.py",
+        "passed": true,
+        "content_hash": "sha256:4a70e32817c416aba895d0bf3b993371a56de8605d636dab9a2ab627c4fa1881"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
         "path": "sim/bench/gen_f4.py",
         "passed": true,
         "content_hash": "sha256:9a06060821e2900b823ac7c1deb35168fc1f3f37c33c9e44708816a85dfc857a"
@@ -227,14 +234,21 @@
         "role": "hygiene",
         "path": "sim/bench/make_record_f4.py",
         "passed": true,
-        "content_hash": "sha256:6f54563ea0076dc6c45108a3672c1a565c48bdaccd834d3f596f0136908d6602"
+        "content_hash": "sha256:a9d246af5e935dc43b42f928cc2e6fdbc5cfc546a2103b09b4681aba6ae97c04"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/bench/run_f4.sh",
         "passed": true,
-        "content_hash": "sha256:8e4631ae50f8d675f844f51a599c402fbf1b672fcd7f8f3cb62f064ff12f0982"
+        "content_hash": "sha256:a96fc22999262114d4f175082dddb417bee59c1a452e2c0ec9f46e917b306d39"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/bench/test_compose_f4.py",
+        "passed": true,
+        "content_hash": "sha256:ae2c20d36a928b640238a62fe54498768a50154bc9e1bbbfff7ed2648ac0f0a6"
       },
       {
         "check": "present",
@@ -255,14 +269,14 @@
         "role": "hygiene",
         "path": "sim/bench/test_make_record_f4.py",
         "passed": true,
-        "content_hash": "sha256:28c8b13a5478d67aeca1483ee7910e4da81b5c91f66269758d228d35c6c6a101"
+        "content_hash": "sha256:cc42f28567ae5c11c9de4d6fd540d4a787324f1f0a771ff6a55e38135d37a3c9"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/bench/test_run_f4.py",
         "passed": true,
-        "content_hash": "sha256:cc5b892eaf32ae55714e9e55b8577f1c23ef0629e0abc2f90b2e660fd110e5da"
+        "content_hash": "sha256:06e1ce316342e2223d72325853fdb837a1b4cb6486b779f264e239ae55fba0fb"
       },
       {
         "check": "present",
@@ -369,7 +383,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:f018f1b205babadb2fb041cf33c39b59eb463d676af9cfacc0ed9441219acc4c"
+      "content_hash": "sha256:0f27cfdbee852802081aeb1d935dd25ac9911d30a236f24d281addcb34d6d1ea"
     }
   }
 }

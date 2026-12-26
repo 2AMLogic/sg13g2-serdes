@@ -160,6 +160,10 @@ check_harness() {
   uv run --no-project --with "${bench_install}" --with "klayout-tools==${KLT_VERSION}" -- \
     python -I sim/bench/test_run_f4.py || {
     echo "::error file=sim/bench/test_run_f4.py::F4 report collection failed" >&2; return 1; }
+  echo "harness: sim/bench/test_compose_f4.py"
+  uv run --no-project --with "${bench_install}" -- \
+    python -I sim/bench/test_compose_f4.py || {
+    echo "::error file=sim/bench/test_compose_f4.py::F4 composition failed" >&2; return 1; }
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
