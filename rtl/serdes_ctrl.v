@@ -25,6 +25,12 @@
 //   04 BIT_LO   ro  snapshot of the checked-bit count [15:0]
 //   05 BIT_HI   ro  snapshot [31:16]
 //   06 STATUS   ro  [0] chk_locked [1] freq_sat [2] eye_busy [3] eye_done [4] eye_invalid
+//                   [5] chk_lost: sticky lost-lock flag of the checker (issue
+//                   #462). Set when chk_locked falls for any reason other than
+//                   chk_clear or reset; stays set through the relock and across
+//                   reads and snapshots. chk_clear and rst_n clear it. When set,
+//                   ERR / BIT cover a window that contained a dropout: the words
+//                   spent hunting are in neither, so the rate they give is low.
 //   07 EYE_PH   rw  [6:0]  sampling phase offset
 //   08 EYE_OFS  rw  [5:0]  sampler offset
 //   09 EYE_DWELL rw [15:0] dwell words (reset 0x0100)
@@ -64,6 +70,7 @@ module serdes_ctrl (
 
     // status inputs
     input  wire        chk_locked,
+    input  wire        chk_lost,
     input  wire [31:0] chk_err,
     input  wire [31:0] chk_bits,
     input  wire        freq_sat,
@@ -118,29 +125,34 @@ module serdes_ctrl (
     assign eye_dwell   = edwell;
     assign status_o    = chk_locked & ctrl[3];
 
-    reg [15:0] rdata;
-    reg  [6:0] a;
-    always @* begin
-        case (a)
-            7'h00: rdata = {8'd0, ctrl};
-            7'h02: rdata = snap_err[15:0];
-            7'h03: rdata = snap_err[31:16];
-            7'h04: rdata = snap_bits[15:0];
-            7'h05: rdata = snap_bits[31:16];
-            7'h06: rdata = {11'd0, eye_invalid, eye_done, eye_busy, freq_sat, chk_locked};
-            7'h07: rdata = {9'd0, eph};
-            7'h08: rdata = {10'd0, eofs};
-            7'h09: rdata = edwell;
-            7'h0B: rdata = eye_err[15:0];
-            7'h0C: rdata = eye_err[31:16];
-            7'h0D: rdata = eye_bits[15:0];
-            7'h0E: rdata = eye_bits[31:16];
-            7'h0F: rdata = {9'd0, pi_code};
-            7'h10: rdata = {{5{freq[10]}}, freq};
-            7'h11: rdata = ID;
-            default: rdata = 16'h0000;
-        endcase
-    end
+    // ---- readback mux ----
+    // `sel` is the one-hot copy of the read address, loaded on the 8th rising
+    // edge of the frame. The mux is an AND-OR over `sel`, so the address decode
+    // is on the LOAD path of `sel`, not between an address register and the
+    // shifter. A binary address register and a case mux put it there, and that
+    // path was the control block's worst (DR-006, +0.01 ns) until the STATUS[5]
+    // flag of issue #462 re-mapped it 21 ps past the period. An address above
+    // 0x11 shifts the one out and reads 0, like any unmapped address.
+    reg  [17:0] sel;           // one-hot over the mapped addresses 00..11
+    wire [15:0] rd_00 = {16{sel[7'h00]}} & {8'd0, ctrl};
+    wire [15:0] rd_02 = {16{sel[7'h02]}} & snap_err[15:0];
+    wire [15:0] rd_03 = {16{sel[7'h03]}} & snap_err[31:16];
+    wire [15:0] rd_04 = {16{sel[7'h04]}} & snap_bits[15:0];
+    wire [15:0] rd_05 = {16{sel[7'h05]}} & snap_bits[31:16];
+    wire [15:0] rd_06 = {16{sel[7'h06]}}
+        & {10'd0, chk_lost, eye_invalid, eye_done, eye_busy, freq_sat, chk_locked};
+    wire [15:0] rd_07 = {16{sel[7'h07]}} & {9'd0, eph};
+    wire [15:0] rd_08 = {16{sel[7'h08]}} & {10'd0, eofs};
+    wire [15:0] rd_09 = {16{sel[7'h09]}} & edwell;
+    wire [15:0] rd_0B = {16{sel[7'h0B]}} & eye_err[15:0];
+    wire [15:0] rd_0C = {16{sel[7'h0C]}} & eye_err[31:16];
+    wire [15:0] rd_0D = {16{sel[7'h0D]}} & eye_bits[15:0];
+    wire [15:0] rd_0E = {16{sel[7'h0E]}} & eye_bits[31:16];
+    wire [15:0] rd_0F = {16{sel[7'h0F]}} & {9'd0, pi_code};
+    wire [15:0] rd_10 = {16{sel[7'h10]}} & {{5{freq[10]}}, freq};
+    wire [15:0] rd_11 = {16{sel[7'h11]}} & ID;
+    wire [15:0] rdata = rd_00 | rd_02 | rd_03 | rd_04 | rd_05 | rd_06 | rd_07 | rd_08 | rd_09
+                      | rd_0B | rd_0C | rd_0D | rd_0E | rd_0F | rd_10 | rd_11;
 
     // ---- frame engine ----
     reg  [4:0]  nrise;           // rising edges seen in this frame
@@ -157,7 +169,7 @@ module serdes_ctrl (
         if (!rst_n) begin
             ctrl <= 8'h02; eph <= 7'd0; eofs <= 6'd0; edwell <= 16'h0100;
             snap_err <= 32'd0; snap_bits <= 32'd0; snap_pend <= 1'b0;
-            nrise <= 5'd0; sh <= 23'd0; shifter <= 16'd0; a <= 7'd0;
+            nrise <= 5'd0; sh <= 23'd0; shifter <= 16'd0; sel <= 18'd0;
             spi_miso <= 1'b0;
         end else begin
             if (snap_pend) begin
@@ -170,7 +182,7 @@ module serdes_ctrl (
                 if (rise) begin
                     sh    <= {sh[21:0], mosi_v};
                     nrise <= (nrise == 5'd24) ? nrise : nrise + 5'd1;
-                    if (nrise == 5'd7) a <= {sh[5:0], mosi_v};
+                    if (nrise == 5'd7) sel <= 18'd1 << {sh[5:0], mosi_v};
                     if (nrise == 5'd23 && sh[22]) begin
                         case (ad_full)
                             7'h00: begin
