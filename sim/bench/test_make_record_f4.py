@@ -20,6 +20,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import make_record_f4 as mr  # noqa: E402
+import numpy as np  # noqa: E402
 
 TX = mr.MEMBERS[:3]
 CTLE = mr.MEMBERS[3]
@@ -147,6 +148,35 @@ def test_full_set_grades_all_three_sections():
     assert len(grade["r5"]) == len(grade["r10"]) == len(grade["combined"]) == 27
     assert "Simulated: nothing" not in text and "no graded corner" not in text
     assert "klt: `9.9.9`" in text
+
+
+def test_channel_response_is_the_channel_model():
+    """Issue #472: channel_tf is channel_model.il_db on this FFT grid (passed in GHz) under the model's
+    delay and nothing of its own: lossless, it is the pure delay, and its 5 GHz loss is the R14 figure.
+    A loss-law change therefore reaches the composition."""
+    f_hz = np.fft.rfftfreq(mr.NFFT, mr.UI / mr.M)
+    calls = []
+
+    def il_db(ch, f_ghz, sqrt=None):
+        calls.append((ch, f_ghz, sqrt))
+        return np.zeros_like(f_ghz)
+
+    with patch.object(mr.channel_model, "il_db", il_db):
+        bare = mr.channel_tf(f_hz)
+    (ch, f_ghz, sqrt), = calls
+    assert ch == "CH-A" and sqrt is np.sqrt and len(f_hz) == 4097 and np.array_equal(f_ghz, f_hz / 1e9)
+    assert np.array_equal(bare, np.exp(-2j * np.pi * f_hz * mr.channel_model.TD_NS * 1e-9))
+    loss = -20.0 * math.log10(abs(mr.channel_tf(np.array([5e9]))[0]))
+    assert "%.2f" % loss == "10.18" == "%.2f" % mr.channel_model.il_db("CH-A", 5.0)
+
+
+def test_record_states_the_channel_it_applied():
+    """Issue #472: the channel sentence carries the model's coefficients and delay, not a typed copy of them."""
+    _, text = run(full())
+    assert "IL = 1.2 sqrt(f) + 1.5 f dB, **pure 1.0 ns delay" in text
+    with patch.object(mr.channel_model, "CHANNELS", {"CH-A": (0.9, 1.1)}), patch.object(mr.channel_model, "TD_NS", 0.7):
+        _, changed = run(full())
+    assert "IL = 0.9 sqrt(f) + 1.1 f dB, **pure 0.7 ns delay" in changed and "1.2 sqrt(f)" not in changed
 
 
 def test_ffe_only_still_grades_r5():

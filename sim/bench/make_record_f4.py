@@ -222,8 +222,7 @@ def r5_row(per):
 
 # ---- combined response ----------------------------------------------------------------------
 def channel_tf(f_hz):
-    il = channel_model.CHANNELS["CH-A"][0] * np.sqrt(np.maximum(f_hz, 0.0) / 1e9) \
-        + channel_model.CHANNELS["CH-A"][1] * f_hz / 1e9
+    il = channel_model.il_db("CH-A", np.maximum(f_hz, 0.0) / 1e9, np.sqrt)
     return 10 ** (-il / 20.0) * np.exp(-2j * np.pi * f_hz * channel_model.TD_NS * 1e-9)
 
 
@@ -973,8 +972,9 @@ def render(out, grade, reps, missing, requests):
     w("- TX: the sampled single-bit response of this record's `f4_ffe_pulse_*` reports (32 samples per UI, -1..+5 UI), "
       "baseline-subtracted and taken as linear (superposition); the driver's pattern dependence enters only through the "
       "isolated pulse.")
-    w("- Channel: CH-A of `spec/channel/channel_model.py` (R14, DR-004): IL = 1.2 sqrt(f) + 1.5 f dB, **pure 1.0 ns delay, "
-      "no dispersion, no reflections** -- an analytic model, fitted to no transistor-level record by design.")
+    w("- Channel: CH-A of `spec/channel/channel_model.py` (R14, DR-004): IL = %s sqrt(f) + %s f dB, **pure %s ns delay, "
+      "no dispersion, no reflections** -- an analytic model, fitted to no transistor-level record by design."
+      % (*channel_model.CHANNELS["CH-A"], channel_model.TD_NS))
     w("- CTLE: the **simulated small-signal complex response** of this record's `f4_ctle_ac_dense` report at 23 frequencies "
       "from 10 MHz to 15 GHz (real and imaginary parts of `dif`). All 23 frequencies lie on the 10 MHz linear AC "
       "sweep grid. The composition linearly interpolates between the 23 samples, "
