@@ -1,0 +1,5 @@
+batch-set exit=4
+f4_ffe_pulse_typ pass
+f4_ffe_pulse_bcs pass
+f4_ffe_pulse_wcs pass
+f4_ctle_ac_dense NO REPORT

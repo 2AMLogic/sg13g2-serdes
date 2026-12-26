@@ -166,12 +166,27 @@ Three transistor-level benches and one behavioural composition, all simulated:
 - `sim/bench/make_record_f4.py <record>` grades R10 (peaking per CTLE code) and R5 (de-emphasis per FFE code from
   the loaded driver). For the combined TX FFE -> CH-A -> CTLE single-bit response, it selects the usable pair
   with the least residual ISI. It needs numpy (`uv run --no-project --with "numpy==2.3.4" -- python -I ...`).
+- `sim/bench/compose_f4.py <tx record> <ctle record> <new record>`: the same grade from a record that returned
+  the TX members and one that returned the CTLE member, when no fleet attempt launched all four. The reports
+  stay in their records and every input path is prefixed with its record's name (`test_compose_f4.py`).
 
     source scripts/env.sh && python3 -I sim/bench/gen_f4.py && sim/bench/run_f4.sh
     uv run --no-project --with "numpy==2.3.4" -- python -I sim/bench/make_record_f4.py sim/bench/records/<id>
 
+Records under `bench/records/` (append-only): `20261225-213000-263e0c16-f4-ffe-ctle` is the fleet refusal of
+2026-12-25 (no report, no grade). The graded fleet runs of 2026-12-26 (decks at `43fbdc0`) are
+`20261226-105239-43fbdc0-f4-ffe-ctle`, whose dense CTLE report grades R10 at all 27 corners, and
+`20261226-111622-43fbdc0-f4-ffe-ctle`, whose three loaded TX reports grade R5 at all 27 corners. No fleet
+attempt launched all four members (shared-budget refusals, `batch_no_capacity`), so neither record carries
+the combined response on its own. `20261226-122000-43fbdc0-f4-ffe-ctle-composed` is written by
+`sim/bench/compose_f4.py` from those two records, after each passes the renderer's checks on its own: the same
+R5 and R10 grades and the combined TX FFE -> CH-A -> CTLE response over the 32 setting pairs per corner. It
+holds only `grade.json` and `record.md`; the reports stay in their records, which `sources` names.
+
 The runner checks all eight generated F4 files before submitting to the fleet. If the batch fails, the runner
-returns its exit status and retains the original reports in `members/<member>/report.json`.
+returns its exit status and retains the original reports in `members/<member>/report.json`. A member the fleet
+refuses for capacity is re-submitted in up to `F4_CAPACITY_RETRIES` further passes (default 1), each with its own
+600 s capacity wait, while the members that finished are kept.
 The `report` and `expected_report` paths in `batch-set.json` are relative to the record directory.
 A `not_launched` error with a null `report` preserves the batch's outcome at its launch deadline,
 even if a report subsequently arrives at the expected path. The renderer accepts a late report only
@@ -201,7 +216,9 @@ relative to the record directory (for example, `members/f4_ffe_pulse_typ/report.
 Preserve the original member files, statuses, job IDs, errors and null report entries.
 
 The renderer publishes `grade.json` and `record.md` once per record, including the SHA-256 hashes of
-the input reports and batch envelope. The grade also pins the original rendered Markdown. If only one
+the input reports and batch envelope. Per corner, `pairs` and `excluded_pairs` account for all 32 setting
+pairs: each one is composed, or listed with the reason it is not (an unusable FFE code, a CTLE code
+without its complex samples, a non-positive composed main cursor). The grade also pins the original rendered Markdown. If only one
 output exists after an interrupted publication, rerun the same renderer command with the same inputs.
 The surviving output must agree with the recomputed content (an appended dated Erratum in
 `record.md` is allowed). The renderer creates the missing file and preserves the survivor. When

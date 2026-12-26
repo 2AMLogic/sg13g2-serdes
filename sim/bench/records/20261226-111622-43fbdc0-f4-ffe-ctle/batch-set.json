@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 4,
+  "refused": 1,
+  "refused_codes": [
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "f4_ffe_pulse_typ.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-d973abf5af85",
+      "job_ids": [
+        "klt-sim-d973abf5af85"
+      ],
+      "report": "members/f4_ffe_pulse_typ/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-94f3a0f1d520",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-76fa80565ecc",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-d973abf5af85",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 1,
+      "request": "f4_ffe_pulse_bcs.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-6453acdecd2a",
+      "job_ids": [
+        "klt-sim-6453acdecd2a"
+      ],
+      "report": "members/f4_ffe_pulse_bcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-dbae755ae21c",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-b79391fde315",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-6453acdecd2a",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 2,
+      "request": "f4_ffe_pulse_wcs.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-72b3864c2f37",
+      "job_ids": [
+        "klt-sim-72b3864c2f37"
+      ],
+      "report": "members/f4_ffe_pulse_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-72b3864c2f37",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "f4_ctle_ac_dense.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-472bd6414f34",
+        "klt-sim-c5de87deebcb",
+        "klt-sim-1ca847917b09",
+        "klt-sim-fbc07203dc94",
+        "klt-sim-62f58a016382"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-62f58a016382 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-62f58a016382; cancel it with klt sim --cancel klt-sim-62f58a016382, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-472bd6414f34",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-c5de87deebcb",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-1ca847917b09",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-fbc07203dc94",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-62f58a016382",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "members/f4_ctle_ac_dense/report.json",
+      "capacity_retries": 4
+    }
+  ]
+}

@@ -264,6 +264,40 @@ def choose(res):
     return min(res, key=lambda kj: (round(res[kj]["isi"], 6), kj), default=None)
 
 
+def excluded_pairs(valid_tx, per_ctle, res, codes):
+    """Why each setting pair of one corner has no composed response: [[ffe, ctle, reason], ...]."""
+    why = []
+    for k in CODES:
+        if k not in valid_tx:
+            reason = "; ".join(dict.fromkeys(codes[k]["reasons"])) or "incomplete pulse waveform"
+            why += [[k, j, "FFE code %d: %s" % (k, reason)] for j in per_ctle]
+    for j, code in per_ctle.items():
+        if code["H"] is None:
+            why += [[k, j, "CTLE code %d: missing or non-finite complex samples" % j] for k in valid_tx]
+    for k in valid_tx:
+        for j, code in per_ctle.items():
+            if code["H"] is not None and (k, j) not in res:
+                why.append([k, j, "non-positive or non-finite composed main cursor"])
+    return why
+
+
+def codes_span(codes):
+    codes = sorted(codes)
+    if len(codes) == 1:
+        return str(codes[0])
+    if codes == list(range(codes[0], codes[-1] + 1)):
+        return "%d..%d" % (codes[0], codes[-1])
+    return ", ".join(map(str, codes))
+
+
+def describe_pairs(pairs):
+    """'FFE 3 with CTLE 0..7' for a whole row or column, else the explicit FFE k / CTLE j list."""
+    ffes, ctles = {k for k, _ in pairs}, {j for _, j in pairs}
+    if (len(ffes) == 1 or len(ctles) == 1) and len(pairs) == len(ffes) * len(ctles):
+        return "FFE %s with CTLE %s" % (codes_span(ffes), codes_span(ctles))
+    return ", ".join("FFE %d / CTLE %d" % kj for kj in sorted(pairs))
+
+
 def report_workers(rep):
     """klt's single-job or per-shard remote provenance; a lost shard is None."""
     remote = rep["environment"].get("remote") or {}
@@ -464,7 +498,8 @@ def main(out):
             isi_no_eq=no_eq.get("isi"), isi_ctle_only=res.get(ctle_only, {}).get("isi"),
             isi_ffe_only=res.get(ffe_only, {}).get("isi"),
             isi_grid=[[res.get((a, b), {}).get("isi") for b in range(8)] for a in CODES],
-            cursor_no_eq_v=no_eq.get("cursor_v"))
+            cursor_no_eq_v=no_eq.get("cursor_v"), pairs=len(res),
+            excluded_pairs=excluded_pairs(valid_tx, ct[k], res, r5[cid]["codes"]))
     grade = {"record": out.name, "corner_set": "27-point HBT-family grid (hbt_typ/bcs/wcs x 1.08/1.2/1.32 V x -40/27/125 C)",
              "r10": r10, "r5": r5, "combined": comb, "tx_corners": sorted("/".join(map(str, k)) for k in tx),
              "ctle_corners": len(ct), "excluded_corners": excluded,
@@ -674,15 +709,29 @@ def combined_section(w, comb):
     ids = list(comb)
     w(coverage_line(comb, "missing data or no usable setting pair"))
     w("")
-    w("| corner | pair FFE/CTLE | main cursor (mV) | pre | post | ISI chosen | ISI none | ISI ctle only | ISI ffe only |")
-    w("|---|---|---|---|---|---|---|---|---|")
+    w("| corner | pair FFE/CTLE | pairs composed (of 32) | main cursor (mV) | pre | post | ISI chosen | ISI none | ISI ctle only | ISI ffe only |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
     for c in ids:
         cb = comb[c]
         cur = cb["cursors"]
-        w("| %s | %d / %d | %.1f | %.3f | %.3f | %.3f | %s | %s | %s |" % (
-            c, cb["best"][0], cb["best"][1], cb["cursor_v"] * 1e3, max(abs(x) for x in cur[:KCUR]),
+        w("| %s | %d / %d | %d | %.1f | %.3f | %.3f | %.3f | %s | %s | %s |" % (
+            c, cb["best"][0], cb["best"][1], cb["pairs"], cb["cursor_v"] * 1e3, max(abs(x) for x in cur[:KCUR]),
             max(abs(x) for x in cur[KCUR + 1:]), cb["isi"], fmt(cb["isi_no_eq"], "{:.3f}"),
             fmt(cb["isi_ctle_only"], "{:.3f}"), fmt(cb["isi_ffe_only"], "{:.3f}")))
+    w("")
+    whole = [c for c in ids if not comb[c]["excluded_pairs"]]
+    w("Setting pairs accounted for: all 32 (4 FFE x 8 CTLE) are composed at %d of %d corners%s." % (
+        len(whole), len(ids), "" if len(whole) == len(ids) else
+        "; every other pair is listed under its corner with the reason"))
+    for c in ids:
+        groups = {}
+        for k, j, reason in comb[c]["excluded_pairs"]:
+            groups.setdefault(reason, []).append((k, j))
+        if groups:
+            w("")
+            w("- `%s`: %d of 32 pairs composed. Not composed: %s." % (
+                c, comb[c]["pairs"], "; ".join("%s (%s)" % (reason, describe_pairs(pairs))
+                                               for reason, pairs in groups.items())))
     w("")
     w("Cursors of the chosen pair (normalised to the main cursor), -3..+6 UI:")
     w("")
@@ -700,7 +749,8 @@ def combined_section(w, comb):
     for a in CODES:
         w("| %d | %s |" % (a, " | ".join(fmt(x, "{:.3f}") for x in comb[mid]["isi_grid"][a])))
     w("")
-    w("Per-corner numbers, the full cursor sets and the ISI grid of every corner are in `grade.json`.")
+    w("Per-corner numbers, the full cursor sets and the ISI grid of every corner are in `grade.json`, "
+      "with `pairs` and `excluded_pairs` (FFE code, CTLE code, reason) accounting for all 32 setting pairs.")
     w("")
 
 
@@ -751,6 +801,11 @@ def render(out, grade, reps, missing, requests):
       "(`res_bcs/typ/wcs`, as `sim/tx/tx_sizing_*`).")
     w("- Monte Carlo (mismatch): none.")
     w("")
+    w("What that leaves open: the loaded FFE figures hold for an ideal enable drive, so what the `ffe_en` cell's own "
+      "drive of the `vbp` bases costs the de-emphasis is not in them; the CTLE peaking is what ideal resistors give, "
+      "so the spread of real resistors is not in these numbers; and no figure here is a distribution over mismatch. "
+      "The per-corner extrema bound the HBT family, supply and temperature only, and nothing on an omitted axis is graded.")
+    w("")
     w("## Pins")
     w("")
     w("- PDK: %s %s, tarball sha256 `%s` (sim/pdk.json)" % (pdk["source"], pdk["release_tag"], pdk["tarball_sha256"]))
@@ -770,7 +825,10 @@ def render(out, grade, reps, missing, requests):
     w("## Runs")
     w("")
     w("- Runner: `sim/bench/run_f4.sh`. The set envelope is `batch-set.json` "
-      "(four members, up to four in flight, 600 s capacity wait and one capacity retry).")
+      "(four members, up to four in flight, 600 s capacity wait per pass). Capacity re-submits per "
+      "request in this run: %s." % ", ".join(
+          "`%s` %d" % (r["request"].removesuffix(".request.json"), r.get("capacity_retries") or 0)
+          for r in requests))
     for line in rc.run_status_lines(reps, [(m, msg) for m, msg in missing if m not in late]):
         w(line)
     for label, rep in reps.items():
@@ -834,8 +892,9 @@ def render(out, grade, reps, missing, requests):
     # ---- combined
     w("## Combined TX FFE -> CH-A -> CTLE single-bit response")
     w("")
-    w("**Simulated (behavioural composition over transistor-level records), never measured.** Up to 32 setting "
-      "pairs per corner (4 FFE x 8 CTLE). Each eligible pair requires a complete TX waveform, defined FFE de-emphasis "
+    w("**Simulated (behavioural composition over transistor-level records), never measured.** 32 setting "
+      "pairs per corner (4 FFE x 8 CTLE), each either composed or listed with the reason it is not. A pair is "
+      "composed only with a complete TX waveform, defined FFE de-emphasis "
       "and pulse ratios, all CTLE complex samples for that code, and a positive composed main cursor.")
     w("")
     w("- TX: the sampled single-bit response of this record's `f4_ffe_pulse_*` reports (32 samples per UI, -1..+5 UI), "
