@@ -64,7 +64,15 @@ def run(reports):
         out.mkdir()
         for name, rep in reports.items():
             (out / (name + ".report.json")).write_text(json.dumps(rep))
-        return mr.main(out)
+        grade, text = mr.main(out)
+        # Fail if the saved JSON contains NaN or Infinity.
+        saved = json.loads((out / "grade.json").read_text(), parse_constant=reject_nonfinite)
+        assert saved == grade
+        return grade, text
+
+
+def reject_nonfinite(value):
+    raise AssertionError(f"Non-JSON number in grade.json: {value}")
 
 
 def full(c7_db=8.0):
@@ -116,6 +124,92 @@ def test_no_report_says_so_and_names_the_pinned_klt():
     assert not (grade["r5"] or grade["r10"] or grade["combined"])
     assert "no transistor-level result" in text and "`None`" not in text
     assert mr.tool["klt_install"] in text
+
+
+def test_reports_without_a_usable_corner_are_acknowledged():
+    grade, text = run({CTLE: report([])})
+    assert not (grade["r5"] or grade["r10"] or grade["combined"])
+    assert "Reports were collected" in text and "no transistor-level result" not in text
+
+
+def test_repeated_ctle_peaking_fails_only_the_affected_corner():
+    rep = ctle_report(10.5)
+    corner = rep["corners"][0]
+    for m in corner["measurements"]:
+        if m["name"] == "ctle_c3_g5g_db":
+            m["value"] = 3.0
+    grade, text = run({CTLE: rep})
+    row = grade["r10"][corner["corner_id"]]
+    assert row["steps"][2] == 0
+    assert row["reasons"] == ["c2/c3 repeat peaking (3.00 dB)"]
+    assert "**26 of 27 graded corners** meet the grade" in text
+
+
+def test_non_switching_code_keeps_other_results():
+    reps = full()
+    corner = reps[TX[0]]["corners"][0]
+    for m in corner["measurements"]:
+        if m["name"].startswith("ffe3_") and m["name"] != "ffe3_vbn_v":
+            m["value"] = 0.0
+    grade, text = run(reps)
+    cid = mr.cid_of(("hbt_typ",) + mr.key(corner["corner_id"])[1:])
+    row = grade["r5"][cid]
+    assert row["codes"][2]["D"] is not None
+    assert row["codes"][3]["D"] is row["codes"][3]["r"] is row["codes"][3]["D_pulse"] is None
+    assert row["steps"][-1] is None
+    assert "code 3: non-positive steady-state or transition swing" in text
+    assert "code 3: non-positive pulse main cursor" in text
+    assert grade["combined"][cid]["isi_grid"][3] == [None] * 8
+    assert grade["combined"][cid]["best"][0] != 3
+    assert len(grade["r5"]) == len(grade["r10"]) == len(grade["combined"]) == 27
+
+
+def test_post_cursor_exceeding_main_excludes_code_and_baselines():
+    reps = full()
+    corner = reps[TX[0]]["corners"][0]
+    for m in corner["measurements"]:
+        if m["name"].startswith("ffe0_h") and 2 * mr.M <= int(m["name"][-3:]) < 3 * mr.M:
+            m["value"] = -0.8
+    grade, text = run(reps)
+    cid = mr.cid_of(("hbt_typ",) + mr.key(corner["corner_id"])[1:])
+    code = grade["r5"][cid]["codes"][0]
+    assert code["D"] is not None and code["r"] > 1 and code["D_pulse"] is None
+    assert "code 0: post-cursor magnitude meets or exceeds the main cursor" in text
+    comb = grade["combined"][cid]
+    assert comb["best"][0] != 0 and comb["isi_grid"][0] == [None] * 8
+    assert comb["isi_no_eq"] is comb["isi_ctle_only"] is comb["cursor_no_eq_v"] is None
+    assert comb["isi_ffe_only"] is not None
+
+
+def test_no_usable_tx_code_keeps_the_ctle_grade():
+    corner = tx_report("hbt_typ")["corners"][0]
+    corner["measurements"] = []
+    grade, text = run({TX[0]: report([corner]), CTLE: ctle_report(10.5)})
+    assert len(grade["r5"]) == 1 and len(grade["r10"]) == 27 and not grade["combined"]
+    assert "No adjacent codes have defined de-emphasis values" in text
+    assert "No corner has both CTLE data and a usable FFE/CTLE setting pair" in text
+
+
+def test_retry_refuses_to_overwrite_either_output():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        md, grade = out / "record.md", out / "grade.json"
+        mr.main(out)
+        md.write_text(md.read_text() + "\nErratum 2000-01-02: corrected tool pin.\n")
+        original = {path: path.read_bytes() for path in (md, grade)}
+        for paths in ((md, grade), (md,), (grade,)):
+            with tempfile.TemporaryDirectory() as retry_tmp:
+                retry = pathlib.Path(retry_tmp)
+                for path in paths:
+                    (retry / path.name).write_bytes(original[path])
+                try:
+                    mr.main(retry)
+                except FileExistsError as exc:
+                    assert "append-only" in str(exc)
+                else:
+                    raise AssertionError("Publication overwrote existing evidence")
+                assert {path.name: path.read_bytes() for path in retry.iterdir()} == {
+                    path.name: original[path] for path in paths}
 
 
 if __name__ == "__main__":

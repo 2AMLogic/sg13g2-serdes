@@ -6,7 +6,7 @@
 Reads the directory's klt sim reports (f4_ffe_pulse_{typ,bcs,wcs}, f4_ctle_ac_dense), the bench
 generator sim/bench/gen_f4.py (deck geometry and frequency list, so the record cannot disagree
 with the deck), spec/channel/channel_model.py (CH-A), sim/pdk.json and layout/toolchain.json.
-Writes grade.json beside the reports, then record.md. Each section is graded over the corners its
+Publishes grade.json and record.md beside the reports once. Each section is graded over the corners its
 own reports hold: R5 needs the FFE reports, R10 the CTLE report, the combined response both.
 Every number is simulated, never measured,
 and R5 / R10 are PROPOSED rows (issue #2, not ratified).
@@ -14,8 +14,10 @@ and R5 / R10 are PROPOSED rows (issue #2, not ratified).
 import importlib.util
 import json
 import math
+import os
 import pathlib
 import sys
+import tempfile
 
 import numpy as np
 
@@ -44,7 +46,7 @@ FREQS = list(gen_f4.CTLE_FREQS_HZ)
 CODES = list(range(len(gen_f4.CODES)))
 
 MEMBERS = ["f4_ffe_pulse_%s" % p for p in PROC] + ["f4_ctle_ac_dense"]
-# The 27 corners every member is expected to return, in table order.
+# The 27 corners expected across each bench's reports, in table order.
 GRID = [(PROC[p], v, t) for p in PROC for v in gen_f4.SUPPLY_V for t in gen_f4.TEMPERATURE_C]
 
 
@@ -58,6 +60,10 @@ def order(k):
 
 def vals(corner):
     return {m["name"]: m.get("value") for m in corner.get("measurements", [])}
+
+
+def finite(value):
+    return value is not None and math.isfinite(value)
 
 
 def key(corner_id):
@@ -80,13 +86,9 @@ def tx_data(reps):
             for k in CODES:
                 g = lambda n: v.get("ffe%d_%s" % (k, n))
                 h = [v.get("ffe%d_h%03d" % (k, j)) for j in range(NS)]
-                if any(x is None for x in h) or g("ss_lo_v") is None or g("ss_hi_v") is None \
-                        or g("tr_hi_v") is None or g("tr_lo_v") is None:
-                    continue
                 per[k] = dict(ss_lo=g("ss_lo_v"), ss_hi=g("ss_hi_v"), tr_hi=g("tr_hi_v"),
-                              tr_lo=g("tr_lo_v"), vbn=g("vbn_v"), h=h)
-            if len(per) == len(CODES):
-                data[(PROC[p],) + key(c["corner_id"])[1:]] = dict(codes=per, corner_id=c["corner_id"])
+                              tr_lo=g("tr_lo_v"), h=h)
+            data[(PROC[p],) + key(c["corner_id"])[1:]] = dict(codes=per, corner_id=c["corner_id"])
     return data
 
 
@@ -103,10 +105,11 @@ def ctle_data(reps):
         per = {}
         for k in range(8):
             g = lambda part, f: v.get("ctle_c%d_%s%s_%s" % (k, part, gen_f4.freq_tag(f), "db" if part == "g" else "v"))
-            H = np.array([complex(g("re", f), g("im", f)) for f in FREQS])
-            if any(x is None for x in H) or g("g", 1e8) is None or g("g", 5e9) is None:
+            samples = [(g("re", f), g("im", f)) for f in FREQS]
+            g01, g5 = g("g", 1e8), g("g", 5e9)
+            if not (finite(g01) and finite(g5) and all(finite(re) and finite(im) for re, im in samples)):
                 continue
-            per[k] = dict(g01=g("g", 1e8), g5=g("g", 5e9), H=H)
+            per[k] = dict(g01=g01, g5=g5, H=np.array([complex(re, im) for re, im in samples]))
         if len(per) == 8:
             data[key(c["corner_id"])] = per
     return data
@@ -123,32 +126,62 @@ def r10_row(per):
     steps = [b - a for a, b in zip(peak, peak[1:])]
     if min(steps) < 0:
         reasons.append("non-monotonic (min step %.2f dB)" % min(steps))
+    for k, step in enumerate(steps):
+        if step == 0:
+            reasons.append("c%d/c%d repeat peaking (%.2f dB)" % (k, k + 1, peak[k]))
     return peak, steps, reasons
 
 
 # ---- R5 --------------------------------------------------------------------------------------
+def r5_code(d):
+    """Keep defined measurements and explain any undefined ratio for one TX setting."""
+    ss_lo, ss_hi, tr_lo, tr_hi = (d[k] for k in ("ss_lo", "ss_hi", "tr_lo", "tr_hi"))
+    swing = ss_hi - ss_lo if finite(ss_hi) and finite(ss_lo) else None
+    a_tr = (tr_hi - tr_lo) / 2 if finite(tr_hi) and finite(tr_lo) else None
+    D, r, D_pulse = None, None, None
+    reasons = []
+    if swing is None or a_tr is None:
+        reasons.append("missing or non-finite swing measurement")
+    elif swing <= 0 or a_tr <= 0:
+        reasons.append("non-positive steady-state or transition swing")
+    else:
+        D = 20.0 * (math.log10(a_tr) - math.log10(swing) + math.log10(2.0))
+
+    if not all(finite(x) for x in d["h"]):
+        reasons.append("missing or non-finite pulse sample")
+    else:
+        h = np.array(d["h"])
+        base = float(h[0] + (h[:M // 2] - h[0]).mean())
+        # Cursor: max over 0.5..1.0 UI after the input edge.
+        ci = 3 * M // 2 + int(np.argmax(h[3 * M // 2:2 * M]))
+        main_cursor = float(h[ci]) - base
+        if main_cursor <= 0:
+            reasons.append("non-positive pulse main cursor")
+        else:
+            r = abs(float(h[ci + M]) - base) / main_cursor
+            if not math.isfinite(r):
+                r = None
+                reasons.append("non-finite post-cursor ratio")
+            elif r >= 1:
+                reasons.append("post-cursor magnitude meets or exceeds the main cursor")
+            else:
+                D_pulse = 20.0 * (math.log1p(r) - math.log1p(-r)) / math.log(10.0)
+    return dict(D=D, r=r, swing=swing, a_tr=a_tr, D_pulse=D_pulse, reasons=reasons)
+
+
 def r5_row(per):
     """Per code: de-emphasis D (dB), post-cursor ratio r, steady swing (V ppd), transition half-swing."""
-    rows = []
-    for k in CODES:
-        d = per[k]
-        a_ss = (d["ss_hi"] - d["ss_lo"]) / 2.0
-        mid = (d["ss_hi"] + d["ss_lo"]) / 2.0
-        a_tr = ((d["tr_hi"] - mid) + (mid - d["tr_lo"])) / 2.0
-        h = np.array(d["h"])
-        base = h[:M // 2].mean()
-        ci = 3 * M // 2 + int(np.argmax(h[3 * M // 2:2 * M]))     # cursor: max over 0.5..1.0 UI after the input edge
-        r = abs(h[ci + M] - base) / (h[ci] - base)
-        rows.append(dict(D=20.0 * math.log10(a_tr / a_ss), r=float(r), swing=2.0 * a_ss, a_tr=a_tr,
-                         D_pulse=20.0 * math.log10((1.0 + r) / (1.0 - r)) if r < 1 else float("nan")))
-    reasons = []
-    if rows[0]["D"] > R5_LOW_TOL_DB:
-        reasons.append("code 0 %.2f dB > %.1f" % (rows[0]["D"], R5_LOW_TOL_DB))
-    if rows[-1]["D"] < R5_HIGH_DB:
-        reasons.append("code 3 %.2f dB < %.0f" % (rows[-1]["D"], R5_HIGH_DB))
-    steps = [b["D"] - a["D"] for a, b in zip(rows, rows[1:])]
-    if min(steps) <= 0:
-        reasons.append("non-monotonic (min step %.2f dB)" % min(steps))
+    rows = [r5_code(per[k]) for k in CODES]
+    reasons = ["code %d: %s" % (k, reason) for k in CODES for reason in rows[k]["reasons"]]
+    de = [row["D"] for row in rows]
+    if de[0] is not None and de[0] > R5_LOW_TOL_DB:
+        reasons.append("code 0 %.2f dB > %.1f" % (de[0], R5_LOW_TOL_DB))
+    if de[-1] is not None and de[-1] < R5_HIGH_DB:
+        reasons.append("code 3 %.2f dB < %.0f" % (de[-1], R5_HIGH_DB))
+    steps = [b - a if a is not None and b is not None else None for a, b in zip(de, de[1:])]
+    min_step = min((s for s in steps if s is not None), default=None)
+    if min_step is not None and min_step <= 0:
+        reasons.append("non-monotonic (min step %.2f dB)" % min_step)
     return rows, steps, reasons
 
 
@@ -171,30 +204,36 @@ def combined(per_tx, per_ctle):
     """{(ffe, ctle): dict(cursors over -KCUR..+KCUR UI normalised to the main cursor, cursor V, isi)}
     for one corner: TX single-bit record -> CH-A -> CTLE, on a 256-UI record."""
     f = np.fft.rfftfreq(NFFT, UI / M)
-    hch = channel_tf(f)
-    tx = np.zeros((len(CODES), NFFT))
-    for k in CODES:
-        h = np.array(per_tx[k]["h"])
-        tx[k, :NS] = (h - h[:M // 2].mean()) / 2.0      # single-bit response per unit symbol, volts
-    htx = np.fft.rfft(tx, axis=1)
+    channels = [channel_tf(f) * ctle_tf(per_ctle[j]["H"], f) for j in range(8)]
+    offsets = np.arange(-KCUR, KCUR + 1) * M
     res = {}
-    for k in CODES:
-        for j in range(8):
-            p = np.fft.irfft(htx[k] * hch * ctle_tf(per_ctle[j]["H"], f), NFFT)
+    for k, d in per_tx.items():
+        h = np.array(d["h"])
+        tx = (h - h[:M // 2].mean()) / 2.0      # single-bit response per unit symbol, volts
+        htx = np.fft.rfft(tx, NFFT)
+        for j, channel in enumerate(channels):
+            p = np.fft.irfft(htx * channel, NFFT)
             c0 = int(np.argmax(p))
-            cur = p[[c0 + i * M for i in range(-KCUR, KCUR + 1)]] / p[c0]
+            cursor_v = float(p[c0])
+            if not math.isfinite(cursor_v) or cursor_v <= 0:
+                continue
+            cur = p[(c0 + offsets) % NFFT] / cursor_v
             isi = float(np.abs(cur).sum() - 1.0)
-            res[(k, j)] = dict(cursors=[float(x) for x in cur], cursor_v=float(p[c0]), isi=isi)
+            if math.isfinite(isi):
+                res[(k, j)] = dict(cursors=cur.tolist(), cursor_v=cursor_v, isi=isi)
     return res
 
 
 def choose(res):
     """The setting pair with the least residual ISI (ties: fewest FFE slices, then lowest CTLE code)."""
-    return min(sorted(res), key=lambda kj: (round(res[kj]["isi"], 6), kj))
+    return min(res, key=lambda kj: (round(res[kj]["isi"], 6), kj), default=None)
 
 
 def main(out):
     out = pathlib.Path(out).resolve()
+    for path in (out / "grade.json", out / "record.md"):
+        if os.path.lexists(path):
+            raise FileExistsError(f"{path} already exists. F4 records are append-only.")
     reps, missing = rc.load_reports(out, [(m, m) for m in MEMBERS])
     tx, ct = tx_data(reps), ctle_data(reps)
     r10, r5, comb = {}, {}, {}
@@ -205,25 +244,45 @@ def main(out):
         rows, dsteps, dreasons = r5_row(tx[k]["codes"])
         r5[cid_of(k)] = dict(codes=rows, steps=dsteps, reasons=dreasons, tx_corner_id=tx[k]["corner_id"])
     for k in sorted(set(tx) & set(ct), key=order):
-        res = combined(tx[k]["codes"], ct[k])
+        cid = cid_of(k)
+        valid_tx = {code: d for code, d in tx[k]["codes"].items() if not r5[cid]["codes"][code]["reasons"]}
+        res = combined(valid_tx, ct[k])
         best = choose(res)
-        comb[cid_of(k)] = dict(
+        if best is None:
+            continue
+        no_eq = res.get((0, 0), {})
+        ctle_only = choose({kj: v for kj, v in res.items() if kj[0] == 0})
+        ffe_only = choose({kj: v for kj, v in res.items() if kj[1] == 0})
+        comb[cid] = dict(
             best=list(best), isi=res[best]["isi"], cursor_v=res[best]["cursor_v"], cursors=res[best]["cursors"],
-            isi_no_eq=res[(0, 0)]["isi"], isi_ctle_only=res[(0, choose({kj: v for kj, v in res.items() if kj[0] == 0})[1])]["isi"],
-            isi_ffe_only=res[(choose({kj: v for kj, v in res.items() if kj[1] == 0})[0], 0)]["isi"],
-            isi_grid=[[res[(a, b)]["isi"] for b in range(8)] for a in CODES],
-            cursor_no_eq_v=res[(0, 0)]["cursor_v"])
+            isi_no_eq=no_eq.get("isi"), isi_ctle_only=res.get(ctle_only, {}).get("isi"),
+            isi_ffe_only=res.get(ffe_only, {}).get("isi"),
+            isi_grid=[[res.get((a, b), {}).get("isi") for b in range(8)] for a in CODES],
+            cursor_no_eq_v=no_eq.get("cursor_v"))
     grade = {"record": out.name, "corner_set": "27-point HBT-family grid (hbt_typ/bcs/wcs x 1.08/1.2/1.32 V x -40/27/125 C)",
              "r10": r10, "r5": r5, "combined": comb, "tx_corners": sorted("/".join(map(str, k)) for k in tx),
              "ctle_corners": len(ct)}
-    (out / "grade.json").write_text(json.dumps(grade, indent=1, sort_keys=True) + "\n")
     text = render(out, grade, reps, missing)
-    (out / "record.md").write_text(text)
+    publish(out, json.dumps(grade, indent=1, sort_keys=True, allow_nan=False) + "\n", text)
     return grade, text
 
 
+def publish(out, grade, record):
+    """Stage both outputs, then link without replacing existing evidence."""
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        stage = pathlib.Path(tmp)
+        (stage / "grade.json").write_text(grade)
+        (stage / "record.md").write_text(record)
+        os.link(stage / "grade.json", out / "grade.json")
+        try:
+            os.link(stage / "record.md", out / "record.md")
+        except OSError:
+            (out / "grade.json").unlink()
+            raise
+
+
 def fmt(x, spec="{:.2f}", none="n/a"):
-    return none if x is None or (isinstance(x, float) and math.isnan(x)) else spec.format(x)
+    return none if x is None else spec.format(x)
 
 
 def minmax(pairs):
@@ -233,13 +292,13 @@ def minmax(pairs):
     return lo, hi
 
 
-def coverage_line(graded):
+def coverage_line(graded, missing_reason="no complete data"):
     """Which of the 27 expected corners a section covers, naming the ones it does not."""
     left = [cid_of(k) for k in GRID if cid_of(k) not in graded]
     if not left:
         return "Graded corners: all %d of the grid." % len(GRID)
-    return "Graded corners: %d of %d. **Not graded** (no complete data): %s." % (
-        len(GRID) - len(left), len(GRID), ", ".join(left))
+    return "Graded corners: %d of %d. **Not graded** (%s): %s." % (
+        len(GRID) - len(left), len(GRID), missing_reason, ", ".join(left))
 
 
 def why_not(members, reps):
@@ -292,20 +351,36 @@ def r10_section(w, r10):
 
 def r4_sentences(r5):
     """How the FFE codes move the steady swing and the transition amplitude, against the R4 fallback."""
-    ids = list(r5)
-    n = len(ids)
     top = CODES[-1]
-    sw = {k: {c: r5[c]["codes"][k]["swing"] * 1e3 for c in ids} for k in (0, top)}
-    lower = sum(1 for c in ids if sw[top][c] < sw[0][c])
-    atr = [100.0 * (r5[c]["codes"][top]["a_tr"] / r5[c]["codes"][0]["a_tr"] - 1.0) for c in ids]
-    parts = ["R4 interplay, stated not graded: from code 0 to code %d the steady-state swing falls in %d of %d graded "
-             "corners and the transition-bit amplitude changes by %+.1f to %+.1f %%." % (top, lower, n, min(atr), max(atr))]
-    for k in (0, top):
-        worst = min(ids, key=lambda c: sw[k][c])
-        under = sum(1 for c in ids if sw[k][c] < R4_FALLBACK_MVPPD)
-        parts.append("Code %d: smallest swing %.1f mVppd (%s); %d of %d graded corners are below the proposed R4 "
-                     "fallback of %.0f mVppd." % (k, sw[k][worst], worst, under, n, R4_FALLBACK_MVPPD))
+    swings = {k: {c: row["codes"][k]["swing"] * 1e3 for c, row in r5.items()
+                  if row["codes"][k]["swing"] is not None} for k in (0, top)}
+    both = swings[0].keys() & swings[top].keys()
+    lower = sum(1 for c in both if swings[top][c] < swings[0][c])
+    parts = ["From code 0 to code %d, steady-state swing falls at %d of %d corners with both swing measurements."
+             % (top, lower, len(both))]
+    changes = []
+    for row in r5.values():
+        a0, a_top = (row["codes"][k]["a_tr"] for k in (0, top))
+        if a0 is not None and a0 > 0 and a_top is not None:
+            changes.append(100.0 * (a_top / a0 - 1.0))
+    if changes:
+        parts.append("The transition-bit amplitude changes by %+.1f to %+.1f %% across %d corners."
+                     % (min(changes), max(changes), len(changes)))
+    for k, sw in swings.items():
+        if not sw:
+            continue
+        worst = min(sw, key=sw.get)
+        under = sum(1 for v in sw.values() if v < R4_FALLBACK_MVPPD)
+        parts.append("Code %d: smallest swing %.1f mVppd (%s); %d of %d corners with swing data are below the proposed R4 "
+                     "fallback of %.0f mVppd." % (k, sw[worst], worst, under, len(sw), R4_FALLBACK_MVPPD))
     return " ".join(parts)
+
+
+def span(values, spec, scale=1.0):
+    scaled = [x * scale for x in values if x is not None]
+    if not scaled:
+        return "n/a"
+    return fmt(min(scaled), spec) + ".." + fmt(max(scaled), spec)
 
 
 def r5_section(w, r5):
@@ -316,17 +391,20 @@ def r5_section(w, r5):
     w("| code (slices) | min D (corner) | max D (corner) | steady swing, min..max (mVppd) | A_tr, min..max (mV) | r, min..max |")
     w("|---|---|---|---|---|---|")
     for k in CODES:
-        lo, hi = minmax([(c, r5[c]["codes"][k]["D"]) for c in ids])
-        sw = [r5[c]["codes"][k]["swing"] * 1e3 for c in ids]
-        at = [r5[c]["codes"][k]["a_tr"] * 1e3 for c in ids]
-        rr = [r5[c]["codes"][k]["r"] for c in ids]
-        w("| %d | %s (%s) | %s (%s) | %s..%s | %s..%s | %s..%s |" % (
-            k, fmt(lo[1]), lo[0], fmt(hi[1]), hi[0], fmt(min(sw), "{:.1f}"), fmt(max(sw), "{:.1f}"),
-            fmt(min(at), "{:.1f}"), fmt(max(at), "{:.1f}"), fmt(min(rr), "{:.3f}"), fmt(max(rr), "{:.3f}")))
+        codes = {c: r5[c]["codes"][k] for c in ids}
+        de = [(c, row["D"]) for c, row in codes.items() if row["D"] is not None]
+        extrema = [f"{fmt(d)} ({c})" for c, d in minmax(de)] if de else ["n/a", "n/a"]
+        w("| %d | %s | %s | %s | %s | %s |" % (
+            k, *extrema, span((r["swing"] for r in codes.values()), "{:.1f}", 1e3),
+            span((r["a_tr"] for r in codes.values()), "{:.1f}", 1e3),
+            span((r["r"] for r in codes.values()), "{:.3f}")))
     w("")
-    dsteps = [s for c in ids for s in r5[c]["steps"]]
-    w("Step sizes (D[k+1] - D[k]) over the graded corners: min %s dB, max %s dB (4 settings = 3 steps)."
-      % (fmt(min(dsteps)), fmt(max(dsteps))))
+    dsteps = [s for c in ids for s in r5[c]["steps"] if s is not None]
+    if dsteps:
+        w("Defined step sizes (D[k+1] - D[k]) over the graded corners: min %s dB, max %s dB (4 settings = 3 steps)."
+          % (fmt(min(dsteps)), fmt(max(dsteps))))
+    else:
+        w("No adjacent codes have defined de-emphasis values for a step size.")
     ok = sum(1 for c in ids if not r5[c]["reasons"])
     w("")
     w("R5 verdict: **%d of %d graded corners** meet the grade; %d do not." % (ok, n, n - ok))
@@ -335,9 +413,10 @@ def r5_section(w, r5):
     w("|---|---|---|---|---|---|---|")
     for c in ids:
         rows = r5[c]["codes"]
-        w("| %s | %s | %s | %s | %s | %.1f / %.1f | %s |" % (
+        swing = [fmt(row["swing"] * 1e3, "{:.1f}") if row["swing"] is not None else "n/a" for row in rows]
+        w("| %s | %s | %s | %s | %s | %s / %s | %s |" % (
             c, fmt(rows[0]["D"]), fmt(rows[1]["D"]), fmt(rows[2]["D"]), fmt(rows[3]["D"]),
-            rows[0]["swing"] * 1e3, rows[3]["swing"] * 1e3, "ok" if not r5[c]["reasons"] else "; ".join(r5[c]["reasons"])))
+            swing[0], swing[-1], "ok" if not r5[c]["reasons"] else "; ".join(r5[c]["reasons"])))
     w("")
     w("Missed R5 corners, plainly: %s." % missed(r5))
     w("")
@@ -347,16 +426,17 @@ def r5_section(w, r5):
 
 def combined_section(w, comb):
     ids = list(comb)
-    w(coverage_line(comb))
+    w(coverage_line(comb, "missing data or no usable setting pair"))
     w("")
     w("| corner | pair FFE/CTLE | main cursor (mV) | pre | post | ISI chosen | ISI none | ISI ctle only | ISI ffe only |")
     w("|---|---|---|---|---|---|---|---|---|")
     for c in ids:
         cb = comb[c]
         cur = cb["cursors"]
-        w("| %s | %d / %d | %.1f | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f |" % (
+        w("| %s | %d / %d | %.1f | %.3f | %.3f | %.3f | %s | %s | %s |" % (
             c, cb["best"][0], cb["best"][1], cb["cursor_v"] * 1e3, max(abs(x) for x in cur[:KCUR]),
-            max(abs(x) for x in cur[KCUR + 1:]), cb["isi"], cb["isi_no_eq"], cb["isi_ctle_only"], cb["isi_ffe_only"]))
+            max(abs(x) for x in cur[KCUR + 1:]), cb["isi"], fmt(cb["isi_no_eq"], "{:.3f}"),
+            fmt(cb["isi_ctle_only"], "{:.3f}"), fmt(cb["isi_ffe_only"], "{:.3f}")))
     w("")
     w("Cursors of the chosen pair (normalised to the main cursor), -3..+6 UI:")
     w("")
@@ -372,7 +452,7 @@ def combined_section(w, comb):
     w("| FFE \\ CTLE | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |")
     w("|---|---|---|---|---|---|---|---|---|")
     for a in CODES:
-        w("| %d | %s |" % (a, " | ".join("%.3f" % x for x in comb[mid]["isi_grid"][a])))
+        w("| %d | %s |" % (a, " | ".join(fmt(x, "{:.3f}") for x in comb[mid]["isi_grid"][a])))
     w("")
     w("Per-corner numbers, the full cursor sets and the ISI grid of every corner are in `grade.json`.")
     w("")
@@ -453,8 +533,11 @@ def render(out, grade, reps, missing):
     if not r10 and not r5:
         w("## Result: no graded corner")
         w("")
-        w("No corner could be graded, so this record carries **no transistor-level result**: R5, R10 and the combined "
-          "response are not graded here. %s." % why_not(MEMBERS, reps))
+        if reps:
+            w("Reports were collected, but none supplied a usable R5 or R10 corner. %s." % why_not(MEMBERS, reps))
+        else:
+            w("No request produced a report. This record carries **no transistor-level result**. %s." %
+              why_not(MEMBERS, reps))
         w("")
         return "\n".join(L)
 
@@ -464,7 +547,8 @@ def render(out, grade, reps, missing):
     w("Deck `f4_ctle_ac.sp` is `sim/rx/ctle_ac.sp` byte for byte (ideal-source drive, 80 fF placeholder load, "
       "ideal resistors); its 0.1 / 2.5 / 5 GHz readings are the same cards as record "
       "`sim/rx/records/20261123-102613-14d2158`. Code = c2c1c0. Grade: all 8 settings present; per corner, "
-      "code 0 <= %.1f dB, code 7 >= %.0f dB, peaking non-decreasing in the code. Simulated." % (R10_LOW_TOL_DB, R10_HIGH_DB))
+      "code 0 <= %.1f dB, code 7 >= %.0f dB, peaking strictly increases with the code. Simulated." %
+      (R10_LOW_TOL_DB, R10_HIGH_DB))
     w("")
     if r10:
         r10_section(w, r10)
@@ -484,7 +568,8 @@ def render(out, grade, reps, missing):
       "mean of (isolated-pulse top - mid level) and (mid level - isolated-low-pulse bottom), the transition-bit amplitude. "
       "**De-emphasis D = 20 log10(A_tr / A_ss)** (the transition bit is boosted relative to the run; PCIe reports the "
       "same quantity negative). `r` = |post-cursor| / cursor of the sampled single-bit response 1 UI after the cursor. "
-      "Grade: 4 settings present; per corner, code 0 <= %.1f dB, code 3 >= %.0f dB, D non-decreasing in the code." % (R5_LOW_TOL_DB, R5_HIGH_DB))
+      "The pulse-derived de-emphasis requires r < 1. Grade: 4 usable settings per corner, code 0 <= %.1f dB, "
+      "code 3 >= %.0f dB, and D strictly increases with the code." % (R5_LOW_TOL_DB, R5_HIGH_DB))
     w("")
     if r5:
         r5_section(w, r5)
@@ -495,8 +580,9 @@ def render(out, grade, reps, missing):
     # ---- combined
     w("## Combined TX FFE -> CH-A -> CTLE single-bit response")
     w("")
-    w("**Simulated (behavioural composition over transistor-level records), never measured.** Per corner, all 32 setting "
-      "pairs (4 FFE x 8 CTLE):")
+    w("**Simulated (behavioural composition over transistor-level records), never measured.** Up to 32 setting "
+      "pairs per corner (4 FFE x 8 CTLE). FFE codes with undefined de-emphasis or pulse ratios and pairs without a "
+      "usable composed main cursor are excluded from selection.")
     w("")
     w("- TX: the sampled single-bit response of this record's `f4_ffe_pulse_*` reports (32 samples per UI, -1..+5 UI), "
       "baseline-subtracted and taken as linear (superposition); the driver's pattern dependence enters only through the "
@@ -517,7 +603,7 @@ def render(out, grade, reps, missing):
     if comb:
         combined_section(w, comb)
     else:
-        w("**Not composed.** It needs the FFE and CTLE data of the same corner. %s." % why_not(MEMBERS, reps))
+        w("**Not composed.** No corner has both CTLE data and a usable FFE/CTLE setting pair. %s." % why_not(MEMBERS, reps))
         w("")
 
     w("## Limits missed")
@@ -543,4 +629,7 @@ def render(out, grade, reps, missing):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    try:
+        main(sys.argv[1])
+    except FileExistsError as exc:
+        raise SystemExit(str(exc)) from None

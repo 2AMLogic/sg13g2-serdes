@@ -157,12 +157,16 @@ Three transistor-level benches and one behavioural composition, all simulated:
   23 frequencies from 10 MHz to 15 GHz. The phase is `atan2(vi, vr)` of the report: ngspice 47's
   `.meas ac find vp(x) at=f` returns a wrong value through `klt sim` (an RC low-pass reads -0.56 deg at
   100 MHz where the phase is -32 deg), so no `vp()` card is used.
-- `sim/bench/make_record_f4.py <record>` grades R10 (peaking per CTLE code), R5 (de-emphasis per FFE code from
-  the loaded driver) and, per corner over all 32 setting pairs, the combined TX FFE -> CH-A -> CTLE single-bit
-  response with a least-residual-ISI rule; it needs numpy (`uv run --no-project --with "numpy==2.3.4" -- python -I ...`).
+- `sim/bench/make_record_f4.py <record>` grades R10 (peaking per CTLE code) and R5 (de-emphasis per FFE code from
+  the loaded driver). For the combined TX FFE -> CH-A -> CTLE single-bit response, it selects the usable pair
+  with the least residual ISI. It needs numpy (`uv run --no-project --with "numpy==2.3.4" -- python -I ...`).
 
     source scripts/env.sh && python3 -I sim/bench/gen_f4.py && sim/bench/run_f4.sh
     uv run --no-project --with "numpy==2.3.4" -- python -I sim/bench/make_record_f4.py sim/bench/records/<id>
+
+The runner checks all eight generated F4 files before submitting to the fleet. If the batch fails, the runner
+returns its exit status and archives the reports that arrived. Report paths in `batch-set.json` resolve
+relative to the record directory. The renderer publishes `grade.json` and `record.md` once per record.
 
 Both runs are the 27-point HBT-family grid, not PVT-full: no MOS device is in either deck (the TX bench drives
 `vbp0..2` from ideal sources) and the CTLE resistors are ideal, so the MOS and resistor axes are absent.

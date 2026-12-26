@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The CI gate. .github/workflows/ci.yml and package.json (check:ci, test, lint)
 # both run this script, so local and CI checks cannot diverge.
-#   scripts/check-ci.sh [json|links|decisions|fresh|harness|signoff|all]   (default: all)
+#   scripts/check-ci.sh [json|links|decisions|fresh|sim-decks|harness|signoff|all]   (default: all)
 #   scripts/check-ci.sh --regen    re-attest items 1, 9 and 10, refresh their manifest
 #                                  content_hash pins, regenerate the committed signoff record
 set -uo pipefail
@@ -156,6 +156,9 @@ check_harness() {
   uv run --no-project --with "${bench_install}" -- \
     python -I sim/bench/test_make_record_f4.py || {
     echo "::error file=sim/bench/test_make_record_f4.py::F4 record rendering failed" >&2; return 1; }
+  echo "harness: sim/bench/test_run_f4.py"
+  python3 -I sim/bench/test_run_f4.py || {
+    echo "::error file=sim/bench/test_run_f4.py::F4 report collection failed" >&2; return 1; }
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
@@ -238,7 +241,7 @@ check_harness() {
 #   4. same report's .environment.layout_sha256 == sha256sum of
 #      <top>.gate.spice committed in that same lvs-record dir.
 #   5. every committed sim deck and `klt sim` request under the sim/rx and
-#      sim/bench r6_*/r20_* patterns is byte-identical to what its generator
+#      sim/bench r6_*/r20_*/f4_* patterns is byte-identical to what its generator
 #      emits (fresh_sim_decks below). A parsed JSON compare is not enough:
 #      record manifests pin *.request.json by sha256, so key order and
 #      indentation are part of the contract.
@@ -287,10 +290,10 @@ check_harness() {
 #
 # fresh_sim_decks -- axis 5 of check_fresh (issue #204): the committed sim
 # decks and `klt sim` requests are generated artifacts -- sim/rx/{ctle_ac,
-# ctle_op,pad_ac,latch_regen} and sim/bench/r{6,20}_*, 14 files from
-# sim/rx/tools/gen_requests.py and sim/bench/gen_r6_r20.py -- and nothing
+# ctle_op,pad_ac,latch_regen} and sim/bench/{r6,r20,f4}_* from
+# sim/rx/tools/gen_requests.py, sim/bench/gen_r6_r20.py and sim/bench/gen_f4.py -- and nothing
 # else in CI re-derives them, so a generator edit could land green with the
-# committed decks stale. Stage working-tree copies of both generators, the
+# committed decks stale. Stage working-tree copies of the generators, the
 # sim/tools Python support modules and both exported netlist directories in a
 # scratch tree at repository-relative paths (the generators locate their
 # inputs relative to their own script), leave the generated outputs absent,
@@ -308,23 +311,26 @@ fresh_sim_decks() (
            "$scratch/design/rx/netlists" "$scratch/design/tx/netlists" \
     || { echo "::error::fresh axis 5 (sim decks): cannot populate scratch tree"; return 1; }
   cp sim/rx/tools/gen_requests.py "$scratch/sim/rx/tools/" \
-    && cp sim/bench/gen_r6_r20.py "$scratch/sim/bench/" \
+    && cp sim/bench/gen_r6_r20.py sim/bench/gen_f4.py "$scratch/sim/bench/" \
     && cp design/rx/netlists/*.spice "$scratch/design/rx/netlists/" \
     && cp design/tx/netlists/*.spice "$scratch/design/tx/netlists/" \
     || { echo "::error::fresh axis 5 (sim decks): cannot stage generator inputs"; return 1; }
   for f in sim/tools/*.py; do          # shared support modules; none is fine
     [ -f "$f" ] && cp "$f" "$scratch/sim/tools/"
   done
-  for gen in sim/rx/tools/gen_requests.py sim/bench/gen_r6_r20.py; do
+  # F4 copies the RX CTLE deck produced by the first generator.
+  for gen in sim/rx/tools/gen_requests.py sim/bench/gen_r6_r20.py sim/bench/gen_f4.py; do
     (cd "$scratch" && python3 -I "$gen") \
       || { echo "::error file=$gen::fresh axis 5 (sim decks): generator failed (run it from the repo root for the traceback)"; rc=1; }
   done
   committed=$(git ls-files -- ':(glob)sim/rx/*.sp' ':(glob)sim/rx/*.request.json' \
                           ':(glob)sim/bench/r6_*.sp' ':(glob)sim/bench/r6_*.request.json' \
-                          ':(glob)sim/bench/r20_*.sp' ':(glob)sim/bench/r20_*.request.json' | sort)
+                          ':(glob)sim/bench/r20_*.sp' ':(glob)sim/bench/r20_*.request.json' \
+                          ':(glob)sim/bench/f4_*.sp' ':(glob)sim/bench/f4_*.request.json' | sort)
   generated=$(cd "$scratch" && shopt -s nullglob && for f in sim/rx/*.sp sim/rx/*.request.json \
       sim/bench/r6_*.sp sim/bench/r6_*.request.json \
-      sim/bench/r20_*.sp sim/bench/r20_*.request.json; do echo "$f"; done | sort)
+      sim/bench/r20_*.sp sim/bench/r20_*.request.json \
+      sim/bench/f4_*.sp sim/bench/f4_*.request.json; do echo "$f"; done | sort)
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     echo "::error file=$f::fresh axis 5 (sim decks): generator emitted nothing for committed $f"
@@ -950,6 +956,7 @@ case "${1:-all}" in
   links) check_links README.md spec/README.md ;;
   decisions) check_decisions ;;
   fresh) check_fresh ;;
+  sim-decks) fresh_sim_decks ;;
   harness) check_harness ;;
   signoff) check_signoff ;;
   all)
@@ -961,5 +968,5 @@ case "${1:-all}" in
     check_harness || rc=1
     check_signoff || rc=1
     exit $rc ;;
-  *) echo "usage: $0 [json|links|decisions|fresh|harness|signoff|all|--regen]" >&2; exit 2 ;;
+  *) echo "usage: $0 [json|links|decisions|fresh|sim-decks|harness|signoff|all|--regen]" >&2; exit 2 ;;
 esac
