@@ -220,7 +220,7 @@
         "role": "hygiene",
         "path": "sim/bench/gen_f4.py",
         "passed": true,
-        "content_hash": "sha256:f4290c0cfd0d7a812e957779fc9f01b8838eff5643ca421658d0defe0c17d188"
+        "content_hash": "sha256:9a06060821e2900b823ac7c1deb35168fc1f3f37c33c9e44708816a85dfc857a"
       },
       {
         "check": "present",
