@@ -181,7 +181,11 @@ attempt launched all four members (shared-budget refusals, `batch_no_capacity`),
 the combined response on its own. `20261226-122000-43fbdc0-f4-ffe-ctle-composed` is written by
 `sim/bench/compose_f4.py` from those two records, after each passes the renderer's checks on its own: the same
 R5 and R10 grades and the combined TX FFE -> CH-A -> CTLE response over the 32 setting pairs per corner. It
-holds only `grade.json` and `record.md`; the reports stay in their records, which `sources` names.
+holds `grade.json` and `record.md` and names the source records under `sources`. Before composition,
+the filenames and SHA-256 digests of the HBT, CAP and DIO libraries and their dependencies must agree
+across the returning workers of all four members and with each available staged model manifest.
+The composer publishes both files together by renaming a directory on the destination filesystem.
+If publication is interrupted before the rename, the same command can be retried.
 
 The runner checks all eight generated F4 files before submitting to the fleet. If the batch fails, the runner
 returns its exit status and retains the original reports in `members/<member>/report.json`. A member the fleet
@@ -218,7 +222,9 @@ Preserve the original member files, statuses, job IDs, errors and null report en
 The renderer publishes `grade.json` and `record.md` once per record, including the SHA-256 hashes of
 the input reports and batch envelope. Per corner, `pairs` and `excluded_pairs` account for all 32 setting
 pairs: each one is composed, or listed with the reason it is not (an unusable FFE code, a CTLE code
-without its complex samples, a non-positive composed main cursor). The grade also pins the original rendered Markdown. If only one
+without its complex samples, a non-positive composed main cursor). When both analyses ran but no pair
+was usable, the corner has `pairs: 0`, a null `best` and a reason for each pair. The coverage denominator
+is the full 27-corner grid. The grade also pins the original rendered Markdown. If only one
 output exists after an interrupted publication, rerun the same renderer command with the same inputs.
 The surviving output must agree with the recomputed content (an appended dated Erratum in
 `record.md` is allowed). The renderer creates the missing file and preserves the survivor. When

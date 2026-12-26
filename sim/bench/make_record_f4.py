@@ -467,12 +467,8 @@ def collected_reports(out):
     return reps, missing, requests, inputs, late, executed
 
 
-def main(out):
-    out = pathlib.Path(out).resolve()
-    if all(os.path.lexists(out / name) for name in ("grade.json", "record.md")):
-        raise FileExistsError(f"{out}: both outputs already exist. F4 records are append-only.")
-    reps, missing, requests, inputs, late, executed = collected_reports(out)
-    tx, ct, excluded = corner_data(reps, executed)
+def grade_corners(tx, ct):
+    """Grade R5 and R10 independently, and account for every pair where both analyses ran."""
     r10, r5, comb = {}, {}, {}
     for k in sorted(ct, key=order):
         peak, steps, reasons = r10_row(ct[k])
@@ -488,18 +484,28 @@ def main(out):
                     if not r5[cid]["codes"][code]["reasons"] and all(finite(x) for x in d["h"])}
         res = combined(valid_tx, ct[k])
         best = choose(res)
-        if best is None:
-            continue
+        winner = res.get(best, {})
         no_eq = res.get((0, 0), {})
         ctle_only = choose({kj: v for kj, v in res.items() if kj[0] == 0})
         ffe_only = choose({kj: v for kj, v in res.items() if kj[1] == 0})
         comb[cid] = dict(
-            best=list(best), isi=res[best]["isi"], cursor_v=res[best]["cursor_v"], cursors=res[best]["cursors"],
+            best=list(best) if best is not None else None, isi=winner.get("isi"),
+            cursor_v=winner.get("cursor_v"), cursors=winner.get("cursors"),
             isi_no_eq=no_eq.get("isi"), isi_ctle_only=res.get(ctle_only, {}).get("isi"),
             isi_ffe_only=res.get(ffe_only, {}).get("isi"),
             isi_grid=[[res.get((a, b), {}).get("isi") for b in range(8)] for a in CODES],
             cursor_no_eq_v=no_eq.get("cursor_v"), pairs=len(res),
             excluded_pairs=excluded_pairs(valid_tx, ct[k], res, r5[cid]["codes"]))
+    return r10, r5, comb
+
+
+def main(out):
+    out = pathlib.Path(out).resolve()
+    if all(os.path.lexists(out / name) for name in ("grade.json", "record.md")):
+        raise FileExistsError(f"{out}: both outputs already exist. F4 records are append-only.")
+    reps, missing, requests, inputs, late, executed = collected_reports(out)
+    tx, ct, excluded = corner_data(reps, executed)
+    r10, r5, comb = grade_corners(tx, ct)
     grade = {"record": out.name, "corner_set": "27-point HBT-family grid (hbt_typ/bcs/wcs x 1.08/1.2/1.32 V x -40/27/125 C)",
              "r10": r10, "r5": r5, "combined": comb, "tx_corners": sorted("/".join(map(str, k)) for k in tx),
              "ctle_corners": len(ct), "excluded_corners": excluded,
@@ -706,24 +712,27 @@ def r5_section(w, r5):
 
 
 def combined_section(w, comb):
-    ids = list(comb)
-    w(coverage_line(comb, "missing data or no usable setting pair"))
+    graded = [c for c, row in comb.items() if row["pairs"]]
+    w(coverage_line(graded, "missing data or no usable setting pair"))
     w("")
     w("| corner | pair FFE/CTLE | pairs composed (of 32) | main cursor (mV) | pre | post | ISI chosen | ISI none | ISI ctle only | ISI ffe only |")
     w("|---|---|---|---|---|---|---|---|---|---|")
-    for c in ids:
-        cb = comb[c]
+    for c, cb in comb.items():
+        if cb["best"] is None:
+            w(f"| {c} | n/a | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |")
+            continue
         cur = cb["cursors"]
         w("| %s | %d / %d | %d | %.1f | %.3f | %.3f | %.3f | %s | %s | %s |" % (
             c, cb["best"][0], cb["best"][1], cb["pairs"], cb["cursor_v"] * 1e3, max(abs(x) for x in cur[:KCUR]),
             max(abs(x) for x in cur[KCUR + 1:]), cb["isi"], fmt(cb["isi_no_eq"], "{:.3f}"),
             fmt(cb["isi_ctle_only"], "{:.3f}"), fmt(cb["isi_ffe_only"], "{:.3f}")))
     w("")
-    whole = [c for c in ids if not comb[c]["excluded_pairs"]]
-    w("Setting pairs accounted for: all 32 (4 FFE x 8 CTLE) are composed at %d of %d corners%s." % (
-        len(whole), len(ids), "" if len(whole) == len(ids) else
-        "; every other pair is listed under its corner with the reason"))
-    for c in ids:
+    whole = sum(row["pairs"] == 32 for row in comb.values())
+    w("Setting pairs accounted for: all 32 (4 FFE x 8 CTLE) are composed at %d of %d corners." % (whole, len(GRID)))
+    missing = [cid_of(k) for k in GRID if cid_of(k) not in comb]
+    if missing:
+        w("All 32 pairs are unavailable where a TX or CTLE analysis is missing: %s." % ", ".join(missing))
+    for c in comb:
         groups = {}
         for k, j, reason in comb[c]["excluded_pairs"]:
             groups.setdefault(reason, []).append((k, j))
@@ -733,15 +742,19 @@ def combined_section(w, comb):
                 c, comb[c]["pairs"], "; ".join("%s (%s)" % (reason, describe_pairs(pairs))
                                                for reason, pairs in groups.items())))
     w("")
+    if not graded:
+        w("**Not composed.** No corner has both CTLE data and a usable FFE/CTLE setting pair.")
+        w("")
+        return
     w("Cursors of the chosen pair (normalised to the main cursor), -3..+6 UI:")
     w("")
     w("| corner | -3 | -2 | -1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 |")
     w("|---|---|---|---|---|---|---|---|---|---|---|")
-    for c in ids:
+    for c in graded:
         cur = comb[c]["cursors"]
         w("| %s | %s |" % (c, " | ".join("%.3f" % cur[KCUR + i] for i in range(-3, 7))))
     w("")
-    mid = ids[len(ids) // 2]
+    mid = graded[len(graded) // 2]
     w("ISI grid of one corner (rows FFE code, columns CTLE code): %s." % mid)
     w("")
     w("| FFE \\ CTLE | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |")

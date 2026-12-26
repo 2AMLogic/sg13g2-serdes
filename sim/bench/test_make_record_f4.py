@@ -169,6 +169,7 @@ def test_one_missing_process_names_the_ungraded_corners():
     del reps[TX[2]]
     grade, text = run(reps)
     assert len(grade["r5"]) == len(grade["combined"]) == 18 and len(grade["r10"]) == 27
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 18 of 27 corners" in text
     assert "Graded corners: 18 of 27" in text and "hbt_wcs/1.080V/-40C" in text
 
 
@@ -238,7 +239,12 @@ def test_no_usable_tx_code_keeps_the_ctle_grade():
     corner = tx_report("typ")["corners"][0]
     corner["measurements"] = []
     grade, text = run({TX[0]: report([corner]), CTLE: ctle_report(10.5)})
-    assert len(grade["r5"]) == 1 and len(grade["r10"]) == 27 and not grade["combined"]
+    assert len(grade["r5"]) == 1 and len(grade["r10"]) == 27
+    row, = grade["combined"].values()
+    assert row["pairs"] == 0 and row["best"] is None and len(row["excluded_pairs"]) == 32
+    assert row["cursors"] is row["cursor_v"] is row["isi"] is None
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 0 of 27 corners" in text
+    assert "Cursors of the chosen pair" not in text
     assert "No adjacent codes have defined de-emphasis values" in text
     assert "No corner has both CTLE data and a usable FFE/CTLE setting pair" in text
 
