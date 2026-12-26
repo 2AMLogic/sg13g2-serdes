@@ -54,11 +54,9 @@ fi
 rc=0
 for req in "${REQS[@]}"; do
   echo "run_sizing.sh: klt sim ${req}.request.json"
-  ( cd "${request_dir}" && klt sim --backend batch --format json --wait-for-capacity 900 \
-      --report-out "${OUT}/${req}.report.json" "${req}.request.json" \
-      >/dev/null 2>"${OUT}/${req}.stderr.txt" )
+  run_sim_request "${request_dir}" "${OUT}" "${req}" \
+    klt sim --backend batch --format json --wait-for-capacity 900
   r=$?
-  echo "${req} exit=${r}" | tee -a "${OUT}/exit-codes.txt"
   [[ ${r} -eq 0 ]] || rc=1
 done
 python3 -I "${HERE}/tools/${RECORD}" "${OUT}" || rc=1
