@@ -11,13 +11,13 @@ device terminal, and no capacitance, parasitic or 5 GHz claim is made (#94).
 
 usage: gen_tx_core.py <netlist> <out-dir> [--klt PATH]   (needs PDK/PDK_ROOT env)
 """
-import json, math, os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 import klayout.db as db
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from layout_common import (write_tie_block, parse_subckts, call_nodes, gen_part, um, scrub_host_paths, composed_pin, bbox_um,
-                           bbox_origin, default_tie_blocks, compose_routed_cell, routed_cell_summary,
-                           hbt_terminal_bridges, parse, gen_params, klt_on_path, snap_up_to_drawing_grid, Plan, P)
+from layout_common import (gen_part, scrub_host_paths, composed_pin, bbox_um,
+                           default_tie_blocks, compose_routed_cell, routed_cell_summary,
+                           parse, gen_params, klt_on_path, snap_up_to_drawing_grid, Plan, P)
 
 CELLS = ["bias", "ffe_en", "mux2to1_cml", "predriver", "driver_ffe", "tx_lvl_cml2cmos"]
 GAP, ROW_W, PIN = 4.0, 120.0, 0.5
