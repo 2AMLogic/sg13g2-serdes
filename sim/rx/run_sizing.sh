@@ -25,7 +25,7 @@ command -v klt >/dev/null 2>&1 || { echo "run_sizing.sh: klt not on PATH" >&2; e
 # record id suffixed -mos), issue #241. `r9`: the r9_sdd11 bench (27 PVT points
 # x 3 resistor rows, record id suffixed -r9-sdd11), issue #243. `offset`: the
 # latch input-offset population `latch_offset` (4 corners x 32 mismatch draws,
-# two threshold searches per draw), its negative and known-answer controls and
+# two threshold searches per draw), its nominal, known-answer and reversed-order controls and
 # the HBT mismatch independence probe (record id suffixed -latch-offset), issue
 # #457. No argument: the five HBT grids.
 SET="${1:-hbt}"
@@ -37,7 +37,7 @@ case "${SET}" in
     RECORD=make_record.py ;;
   mos) REQS=(lvl_cml2cmos); SUFFIX="-mos"; RECORD=make_record_mos.py ;;
   r9) REQS=(r9_sdd11); SUFFIX="-r9-sdd11"; RECORD=make_record_r9.py ;;
-  offset) REQS=(latch_offset latch_offset_nom latch_offset_ka hbt_mismatch_indep); SUFFIX="-latch-offset"; RECORD=make_record_offset.py ;;
+  offset) REQS=(latch_offset latch_offset_nom latch_offset_ka latch_offset_rev latch_offset_nom_rev hbt_mismatch_indep); SUFFIX="-latch-offset"; RECORD=make_record_offset.py ;;
   *) echo "run_sizing.sh: unknown set '${SET}' (hbt|vce|mos|r9|offset)" >&2; exit 2 ;;
 esac
 
