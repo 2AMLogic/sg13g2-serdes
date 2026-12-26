@@ -32,7 +32,9 @@ CTLE = mr.MEMBERS[3]
 def load(source, wanted):
     """Check the whole source record, then select the members it contributes."""
     batch_digest, members = mr.collected_reports(source)
+    actual = mr.input_hashes(batch_digest, members)
     grade = source / "grade.json"
+    markdown = source / "record.md"
     if os.path.lexists(grade):
         try:
             published = json.loads(grade.read_bytes())
@@ -41,11 +43,13 @@ def load(source, wanted):
         pins = published.get("input_sha256") if isinstance(published, dict) else None
         if not isinstance(pins, dict):
             raise ValueError(f"{grade}: missing input_sha256 map")
-        actual = mr.input_hashes(batch_digest, members)
         changed = actual.keys() ^ pins.keys()
         changed.update(path for path in actual.keys() & pins.keys() if actual[path] != pins[path])
         if changed:
             raise ValueError(f"{grade}: input_sha256 disagrees with the collected inputs: {', '.join(sorted(changed))}")
+    elif os.path.lexists(markdown):
+        _, text = mr.build_record(source, members, actual)
+        mr.verify_existing(markdown, text)
 
     selected = {name: members[name] for name in wanted}
     if any(m.report is None for m in selected.values()):

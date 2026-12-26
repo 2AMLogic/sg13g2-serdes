@@ -150,6 +150,41 @@ def test_changed_published_inputs_are_refused_on_either_source():
         assert len(grade["combined"]) == 27
 
 
+def test_markdown_only_sources_must_match_before_composition():
+    reps = fleet_reports()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        tx, ctle, out = root / "tx", root / "ctle", root / "composed"
+        tx_grade = record(tx, {m: reps[m] for m in t.TX})
+        ctle_grade = record(ctle, {t.CTLE: reps[t.CTLE]})
+        for source, member, metric in ((tx, t.TX[0], "ffe0_ss_hi_v"), (ctle, t.CTLE, "ctle_c7_g5g_db")):
+            (source / "grade.json").unlink()
+            md = source / "record.md"
+            rendered = md.read_bytes()
+            report = source / (member + ".report.json")
+            original = report.read_bytes()
+            changed = json.loads(original)
+            next(m for m in changed["corners"][0]["measurements"] if m["name"] == metric)["value"] -= 0.2
+            report.write_text(json.dumps(changed))
+            try:
+                cf.main(tx, ctle, out)
+            except ValueError as exc:
+                assert f"{md} disagrees with the current inputs" in str(exc), str(exc)
+            else:
+                raise AssertionError(f"Published despite the conflicting {md}")
+            assert not out.exists() and md.read_bytes() == rendered
+            assert not (source / "grade.json").exists()
+            report.write_bytes(original)
+
+        md = ctle / "record.md"
+        annotated = md.read_bytes() + b"\n## Erratum (2026-12-26): corrected tool pin.\n"
+        md.write_bytes(annotated)
+        grade, _ = cf.main(tx, ctle, out)
+        assert grade["r5"] == tx_grade["r5"] and grade["r10"] == ctle_grade["r10"]
+        assert md.read_bytes() == annotated
+        assert all(not (source / "grade.json").exists() for source in (tx, ctle))
+
+
 def test_selected_members_keep_their_own_late_reports_and_pins():
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)

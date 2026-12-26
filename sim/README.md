@@ -185,9 +185,11 @@ holds `grade.json` and `record.md` and names the source records under `sources`.
 the filenames and SHA-256 digests of the HBT, CAP and DIO libraries and their dependencies must agree
 across the returning workers of all four members and with each available staged model manifest.
 If a source has a published `grade.json`, its `input_sha256` map must match the paths and bytes
-the renderer collected for that source. The composed grade pins both batch envelopes and only the
-report and request snapshot used for each member. A late report's job IDs and status come from
-that member's source. The composer publishes both files together with an exclusive directory rename.
+the renderer collected for that source. If only `record.md` survives, the composer checks it against
+a fresh rendering of the source, allowing an appended dated Erratum. The composed grade pins both
+batch envelopes and only the report and request snapshot used for each member. A late report's job IDs
+and status come from that member's source.
+The composer publishes both files together with an exclusive directory rename.
 A competing writer that reserves the destination keeps it, even while the directory is empty.
 If publication is interrupted before the rename, the same command can be retried.
 
