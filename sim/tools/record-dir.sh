@@ -47,6 +47,8 @@ run_sim_request() { # run_sim_request <request-dir> <record-dir> <request-stem> 
   # fails the request set stays the runner's decision.
   local request_dir="$1" record_dir="$2" stem="$3" status
   shift 3
+  # Keep a relative reservation anchored to the caller when the simulator changes directory.
+  [[ "$record_dir" = /* ]] || record_dir="${PWD%/}/$record_dir"
   ( cd "${request_dir}" && "$@" --report-out "${record_dir}/${stem}.report.json" "${stem}.request.json" \
       >/dev/null 2>"${record_dir}/${stem}.stderr.txt" )
   status=$?

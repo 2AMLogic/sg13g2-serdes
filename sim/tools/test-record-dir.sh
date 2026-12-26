@@ -23,7 +23,8 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 FIXED_TS=20380119-031408
-TMP="$(mktemp -d)" || exit 1
+# Brackets in the fixture path exercise literal working-directory comparisons.
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/test-record-dir[1].XXXXXXXX")" || exit 1
 trap 'rm -rf "$TMP"' EXIT
 fail() {
   echo "test-record-dir: FAIL: $*" >&2
@@ -91,7 +92,7 @@ tree_hash() { ( cd "$1" && find . -type f -print0 | sort -z | xargs -0r sha256su
 
 check_runner() { # check_runner <name> <script> [set-arg] [id-suffix] [sim-calls-per-launch] [staged]
   local name="$1" script="$2" arg="${3:-}" suffix="${4:-}" sims="${5:-}" staged="${6:-}"
-  local dir rec out err h0 nerr bad e pa pb sa sb where expected
+  local dir rec out err h0 nerr bad e pa pb sa sb where observed expected
   local cmd=(bash "$TMP/repo/$script")
   [ -n "$arg" ] && cmd+=("$arg")
   dir="$TMP/repo/$(dirname "$script")/records"
@@ -126,8 +127,8 @@ check_runner() { # check_runner <name> <script> [set-arg] [id-suffix] [sim-calls
 
   # capture: every request ran from $where, and the exit log holds one line
   # per submitted request, in order
-  bad="$(sim_cwds | sort -u | grep -vx -- "${where}" || true)"
-  [ -z "$bad" ] || fail "$name: klt sim ran from ${bad}, expected ${where}"
+  observed="$(sim_cwds | sort -u)"
+  [ "$observed" = "$where" ] || fail "$name: klt sim ran from ${observed}, expected ${where}"
   expected="$(sim_requests | sed 's/\.request\.json$//' | sed 's/$/ exit=1/')"
   [ "$(cat "${rec}/exit-codes.txt")" = "${expected}" ] \
     || fail "$name: exit log is not one 'exit=1' line per submitted request: $(tr '\n' ';' < "${rec}/exit-codes.txt")"
@@ -189,10 +190,9 @@ check_runner tx-vce    sim/tx/run_sizing.sh   vce     "-vce"            8
 # --- run_sim_request: the per-request capture behind those loops, called directly
 # The runners' renderers fail on a missing report, so the exit status of a
 # runner cannot show whether the simulator's own status came back; this can.
-# shellcheck disable=SC2034 # consumed by the sourced record-dir.sh
-REPO_DIR="$REPO"
+REPO_DIR="$TMP/repo"
 # shellcheck source=record-dir.sh
-. "$REPO/sim/tools/record-dir.sh"
+. "$REPO_DIR/sim/tools/record-dir.sh"
 # stand-in simulator: writes its argv and directory to --report-out, talks on
 # both streams, exits as told
 cat > "$TMP/bin/fake-sim" <<'EOF'
@@ -207,18 +207,22 @@ echo "fake-sim stderr" >&2
 exit "${FAKE_SIM_EXIT:-0}"
 EOF
 chmod +x "$TMP/bin/fake-sim"
-mkdir -p "$TMP/fnrec"
+cd "$TMP/repo" || exit 1
+rec="$(reserve_sim_record_dir 'test records')" || fail "could not reserve a relative record directory"
+# A matching path under the request directory would silently accept misplaced evidence.
+mkdir -p "sim/rx/$rec" || exit 1
 for st in 0 1 3 7; do
   r=0
-  line="$(FAKE_SIM_EXIT="$st" run_sim_request "$TMP/repo/sim/rx" "$TMP/fnrec" ctle_ac fake-sim --backend batch)" || r=$?
+  line="$(FAKE_SIM_EXIT="$st" run_sim_request sim/rx "$rec" ctle_ac fake-sim --backend batch)" || r=$?
   [ "${r}" -eq "${st}" ] || fail "run_sim_request: returned ${r} for a simulator exit ${st}"
   [ "${line}" = "ctle_ac exit=${st}" ] \
     || fail "run_sim_request: printed '${line}', expected only 'ctle_ac exit=${st}'"
 done
-[ "$(cat "$TMP/fnrec/exit-codes.txt")" = $'ctle_ac exit=0\nctle_ac exit=1\nctle_ac exit=3\nctle_ac exit=7' ] \
-  || fail "run_sim_request: exit log is not one appended line per run: $(tr '\n' ';' < "$TMP/fnrec/exit-codes.txt")"
-[ "$(cat "$TMP/fnrec/ctle_ac.stderr.txt")" = "fake-sim stderr" ] || fail "run_sim_request: simulator stderr not kept"
-[ "$(cat "$TMP/fnrec/ctle_ac.report.json")" = "{\"argv\":\"--backend batch --report-out $TMP/fnrec/ctle_ac.report.json ctle_ac.request.json\",\"cwd\":\"$TMP/repo/sim/rx\"}" ] \
-  || fail "run_sim_request: not run from the request directory with --report-out and the request last: $(cat "$TMP/fnrec/ctle_ac.report.json")"
+rmdir "sim/rx/$rec" || fail "run_sim_request: evidence written under the request directory"
+[ "$(cat "$rec/exit-codes.txt")" = $'ctle_ac exit=0\nctle_ac exit=1\nctle_ac exit=3\nctle_ac exit=7' ] \
+  || fail "run_sim_request: exit log is not one appended line per run: $(tr '\n' ';' < "$rec/exit-codes.txt")"
+[ "$(cat "$rec/ctle_ac.stderr.txt")" = "fake-sim stderr" ] || fail "run_sim_request: simulator stderr not kept"
+[ "$(cat "$rec/ctle_ac.report.json")" = "{\"argv\":\"--backend batch --report-out $PWD/$rec/ctle_ac.report.json ctle_ac.request.json\",\"cwd\":\"$PWD/sim/rx\"}" ] \
+  || fail "run_sim_request: not run from the request directory with --report-out and the request last: $(cat "$rec/ctle_ac.report.json")"
 echo "test-record-dir: PASS: run_sim_request (runs from the request directory, files report, stderr and exit line, returns the simulator's status)"
 echo "test-record-dir: all runners hold the reservation contract"
