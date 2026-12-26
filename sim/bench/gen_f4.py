@@ -179,7 +179,8 @@ def ctle_request():
         {"lib": HBT_LIB, "section": hbt}, {"lib": CAP_LIB, "section": cap}, {"lib": DIO_LIB, "section": dio}]}
         for hbt, cap, dio in PROCESS_SECTIONS],
         "supply_v": {"vdd": SUPPLY_V}, "temperature_c": TEMPERATURE_C}
-    # 10 MHz steps from 10 MHz to 15 GHz, so every CTLE_FREQS_HZ point is a sweep point.
+    # 1500 intervals between the endpoints (9.99333 MHz each). ngspice interpolates
+    # .meas FIND ... AT for requested frequencies between sweep points.
     return ngspice_request("f4_ctle_ac.sp", HBT_LIB, corners,
                            {"kind": "ac", "args": "lin 1501 1e7 1.5e10"}, ctle_meas(), 120)
 

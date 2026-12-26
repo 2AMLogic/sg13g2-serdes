@@ -8,6 +8,7 @@ directory: the record it writes is append-only evidence, so every conclusion in 
 follow from the data, including when only some of the four requests return.
 """
 import json
+import math
 import pathlib
 import sys
 import tempfile
@@ -21,17 +22,25 @@ CTLE = mr.MEMBERS[3]
 
 
 def meas(d):
-    return [{"name": k, "value": v} for k, v in d.items()]
+    return [{"name": k, "value": v, "status": "pass"} for k, v in d.items()]
 
 
 def report(corners):
-    return {"status": "pass", "passed": len(corners), "corner_count": len(corners), "errored": 0,
+    errors = sum(c["status"] == "error" for c in corners)
+    return {"status": "error" if errors else "pass", "passed": len(corners) - errors,
+            "corner_count": len(corners), "errored": errors,
             "environment": {"netlist_sha256": "0" * 64}, "corners": corners,
             "provenance": {"klt_version": "9.9.9", "klt_git_commit": "abc"}}
 
 
 def grid(proc):
     return ["%s/%.3fV/%dC" % (proc, v, t) for v in mr.gen_f4.SUPPLY_V for t in mr.gen_f4.TEMPERATURE_C]
+
+
+def passing_corner(cid, values):
+    p, v, t = cid.split("/")
+    return {"corner_id": cid, "process": p, "supply_v": {"vdd": float(v[:-1])}, "temperature_c": int(t[:-1]),
+            "status": "pass", "engine_exit_code": 0, "diagnostics": [], "measurements": meas(values)}
 
 
 def tx_report(proc):
@@ -43,7 +52,7 @@ def tx_report(proc):
         for j in range(mr.NS):
             u = j // mr.M                                       # UI index: -1..+5
             d["ffe%d_h%03d" % (k, j)] = -swing + (0.4 if u == 1 else -0.02 * k if u == 2 else 0.0)
-    return report([{"corner_id": c, "status": "pass", "measurements": meas(d)} for c in grid(proc)])
+    return report([passing_corner(c, d) for c in grid(proc)])
 
 
 def ctle_report(c7_db):
@@ -54,14 +63,21 @@ def ctle_report(c7_db):
             d["ctle_c%d_g%s_db" % (k, tag)] = c7_db * k / 7.0 if f == 5e9 else 0.0
             d["ctle_c%d_re%s_v" % (k, tag)] = 1.0
             d["ctle_c%d_im%s_v" % (k, tag)] = 0.0
-    return report([{"corner_id": c, "status": "pass", "measurements": meas(d)}
-                   for p in mr.PROC.values() for c in grid(p)])
+    return report([passing_corner(c, d) for p in mr.PROC.values() for c in grid(p)])
+
+
+def envelope(reports):
+    return {"requests": [
+        {"request": name + ".request.json", "status": reports[name]["status"] if name in reports else "error",
+         "report": name + ".report.json" if name in reports else None}
+        for name in mr.MEMBERS]}
 
 
 def run(reports):
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "20000101-000000-test-f4-ffe-ctle"
         out.mkdir()
+        (out / "batch-set.json").write_text(json.dumps(envelope(reports)))
         for name, rep in reports.items():
             (out / (name + ".report.json")).write_text(json.dumps(rep))
         grade, text = mr.main(out)
@@ -152,7 +168,7 @@ def test_non_switching_code_keeps_other_results():
         if m["name"].startswith("ffe3_") and m["name"] != "ffe3_vbn_v":
             m["value"] = 0.0
     grade, text = run(reps)
-    cid = mr.cid_of(("hbt_typ",) + mr.key(corner["corner_id"])[1:])
+    cid = "hbt_" + corner["corner_id"]
     row = grade["r5"][cid]
     assert row["codes"][2]["D"] is not None
     assert row["codes"][3]["D"] is row["codes"][3]["r"] is row["codes"][3]["D_pulse"] is None
@@ -171,7 +187,7 @@ def test_post_cursor_exceeding_main_excludes_code_and_baselines():
         if m["name"].startswith("ffe0_h") and 2 * mr.M <= int(m["name"][-3:]) < 3 * mr.M:
             m["value"] = -0.8
     grade, text = run(reps)
-    cid = mr.cid_of(("hbt_typ",) + mr.key(corner["corner_id"])[1:])
+    cid = "hbt_" + corner["corner_id"]
     code = grade["r5"][cid]["codes"][0]
     assert code["D"] is not None and code["r"] > 1 and code["D_pulse"] is None
     assert "code 0: post-cursor magnitude meets or exceeds the main cursor" in text
@@ -182,7 +198,7 @@ def test_post_cursor_exceeding_main_excludes_code_and_baselines():
 
 
 def test_no_usable_tx_code_keeps_the_ctle_grade():
-    corner = tx_report("hbt_typ")["corners"][0]
+    corner = tx_report("typ")["corners"][0]
     corner["measurements"] = []
     grade, text = run({TX[0]: report([corner]), CTLE: ctle_report(10.5)})
     assert len(grade["r5"]) == 1 and len(grade["r10"]) == 27 and not grade["combined"]
@@ -190,10 +206,149 @@ def test_no_usable_tx_code_keeps_the_ctle_grade():
     assert "No corner has both CTLE data and a usable FFE/CTLE setting pair" in text
 
 
+def test_signed_two_tap_response_and_neutral_setting():
+    main = 0.18
+    post = [0.06, -0.02, -0.04, -0.065]
+    values = {}
+    for k, tap in enumerate(post):
+        prefix = f"ffe{k}_"
+        steady, transition = main + tap, main - tap
+        values.update({prefix + "ss_hi_v": steady, prefix + "ss_lo_v": -steady,
+                       prefix + "tr_hi_v": transition, prefix + "tr_lo_v": -transition})
+        for j in range(mr.NS):
+            # A single +1 bit amid -1s changes two consecutive output samples.
+            h = {1: main, 2: tap}.get(j // mr.M, 0.0)
+            values[prefix + f"h{j:03d}"] = -steady + 2 * h
+    c = passing_corner("typ/1.200V/27C", values)
+    grade, text = run({TX[0]: report([c])})
+    row = grade["r5"]["hbt_typ/1.200V/27C"]
+    for code, tap in zip(row["codes"], post):
+        expected = 20 * math.log10((main - tap) / (main + tap))
+        assert math.isclose(code["D"], expected) and math.isclose(code["D_pulse"], expected)
+        assert math.isclose(code["post_over_main"], tap / main) and math.isclose(code["r"], abs(tap / main))
+    assert row["reasons"] == ["code 0 -6.02 dB outside ±0.5 dB"]
+    assert "R5 verdict: **0 of 1 graded corners**" in text
+
+
+def fail_measurement(c, name):
+    c["status"] = "error"
+    c["diagnostics"].append({"severity": "error", "code": "measurement", "message": f"{name} out of interval"})
+    m = next(m for m in c["measurements"] if m["name"] == name)
+    m["status"] = "error"
+    # Leave a finite value to verify that only passing measurements are consumed.
+
+
+def test_bias_and_phase_errors_preserve_independent_grades():
+    tx, ct = tx_report("typ")["corners"][0], ctle_report(10.5)["corners"][0]
+    cid = ct["corner_id"]
+    inputs = {TX[0]: report([tx]), CTLE: report([ct])}
+    baseline, _ = run(inputs)
+    fail_measurement(tx, "ffe3_vbn_v")
+    fail_measurement(ct, "ctle_c4_im15g_v")
+    grade, text = run({TX[0]: report([tx]), CTLE: report([ct])})
+    assert grade["r5"] == baseline["r5"] and grade["r10"] == baseline["r10"]
+    for row, original in zip(grade["combined"][cid]["isi_grid"], baseline["combined"][cid]["isi_grid"]):
+        assert row == original[:4] + [None] + original[5:]
+    assert "ffe3_vbn_v out of interval" in text and "ctle_c4_im15g_v out of interval" in text
+    assert "status **error**" in text and "simulated small-signal complex response" in text
+
+
+def test_gain_and_waveform_errors_are_confined_to_their_consumers():
+    tx, ct = tx_report("typ")["corners"][0], ctle_report(10.5)["corners"][0]
+    fail_measurement(tx, "ffe1_h191")  # outside the R5 baseline and cursor windows
+    fail_measurement(ct, "ctle_c7_g5g_db")  # not used in the complex transfer function
+    grade, text = run({TX[0]: report([tx]), CTLE: report([ct])})
+    cid = ct["corner_id"]
+    peak = grade["r10"][cid]["peaking"]
+    assert peak[6] == 9.0 and peak[7] is None and grade["r10"][cid]["steps"][-1] is None
+    assert not grade["r10"][cid]["complete"] and grade["r5"][cid]["complete"]
+    assert "R10 has no fully graded corner." in text
+    assert "c7: missing peaking gain" in text and "Code-7 peaking is unavailable" in text
+    assert grade["r5"][cid]["codes"][1]["D_pulse"] is not None
+    grid = grade["combined"][cid]["isi_grid"]
+    assert grid[1] == [None] * 8 and all(x is not None for k in (0, 2, 3) for x in grid[k])
+
+
+def test_engine_errors_disqualify_even_finite_passing_measurements():
+    tx, ct = tx_report("typ")["corners"][0], ctle_report(10.5)["corners"][0]
+    tx["status"], tx["engine_exit_code"] = "error", 1
+    fail_measurement(ct, "ctle_c4_im15g_v")
+    ct["diagnostics"].append({"severity": "error", "code": "analysis_aborted", "message": "transient aborted"})
+    grade, text = run({TX[0]: report([tx]), CTLE: report([ct])})
+    assert not (grade["r5"] or grade["r10"] or grade["combined"])
+    assert len(grade["excluded_corners"]) == 2
+    assert "unusable analysis" in text and "transient aborted" in text and "ctle_c4_im15g_v out of interval" in text
+
+
+def test_relabelled_member_cannot_create_a_process_corner():
+    tx = tx_report("typ")["corners"][0]
+    reps = {m: report([tx]) for m in TX}
+    reps[CTLE] = ctle_report(10.5)
+    # Even a matching ID cannot override a contradictory process field.
+    reps[TX[2]] = report([dict(tx, corner_id=tx["corner_id"].replace("typ", "wcs"))])
+    grade, text = run(reps)
+    assert list(grade["r5"]) == list(grade["combined"]) == ["hbt_" + tx["corner_id"]]
+    assert len(grade["r10"]) == 27 and len(grade["excluded_corners"]) == 2
+    assert TX[1] + ": reported typ/" in text and TX[2] + ": reported wcs/" in text
+
+
+def test_incomplete_collection_preserves_publication_for_recovery():
+    reports = {TX[0]: report(tx_report("typ")["corners"][:1]), CTLE: report(ctle_report(10.5)["corners"][:1])}
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        archived = envelope(reports)
+        original = envelope(reports)
+        for entry in original["requests"]:
+            if entry["report"] is None:
+                continue
+            name = entry["request"].removesuffix(".request.json")
+            src = out / "members" / name / "report.json"
+            src.parent.mkdir(parents=True)
+            src.write_text(json.dumps(reports[name]))
+            entry["report"] = str(src)
+        batch = out / "batch-set.json"
+        # The TX copy succeeded before collection of the CTLE report was interrupted.
+        (out / (TX[0] + ".report.json")).write_text(json.dumps(reports[TX[0]]))
+        for incomplete in (original, archived):
+            batch.write_text(json.dumps(incomplete))
+            try:
+                mr.main(out)
+            except ValueError as exc:
+                assert "Incomplete report collection" in str(exc)
+            else:
+                raise AssertionError("Published with an unreconciled envelope")
+            assert not (out / "grade.json").exists() and not (out / "record.md").exists()
+        (out / (CTLE + ".report.json")).write_text(json.dumps(reports[CTLE]))
+        grade, _ = mr.main(out)
+        assert len(grade["r5"]) == len(grade["r10"]) == len(grade["combined"]) == 1
+
+
+def test_only_a_documented_empty_batch_can_publish_a_refusal():
+    archived = mr.bench / "records/20261225-213000-263e0c16-f4-ffe-ctle/batch-set.json"
+    refusal = json.loads(archived.read_text())
+    assert all(r["report"] is None for r in refusal["requests"])
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        for batch in (None, {"requests": refusal["requests"][:-1]}):
+            if batch is not None:
+                (out / "batch-set.json").write_text(json.dumps(batch))
+            try:
+                mr.main(out)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Published a refusal without a complete batch envelope")
+            assert not (out / "record.md").exists() and not (out / "grade.json").exists()
+        (out / "batch-set.json").write_bytes(archived.read_bytes())
+        _, text = mr.main(out)
+        assert "no transistor-level result" in text and "not_launched" in text
+
+
 def test_retry_refuses_to_overwrite_either_output():
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp)
         md, grade = out / "record.md", out / "grade.json"
+        (out / "batch-set.json").write_text(json.dumps(envelope({})))
         mr.main(out)
         md.write_text(md.read_text() + "\nErratum 2000-01-02: corrected tool pin.\n")
         original = {path: path.read_bytes() for path in (md, grade)}

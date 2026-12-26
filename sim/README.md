@@ -154,7 +154,8 @@ Three transistor-level benches and one behavioural composition, all simulated:
   load; one transient per process corner steps the enable codes 000/001/011/111 and samples the pad
   single-bit response at 32 points per UI over -1..+5 UI, plus the steady-state and transition instants.
 - `sim/bench/f4_ctle_ac.sp` is `sim/rx/ctle_ac.sp` byte for byte; `f4_ctle_ac_dense.request.json` measures it at
-  23 frequencies from 10 MHz to 15 GHz. The phase is `atan2(vi, vr)` of the report: ngspice 47's
+  23 frequencies from 10 MHz to 15 GHz. ngspice interpolates off-grid readings on the 1501-point
+  linear AC sweep (9.99333 MHz spacing). The phase is `atan2(vi, vr)` of the report: ngspice 47's
   `.meas ac find vp(x) at=f` returns a wrong value through `klt sim` (an RC low-pass reads -0.56 deg at
   100 MHz where the phase is -32 deg), so no `vp()` card is used.
 - `sim/bench/make_record_f4.py <record>` grades R10 (peaking per CTLE code) and R5 (de-emphasis per FFE code from
@@ -167,6 +168,15 @@ Three transistor-level benches and one behavioural composition, all simulated:
 The runner checks all eight generated F4 files before submitting to the fleet. If the batch fails, the runner
 returns its exit status and archives the reports that arrived. Report paths in `batch-set.json` resolve
 relative to the record directory. The renderer publishes `grade.json` and `record.md` once per record.
+It checks each member against the batch envelope before publication. After an interrupted copy,
+recover each returned report from `members/<member>/report.json` into `<member>.report.json`
+and set the corresponding envelope entry's `report` to that relative filename before retrying the renderer.
+An error entry with a null `report` records a request that produced no report.
+
+The record preserves ngspice diagnostics. After a completed analysis, R10 uses each code's
+0.1 and 5 GHz gains, and composition uses its complex frequency samples. R5 uses the steady-state
+and transition levels and the signed pulse cursors. The combined response also requires the full
+TX waveform. Missing measurements are shown alongside the surviving results.
 
 Both runs are the 27-point HBT-family grid, not PVT-full: no MOS device is in either deck (the TX bench drives
 `vbp0..2` from ideal sources) and the CTLE resistors are ideal, so the MOS and resistor axes are absent.
