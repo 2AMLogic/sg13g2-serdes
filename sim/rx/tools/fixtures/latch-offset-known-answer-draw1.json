@@ -1,0 +1,182 @@
+{
+  "latch_offset": {
+    "production_request_sha256": "f3fbf321ca6908829c45619b6d5871c73ce4c127e256d784449b615ac550f0f7",
+    "netlist_sha256": "32660f4cebd5bd4d0fe64ace7ba2c7131b71df7f7385db5add46d82c2ece9bd8",
+    "unit": {
+      "corner_id": "hbt_typ/1.200V/27C/mc0",
+      "status": "pass",
+      "monte_carlo": {
+        "sample_index": 0,
+        "seed": 1445447597,
+        "process_seed": 1788760995,
+        "mismatch_seed": 1853916130,
+        "seed_scope": "point",
+        "seed_mode": "sequential"
+      },
+      "measurements": [
+        {
+          "name": "latch_offset_up_v",
+          "value": 0.00263671875,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.002578125,
+            "hi": 0.0026953125,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_offset_dn_v",
+          "value": 0.0021679687499999998,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.002109375,
+            "hi": 0.0022265625,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_qcm_v",
+          "value": 0.8551029,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_ckcm_v",
+          "value": 0.8077908,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_set_v",
+          "value": -0.329808,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_vd0_v",
+          "value": -0.278008,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_input_cm_v",
+          "value": 0.9400086,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_diag_drive_error_v",
+          "value": 2.975398e-14,
+          "unit": "V",
+          "status": "pass",
+          "margin": 9.9999997024602e-07
+        }
+      ]
+    }
+  },
+  "latch_offset_ka": {
+    "production_request_sha256": "8109eeac16ee5f5981fb3eb854054b4be185a1e21e1e70f19280fd3a5557a4f0",
+    "netlist_sha256": "54ec966789c93a1973f486c2187279bd961d4e6b0e356a4ea72d4d64464a64c3",
+    "unit": {
+      "corner_id": "hbt_typ/1.200V/27C/mc0",
+      "status": "pass",
+      "monte_carlo": {
+        "sample_index": 0,
+        "seed": 1445447597,
+        "process_seed": 1788760995,
+        "mismatch_seed": 1853916130,
+        "seed_scope": "point",
+        "seed_mode": "sequential"
+      },
+      "measurements": [
+        {
+          "name": "latch_offset_up_v",
+          "value": -0.00240234375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": -0.0024609375,
+            "hi": -0.00234375,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_offset_dn_v",
+          "value": -0.00287109375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": -0.0029296875,
+            "hi": -0.0028125,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_qcm_v",
+          "value": 0.8551029,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_ckcm_v",
+          "value": 0.8077908,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_set_v",
+          "value": -0.329808,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_vd0_v",
+          "value": -0.278008,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_input_cm_v",
+          "value": 0.9400086,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_diag_drive_error_v",
+          "value": 2.58682e-14,
+          "unit": "V",
+          "status": "pass",
+          "margin": 9.999999741317999e-07
+        }
+      ]
+    }
+  }
+}

@@ -89,9 +89,14 @@ corners never reach 0.25 V). Every probe of a draw runs in that unit's one ngspi
 devices. Four PVT points: the typical corner and the three worst regeneration corners of
 `records/20261114-050716-eb34d10` (`hbt_wcs/1.200V/-40C`, `hbt_bcs/1.080V/27C`, `hbt_wcs/1.080V/-40C`), 32 draws
 each (seed 20261226, scope `point`). The controls check for a constant trip point at plain sections, a −5 mV
-shift for each paired draw with a +5 mV series source, and independent currents in four `npn13G2` at one bias. Model limit: the PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
+shift for each paired draw with a +5 mV series source, and independent currents in four `npn13G2` at one bias.
+Before either search, the population uses `Vd = 0` and the known-answer control uses `Vd = −5 mV` to
+cancel its series source. Both sample the latch fingerprint on that initial transient and check that
+the differential voltage at the latch follows the same prior-state waveform to within 1 µV.
+The searches then vary `Vd` across the full bracket with the series source in place.
+The PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
 With a qualified record, `link_bench.py r8` draws the offset of a simulated corner from N(pooled mean, pooled sigma) of both trip points, gives
-every other R8 corner the measured corner with the largest sigma, and refuses a record whose `latch_cml.spice` hash
+every other R8 corner the simulated corner with the largest sigma, and refuses a record whose `latch_cml.spice` hash
 is not the committed latch. Sampler noise stays an assumption.
 
 ## Regeneration at low supply: swing, not speed

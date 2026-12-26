@@ -201,7 +201,8 @@
         "latch_offset_dn_v",
         "latch_qcm_v",
         "latch_ckcm_v",
-        "latch_input_cm_v"
+        "latch_input_cm_v",
+        "latch_diag_drive_error_v"
       ],
       "limitations": "Latch-only mismatch: the six latch HBTs (hbt_<idx>_mismatch, a per-instance area factor agauss(1, 0.1, 1) with no Nx dependence) and its five rsil resistors (res_<idx>_mismatch) draw; the clock buffer and the quiescent code-7 CTLE common mode are at nominal devices (mm_ok=0), with the ideal-resistor CTLE common mode of latch_regen, not the physical-resistor one. Decision = sign of q at the end of the hold phase at 5 GHz with 100 ps sample phases; a +-0.3 V input writes the prior state. Search resolution 0.2 mV in a +-60 mV bracket; a draw outside the bracket is a failed draw. Sampler noise, timing offset of the clock path and hysteresis as a separate model input are not covered."
     },
@@ -238,7 +239,8 @@
       "required_measurements": [
         "latch_offset_up_v",
         "latch_offset_dn_v",
-        "latch_qcm_v"
+        "latch_qcm_v",
+        "latch_diag_drive_error_v"
       ],
       "limitations": "A control, not a result."
     },

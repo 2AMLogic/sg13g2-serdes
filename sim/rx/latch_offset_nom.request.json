@@ -38,7 +38,8 @@
   },
   "analysis": {
     "kind": "tran",
-    "args": "2p 0.495n 0 0.5p"
+    "args": "1p 0.5n 0 0.5p",
+    "linearize": true
   },
   "measurements": [
     {
@@ -82,27 +83,35 @@
     {
       "name": "latch_qcm_v",
       "unit": "V",
-      "spice": ".meas tran latch_qcm_v avg v(qcm) from=0.11n to=0.19n"
+      "expr": "mean(v(qcm)[110,190])"
     },
     {
       "name": "latch_ckcm_v",
       "unit": "V",
-      "spice": ".meas tran latch_ckcm_v avg v(ckcm) from=0.11n to=0.19n"
+      "expr": "mean(v(ckcm)[110,190])"
     },
     {
       "name": "latch_q_set_v",
       "unit": "V",
-      "spice": ".meas tran latch_q_set_v find v(q) at=0.19n"
+      "expr": "v(q)[190]"
     },
     {
       "name": "latch_q_vd0_v",
       "unit": "V",
-      "spice": ".meas tran latch_q_vd0_v find v(q) at=0.49n"
+      "expr": "v(q)[490]"
     },
     {
       "name": "latch_input_cm_v",
       "unit": "V",
-      "spice": ".meas tran latch_input_cm_v find v(dcm) at=0.3n"
+      "expr": "v(dcm)[300]"
+    },
+    {
+      "name": "latch_diag_drive_error_v",
+      "unit": "V",
+      "limits": {
+        "max": 1e-06
+      },
+      "expr": "vecmax(abs(v(din)-v(setl)))"
     }
   ],
   "options": {

@@ -684,8 +684,10 @@ def latch_offset_body(known_answer=False):
         "* a quiescent code-7 CTLE supplies the corner-specific data common mode.",
         "* Both cells are at nominal devices: their HBTs sit behind npn13G2_nom, which",
         "* sets the PDK's mm_ok=0, so under an HBT _mismatch section only the six",
-        "* latch HBTs and its five rsil resistors draw. The searched source Vd is the",
-        "* differential input v(dp)-v(dn). Vset writes the prior state (-0.3 V, then",
+        "* latch HBTs and its five rsil resistors draw.",
+        ("* v(dp)-v(dn) = Vset + Vd + Vos. For the initial diagnostics Vd cancels Vos."
+         if known_answer else "* v(dp)-v(dn) = Vset + Vd. For the initial diagnostics Vd is zero."),
+        "* Vset writes the prior state (-0.3 V, then",
         "* +0.3 V, each inside a hold phase); each event is the sign of q at the end",
         "* of the hold phase that follows its sample phase. Simulated, never measured.",
         ".subckt npn13G2_nom c b e bn params: Nx=1",
@@ -705,7 +707,9 @@ def latch_offset_body(known_answer=False):
         "Xref in_cm in_cm in_cm vdd 0 vdd kl vdd kl vdd kl op on ctle",
         "Bdcm dcm 0 V=(v(op)+v(on))/2",
         "Vset setl 0 " + OFFSET_SET_PWL,
-        "Vd ctl 0 0",
+        # The initial transient measures this die at zero effective offset.
+        # klt then alters Vd to absolute bracket values for both searches.
+        f"Vd ctl 0 {-OFFSET_KNOWN_ANSWER_V if known_answer else 0:g}",
     ] + (["Vos os 0 %g" % OFFSET_KNOWN_ANSWER_V] if known_answer else []) + [
         "Bdp dp dcm V=" + drive,
         "Bdn dn dcm V=-" + drive,
@@ -720,17 +724,19 @@ def latch_offset_body(known_answer=False):
 
 
 def latch_offset_measurements():
-    # Draw fingerprints on the corner's own analysis (Vd = 0, prior state 0):
-    # the latch output common mode moves with the draw; the clock buffer's does
-    # not (nominal devices), which is the check that the environment cells draw nothing.
+    # klt evaluates expr once on the initial transient, before altering Vd.
+    # Its linearized grid starts at zero with a 1 ps step, so indices are ps.
+    # File-scope .meas cards would also run on every bisection probe.
     return [
         _offset_search("latch_offset_up_v", OFFSET_READ_A),
         _offset_search("latch_offset_dn_v", OFFSET_READ_B),
-        {"name": "latch_qcm_v", "unit": "V", "spice": ".meas tran latch_qcm_v avg v(qcm) from=0.11n to=0.19n"},
-        {"name": "latch_ckcm_v", "unit": "V", "spice": ".meas tran latch_ckcm_v avg v(ckcm) from=0.11n to=0.19n"},
-        {"name": "latch_q_set_v", "unit": "V", "spice": ".meas tran latch_q_set_v find v(q) at=0.19n"},
-        {"name": "latch_q_vd0_v", "unit": "V", "spice": ".meas tran latch_q_vd0_v find v(q) at=0.49n"},
-        {"name": "latch_input_cm_v", "unit": "V", "spice": ".meas tran latch_input_cm_v find v(dcm) at=0.3n"},
+        {"name": "latch_qcm_v", "unit": "V", "expr": "mean(v(qcm)[110,190])"},
+        {"name": "latch_ckcm_v", "unit": "V", "expr": "mean(v(ckcm)[110,190])"},
+        {"name": "latch_q_set_v", "unit": "V", "expr": "v(q)[190]"},
+        {"name": "latch_q_vd0_v", "unit": "V", "expr": "v(q)[490]"},
+        {"name": "latch_input_cm_v", "unit": "V", "expr": "v(dcm)[300]"},
+        {"name": "latch_diag_drive_error_v", "unit": "V", "limits": {"max": 1e-6},
+         "expr": "vecmax(abs(v(din)-v(setl)))"},
     ]
 
 
@@ -741,9 +747,9 @@ def _offset_sections(hbt, mismatch):
             {"lib": RES_LIB, "section": "res_" + hbt[4:] + ("_mismatch" if mismatch else "")}]
 
 
-def latch_offset_requests():
+def latch_offset_requests(debug=False):
     """The population, its two controls and the per-device independence check."""
-    ana = {"kind": "tran", "args": "2p %s 0 %s" % (OFFSET_READ_A, OFFSET_TMAX)}
+    ana = {"kind": "tran", "args": "1p 0.5n 0 %s" % OFFSET_TMAX, "linearize": True}
     typ = OFFSET_CORNERS[:1]
 
     def req(netlist, points, n, mismatch=True):
@@ -764,14 +770,19 @@ def latch_offset_requests():
         [{"name": "hbt_indep_ic%d" % k, "unit": "A", "spice": ".meas dc hbt_indep_ic%d find i(Vc%d) at=0" % (k, k)}
          for k in range(1, 5)], 60)
     indep["monte_carlo"] = {"n": 24, "seed": OFFSET_MC_SEED, "vary": "mismatch", "seed_scope": "point"}
-    return {
+    requests = {
         "latch_offset": (latch_offset_body(),
-                         req("latch_offset.sp", OFFSET_CORNERS, OFFSET_MC_N)),
+                         req("latch_offset.sp", typ if debug else OFFSET_CORNERS, OFFSET_MC_N)),
         "latch_offset_ka": (latch_offset_body(known_answer=True),
                             req("latch_offset_ka.sp", typ, 8)),
         "latch_offset_nom": (None, req("latch_offset.sp", typ, 6, mismatch=False)),
         "hbt_mismatch_indep": (hbt_mismatch_indep_body(), indep),
     }
+    if debug:
+        for _, request in requests.values():
+            request["monte_carlo"]["n"] = 1
+            request["options"]["threads_per_worker"] = 1
+    return requests
 
 
 def hbt_mismatch_indep_body():
@@ -848,7 +859,7 @@ def main(argv):
         else:
             req = request(name + ".sp", ana, meas, units, timeouts.get(name))
         write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
-    for name, (body, req) in latch_offset_requests().items():
+    for name, (body, req) in latch_offset_requests(debug=debug).items():
         if body is None:
             write_request(out, name, req)       # latch_offset_nom runs the population deck at nominal sections
         else:

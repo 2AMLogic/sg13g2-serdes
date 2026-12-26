@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renderer regressions for #457. Only the single-draw format fixture is simulator output."""
+"""Renderer regressions for #457. The single-draw fixtures are simulator output."""
 import json
 import math
 from pathlib import Path
@@ -42,7 +42,7 @@ def offset_values(stem, cid, k):
         u, d = 0.5, 0.1
     if stem == mr.KA:
         u, d = u - 5, d - 5
-    return {mr.UP: u / 1e3, mr.DN: d / 1e3, "latch_qcm_v": 0.9 + k / 1e4,
+    return {mr.UP: u / 1e3, mr.DN: d / 1e3, "latch_qcm_v": 0.9 + k / 1e4, "latch_diag_drive_error_v": 0.0,
             "latch_ckcm_v": 0.95, "latch_q_set_v": -0.28, "latch_q_vd0_v": 0.1, "latch_input_cm_v": 0.7417}
 
 
@@ -100,13 +100,13 @@ class OffsetRecordTests(unittest.TestCase):
         self.assertEqual((self.out / "record.md").read_text().count("**HOLDS**"), 3)
 
     def test_real_klt_report_and_submitted_search_bounds(self):
-        # klt 0.10.0, ngspice 47, IHP v0.3.0. The only request edits for this
-        # format probe were corners.units[:1] and monte_carlo.n=1. No grid fit.
+        # klt 0.10.0, ngspice 47, IHP v0.3.0. One typical draw, single-threaded.
         copyfile(PROBE, self.report_path(mr.POP))
         reqpath = self.out / "inputs/latch_offset.request.json"
         req = json.loads(reqpath.read_text())
         req["corners"]["units"] = req["corners"]["units"][:1]
         req["monte_carlo"]["n"] = 1
+        req["options"]["threads_per_worker"] = 1
         save(reqpath, req)
         s = self.render()
         self.assertEqual(s["corners"][TYP]["n"], 1)
@@ -114,6 +114,40 @@ class OffsetRecordTests(unittest.TestCase):
         self.assertEqual(s["search"]["bracket_mv"], [-60, 60])
         self.assertEqual(s["search"]["tol_mv"], 0.2)
         self.assertEqual(s["corners"][TYP]["seeds"], [[0, 549638956, 1096481666]])
+
+    def test_reviewed_known_answer_draw(self):
+        # Replay of production draw 1 as a single typical unit in both decks:
+        # --debug, monte_carlo.seed_mode=sequential, seed=1445447597.
+        # Keep the other draws synthetic.
+        pair = json.loads((PROBE.parent / "latch-offset-known-answer-draw1.json").read_text())
+        for stem, probe in pair.items():
+            path = self.out / "inputs" / f"{stem}.request.json"
+            self.assertEqual(probe["production_request_sha256"], mr.sha(path))
+            deck = path.parent / json.loads(path.read_text())["netlist"]
+            self.assertEqual(probe["netlist_sha256"], mr.sha(deck))
+            rep = self.report(stem)
+            rep["corners"][0] = probe["unit"]
+            save(self.report_path(stem), rep)
+        control = self.render(True)["controls"]["known_answer"]
+        self.assertEqual(control["paired"], 8)
+        self.assertAlmostEqual(control["max_abs_error_mv"], 0.0390625)
+        self.assertEqual(control["draw_fingerprint_max_dqcm_mv"], 0.0)
+
+        # Substitute a different simulated die's fingerprint only. Even with
+        # matching seed IDs and both correct threshold shifts, the pair fails.
+        other = json.loads(PROBE.read_text())["corners"][0]
+        ka = self.report(mr.KA)
+
+        def fingerprint(unit):
+            return next(m for m in unit["measurements"] if m["name"] == "latch_qcm_v")
+
+        fingerprint(ka["corners"][0])["value"] = fingerprint(other)["value"]
+        save(self.report_path(mr.KA), ka)
+        wrong = self.render()["controls"]["known_answer"]
+        self.assertEqual(wrong["paired"], control["paired"])
+        self.assertEqual(wrong["max_abs_error_mv"], control["max_abs_error_mv"])
+        self.assertGreater(wrong["draw_fingerprint_max_dqcm_mv"], 0.05)
+        self.assertFalse(wrong["ok"])
 
     def test_missing_controls_or_population(self):
         for stem in (mr.NOM, mr.KA, mr.INDEP):
@@ -123,6 +157,45 @@ class OffsetRecordTests(unittest.TestCase):
         self.assertFalse(any(c["ok"] for c in s["controls"].values()))
         self.report_path(mr.POP).unlink()
         self.assertIn("latch_offset: no report written", self.render()["diagnostics"])
+
+    def test_missing_search_metadata_on_first_render_and_rerender(self):
+        path = self.out / "inputs/latch_offset.request.json"
+        original = path.read_bytes()
+        for case in ("missing request on first render", "missing request on rerender", "missing bracket", "missing resolution"):
+            with self.subTest(case=case):
+                if case.startswith("missing request"):
+                    path.unlink()
+                    diagnostic = path.name
+                else:
+                    req = json.loads(original)
+                    del req["measurements"][0]["search"]["hi" if case == "missing bracket" else "tol"]
+                    save(path, req)
+                    diagnostic = mr.UP
+                summary = self.render()
+                self.assertIsNone(summary["search"]["bracket_mv"])
+                self.assertIsNone(summary["search"]["tol_mv"])
+                self.assertIn(diagnostic, " ".join(summary["diagnostics"]))
+                md = (self.out / "record.md").read_text()
+                self.assertIn("Unqualified for R8.", md)
+                self.assertIn(diagnostic, md)
+                self.assertIn("n/a mV", md)
+                path.write_bytes(original)
+                self.render(True)  # the next failure must replace this verdict
+
+    def test_debug_generation_expands_to_one_typical_draw_per_request(self):
+        debug = self.out / "debug"
+        gen_requests.main(["gen_requests.py", "--debug", str(debug)])
+        for stem, total in zip(mr.STEMS, (128, 6, 8, 24)):
+            with self.subTest(stem=stem):
+                name = f"{stem}.request.json"
+                full = json.loads((self.out / "inputs" / name).read_text())
+                one = json.loads((debug / name).read_text())
+                self.assertEqual(len(mr.request_sections(full)) * full["monte_carlo"]["n"], total)
+                expected = full["corners"] if stem == mr.INDEP else {"units": full["corners"]["units"][:1]}
+                self.assertEqual(one["corners"], expected)
+                self.assertEqual(one["monte_carlo"], dict(full["monte_carlo"], n=1))
+                corner = "hbt_typ/novdd/27C" if stem == mr.INDEP else TYP
+                self.assertEqual(mr.request_sections(one), {corner: mr.request_sections(full)[corner]})
 
     def test_failed_numeric_draws_and_failed_searches(self):
         rep = self.report(mr.POP)

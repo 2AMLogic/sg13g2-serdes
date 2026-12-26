@@ -65,7 +65,7 @@ def header(row, args, fits, rec_id):
     if off is not None:
         sig = [lc.offset_corner(off, c)[1] for c in pick_corners(args, fits)]
         print(f"sampler offset : {off['monte_carlo']['n']} mismatch draws per corner of the RX latch, both trip "
-              f"points pooled, {len(off['corners'])} corners measured; sigma {min(sig):.2f}..{max(sig):.2f} mV over "
+              f"points pooled, {len(off['corners'])} corners simulated, sigma {min(sig):.2f}..{max(sig):.2f} mV over "
               f"the {len(sig)} corners run [simulated (mismatch Monte Carlo, per-draw threshold search), fitted to "
               f"{off['path']}; {off['link']['rule']}]")
 

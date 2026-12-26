@@ -13,6 +13,7 @@ from itertools import combinations
 from pathlib import Path
 from statistics import correlation, mean, stdev
 import sys
+from tempfile import TemporaryDirectory
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "sim/tools"))
@@ -96,6 +97,10 @@ class Run:
         return self.request.get("monte_carlo", {}).get("n", 0)
 
     @property
+    def tol_mv(self):
+        return self.searches[UP]["tol"] * 1e3 if self.searches else None
+
+    @property
     def ok(self):
         return bool(self.good) and not (self.errors or self.failed)
 
@@ -116,6 +121,24 @@ def request_sections(request):
 
 def finite(x):
     return type(x) in (float, int) and math.isfinite(x)
+
+
+def requested_searches(measurements):
+    searches = {m["name"]: m["search"] for m in measurements if "search" in m}
+    if set(searches) != {UP, DN}:
+        raise ValueError("request must specify both trip point searches")
+    for name, spec in searches.items():
+        if not isinstance(spec, dict):
+            raise ValueError(f"{name}: missing request search settings")
+        for key in ("lo", "hi", "tol"):
+            if not finite(spec.get(key)):
+                raise ValueError(f"{name}: missing or invalid request search {key}")
+        if spec["lo"] >= spec["hi"] or spec["tol"] <= 0:
+            raise ValueError(f"{name}: invalid request search bounds or resolution")
+        if (not isinstance(spec.get("source"), str) or not spec["source"]
+                or type(spec.get("max_iter")) is not int or spec["max_iter"] <= 0):
+            raise ValueError(f"{name}: missing or invalid search source or iteration limit")
+    return searches
 
 
 def valid_search(search, spec, value):
@@ -185,12 +208,11 @@ def load_run(out, stem, latch_sha):
         run.request = json.loads(path.read_text())
         run.request_sha = sha(path)
         run.sections = request_sections(run.request)
-        run.searches = {m["name"]: m["search"] for m in run.request["measurements"] if "search" in m}
-        if stem != INDEP and set(run.searches) != {UP, DN}:
-            raise ValueError("request must specify both trip point searches")
+        if stem != INDEP:
+            run.searches = requested_searches(run.request["measurements"])
         names = {m["name"] for m in run.request["measurements"]}
         required = ({f"hbt_indep_ic{i}" for i in range(1, 5)} if stem == INDEP else
-                    {UP, DN, "latch_qcm_v", "latch_ckcm_v", "latch_input_cm_v"})
+                    {UP, DN, "latch_qcm_v", "latch_ckcm_v", "latch_input_cm_v", "latch_diag_drive_error_v"})
         if required - names:
             raise ValueError(f"missing requested measurements: {sorted(required - names)}")
         deck = inputs / run.request["netlist"]
@@ -227,16 +249,16 @@ def corner_stats(pop, cid):
             "seeds": [[i, *seed] for (c, i), seed in sorted(pop.seeds.items()) if c == cid]}
 
 
-def negative_control(run, tol_mv):
+def negative_control(run):
     ranges = {}
     for name in (UP, DN):
         values = [v[name] * 1e3 for v in run.good.values()]
         ranges[name] = max(values) - min(values) if values else None
-    ok = run.ok and len(run.good) >= 2 and all(r <= tol_mv for r in ranges.values())
-    return {"n": len(run.good), "range_mv": ranges, "tol_mv": tol_mv, "ok": ok}
+    ok = run.ok and len(run.good) >= 2 and all(r <= run.tol_mv for r in ranges.values())
+    return {"n": len(run.good), "range_mv": ranges, "tol_mv": run.tol_mv, "ok": ok}
 
 
-def known_answer(pop, ka, vos_mv, tol_mv):
+def known_answer(pop, ka, vos_mv):
     shifts, dq, unpaired = [], [], []
     for key, v in ka.good.items():
         base = pop.good.get(key)
@@ -248,10 +270,11 @@ def known_answer(pop, ka, vos_mv, tol_mv):
         shifts.extend((v[name] - base[name]) * 1e3 for name in (UP, DN))
         dq.append(abs(v["latch_qcm_v"] - base["latch_qcm_v"]) * 1e3)
     error = max((abs(s + vos_mv) for s in shifts), default=None)
+    shift_tol_mv = 2 * pop.tol_mv if pop.tol_mv is not None else None
     ok = (ka.ok and len(dq) == len(ka.good) and len(dq) >= 2 and error is not None
-          and error <= 2 * tol_mv and max(dq) <= 0.05)
+          and shift_tol_mv is not None and error <= shift_tol_mv and max(dq) <= 0.05)
     return {"paired": len(dq), "unpaired": unpaired, "vos_mv": vos_mv, "mean_shift_mv": mean(shifts) if shifts else None,
-            "max_abs_error_mv": error, "tol_mv": 2 * tol_mv,
+            "max_abs_error_mv": error, "tol_mv": shift_tol_mv,
             "draw_fingerprint_max_dqcm_mv": max(dq, default=None), "ok": ok}
 
 
@@ -284,23 +307,23 @@ def summarize(out):
     runs = {stem: load_run(out, stem, latch_sha) for stem in STEMS}
     pop, nom, ka, indep = (runs[stem] for stem in STEMS)
     search = pop.searches.get(UP, {})
-    tol_mv = search.get("tol", 0) * 1e3
+    bracket_mv = [search[k] * 1e3 for k in ("lo", "hi")] if search else None
     for run in (pop, nom, ka):
         for spec in run.searches.values():
-            if any(spec.get(k) != search.get(k) for k in ("source", "lo", "hi", "tol")):
+            if search and any(spec[k] != search[k] for k in ("source", "lo", "hi", "tol")):
                 run.errors.append("threshold searches use different bounds or resolution")
 
     corners = {cid: corner_stats(pop, cid) for cid in pop.sections}
     for cid, c in corners.items():
         for direction in ("up_mv", "dn_mv"):
             sd = c[direction]["sigma"]
-            if sd is None or sd <= tol_mv:
+            if pop.tol_mv is not None and (sd is None or sd <= pop.tol_mv):
                 issues.append(f"{cid}: {direction} between-die sigma does not exceed search resolution")
         if c["pooled_mv"]["ci95_sigma"] is None:
             issues.append(f"{cid}: insufficient independent dies for pooled uncertainty")
 
-    controls = {"negative": negative_control(nom, tol_mv),
-                "known_answer": known_answer(pop, ka, 5.0, tol_mv),
+    controls = {"negative": negative_control(nom),
+                "known_answer": known_answer(pop, ka, 5.0),
                 "independence": independence(indep)}
     for label, control in controls.items():
         if not control["ok"]:
@@ -324,8 +347,8 @@ def summarize(out):
         "bench_netlist_sha256": pop.deck_sha, "pdk": pdk.get("release_tag"),
         "engine_version": pop.report.get("environment", {}).get("engine_version"),
         "monte_carlo": pop.request.get("monte_carlo"), "sections": pop.sections,
-        "search": {"source": search.get("source"), "bracket_mv": [search[k] * 1e3 for k in ("lo", "hi") if k in search],
-                   "tol_mv": tol_mv, "prior_state": {UP: 0, DN: 1}},
+        "search": {"source": search.get("source"), "bracket_mv": bracket_mv,
+                   "tol_mv": pop.tol_mv, "prior_state": {UP: 0, DN: 1}},
         "corners": corners, "controls": controls, "link": link,
         "runs": {stem: {"status": r.report.get("status"), "request_sha256": r.request_sha,
                         "deck_sha256": r.deck_sha, "valid": len(r.good),
@@ -407,8 +430,13 @@ def markdown(s):
 def main(argv):
     out = Path(argv[1])
     summary = summarize(out)
+    # R8 reads this file directly. Publish the verdict in one rename before
+    # writing the human-readable report, including when re-rendering failures.
+    with TemporaryDirectory(dir=out) as tmp:
+        staged = Path(tmp) / "offset-summary.json"
+        staged.write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
+        staged.replace(out / staged.name)
     (out / "record.md").write_text(markdown(summary))
-    (out / "offset-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     print("make_record_offset.py:", "qualified for R8" if summary["qualified"] else "unqualified, see record.md")
     return 0 if summary["qualified"] else 1
 

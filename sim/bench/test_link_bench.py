@@ -285,6 +285,7 @@ def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
         with patch.object(lc, "latest_offset_record", return_value=good):
             rc, out = run_bench("r8", "--quick", "--corners", CORNER)
         assert rc in (0, 3) and "sampler offset fitted to" in out and "offset-summary.json" in out, out
+        assert "2 corners simulated" in out, out
         unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
         assert "sampler noise" in unfitted and "sampler offset" not in unfitted, unfitted
         stale = _synthetic_offset_record(pathlib.Path(tmp) / "20260101-000001-abcdef0-latch-offset", latch_sha="0" * 64)

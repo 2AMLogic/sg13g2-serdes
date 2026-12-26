@@ -5,8 +5,9 @@
 * a quiescent code-7 CTLE supplies the corner-specific data common mode.
 * Both cells are at nominal devices: their HBTs sit behind npn13G2_nom, which
 * sets the PDK's mm_ok=0, so under an HBT _mismatch section only the six
-* latch HBTs and its five rsil resistors draw. The searched source Vd is the
-* differential input v(dp)-v(dn). Vset writes the prior state (-0.3 V, then
+* latch HBTs and its five rsil resistors draw.
+* v(dp)-v(dn) = Vset + Vd. For the initial diagnostics Vd is zero.
+* Vset writes the prior state (-0.3 V, then
 * +0.3 V, each inside a hold phase); each event is the sign of q at the end
 * of the hold phase that follows its sample phase. Simulated, never measured.
 .subckt npn13G2_nom c b e bn params: Nx=1

@@ -37,9 +37,11 @@
       "reason": null
     },
     "ngspice_init": {
-      "source": "none",
-      "lines": null,
-      "sha256": null
+      "source": "thread_pin",
+      "lines": [
+        "set num_threads=1"
+      ],
+      "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
     },
     "models_lib": {
       "path": null,
@@ -47,15 +49,16 @@
     },
     "models_lib_sha256": null,
     "models_lib_sha256_scope": "local",
-    "netlist_sha256": "5911340d8d47b611dd78eb75217dee4c0d14e234699f331f1f6fd0e9ce2c4865",
+    "netlist_sha256": "32660f4cebd5bd4d0fe64ace7ba2c7131b71df7f7385db5add46d82c2ece9bd8",
     "netlist_sha256_scope": "staged",
     "netlist_closure": [
       {
         "path": null,
         "scope": "external",
-        "sha256": "5911340d8d47b611dd78eb75217dee4c0d14e234699f331f1f6fd0e9ce2c4865"
+        "sha256": "32660f4cebd5bd4d0fe64ace7ba2c7131b71df7f7385db5add46d82c2ece9bd8"
       }
     ],
+    "threads_per_worker": 1,
     "max_workers": 1,
     "netlist_identity": "sha256:aa313e0400592bfbe1f758687f4d2a9f737c883891dc15b7653e9fa6b1a9187b",
     "osdi_preload": [
@@ -129,12 +132,13 @@
   },
   "coverage": {
     "corners_simulated": 1,
-    "measurements_declared": 7,
-    "measurements_with_limits": 0,
+    "measurements_declared": 8,
+    "measurements_with_limits": 1,
     "unrecognized_limit_keys": [],
     "schema_version": 1,
     "known": true,
     "checked": [
+      "limit:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_diag_drive_error_v\",\"max\"]",
       "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_ckcm_v\"]/observation",
       "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_input_cm_v\"]/observation",
       "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_offset_dn_v\"]/observation",
@@ -192,7 +196,7 @@
     },
     "deck": null,
     "input": {
-      "content_hash": "sha256:5911340d8d47b611dd78eb75217dee4c0d14e234699f331f1f6fd0e9ce2c4865",
+      "content_hash": "sha256:32660f4cebd5bd4d0fe64ace7ba2c7131b71df7f7385db5add46d82c2ece9bd8",
       "role": "netlist"
     }
   },
@@ -308,29 +312,29 @@
       "status": "pass",
       "worst_case": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": 0.855886,
+        "value": 0.8475783,
         "margin": null
       },
       "min": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": 0.855886
+        "value": 0.8475783
       },
       "max": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": 0.855886
+        "value": 0.8475783
       },
       "monte_carlo": {
         "n": 1,
         "errored": 0,
         "inconclusive": 0,
-        "mean": 0.855886,
+        "mean": 0.8475783,
         "stddev": null,
-        "min": 0.855886,
-        "max": 0.855886,
+        "min": 0.8475783,
+        "max": 0.8475783,
         "quantiles": {
-          "p5": 0.855886,
-          "p50": 0.855886,
-          "p95": 0.855886
+          "p5": 0.8475783,
+          "p50": 0.8475783,
+          "p95": 0.8475783
         },
         "sigma_window": null,
         "by_corner": [
@@ -339,14 +343,14 @@
             "n": 1,
             "errored": 0,
             "inconclusive": 0,
-            "mean": 0.855886,
+            "mean": 0.8475783,
             "stddev": null,
-            "min": 0.855886,
-            "max": 0.855886,
+            "min": 0.8475783,
+            "max": 0.8475783,
             "quantiles": {
-              "p5": 0.855886,
-              "p50": 0.855886,
-              "p95": 0.855886
+              "p5": 0.8475783,
+              "p50": 0.8475783,
+              "p95": 0.8475783
             },
             "sigma_window": null
           }
@@ -360,29 +364,29 @@
       "status": "pass",
       "worst_case": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": 0.811801,
+        "value": 0.8129263,
         "margin": null
       },
       "min": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": 0.811801
+        "value": 0.8129263
       },
       "max": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": 0.811801
+        "value": 0.8129263
       },
       "monte_carlo": {
         "n": 1,
         "errored": 0,
         "inconclusive": 0,
-        "mean": 0.811801,
+        "mean": 0.8129263,
         "stddev": null,
-        "min": 0.811801,
-        "max": 0.811801,
+        "min": 0.8129263,
+        "max": 0.8129263,
         "quantiles": {
-          "p5": 0.811801,
-          "p50": 0.811801,
-          "p95": 0.811801
+          "p5": 0.8129263,
+          "p50": 0.8129263,
+          "p95": 0.8129263
         },
         "sigma_window": null,
         "by_corner": [
@@ -391,14 +395,14 @@
             "n": 1,
             "errored": 0,
             "inconclusive": 0,
-            "mean": 0.811801,
+            "mean": 0.8129263,
             "stddev": null,
-            "min": 0.811801,
-            "max": 0.811801,
+            "min": 0.8129263,
+            "max": 0.8129263,
             "quantiles": {
-              "p5": 0.811801,
-              "p50": 0.811801,
-              "p95": 0.811801
+              "p5": 0.8129263,
+              "p50": 0.8129263,
+              "p95": 0.8129263
             },
             "sigma_window": null
           }
@@ -412,29 +416,29 @@
       "status": "pass",
       "worst_case": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": -0.324957,
+        "value": -0.334893,
         "margin": null
       },
       "min": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": -0.324957
+        "value": -0.334893
       },
       "max": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": -0.324957
+        "value": -0.334893
       },
       "monte_carlo": {
         "n": 1,
         "errored": 0,
         "inconclusive": 0,
-        "mean": -0.324957,
+        "mean": -0.334893,
         "stddev": null,
-        "min": -0.324957,
-        "max": -0.324957,
+        "min": -0.334893,
+        "max": -0.334893,
         "quantiles": {
-          "p5": -0.324957,
-          "p50": -0.324957,
-          "p95": -0.324957
+          "p5": -0.334893,
+          "p50": -0.334893,
+          "p95": -0.334893
         },
         "sigma_window": null,
         "by_corner": [
@@ -443,14 +447,14 @@
             "n": 1,
             "errored": 0,
             "inconclusive": 0,
-            "mean": -0.324957,
+            "mean": -0.334893,
             "stddev": null,
-            "min": -0.324957,
-            "max": -0.324957,
+            "min": -0.334893,
+            "max": -0.334893,
             "quantiles": {
-              "p5": -0.324957,
-              "p50": -0.324957,
-              "p95": -0.324957
+              "p5": -0.334893,
+              "p50": -0.334893,
+              "p95": -0.334893
             },
             "sigma_window": null
           }
@@ -464,29 +468,29 @@
       "status": "pass",
       "worst_case": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": -0.283837,
+        "value": -0.284405,
         "margin": null
       },
       "min": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": -0.283837
+        "value": -0.284405
       },
       "max": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": -0.283837
+        "value": -0.284405
       },
       "monte_carlo": {
         "n": 1,
         "errored": 0,
         "inconclusive": 0,
-        "mean": -0.283837,
+        "mean": -0.284405,
         "stddev": null,
-        "min": -0.283837,
-        "max": -0.283837,
+        "min": -0.284405,
+        "max": -0.284405,
         "quantiles": {
-          "p5": -0.283837,
-          "p50": -0.283837,
-          "p95": -0.283837
+          "p5": -0.284405,
+          "p50": -0.284405,
+          "p95": -0.284405
         },
         "sigma_window": null,
         "by_corner": [
@@ -495,14 +499,14 @@
             "n": 1,
             "errored": 0,
             "inconclusive": 0,
-            "mean": -0.283837,
+            "mean": -0.284405,
             "stddev": null,
-            "min": -0.283837,
-            "max": -0.283837,
+            "min": -0.284405,
+            "max": -0.284405,
             "quantiles": {
-              "p5": -0.283837,
-              "p50": -0.283837,
-              "p95": -0.283837
+              "p5": -0.284405,
+              "p50": -0.284405,
+              "p95": -0.284405
             },
             "sigma_window": null
           }
@@ -516,29 +520,29 @@
       "status": "pass",
       "worst_case": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": 0.940009,
+        "value": 0.9400086,
         "margin": null
       },
       "min": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": 0.940009
+        "value": 0.9400086
       },
       "max": {
         "corner_id": "hbt_typ/1.200V/27C/mc0",
-        "value": 0.940009
+        "value": 0.9400086
       },
       "monte_carlo": {
         "n": 1,
         "errored": 0,
         "inconclusive": 0,
-        "mean": 0.940009,
+        "mean": 0.9400086,
         "stddev": null,
-        "min": 0.940009,
-        "max": 0.940009,
+        "min": 0.9400086,
+        "max": 0.9400086,
         "quantiles": {
-          "p5": 0.940009,
-          "p50": 0.940009,
-          "p95": 0.940009
+          "p5": 0.9400086,
+          "p50": 0.9400086,
+          "p95": 0.9400086
         },
         "sigma_window": null,
         "by_corner": [
@@ -547,14 +551,68 @@
             "n": 1,
             "errored": 0,
             "inconclusive": 0,
-            "mean": 0.940009,
+            "mean": 0.9400086,
             "stddev": null,
-            "min": 0.940009,
-            "max": 0.940009,
+            "min": 0.9400086,
+            "max": 0.9400086,
             "quantiles": {
-              "p5": 0.940009,
-              "p50": 0.940009,
-              "p95": 0.940009
+              "p5": 0.9400086,
+              "p50": 0.9400086,
+              "p95": 0.9400086
+            },
+            "sigma_window": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "latch_diag_drive_error_v",
+      "unit": "V",
+      "limits": {
+        "max": 1e-06
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 3.269607e-14,
+        "margin": 9.9999996730393e-07
+      },
+      "min": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 3.269607e-14
+      },
+      "max": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 3.269607e-14
+      },
+      "monte_carlo": {
+        "n": 1,
+        "errored": 0,
+        "inconclusive": 0,
+        "mean": 3.269607e-14,
+        "stddev": null,
+        "min": 3.269607e-14,
+        "max": 3.269607e-14,
+        "quantiles": {
+          "p5": 3.269607e-14,
+          "p50": 3.269607e-14,
+          "p95": 3.269607e-14
+        },
+        "sigma_window": null,
+        "by_corner": [
+          {
+            "corner_id": "hbt_typ/1.200V/27C",
+            "n": 1,
+            "errored": 0,
+            "inconclusive": 0,
+            "mean": 3.269607e-14,
+            "stddev": null,
+            "min": 3.269607e-14,
+            "max": 3.269607e-14,
+            "quantiles": {
+              "p5": 3.269607e-14,
+              "p50": 3.269607e-14,
+              "p95": 3.269607e-14
             },
             "sigma_window": null
           }
@@ -571,8 +629,8 @@
       },
       "temperature_c": 27,
       "status": "pass",
-      "runtime_s": 25.813,
-      "peak_rss_bytes": 125394944,
+      "runtime_s": 14.95,
+      "peak_rss_bytes": 125181952,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -608,38 +666,45 @@
         },
         {
           "name": "latch_qcm_v",
-          "value": 0.855886,
+          "value": 0.8475783,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_ckcm_v",
-          "value": 0.811801,
+          "value": 0.8129263,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_q_set_v",
-          "value": -0.324957,
+          "value": -0.334893,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_q_vd0_v",
-          "value": -0.283837,
+          "value": -0.284405,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_input_cm_v",
-          "value": 0.940009,
+          "value": 0.9400086,
           "unit": "V",
           "status": "pass",
           "margin": null
+        },
+        {
+          "name": "latch_diag_drive_error_v",
+          "value": 3.269607e-14,
+          "unit": "V",
+          "status": "pass",
+          "margin": 9.9999996730393e-07
         }
       ],
       "diagnostics": [
