@@ -266,6 +266,21 @@ def report_job_ids(rep):
     return [worker.get("job_id") for worker in remote.get("fleet", [remote])]
 
 
+def verify_deck(member, rep):
+    """Compare the staged top-level netlist with the generator input for this member."""
+    if member == "f4_ctle_ac_dense":
+        # gen_f4 copies the RX deck verbatim. Its hash covers the .include line,
+        # not the contents of the referenced CTLE subcircuit.
+        expected = rc.sha(gen_f4.RXDECK)
+    else:
+        process = member.removeprefix("f4_ffe_pulse_")
+        deck = gen_f4.ffe_deck(gen_f4.RSCALE[process])
+        expected = hashlib.sha256(deck.encode("utf-8")).hexdigest()
+    actual = rep.get("environment", {}).get("netlist_sha256")
+    if actual != expected:
+        raise ValueError(f"{member}: netlist_sha256 {actual!r} does not match the expected deck {expected}")
+
+
 def collected_reports(out):
     """Resolve original member reports and verify any legacy flat copies."""
     batch = out / "batch-set.json"
@@ -301,6 +316,7 @@ def collected_reports(out):
                 continue
             data = copies[path]
             rep = json.loads(data)
+            verify_deck(member, rep)
             if entry is not None:
                 jobs = {job for job in report_job_ids(rep) if job}
                 if (entry["status"] != rep["status"]
@@ -327,6 +343,7 @@ def collected_reports(out):
                     raise ValueError("batch outcome does not identify this member's pending report")
                 if not jobs or not all(jobs) or not set(jobs) <= set(entry.get("job_ids") or []):
                     raise ValueError(f"job IDs {jobs} do not match the recorded request")
+                verify_deck(member, rep)
                 late[member] = f"Late report accepted (status {rep['status']}, jobs {', '.join(jobs)})"
             except (ValueError, KeyError, TypeError, AttributeError) as exc:
                 late[member] = f"Late report excluded: {exc}"

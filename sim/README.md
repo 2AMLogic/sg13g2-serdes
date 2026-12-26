@@ -173,7 +173,10 @@ even if a report subsequently arrives at the expected path. The renderer accepts
 when all its remote job IDs belong to that entry's recorded job IDs. It records the original error and
 the late report's acceptance or exclusion separately. Other members remain independently gradable.
 
-The renderer checks each returned report against the batch envelope. Older archives with flat
+Before grading a standalone or batch report, the renderer requires its `environment.netlist_sha256`
+to match the generated FFE deck for that process or the RX CTLE deck. The CTLE hash covers the
+top-level deck including the `.include` directive, not the referenced subcircuit contents.
+The renderer also checks batch reports against the batch envelope. Older archives with flat
 `<member>.report.json` paths are supported. If both a flat copy and an original member report exist,
 they must agree byte for byte before publication. If the runner stops after klt writes the batch
 envelope but before path normalization, make the non-null `report` and `expected_report` paths

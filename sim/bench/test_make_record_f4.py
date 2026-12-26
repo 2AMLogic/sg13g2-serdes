@@ -28,11 +28,12 @@ def meas(d):
     return [{"name": k, "value": v, "status": "pass"} for k, v in d.items()]
 
 
-def report(corners):
+def report(corners, member=TX[0]):
+    deck = mr.bench / ("f4_ctle_ac.sp" if member == CTLE else member + ".sp")
     errors = sum(c["status"] == "error" for c in corners)
     return {"status": "error" if errors else "pass", "passed": len(corners) - errors,
             "corner_count": len(corners), "errored": errors,
-            "environment": {"netlist_sha256": "0" * 64}, "corners": corners,
+            "environment": {"netlist_sha256": mr.rc.sha(deck)}, "corners": corners,
             "provenance": {"klt_version": "9.9.9", "klt_git_commit": "abc"}}
 
 
@@ -55,7 +56,7 @@ def tx_report(proc):
         for j in range(mr.NS):
             u = j // mr.M                                       # UI index: -1..+5
             d["ffe%d_h%03d" % (k, j)] = -swing + (0.4 if u == 1 else -0.02 * k if u == 2 else 0.0)
-    return report([passing_corner(c, d) for c in grid(proc)])
+    return report([passing_corner(c, d) for c in grid(proc)], "f4_ffe_pulse_" + proc)
 
 
 def ctle_report(c7_db):
@@ -66,7 +67,7 @@ def ctle_report(c7_db):
             d["ctle_c%d_g%s_db" % (k, tag)] = c7_db * k / 7.0 if f == 5e9 else 0.0
             d["ctle_c%d_re%s_v" % (k, tag)] = 1.0
             d["ctle_c%d_im%s_v" % (k, tag)] = 0.0
-    return report([passing_corner(c, d) for p in mr.PROC.values() for c in grid(p)])
+    return report([passing_corner(c, d) for p in mr.PROC.values() for c in grid(p)], CTLE)
 
 
 def envelope(reports):
@@ -146,7 +147,7 @@ def test_no_report_says_so_and_names_the_pinned_klt():
 
 
 def test_reports_without_a_usable_corner_are_acknowledged():
-    grade, text = run({CTLE: report([])})
+    grade, text = run({CTLE: report([], CTLE)})
     assert not (grade["r5"] or grade["r10"] or grade["combined"])
     assert "Reports were collected" in text and "no transistor-level result" not in text
 
@@ -244,11 +245,11 @@ def fail_measurement(c, name):
 def test_bias_and_phase_errors_preserve_independent_grades():
     tx, ct = tx_report("typ")["corners"][0], ctle_report(10.5)["corners"][0]
     cid = ct["corner_id"]
-    inputs = {TX[0]: report([tx]), CTLE: report([ct])}
+    inputs = {TX[0]: report([tx]), CTLE: report([ct], CTLE)}
     baseline, _ = run(inputs)
     fail_measurement(tx, "ffe3_vbn_v")
     fail_measurement(ct, "ctle_c4_im15g_v")
-    grade, text = run({TX[0]: report([tx]), CTLE: report([ct])})
+    grade, text = run({TX[0]: report([tx]), CTLE: report([ct], CTLE)})
     assert grade["r5"] == baseline["r5"] and grade["r10"] == baseline["r10"]
     for row, original in zip(grade["combined"][cid]["isi_grid"], baseline["combined"][cid]["isi_grid"]):
         assert row == original[:4] + [None] + original[5:]
@@ -260,7 +261,7 @@ def test_gain_and_waveform_errors_are_confined_to_their_consumers():
     tx, ct = tx_report("typ")["corners"][0], ctle_report(10.5)["corners"][0]
     fail_measurement(tx, "ffe1_h191")  # outside the R5 baseline and cursor windows
     fail_measurement(ct, "ctle_c7_g5g_db")  # not used in the complex transfer function
-    grade, text = run({TX[0]: report([tx]), CTLE: report([ct])})
+    grade, text = run({TX[0]: report([tx]), CTLE: report([ct], CTLE)})
     cid = ct["corner_id"]
     peak = grade["r10"][cid]["peaking"]
     assert peak[6] == 9.0 and peak[7] is None and grade["r10"][cid]["steps"][-1] is None
@@ -277,7 +278,7 @@ def test_engine_errors_disqualify_even_finite_passing_measurements():
     tx["status"], tx["engine_exit_code"] = "error", 1
     fail_measurement(ct, "ctle_c4_im15g_v")
     ct["diagnostics"].append({"severity": "error", "code": "analysis_aborted", "message": "transient aborted"})
-    grade, text = run({TX[0]: report([tx]), CTLE: report([ct])})
+    grade, text = run({TX[0]: report([tx]), CTLE: report([ct], CTLE)})
     assert not (grade["r5"] or grade["r10"] or grade["combined"])
     assert len(grade["excluded_corners"]) == 2
     assert "unusable analysis" in text and "transient aborted" in text and "ctle_c4_im15g_v out of interval" in text
@@ -285,10 +286,10 @@ def test_engine_errors_disqualify_even_finite_passing_measurements():
 
 def test_relabelled_member_cannot_create_a_process_corner():
     tx = tx_report("typ")["corners"][0]
-    reps = {m: report([tx]) for m in TX}
+    reps = {m: report([tx], m) for m in TX}
     reps[CTLE] = ctle_report(10.5)
     # Even a matching ID cannot override a contradictory process field.
-    reps[TX[2]] = report([dict(tx, corner_id=tx["corner_id"].replace("typ", "wcs"))])
+    reps[TX[2]] = report([dict(tx, corner_id=tx["corner_id"].replace("typ", "wcs"))], TX[2])
     grade, text = run(reps)
     assert list(grade["r5"]) == list(grade["combined"]) == ["hbt_" + tx["corner_id"]]
     assert len(grade["r10"]) == 27 and len(grade["excluded_corners"]) == 2
@@ -296,7 +297,7 @@ def test_relabelled_member_cannot_create_a_process_corner():
 
 
 def test_incomplete_collection_preserves_publication_for_recovery():
-    reports = {TX[0]: report(tx_report("typ")["corners"][:1]), CTLE: report(ctle_report(10.5)["corners"][:1])}
+    reports = {TX[0]: report(tx_report("typ")["corners"][:1]), CTLE: report(ctle_report(10.5)["corners"][:1], CTLE)}
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp)
         archived = envelope(reports)
@@ -365,6 +366,31 @@ def write_members(out, reports):
     return batch
 
 
+def test_standalone_report_requires_the_expected_load():
+    tx = report(tx_report("typ")["corners"][:1])
+    deck = (mr.bench / (TX[0] + ".sp")).read_bytes()
+    changed = deck.replace(b"Rload padp padn 100", b"Rload padp padn 50")
+    assert changed != deck
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        path = out / (TX[0] + ".report.json")
+        for digest in (hashlib.sha256(changed).hexdigest(), mr.rc.sha(mr.bench / (TX[1] + ".sp")), None):
+            tx["environment"] = {"netlist_sha256": digest} if digest else {}
+            path.write_text(json.dumps(tx))
+            try:
+                mr.main(out)
+            except ValueError as exc:
+                assert TX[0] in str(exc) and "netlist_sha256" in str(exc)
+            else:
+                raise AssertionError("Published R5 without verifying the TX deck")
+            assert not (out / "grade.json").exists() and not (out / "record.md").exists()
+
+        tx["environment"]["netlist_sha256"] = hashlib.sha256(deck).hexdigest()
+        path.write_text(json.dumps(tx))
+        grade, _ = mr.main(out)
+        assert len(grade["r5"]) == 1
+
+
 def test_original_member_is_authoritative_and_conflicting_copy_refuses():
     tx = report(tx_report("typ")["corners"][:1])
     with tempfile.TemporaryDirectory() as tmp:
@@ -408,20 +434,22 @@ def test_original_member_layout_needs_no_flat_copy():
         assert str(original.relative_to(out)) in text
 
 
-def test_late_report_job_identity_preserves_independent_grades():
-    for remote, accepted in (
-        ({"job_id": "late-ctle"}, True),
-        ({"fleet": [{"job_id": "late-ctle"}, {"job_id": "late-ctle-2"}]}, True),
-        ({"job_id": "another-request"}, False),
-        ({"fleet": [{"job_id": "late-ctle"}, {"job_id": "another-request"}]}, False),
-        ({"fleet": [{"job_id": "late-ctle"}, {}]}, False),
-        ({}, False),
+def test_late_report_identity_preserves_independent_grades():
+    valid_job = {"job_id": "late-ctle"}
+    for remote, deck_member, accepted in (
+        (valid_job, CTLE, True),
+        (valid_job, TX[0], False),
+        ({"fleet": [{"job_id": "late-ctle"}, {"job_id": "late-ctle-2"}]}, CTLE, True),
+        ({"job_id": "another-request"}, CTLE, False),
+        ({"fleet": [{"job_id": "late-ctle"}, {"job_id": "another-request"}]}, CTLE, False),
+        ({"fleet": [{"job_id": "late-ctle"}, {}]}, CTLE, False),
+        ({}, CTLE, False),
     ):
         with tempfile.TemporaryDirectory() as tmp:
             out = pathlib.Path(tmp)
             tx = report(tx_report("typ")["corners"][:1])
             tx["environment"]["remote"] = {"job_id": "tx-timely"}
-            ct = report(ctle_report(10.5)["corners"][:1])
+            ct = report(ctle_report(10.5)["corners"][:1], deck_member)
             ct["environment"]["remote"] = remote
             batch = write_members(out, {TX[0]: tx, CTLE: ct})
             batch["requests"][0]["job_ids"] = ["tx-timely"]
@@ -514,8 +542,8 @@ def test_retry_rejects_changed_inputs_with_either_surviving_output():
             mr.main(out)
             original = (out / survivor).read_bytes()
             (out / missing).unlink()
-            # Same measurement values, changed circuit provenance.
-            tx["environment"]["netlist_sha256"] = "2" * 64
+            # Same measurement values, changed tool provenance.
+            tx["provenance"]["klt_git_commit"] = "def"
             member_path(out, TX[0]).write_text(json.dumps(tx))
             try:
                 mr.main(out)
