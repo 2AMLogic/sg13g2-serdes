@@ -140,10 +140,19 @@ def check_production_request(run, stem):
             run.errors.append(f"{cid}: requested {run.n} draws, production requires {n}")
     for cid in sorted(run.sections.keys() - sections.keys()):
         run.errors.append(f"unexpected production corner {cid}")
-    for m in production["measurements"]:
-        name = m["name"]
-        if name in run.searches and run.searches[name]["tol"] > m["search"]["tol"]:
-            run.errors.append(f"{name}: search resolution exceeds the production limit of {m['search']['tol'] * 1e3:g} mV")
+    expected_searches = {m["name"]: m["search"] for m in production["measurements"] if "search" in m}
+    if list(run.searches) != list(expected_searches):
+        run.errors.append("missing or incorrect prior-state search order")
+    for name, submitted in run.searches.items():
+        expected = expected_searches[name]
+        if submitted["source"] != expected["source"]:
+            run.errors.append(f"{name}: each prior state requires its own test source ({expected['source']})")
+        if submitted["tol"] > expected["tol"]:
+            run.errors.append(f"{name}: search resolution exceeds the production limit of {expected['tol'] * 1e3:g} mV")
+        for field in ("analysis", "predicate"):
+            if submitted.get(field) != expected[field]:
+                run.errors.append(f"{name}: readout {field} differs from production: "
+                                  f"submitted {submitted.get(field)!r}, expected {expected[field]!r}")
 
 
 def finite(x):
@@ -151,6 +160,8 @@ def finite(x):
 
 
 def requested_searches(measurements):
+    if len({m["name"] for m in measurements}) != len(measurements):
+        raise ValueError("duplicate measurement name in threshold request")
     searches = {m["name"]: m["search"] for m in measurements if "search" in m}
     if set(searches) != {UP, DN}:
         raise ValueError("request must specify both trip point searches")
@@ -305,7 +316,7 @@ def known_answer(pop, ka, vos_mv):
         dq.append(abs(v["latch_qcm_v"] - base["latch_qcm_v"]) * 1e3)
     error = max((abs(s + vos_mv) for s in shifts), default=None)
     shift_tol_mv = 2 * pop.tol_mv if pop.tol_mv is not None else None
-    ok = (ka.ok and len(dq) == len(ka.good) and len(dq) >= 2 and error is not None
+    ok = (not pop.errors and ka.ok and len(dq) == len(ka.good) and len(dq) >= 2 and error is not None
           and shift_tol_mv is not None and error <= shift_tol_mv and max(dq) <= 0.05)
     return {"paired": len(dq), "unpaired": unpaired, "vos_mv": vos_mv, "mean_shift_mv": mean(shifts) if shifts else None,
             "max_abs_error_mv": error, "tol_mv": shift_tol_mv,
@@ -378,17 +389,10 @@ def summarize(out):
     pop, nom, ka, indep, rev, nom_rev = (runs[stem] for stem in STEMS)
     search = pop.searches.get(UP, {})
     bracket_mv = [search[k] * 1e3 for k in ("lo", "hi")] if search else None
-    for stem in (POP, NOM, KA, REV, NOM_REV):
-        run = runs[stem]
-        swapped = stem in (REV, NOM_REV)
-        expected_order = [DN, UP] if swapped else [UP, DN]
-        if list(run.searches) != expected_order:
-            run.errors.append("missing or incorrect prior-state search order")
-        for index, spec in enumerate(run.searches.values()):
-            if spec["source"] != ("Vd", "Vd2")[index]:
-                run.errors.append("each prior state requires its own test source")
-            if search and any(spec.get(k) != search.get(k) for k in ("lo", "hi", "tol", "analysis", "predicate")):
-                run.errors.append("threshold searches use different bounds, resolution or readout")
+    for run in runs.values():
+        for spec in run.searches.values():
+            if search and any(spec[k] != search[k] for k in ("lo", "hi", "tol")):
+                run.errors.append("threshold searches use different bounds or resolution")
 
     corners = {cid: corner_stats(pop, cid) for cid in pop.sections}
     for cid, c in corners.items():
@@ -424,7 +428,7 @@ def summarize(out):
                         "simulated corner with the largest pooled sigma.",
                 "default_corner": default, "mean_mv": widest["mean"], "sigma_mv": widest["sigma"]}
     return {
-        "schema": 4, "issue": 457, "label": "simulated (latch mismatch Monte Carlo)",
+        "schema": 5, "issue": 457, "label": "simulated (latch mismatch Monte Carlo)",
         "qualified": link is not None, "diagnostics": issues,
         "latch_netlist": LATCH_NETLIST, "latch_netlist_sha256": latch_sha,
         "bench_netlist_sha256": pop.deck_sha, "pdk": pdk.get("release_tag"),
@@ -465,8 +469,8 @@ def markdown(s):
         f"at {fmt(s['search']['tol_mv'])} mV resolution. The requested transient stop times are "
         f"`{readout.get(UP) or 'n/a'}` for the rising threshold and "
         f"`{readout.get(DN) or 'n/a'}` for the falling threshold. "
-        "The sign of q at the end of hold determines the decision. Every probe uses the same die. "
-        "Qualification requires matched conditioning and readout in both write orders.",
+        "Every probe uses the same die. Qualification requires matched conditioning in both write orders "
+        "and the production decision predicate, q > 0 at the 495 ps end-of-hold readout.",
         f"PDK {s['pdk']}, ngspice {s['engine_version']}. Submitted latch SHA-256 "
         f"`{s['latch_netlist_sha256']}`, population deck SHA-256 `{s['bench_netlist_sha256']}`. "
         "The submitted requests, decks and latch are archived in `inputs/`. Seeds, sections, hashes, "

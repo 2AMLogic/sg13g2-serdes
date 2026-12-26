@@ -257,7 +257,7 @@ def test_sensitivity_runs():
 def _synthetic_offset_record(path, latch_sha=None):
     """A minimal latch offset record (the shape make_record_offset.py writes) under `path`."""
     import hashlib
-    rec = {"schema": 4, "qualified": True, "diagnostics": [],
+    rec = {"schema": 5, "qualified": True, "diagnostics": [],
            "controls": {name: {"ok": True} for name in ("negative", "known_answer", "independence", "order_mismatch", "order_nominal")},
            "latch_netlist": lc.LATCH_NETLIST,
            "latch_netlist_sha256": latch_sha or hashlib.sha256((REPO / lc.LATCH_NETLIST).read_bytes()).hexdigest(),
@@ -308,7 +308,8 @@ def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
 
         missing_order = json.loads(good.read_text())["controls"]
         del missing_order["order_nominal"]
-        for invalid in ({"controls": missing_order}, {"qualified": False}, {"schema": 1}, {"schema": 2}, {"schema": 3}, {"withdrawal": {}},
+        for invalid in ({"controls": missing_order}, {"qualified": False}, {"schema": 1}, {"schema": 2}, {"schema": 3},
+                        {"schema": 4}, {"withdrawal": {}},
                         {"controls": {}}, {"link": None}, {"diagnostics": ["failed draw"]}, {"latch_netlist": "other.spice"}):
             data = dict(json.loads(good.read_text()), **invalid)
             stale.write_text(json.dumps(data))

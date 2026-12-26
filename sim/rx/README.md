@@ -90,6 +90,10 @@ zero differential drive. The prior-state write ramps to ±0.3 V at 20 ps and tap
 from 250 to 270 ps while the test voltage turns on. Both directions use the sign of q at
 495 ps, at the end of hold. HBT self-heating is enabled.
 
+For a schema 5 fit, the renderer checks each archived search's transient analysis and decision
+predicate against the corresponding checked-in production measurement. A retimed run preserves
+its submitted stop times in the diagnostic record and supplies no fit to R8.
+
 Four PVT points: the typical corner and the three worst regeneration corners of
 `records/20261114-050716-eb34d10` (`hbt_wcs/1.200V/-40C`, `hbt_bcs/1.080V/27C`, `hbt_wcs/1.080V/-40C`), 32 draws
 each (seed 20261226, scope `point`). The controls check for a constant trip point at plain sections, a −5 mV

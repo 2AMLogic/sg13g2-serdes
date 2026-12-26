@@ -431,12 +431,51 @@ class OffsetRecordTests(unittest.TestCase):
                 path.write_bytes(original_request)
                 self.report_path(stem).write_bytes(original_report)
 
+    def test_all_requests_agree_on_a_nonproduction_decision(self):
+        paths = [self.out / "inputs" / f"{stem}.request.json"
+                 for stem in (mr.POP, mr.NOM, mr.KA, mr.REV, mr.NOM_REV)]
+        originals = {path: path.read_bytes() for path in paths}
+        for field, replacement in (
+            ("analysis", {"kind": "tran", "args": "2p 0.360n 0 0.5p"}),
+            ("predicate", {"expr": "v(q) < 0", "at": "end"}),
+            ("predicate", {"expr": "v(q) > 0"}),  # missing decision point
+        ):
+            with self.subTest(field=field, replacement=replacement):
+                for path, original in originals.items():
+                    request = json.loads(original)
+                    for m in request["measurements"]:
+                        if "search" in m:
+                            m["search"][field] = replacement
+                    save(path, request)
+                summary = self.render()
+                for path in paths:
+                    stem = path.name.removesuffix(".request.json")
+                    for name in (mr.UP, mr.DN):
+                        self.assertTrue(any(f"{stem}: {name}: readout {field}" in error
+                                            for error in summary["diagnostics"]))
+                stop = "0.360n" if field == "analysis" else "0.495n"
+                self.assertEqual(summary["search"]["readout"], {mr.UP: stop, mr.DN: stop})
+                self.assertTrue(summary["controls"]["independence"]["ok"])
+                for control in ("negative", "known_answer", "order_nominal", "order_mismatch"):
+                    self.assertFalse(summary["controls"][control]["ok"])
+
+    def test_duplicate_name_cannot_hide_an_earlier_search(self):
+        path = self.out / "inputs" / f"{mr.KA}.request.json"
+        request = json.loads(path.read_bytes())
+        first = request["measurements"][0]
+        duplicate = dict(first, search=dict(first["search"], predicate={"expr": "v(q) < 0", "at": "end"}))
+        request["measurements"].insert(0, duplicate)
+        save(path, request)
+        self.assertIn(f"{mr.KA}: duplicate measurement name in threshold request", self.render()["diagnostics"])
+
     def test_method_reports_both_archived_readout_times(self):
         path = self.out / "inputs" / f"{mr.POP}.request.json"
         request = json.loads(path.read_text())
         request["measurements"][1]["search"]["analysis"]["args"] = "2p 1.095n 0 0.5p"
         save(path, request)
-        self.render()
+        summary = self.render()
+        self.assertFalse(summary["controls"]["known_answer"]["ok"])
+        self.assertTrue(summary["controls"]["negative"]["ok"])
         method = (self.out / "record.md").read_text().split("## Population")[0]
         self.assertIn("`0.495n` for the rising threshold", method)
         self.assertIn("`1.095n` for the falling threshold", method)
