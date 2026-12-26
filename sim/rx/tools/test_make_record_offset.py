@@ -24,6 +24,12 @@ def save(path, data):
     path.write_text(json.dumps(data))
 
 
+def shift_threshold(measurement, volts):
+    measurement["value"] += volts
+    for bound in ("lo", "hi"):
+        measurement["search"][bound] += volts
+
+
 def sample(cid, k, readings, searches, reverse=False):
     measurements = []
     for name, v in readings.items():
@@ -79,6 +85,20 @@ class OffsetRecordTests(unittest.TestCase):
 
     def report(self, stem):
         return json.loads(self.report_path(stem).read_text())
+
+    def shorten_run(self, stem, draws, typical_only=False):
+        """Keep the archived request and report consistent with the submitted subset."""
+        path = self.out / "inputs" / f"{stem}.request.json"
+        req = json.loads(path.read_bytes())
+        if typical_only:
+            req["corners"]["units"] = req["corners"]["units"][:1]
+        req["monte_carlo"]["n"] = draws
+        save(path, req)
+        report = self.report(stem)
+        report["environment"]["monte_carlo"] = req["monte_carlo"]
+        report["corners"] = [u for u in report["corners"] if u["monte_carlo"]["sample_index"] < draws
+                             and (not typical_only or u["corner_id"].startswith(TYP + "/"))]
+        save(self.report_path(stem), report)
 
     def render(self, qualified=False):
         # Each synthetic input mutation represents a separate submission.
@@ -268,9 +288,7 @@ class OffsetRecordTests(unittest.TestCase):
                     next(m for m in unit["measurements"] if m["name"] == "latch_qcm_v")["value"] += 0.001
                 else:
                     ms = unit["measurements"][0]
-                    ms["value"] += 0.002
-                    for bound in ("lo", "hi"):
-                        ms["search"][bound] += 0.002
+                    shift_threshold(ms, 0.002)
                 save(self.report_path(mr.KA), rep)
                 k = self.render()["controls"]["known_answer"]
                 self.assertFalse(k["ok"])
@@ -301,9 +319,7 @@ class OffsetRecordTests(unittest.TestCase):
                     if defect == "order bias":
                         for m in unit["measurements"]:
                             if "search" in m:
-                                m["value"] += 0.0003
-                                for end in ("lo", "hi"):
-                                    m["search"][end] += 0.0003
+                                shift_threshold(m, 0.0003)
                     elif defect == "same write":
                         next(m for m in unit["measurements"] if m["name"] == "latch_q_set_v")["value"] = -0.28
                     elif defect == "different die":
@@ -330,20 +346,81 @@ class OffsetRecordTests(unittest.TestCase):
                 self.assertIn("expected a negative first-write state", reason)
                 self.assertIn(f"{cid}: {reason}", (self.out / "record.md").read_text())
 
+    def test_reversed_threshold_changes_cannot_cancel_in_the_midpoint(self):
+        # A symmetric change in the two thresholds preserves their midpoint
+        # but widens the within-die component of the sigma that R8 consumes.
+        for stem, cid, control in ((mr.POP, SLOW, "order_mismatch"), (mr.NOM_REV, TYP, "order_nominal")):
+            with self.subTest(control=control):
+                path = self.report_path(stem)
+                original = path.read_bytes()
+                report = json.loads(original)
+                draw = f"{cid}/mc1"
+                unit = next(u for u in report["corners"] if u["corner_id"] == draw)
+                for m in unit["measurements"]:
+                    if "search" in m:
+                        shift_threshold(m, 0.010 if m["name"] == mr.UP else -0.010)
+                save(path, report)
+                result = self.render()["controls"][control]
+                self.assertAlmostEqual(result["max_abs_midpoint_change_mv"], 0)
+                self.assertFalse(result["ok"])
+                for direction in ("rising", "falling"):
+                    self.assertIn(f"{draw} {direction}", (self.out / "record.md").read_text())
+                path.write_bytes(original)
+
+    def test_each_direction_has_an_inclusive_resolution_limit(self):
+        original = self.report_path(mr.REV).read_bytes()
+        for name in (mr.UP, mr.DN):
+            for delta_mv in (0.2, 0.201):
+                with self.subTest(direction=name, delta_mv=delta_mv):
+                    report = json.loads(original)
+                    reading = next(m for m in report["corners"][0]["measurements"] if m["name"] == name)
+                    shift_threshold(reading, delta_mv / 1e3)
+                    save(self.report_path(mr.REV), report)
+                    result = self.render(qualified=delta_mv == 0.2)["controls"]["order_mismatch"]
+                    self.assertAlmostEqual(result["max_abs_threshold_change_mv"], delta_mv)
+                    self.assertAlmostEqual(result["max_abs_midpoint_change_mv"], delta_mv / 2)
+
+    def test_coarser_searches_cannot_raise_the_order_tolerance(self):
+        for stem in mr.STEMS:
+            path = self.out / "inputs" / f"{stem}.request.json"
+            req = json.loads(path.read_bytes())
+            for m in req["measurements"]:
+                if "search" in m:
+                    m["search"]["tol"] = 0.4e-3
+            save(path, req)
+        self.assertIn("search resolution exceeds the production limit of 0.2 mV",
+                      "\n".join(self.render()["diagnostics"]))
+
+    def test_population_must_cover_the_production_grid(self):
+        # Both submissions are internally complete. Shortening them together
+        # must not let the typical corner stand in for the entire population.
+        for stem, draws in ((mr.POP, 8), (mr.REV, 2)):
+            self.shorten_run(stem, draws, typical_only=True)
+        summary = self.render()
+        self.assertEqual(summary["corners"][TYP]["n"], 8)
+        self.assertEqual(summary["runs"][mr.POP]["failed"], {})
+        diagnostics = "\n".join(summary["diagnostics"])
+        self.assertIn(f"{TYP}: requested 8 draws, production requires 32", diagnostics)
+        for cid in (SLOW, "hbt_bcs/1.080V/27C", "hbt_wcs/1.080V/-40C"):
+            self.assertIn(f"{mr.POP}: missing production corner {cid}", diagnostics)
+
+    def test_all_four_corners_still_need_32_draws_each(self):
+        self.shorten_run(mr.POP, draws=31)
+        summary = self.render()
+        self.assertEqual(summary["runs"][mr.POP]["valid"], 124)
+        self.assertEqual(summary["controls"]["order_mismatch"]["paired"], 8)
+        self.assertEqual(summary["controls"]["order_mismatch"]["unpaired"], [])
+        for cid in summary["corners"]:
+            self.assertIn(f"{mr.POP}: {cid}: requested 31 draws, production requires 32", summary["diagnostics"])
+
     def test_shortened_reverse_requests_do_not_qualify(self):
         for stem, control in ((mr.NOM_REV, "order_nominal"), (mr.REV, "order_mismatch")):
             with self.subTest(stem=stem):
                 path = self.out / "inputs" / f"{stem}.request.json"
                 original_request = path.read_bytes()
                 original_report = self.report_path(stem).read_bytes()
-                req = json.loads(original_request)
-                req["monte_carlo"]["n"] = 1
-                save(path, req)
-                report = json.loads(original_report)
-                report["environment"]["monte_carlo"] = req["monte_carlo"]
-                omitted = [u["corner_id"] for u in report["corners"] if u["monte_carlo"]["sample_index"] != 0]
-                report["corners"] = [u for u in report["corners"] if u["monte_carlo"]["sample_index"] == 0]
-                save(self.report_path(stem), report)
+                omitted = [u["corner_id"] for u in self.report(stem)["corners"] if u["monte_carlo"]["sample_index"] != 0]
+                self.shorten_run(stem, draws=1)
 
                 summary = self.render()
                 self.assertEqual(summary["runs"][stem]["failed"], {})

@@ -240,7 +240,7 @@
         "sim/rx/latch_offset_nom.request.json",
         "sim/rx/latch_offset_nom_rev.request.json"
       ],
-      "description": "Nominal negative and reversed-order controls. Both writes start from zero differential input and are read at 495 ps. The midpoint must reproduce within 0.2 mV for each paired draw.",
+      "description": "Nominal negative and reversed-order controls. Both writes start from zero differential input and are read at 495 ps. Each paired draw must reproduce both the rising and falling thresholds within 0.2 mV.",
       "corner_set": "hbt_typ/1.200V/27C x 6 Monte Carlo draws at plain hbt/cap/dio/res sections",
       "units_per_request": 6,
       "required_measurements": [
@@ -259,7 +259,7 @@
       "requests": [
         "sim/rx/latch_offset_rev.request.json"
       ],
-      "description": "Check the pooled midpoint after reversing the write and search order on the same mismatch dies.",
+      "description": "Check that each rising and falling threshold reproduces within 0.2 mV after reversing the write and search order on the same mismatch dies.",
       "corner_set": "The four population PVT points x the first two population seeds per point",
       "units_per_request": 8,
       "required_measurements": [

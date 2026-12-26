@@ -248,7 +248,7 @@
         "role": "hygiene",
         "path": "sim/bench/test_link_bench.py",
         "passed": true,
-        "content_hash": "sha256:23b9f25970cdc1853d2fe88bb168b134b4c1fe09fd916dd1a710b40c381ad34b"
+        "content_hash": "sha256:6de1c64bacf52c2928e127b45462738df5e8fa654e0dcff8d8778eb1d102f1b3"
       },
       {
         "check": "present",
@@ -276,7 +276,7 @@
         "role": "hygiene",
         "path": "sim/rx/tools/test_make_record_offset.py",
         "passed": true,
-        "content_hash": "sha256:407ea27459449010dabb9b6cb71ce3213998e8557e2bf99b07cf1867ba6281f9"
+        "content_hash": "sha256:edc8ae6a215d92fef14c41a7d1148e9bdf1854ecef2fdbeee61e5f796115d1ac"
       },
       {
         "check": "present",

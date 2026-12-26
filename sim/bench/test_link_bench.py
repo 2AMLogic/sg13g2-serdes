@@ -257,13 +257,15 @@ def test_sensitivity_runs():
 def _synthetic_offset_record(path, latch_sha=None):
     """A minimal latch offset record (the shape make_record_offset.py writes) under `path`."""
     import hashlib
-    rec = {"schema": 3, "qualified": True, "diagnostics": [],
+    rec = {"schema": 4, "qualified": True, "diagnostics": [],
            "controls": {name: {"ok": True} for name in ("negative", "known_answer", "independence", "order_mismatch", "order_nominal")},
            "latch_netlist": lc.LATCH_NETLIST,
            "latch_netlist_sha256": latch_sha or hashlib.sha256((REPO / lc.LATCH_NETLIST).read_bytes()).hexdigest(),
-           "monte_carlo": {"n": 8, "seed": 1, "vary": "mismatch", "seed_scope": "point"},
+           "monte_carlo": {"n": 32, "seed": 1, "vary": "mismatch", "seed_scope": "point"},
            "corners": {CORNER: {"pooled_mv": {"mean": 1.0, "sigma": 2.0}},
-                       "hbt_wcs/1.200V/-40C": {"pooled_mv": {"mean": -0.5, "sigma": 3.0}}},
+                       "hbt_wcs/1.200V/-40C": {"pooled_mv": {"mean": -0.5, "sigma": 3.0}},
+                       "hbt_bcs/1.080V/27C": {"pooled_mv": {"mean": 0.3, "sigma": 1.5}},
+                       "hbt_wcs/1.080V/-40C": {"pooled_mv": {"mean": 0.1, "sigma": 2.5}}},
            "link": {"rule": "synthetic rule", "default_corner": "hbt_wcs/1.200V/-40C", "mean_mv": -0.5, "sigma_mv": 3.0}}
     path.mkdir(parents=True, exist_ok=True)
     (path / "offset-summary.json").write_text(json.dumps(rec))
@@ -287,7 +289,7 @@ def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
         with patch.object(lc, "latest_offset_record", return_value=good):
             rc, out = run_bench("r8", "--quick", "--corners", CORNER)
         assert rc in (0, 3) and "sampler offset fitted to" in out and "offset-summary.json" in out, out
-        assert "2 corners simulated" in out, out
+        assert "4 corners simulated" in out, out
         unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
         assert "sampler noise" in unfitted and "sampler offset" not in unfitted, unfitted
         stale = _synthetic_offset_record(pathlib.Path(tmp) / "20260101-000001-abcdef0-latch-offset", latch_sha="0" * 64)
@@ -306,7 +308,7 @@ def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
 
         missing_order = json.loads(good.read_text())["controls"]
         del missing_order["order_nominal"]
-        for invalid in ({"controls": missing_order}, {"qualified": False}, {"schema": 1}, {"schema": 2}, {"withdrawal": {}},
+        for invalid in ({"controls": missing_order}, {"qualified": False}, {"schema": 1}, {"schema": 2}, {"schema": 3}, {"withdrawal": {}},
                         {"controls": {}}, {"link": None}, {"diagnostics": ["failed draw"]}, {"latch_netlist": "other.spice"}):
             data = dict(json.loads(good.read_text()), **invalid)
             stale.write_text(json.dumps(data))

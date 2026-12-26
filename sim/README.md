@@ -139,7 +139,8 @@ model -> `spec/channel/channel_model.py` (R14) pulse response -> statistical eye
 second-order loop since #134; the 27-corner R11/R12/R13/R15 grading of the RTL's own values is
 `bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`) and the delay parsed from
 DR-007; its recovered-clock error feeds the R15 eye. `--kp/--ki/--frac/--decim` are model what-ifs. Every printed figure carries its DR-002 label and the record
-it is fitted to. The latch records give q swing and regeneration times. R8 requires a latch-offset population whose nominal and mismatch midpoints
+it is fitted to. The latch records give q swing and regeneration times. R8 requires 32 latch-offset draws at each
+of four PVT points. On each seed-matched control pair, the rising and falling thresholds must each
 reproduce within 0.2 mV when the prior-state order is reversed. The first fleet record used unequal
 thermal histories. R8 prints the withdrawal reason and uses the UNFITTED 5 mV offset sigma
 pending a matched-history fleet run (#457). See the

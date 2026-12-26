@@ -87,6 +87,7 @@ class Run:
     request: dict = field(default_factory=dict)
     report: dict = field(default_factory=dict)
     sections: dict = field(default_factory=dict)
+    required_draws: set = field(default_factory=set)   # production (PVT, index) keys
     searches: dict = field(default_factory=dict)
     good: dict = field(default_factory=dict)   # (PVT, sample index) -> measurement values
     seeds: dict = field(default_factory=dict)
@@ -120,6 +121,29 @@ def request_sections(request):
         supply = "novdd" if vdd is None else f"{vdd:.3f}V"
         result[f"{p['name']}/{supply}/{unit['temperature_c']:g}C"] = [s["section"] for s in p["sections"]]
     return result
+
+
+def check_production_request(run, stem):
+    """Grade the archived submission against the checked-in production request."""
+    path = Path(__file__).resolve().parents[1] / f"{stem}.request.json"
+    production = json.loads(path.read_text())
+    sections = request_sections(production)
+    n = production["monte_carlo"]["n"]
+    run.required_draws = {(cid, i) for cid in sections for i in range(n)}
+    for cid, expected_sections in sections.items():
+        if cid not in run.sections:
+            run.errors.append(f"missing production corner {cid} ({n} draws)")
+            continue
+        if run.sections[cid] != expected_sections:
+            run.errors.append(f"{cid}: submitted model sections differ from production")
+        if type(run.n) is not int or run.n < n or (stem == POP and run.n != n):
+            run.errors.append(f"{cid}: requested {run.n} draws, production requires {n}")
+    for cid in sorted(run.sections.keys() - sections.keys()):
+        run.errors.append(f"unexpected production corner {cid}")
+    for m in production["measurements"]:
+        name = m["name"]
+        if name in run.searches and run.searches[name]["tol"] > m["search"]["tol"]:
+            run.errors.append(f"{name}: search resolution exceeds the production limit of {m['search']['tol'] * 1e3:g} mV")
 
 
 def finite(x):
@@ -240,6 +264,10 @@ def load_run(out, stem, latch_sha):
         read_units(run, first_write_sign=1 if stem in (REV, NOM_REV) else -1)
     except (OSError, KeyError, ValueError, TypeError) as exc:
         run.errors.append(str(exc))
+    try:
+        check_production_request(run, stem)
+    except (OSError, KeyError, ValueError, TypeError) as exc:
+        run.errors.append(f"cannot verify production request: {exc}")
     return run
 
 
@@ -284,22 +312,30 @@ def known_answer(pop, ka, vos_mv):
             "draw_fingerprint_max_dqcm_mv": max(dq, default=None), "ok": ok}
 
 
-def order_control(forward, reverse, required):
+def order_control(forward, reverse, additional_pairs=()):
     """Check required draw pairs and any additional reversed draws."""
-    deltas = []
+    pairs = []
     unpaired = []
-    for key in sorted(required | reverse.good.keys()):
+    failures = []
+    for key in sorted(reverse.required_draws.union(additional_pairs, reverse.good)):
         first = forward.good.get(key)
         swapped = reverse.good.get(key)
         if first is None or swapped is None or forward.seeds[key] != reverse.seeds[key]:
             unpaired.append(f"{key[0]}/mc{key[1]}")
             continue
-        delta = (swapped[UP] + swapped[DN] - first[UP] - first[DN]) * 1e3 / 2
-        deltas.append(abs(delta))
-    worst = max(deltas, default=None)
-    ok = (forward.ok and reverse.ok and forward.sections == reverse.sections and not unpaired
-          and worst is not None and worst <= forward.tol_mv)
-    return {"paired": len(deltas), "unpaired": unpaired, "max_abs_midpoint_change_mv": worst,
+        changes = []
+        for name, direction in ((UP, "rising"), (DN, "falling")):
+            change = (swapped[name] - first[name]) * 1e3
+            changes.append(change)
+            if abs(change) > forward.tol_mv * (1 + 1e-9):
+                failures.append(f"{key[0]}/mc{key[1]} {direction} threshold changed by {change:+.6g} mV "
+                                f"(limit {forward.tol_mv:g} mV)")
+        pairs.append(changes)
+    ok = (bool(pairs) and forward.ok and reverse.ok and forward.sections == reverse.sections
+          and not (unpaired or failures))
+    return {"paired": len(pairs), "unpaired": unpaired, "threshold_failures": failures,
+            "max_abs_threshold_change_mv": max((abs(d) for pair in pairs for d in pair), default=None),
+            "max_abs_midpoint_change_mv": max((abs(mean(pair)) for pair in pairs), default=None),
             "tol_mv": forward.tol_mv, "ok": ok}
 
 
@@ -363,12 +399,11 @@ def summarize(out):
         if c["pooled_mv"]["ci95_sigma"] is None:
             issues.append(f"{cid}: insufficient independent dies for pooled uncertainty")
 
-    mismatch_pairs = {(cid, i) for cid in pop.sections for i in range(2)}
     nominal_pairs = nom.good.keys() | nom.failed.keys()
     controls = {"negative": negative_control(nom),
                 "known_answer": known_answer(pop, ka, 5.0),
                 "independence": independence(indep),
-                "order_mismatch": order_control(pop, rev, mismatch_pairs),
+                "order_mismatch": order_control(pop, rev),
                 "order_nominal": order_control(nom, nom_rev, nominal_pairs)}
     dependencies = {"negative": (NOM,), "known_answer": (POP, KA), "independence": (INDEP,),
                     "order_nominal": (NOM, NOM_REV), "order_mismatch": (POP, REV)}
@@ -389,7 +424,7 @@ def summarize(out):
                         "simulated corner with the largest pooled sigma.",
                 "default_corner": default, "mean_mv": widest["mean"], "sigma_mv": widest["sigma"]}
     return {
-        "schema": 3, "issue": 457, "label": "simulated (latch mismatch Monte Carlo)",
+        "schema": 4, "issue": 457, "label": "simulated (latch mismatch Monte Carlo)",
         "qualified": link is not None, "diagnostics": issues,
         "latch_netlist": LATCH_NETLIST, "latch_netlist_sha256": latch_sha,
         "bench_netlist_sha256": pop.deck_sha, "pdk": pdk.get("release_tag"),
@@ -473,12 +508,14 @@ def markdown(s):
     for name, kind in (("order_nominal", "nominal"), ("order_mismatch", "mismatch")):
         control = s["controls"][name]
         lines.append(f"- Reversed writes ({kind}) {verdict(control)}. {control['paired']} seed-matched pairs, "
-                     f"maximum absolute midpoint change {fmt(control['max_abs_midpoint_change_mv'])} mV "
-                     f"(limit {fmt(control['tol_mv'])} mV).")
+                     f"maximum absolute threshold change {fmt(control['max_abs_threshold_change_mv'])} mV "
+                     f"(limit {fmt(control['tol_mv'])} mV). "
+                     f"Maximum absolute midpoint change {fmt(control['max_abs_midpoint_change_mv'])} mV.")
     lines += ["", "## Run diagnostics", ""]
     for control_name in ("order_nominal", "order_mismatch"):
         for unit in s["controls"][control_name]["unpaired"]:
             lines.append(f"- {control_name}: {unit} has no valid same-die, opposite-write pair.")
+        lines.extend(f"- {control_name}: {failure}" for failure in s["controls"][control_name]["threshold_failures"])
     for stem, run in s["runs"].items():
         lines.append(f"- {stem}: {run['status'] or 'no report'}, {run['valid']} valid units.")
         for unit, reasons in run["failed"].items():

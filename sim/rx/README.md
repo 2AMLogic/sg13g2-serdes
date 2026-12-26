@@ -100,8 +100,10 @@ the differential voltage at the latch follows the same prior-state waveform to w
 The first search varies `Vd`. The second varies `Vd2`, whose initial 1 V value lies outside
 the bracket. Entering the bracket selects the opposite write and the second test voltage.
 The reversed-order control repeats the nominal draws and the first two mismatch draws at every
-PVT point with the positive write first. Paired runs must resolve opposite first-write q signs
-and reproduce each midpoint within 0.2 mV at the same PVT, sample index and both seeds.
+PVT point with the positive write first. At the same PVT, sample index and seeds, the first-write
+q signs must be opposite and each threshold (rising and falling) must reproduce within 0.2 mV.
+Both thresholds enter the pooled sigma. A shortened population produces a diagnostic record
+listing the missing coverage. R8 qualification requires all 32 draws at each of the four PVT points.
 The PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
 The renderer writes each record once. For the first run, the appended `withdrawal` in
 `offset-summary.json` supersedes the original qualification and R8 input. R8 reports the

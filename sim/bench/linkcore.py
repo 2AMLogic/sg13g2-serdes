@@ -151,7 +151,7 @@ def sampler_offset(record=None):
         return None
     controls = rec.get("controls", {})
     checks = ("negative", "known_answer", "independence", "order_mismatch", "order_nominal")
-    if (rec.get("schema") != 3 or rec.get("qualified") is not True
+    if (rec.get("schema") != 4 or rec.get("qualified") is not True
             or rec.get("diagnostics") != [] or not rec.get("link") or not isinstance(controls, dict)
             or not all(isinstance(controls.get(k), dict) and controls[k].get("ok") is True for k in checks)):
         raise SystemExit(f"linkcore: unqualified latch offset record {path}. See its record.md diagnostics.")
