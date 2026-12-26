@@ -14,9 +14,11 @@ The MOS level converter has its own set and record (issue #241, below).
 | `latch_regen.sp` | clock buffer + latch at 5 GHz with a code-7 CTLE common-mode reference: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
 | `r9_sdd11.sp` | the same network from a 100 ohm differential port: SDD11 to 5 GHz (R9 target, the request's one limit) and 7.5 GHz, plus \|Zdiff\| at 1 MHz, 0.1 and 5 GHz; the four ideal resistors scaled together by a `corners.params` row |
+| `latch_offset.sp` | the latch with its five resistors as `rsil` devices under the HBT and RES `_mismatch` sections, the clock buffer and common mode of `latch_regen.sp` at nominal devices; per Monte Carlo draw two `klt sim` threshold searches find the differential input that flips the decision from prior state 0 and from prior state 1 (issue #457). `latch_offset_ka.sp` adds a +5 mV ideal source in series with the input (known-answer control) |
 | `lvl_cml2cmos.sp` | the `latch_regen` deck with one `lvl_cml2cmos` on `qp`/`qn`: output levels, delays, edges, pulse widths and the converter's own supply current (PSP103 via `osdi_preload`) |
 | `*.request.json` | `klt sim` requests: the five HBT benches on HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; `lvl_cml2cmos` on 5 MOS corners (ganged with HBT/CAP/RES; the pairings in `sim/tools/mos_corners.py`, shared with the TX MOS benches) x the same supplies and temperatures; `r9_sdd11` on the HBT set x three resistor rows (0.9, 1.0, 1.1), 81 corners |
-| `run_sizing.sh` | submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/` |
+| `tools/make_record_offset.py` | renders the latch offset record: `record.md` and `offset-summary.json`, the sampler offset input `sim/bench/link_bench.py` reads |
+| `run_sizing.sh` | `offset` submits the latch offset population and its controls into `records/<id>-latch-offset/` (issue #457); submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/` |
 | `tools/gen_requests.py` | generates the `.sp` bodies and requests; the node-stress `.meas` cards follow the exported netlists |
 | `tools/make_record.py` / `tools/make_record_mos.py` / `tools/make_record_r9.py` | render `record.md` from the reports: HBT set / MOS set / R9 return loss grid |
 
@@ -71,6 +73,31 @@ found: every corner errored because the pinned klt 0.9.0 client met a 0.10.0 fle
 (`batch_runner_version_mismatch`). The run record was submitted from klt 0.10.0.
 
 `records/20261123-025944-cd608e7-mos` is the MOS-set record (`run_sizing.sh mos`, issue #241), the first that simulates `lvl_cml2cmos`. The HBT records above say the converter is "not simulated"; that statement is superseded for that cell only.
+
+## Latch input offset (issue #457)
+
+The bench estimates the input-referred decision offset of `latch_cml` under mismatch. The population,
+controls and fitted R8 result are pending under #457. R8 currently assumes a 5 mV offset sigma.
+`run_sizing.sh offset` archives the submitted requests, decks and latch in the record's `inputs/` directory.
+`latch_offset.sp` keeps the `latch_regen.sp` clock buffer and common mode
+(a quiescent code-7 CTLE with ideal resistors) and gives the latch physical `rsil` resistors; the HBT `_mismatch`
+section is global, so the two environment cells sit behind `npn13G2_nom` (`mm_ok=0`) and only the latch's six HBTs
+and five resistors draw. In each Monte Carlo unit, two `klt sim` threshold searches bisect the differential input
+`Vd` to 0.2 mV in a +-60 mV bracket: the prior state is written by a -0.3 V (then +0.3 V) input during the previous
+sample phase, and the decision is the sign of q at the end of the hold phase (no absolute |q| level: the 1.080 V
+corners never reach 0.25 V). Every probe of a draw runs in that unit's one ngspice process, so it sees the same
+devices. Four PVT points: the typical corner and the three worst regeneration corners of
+`records/20261114-050716-eb34d10` (`hbt_wcs/1.200V/-40C`, `hbt_bcs/1.080V/27C`, `hbt_wcs/1.080V/-40C`), 32 draws
+each (seed 20261226, scope `point`). The controls check for a constant trip point at plain sections, a −5 mV
+shift for each paired draw with a +5 mV series source, and independent currents in four `npn13G2` at one bias.
+Before either search, the population uses `Vd = 0` and the known-answer control uses `Vd = −5 mV` to
+cancel its series source. Both sample the latch fingerprint on that initial transient and check that
+the differential voltage at the latch follows the same prior-state waveform to within 1 µV.
+The searches then vary `Vd` across the full bracket with the series source in place.
+The PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
+With a qualified record, `link_bench.py r8` draws the offset of a simulated corner from N(pooled mean, pooled sigma) of both trip points, gives
+every other R8 corner the simulated corner with the largest sigma, and refuses a record whose `latch_cml.spice` hash
+is not the committed latch. Sampler noise stays an assumption.
 
 ## Regeneration at low supply: swing, not speed
 

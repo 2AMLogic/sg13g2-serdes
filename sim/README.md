@@ -12,7 +12,7 @@ reproduce steps.
 | `tools/record-dir-race-investigation.md` | issue #220 findings (append-only record, dated errata at the end): the hosted-runner double reservations came from the uutils coreutils 0.10.0 `mkdir` EEXIST rescue, which the python `os.mkdir` primitive `tools/record-dir.sh` delegates to is immune to (#244); the one-shot probe behind its measurements is removed, retrievable at `42fd372`, the revision that produced the full evidence set (the first-reproduction rows were taken at `de832e9`) |
 | `smoke/` | toolchain smoke grid: HBT Gummel at every HBT corner section, MOS inverter DC at `tt/ff/ss/fs/sf`, and a mixed MOS+HBT transient. Placeholder devices, not design values |
 | `smoke/records/<id>/` | append-only run records (reports, `record.md`); never edited after the fact |
-| `rx/` | RX sizing benches (CTLE AC per setting, latch regeneration at 5 GHz, HBT node stress, termination first look). `rx/tools/gen_requests.py` writes the bench bodies and `klt sim` requests; `rx/run_sizing.sh` submits the 27-point HBT PVT grid to the batch fleet and writes `rx/records/<id>/` (append-only); `rx/run_sizing.sh mos` submits the 45-corner MOS set (`lvl_cml2cmos`, latch-driven, issue #241) into `rx/records/<id>-mos/`; `rx/run_sizing.sh r9` submits the 81-corner R9 return loss grid (`r9_sdd11`, issue #243) into `rx/records/<id>-r9-sdd11/`. Sizing evidence, not spec results |
+| `rx/` | RX sizing benches (CTLE AC per setting, latch regeneration at 5 GHz, HBT node stress, termination first look). `rx/tools/gen_requests.py` writes the bench bodies and `klt sim` requests; `rx/run_sizing.sh` submits the 27-point HBT PVT grid to the batch fleet and writes `rx/records/<id>/` (append-only); `rx/run_sizing.sh mos` submits the 45-corner MOS set (`lvl_cml2cmos`, latch-driven, issue #241) into `rx/records/<id>-mos/`; `rx/run_sizing.sh r9` submits the 81-corner R9 return loss grid (`r9_sdd11`, issue #243) into `rx/records/<id>-r9-sdd11/`; `rx/run_sizing.sh offset` submits the latch input-offset population with its controls (issue #457) into `rx/records/<id>-latch-offset/`. Sizing evidence, not spec results |
 | `tx/` | TX sizing decks, requests and append-only records (issue #21); see `tx/README.md` |
 | `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009) |
 | `harness/` | fetched by `scripts/setup-env.sh` per `reuse.lock.json` (gitignored, never committed) |
@@ -71,12 +71,14 @@ inside `klt signoff --attest 9`'s sanitized cold-start environment; with no `.ve
 | `rx-ctle-ac` | R10 | 27-pt HBT PVT-full | `rx/ctle_ac` |
 | `rx-ctle-op` | R3 | same | `rx/ctle_op` |
 | `rx-latch-regen` | R3 R8 (latch record only) | same | `rx/latch_regen` |
+| `rx-latch-offset` | R8 (sampler offset record) | 4 PVT points x 32 mismatch Monte Carlo draws, two threshold searches per draw | `rx/latch_offset` |
+| `rx-latch-offset-nom`, `rx-latch-offset-ka`, `rx-hbt-mismatch-indep` | R8 (controls of the offset record) | typical point x 6 / 8 / 24 draws | `rx/latch_offset_nom`, `rx/latch_offset_ka`, `rx/hbt_mismatch_indep` |
 | `rx-term-pad` | R9 (|Zdiff| only) | same | `rx/pad_ac` |
 | `rx-return-loss` | R9 (SDD11 to 5 GHz and 7.5 GHz from a 100 ohm differential port, and |Zdiff|; the request's one limit is the R9 target of -10 dB to 5 GHz) | 27-pt HBT PVT-full x 3 resistor rows (0.9, 1.0, 1.1) | `rx/r9_sdd11` |
 | `rx-mos-lvl-cml2cmos` | R2 R16 | 5 MOS corners x 3 V x 3 T | `rx/lvl_cml2cmos` |
 | `tx-return-loss` | R6 (SDD22 on the extracted pad load; driver on and off requests) | 27-pt HBT PVT-full per request | `bench/r6_tx_return_loss_{on,off}` |
 | `rx-clk-quality` | R20 (duty, quadrature; RJ is a gap) | 27-pt HBT PVT-full | `bench/r20_clk_quality` |
-| `link-r8-sensitivity` | R8 | 27-pt HBT PVT-full x sampler offset MC | `bench/link_bench.py r8` |
+| `link-r8-sensitivity` | R8 | 27-pt HBT PVT-full x sampler offset MC (assumed 5 mV sigma pending #457) | `bench/link_bench.py r8` |
 | `link-r11-cdr-lock` | R11 | PVT-edge (corner-independent, see below) | `bench/link_bench.py r11` |
 | `link-r12-jtol` | R12 | 4 PVT-edge corners for the eye | `bench/link_bench.py r12` |
 | `link-r13-offset` | R13 | PVT-edge (corner-independent) | `bench/link_bench.py r13` |
@@ -136,12 +138,15 @@ model -> `spec/channel/channel_model.py` (R14) pulse response -> statistical eye
 second-order loop since #134; the 27-corner R11/R12/R13/R15 grading of the RTL's own values is
 `bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`) and the delay parsed from
 DR-007; its recovered-clock error feeds the R15 eye. `--kp/--ki/--frac/--decim` are model what-ifs. Every printed figure carries its DR-002 label and the record
-it is fitted to. **The latch records carry the q swing and regeneration times, but no sampler offset/noise statistics.**
+it is fitted to. The latch records give q swing and regeneration times. R8 still assumes a
+5 mV offset sigma. Issue #457 tracks the pending latch mismatch population, controls and fitted R8 result.
+Once a qualified record exists, R8 reads its per-corner offset distribution from
+`sim/rx/records/*-latch-offset/offset-summary.json` and checks its latch hash against the canonical netlist.
 `sim/rx/records/20261114-050716-eb34d10` is the first latch record with no `error` corner: regeneration is measured
 to two fixed \|q\| levels, and every corner returns a time to the 0.10 V floor level (1.5-17.5 ps) plus either a
 time to the 0.25 V decision level or an explicit `not_reached` verdict. The six 1.080 V corners are `not_reached`
 at the decision level -- a swing limit, not a speed limit; no corner in the grid misses the 100 ps first-look limit
-(`sim/rx/README.md` § "Regeneration at low supply"). Sampler offset/noise, RJ/DJ, PD decision noise and the analog
+(`sim/rx/README.md` § "Regeneration at low supply"). Sampler noise, RJ/DJ, PD decision noise and the analog
 loop delay are still printed as `UNFITTED ASSUMPTION`s; they are inputs, not results. Fit validation on held-out corners
 (DR-002 step 3) is not done. PVT-edge for R11/R13 is corner-independent in this model (no per-corner PI/sampler
 record); the latch/CTLE fits enter R12 through the per-corner eye.

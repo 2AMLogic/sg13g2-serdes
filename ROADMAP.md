@@ -126,8 +126,9 @@ checked instead of trusted.
 - **Behavioural-model fit validation** (DR-002, validation-plan G4). The latch
   records are fit inputs only; no model is validated on held-out corners
   ([evidence map](verification/evidence-map.md)).
-- **Sampler offset and noise statistics.** The link benches print these as
-  unfitted assumptions ([sim/README.md](sim/README.md)).
+- **Sampler offset and noise statistics.** The offset bench is available.
+  Its fleet population, controls and fitted R8 result are pending under #457.
+  R8 still assumes a 5 mV offset sigma and unfitted sampler noise.
 - **Clock provider and R20 random jitter** (validation-plan G6,
   [`spec/clock-requirement.md`](spec/clock-requirement.md)). No sibling is a
   complete provider today.
