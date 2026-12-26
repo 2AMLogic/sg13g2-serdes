@@ -50,6 +50,8 @@ def run(root, statuses, batch_rc, *, stale_deck=False):
         dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / rel, dst)
+    for name in MEMBERS:
+        shutil.copy2(REPO / f"sim/bench/{name}.request.json", root / f"sim/bench/{name}.request.json")
     executable(root / "design/check-netlists.sh", "#!/bin/bash\nexit 0\n")
     executable(root / "scripts/check-ci.sh", '#!/bin/bash\n[[ "$1" == sim-decks && "$F4_TEST_STALE" == 0 ]]\n')
     executable(root / "bin/klt", KLT_STUB)
@@ -82,6 +84,8 @@ def assert_portable(record, statuses):
             assert entry["report"] == path
             assert json.loads((record / path).read_text())["status"] == status
         assert not (record / f"{name}.report.json").exists()
+        request = f"{name}.request.json"
+        assert (record / "requests" / request).read_bytes() == (REPO / "sim/bench" / request).read_bytes()
 
 
 def test_f4_freshness(repo):

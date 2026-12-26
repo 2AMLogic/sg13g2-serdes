@@ -173,11 +173,20 @@ even if a report subsequently arrives at the expected path. The renderer accepts
 when all its remote job IDs belong to that entry's recorded job IDs. It records the original error and
 the late report's acceptance or exclusion separately. Other members remain independently gradable.
 
-Before grading a standalone or batch report, the renderer requires its `environment.netlist_sha256`
-to match the generated FFE deck for that process or the RX CTLE deck. For CTLE reports,
+The renderer grades only `run_f4.sh` record directories: a lone report without `batch-set.json` is refused.
+`run_f4.sh` copies the four submitted request files into `requests/`, because klt reports name neither
+the model sections nor the `.meas` cards. A report is graded only if its snapshot equals the generated
+request (the corner axes may be a subset of the grid), and only for the corners that snapshot ran.
+
+The report's `environment.netlist_sha256` must also match the generated FFE deck for that process or
+the RX CTLE deck. For CTLE reports,
 `environment.netlist_closure` must also contain exactly the RX deck and its
 `design/rx/netlists/ctle.spice` include, with both SHA-256 hashes matching the checkout.
-The renderer also checks batch reports against the batch envelope. Older archives with flat
+Hashes that klt marks `client-at-collection` describe the collecting checkout, so they count only when
+the worker or the submit receipt corroborates them. A lost shard (`null` in `environment.remote.fleet`)
+is noted in the record; the returning workers' job IDs must belong to the batch entry, and the
+completed corners are graded.
+The renderer also checks reports against the batch envelope. Older archives with flat
 `<member>.report.json` paths are supported. If both a flat copy and an original member report exist,
 they must agree byte for byte before publication. If the runner stops after klt writes the batch
 envelope but before path normalization, make the non-null `report` and `expected_report` paths

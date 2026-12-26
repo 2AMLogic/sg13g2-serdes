@@ -29,6 +29,10 @@ OUT="$(reserve_sim_record_dir "${HERE}/records" "-f4-ffe-ctle")" || exit 3
 echo "run_f4.sh: record ${OUT}"
 ARGS=()
 for req in "${REQS[@]}"; do ARGS+=("${req}.request.json"); done
+# klt reports name neither the model sections nor the .meas cards: keep what was submitted,
+# so the renderer can verify it.
+mkdir "${OUT}/requests"
+for req in "${ARGS[@]}"; do cp "${HERE}/${req}" "${OUT}/requests/${req}"; done
 batch_rc=0
 ( cd "${HERE}" && klt sim --batch-set "${ARGS[@]}" --max-in-flight 4 \
       --wait-for-capacity 600 --capacity-retries 1 --format json -o "records/${OUT##*/}/members" \

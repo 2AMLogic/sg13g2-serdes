@@ -101,13 +101,17 @@ def ctle_codes(v):
     return per
 
 
-def corner_data(reps):
+def corner_data(reps, executed):
     tx, ct, excluded = {}, {}, []
     for member, rep in reps.items():
         is_tx = member in MEMBERS[:3]
         processes = [member.removeprefix("f4_ffe_pulse_")] if is_tx else PROC.values()
         expected = {cid_of((p, v, t)): (p, v, t) for p in processes
-                    for v in gen_f4.SUPPLY_V for t in gen_f4.TEMPERATURE_C}
+                    for v in gen_f4.SUPPLY_V for t in gen_f4.TEMPERATURE_C if (PROC.get(p, p), v, t) in executed[member]}
+        lost = sum(w is None for w in report_workers(rep))
+        if lost:
+            excluded.append(f"{member}: {lost} shard(s) returned no worker record; "
+                            "only corners with a completed analysis are graded")
         for c in rep["corners"]:
             cid = c["corner_id"]
             point = expected.get(cid)
@@ -260,10 +264,68 @@ def choose(res):
     return min(res, key=lambda kj: (round(res[kj]["isi"], 6), kj), default=None)
 
 
-def report_job_ids(rep):
-    """The job IDs in klt's single-job or sharded report provenance."""
+def report_workers(rep):
+    """klt's single-job or per-shard remote provenance; a lost shard is None."""
     remote = rep["environment"].get("remote") or {}
-    return [worker.get("job_id") for worker in remote.get("fleet", [remote])]
+    return remote.get("fleet", [remote])
+
+
+def report_job_ids(rep):
+    """The job IDs of the workers that returned."""
+    return [worker.get("job_id") for worker in report_workers(rep) if worker is not None]
+
+
+def verify_hash_scope(member, rep):
+    """A digest taken by the collecting client describes its checkout, not what was simulated.
+    klt then has to say that the worker or the submit receipt corroborated it."""
+    env = rep["environment"]
+    workers = [w for w in report_workers(rep) if w is not None]
+    collected = "client-at-collection" in (env.get("netlist_sha256_scope"), env.get("netlist_closure_scope"))
+    corroborated = (env.get("netlist_closure_scope") == "staged"
+                    or bool(workers) and all(w.get("netlist_closure_verified_by") for w in workers))
+    # An explicit null submit time marks a shard this client only collected.
+    bare = any("client_submitted_at" in w and w["client_submitted_at"] is None
+               and not w.get("netlist_closure_verified_by") for w in workers)
+    if bare or (collected and not corroborated):
+        raise ValueError(f"{member}: circuit hashes were taken at collection time and neither the worker "
+                         "nor the submit receipt corroborates them")
+
+
+def verify_request(member, out):
+    """Verify the request run_f4.sh submitted and return the (process, vdd, temperature) points it ran.
+
+    klt reports name neither the model sections nor the .meas cards, so the snapshot of the
+    submitted request is what binds them. It must equal the generated request, except that
+    the corner axes may be a subset of the grid.
+    """
+    path = out / "requests" / (member + ".request.json")
+    if not path.is_file():
+        raise ValueError(f"{member}: no submitted request snapshot {path.relative_to(out)}")
+    data = path.read_bytes()
+    actual = json.loads(data)
+    if member == "f4_ctle_ac_dense":
+        expected = gen_f4.ctle_request()
+    else:
+        process = member.removeprefix("f4_ffe_pulse_")
+        expected = gen_f4.ffe_request(process, process)
+    expected = json.loads(json.dumps(expected))     # tuples -> lists
+    try:
+        ran, full = actual.pop("corners"), expected.pop("corners")
+        sections = {p["name"]: p for p in full["process"]}
+        processes = [p["name"] for p in ran["process"]]
+        supplies, temperatures = ran["supply_v"]["vdd"], ran["temperature_c"]
+        matches = (actual == expected and set(ran) == set(full) and set(ran["supply_v"]) == {"vdd"}
+                   and all(p == sections.get(p["name"]) for p in ran["process"])
+                   and set(supplies) <= set(full["supply_v"]["vdd"])
+                   and set(temperatures) <= set(full["temperature_c"]))
+    except (KeyError, TypeError, AttributeError):
+        matches = False
+    if not matches:
+        raise ValueError(f"{member}: submitted request differs from the generated request "
+                         "(sections, measurements, analysis or corner axes)")
+    # The TX request names its process typ/bcs/wcs; the CTLE request hbt_typ/bcs/wcs.
+    points = {(PROC.get(p, p), v, t) for p in processes for v in supplies for t in temperatures}
+    return points, path.relative_to(out).as_posix(), hashlib.sha256(data).hexdigest()
 
 
 def verify_deck(member, rep):
@@ -275,6 +337,7 @@ def verify_deck(member, rep):
         deck = gen_f4.ffe_deck(gen_f4.RSCALE[process])
         expected = hashlib.sha256(deck.encode("utf-8")).hexdigest()
     env = rep.get("environment", {})
+    verify_hash_scope(member, rep)
     actual = env.get("netlist_sha256")
     if actual != expected:
         raise ValueError(f"{member}: netlist_sha256 {actual!r} does not match the expected deck {expected}")
@@ -293,18 +356,16 @@ def verify_deck(member, rep):
 def collected_reports(out):
     """Resolve original member reports and verify any legacy flat copies."""
     batch = out / "batch-set.json"
-    requests, entries, inputs = [], {}, {}
-    if batch.exists():
-        data = batch.read_bytes()
-        requests = json.loads(data)["requests"]
-        entries = {r["request"]: r for r in requests}
-        if sorted(r["request"] for r in requests) != sorted(m + ".request.json" for m in MEMBERS):
-            raise ValueError("Incomplete batch-set.json: expected one entry per F4 request")
-        inputs[batch.name] = hashlib.sha256(data).hexdigest()
-    elif (out / "members").exists():
-        raise ValueError("No completed batch-set.json for F4 member reports")
+    if not batch.exists():
+        raise ValueError("No completed batch-set.json: only run_f4.sh record directories can be graded")
+    data = batch.read_bytes()
+    requests = json.loads(data)["requests"]
+    entries = {r["request"]: r for r in requests}
+    if sorted(r["request"] for r in requests) != sorted(m + ".request.json" for m in MEMBERS):
+        raise ValueError("Incomplete batch-set.json: expected one entry per F4 request")
+    inputs = {batch.name: hashlib.sha256(data).hexdigest()}
 
-    reps, missing, late = {}, [], {}
+    reps, missing, late, executed = {}, [], {}, {}
     for member in MEMBERS:
         flat = member + ".report.json"
         original = f"members/{member}/report.json"
@@ -312,25 +373,28 @@ def collected_reports(out):
         if len(copies) == 2 and copies[flat] != copies[original]:
             raise ValueError(f"Conflicting reports for {member}: {flat} disagrees with {original}")
 
-        entry = entries.get(member + ".request.json")
-        if entry is None or entry["report"] is not None:
-            # Existing records and standalone probes use flat paths. New batch
-            # records point directly at the member file in its original directory.
-            path = flat if entry is None else entry["report"]
-            if entry is not None and path not in copies:
-                raise ValueError(f"Incomplete report collection for {member}: missing {path}")
+        entry = entries[member + ".request.json"]
+        if entry["report"] is not None:
+            # Batch records point directly at the member file in its original
+            # directory; a legacy envelope may name a flat copy.
+            path = entry["report"]
             if path not in copies:
-                _, msg = rc.report_or_error(out, member)
-                missing.append((member, msg))
-                continue
+                raise ValueError(f"Incomplete report collection for {member}: missing {path}")
             data = copies[path]
             rep = json.loads(data)
             verify_deck(member, rep)
-            if entry is not None:
-                jobs = {job for job in report_job_ids(rep) if job}
-                if (entry["status"] != rep["status"]
-                        or ("job_ids" in entry and jobs != set(entry["job_ids"]))):
-                    raise ValueError(f"Inconsistent report for {member}: status or job IDs disagree with batch-set.json")
+            jobs = {job for job in report_job_ids(rep) if job}
+            agree = entry["status"] == rep["status"]
+            if "job_ids" in entry:
+                expected_jobs = set(entry["job_ids"])
+                if None in report_workers(rep):
+                    # A lost shard has no worker record: the returning ones must still be ours.
+                    agree = agree and bool(jobs) and jobs <= expected_jobs
+                else:
+                    agree = agree and jobs == expected_jobs
+            if not agree:
+                raise ValueError(f"Inconsistent report for {member}: status or job IDs disagree with batch-set.json")
+            points, snapshot, digest = verify_request(member, out)
         else:
             if entry["status"] != "error":
                 raise ValueError(f"Incomplete report collection for {member}: null report with {entry['status']} status")
@@ -353,6 +417,7 @@ def collected_reports(out):
                 if not jobs or not all(jobs) or not set(jobs) <= set(entry.get("job_ids") or []):
                     raise ValueError(f"job IDs {jobs} do not match the recorded request")
                 verify_deck(member, rep)
+                points, snapshot, digest = verify_request(member, out)
                 late[member] = f"Late report accepted (status {rep['status']}, jobs {', '.join(jobs)})"
             except (ValueError, KeyError, TypeError, AttributeError) as exc:
                 late[member] = f"Late report excluded: {exc}"
@@ -361,19 +426,19 @@ def collected_reports(out):
                 continue
 
         inputs[path] = hashlib.sha256(data).hexdigest()
+        inputs[snapshot] = digest
+        executed[member] = points
         reps[member] = rep
 
-    if not requests and not reps:
-        raise ValueError("No completed batch-set.json or collected F4 reports")
-    return reps, missing, requests, inputs, late
+    return reps, missing, requests, inputs, late, executed
 
 
 def main(out):
     out = pathlib.Path(out).resolve()
     if all(os.path.lexists(out / name) for name in ("grade.json", "record.md")):
         raise FileExistsError(f"{out}: both outputs already exist. F4 records are append-only.")
-    reps, missing, requests, inputs, late = collected_reports(out)
-    tx, ct, excluded = corner_data(reps)
+    reps, missing, requests, inputs, late, executed = collected_reports(out)
+    tx, ct, excluded = corner_data(reps, executed)
     r10, r5, comb = {}, {}, {}
     for k in sorted(ct, key=order):
         peak, steps, reasons = r10_row(ct[k])
@@ -704,12 +769,9 @@ def render(out, grade, reps, missing, requests):
     w("")
     w("## Runs")
     w("")
-    if requests:
-        w("- command: `cd sim/bench && klt sim --batch-set f4_ffe_pulse_{typ,bcs,wcs} f4_ctle_ac_dense (.request.json) "
+    w("- command: `cd sim/bench && klt sim --batch-set f4_ffe_pulse_{typ,bcs,wcs} f4_ctle_ac_dense (.request.json) "
           "--max-in-flight 4 --wait-for-capacity 600 --capacity-retries 1 --format json -o records/%s/members` "
           "(`sim/bench/run_f4.sh`; the set envelope is `batch-set.json`)" % out.name)
-    else:
-        w("- Input: standalone F4 reports.")
     for line in rc.run_status_lines(reps, [(m, msg) for m, msg in missing if m not in late]):
         w(line)
     for label, rep in reps.items():

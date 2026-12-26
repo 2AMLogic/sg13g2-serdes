@@ -83,10 +83,18 @@ def envelope(reports):
         for name in mr.MEMBERS]}
 
 
+def write_requests(out):
+    """The submitted-request snapshot run_f4.sh leaves in a record directory."""
+    (out / "requests").mkdir(exist_ok=True)
+    for name in mr.MEMBERS:
+        (out / "requests" / (name + ".request.json")).write_bytes((mr.bench / (name + ".request.json")).read_bytes())
+
+
 def run(reports):
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "20000101-000000-test-f4-ffe-ctle"
         out.mkdir()
+        write_requests(out)
         (out / "batch-set.json").write_text(json.dumps(envelope(reports)))
         for name, rep in reports.items():
             (out / (name + ".report.json")).write_text(json.dumps(rep))
@@ -306,6 +314,7 @@ def test_incomplete_collection_preserves_publication_for_recovery():
     reports = {TX[0]: report(tx_report("typ")["corners"][:1]), CTLE: report(ctle_report(10.5)["corners"][:1], CTLE)}
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp)
+        write_requests(out)
         archived = envelope(reports)
         original = envelope(reports)
         for entry in original["requests"]:
@@ -358,46 +367,50 @@ def member_path(out, name):
     return out / "members" / name / "report.json"
 
 
-def write_members(out, reports):
+def write_members(out, reports, replace=False):
+    write_requests(out)
     batch = envelope(reports)
     for entry in batch["requests"]:
         name = entry["request"].removesuffix(".request.json")
         if name not in reports:
             continue
         path = member_path(out, name)
-        path.parent.mkdir(parents=True)
+        path.parent.mkdir(parents=True, exist_ok=replace)
         path.write_text(json.dumps(reports[name]))
         entry["report"] = str(path.relative_to(out))
     (out / "batch-set.json").write_text(json.dumps(batch))
     return batch
 
 
-def test_standalone_report_requires_the_expected_load():
+def assert_refused(out, *needles):
+    try:
+        mr.main(out)
+    except ValueError as exc:
+        assert all(n in str(exc) for n in needles), str(exc)
+    else:
+        raise AssertionError(f"Published despite {needles}")
+    assert not (out / "grade.json").exists() and not (out / "record.md").exists()
+
+
+def test_report_requires_the_expected_load():
     tx = report(tx_report("typ")["corners"][:1])
     deck = (mr.bench / (TX[0] + ".sp")).read_bytes()
     changed = deck.replace(b"Rload padp padn 100", b"Rload padp padn 50")
     assert changed != deck
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp)
-        path = out / (TX[0] + ".report.json")
         for digest in (hashlib.sha256(changed).hexdigest(), mr.rc.sha(mr.bench / (TX[1] + ".sp")), None):
             tx["environment"] = {"netlist_sha256": digest} if digest else {}
-            path.write_text(json.dumps(tx))
-            try:
-                mr.main(out)
-            except ValueError as exc:
-                assert TX[0] in str(exc) and "netlist_sha256" in str(exc)
-            else:
-                raise AssertionError("Published R5 without verifying the TX deck")
-            assert not (out / "grade.json").exists() and not (out / "record.md").exists()
+            write_members(out, {TX[0]: tx}, replace=True)
+            assert_refused(out, TX[0], "netlist_sha256")
 
         tx["environment"]["netlist_sha256"] = hashlib.sha256(deck).hexdigest()
-        path.write_text(json.dumps(tx))
+        write_members(out, {TX[0]: tx}, replace=True)
         grade, _ = mr.main(out)
         assert len(grade["r5"]) == 1
 
 
-def test_standalone_ctle_requires_the_complete_circuit():
+def test_ctle_requires_the_complete_circuit():
     ct = report(ctle_report(10.5)["corners"][:1], CTLE)
     env = ct["environment"]
     deck, circuit = env["netlist_closure"]
@@ -407,22 +420,106 @@ def test_standalone_ctle_requires_the_complete_circuit():
     other = dict(circuit, sha256=hashlib.sha256(modified).hexdigest())
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp)
-        path = out / (CTLE + ".report.json")
         for closure in ([deck, other], [deck], None, [deck, circuit, other]):
             env["netlist_closure"] = closure
-            path.write_text(json.dumps(ct))
-            try:
-                mr.main(out)
-            except ValueError as exc:
-                assert CTLE in str(exc) and "netlist_closure" in str(exc)
-            else:
-                raise AssertionError("Published R10 without verifying the included CTLE")
-            assert not (out / "grade.json").exists() and not (out / "record.md").exists()
+            write_members(out, {CTLE: ct}, replace=True)
+            assert_refused(out, CTLE, "netlist_closure")
 
         env["netlist_closure"] = [deck, circuit]
-        path.write_text(json.dumps(ct))
+        write_members(out, {CTLE: ct}, replace=True)
         grade, _ = mr.main(out)
         assert len(grade["r10"]) == 1
+
+
+def test_lone_report_without_a_batch_envelope_is_refused():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        write_requests(out)
+        (out / (CTLE + ".report.json")).write_text(json.dumps(ctle_report(10.5)))
+        assert_refused(out, "batch-set.json")
+
+
+def test_collection_time_hashes_need_corroboration():
+    at = "client-at-collection"
+    bare = {"job_id": "j"}
+    for scopes, remote, accepted in (
+        ((at, at), bare, False),
+        ((at, None), bare, False),
+        ((at, "staged"), dict(bare, netlist_closure_verified_by="worker"), True),
+        ((at, at), {"fleet": [dict(bare, netlist_closure_verified_by="receipt")]}, True),
+        (("staged", None), {"fleet": [dict(bare, client_submitted_at=None), None]}, False),
+        (("staged", None), {"fleet": [dict(bare, client_submitted_at="2000-01-01T00:00:00Z")]}, True),
+        (("staged", "staged"), dict(bare, client_submitted_at="2000-01-01T00:00:00Z"), True),
+    ):
+        ct = report(ctle_report(10.5)["corners"][:1], CTLE)
+        sha_scope, closure_scope = scopes
+        ct["environment"].update(netlist_sha256_scope=sha_scope, remote=remote)
+        if closure_scope:
+            ct["environment"]["netlist_closure_scope"] = closure_scope
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp)
+            write_members(out, {CTLE: ct})
+            if accepted:
+                grade, _ = mr.main(out)
+                assert len(grade["r10"]) == 1
+            else:
+                assert_refused(out, CTLE, "collection time")
+
+
+def test_executed_request_binds_sections_measurements_and_corners():
+    ct = report(ctle_report(10.5)["corners"], CTLE)
+    name = CTLE + ".request.json"
+    canonical = json.loads((mr.bench / name).read_text())
+
+    def wrong_sections(req):
+        by_name = {p["name"]: p for p in req["corners"]["process"]}
+        by_name["hbt_wcs"]["sections"] = by_name["hbt_bcs"]["sections"]
+
+    def moved_reference(req):
+        card = next(m for m in req["measurements"] if m["name"] == "ctle_c0_g0p1g_db")
+        card["spice"] = card["spice"].replace("at=100000000", "at=30000000")
+        assert "at=30000000" in card["spice"]
+
+    def extra_temperature(req):
+        req["corners"]["temperature_c"].append(85)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        write_members(out, {CTLE: ct})
+        path = out / "requests" / name
+        for change in (wrong_sections, moved_reference, extra_temperature):
+            req = json.loads(json.dumps(canonical))
+            change(req)
+            path.write_text(json.dumps(req))
+            assert_refused(out, CTLE, "submitted request differs")
+        path.unlink()
+        assert_refused(out, CTLE, "no submitted request snapshot")
+
+        # A verified subset grades, and only the corners it ran.
+        req = json.loads(json.dumps(canonical))
+        req["corners"].update(process=req["corners"]["process"][2:], supply_v={"vdd": [1.08]}, temperature_c=[-40])
+        path.write_text(json.dumps(req))
+        grade, _ = mr.main(out)
+        assert list(grade["r10"]) == ["hbt_wcs/1.080V/-40C"]
+        assert grade["input_sha256"]["requests/" + name] == mr.rc.sha(path)
+
+
+def test_lost_shard_keeps_the_surviving_grades():
+    for job, accepted in (("returned", True), ("foreign", False)):
+        tx = report(tx_report("typ")["corners"][:1])
+        ct = report(ctle_report(10.5)["corners"][:1], CTLE)
+        ct["environment"]["remote"] = {"fleet": [{"job_id": job}, None]}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp)
+            batch = write_members(out, {TX[0]: tx, CTLE: ct})
+            batch["requests"][-1]["job_ids"] = ["returned", "lost"]
+            (out / "batch-set.json").write_text(json.dumps(batch))
+            if not accepted:
+                assert_refused(out, "job IDs disagree")
+                continue
+            grade, text = mr.main(out)
+            assert len(grade["r5"]) == len(grade["r10"]) == len(grade["combined"]) == 1
+            assert "1 shard(s) returned no worker record" in text
 
 
 def test_original_member_is_authoritative_and_conflicting_copy_refuses():
