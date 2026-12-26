@@ -7,8 +7,8 @@
 Every figure is labelled per DR-002: `simulated (behavioural, fitted to <record>)` or
 `extrapolated (<method>, <fit range>)`. Nothing is measured. A model input with no
 transistor-level record is printed as an UNFITTED ASSUMPTION, never as a result.
-R8 draws its sampler offset from the qualified latch mismatch record under sim/rx/records
-(issue #457) and cites it; sampler noise stays an UNFITTED ASSUMPTION.
+R8 checks the latch mismatch record for reversed-order controls before using its offset
+(issue #457). Sampler noise stays an UNFITTED ASSUMPTION.
 Exit 0 whenever the bench ran (the cold start must complete; the verdict is in the output). With --strict:
 3 when a proposed-spec threshold is not met (reported, never relaxed).
 The benches run locally in one process (numpy only); multi-corner TRANSISTOR-LEVEL inputs

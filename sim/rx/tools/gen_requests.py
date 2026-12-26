@@ -618,7 +618,7 @@ def lvl_meas():
 # model input sim/bench/link_bench.py r8 had no transistor-level record for
 # (DR-002). One Monte Carlo unit is one mismatch draw at one PVT point. Inside
 # that unit's single ngspice process, two klt sim threshold searches
-# (measurements[].search) bisect the top-level source Vd, the differential input
+# (measurements[].search) bisect the test voltage, the differential input
 # v(dp)-v(dn) at the latch port, so every probe of a unit sees the same devices:
 #   latch_offset_up_v  prior state 0: the Vd above which the latch decides 1
 #   latch_offset_dn_v  prior state 1: the Vd below which the latch decides 0
@@ -635,9 +635,7 @@ OFFSET_SET_V = 0.3                # prior-state input, differential V
 OFFSET_LO_V, OFFSET_HI_V = -0.06, 0.06   # search bracket, differential V
 OFFSET_TOL_V = 2e-4               # search resolution: final bracket width, V
 OFFSET_TMAX = "0.5p"              # transient max step (regen bench: 0.1p for ps timing)
-OFFSET_READ_A, OFFSET_READ_B = "0.495n", "1.095n"   # end of the hold phase of each event
-OFFSET_SET_PWL = ("PWL(0 %g 0.25n %g 0.27n 0 0.65n 0 0.67n %g 0.85n %g 0.87n 0)"
-                  % (-OFFSET_SET_V, -OFFSET_SET_V, OFFSET_SET_V, OFFSET_SET_V))
+OFFSET_READ = "0.495n"            # same clock phase and elapsed time in both transients
 OFFSET_KNOWN_ANSWER_V = 0.005     # series input source of the known-answer control
 OFFSET_MC_N = 32
 OFFSET_TIMEOUT_S = 240          # per unit: ~40k integration steps over 25 transients; 14 units per fleet job
@@ -666,14 +664,14 @@ def _latch_with_rsil():
     return out
 
 
-def _offset_search(name, read_at):
+def _offset_search(name, source):
     return {"name": name, "unit": "V",
-            "search": {"source": "Vd", "lo": OFFSET_LO_V, "hi": OFFSET_HI_V, "tol": OFFSET_TOL_V, "max_iter": 20,
-                       "analysis": {"kind": "tran", "args": "2p %s 0 %s" % (read_at, OFFSET_TMAX)},
+            "search": {"source": source, "lo": OFFSET_LO_V, "hi": OFFSET_HI_V, "tol": OFFSET_TOL_V, "max_iter": 20,
+                       "analysis": {"kind": "tran", "args": "2p %s 0 %s" % (OFFSET_READ, OFFSET_TMAX)},
                        "predicate": {"expr": "v(q) > 0", "at": "end"}}}
 
 
-def latch_offset_body(known_answer=False):
+def latch_offset_body(known_answer=False, reverse=False):
     """The latch offset deck; known_answer=True adds the series input source Vos."""
     latch_sha = hashlib.sha256((Path(NET) / "latch_cml.spice").read_bytes()).hexdigest()
     head = [
@@ -685,16 +683,15 @@ def latch_offset_body(known_answer=False):
         "* Both cells are at nominal devices: their HBTs sit behind npn13G2_nom, which",
         "* sets the PDK's mm_ok=0, so under an HBT _mismatch section only the six",
         "* latch HBTs and its five rsil resistors draw.",
-        ("* v(dp)-v(dn) = Vset + Vd + Vos. For the initial diagnostics Vd cancels Vos."
-         if known_answer else "* v(dp)-v(dn) = Vset + Vd. For the initial diagnostics Vd is zero."),
-        "* Vset writes the prior state (-0.3 V, then",
-        "* +0.3 V, each inside a hold phase); each event is the sign of q at the end",
-        "* of the hold phase that follows its sample phase. Simulated, never measured.",
+        "* Each search starts a fresh transient on this die from zero differential drive.",
+        "* Apply opposite writes over the same 0-270 ps window, then probe at 495 ps.",
+        "* Vd2 starts outside the search bracket. Altering it selects the second prior",
+        "* state and its own test voltage, independent of the last Vd probe.",
         ".subckt npn13G2_nom c b e bn params: Nx=1",
         "Xq c b e bn npn13G2 Nx={Nx} mm_ok=0",
         ".ends",
     ]
-    drive = "0.5*(v(ctl)+v(setl)%s)" % ("+v(os)" if known_answer else "")
+    drive = "0.5*(v(setl)+v(probe)*(v(ctl)%s))" % ("+v(os)" if known_answer else "")
     tail = [
         "Vdd vdd 0 1.2",
     ]
@@ -706,10 +703,12 @@ def latch_offset_body(known_answer=False):
         "Bin_cm in_cm 0 V=0.7917*v(vdd)", "Bkl kl 0 V=v(vdd)-0.25",
         "Xref in_cm in_cm in_cm vdd 0 vdd kl vdd kl vdd kl op on ctle",
         "Bdcm dcm 0 V=(v(op)+v(on))/2",
-        "Vset setl 0 " + OFFSET_SET_PWL,
-        # The initial transient measures this die at zero effective offset.
-        # klt then alters Vd to absolute bracket values for both searches.
-        f"Vd ctl 0 {-OFFSET_KNOWN_ANSWER_V if known_answer else 0:g}",
+        f"Vwrite wr 0 PWL(0 0 0.02n {OFFSET_SET_V:g} 0.25n {OFFSET_SET_V:g} 0.27n 0)",
+        "Vprobe probe 0 PWL(0 0 0.25n 0 0.27n 1)",
+        f"Vd first 0 {-OFFSET_KNOWN_ANSWER_V if known_answer else 0:g}",
+        "Vd2 second 0 1",
+        "Bctl ctl 0 V=(v(second)>0.5) ? v(first) : v(second)",
+        "Bset setl 0 V=v(wr)*((v(second)>0.5) ? %d : %d)" % ((1, -1) if reverse else (-1, 1)),
     ] + (["Vos os 0 %g" % OFFSET_KNOWN_ANSWER_V] if known_answer else []) + [
         "Bdp dp dcm V=" + drive,
         "Bdn dn dcm V=-" + drive,
@@ -723,13 +722,13 @@ def latch_offset_body(known_answer=False):
     return "\n".join(head + env("ctle") + _latch_with_rsil() + env("clk_buf_quad") + tail) + "\n"
 
 
-def latch_offset_measurements():
+def latch_offset_measurements(reverse=False):
     # klt evaluates expr once on the initial transient, before altering Vd.
     # Its linearized grid starts at zero with a 1 ps step, so indices are ps.
     # File-scope .meas cards would also run on every bisection probe.
     return [
-        _offset_search("latch_offset_up_v", OFFSET_READ_A),
-        _offset_search("latch_offset_dn_v", OFFSET_READ_B),
+        _offset_search("latch_offset_dn_v" if reverse else "latch_offset_up_v", "Vd"),
+        _offset_search("latch_offset_up_v" if reverse else "latch_offset_dn_v", "Vd2"),
         {"name": "latch_qcm_v", "unit": "V", "expr": "mean(v(qcm)[110,190])"},
         {"name": "latch_ckcm_v", "unit": "V", "expr": "mean(v(ckcm)[110,190])"},
         {"name": "latch_q_set_v", "unit": "V", "expr": "v(q)[190]"},
@@ -748,16 +747,16 @@ def _offset_sections(hbt, mismatch):
 
 
 def latch_offset_requests(debug=False):
-    """The population, its two controls and the per-device independence check."""
+    """Population, nominal, known-answer, reversed-order and device-independence runs."""
     ana = {"kind": "tran", "args": "1p 0.5n 0 %s" % OFFSET_TMAX, "linearize": True}
     typ = OFFSET_CORNERS[:1]
 
-    def req(netlist, points, n, mismatch=True):
+    def req(netlist, points, n, mismatch=True, reverse=False):
         r = ngspice_request(
             netlist, HBT_LIB,
             {"units": [{"process": {"name": hbt, "sections": _offset_sections(hbt, mismatch)},
                         "temperature_c": temp, "supply_v": {"vdd": vdd}} for hbt, vdd, temp in points]},
-            ana, latch_offset_measurements(), OFFSET_TIMEOUT_S, osdi_preload=OFFSET_OSDI)
+            ana, latch_offset_measurements(reverse), OFFSET_TIMEOUT_S, osdi_preload=OFFSET_OSDI)
         r["monte_carlo"] = {"n": n, "seed": OFFSET_MC_SEED, "vary": "mismatch", "seed_scope": "point"}
         r["batch"] = {"job_ceiling_check": "split"}
         return r
@@ -776,6 +775,9 @@ def latch_offset_requests(debug=False):
         "latch_offset_ka": (latch_offset_body(known_answer=True),
                             req("latch_offset_ka.sp", typ, 8)),
         "latch_offset_nom": (None, req("latch_offset.sp", typ, 6, mismatch=False)),
+        "latch_offset_rev": (latch_offset_body(reverse=True),
+                             req("latch_offset_rev.sp", typ if debug else OFFSET_CORNERS, 2, reverse=True)),
+        "latch_offset_nom_rev": (None, req("latch_offset_rev.sp", typ, 6, mismatch=False, reverse=True)),
         "hbt_mismatch_indep": (hbt_mismatch_indep_body(), indep),
     }
     if debug:
@@ -861,7 +863,7 @@ def main(argv):
         write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
     for name, (body, req) in latch_offset_requests(debug=debug).items():
         if body is None:
-            write_request(out, name, req)       # latch_offset_nom runs the population deck at nominal sections
+            write_request(out, name, req)       # nominal controls reuse the corresponding mismatch deck
         else:
             write_pair(out, name, body, req)
     return 0

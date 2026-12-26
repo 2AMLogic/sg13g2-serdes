@@ -115,7 +115,9 @@ def test_cdr_constants_are_not_re_typed():
             assert not re.search(rf"(?m)^{name}\s*=", src), (rel, name)
 
 
-def test_entry_points_run():
+@patch.object(lc, "latest_offset_record", return_value=None)
+def test_entry_points_run(_no_record):
+    # Exercise the no-record cold start. Dedicated tests below cover fitted and rejected inputs.
     for b in ("r8", "r11", "r12", "r13", "r15"):
         rc, out = run_bench(b, "--quick", "--corners", CORNER)
         assert rc in (0, 3), (b, rc)
@@ -255,8 +257,8 @@ def test_sensitivity_runs():
 def _synthetic_offset_record(path, latch_sha=None):
     """A minimal latch offset record (the shape make_record_offset.py writes) under `path`."""
     import hashlib
-    rec = {"schema": 2, "qualified": True, "diagnostics": [],
-           "controls": {name: {"ok": True} for name in ("negative", "known_answer", "independence")},
+    rec = {"schema": 3, "qualified": True, "diagnostics": [],
+           "controls": {name: {"ok": True} for name in ("negative", "known_answer", "independence", "order_mismatch", "order_nominal")},
            "latch_netlist": lc.LATCH_NETLIST,
            "latch_netlist_sha256": latch_sha or hashlib.sha256((REPO / lc.LATCH_NETLIST).read_bytes()).hexdigest(),
            "monte_carlo": {"n": 8, "seed": 1, "vary": "mismatch", "seed_scope": "point"},
@@ -302,8 +304,10 @@ def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
                     rc, out = run_bench(row, "--quick")
                     assert rc == 0 and "sampler offset" not in out
 
-        for invalid in ({"qualified": False}, {"schema": 1}, {"controls": {}}, {"link": None},
-                        {"diagnostics": ["failed draw"]}, {"latch_netlist": "other.spice"}):
+        missing_order = json.loads(good.read_text())["controls"]
+        del missing_order["order_nominal"]
+        for invalid in ({"controls": missing_order}, {"qualified": False}, {"schema": 1}, {"schema": 2},
+                        {"controls": {}}, {"link": None}, {"diagnostics": ["failed draw"]}, {"latch_netlist": "other.spice"}):
             data = dict(json.loads(good.read_text()), **invalid)
             stale.write_text(json.dumps(data))
             try:
@@ -333,12 +337,18 @@ def test_r8_same_draws_for_assumed_and_recorded_offsets_and_corner_subsets():
 
 
 def test_r8_offset_label_is_true_to_the_tree():
-    """With a latch offset record committed the offset is fitted and the record is cited; without one it is
-    printed as the assumption it is. Either way R8 says which."""
+    """The live tree determines whether R8 reports a fit, uses the assumption or rejects the old method."""
+    rec = lc.latest_offset_record()
+    if rec is not None and json.loads(rec.read_text())["schema"] == 2:
+        try:
+            run_bench("r8", "--quick", "--corners", CORNER)
+        except SystemExit as e:
+            assert "missing reversed-order controls" in str(e) and str(rec) in str(e)
+            return
+        raise AssertionError("R8 used a record with unmatched write histories")
     rc, out = run_bench("r8", "--quick", "--corners", CORNER)
     unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
     assert "sampler noise" in unfitted                                   # noise has no record either way
-    rec = lc.latest_offset_record()
     if rec is None:
         assert f"sampler offset {lb.A['sigma_offset_mv']} mV 1-sigma" in unfitted and "sampler offset/noise are UNFITTED" in out
     else:

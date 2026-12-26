@@ -12,9 +12,9 @@ over the R14 channel -> dual-Dirac tail extrapolation.
                 so the pulse is symmetric about its peak: pessimistic precursor ISI).
   * CTLE      : per-corner piecewise-linear |H| fitted to the ctle_ac record's
                 gain at 0.1 / 2.5 / 5 GHz; -20 dB/dec beyond 5 GHz (UNFITTED).
-  * sampler   : R8's offset is the qualified latch mismatch record under sim/rx/records
-                (#457, sampler_offset below), bound to the committed latch by hash; only
-                while no such record is committed is it an UNFITTED 5 mV assumption.
+  * sampler   : R8 requires a latch mismatch record with matched prior-state conditioning and
+                passing reversed-order controls (#457). An unqualified record stops R8.
+                With no record, the fallback is an UNFITTED 5 mV assumption.
                 Sampler noise has no record.
 
 Both link benches (link_bench.py and link_sensitivity.py) compose their figures from the
@@ -133,8 +133,11 @@ def sampler_offset(record=None):
     except (OSError, ValueError) as exc:
         raise SystemExit(f"linkcore: cannot read latch offset record {path}: {exc}") from exc
     controls = rec.get("controls", {}) if isinstance(rec, dict) else {}
-    checks = ("negative", "known_answer", "independence")
-    if (not isinstance(rec, dict) or rec.get("schema") != 2 or rec.get("qualified") is not True
+    if isinstance(rec, dict) and rec.get("schema") == 2:
+        raise SystemExit(f"linkcore: unqualified latch offset record {path}: missing reversed-order controls. "
+                         "Re-run sim/rx/run_sizing.sh offset with matched prior-state conditioning.")
+    checks = ("negative", "known_answer", "independence", "order_mismatch", "order_nominal")
+    if (not isinstance(rec, dict) or rec.get("schema") != 3 or rec.get("qualified") is not True
             or rec.get("diagnostics") != [] or not rec.get("link") or not isinstance(controls, dict)
             or not all(isinstance(controls.get(k), dict) and controls[k].get("ok") is True for k in checks)):
         raise SystemExit(f"linkcore: unqualified latch offset record {path}. See its record.md diagnostics.")

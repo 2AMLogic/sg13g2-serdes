@@ -126,11 +126,9 @@ checked instead of trusted.
 - **Behavioural-model fit validation** (DR-002, validation-plan G4). The latch
   records are fit inputs only; no model is validated on held-out corners
   ([evidence map](verification/evidence-map.md)).
-- **Sampler noise statistics.** The sampler offset is recorded: 4 PVT points
-  x 32 mismatch draws of the RX latch, pooled sigma 5.29-5.87 mV per corner
-  with a +3.66 mV mean at the typical point
-  (`sim/rx/records/20261226-091720-8745444-latch-offset`, #457), and R8 is
-  fitted to it. Sampler noise remains an unfitted assumption.
+- **Sampler offset and noise statistics.** The first latch-offset population used unequal
+  thermal histories for its two writes. R8 awaits the corrected fleet population and
+  reversed-order controls (#457). Sampler noise remains an unfitted assumption.
 - **Clock provider and R20 random jitter** (validation-plan G6,
   [`spec/clock-requirement.md`](spec/clock-requirement.md)). No sibling is a
   complete provider today.

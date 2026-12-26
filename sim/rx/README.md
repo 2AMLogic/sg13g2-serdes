@@ -72,37 +72,36 @@ and so no reflection coefficient. The SDD11 bench is a new deck with the same ne
 found: every corner errored because the pinned klt 0.9.0 client met a 0.10.0 fleet runner
 (`batch_runner_version_mismatch`). The run record was submitted from klt 0.10.0.
 
-The latch input-offset record (issue #457) is the population with its three controls beside it: 4 PVT points x 32
-mismatch draws, both trip points pooled, qualified for R8. Pooled sigma 5.29-5.87 mV per corner; the typical
-point has the widest spread and a +3.66 mV mean [1.54, 5.77], so every other R8 corner takes its distribution.
-[Latch input offset](records/20261226-091720-8745444-latch-offset/record.md). The fleet refused most launches
-for capacity (`batch_no_capacity`, shared vCPU budget) during the run, so the population and two controls were
-completed by `klt sim --resume` of the same archived requests; `exit-codes.txt` lists every pass, and
-`latch_offset.interim-resume1.report.json` is the 102/128 report of the first resume, kept as found.
+The [first latch input-offset record](records/20261226-091720-8745444-latch-offset/record.md)
+is retained as submitted. Its erratum withdraws the fit because the two write histories gave an
+order-dependent midpoint. The corrected population and its fitted R8 result are pending (#457).
 
 `records/20261123-025944-cd608e7-mos` is the MOS-set record (`run_sizing.sh mos`, issue #241), the first that simulates `lvl_cml2cmos`. The HBT records above say the converter is "not simulated"; that statement is superseded for that cell only.
 
 ## Latch input offset (issue #457)
 
-The bench estimates the input-referred decision offset of `latch_cml` under mismatch. The population and
-its controls are recorded in `records/20261226-091720-8745444-latch-offset/` (#457), and R8 reads that record.
-[Latch input offset](records/20261226-091720-8745444-latch-offset/record.md).
-`run_sizing.sh offset` archives the submitted requests, decks and latch in the record's `inputs/` directory.
+The bench estimates the input-referred decision offset of `latch_cml` under mismatch. `run_sizing.sh offset` archives the submitted requests, decks and latch in the record's `inputs/` directory.
 `latch_offset.sp` keeps the `latch_regen.sp` clock buffer and common mode
 (a quiescent code-7 CTLE with ideal resistors) and gives the latch physical `rsil` resistors; the HBT `_mismatch`
 section is global, so the two environment cells sit behind `npn13G2_nom` (`mm_ok=0`) and only the latch's six HBTs
 and five resistors draw. In each Monte Carlo unit, two `klt sim` threshold searches bisect the differential input
-`Vd` to 0.2 mV in a +-60 mV bracket: the prior state is written by a -0.3 V (then +0.3 V) input during the previous
-sample phase, and the decision is the sign of q at the end of the hold phase (no absolute |q| level: the 1.080 V
-corners never reach 0.25 V). Every probe of a draw runs in that unit's one ngspice process, so it sees the same
-devices. Four PVT points: the typical corner and the three worst regeneration corners of
+in a ±60 mV bracket to 0.2 mV. Each probe starts a fresh transient on the same devices from
+zero differential drive. The prior-state write ramps to ±0.3 V at 20 ps and tapers to zero
+from 250 to 270 ps while the test voltage turns on. Both directions use the sign of q at
+495 ps, at the end of hold. HBT self-heating is enabled.
+
+Four PVT points: the typical corner and the three worst regeneration corners of
 `records/20261114-050716-eb34d10` (`hbt_wcs/1.200V/-40C`, `hbt_bcs/1.080V/27C`, `hbt_wcs/1.080V/-40C`), 32 draws
 each (seed 20261226, scope `point`). The controls check for a constant trip point at plain sections, a −5 mV
 shift for each paired draw with a +5 mV series source, and independent currents in four `npn13G2` at one bias.
 Before either search, the population uses `Vd = 0` and the known-answer control uses `Vd = −5 mV` to
 cancel its series source. Both sample the latch fingerprint on that initial transient and check that
 the differential voltage at the latch follows the same prior-state waveform to within 1 µV.
-The searches then vary `Vd` across the full bracket with the series source in place.
+The first search varies `Vd`. The second varies `Vd2`, whose initial 1 V value lies outside
+the bracket. Entering the bracket selects the opposite write and the second test voltage.
+The reversed-order control repeats the nominal draws and the first two mismatch draws at every
+PVT point with the positive write first. Paired runs must resolve opposite first-write q signs
+and reproduce each midpoint within 0.2 mV at the same PVT, sample index and both seeds.
 The PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
 With a qualified record, `link_bench.py r8` draws the offset of a simulated corner from N(pooled mean, pooled sigma) of both trip points, gives
 every other R8 corner the simulated corner with the largest sigma, and refuses a record whose `latch_cml.spice` hash
