@@ -76,9 +76,10 @@ found: every corner errored because the pinned klt 0.9.0 client met a 0.10.0 fle
 
 ## Latch input offset (issue #457)
 
-**Sizing evidence from a simulation, never a measurement.** The sampler offset of the DR-002 link benches is the
-input-referred decision offset of `latch_cml` under mismatch, recorded in `records/*-latch-offset/`
-(`record.md`, `offset-summary.json`). `latch_offset.sp` keeps the `latch_regen.sp` clock buffer and common mode
+The bench estimates the input-referred decision offset of `latch_cml` under mismatch. The population,
+controls and fitted R8 result are pending under #457. R8 currently assumes a 5 mV offset sigma.
+`run_sizing.sh offset` archives the submitted requests, decks and latch in the record's `inputs/` directory.
+`latch_offset.sp` keeps the `latch_regen.sp` clock buffer and common mode
 (a quiescent code-7 CTLE with ideal resistors) and gives the latch physical `rsil` resistors; the HBT `_mismatch`
 section is global, so the two environment cells sit behind `npn13G2_nom` (`mm_ok=0`) and only the latch's six HBTs
 and five resistors draw. In each Monte Carlo unit, two `klt sim` threshold searches bisect the differential input
@@ -87,10 +88,9 @@ sample phase, and the decision is the sign of q at the end of the hold phase (no
 corners never reach 0.25 V). Every probe of a draw runs in that unit's one ngspice process, so it sees the same
 devices. Four PVT points: the typical corner and the three worst regeneration corners of
 `records/20261114-050716-eb34d10` (`hbt_wcs/1.200V/-40C`, `hbt_bcs/1.080V/27C`, `hbt_wcs/1.080V/-40C`), 32 draws
-each (seed 20261226, scope `point`). Controls: the same deck at plain sections (every seed gives one offset), a
-+5 mV series source (every paired draw's trip point moves by -5 mV) and four `npn13G2` at one bias (the draws are
-independent per device). Model limit: the PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
-`link_bench.py` draws the offset of a measured corner from N(pooled mean, pooled sigma) of both trip points, gives
+each (seed 20261226, scope `point`). The controls check for a constant trip point at plain sections, a −5 mV
+shift for each paired draw with a +5 mV series source, and independent currents in four `npn13G2` at one bias. Model limit: the PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
+With a qualified record, `link_bench.py r8` draws the offset of a simulated corner from N(pooled mean, pooled sigma) of both trip points, gives
 every other R8 corner the measured corner with the largest sigma, and refuses a record whose `latch_cml.spice` hash
 is not the committed latch. Sampler noise stays an assumption.
 

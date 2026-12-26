@@ -78,7 +78,7 @@ inside `klt signoff --attest 9`'s sanitized cold-start environment; with no `.ve
 | `rx-mos-lvl-cml2cmos` | R2 R16 | 5 MOS corners x 3 V x 3 T | `rx/lvl_cml2cmos` |
 | `tx-return-loss` | R6 (SDD22 on the extracted pad load; driver on and off requests) | 27-pt HBT PVT-full per request | `bench/r6_tx_return_loss_{on,off}` |
 | `rx-clk-quality` | R20 (duty, quadrature; RJ is a gap) | 27-pt HBT PVT-full | `bench/r20_clk_quality` |
-| `link-r8-sensitivity` | R8 | 27-pt HBT PVT-full x sampler offset MC (offset drawn from the latch offset record) | `bench/link_bench.py r8` |
+| `link-r8-sensitivity` | R8 | 27-pt HBT PVT-full x sampler offset MC (assumed 5 mV sigma pending #457) | `bench/link_bench.py r8` |
 | `link-r11-cdr-lock` | R11 | PVT-edge (corner-independent, see below) | `bench/link_bench.py r11` |
 | `link-r12-jtol` | R12 | 4 PVT-edge corners for the eye | `bench/link_bench.py r12` |
 | `link-r13-offset` | R13 | PVT-edge (corner-independent) | `bench/link_bench.py r13` |
@@ -138,12 +138,10 @@ model -> `spec/channel/channel_model.py` (R14) pulse response -> statistical eye
 second-order loop since #134; the 27-corner R11/R12/R13/R15 grading of the RTL's own values is
 `bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`) and the delay parsed from
 DR-007; its recovered-clock error feeds the R15 eye. `--kp/--ki/--frac/--decim` are model what-ifs. Every printed figure carries its DR-002 label and the record
-it is fitted to. **The latch records carry the q swing and regeneration times; the sampler offset comes from the
-latch offset record `sim/rx/records/*-latch-offset/` (issue #457): a mismatch Monte Carlo of `latch_cml` whose every
-draw is bisected to the differential input that flips the decision, with a negative control, a known-answer control and
-a per-device independence check.** `link_bench.py` reads `offset-summary.json` from the newest such record, draws the
-offset per corner from N(pooled mean, pooled sigma) and refuses a record whose `latch_cml.spice` hash is not the
-committed latch (re-run `sim/rx/run_sizing.sh offset`).
+it is fitted to. The latch records give q swing and regeneration times. R8 still assumes a
+5 mV offset sigma. Issue #457 tracks the pending latch mismatch population, controls and fitted R8 result.
+Once a qualified record exists, R8 reads its per-corner offset distribution from
+`sim/rx/records/*-latch-offset/offset-summary.json` and checks its latch hash against the canonical netlist.
 `sim/rx/records/20261114-050716-eb34d10` is the first latch record with no `error` corner: regeneration is measured
 to two fixed \|q\| levels, and every corner returns a time to the 0.10 V floor level (1.5-17.5 ps) plus either a
 time to the 0.25 V decision level or an explicit `not_reached` verdict. The six 1.080 V corners are `not_reached`

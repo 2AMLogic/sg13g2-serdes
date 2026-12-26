@@ -7,9 +7,8 @@
 Every figure is labelled per DR-002: `simulated (behavioural, fitted to <record>)` or
 `extrapolated (<method>, <fit range>)`. Nothing is measured. A model input with no
 transistor-level record is printed as an UNFITTED ASSUMPTION, never as a result.
-The sampler offset is the one input with a transistor-level record: it is read from the
-latch offset record (sim/rx/records/*-latch-offset, issue #457), and a record measured on
-another latch stops the bench.
+R8 currently assumes a 5 mV sampler offset sigma. Its latch mismatch population
+and fitted R8 result are pending under issue #457.
 Exit 0 whenever the bench ran (the cold start must complete; the verdict is in the output). With --strict:
 3 when a proposed-spec threshold is not met (reported, never relaxed).
 The benches run locally in one process (numpy only); multi-corner TRANSISTOR-LEVEL inputs
@@ -42,8 +41,7 @@ def arch_overridden(args):
 def header(row, args, fits, rec_id):
     p, d = lc.rtl_loop_params(), lc.dr007_delays()
     print(f"== {row}: {args.title} ==  (nothing below is measured)")
-    print(f"fit record : sim/rx/records/{rec_id}/ctle_ac.report.json ({len(fits)} corners; the latch records "
-          f"carry q swing only)")
+    print(f"fit record : sim/rx/records/{rec_id}/ctle_ac.report.json ({len(fits)} CTLE gain corners)")
     print(f"link       : {args.channel} @ {args.rate:g} Gb/s, pad swing {args.swing_mvppd:g} mVppd, "
           f"CTLE code {args.ctle_code}, PRBS-31 treated as independent symbols over +-{lc.KCUR} cursors")
     print(f"CDR loop   : KP={p['KP']} KI={p['KI']} FMAX={p['FMAX']}, integral {p['FRAC']} fractional bits updated "
@@ -59,16 +57,16 @@ def header(row, args, fits, rec_id):
               f"PI step 2^{args.pi_shift} LSB (1/{2 ** (13 - args.pi_shift)} UI)")
     off = getattr(args, "offset_record", None)
     unfitted = [f"sampler noise {A['sigma_noise_mv']} mV rms"]
-    if off is None:
+    if row == "R8" and off is None:
         unfitted.append(f"sampler offset {A['sigma_offset_mv']} mV 1-sigma")
     unfitted += [f"RJ {A['rj_ui']} UI rms", f"DJ {A['dj_uipp']} UIpp",
                  f"PD decision noise {args.vote_noise_ui} UI rms", "CTLE >5 GHz roll-off", "TX FFE off"]
     print("UNFITTED ASSUMPTIONS (no transistor-level record): " + ", ".join(unfitted))
     if off is not None:
-        sig = [lc.offset_corner(off, c)[1] for c in fits]
+        sig = [lc.offset_corner(off, c)[1] for c in pick_corners(args, fits)]
         print(f"sampler offset : {off['monte_carlo']['n']} mismatch draws per corner of the RX latch, both trip "
               f"points pooled, {len(off['corners'])} corners measured; sigma {min(sig):.2f}..{max(sig):.2f} mV over "
-              f"the {len(fits)} corners run [simulated (mismatch Monte Carlo, per-draw threshold search), fitted to "
+              f"the {len(sig)} corners run [simulated (mismatch Monte Carlo, per-draw threshold search), fitted to "
               f"{off['path']}; {off['link']['rule']}]")
 
 
@@ -139,13 +137,11 @@ def r15(args, fits, rec_id):
 # ---- R8 ----------------------------------------------------------------------------------
 def r8(args, fits, rec_id):
     offset_rec = getattr(args, "offset_record", None)
-    rng = np.random.default_rng(7)
     ndraw = 6 if args.quick else 16
+    draws = np.random.default_rng(7).standard_normal(ndraw)
     if offset_rec is None:
-        offs = np.abs(rng.normal(0.0, A["sigma_offset_mv"] / 1e3, ndraw))
         source = f"N(0,{A['sigma_offset_mv']} mV) [UNFITTED]"
     else:
-        offs = None
         source = (f"N(pooled mean, pooled sigma) per corner from {offset_rec['path']} [simulated: "
                   f"{offset_rec['monte_carlo']['n']} mismatch draws x {len(offset_rec['corners'])} corners]")
     amps_mv = np.geomspace(3.0, 600.0, 40)
@@ -157,9 +153,8 @@ def r8(args, fits, rec_id):
     allworst, fails = [], 0
     for cid in pick_corners(args, fits):
         pm = corner_pmfs(args, fits, cid)
-        if offset_rec is not None:   # signed draws: the measured offset population has a mean of its own
-            mu, sd = lc.offset_corner(offset_rec, cid)
-            offs = mu / 1e3 + (sd / 1e3) * rng.standard_normal(ndraw)
+        mu, sd = lc.offset_corner(offset_rec, cid) if offset_rec else (0.0, A["sigma_offset_mv"])
+        offs = (mu + sd * draws) / 1e3
         base = lc.bathtub(pm, 0.05, sig, 0.0, ker)
         mb = int(np.argmin(base))
         shifts = sorted(ker)
@@ -327,7 +322,7 @@ def main(argv=None):
     if args.corners is None:
         args.corners = "full" if args.bench in ("r8", "r15") else "edge"
     fits, rec_id = lc.ctle_fits()
-    args.offset_record = lc.sampler_offset()
+    args.offset_record = lc.sampler_offset() if args.bench == "r8" else None
     header(args.bench.upper(), args, fits, rec_id)
     rc = run(args, fits, rec_id)
     print(f"result: {'thresholds met' if rc == 0 else 'a proposed-spec threshold is NOT met (see above)'}")

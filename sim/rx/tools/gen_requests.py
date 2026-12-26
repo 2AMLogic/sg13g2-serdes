@@ -2,6 +2,7 @@
 """Generate the sim/rx bench bodies and `klt sim` request files.
 
     python3 -I sim/rx/tools/gen_requests.py            # write sim/rx/*.sp, *.request.json
+    python3 -I sim/rx/tools/gen_requests.py --stage-offset OUTDIR   # snapshot verified fleet inputs
     python3 -I sim/rx/tools/gen_requests.py --debug OUTDIR
         # one-unit (typ, 27 C, 1.2 V) variants of every request for a quick
         # local check; never the grid, never a recorded result
@@ -11,8 +12,12 @@ design/rx/netlists/, so they follow the schematics: max collector voltage,
 max Vce (against BVCEO 1.4 V, issue #242) and max reverse Vbe of every HBT.
 Everything measured here is sizing evidence, not a spec result.
 """
+import hashlib
+import json
 import os
+from pathlib import Path
 import re
+from shutil import copyfile
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -670,8 +675,10 @@ def _offset_search(name, read_at):
 
 def latch_offset_body(known_answer=False):
     """The latch offset deck; known_answer=True adds the series input source Vos."""
+    latch_sha = hashlib.sha256((Path(NET) / "latch_cml.spice").read_bytes()).hexdigest()
     head = [
         "* Latch input-offset bench (issue #457). Sizing evidence, not a spec result.",
+        f"* latch_cml.spice sha256 {latch_sha}",
         "* Clock buffer and common mode as latch_regen.sp: ideal 5 GHz clock source,",
         "* common mode 0.8333 vdd, +-150 mV per phase, ideal quadrature and 50 % duty;",
         "* a quiescent code-7 CTLE supplies the corner-specific data common mode.",
@@ -776,12 +783,38 @@ def hbt_mismatch_indep_body():
          "* Simulated, never measured."]
     for k in range(1, 5):
         L += ["Vb%d b%d 0 0.78" % (k, k), "Vc%d c%d 0 1.0" % (k, k),
-              "XQ%d c%d b%d 0 vss npn13G2 Nx=2" % (k, k, k)]
+              "XQ%d c%d b%d 0 0 npn13G2 Nx=2" % (k, k, k)]
     L.append("Vdmy dmy 0 0")
     return "\n".join(L) + "\n"
 
 
+def stage_offset_inputs(dest):
+    """Freeze the exact submitted requests and verify each deck against its sources before dispatch."""
+    dest.mkdir()
+    rx = Path(SIM).resolve()
+    copyfile(Path(NET) / "latch_cml.spice", dest / "latch_cml.spice")
+    copyfile(rx.parent / "pdk.json", dest / "pdk.json")
+    for stem, (body, request) in latch_offset_requests().items():
+        path = dest / f"{stem}.request.json"
+        copyfile(rx / path.name, path)
+        if json.loads(path.read_bytes()) != request:
+            raise ValueError(f"{path.name} is stale. Regenerate it with gen_requests.py")
+        if body is not None:
+            deck = dest / request["netlist"]
+            copyfile(rx / deck.name, deck)
+            if deck.read_bytes() != body.encode():
+                raise ValueError(f"{deck.name} is stale. Regenerate it with gen_requests.py")
+
+
 def main(argv):
+    if argv[1:2] == ["--stage-offset"]:
+        if len(argv) != 3:
+            sys.exit("usage: gen_requests.py --stage-offset OUTDIR")
+        try:
+            stage_offset_inputs(Path(argv[2]))
+        except (OSError, ValueError) as exc:
+            sys.exit(f"gen_requests.py: {exc}")
+        return 0
     debug = len(argv) > 1 and argv[1] == "--debug"
     out = argv[2] if debug else SIM
     os.makedirs(out, exist_ok=True)

@@ -12,11 +12,8 @@ over the R14 channel -> dual-Dirac tail extrapolation.
                 so the pulse is symmetric about its peak: pessimistic precursor ISI).
   * CTLE      : per-corner piecewise-linear |H| fitted to the ctle_ac record's
                 gain at 0.1 / 2.5 / 5 GHz; -20 dB/dec beyond 5 GHz (UNFITTED).
-  * sampler   : the input-referred offset comes from the latch offset record
-                (sim/rx/records/*-latch-offset/offset-summary.json, issue #457: a mismatch
-                Monte Carlo with a per-draw threshold search) and a record measured on another
-                latch is refused; the input-referred noise sigma is an UNFITTED ASSUMPTION (no
-                record carries sampler noise).
+  * sampler   : R8 assumes offset and noise until the latch offset population
+                is recorded and qualified (#457). Sampler noise has no record.
 
 Both link benches (link_bench.py and link_sensitivity.py) compose their figures from the
 primitives here, so the compositions and grading rules they share -- the per-corner eye
@@ -110,7 +107,7 @@ def ctle_fits(record=None):
     return fits, rec.name
 
 
-# ---- sampler offset: the one model input with a transistor-level record (issue #457) ----
+# ---- sampler offset: optional qualified latch mismatch record (issue #457) ----
 LATCH_NETLIST = "design/rx/netlists/latch_cml.spice"
 OFFSET_SUMMARY = "sim/rx/records/*-latch-offset/offset-summary.json"
 
@@ -129,8 +126,19 @@ def sampler_offset(record=None):
     path = pathlib.Path(record) if record else latest_offset_record()
     if path is None:
         return None
-    rec = json.loads(path.read_text())
-    have = hashlib.sha256((REPO / rec["latch_netlist"]).read_bytes()).hexdigest()
+    try:
+        rec = json.loads(path.read_text())
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"linkcore: cannot read latch offset record {path}: {exc}") from exc
+    controls = rec.get("controls", {}) if isinstance(rec, dict) else {}
+    checks = ("negative", "known_answer", "independence")
+    if (not isinstance(rec, dict) or rec.get("schema") != 2 or rec.get("qualified") is not True
+            or rec.get("diagnostics") != [] or not rec.get("link") or not isinstance(controls, dict)
+            or not all(isinstance(controls.get(k), dict) and controls[k].get("ok") is True for k in checks)):
+        raise SystemExit(f"linkcore: unqualified latch offset record {path}. See its record.md diagnostics.")
+    if rec.get("latch_netlist") != LATCH_NETLIST:
+        raise SystemExit(f"linkcore: {path} does not identify the canonical latch {LATCH_NETLIST}")
+    have = hashlib.sha256((REPO / LATCH_NETLIST).read_bytes()).hexdigest()
     if rec.get("latch_netlist_sha256") != have:
         raise SystemExit(
             f"linkcore: the latch offset record {path.name} in {path.parent.name} is stale: it was "

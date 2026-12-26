@@ -80,7 +80,7 @@
         "role": "testbench",
         "path": "sim/bench/benches.json",
         "passed": true,
-        "content_hash": "sha256:ff1549e3a55aaef0be5b1bc86bd0ab08d78b1b7454a30a72a4a011510d73ecce"
+        "content_hash": "sha256:fbc3419d0f4b44c513a8244f59fcfdf4f6d1f6436487ae7b775201c653ecc7c2"
       },
       {
         "check": "present",
@@ -94,14 +94,14 @@
         "role": "testbench",
         "path": "sim/bench/link_bench.py",
         "passed": true,
-        "content_hash": "sha256:e4568abd94a8d23b31cde688a373fbd3523b4d0952ec409d0e1c2d3f7199a4b8"
+        "content_hash": "sha256:fe65fa52fa5d73baa21289dd2ff1694004bff0ffc0b0853cec24c173d062de41"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bench/linkcore.py",
         "passed": true,
-        "content_hash": "sha256:5616c159a25e22bc93cfc5813a19867bb2af842b612d1bc8849c0a95988c435f"
+        "content_hash": "sha256:17a43029f0a19bccf393ea2c8eb438caa2e631375576e4b6f68750efda03319b"
       },
       {
         "check": "present",

@@ -4,14 +4,14 @@
 * Simulated, never measured.
 Vb1 b1 0 0.78
 Vc1 c1 0 1.0
-XQ1 c1 b1 0 vss npn13G2 Nx=2
+XQ1 c1 b1 0 0 npn13G2 Nx=2
 Vb2 b2 0 0.78
 Vc2 c2 0 1.0
-XQ2 c2 b2 0 vss npn13G2 Nx=2
+XQ2 c2 b2 0 0 npn13G2 Nx=2
 Vb3 b3 0 0.78
 Vc3 c3 0 1.0
-XQ3 c3 b3 0 vss npn13G2 Nx=2
+XQ3 c3 b3 0 0 npn13G2 Nx=2
 Vb4 b4 0 0.78
 Vc4 c4 0 1.0
-XQ4 c4 b4 0 vss npn13G2 Nx=2
+XQ4 c4 b4 0 0 npn13G2 Nx=2
 Vdmy dmy 0 0

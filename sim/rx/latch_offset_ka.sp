@@ -1,4 +1,5 @@
 * Latch input-offset bench (issue #457). Sizing evidence, not a spec result.
+* latch_cml.spice sha256 1d0996da4c387373e1c9137ed3e46752df900dc9a7eb03498f0e7b38ccadc30c
 * Clock buffer and common mode as latch_regen.sp: ideal 5 GHz clock source,
 * common mode 0.8333 vdd, +-150 mV per phase, ideal quadrature and 50 % duty;
 * a quiescent code-7 CTLE supplies the corner-specific data common mode.

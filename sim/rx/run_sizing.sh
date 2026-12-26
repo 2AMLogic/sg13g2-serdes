@@ -44,10 +44,17 @@ esac
 # Exclusive reservation: a same-second relaunch refuses instead of overwriting
 # the saved record (issue #202).
 OUT="$(reserve_sim_record_dir "${HERE}/records" "${SUFFIX}")" || exit 3
+# Submit the archived inputs. A later render must describe the same latch,
+# decks and search requests even when the checkout has moved on.
+request_dir="${HERE}"
+if [[ "${SET}" == offset ]]; then
+  request_dir="${OUT}/inputs"
+  python3 -I "${HERE}/tools/gen_requests.py" --stage-offset "${request_dir}" || exit 3
+fi
 rc=0
 for req in "${REQS[@]}"; do
   echo "run_sizing.sh: klt sim ${req}.request.json"
-  ( cd "${HERE}" && klt sim --backend batch --format json --wait-for-capacity 900 \
+  ( cd "${request_dir}" && klt sim --backend batch --format json --wait-for-capacity 900 \
       --report-out "${OUT}/${req}.report.json" "${req}.request.json" \
       >/dev/null 2>"${OUT}/${req}.stderr.txt" )
   r=$?

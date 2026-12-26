@@ -7,9 +7,12 @@ Includes the negative controls: the benches must be able to fail.
 """
 import contextlib
 import io
+import json
 import pathlib
 import re
 import sys
+import tempfile
+from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -252,8 +255,9 @@ def test_sensitivity_runs():
 def _synthetic_offset_record(path, latch_sha=None):
     """A minimal latch offset record (the shape make_record_offset.py writes) under `path`."""
     import hashlib
-    import json
-    rec = {"schema": 1, "latch_netlist": lc.LATCH_NETLIST,
+    rec = {"schema": 2, "qualified": True, "diagnostics": [],
+           "controls": {name: {"ok": True} for name in ("negative", "known_answer", "independence")},
+           "latch_netlist": lc.LATCH_NETLIST,
            "latch_netlist_sha256": latch_sha or hashlib.sha256((REPO / lc.LATCH_NETLIST).read_bytes()).hexdigest(),
            "monte_carlo": {"n": 8, "seed": 1, "vary": "mismatch", "seed_scope": "point"},
            "corners": {CORNER: {"pooled_mv": {"mean": 1.0, "sigma": 2.0}},
@@ -272,29 +276,59 @@ def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
     unfitted. A record whose latch netlist hash is not the committed latch stops the bench
     with a message naming both hashes' file -- never a silent offset from another latch.
     """
-    import tempfile
-    saved = lc.latest_offset_record
     with tempfile.TemporaryDirectory() as tmp:
         good = _synthetic_offset_record(pathlib.Path(tmp) / "20260101-000000-abcdef0-latch-offset")
         rec = lc.sampler_offset(good)
         assert rec["record_id"] == "20260101-000000-abcdef0-latch-offset"
         assert lc.offset_corner(rec, CORNER) == (1.0, 2.0)                  # measured: its own values
         assert lc.offset_corner(rec, "hbt_typ/1.080V/27C") == (-0.5, 3.0)  # unmeasured: the widest measured corner
-        lc.latest_offset_record = lambda: good
-        rc, out = run_bench("r8", "--quick", "--corners", CORNER)
+        with patch.object(lc, "latest_offset_record", return_value=good):
+            rc, out = run_bench("r8", "--quick", "--corners", CORNER)
         assert rc in (0, 3) and "sampler offset fitted to" in out and "offset-summary.json" in out, out
         unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
         assert "sampler noise" in unfitted and "sampler offset" not in unfitted, unfitted
         stale = _synthetic_offset_record(pathlib.Path(tmp) / "20260101-000001-abcdef0-latch-offset", latch_sha="0" * 64)
-        lc.latest_offset_record = lambda: stale
-        try:
-            run_bench("r8", "--quick", "--corners", CORNER)
-        except SystemExit as e:
-            assert "stale" in str(e) and lc.LATCH_NETLIST in str(e), e
-        else:
-            raise AssertionError("a stale latch offset record must stop the bench")
-        finally:
-            lc.latest_offset_record = saved
+        with patch.object(lc, "latest_offset_record", return_value=stale):
+            try:
+                run_bench("r8", "--quick", "--corners", CORNER)
+            except SystemExit as e:
+                assert "stale" in str(e) and lc.LATCH_NETLIST in str(e), e
+            else:
+                raise AssertionError("a stale latch offset record must stop R8")
+            for row in ("r11", "r12", "r13", "r15"):
+                # Exercise argument dispatch and the real header with this stale record present.
+                with patch.dict(lb.BENCH, {row: (lambda *_: 0, row)}):
+                    rc, out = run_bench(row, "--quick")
+                    assert rc == 0 and "sampler offset" not in out
+
+        for invalid in ({"qualified": False}, {"schema": 1}, {"controls": {}}, {"link": None},
+                        {"diagnostics": ["failed draw"]}, {"latch_netlist": "other.spice"}):
+            data = dict(json.loads(good.read_text()), **invalid)
+            stale.write_text(json.dumps(data))
+            try:
+                lc.sampler_offset(stale)
+            except SystemExit as e:
+                assert "unqualified" in str(e) or "canonical latch" in str(e)
+            else:
+                raise AssertionError(f"accepted invalid record {invalid}")
+
+
+def test_r8_same_draws_for_assumed_and_recorded_offsets_and_corner_subsets():
+    with tempfile.TemporaryDirectory() as tmp:
+        record = lc.sampler_offset(_synthetic_offset_record(pathlib.Path(tmp)))
+    for corner in record["corners"].values():
+        corner["pooled_mv"] = {"mean": 0.0, "sigma": lb.A["sigma_offset_mv"]}
+
+    def results(text):
+        return [line for line in text.splitlines() if line.startswith("hbt_")]
+
+    with patch.object(lc, "sampler_offset", return_value=None):
+        baseline = results(run_bench("r8", "--quick", "--corners", "edge")[1])
+    with patch.object(lc, "sampler_offset", return_value=record):
+        edge = results(run_bench("r8", "--quick", "--corners", "edge")[1])
+        assert len(edge) > 1 and edge == baseline
+        last = edge[-1].split()[0]
+        assert results(run_bench("r8", "--quick", "--corners", last)[1]) == edge[-1:]
 
 
 def test_r8_offset_label_is_true_to_the_tree():

@@ -1,32 +1,28 @@
 #!/usr/bin/env python3
-"""Render the latch input-offset record (issue #457) from a run's klt reports.
+"""Render a latch offset run from its archived inputs and klt reports (#457).
 
     python3 -I sim/rx/tools/make_record_offset.py <record-dir>
 
-Reads latch_offset (the population), latch_offset_nom (negative control: no
-mismatch), latch_offset_ka (known-answer control: a +5 mV series input source)
-and hbt_mismatch_indep (per-device independence of the HBT draw), and writes
-`record.md` and `offset-summary.json`, the file sim/bench/link_bench.py reads
-the sampler offset from. Everything here is a simulation, never a measurement.
-Exit 1 when a control fails.
+Every run gets diagnostics. Only a complete population with passing controls
+and verified netlist identities can supply R8 with a sampler offset.
 """
-import hashlib
 import json
 import math
-import os
-import pathlib
+from dataclasses import dataclass, field
+from itertools import combinations
+from pathlib import Path
+from statistics import correlation, mean, stdev
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-sys.path.insert(0, os.path.join(REPO, "sim", "tools"))
-from record_common import load_pins, report_or_error, sha  # noqa: E402
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "sim/tools"))
+from record_common import report_or_error, sha  # noqa: E402
 
-STEMS = ("latch_offset", "latch_offset_nom", "latch_offset_ka", "hbt_mismatch_indep")
+POP, NOM, KA, INDEP = STEMS = ("latch_offset", "latch_offset_nom", "latch_offset_ka", "hbt_mismatch_indep")
 UP, DN = "latch_offset_up_v", "latch_offset_dn_v"
 LATCH_NETLIST = "design/rx/netlists/latch_cml.spice"
 Z95 = 1.959964          # two-sided 95 % normal quantile
-T95 = {2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
+T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
        11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110, 18: 2.101,
        19: 2.093, 20: 2.086, 21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060, 26: 2.056,
        27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042, 31: 2.040, 32: 2.037, 33: 2.035, 34: 2.032,
@@ -35,8 +31,6 @@ T95 = {2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 
 
 def t95(df):
     """Two-sided 95 % Student-t quantile, interpolated from a table (1.96 beyond 120 df)."""
-    if df <= 1:
-        return float("nan")
     if df in T95:
         return T95[df]
     if df > 120:
@@ -52,7 +46,7 @@ def stats(xs):
     approximation, se(ln s) = 1/sqrt(2(n-1))), all in the unit of xs."""
     n = len(xs)
     if n < 2:
-        return {"n": n, "mean": None, "sigma": None, "ci95_mean": None, "ci95_sigma": None}
+        return {"n": n, "mean": xs[0] if xs else None, "sigma": None, "ci95_mean": None, "ci95_sigma": None}
     m = sum(xs) / n
     s = math.sqrt(sum((x - m) ** 2 for x in xs) / (n - 1))
     h = t95(n - 1) * s / math.sqrt(n)
@@ -61,248 +55,362 @@ def stats(xs):
             "ci95_sigma": [s * math.exp(-e), s * math.exp(e)]}
 
 
-def samples(report):
-    """{corner id (no /mc suffix): [sample dict in sample order]} of one offset report."""
-    out = {}
-    for c in report["corners"]:
-        cid, _, mc = c["corner_id"].rpartition("/mc")
-        v = {m["name"]: m.get("value") for m in c.get("measurements", [])}
-        s = {}
-        for m in c.get("measurements", []):
-            if "search" in m:
-                s[m["name"]] = m["search"]
-        out.setdefault(cid, []).append({
-            "sample_index": int(mc), "status": c.get("status"),
-            "seed": c.get("monte_carlo", {}),
-            "up_mv": None if v.get(UP) is None else v[UP] * 1e3,
-            "dn_mv": None if v.get(DN) is None else v[DN] * 1e3,
-            "qcm_v": v.get("latch_qcm_v"), "ckcm_v": v.get("latch_ckcm_v"),
-            "q_set_v": v.get("latch_q_set_v"), "q_vd0_v": v.get("latch_q_vd0_v"),
-            "input_cm_v": v.get("latch_input_cm_v"),
-            "iterations": {k: x.get("iterations") for k, x in s.items()},
-            "converged": {k: x.get("converged") for k, x in s.items()},
-            "diagnostics": [d.get("message") for d in c.get("diagnostics", []) if d.get("severity") == "error"],
-        })
-    for rows in out.values():
-        rows.sort(key=lambda r: r["sample_index"])
-    return out
+def mixture_sigma(midpoints, half_gaps):
+    # Law of total variance: variation between dies plus the equal-weight
+    # prior-state variance within each die. Only the between-die term uses n-1.
+    return math.sqrt(stdev(midpoints) ** 2 + mean(x * x for x in half_gaps))
 
 
-def corner_stats(rows, tol_mv):
-    """Per-corner statistics; a sample counts only when both of its searches returned a value."""
-    good = [r for r in rows if r["up_mv"] is not None and r["dn_mv"] is not None]
-    failed = [{"sample_index": r["sample_index"], "diagnostics": r["diagnostics"]} for r in rows if r not in good]
-    up = stats([r["up_mv"] for r in good])
-    dn = stats([r["dn_mv"] for r in good])
-    pooled = stats([r["up_mv"] for r in good] + [r["dn_mv"] for r in good])
-    hys = stats([r["up_mv"] - r["dn_mv"] for r in good])
-    ck = stats([r["ckcm_v"] * 1e3 for r in good if r["ckcm_v"] is not None])
-    return {"n_requested": len(rows), "n": len(good), "failed": failed,
-            "up_mv": up, "dn_mv": dn, "pooled_mv": pooled, "hysteresis_mv": hys,
-            "clock_cm_sigma_uv": ck["sigma"] * 1e3 if ck["sigma"] is not None else None,
-            "input_cm_v": rows[0]["input_cm_v"] if rows else None,
-            "seeds": [[r["sample_index"], r["seed"].get("seed"), r["seed"].get("mismatch_seed")] for r in rows],
-            "within_tol": all(abs(r["up_mv"] - good[0]["up_mv"]) <= tol_mv and abs(r["dn_mv"] - good[0]["dn_mv"]) <= tol_mv
-                              for r in good) if good else None}, good
+def paired_stats(up, down):
+    mids = [(u + d) / 2 for u, d in zip(up, down)]
+    gaps = [(u - d) / 2 for u, d in zip(up, down)]
+    pooled = stats(mids)
+    n = len(mids)
+    pooled.update(n_dies=n, n=2 * n, ci95_sigma=None)
+    if n >= 2:
+        pooled["sigma"] = mixture_sigma(mids, gaps)
+    if n >= 3:
+        # Delete an entire die (both thresholds) for each jackknife replicate.
+        sigmas = [mixture_sigma(mids[:i] + mids[i + 1:], gaps[:i] + gaps[i + 1:]) for i in range(n)]
+        se = stdev(sigmas) * (n - 1) / math.sqrt(n)
+        half_width = t95(n - 1) * se
+        pooled["ci95_sigma"] = [max(0, pooled["sigma"] - half_width), pooled["sigma"] + half_width]
+    return pooled
 
 
-def fmt(x, nd=3):
-    return "n/a" if x is None else f"{x:.{nd}f}"
+@dataclass
+class Run:
+    request: dict = field(default_factory=dict)
+    report: dict = field(default_factory=dict)
+    sections: dict = field(default_factory=dict)
+    searches: dict = field(default_factory=dict)
+    good: dict = field(default_factory=dict)   # (PVT, sample index) -> measurement values
+    seeds: dict = field(default_factory=dict)
+    failed: dict = field(default_factory=dict)
+    errors: list = field(default_factory=list)
+    request_sha: str = ""
+    deck_sha: str = ""
+
+    @property
+    def n(self):
+        return self.request.get("monte_carlo", {}).get("n", 0)
+
+    @property
+    def ok(self):
+        return bool(self.good) and not (self.errors or self.failed)
+
+
+def request_sections(request):
+    corners = request["corners"]
+    units = corners.get("units")
+    if units is None:  # independence probe uses process x temperature, no supply axis
+        units = [{"process": p, "temperature_c": t} for p in corners["process"] for t in corners["temperature_c"]]
+    result = {}
+    for unit in units:
+        p = unit["process"]
+        vdd = unit.get("supply_v", {}).get("vdd")
+        supply = "novdd" if vdd is None else f"{vdd:.3f}V"
+        result[f"{p['name']}/{supply}/{unit['temperature_c']:g}C"] = [s["section"] for s in p["sections"]]
+    return result
+
+
+def finite(x):
+    return type(x) in (float, int) and math.isfinite(x)
+
+
+def valid_search(search, spec, value):
+    # The request contains the initial bracket. The per-unit report contains
+    # the final bracket. klt reports the midpoint when bisection converges.
+    lo, hi = search.get("lo"), search.get("hi")
+    return (search.get("converged") is True and search.get("source") == spec["source"]
+            and type(search.get("iterations")) is int and 0 < search["iterations"] <= spec["max_iter"]
+            and finite(lo) and finite(hi) and spec["lo"] <= lo <= value <= hi <= spec["hi"]
+            and hi - lo <= spec["tol"] * (1 + 1e-9)
+            and math.isclose(value, (lo + hi) / 2, abs_tol=1e-12))
+
+
+def read_units(run):
+    expected = {(cid, i) for cid in run.sections for i in range(run.n)}
+    seen = set()
+    used_seeds = set()
+    used_mismatch = set()
+    names = [m["name"] for m in run.request["measurements"]]
+    for unit in run.report["corners"]:
+        name = unit["corner_id"]
+        cid, sep, suffix = name.rpartition("/mc")
+        if not sep or not suffix.isdecimal():
+            run.errors.append(f"unexpected unit {name}")
+            continue
+        key = (cid, int(suffix))
+        if key not in expected or key in seen:
+            run.errors.append(f"unexpected or duplicate unit {name}")
+            continue
+        seen.add(key)
+        problems = [d["message"] for d in unit.get("diagnostics", []) if d.get("severity") == "error"]
+        if unit.get("status") != "pass":
+            problems.append(f"unit status {unit.get('status')}")
+        mc = unit.get("monte_carlo") or {}
+        seed = (mc.get("seed"), mc.get("mismatch_seed"))
+        run.seeds[key] = seed
+        if mc.get("sample_index") != key[1] or any(type(s) is not int for s in seed):
+            problems.append("missing or inconsistent draw identity")
+        if (cid, seed[0]) in used_seeds or (cid, seed[1]) in used_mismatch:
+            problems.append("repeated random or mismatch seed at this PVT")
+        used_seeds.add((cid, seed[0]))
+        used_mismatch.add((cid, seed[1]))
+        measurements = {m["name"]: m for m in unit.get("measurements", [])}
+        values = {}
+        for n in names:
+            m = measurements.get(n, {})
+            v = m.get("value")
+            if m.get("status") != "pass" or not finite(v):
+                problems.append(f"{n}: missing or failed measurement")
+            elif n in run.searches and not valid_search(m.get("search") or {}, run.searches[n], v):
+                problems.append(f"{n}: invalid or unconverged threshold search")
+            else:
+                values[n] = v
+        if problems:
+            run.failed[key] = problems
+        else:
+            run.good[key] = values
+    for key in sorted(expected - seen):
+        run.failed[key] = ["missing unit"]
+
+
+def load_run(out, stem, latch_sha):
+    run = Run()
+    inputs = out / "inputs"
+    try:
+        path = inputs / f"{stem}.request.json"
+        run.request = json.loads(path.read_text())
+        run.request_sha = sha(path)
+        run.sections = request_sections(run.request)
+        run.searches = {m["name"]: m["search"] for m in run.request["measurements"] if "search" in m}
+        if stem != INDEP and set(run.searches) != {UP, DN}:
+            raise ValueError("request must specify both trip point searches")
+        names = {m["name"] for m in run.request["measurements"]}
+        required = ({f"hbt_indep_ic{i}" for i in range(1, 5)} if stem == INDEP else
+                    {UP, DN, "latch_qcm_v", "latch_ckcm_v", "latch_input_cm_v"})
+        if required - names:
+            raise ValueError(f"missing requested measurements: {sorted(required - names)}")
+        deck = inputs / run.request["netlist"]
+        run.deck_sha = sha(deck)
+        if stem != INDEP and f"* latch_cml.spice sha256 {latch_sha}" not in deck.read_text().splitlines():
+            run.errors.append("generated deck does not identify the archived canonical latch")
+        report, error = report_or_error(out, stem)
+        if report is None:
+            raise ValueError(error)
+        run.report = report
+        env = report["environment"]
+        if env.get("netlist_sha256") != run.deck_sha:
+            run.errors.append("report netlist SHA-256 differs from the submitted deck")
+        if report.get("status") != "pass":
+            run.errors.append(f"report status {report.get('status')}")
+        for k in ("n", "seed", "vary", "seed_scope"):
+            if (env.get("monte_carlo") or {}).get(k) != run.request["monte_carlo"][k]:
+                run.errors.append(f"reported monte_carlo.{k} differs from request")
+        read_units(run)
+    except (OSError, KeyError, ValueError, TypeError) as exc:
+        run.errors.append(str(exc))
+    return run
+
+
+def corner_stats(pop, cid):
+    values = [v for (c, _), v in pop.good.items() if c == cid]
+    up, dn = ([v[n] * 1e3 for v in values] for n in (UP, DN))
+    clock_cm = [v["latch_ckcm_v"] for v in values]
+    return {"n_requested": pop.n, "n": len(values), "up_mv": stats(up), "dn_mv": stats(dn),
+            "pooled_mv": paired_stats(up, dn), "hysteresis_mv": stats([u - d for u, d in zip(up, dn)]),
+            "clock_cm_sigma_uv": stdev(clock_cm) * 1e6 if len(clock_cm) >= 2 else None,
+            "input_cm_v": values[0]["latch_input_cm_v"] if values else None,
+            "failed": [{"sample_index": i, "diagnostics": reasons} for (c, i), reasons in pop.failed.items() if c == cid],
+            "seeds": [[i, *seed] for (c, i), seed in sorted(pop.seeds.items()) if c == cid]}
+
+
+def negative_control(run, tol_mv):
+    ranges = {}
+    for name in (UP, DN):
+        values = [v[name] * 1e3 for v in run.good.values()]
+        ranges[name] = max(values) - min(values) if values else None
+    ok = run.ok and len(run.good) >= 2 and all(r <= tol_mv for r in ranges.values())
+    return {"n": len(run.good), "range_mv": ranges, "tol_mv": tol_mv, "ok": ok}
+
+
+def known_answer(pop, ka, vos_mv, tol_mv):
+    shifts, dq, unpaired = [], [], []
+    for key, v in ka.good.items():
+        base = pop.good.get(key)
+        if base is None or ka.seeds[key] != pop.seeds[key]:
+            cid, i = key
+            reason = "missing valid population draw" if base is None else "draw seeds differ"
+            unpaired.append(f"{cid}/mc{i}: {reason}")
+            continue
+        shifts.extend((v[name] - base[name]) * 1e3 for name in (UP, DN))
+        dq.append(abs(v["latch_qcm_v"] - base["latch_qcm_v"]) * 1e3)
+    error = max((abs(s + vos_mv) for s in shifts), default=None)
+    ok = (ka.ok and len(dq) == len(ka.good) and len(dq) >= 2 and error is not None
+          and error <= 2 * tol_mv and max(dq) <= 0.05)
+    return {"paired": len(dq), "unpaired": unpaired, "vos_mv": vos_mv, "mean_shift_mv": mean(shifts) if shifts else None,
+            "max_abs_error_mv": error, "tol_mv": 2 * tol_mv,
+            "draw_fingerprint_max_dqcm_mv": max(dq, default=None), "ok": ok}
+
+
+def independence(run):
+    cols = [[abs(v[f"hbt_indep_ic{i}"]) for v in run.good.values()] for i in range(1, 5)]
+    n = len(run.good)
+    corr, ratio_cv = [], []
+    ic_cv = []
+    if n >= 3 and all(min(c) > 0 for c in cols):
+        ic_cv = [stdev(c) / mean(c) for c in cols]
+        if min(ic_cv) > 0:
+            for a, b in combinations(cols, 2):
+                corr.append(correlation(a, b))
+                ratios = [x / y for x, y in zip(a, b)]
+                ratio_cv.append(stdev(ratios) / mean(ratios))
+    ok = run.ok and len(corr) == 6 and max(map(abs, corr)) < 0.6 and min(ratio_cv) > 0.02
+    return {"n": n, "ic_ua": [mean(c) * 1e6 for c in cols] if n else [], "ic_cv": ic_cv,
+            "pair_correlation": corr, "pair_ratio_cv": ratio_cv, "ok": ok}
+
+
+def summarize(out):
+    issues = []
+    inputs = out / "inputs"
+    try:
+        latch_sha = sha(inputs / "latch_cml.spice")
+        pdk = json.loads((inputs / "pdk.json").read_text())
+    except (OSError, ValueError) as exc:
+        latch_sha, pdk = None, {}
+        issues.append(str(exc))
+    runs = {stem: load_run(out, stem, latch_sha) for stem in STEMS}
+    pop, nom, ka, indep = (runs[stem] for stem in STEMS)
+    search = pop.searches.get(UP, {})
+    tol_mv = search.get("tol", 0) * 1e3
+    for run in (pop, nom, ka):
+        for spec in run.searches.values():
+            if any(spec.get(k) != search.get(k) for k in ("source", "lo", "hi", "tol")):
+                run.errors.append("threshold searches use different bounds or resolution")
+
+    corners = {cid: corner_stats(pop, cid) for cid in pop.sections}
+    for cid, c in corners.items():
+        for direction in ("up_mv", "dn_mv"):
+            sd = c[direction]["sigma"]
+            if sd is None or sd <= tol_mv:
+                issues.append(f"{cid}: {direction} between-die sigma does not exceed search resolution")
+        if c["pooled_mv"]["ci95_sigma"] is None:
+            issues.append(f"{cid}: insufficient independent dies for pooled uncertainty")
+
+    controls = {"negative": negative_control(nom, tol_mv),
+                "known_answer": known_answer(pop, ka, 5.0, tol_mv),
+                "independence": independence(indep)}
+    for label, control in controls.items():
+        if not control["ok"]:
+            issues.append(f"{label} control failed")
+    for stem, run in runs.items():
+        issues.extend(f"{stem}: {message}" for message in run.errors)
+        if run.failed:
+            issues.append(f"{stem}: {len(run.failed)} missing or invalid draws")
+
+    link = None
+    if corners and not issues:
+        default = max(corners, key=lambda cid: corners[cid]["pooled_mv"]["sigma"])
+        widest = corners[default]["pooled_mv"]
+        link = {"rule": "Use the simulated corner's pooled mean and sigma. For other R8 corners use the "
+                        "simulated corner with the largest pooled sigma.",
+                "default_corner": default, "mean_mv": widest["mean"], "sigma_mv": widest["sigma"]}
+    return {
+        "schema": 2, "issue": 457, "label": "simulated (latch mismatch Monte Carlo)",
+        "qualified": link is not None, "diagnostics": issues,
+        "latch_netlist": LATCH_NETLIST, "latch_netlist_sha256": latch_sha,
+        "bench_netlist_sha256": pop.deck_sha, "pdk": pdk.get("release_tag"),
+        "engine_version": pop.report.get("environment", {}).get("engine_version"),
+        "monte_carlo": pop.request.get("monte_carlo"), "sections": pop.sections,
+        "search": {"source": search.get("source"), "bracket_mv": [search[k] * 1e3 for k in ("lo", "hi") if k in search],
+                   "tol_mv": tol_mv, "prior_state": {UP: 0, DN: 1}},
+        "corners": corners, "controls": controls, "link": link,
+        "runs": {stem: {"status": r.report.get("status"), "request_sha256": r.request_sha,
+                        "deck_sha256": r.deck_sha, "valid": len(r.good),
+                        "remote": r.report.get("environment", {}).get("remote"),
+                        "failed": {f"{cid}/mc{i}": reasons for (cid, i), reasons in r.failed.items()}}
+                 for stem, r in runs.items()},
+    }
+
+
+def fmt(x):
+    return "n/a" if x is None else f"{x:.4g}"
+
+
+def interval(pair):
+    return "n/a" if pair is None else f"[{fmt(pair[0])}, {fmt(pair[1])}]"
+
+
+def markdown(s):
+    lines = [
+        "# RX latch input offset under mismatch (#457)", "",
+        "**Simulated sizing evidence.** " + ("Qualified for R8." if s["qualified"] else "Unqualified for R8."),
+        "", "## Method", "",
+        "The quiescent code-7 CTLE with ideal resistors sets the data common mode, as in latch_regen.sp. "
+        "The 5 GHz clock buffer and CTLE use nominal HBTs (mm_ok=0). Mismatch applies to the six latch HBTs "
+        "and five rsil resistors. The PDK models HBT mismatch by a per-instance area factor "
+        "agauss(1, 0.1, 1), independent of Nx.",
+        f"The two bisections per die use differential input Vd in {interval(s['search']['bracket_mv'])} mV "
+        f"at {fmt(s['search']['tol_mv'])} mV resolution. A −0.3 V or +0.3 V input writes the prior state. "
+        "The sign of q at the end of hold determines the decision. Every probe uses the same die.",
+        f"PDK {s['pdk']}, ngspice {s['engine_version']}. Submitted latch SHA-256 "
+        f"`{s['latch_netlist_sha256']}`, population deck SHA-256 `{s['bench_netlist_sha256']}`. "
+        "The submitted requests, decks and latch are archived in `inputs/`. Seeds, sections, hashes, "
+        "job metadata and failed-unit diagnostics are in `offset-summary.json`.",
+        "", "## Population", "",
+        "Both prior states have equal weight. The 95% mean interval uses a Student-t interval on die "
+        "midpoints. The pooled variance combines the sample variance between die midpoints and the mean "
+        "within-die variance. Its sigma interval uses a delete-one-die jackknife standard error and "
+        "a t critical value (lower bound zero). Directional intervals are in the summary.",
+        "", "| Corner | Valid / requested dies | Up mean / sigma (mV) | Down mean / sigma (mV) | "
+        "Pooled mean [95% CI] (mV) | Pooled sigma [95% CI] (mV) | Mean hysteresis (mV) |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for cid, c in s["corners"].items():
+        u, d, p = c["up_mv"], c["dn_mv"], c["pooled_mv"]
+        lines.append(f"| {cid} | {c['n']} / {c['n_requested']} | {fmt(u['mean'])} / {fmt(u['sigma'])} | "
+                     f"{fmt(d['mean'])} / {fmt(d['sigma'])} | {fmt(p['mean'])} {interval(p['ci95_mean'])} | "
+                     f"{fmt(p['sigma'])} {interval(p['ci95_sigma'])} | {fmt(c['hysteresis_mv']['mean'])} |")
+    n, k, i = (s["controls"][key] for key in ("negative", "known_answer", "independence"))
+    def verdict(control):
+        return "**HOLDS**" if control["ok"] else "**FAILS**"
+
+    lines += ["", "## Controls", "",
+              f"- Negative (plain sections) {verdict(n)}. {n['n']} valid draws. "
+              f"Up/down ranges {fmt(n['range_mv'][UP])} / {fmt(n['range_mv'][DN])} mV "
+              f"at {fmt(n['tol_mv'])} mV resolution.",
+              f"- Known answer (+5 mV input) {verdict(k)}. {k['paired']} pairs matched by PVT, index and seeds. "
+              f"Mean shift {fmt(k['mean_shift_mv'])} mV, maximum error {fmt(k['max_abs_error_mv'])} mV "
+              f"(limit {fmt(k['tol_mv'])} mV). Maximum q common-mode difference "
+              f"{fmt(k['draw_fingerprint_max_dqcm_mv'])} mV (limit 0.05 mV).",
+              f"- Per-device independence {verdict(i)}. Four grounded-substrate HBTs at one bias, "
+              f"{i['n']} valid draws. Each pair requires |correlation| < 0.6 and current-ratio CV > 0.02. "
+              f"Maximum |correlation| {fmt(max(map(abs, i['pair_correlation']), default=None))}, "
+              f"minimum ratio CV {fmt(min(i['pair_ratio_cv'], default=None))}.",
+              "", "## Run diagnostics", ""]
+    for stem, run in s["runs"].items():
+        lines.append(f"- {stem}: {run['status'] or 'no report'}, {run['valid']} valid units.")
+        for unit, reasons in run["failed"].items():
+            lines.append(f"  - {unit}: {', '.join(reasons)}")
+    lines.extend(f"- Known-answer pair {reason}" for reason in k["unpaired"])
+    lines.extend(f"- {message}" for message in s["diagnostics"])
+    if s["qualified"]:
+        link = s["link"]
+        lines += ["", "## R8 input", "", link["rule"], "",
+                  f"Default {link['default_corner']}, mean {fmt(link['mean_mv'])} mV, "
+                  f"sigma {fmt(link['sigma_mv'])} mV. Sampler noise remains an assumption."]
+    return "\n".join(lines) + "\n"
 
 
 def main(argv):
-    out = pathlib.Path(argv[1])
-    pdk, tool = load_pins(REPO)
-    reps, missing = {}, []
-    for stem in STEMS:
-        rep, msg = report_or_error(out, stem)
-        (reps.__setitem__(stem, rep) if rep is not None else missing.append((stem, msg)))
-    if "latch_offset" in missing:
-        print("make_record_offset.py: no population report:", missing, file=sys.stderr)
-        return 1
-    pop = reps["latch_offset"]
-    env = pop["environment"]
-    latch_sha = sha(os.path.join(REPO, LATCH_NETLIST))
-    tol_mv = next(m["search"]["tol"] for m in pop["measurements"] if "search" in m) * 1e3
-    lo_mv = next(m["search"]["lo"] for m in pop["measurements"] if "search" in m) * 1e3
-    hi_mv = next(m["search"]["hi"] for m in pop["measurements"] if "search" in m) * 1e3
-    mc = dict(json.load(open(os.path.join(REPO, "sim", "rx", "latch_offset.request.json"))).get("monte_carlo", {}))
-    mc.update({k: v for k, v in (env.get("monte_carlo") or {}).items() if v is not None})
-    pop_s = samples(pop)
-    corners = {}
-    for cid in sorted(pop_s):
-        corners[cid], _ = corner_stats(pop_s[cid], tol_mv)
-    controls, rc = {}, 0
-    # negative control: no mismatch -> every seed gives the same offset within tol
-    if "latch_offset_nom" in reps:
-        nom_s = samples(reps["latch_offset_nom"])
-        nom_flat = [r for rows in nom_s.values() for r in rows if r["up_mv"] is not None and r["dn_mv"] is not None]
-        rng = {k: (max(r[k] for r in nom_flat) - min(r[k] for r in nom_flat)) if nom_flat else None
-               for k in ("up_mv", "dn_mv")}
-        ok = bool(nom_flat) and all(x <= tol_mv for x in rng.values())
-        controls["negative"] = {"n": len(nom_flat), "range_mv": rng, "tol_mv": tol_mv, "ok": ok,
-                                "offset_mv": [nom_flat[0]["up_mv"], nom_flat[0]["dn_mv"]] if nom_flat else None}
-        rc |= not ok
-    # known-answer control: +Vos in series moves every paired draw's trip point by -Vos
-    if "latch_offset_ka" in reps:
-        ka_s = samples(reps["latch_offset_ka"])
-        cid = sorted(ka_s)[0]
-        with open(os.path.join(REPO, "sim", "rx", "latch_offset_ka.sp")) as fh:
-            ka_mv = next(float(l.split()[-1]) for l in fh if l.startswith("Vos ")) * 1e3
-        base = {r["sample_index"]: r for r in pop_s.get(cid, [])}
-        shifts, dq, paired = [], [], 0
-        for r in ka_s[cid]:
-            b = base.get(r["sample_index"])
-            if b is None or None in (r["up_mv"], r["dn_mv"], b["up_mv"], b["dn_mv"]):
-                continue
-            paired += 1
-            shifts += [r["up_mv"] - b["up_mv"], r["dn_mv"] - b["dn_mv"]]
-            if None not in (r["qcm_v"], b["qcm_v"]):
-                dq.append(abs(r["qcm_v"] - b["qcm_v"]) * 1e3)
-        err = [abs(x + ka_mv) for x in shifts]
-        ok = paired > 0 and bool(err) and max(err) <= 2 * tol_mv and (not dq or max(dq) <= 0.05)
-        controls["known_answer"] = {"corner": cid, "paired": paired, "vos_mv": ka_mv,
-                                    "shift_mv": stats(shifts), "max_abs_error_mv": max(err) if err else None,
-                                    "tol_mv": 2 * tol_mv, "draw_fingerprint_max_dqcm_mv": max(dq) if dq else None,
-                                    "ok": ok}
-        rc |= not ok
-    # independence of the HBT draw: four devices at one bias
-    if "hbt_mismatch_indep" in reps:
-        cols = [[] for _ in range(4)]
-        for c in reps["hbt_mismatch_indep"]["corners"]:
-            v = {m["name"]: m.get("value") for m in c.get("measurements", [])}
-            if all(v.get("hbt_indep_ic%d" % k) not in (None, 0) for k in range(1, 5)):
-                for k in range(4):
-                    cols[k].append(abs(v["hbt_indep_ic%d" % (k + 1)]))
-        n = len(cols[0])
-        corr, ratio_cv = [], []
-        if n > 2:
-            for i in range(4):
-                for j in range(i + 1, 4):
-                    a, b = cols[i], cols[j]
-                    ma, mb = sum(a) / n, sum(b) / n
-                    sa = math.sqrt(sum((x - ma) ** 2 for x in a) / (n - 1))
-                    sb = math.sqrt(sum((x - mb) ** 2 for x in b) / (n - 1))
-                    corr.append(sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (n - 1) / sa / sb)
-                    ratio_cv.append(stats([x / y for x, y in zip(a, b)])["sigma"] / (ma / mb))
-        ic_cv = [stats(c)["sigma"] / (sum(c) / n) for c in cols if n > 1]
-        ok = n > 2 and max(abs(x) for x in corr) < 0.6 and min(ratio_cv) > 0.02
-        controls["independence"] = {"n": n, "ic_ua": [sum(c) / n * 1e6 for c in cols], "ic_cv": ic_cv,
-                                    "pair_correlation": corr, "pair_ratio_cv": ratio_cv, "ok": ok}
-        rc |= not ok
-    default = max(corners, key=lambda c: corners[c]["pooled_mv"]["sigma"] or -1) if corners else None
-    summary = {
-        "schema": 1, "issue": 457, "label": "simulated (mismatch Monte Carlo, per-draw threshold search)",
-        "latch_netlist": LATCH_NETLIST, "latch_netlist_sha256": latch_sha,
-        "bench_netlist_sha256": env.get("netlist_sha256"),
-        "engine_version": env.get("engine_version"),
-        "pdk": f"{pdk['source']} {pdk['release_tag']}",
-        "monte_carlo": {k: mc.get(k) for k in ("n", "seed", "vary", "seed_scope")},
-        "search": {"source": "Vd", "unit": "V differential at the latch input",
-                   "bracket_mv": [lo_mv, hi_mv], "tol_mv": tol_mv,
-                   "criterion": "sign of q at the end of the hold phase after the sample phase",
-                   "prior_state": {"latch_offset_up_v": "0 (written by -0.3 V)", "latch_offset_dn_v": "1 (written by +0.3 V)"}},
-        "sections": {h: ["hbt_" + h[4:] + "_mismatch", "cap_" + h[4:], {"typ": "dio_tt", "bcs": "dio_ff", "wcs": "dio_ss"}[h[4:]],
-                             "res_" + h[4:] + "_mismatch"] for h in sorted({c.split("/")[0] for c in corners})},
-        "corners": corners, "controls": controls,
-        "link": {"rule": "an R8 corner that this record measured draws N(pooled mean, pooled sigma); every other "
-                         "R8 corner takes the measured corner with the largest pooled sigma",
-                 "default_corner": default,
-                 "mean_mv": corners[default]["pooled_mv"]["mean"] if default else None,
-                 "sigma_mv": corners[default]["pooled_mv"]["sigma"] if default else None},
-    }
-    with open(out / "offset-summary.json", "w") as fh:
-        json.dump(summary, fh, indent=2, sort_keys=True)
-        fh.write("\n")
-
-    L = ["# RX latch input offset under mismatch (issue #457)", "",
-         "**Sizing evidence from a simulation, never a measurement.** The input-referred decision offset of "
-         "`design/rx/netlists/latch_cml.spice` per mismatch draw, found by a threshold search inside each Monte "
-         "Carlo unit, read from the reports beside this file (`klt sim`, batch fleet). The behavioural link bench "
-         "R8 reads `offset-summary.json` from this record (DR-002 chain: transistor-level record -> model input).",
-         "", "## Method", "",
-         "- Deck `latch_offset.sp` (sha256 `%s`): the latch with its five resistors as `rsil` devices, the "
-         "`latch_regen.sp` clock buffer and quiescent code-7 CTLE common mode (ideal-resistor CTLE, as in "
-         "`latch_regen.sp`, not the physical-resistor value of PR #424). Under the `_mismatch` sections every "
-         "`npn13G2` draws, so the two environment cells are inlined behind `npn13G2_nom` (`mm_ok=0`): only the "
-         "latch's six HBTs and five resistors draw." % env.get("netlist_sha256"),
-         f"- Sections: HBT `hbt_<typ|bcs|wcs>_mismatch`, CAP, DIO, RES `res_<idx>_mismatch` (PDK {pdk['release_tag']}, "
-         "`r3_cmc.osdi` preloaded). HBT model limit: the only HBT variation is a per-instance area factor "
-         "`agauss(1, 0.1, 1)` (10 % one sigma, independent of `Nx`), so the HBT spread here is that model's, not a "
-         "measured mismatch distribution.",
-         f"- Searched source `Vd` = differential input v(dp)-v(dn). Per draw, two bisections in the unit's single "
-         f"ngspice process (so every probe of a draw sees the same devices): `latch_offset_up_v` with prior state 0 "
-         f"and `latch_offset_dn_v` with prior state 1, each written by a +-0.3 V input in the previous sample phase. "
-         f"Criterion: sign of q at the end of the hold phase (0.495 ns and 1.095 ns; no absolute |q| level, which "
-         f"the 1.080 V corners never reach). Bracket {lo_mv:g}..{hi_mv:g} mV, resolution +-{tol_mv / 2:g} mV "
-         f"(final bracket width {tol_mv:g} mV), max step 0.5 ps.",
-         f"- Monte Carlo: n = {mc.get('n')} per corner, seed {mc.get('seed')}, vary {mc.get('vary')}, seed scope "
-         f"{mc.get('seed_scope')} (sample k is the same die in every request of this record). Engine ngspice "
-         f"{env.get('engine_version')}. The offset population the link bench draws from pools both trip points of "
-         f"every draw: the previous bit is 0 or 1 with equal probability.", "",
-         "## Population", "",
-         "| corner | n | failed | up: mean, sigma (mV) | dn: mean, sigma (mV) | pooled mean [95 % CI] (mV) | pooled sigma [95 % CI] (mV) | hysteresis up-dn (mV) |",
-         "|---|---:|---:|---|---|---|---|---|"]
-    for cid, c in corners.items():
-        p = c["pooled_mv"]
-        L.append(f"| {cid} | {c['n']} | {len(c['failed'])} | {fmt(c['up_mv']['mean'])}, {fmt(c['up_mv']['sigma'])} | "
-                 f"{fmt(c['dn_mv']['mean'])}, {fmt(c['dn_mv']['sigma'])} | "
-                 f"{fmt(p['mean'])} [{fmt(p['ci95_mean'][0])}, {fmt(p['ci95_mean'][1])}] | "
-                 f"{fmt(p['sigma'])} [{fmt(p['ci95_sigma'][0])}, {fmt(p['ci95_sigma'][1])}] | {fmt(c['hysteresis_mv']['mean'])} |")
-    failed = [(cid, f["sample_index"], f["diagnostics"]) for cid, c in corners.items() for f in c["failed"]]
-    L += ["", f"Failed draws (no value from at least one search, outside the bracket or errored): {len(failed)}."
-           + "".join(f" {cid}/mc{k}: {'; '.join(d)[:160]}" for cid, k, d in failed[:12]),
-          "", "Hysteresis is the memory of the prior state: with a 0 held, more input is needed to decide 1. It "
-          "enters the link bench only through the pooled sigma. Seeds per corner are `sample index, rndseed, "
-          "mismatch seed` in `offset-summary.json`.", "", "## Controls", ""]
-    n = controls.get("negative")
-    if n:
-        L.append(f"- Negative control (plain sections, no mismatch), {n['n']} draws at the typical corner: the "
-                 f"offset spread over seeds is up {n['range_mv']['up_mv']:.4g} mV, dn {n['range_mv']['dn_mv']:.4g} mV "
-                 f"against the {n['tol_mv']:g} mV search resolution; offset {n['offset_mv'][0]:.3f} / "
-                 f"{n['offset_mv'][1]:.3f} mV. **{'HOLDS' if n['ok'] else 'FAILS'}**: every seed gives the same "
-                 f"offset within the resolution.")
-    k = controls.get("known_answer")
-    if k:
-        L.append(f"- Known-answer control: an ideal {k['vos_mv']:g} mV source in series with the input "
-                 f"(`latch_offset_ka.sp`) moves the trip point of {k['paired']} paired draws of {k['corner']} by "
-                 f"{k['shift_mv']['mean']:+.4f} mV (sigma {k['shift_mv']['sigma']:.4f} mV), largest departure from "
-                 f"{-k['vos_mv']:+g} mV {k['max_abs_error_mv']:.4g} mV against {k['tol_mv']:g} mV; the largest "
-                 f"change of the draw fingerprint `latch_qcm_v` is "
-                 f"{(k['draw_fingerprint_max_dqcm_mv'] or 0) * 1e3:.4g} uV, so both decks saw the same draws. "
-                 f"**{'HOLDS' if k['ok'] else 'FAILS'}**.")
-    i = controls.get("independence")
-    if i:
-        L.append(f"- Per-device independence of the HBT draw (`hbt_mismatch_indep.sp`: four `npn13G2` Nx=2 at one "
-                 f"bias, {i['n']} draws): collector-current CV {min(i['ic_cv']):.3f}..{max(i['ic_cv']):.3f} per device "
-                 f"(the model's 10 %), pairwise correlation {min(i['pair_correlation']):+.2f}.."
-                 f"{max(i['pair_correlation']):+.2f}, pairwise current-ratio CV {min(i['pair_ratio_cv']):.3f}.."
-                 f"{max(i['pair_ratio_cv']):.3f} (a shared factor would give 0). "
-                 f"**{'HOLDS' if i['ok'] else 'FAILS'}**: the draws are independent per device.")
-    clk = [c["clock_cm_sigma_uv"] for c in corners.values() if c["clock_cm_sigma_uv"] is not None]
-    if clk:
-        L += [f"- The clock-buffer output common mode `latch_ckcm_v` has a sigma of at most "
-              f"{max(clk) * 1e-3:.4f} mV over the draws: its devices are nominal, so the environment cells do not draw.", "",
-          "## Use by the link bench", "",
-          f"`sim/bench/link_bench.py r8` draws its sampler offset from N(pooled mean, pooled sigma) of this record "
-          f"(`offset-summary.json`): an R8 corner measured here uses its own values, every other R8 corner takes "
-          f"`{default}` ({fmt(summary['link']['mean_mv'])} mV, {fmt(summary['link']['sigma_mv'])} mV), the measured "
-          f"corner with the largest pooled sigma. The record is bound to `latch_cml.spice` sha256 `{latch_sha}`; "
-          f"the bench refuses a stale record. Sampler noise is still an assumption.", "",
-          "## Run", "",
-          "`sim/rx/run_sizing.sh offset`: the four requests were submitted with `klt sim --backend batch "
-          "--wait-for-capacity 900` (klt pinned in layout/toolchain.json). `exit-codes.txt` and the `.stderr.txt` "
-          "files are kept as found." + ("" if not missing else f" Missing reports: {missing}."), ""]
-    for stem, rep in reps.items():
-        rem = rep["environment"].get("remote") or {}
-        jobs = rem.get("job_ids") or rem.get("job_id") or [f.get("job_id") for f in rem.get("fleet", [])]
-        L.append(f"- {stem}: status **{rep['status']}** ({rep['passed']}/{rep['corner_count']} units pass, "
-                 f"{rep.get('failed', 0)} fail, {rep['errored']} error), jobs `{jobs}`")
-    with open(out / "record.md", "w") as fh:
-        fh.write("\n".join(L) + "\n")
-    print(f"make_record_offset.py: {sum(c['n'] for c in corners.values())} draws over {len(corners)} corners; "
-          f"controls {'ok' if not rc else 'FAILED'}; link sigma {fmt(summary['link']['sigma_mv'])} mV")
-    return 1 if rc else 0
+    out = Path(argv[1])
+    summary = summarize(out)
+    (out / "record.md").write_text(markdown(summary))
+    (out / "offset-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    print("make_record_offset.py:", "qualified for R8" if summary["qualified"] else "unqualified, see record.md")
+    return 0 if summary["qualified"] else 1
 
 
 if __name__ == "__main__":
