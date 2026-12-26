@@ -14,9 +14,11 @@ The MOS level converter has its own set and record (issue #241, below).
 | `latch_regen.sp` | clock buffer + latch at 5 GHz with a code-7 CTLE common-mode reference: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
 | `r9_sdd11.sp` | the same network from a 100 ohm differential port: SDD11 to 5 GHz (R9 target, the request's one limit) and 7.5 GHz, plus \|Zdiff\| at 1 MHz, 0.1 and 5 GHz; the four ideal resistors scaled together by a `corners.params` row |
+| `latch_offset.sp` | the latch with its five resistors as `rsil` devices under the HBT and RES `_mismatch` sections, the clock buffer and common mode of `latch_regen.sp` at nominal devices; per Monte Carlo draw two `klt sim` threshold searches find the differential input that flips the decision from prior state 0 and from prior state 1 (issue #457). `latch_offset_ka.sp` adds a +5 mV ideal source in series with the input (known-answer control) |
 | `lvl_cml2cmos.sp` | the `latch_regen` deck with one `lvl_cml2cmos` on `qp`/`qn`: output levels, delays, edges, pulse widths and the converter's own supply current (PSP103 via `osdi_preload`) |
 | `*.request.json` | `klt sim` requests: the five HBT benches on HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; `lvl_cml2cmos` on 5 MOS corners (ganged with HBT/CAP/RES; the pairings in `sim/tools/mos_corners.py`, shared with the TX MOS benches) x the same supplies and temperatures; `r9_sdd11` on the HBT set x three resistor rows (0.9, 1.0, 1.1), 81 corners |
-| `run_sizing.sh` | submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/` |
+| `tools/make_record_offset.py` | renders the latch offset record: `record.md` and `offset-summary.json`, the sampler offset input `sim/bench/link_bench.py` reads |
+| `run_sizing.sh` | `offset` submits the latch offset population and its controls into `records/<id>-latch-offset/` (issue #457); submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/` |
 | `tools/gen_requests.py` | generates the `.sp` bodies and requests; the node-stress `.meas` cards follow the exported netlists |
 | `tools/make_record.py` / `tools/make_record_mos.py` / `tools/make_record_r9.py` | render `record.md` from the reports: HBT set / MOS set / R9 return loss grid |
 
@@ -70,7 +72,49 @@ and so no reflection coefficient. The SDD11 bench is a new deck with the same ne
 found: every corner errored because the pinned klt 0.9.0 client met a 0.10.0 fleet runner
 (`batch_runner_version_mismatch`). The run record was submitted from klt 0.10.0.
 
+The [first latch input-offset record](records/20261226-091720-8745444-latch-offset/record.md)
+is retained as submitted. Its erratum withdraws the fit because the two write histories gave an
+order-dependent midpoint. The corrected population and its fitted R8 result are pending (#457).
+
 `records/20261123-025944-cd608e7-mos` is the MOS-set record (`run_sizing.sh mos`, issue #241), the first that simulates `lvl_cml2cmos`. The HBT records above say the converter is "not simulated"; that statement is superseded for that cell only.
+
+## Latch input offset (issue #457)
+
+The bench estimates the input-referred decision offset of `latch_cml` under mismatch. `run_sizing.sh offset` archives the submitted requests, decks and latch in the record's `inputs/` directory.
+`latch_offset.sp` keeps the `latch_regen.sp` clock buffer and common mode
+(a quiescent code-7 CTLE with ideal resistors) and gives the latch physical `rsil` resistors; the HBT `_mismatch`
+section is global, so the two environment cells sit behind `npn13G2_nom` (`mm_ok=0`) and only the latch's six HBTs
+and five resistors draw. In each Monte Carlo unit, two `klt sim` threshold searches bisect the differential input
+in a ±60 mV bracket to 0.2 mV. Each probe starts a fresh transient on the same devices from
+zero differential drive. The prior-state write ramps to ±0.3 V at 20 ps and tapers to zero
+from 250 to 270 ps while the test voltage turns on. Both directions use the sign of q at
+495 ps, at the end of hold. HBT self-heating is enabled.
+
+For a schema 5 fit, the renderer checks each archived search's transient analysis and decision
+predicate against the corresponding checked-in production measurement. A retimed run preserves
+its submitted stop times in the diagnostic record and supplies no fit to R8.
+
+Four PVT points: the typical corner and the three worst regeneration corners of
+`records/20261114-050716-eb34d10` (`hbt_wcs/1.200V/-40C`, `hbt_bcs/1.080V/27C`, `hbt_wcs/1.080V/-40C`), 32 draws
+each (seed 20261226, scope `point`). The controls check for a constant trip point at plain sections, a −5 mV
+shift for each paired draw with a +5 mV series source, and independent currents in four `npn13G2` at one bias.
+Before either search, the population uses `Vd = 0` and the known-answer control uses `Vd = −5 mV` to
+cancel its series source. Both sample the latch fingerprint on that initial transient and check that
+the differential voltage at the latch follows the same prior-state waveform to within 1 µV.
+The first search varies `Vd`. The second varies `Vd2`, whose initial 1 V value lies outside
+the bracket. Entering the bracket selects the opposite write and the second test voltage.
+The reversed-order control repeats the nominal draws and the first two mismatch draws at every
+PVT point with the positive write first. At the same PVT, sample index and seeds, the first-write
+q signs must be opposite and each threshold (rising and falling) must reproduce within 0.2 mV.
+Both thresholds enter the pooled sigma. A shortened population produces a diagnostic record
+listing the missing coverage. R8 qualification requires all 32 draws at each of the four PVT points.
+The PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
+The renderer writes each record once. For the first run, the appended `withdrawal` in
+`offset-summary.json` supersedes the original qualification and R8 input. R8 reports the
+reason and uses the UNFITTED 5 mV offset sigma until a qualified replacement arrives.
+With a qualified record, `link_bench.py r8` draws the offset of a simulated corner from N(pooled mean, pooled sigma) of both trip points, gives
+every other R8 corner the simulated corner with the largest sigma, and refuses a record whose `latch_cml.spice` hash
+is not the committed latch. Sampler noise stays an assumption.
 
 ## Regeneration at low supply: swing, not speed
 

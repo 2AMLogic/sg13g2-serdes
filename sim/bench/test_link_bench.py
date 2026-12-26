@@ -7,9 +7,12 @@ Includes the negative controls: the benches must be able to fail.
 """
 import contextlib
 import io
+import json
 import pathlib
 import re
 import sys
+import tempfile
+from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -112,12 +115,14 @@ def test_cdr_constants_are_not_re_typed():
             assert not re.search(rf"(?m)^{name}\s*=", src), (rel, name)
 
 
-def test_entry_points_run():
+@patch.object(lc, "latest_offset_record", return_value=None)
+def test_entry_points_run(_no_record):
+    # Exercise the no-record cold start. Dedicated tests below cover fitted and rejected inputs.
     for b in ("r8", "r11", "r12", "r13", "r15"):
         rc, out = run_bench(b, "--quick", "--corners", CORNER)
         assert rc in (0, 3), (b, rc)
         assert "nothing below is measured" in out, b
-        assert "UNFITTED ASSUMPTIONS (no transistor-level record): sampler noise" in out, b
+        assert "UNFITTED ASSUMPTIONS (no applicable transistor-level record): sampler noise" in out, b
         assert "PD decision noise 0.02 UI rms, CTLE >5 GHz roll-off, TX FFE off" in out, b
         assert "measured)" not in out.replace("not measured", "").replace("nothing below is measured)", ""), b
 
@@ -147,6 +152,25 @@ def test_eye_closes_without_signal():
     ker = lc.jitter_kernel(0.02, 0.0625)
     assert lc.bathtub(pm, 0.25, 0.002, 0.0, ker).min() < 1e-12
     assert lc.bathtub(pm, 0.001, 0.002, 0.0, ker).min() > 1e-3
+
+
+def test_pulse_response_takes_its_loss_from_the_channel_model():
+    """Issue #472: the R14 loss law has one definition, channel_model.il_db. The eye hands it the FFT grid in
+    GHz with numpy's sqrt -- lossless, the pulse is the TX rect -- and that array path equals the scalar
+    default the table and Touchstone CLI use, bin for bin."""
+    seen = {}
+
+    def il_db(ch, f_ghz, sqrt=None):
+        seen.update(ch=ch, f=f_ghz, sqrt=sqrt)
+        return np.zeros_like(f_ghz)
+
+    with patch.object(lc.channel_model, "il_db", il_db):
+        p, c0 = lc.pulse_response("CH-B", 10.0, None)
+    assert seen["ch"] == "CH-B" and seen["sqrt"] is np.sqrt
+    assert np.array_equal(seen["f"], np.fft.rfftfreq(lc.M * lc.NUI, 0.1 / lc.M)) and np.isclose(seen["f"][1], 10.0 / lc.NUI)
+    assert c0 < lc.M and np.allclose(p, np.r_[np.ones(lc.M), np.zeros(lc.M * (lc.NUI - 1))])
+    assert np.array_equal(lc.channel_model.il_db("CH-A", seen["f"], np.sqrt),
+                          [lc.channel_model.il_db("CH-A", v) for v in seen["f"]])
 
 
 def test_loop_override_is_model_only():
@@ -247,6 +271,120 @@ def test_sensitivity_runs():
         rc = ls.main(["--quick", "--section", "loop"])
     out = buf.getvalue()
     assert rc == 0 and "KP=8 KI=0" in out and "ALL VARIED INPUTS ARE UNFITTED ASSUMPTIONS" in out and "nothing below is measured" in out
+
+
+def _synthetic_offset_record(path, latch_sha=None):
+    """A minimal latch offset record (the shape make_record_offset.py writes) under `path`."""
+    import hashlib
+    rec = {"schema": 5, "qualified": True, "diagnostics": [],
+           "controls": {name: {"ok": True} for name in ("negative", "known_answer", "independence", "order_mismatch", "order_nominal")},
+           "latch_netlist": lc.LATCH_NETLIST,
+           "latch_netlist_sha256": latch_sha or hashlib.sha256((REPO / lc.LATCH_NETLIST).read_bytes()).hexdigest(),
+           "monte_carlo": {"n": 32, "seed": 1, "vary": "mismatch", "seed_scope": "point"},
+           "corners": {CORNER: {"pooled_mv": {"mean": 1.0, "sigma": 2.0}},
+                       "hbt_wcs/1.200V/-40C": {"pooled_mv": {"mean": -0.5, "sigma": 3.0}},
+                       "hbt_bcs/1.080V/27C": {"pooled_mv": {"mean": 0.3, "sigma": 1.5}},
+                       "hbt_wcs/1.080V/-40C": {"pooled_mv": {"mean": 0.1, "sigma": 2.5}}},
+           "link": {"rule": "synthetic rule", "default_corner": "hbt_wcs/1.200V/-40C", "mean_mv": -0.5, "sigma_mv": 3.0}}
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "offset-summary.json").write_text(json.dumps(rec))
+    return path / "offset-summary.json"
+
+
+def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
+    """Issue #457: the sampler offset is a model input with a transistor-level record.
+
+    A measured corner draws from its own population, any other corner from the widest measured
+    one (the record's stated rule); the bench cites the record and stops calling the offset
+    unfitted. A record whose latch netlist hash is not the committed latch stops the bench
+    with a message naming both hashes' file -- never a silent offset from another latch.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        good = _synthetic_offset_record(pathlib.Path(tmp) / "20260101-000000-abcdef0-latch-offset")
+        rec = lc.sampler_offset(good)
+        assert rec["record_id"] == "20260101-000000-abcdef0-latch-offset"
+        assert lc.offset_corner(rec, CORNER) == (1.0, 2.0)                  # measured: its own values
+        assert lc.offset_corner(rec, "hbt_typ/1.080V/27C") == (-0.5, 3.0)  # unmeasured: the widest measured corner
+        with patch.object(lc, "latest_offset_record", return_value=good):
+            rc, out = run_bench("r8", "--quick", "--corners", CORNER)
+        assert rc in (0, 3) and "sampler offset fitted to" in out and "offset-summary.json" in out, out
+        assert "4 corners simulated" in out, out
+        unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
+        assert "sampler noise" in unfitted and "sampler offset" not in unfitted, unfitted
+        stale = _synthetic_offset_record(pathlib.Path(tmp) / "20260101-000001-abcdef0-latch-offset", latch_sha="0" * 64)
+        with patch.object(lc, "latest_offset_record", return_value=stale):
+            try:
+                run_bench("r8", "--quick", "--corners", CORNER)
+            except SystemExit as e:
+                assert "stale" in str(e) and lc.LATCH_NETLIST in str(e), e
+            else:
+                raise AssertionError("a stale latch offset record must stop R8")
+            for row in ("r11", "r12", "r13", "r15"):
+                # Exercise argument dispatch and the real header with this stale record present.
+                with patch.dict(lb.BENCH, {row: (lambda *_: 0, row)}):
+                    rc, out = run_bench(row, "--quick")
+                    assert rc == 0 and "sampler offset" not in out
+
+        missing_order = json.loads(good.read_text())["controls"]
+        del missing_order["order_nominal"]
+        for invalid in ({"controls": missing_order}, {"qualified": False}, {"schema": 1}, {"schema": 2}, {"schema": 3},
+                        {"schema": 4}, {"withdrawal": {}},
+                        {"controls": {}}, {"link": None}, {"diagnostics": ["failed draw"]}, {"latch_netlist": "other.spice"}):
+            data = dict(json.loads(good.read_text()), **invalid)
+            stale.write_text(json.dumps(data))
+            try:
+                lc.sampler_offset(stale)
+            except SystemExit as e:
+                assert "unqualified" in str(e) or "canonical latch" in str(e)
+            else:
+                raise AssertionError(f"accepted invalid record {invalid}")
+
+
+def test_r8_same_draws_for_assumed_and_recorded_offsets_and_corner_subsets():
+    with tempfile.TemporaryDirectory() as tmp:
+        record = lc.sampler_offset(_synthetic_offset_record(pathlib.Path(tmp)))
+    for corner in record["corners"].values():
+        corner["pooled_mv"] = {"mean": 0.0, "sigma": lb.A["sigma_offset_mv"]}
+
+    def results(text):
+        return [line for line in text.splitlines() if line.startswith("hbt_")]
+
+    with patch.object(lc, "sampler_offset", return_value=None):
+        baseline = results(run_bench("r8", "--quick", "--corners", "edge")[1])
+    with patch.object(lc, "sampler_offset", return_value=record):
+        edge = results(run_bench("r8", "--quick", "--corners", "edge")[1])
+        assert len(edge) > 1 and edge == baseline
+        last = edge[-1].split()[0]
+        assert results(run_bench("r8", "--quick", "--corners", last)[1]) == edge[-1:]
+
+
+def test_r8_withdrawal_overrides_a_passing_fit():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = _synthetic_offset_record(pathlib.Path(tmp))
+        data = json.loads(path.read_text())
+        data["withdrawal"] = {"reason": "write-order bias"}
+        path.write_text(json.dumps(data))
+        with patch.object(lc, "latest_offset_record", return_value=path):
+            rc, out = run_bench("r8", "--quick", "--corners", CORNER)
+        assert rc == 0 and "write-order bias" in out and "sampler offset/noise are UNFITTED" in out
+        assert "sampler offset fitted to" not in out
+
+
+def test_r8_offset_label_is_true_to_the_tree():
+    """The live tree determines whether R8 reports a fit, uses the assumption or rejects the old method."""
+    rec = lc.latest_offset_record()
+    withdrawal = json.loads(rec.read_text()).get("withdrawal") if rec else None
+    rc, out = run_bench("r8", "--quick", "--corners", CORNER)
+    unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
+    assert "sampler noise" in unfitted                                   # noise has no record either way
+    assert rc == 0
+    if withdrawal:
+        assert withdrawal["reason"] in out and rec.parent.name in out
+    if rec is None or withdrawal:
+        assert f"sampler offset {lb.A['sigma_offset_mv']} mV 1-sigma" in unfitted and "sampler offset/noise are UNFITTED" in out
+    else:
+        assert "sampler offset" not in unfitted and rec.parent.name in out and "sampler offset fitted to" in out, out
+    assert "latch record carries q swing only - no sampler offset" not in out
 
 
 if __name__ == "__main__":

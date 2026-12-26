@@ -4,6 +4,8 @@
   bench deserialiser -> RX word: the 16:1 word-order round trip and PRBS lock.
 * Parallel loopback; serial-loopback pin; counted injected errors read over SPI.
 * CDR closed loop at +300 ppm around a bench plant (filter-input level only).
+* Sticky lost-lock flag (issue #462): a lock loss recovered between two SPI
+  reads leaves STATUS[5] set; a clean window leaves it clear.
 * Pin budget (R22: <= 8 pins) parsed from the top-level port list.
 """
 import random
@@ -19,6 +21,7 @@ import serdes_ref as ref
 CTRL_PRBS_EN, CTRL_EXT, CTRL_S31, CTRL_CHK, CTRL_PLB, CTRL_SLB, CTRL_CDR, CTRL_HOLD = (
     1 << i for i in range(8))
 PULSE_CLR, PULSE_SNAP, PULSE_RESTART, PULSE_CDRCLR = 1 << 8, 1 << 9, 1 << 10, 1 << 11
+ST_LOCKED, ST_LOST = 1 << 0, 1 << 5     # STATUS: chk_locked, chk_lost
 
 
 async def setup(dut):
@@ -55,6 +58,39 @@ class SerialLoop:
     async def run(self):
         while True:
             await self.cycle()
+
+
+class Link:
+    """Bench stand-in for the analog partition: the TX word is back on the RX
+    pins one clock later (word order is SerialLoop's job). `invert` holds the
+    numbers of the words put on the line inverted (16 mismatches: one loses the
+    checker's lock); `flips` maps a word number to the line bits to flip in it.
+    Word numbers count from `run()`; both may be changed while it runs."""
+
+    def __init__(self, dut, flips=None):
+        self.d, self.invert, self.flips, self.n = dut, set(), dict(flips or {}), 0
+
+    async def run(self):
+        d = self.d
+        while True:
+            await FallingEdge(d.clk)
+            tx = int(d.tx_word.value)
+            if self.n in self.invert:
+                tx ^= 0xFFFF
+            for b in self.flips.get(self.n, ()):
+                tx ^= 1 << b
+            self.n += 1
+            d.rx_data_word.value = tx
+
+
+async def locked_status(dut, spi, limit=400):
+    """Clock until the checker's status pin is high (at most `limit` clocks),
+    then read STATUS over SPI."""
+    for _ in range(limit):
+        if int(dut.status_o.value):
+            break
+        await FallingEdge(dut.clk)
+    return await spi.read(0x06)
 
 
 @cocotb.test()
@@ -94,14 +130,78 @@ async def prbs_through_serial_path(dut):
         st = await spi.read(0x06)
         errs = await spi.read32(0x02)
         bits = await spi.read32(0x04)
-        if not st & 1 or not int(dut.status_o.value):
+        if not st & ST_LOCKED or not int(dut.status_o.value):
             bu.fail("lock", f"PRBS-{order} through serial path: STATUS {st:#x}")
+        bu.expect("lost", st & ST_LOST, 0, f"PRBS-{order}: STATUS[5] set without a lock loss")
         if errs != 3:
             bu.fail("errcount", f"PRBS-{order}: injected 3 errors, SPI reports {errs}")
         if bits < 16 * 600:
             bu.fail("bits", f"PRBS-{order}: only {bits} checked bits")
         task.cancel()
         await spi.write(0x00, CTRL_EXT)     # everything off between passes
+
+
+@cocotb.test()
+async def clean_window_leaves_lost_flag_clear(dut):
+    """Issue #462, the clean window: chk_clear, lock, dwell, snapshot, read over
+    the serial path with three isolated line errors (one per word, below the
+    loss threshold of 8). STATUS reads locked and never lost, ERR counts the
+    three errors. The hunt before the first lock is not a loss."""
+    spi = await setup(dut)
+    link = Link(dut)
+    task = cocotb.start_soon(link.run())
+    await spi.write(0x00, PULSE_CLR | PULSE_RESTART)
+    await spi.write(0x00, CTRL_PRBS_EN | CTRL_CHK)
+    base = link.n
+    link.flips = {base + 150: (3,), base + 400: (9,), base + 401: (1,)}
+    for _ in range(700):
+        await FallingEdge(dut.clk)
+    await spi.write(0x00, CTRL_PRBS_EN | CTRL_CHK | PULSE_SNAP)
+    st = await spi.read(0x06)
+    errs = await spi.read32(0x02)
+    bits = await spi.read32(0x04)
+    task.cancel()
+    bu.expect("status", st, ST_LOCKED, "STATUS after a clean window")
+    bu.expect("err", errs, 3, "ERR after a clean window with three isolated errors")
+    if bits < 16 * 600:
+        bu.fail("bits", f"only {bits} checked bits")
+
+
+@cocotb.test()
+async def dropout_between_reads_leaves_lost_flag_set(dut):
+    """Issue #462: the checker loses and regains lock between two SPI reads.
+    Read 1: locked, never lost. Two inverted words drop the lock; the clean
+    stream then resumes. Read 2, after a snapshot: locked again and STATUS[5]
+    set. chk_clear clears it."""
+    spi = await setup(dut)
+    for order, s31 in ((7, 0), (31, CTRL_S31)):
+        link = Link(dut)
+        task = cocotb.start_soon(link.run())
+        await spi.write(0x00, PULSE_CLR | PULSE_RESTART)
+        await spi.write(0x00, CTRL_PRBS_EN | CTRL_CHK | s31)
+        st = await locked_status(dut, spi)                      # read 1
+        bu.expect("before", st, ST_LOCKED, f"PRBS-{order}: STATUS before the dropout")
+        link.invert.update((link.n + 2, link.n + 3))            # the dropout: 32 line errors
+        low = 0
+        for _ in range(600):                                    # the stream stays clean after it
+            await FallingEdge(dut.clk)
+            low += not int(dut.status_o.value)
+        if low == 0:
+            bu.fail("dropout", f"PRBS-{order}: two inverted words did not drop the lock")
+        await spi.write(0x00, CTRL_PRBS_EN | CTRL_CHK | s31 | PULSE_SNAP)
+        st2 = await spi.read(0x06)                              # read 2
+        errs = await spi.read32(0x02)
+        bits = await spi.read32(0x04)
+        cocotb.log.info("PRBS-%d: status pin low for %d clocks of 600; after the dropout "
+                        "STATUS %#x, ERR %d, BIT %d", order, low, st2, errs, bits)
+        bu.expect("after", st2, ST_LOCKED | ST_LOST,
+                  f"PRBS-{order}: STATUS after the dropout (locked again, lost flag set)")
+        bu.expect("err", errs, 32, f"PRBS-{order}: ERR counts the two inverted words only")
+        await spi.write(0x00, CTRL_PRBS_EN | CTRL_CHK | s31 | PULSE_CLR)
+        st3 = await locked_status(dut, spi)
+        bu.expect("clear", st3, ST_LOCKED, f"PRBS-{order}: STATUS after chk_clear")
+        task.cancel()
+        await spi.write(0x00, CTRL_EXT)
 
 
 @cocotb.test()
@@ -113,7 +213,8 @@ async def parallel_loopback_and_serial_pin(dut):
         dut.rx_data_word.value = rd.getrandbits(16)    # garbage on the RX pins: ignored
         dut.rx_edge_word.value = rd.getrandbits(16)
         await FallingEdge(dut.clk)
-    bu.expect("plb", await spi.read(0x06) & 1, 1, "checker locks in parallel loopback")
+    bu.expect("plb", await spi.read(0x06) & (ST_LOCKED | ST_LOST), ST_LOCKED,
+              "checker locks in parallel loopback")
     if not int(dut.ser_lb.value):
         bu.fail("ser_lb", "serial-loopback pin low with ser_lb set")
     await spi.write(0x00, CTRL_PRBS_EN | CTRL_CHK | CTRL_PLB | CTRL_S31 | PULSE_SNAP)

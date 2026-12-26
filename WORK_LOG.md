@@ -8,6 +8,12 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-25
+
+- **PR #459**: layout: clear the routed analog top DRC markers (T1 item 3 analog)
+- **Issue #180** (closed): Remove scripts/klt-pin.env: derive the klt version from layout/toolchain.json in check-ci.sh
+- **Issue #456** (closed): Clear the remaining DRC markers on the routed analog top (T1 item 3 analog)
+
 ### 2026-12-24
 
 - **PR #453**: fix(rtl): flag eye-monitor points invalid on a last-word lock loss
