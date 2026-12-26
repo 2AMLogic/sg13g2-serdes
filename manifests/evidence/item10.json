@@ -227,14 +227,14 @@
         "role": "hygiene",
         "path": "sim/bench/make_record_f4.py",
         "passed": true,
-        "content_hash": "sha256:774f126c304462c74b97e428dbd082fa309a16f11b6d3c183b345817f7a5a917"
+        "content_hash": "sha256:eb73402d9bca7f658856e144e590a872b5b551d28acab08eb1349b9b9fd935e1"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/bench/run_f4.sh",
         "passed": true,
-        "content_hash": "sha256:d172f94dc0028fa5d2b652ea7b775cd740e1cd4a9ab0e86c93c4062990c2b7ae"
+        "content_hash": "sha256:5412f8243845964965d43f477f99dbd783394a94bee6ba39295e84c0e0b24db0"
       },
       {
         "check": "present",
@@ -255,14 +255,14 @@
         "role": "hygiene",
         "path": "sim/bench/test_make_record_f4.py",
         "passed": true,
-        "content_hash": "sha256:80dad18978d3502f2c34cf9eeb2e396bdb19e32339d77c04d7f7282b81e2566e"
+        "content_hash": "sha256:c79693c89d27e19bcd3fc4aa251822a9493b53daf5c0822b988dddb990c957ed"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/bench/test_run_f4.py",
         "passed": true,
-        "content_hash": "sha256:27b8a339a7a30ef5ebf2bb513a296baeec013c2118d3284726dedda8a51b441c"
+        "content_hash": "sha256:aeb65241550515e210ea80cae9354d27bd98684305f00553c5b5296fa57e4d93"
       },
       {
         "check": "present",

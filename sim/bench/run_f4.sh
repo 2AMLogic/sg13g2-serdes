@@ -31,10 +31,39 @@ ARGS=()
 for req in "${REQS[@]}"; do ARGS+=("${req}.request.json"); done
 batch_rc=0
 ( cd "${HERE}" && klt sim --batch-set "${ARGS[@]}" --max-in-flight 4 \
-      --wait-for-capacity 600 --capacity-retries 1 --format json -o "${OUT}/members" \
+      --wait-for-capacity 600 --capacity-retries 1 --format json -o "records/${OUT##*/}/members" \
       >"${OUT}/batch-set.json" 2>"${OUT}/batch-set.stderr.txt" ) || batch_rc=$?
 printf 'batch-set exit=%s\n' "$batch_rc" | tee "${OUT}/exit-codes.txt"
-collected=()
+# Keep klt's member reports at their original paths. Canonicalize only the
+# path fields in the envelope; a timed-out member can have a late report on
+# disk while its original batch outcome still has report: null.
+jq -e --arg out "$OUT" --arg base "records/${OUT##*/}" '
+  def portable($path; $archive):
+    if [$archive, ($out + "/" + $archive), ($base + "/" + $archive),
+        ("sim/bench/" + $base + "/" + $archive)] | index($path) != null
+    then $archive
+    else error("unexpected member report path: " + $path)
+    end;
+  if ([.requests[].request] | sort) != ($ARGS.positional | sort)
+  then error("incomplete batch envelope")
+  else
+    .requests |= map(
+      ("members/" + (.request | sub("\\.request\\.json$"; "")) + "/report.json") as $archive
+      | if .report != null then .report = portable(.report; $archive) else . end
+      | if has("expected_report") then .expected_report = portable(.expected_report; $archive) else . end
+    )
+  end
+' --args "${ARGS[@]}" <"${OUT}/batch-set.json" >"${OUT}/batch-set.relative.json" || {
+  echo "run_f4.sh: cannot archive batch envelope, keeping original files" >&2
+  (( batch_rc == 0 )) && exit 1
+  exit "$batch_rc"
+}
+mv "${OUT}/batch-set.relative.json" "${OUT}/batch-set.json" || {
+  echo "run_f4.sh: cannot publish portable batch envelope, keeping member reports" >&2
+  (( batch_rc == 0 )) && exit 1
+  exit "$batch_rc"
+}
+
 member_rc=0
 for req in "${REQS[@]}"; do
   report="${OUT}/members/${req}/report.json"
@@ -44,34 +73,22 @@ for req in "${REQS[@]}"; do
     continue
   fi
   status=$(jq -er '.status | strings | select(length > 0)' "$report") || {
-    echo "run_f4.sh: cannot read report status for $req, keeping members" >&2; exit 1;
+    echo "run_f4.sh: cannot read report status for $req, keeping members" >&2
+    member_rc=1
+    continue
   }
-  cp "$report" "${OUT}/${req}.report.json"
-  collected+=("${req}.request.json")
-  printf '%s %s\n' "$req" "$status" | tee -a "${OUT}/exit-codes.txt"
-  [[ "$status" == pass ]] || member_rc=1
+  entry=$(jq -c --arg req "${req}.request.json" '.requests[] | select(.request == $req)' "${OUT}/batch-set.json")
+  if [[ $(jq -r '.report' <<<"$entry") == null ]]; then
+    printf '%s LATE REPORT (%s, pending job identity check)\n' "$req" "$status" | tee -a "${OUT}/exit-codes.txt"
+    member_rc=1
+  elif [[ $(jq -r '.status' <<<"$entry") != "$status" ]]; then
+    printf '%s REPORT STATUS DISAGREES (%s)\n' "$req" "$status" | tee -a "${OUT}/exit-codes.txt"
+    member_rc=1
+  else
+    printf '%s %s\n' "$req" "$status" | tee -a "${OUT}/exit-codes.txt"
+    [[ "$status" == pass ]] || member_rc=1
+  fi
 done
-
-# Keep the original envelope and member directory until every copy and the
-# portable envelope are in place. The renderer reads the flat report names.
-jq -e '
-  .requests |= map(
-    .request as $request
-    | ($request | sub("\\.request\\.json$"; ".report.json")) as $archive
-    | if ($ARGS.positional | index($request)) != null then .report = $archive
-      elif .report != null then error("could not collect report for " + $request)
-      else . end
-    | if has("expected_report") then .expected_report = $archive else . end
-  )
-' --args "${collected[@]}" <"${OUT}/batch-set.json" >"${OUT}/batch-set.relative.json" || {
-  echo "run_f4.sh: cannot archive batch envelope, keeping original files" >&2
-  (( batch_rc == 0 )) && exit 1
-  exit "$batch_rc"
-}
-mv "${OUT}/batch-set.relative.json" "${OUT}/batch-set.json"
-if [[ -d "${OUT}/members" ]]; then
-  rm -r "${OUT}/members"
-fi
 if (( batch_rc != 0 )); then
   exit "$batch_rc"
 fi

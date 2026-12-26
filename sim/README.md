@@ -166,12 +166,26 @@ Three transistor-level benches and one behavioural composition, all simulated:
     uv run --no-project --with "numpy==2.3.4" -- python -I sim/bench/make_record_f4.py sim/bench/records/<id>
 
 The runner checks all eight generated F4 files before submitting to the fleet. If the batch fails, the runner
-returns its exit status and archives the reports that arrived. Report paths in `batch-set.json` resolve
-relative to the record directory. The renderer publishes `grade.json` and `record.md` once per record.
-It checks each member against the batch envelope before publication. After an interrupted copy,
-recover each returned report from `members/<member>/report.json` into `<member>.report.json`
-and set the corresponding envelope entry's `report` to that relative filename before retrying the renderer.
-An error entry with a null `report` records a request that produced no report.
+returns its exit status and retains the original reports in `members/<member>/report.json`.
+The `report` and `expected_report` paths in `batch-set.json` are relative to the record directory.
+A `not_launched` error with a null `report` preserves the batch's outcome at its launch deadline,
+even if a report subsequently arrives at the expected path. The renderer accepts a late report only
+when all its remote job IDs belong to that entry's recorded job IDs. It records the original error and
+the late report's acceptance or exclusion separately. Other members remain independently gradable.
+
+The renderer checks each returned report against the batch envelope. Older archives with flat
+`<member>.report.json` paths are supported. If both a flat copy and an original member report exist,
+they must agree byte for byte before publication. If the runner stops after klt writes the batch
+envelope but before path normalization, make the non-null `report` and `expected_report` paths
+relative to the record directory (for example, `members/f4_ffe_pulse_typ/report.json`).
+Preserve the original member files, statuses, job IDs, errors and null report entries.
+
+The renderer publishes `grade.json` and `record.md` once per record, including the SHA-256 hashes of
+the input reports and batch envelope. The grade also pins the original rendered Markdown. If only one
+output exists after an interrupted publication, rerun the same renderer command with the same inputs.
+The surviving output must agree with the recomputed content (an appended dated Erratum in
+`record.md` is allowed). The renderer creates the missing file and preserves the survivor. When
+both outputs exist, rerendering is refused.
 
 The record preserves ngspice diagnostics. After a completed analysis, R10 uses each code's
 0.1 and 5 GHz gains, and composition uses its complex frequency samples. R5 uses the steady-state

@@ -7,11 +7,14 @@ Feeds synthetic klt reports (made-up numbers, no simulation) to the renderer in 
 directory: the record it writes is append-only evidence, so every conclusion in its prose has to
 follow from the data, including when only some of the four requests return.
 """
+import hashlib
 import json
 import math
+import os
 import pathlib
 import sys
 import tempfile
+from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -344,27 +347,200 @@ def test_only_a_documented_empty_batch_can_publish_a_refusal():
         assert "no transistor-level result" in text and "not_launched" in text
 
 
-def test_retry_refuses_to_overwrite_either_output():
+def member_path(out, name):
+    return out / "members" / name / "report.json"
+
+
+def write_members(out, reports):
+    batch = envelope(reports)
+    for entry in batch["requests"]:
+        name = entry["request"].removesuffix(".request.json")
+        if name not in reports:
+            continue
+        path = member_path(out, name)
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(reports[name]))
+        entry["report"] = str(path.relative_to(out))
+    (out / "batch-set.json").write_text(json.dumps(batch))
+    return batch
+
+
+def test_original_member_is_authoritative_and_conflicting_copy_refuses():
+    tx = report(tx_report("typ")["corners"][:1])
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        batch = write_members(out, {TX[0]: tx})
+        original = member_path(out, TX[0])
+        recovered = out / (TX[0] + ".report.json")
+        # A changed load can change the swing classification while still passing
+        # the simulator. Reproduce the conflicting-copy case with synthetic data.
+        tx["environment"]["netlist_sha256"] = "1" * 64
+        for m in tx["corners"][0]["measurements"]:
+            if m["name"] in ("ffe0_ss_hi_v", "ffe0_ss_lo_v"):
+                m["value"] *= 0.65
+        recovered.write_text(json.dumps(tx))
+        for path in (batch["requests"][0]["report"], recovered.name):
+            batch["requests"][0]["report"] = path
+            (out / "batch-set.json").write_text(json.dumps(batch))
+            try:
+                mr.main(out)
+            except ValueError as exc:
+                assert "Conflicting reports" in str(exc)
+            else:
+                raise AssertionError("Published a different circuit's report")
+            assert not (out / "grade.json").exists() and not (out / "record.md").exists()
+        recovered.write_bytes(original.read_bytes())
+        grade, text = mr.main(out)
+        row, = grade["r5"].values()
+        assert math.isclose(row["codes"][0]["swing"], 0.4)
+        assert "smallest swing 400.0 mVppd" in text
+
+
+def test_original_member_layout_needs_no_flat_copy():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        write_members(out, {TX[0]: report(tx_report("typ")["corners"][:1])})
+        grade, text = mr.main(out)
+        assert len(grade["r5"]) == 1
+        original = member_path(out, TX[0])
+        assert grade["input_sha256"][str(original.relative_to(out))] == hashlib.sha256(original.read_bytes()).hexdigest()
+        assert not (out / (TX[0] + ".report.json")).exists()
+        assert str(original.relative_to(out)) in text
+
+
+def test_late_report_job_identity_preserves_independent_grades():
+    for remote, accepted in (
+        ({"job_id": "late-ctle"}, True),
+        ({"fleet": [{"job_id": "late-ctle"}, {"job_id": "late-ctle-2"}]}, True),
+        ({"job_id": "another-request"}, False),
+        ({"fleet": [{"job_id": "late-ctle"}, {"job_id": "another-request"}]}, False),
+        ({"fleet": [{"job_id": "late-ctle"}, {}]}, False),
+        ({}, False),
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp)
+            tx = report(tx_report("typ")["corners"][:1])
+            tx["environment"]["remote"] = {"job_id": "tx-timely"}
+            ct = report(ctle_report(10.5)["corners"][:1])
+            ct["environment"]["remote"] = remote
+            batch = write_members(out, {TX[0]: tx, CTLE: ct})
+            batch["requests"][0]["job_ids"] = ["tx-timely"]
+            entry = batch["requests"][-1]
+            entry.update(status="error", report=None, exit_code=4, job_id=None,
+                         job_ids=["late-ctle", "late-ctle-2", "retired-attempt"],
+                         expected_report=str(member_path(out, CTLE).relative_to(out)),
+                         error={"code": "not_launched", "message": "pending budget exceeded"})
+            batch_path = out / "batch-set.json"
+            batch_path.write_text(json.dumps(batch))
+            original = batch_path.read_bytes()
+            grade, text = mr.main(out)
+            assert batch_path.read_bytes() == original
+            assert len(grade["r5"]) == 1
+            assert len(grade["r10"]) == len(grade["combined"]) == int(accepted)
+            outcome = "Late report accepted" if accepted else "Late report excluded"
+            assert outcome in grade["late_reports"][CTLE] and outcome in text
+            assert f"{CTLE}.request.json | error | not_launched |" in text
+            assert "NO REPORT" not in "\n".join(line for line in text.splitlines() if CTLE in line)
+
+
+def test_completed_report_job_id_must_match_batch():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        tx = report(tx_report("typ")["corners"][:1])
+        tx["environment"]["remote"] = {"job_id": "foreign"}
+        batch = write_members(out, {TX[0]: tx})
+        batch["requests"][0]["job_ids"] = ["expected"]
+        (out / "batch-set.json").write_text(json.dumps(batch))
+        try:
+            mr.main(out)
+        except ValueError as exc:
+            assert "job IDs disagree" in str(exc)
+        else:
+            raise AssertionError("Published an unrelated member's report")
+        assert not (out / "grade.json").exists() and not (out / "record.md").exists()
+
+
+def test_interrupted_publication_retries_and_preserves_surviving_grade():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        write_members(out, {TX[0]: report(tx_report("typ")["corners"][:1])})
+        grade, md = out / "grade.json", out / "record.md"
+        real_link = os.link
+
+        def interrupt_after_first_link(src, dst):
+            real_link(src, dst)
+            raise KeyboardInterrupt
+
+        with patch.object(mr.os, "link", interrupt_after_first_link):
+            try:
+                mr.main(out)
+            except KeyboardInterrupt:
+                pass
+            else:
+                raise AssertionError("Expected an interruption after the first link")
+        assert grade.exists() and not md.exists()
+        original = grade.read_bytes()
+        result, text = mr.main(out)
+        assert grade.read_bytes() == original and md.read_text() == text
+        assert result["rendered_record_sha256"] == hashlib.sha256(md.read_bytes()).hexdigest()
+
+
+def test_retry_preserves_markdown_and_erratum_and_refuses_completed_record():
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp)
         md, grade = out / "record.md", out / "grade.json"
         (out / "batch-set.json").write_text(json.dumps(envelope({})))
         mr.main(out)
-        md.write_text(md.read_text() + "\nErratum 2000-01-02: corrected tool pin.\n")
+        md.write_text(md.read_text() + "\n## Erratum (2000-01-02): corrected tool pin.\n")
         original = {path: path.read_bytes() for path in (md, grade)}
-        for paths in ((md, grade), (md,), (grade,)):
-            with tempfile.TemporaryDirectory() as retry_tmp:
-                retry = pathlib.Path(retry_tmp)
-                for path in paths:
-                    (retry / path.name).write_bytes(original[path])
-                try:
-                    mr.main(retry)
-                except FileExistsError as exc:
-                    assert "append-only" in str(exc)
-                else:
-                    raise AssertionError("Publication overwrote existing evidence")
-                assert {path.name: path.read_bytes() for path in retry.iterdir()} == {
-                    path.name: original[path] for path in paths}
+        grade.unlink()  # emulate recovery when only the Markdown survived
+        mr.main(out)
+        assert all(path.read_bytes() == content for path, content in original.items())
+        try:
+            mr.main(out)
+        except FileExistsError as exc:
+            assert "append-only" in str(exc)
+        else:
+            raise AssertionError("Published an already complete record")
+        assert all(path.read_bytes() == content for path, content in original.items())
+
+
+def test_retry_rejects_changed_inputs_with_either_surviving_output():
+    for survivor, missing in (("grade.json", "record.md"), ("record.md", "grade.json")):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp)
+            tx = report(tx_report("typ")["corners"][:1])
+            write_members(out, {TX[0]: tx})
+            mr.main(out)
+            original = (out / survivor).read_bytes()
+            (out / missing).unlink()
+            # Same measurement values, changed circuit provenance.
+            tx["environment"]["netlist_sha256"] = "2" * 64
+            member_path(out, TX[0]).write_text(json.dumps(tx))
+            try:
+                mr.main(out)
+            except ValueError as exc:
+                assert "disagrees with the current inputs" in str(exc)
+            else:
+                raise AssertionError("Recovered publication from changed inputs")
+            assert (out / survivor).read_bytes() == original and not (out / missing).exists()
+
+
+def test_retry_rejects_corrupted_survivor():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        (out / "batch-set.json").write_text(json.dumps(envelope({})))
+        for name, missing in (("grade.json", "record.md"), ("record.md", "grade.json")):
+            survivor = out / name
+            survivor.write_text("wrong output\n")
+            try:
+                mr.main(out)
+            except ValueError as exc:
+                assert "disagrees with the current inputs" in str(exc)
+            else:
+                raise AssertionError("Published with a corrupted surviving output")
+            assert survivor.read_text() == "wrong output\n" and not (out / missing).exists()
+            survivor.unlink()
 
 
 if __name__ == "__main__":

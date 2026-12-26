@@ -17,14 +17,22 @@ requests = args[2:args.index("--max-in-flight")]
 members = pathlib.Path(args[args.index("-o") + 1])
 results = []
 for request, status in zip(requests, os.environ["F4_TEST_STATUSES"].split(","), strict=True):
-    report = members / request.removesuffix(".request.json") / "report.json"
-    if status == "missing":
-        results.append({"request": request, "status": "error", "report": None,
-                        "expected_report": str(report)})
+    name = request.removesuffix(".request.json")
+    report = members / name / "report.json"
+    job = "job-" + name
+    if status in ("missing", "late"):
+        results.append({"request": request, "status": "error", "report": None, "exit_code": 4,
+                        "error": {"code": "not_launched", "message": "pending budget exceeded"},
+                        "job_id": None, "job_ids": [job], "expected_report": str(report)})
+        if status == "late":
+            report.parent.mkdir(parents=True)
+            report.write_text(json.dumps({"status": "pass", "environment": {"remote": {"job_id": job}}}))
     else:
-        report.parent.mkdir(parents=True)
-        report.write_text(json.dumps({"status": status}))
-        results.append({"request": request, "status": status, "report": str(report)})
+        if status != "lost":
+            report.parent.mkdir(parents=True)
+            report.write_text(json.dumps({"status": status, "environment": {"remote": {"job_id": job}}}))
+        results.append({"request": request, "status": "pass" if status == "lost" else status,
+                        "report": str(report), "job_id": job, "job_ids": [job]})
 print(json.dumps({"requests": results}))
 sys.exit(int(os.environ["F4_TEST_BATCH_RC"]))
 """
@@ -36,7 +44,7 @@ def executable(path, script):
     path.chmod(0o755)
 
 
-def run(root, statuses, batch_rc, *, copy_fails=False, stale_deck=False):
+def run(root, statuses, batch_rc, *, stale_deck=False):
     subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(REPO), str(root)], check=True)
     for rel in ("sim/bench/run_f4.sh", "sim/tools/record-dir.sh", "scripts/klt-lib.sh"):
         dst = root / rel
@@ -45,17 +53,9 @@ def run(root, statuses, batch_rc, *, copy_fails=False, stale_deck=False):
     executable(root / "design/check-netlists.sh", "#!/bin/bash\nexit 0\n")
     executable(root / "scripts/check-ci.sh", '#!/bin/bash\n[[ "$1" == sim-decks && "$F4_TEST_STALE" == 0 ]]\n')
     executable(root / "bin/klt", KLT_STUB)
-    executable(root / "bin/cp", """#!/bin/bash
-if [[ "$F4_TEST_COPY_FAILS" == 1 && "$1" == */members/f4_ffe_pulse_typ/report.json ]]; then
-    echo "simulated report copy failure" >&2
-    exit 1
-fi
-exec "$F4_TEST_REAL_CP" "$@"
-""")
     env = dict(os.environ, PATH=f"{root / 'bin'}:{os.environ['PATH']}", PDK_ROOT=str(root),
                F4_TEST_STATUSES=",".join(statuses), F4_TEST_BATCH_RC=str(batch_rc),
-               F4_TEST_COPY_FAILS=str(int(copy_fails)), F4_TEST_STALE=str(int(stale_deck)),
-               F4_TEST_REAL_CP=shutil.which("cp"))
+               F4_TEST_STALE=str(int(stale_deck)))
     return subprocess.run(["bash", str(root / "sim/bench/run_f4.sh")], env=env, text=True, capture_output=True)
 
 
@@ -69,14 +69,19 @@ def assert_portable(record, statuses):
     assert len(batch["requests"]) == len(statuses)
     for name, entry, status in zip(MEMBERS, batch["requests"], statuses):
         assert entry["request"] == f"{name}.request.json"
-        if status == "missing":
-            assert entry["report"] is None
-            assert entry["expected_report"] == f"{name}.report.json"
-            assert not (record / entry["expected_report"]).exists()
+        path = f"members/{name}/report.json"
+        if status in ("missing", "late"):
+            assert entry["report"] is None and entry["status"] == "error"
+            assert entry["exit_code"] == 4 and entry["error"]["code"] == "not_launched"
+            assert entry["job_ids"] == ["job-" + name]
+            assert entry["expected_report"] == path
+            assert (record / path).exists() == (status == "late")
+            if status == "late":
+                assert json.loads((record / path).read_text())["status"] == "pass"
         else:
-            assert entry["report"] == f"{name}.report.json"
-            assert json.loads((record / entry["report"]).read_text())["status"] == status
-    assert not (record / "members").exists()
+            assert entry["report"] == path
+            assert json.loads((record / path).read_text())["status"] == status
+        assert not (record / f"{name}.report.json").exists()
 
 
 def test_f4_freshness(repo):
@@ -105,6 +110,7 @@ def main():
             ("success", ("pass",) * 4, 0),
             ("batch-failure", ("pass", "error", "pass", "pass"), 4),
             ("partial", ("pass", "missing", "pass", "pass"), 4),
+            ("late", ("pass", "pass", "pass", "late"), 4),
             ("no-capacity", ("missing",) * 4, 4),
         ):
             result = run(root / name, statuses, rc)
@@ -114,11 +120,12 @@ def main():
             moved = record.rename(root / f"{name}-moved")
             assert_portable(moved, statuses)
 
-        result = run(root / "copy-failure", ("pass",) * 4, 0, copy_fails=True)
-        assert result.returncode != 0 and "simulated report copy failure" in result.stderr
-        record = only_record(root / "copy-failure")
+        result = run(root / "lost-report", ("pass", "lost", "pass", "pass"), 0)
+        assert result.returncode != 0 and "NO REPORT" in result.stdout
+        record = only_record(root / "lost-report")
         envelope = json.loads((record / "batch-set.json").read_text())
-        assert all(Path(entry["report"]).is_file() for entry in envelope["requests"])
+        assert not (record / envelope["requests"][1]["report"]).exists()
+        assert all((record / entry["report"]).is_file() for i, entry in enumerate(envelope["requests"]) if i != 1)
 
         result = run(root / "stale", ("pass",) * 4, 0, stale_deck=True)
         assert result.returncode == 3 and "generated simulation decks or requests are stale" in result.stderr
