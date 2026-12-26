@@ -943,18 +943,15 @@
       }
     }
   },
-  "diagnostics": [],
+  "diagnostics": [
+    "Write-order bias moved the nominal midpoint from +3.105 to -3.105 mV. The original run lacks matched conditioning and reversed-order controls."
+  ],
   "engine_version": "47",
   "issue": 457,
   "label": "simulated (latch mismatch Monte Carlo)",
   "latch_netlist": "design/rx/netlists/latch_cml.spice",
   "latch_netlist_sha256": "1d0996da4c387373e1c9137ed3e46752df900dc9a7eb03498f0e7b38ccadc30c",
-  "link": {
-    "default_corner": "hbt_typ/1.200V/27C",
-    "mean_mv": 3.6566162109375,
-    "rule": "Use the simulated corner's pooled mean and sigma. For other R8 corners use the simulated corner with the largest pooled sigma.",
-    "sigma_mv": 5.865535327973902
-  },
+  "link": null,
   "monte_carlo": {
     "n": 32,
     "seed": 20261226,
@@ -962,7 +959,7 @@
     "vary": "mismatch"
   },
   "pdk": "v0.3.0",
-  "qualified": true,
+  "qualified": false,
   "runs": {
     "hbt_mismatch_indep": {
       "deck_sha256": "a3eb88b98870d35022e40c4316c891ef7718716bdb1e1dabde72043e1e2f471b",
@@ -2318,5 +2315,16 @@
       "dio_ss",
       "res_wcs_mismatch"
     ]
+  },
+  "withdrawal": {
+    "date": "2026-12-26",
+    "reason": "Write-order bias moved the nominal midpoint from +3.105 to -3.105 mV. The original run lacks matched conditioning and reversed-order controls.",
+    "original_qualified": true,
+    "original_link": {
+      "default_corner": "hbt_typ/1.200V/27C",
+      "mean_mv": 3.6566162109375,
+      "rule": "Use the simulated corner's pooled mean and sigma. For other R8 corners use the simulated corner with the largest pooled sigma.",
+      "sigma_mv": 5.865535327973902
+    }
   }
 }

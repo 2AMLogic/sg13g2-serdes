@@ -122,7 +122,7 @@ def test_entry_points_run(_no_record):
         rc, out = run_bench(b, "--quick", "--corners", CORNER)
         assert rc in (0, 3), (b, rc)
         assert "nothing below is measured" in out, b
-        assert "UNFITTED ASSUMPTIONS (no transistor-level record): sampler noise" in out, b
+        assert "UNFITTED ASSUMPTIONS (no applicable transistor-level record): sampler noise" in out, b
         assert "PD decision noise 0.02 UI rms, CTLE >5 GHz roll-off, TX FFE off" in out, b
         assert "measured)" not in out.replace("not measured", "").replace("nothing below is measured)", ""), b
 
@@ -306,7 +306,7 @@ def test_r8_reads_the_offset_record_and_refuses_a_stale_one():
 
         missing_order = json.loads(good.read_text())["controls"]
         del missing_order["order_nominal"]
-        for invalid in ({"controls": missing_order}, {"qualified": False}, {"schema": 1}, {"schema": 2},
+        for invalid in ({"controls": missing_order}, {"qualified": False}, {"schema": 1}, {"schema": 2}, {"withdrawal": {}},
                         {"controls": {}}, {"link": None}, {"diagnostics": ["failed draw"]}, {"latch_netlist": "other.spice"}):
             data = dict(json.loads(good.read_text()), **invalid)
             stale.write_text(json.dumps(data))
@@ -336,20 +336,29 @@ def test_r8_same_draws_for_assumed_and_recorded_offsets_and_corner_subsets():
         assert results(run_bench("r8", "--quick", "--corners", last)[1]) == edge[-1:]
 
 
+def test_r8_withdrawal_overrides_a_passing_fit():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = _synthetic_offset_record(pathlib.Path(tmp))
+        data = json.loads(path.read_text())
+        data["withdrawal"] = {"reason": "write-order bias"}
+        path.write_text(json.dumps(data))
+        with patch.object(lc, "latest_offset_record", return_value=path):
+            rc, out = run_bench("r8", "--quick", "--corners", CORNER)
+        assert rc == 0 and "write-order bias" in out and "sampler offset/noise are UNFITTED" in out
+        assert "sampler offset fitted to" not in out
+
+
 def test_r8_offset_label_is_true_to_the_tree():
     """The live tree determines whether R8 reports a fit, uses the assumption or rejects the old method."""
     rec = lc.latest_offset_record()
-    if rec is not None and json.loads(rec.read_text())["schema"] == 2:
-        try:
-            run_bench("r8", "--quick", "--corners", CORNER)
-        except SystemExit as e:
-            assert "missing reversed-order controls" in str(e) and str(rec) in str(e)
-            return
-        raise AssertionError("R8 used a record with unmatched write histories")
+    withdrawal = json.loads(rec.read_text()).get("withdrawal") if rec else None
     rc, out = run_bench("r8", "--quick", "--corners", CORNER)
     unfitted = [l for l in out.splitlines() if l.startswith("UNFITTED ASSUMPTIONS")][0]
     assert "sampler noise" in unfitted                                   # noise has no record either way
-    if rec is None:
+    assert rc == 0
+    if withdrawal:
+        assert withdrawal["reason"] in out and rec.parent.name in out
+    if rec is None or withdrawal:
         assert f"sampler offset {lb.A['sigma_offset_mv']} mV 1-sigma" in unfitted and "sampler offset/noise are UNFITTED" in out
     else:
         assert "sampler offset" not in unfitted and rec.parent.name in out and "sampler offset fitted to" in out, out

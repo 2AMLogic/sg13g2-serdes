@@ -1562,7 +1562,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:6e853fdb8aaced1cdc5b06352fa2a40b018a0af01b8981db39102d255509bcea",
+        "content_hash": "sha256:d7b7b8a5fa964607a600490236ba19fb479cc71baa22c7547a2e463e19ac2d94",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1571,15 +1571,15 @@
             "path": "verification/testbench-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:6e853fdb8aaced1cdc5b06352fa2a40b018a0af01b8981db39102d255509bcea",
+          "content_hash": "sha256:d7b7b8a5fa964607a600490236ba19fb479cc71baa22c7547a2e463e19ac2d94",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 126/126 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 132/132 attestation checks passed (klt signoff --attest)",
           "source": "verification/testbench-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 126,
-            "passed_count": 126,
+            "check_count": 132,
+            "passed_count": 132,
             "description": "Testbenches against the PROPOSED draft spec rows (#2, not ratified) and DR-001 to DR-004. scripts/run-bench.sh <id> validates analog requests and expands their corner sets locally. For rx-mos-* and tx-mos-* checks, run scripts/setup-env.sh to install the pinned PDK and build the OSDI models listed in osdi_preload, then source scripts/env.sh to set PDK_ROOT. Digital benches run the cocotb bench. The full corner grid is scripts/run-bench.sh <id> --run (klt sim, batch fleet). No bench output is a measurement. Rows without a bench are listed in unbenched_rows."
           }
         }
@@ -1601,7 +1601,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:6e853fdb8aaced1cdc5b06352fa2a40b018a0af01b8981db39102d255509bcea",
+        "content_hash": "sha256:d7b7b8a5fa964607a600490236ba19fb479cc71baa22c7547a2e463e19ac2d94",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1610,15 +1610,15 @@
             "path": "verification/testbench-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:6e853fdb8aaced1cdc5b06352fa2a40b018a0af01b8981db39102d255509bcea",
+          "content_hash": "sha256:d7b7b8a5fa964607a600490236ba19fb479cc71baa22c7547a2e463e19ac2d94",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 126/126 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 132/132 attestation checks passed (klt signoff --attest)",
           "source": "verification/testbench-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 126,
-            "passed_count": 126,
+            "check_count": 132,
+            "passed_count": 132,
             "description": "Testbenches against the PROPOSED draft spec rows (#2, not ratified) and DR-001 to DR-004. scripts/run-bench.sh <id> validates analog requests and expands their corner sets locally. For rx-mos-* and tx-mos-* checks, run scripts/setup-env.sh to install the pinned PDK and build the OSDI models listed in osdi_preload, then source scripts/env.sh to set PDK_ROOT. Digital benches run the cocotb bench. The full corner grid is scripts/run-bench.sh <id> --run (klt sim, batch fleet). No bench output is a measurement. Rows without a bench are listed in unbenched_rows."
           }
         }

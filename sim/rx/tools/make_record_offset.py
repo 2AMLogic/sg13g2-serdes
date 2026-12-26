@@ -8,6 +8,7 @@ and verified netlist identities can supply R8 with a sampler offset.
 """
 import json
 import math
+import os
 from dataclasses import dataclass, field
 from itertools import combinations
 from pathlib import Path
@@ -354,7 +355,10 @@ def summarize(out):
                 "known_answer": known_answer(pop, ka, 5.0),
                 "independence": independence(indep),
                 "order_mismatch": order_control(pop, rev), "order_nominal": order_control(nom, nom_rev)}
+    dependencies = {"negative": (NOM,), "known_answer": (POP, KA), "independence": (INDEP,),
+                    "order_nominal": (NOM, NOM_REV), "order_mismatch": (POP, REV)}
     for label, control in controls.items():
+        control["errors"] = [f"{stem}: {error}" for stem in dependencies[label] for error in runs[stem].errors]
         if not control["ok"]:
             issues.append(f"{label} control failed")
     for stem, run in runs.items():
@@ -431,7 +435,11 @@ def markdown(s):
                      f"{fmt(p['sigma'])} {interval(p['ci95_sigma'])} | {fmt(c['hysteresis_mv']['mean'])} |")
     n, k, i = (s["controls"][key] for key in ("negative", "known_answer", "independence"))
     def verdict(control):
-        return "**HOLDS**" if control["ok"] else "**FAILS**"
+        if control["ok"]:
+            return "**HOLDS**"
+        if control["errors"]:
+            return "**FAILS** (" + "; ".join(control["errors"]) + ")"
+        return "**FAILS**"
 
     lines += ["", "## Controls", "",
               f"- Negative (plain sections) {verdict(n)}. {n['n']} valid draws. "
@@ -470,14 +478,21 @@ def markdown(s):
 
 def main(argv):
     out = Path(argv[1])
+    report = out / "record.md"
+    target = out / "offset-summary.json"
+    if report.exists() or target.exists():
+        print(f"make_record_offset.py: refusing to overwrite existing evidence in {out}", file=sys.stderr)
+        return 1
     summary = summarize(out)
-    # R8 reads this file directly. Publish the verdict in one rename before
-    # writing the human-readable report, including when re-rendering failures.
+    # Publish the machine-readable verdict last. Hard links create each
+    # destination atomically and refuse an existing file even on a racing run.
     with TemporaryDirectory(dir=out) as tmp:
-        staged = Path(tmp) / "offset-summary.json"
+        staged = Path(tmp) / target.name
         staged.write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
-        staged.replace(out / staged.name)
-    (out / "record.md").write_text(markdown(summary))
+        staged_report = Path(tmp) / report.name
+        staged_report.write_text(markdown(summary))
+        os.link(staged_report, report)
+        os.link(staged, target)
     print("make_record_offset.py:", "qualified for R8" if summary["qualified"] else "unqualified, see record.md")
     return 0 if summary["qualified"] else 1
 

@@ -141,7 +141,8 @@ second-order loop since #134; the 27-corner R11/R12/R13/R15 grading of the RTL's
 DR-007; its recovered-clock error feeds the R15 eye. `--kp/--ki/--frac/--decim` are model what-ifs. Every printed figure carries its DR-002 label and the record
 it is fitted to. The latch records give q swing and regeneration times. R8 requires a latch-offset population whose nominal and mismatch midpoints
 reproduce within 0.2 mV when the prior-state order is reversed. The first fleet record used unequal
-thermal histories. R8 rejects that record pending a matched-history fleet run (#457). See the
+thermal histories. R8 prints the withdrawal reason and uses the UNFITTED 5 mV offset sigma
+pending a matched-history fleet run (#457). See the
 [latch-offset erratum](rx/records/20261226-091720-8745444-latch-offset/record.md#erratum-2026-12-26-issue-457-pr-473).
 `sim/rx/records/20261114-050716-eb34d10` is the first latch record with no `error` corner: regeneration is measured
 to two fixed \|q\| levels, and every corner returns a time to the 0.10 V floor level (1.5-17.5 ps) plus either a

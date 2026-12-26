@@ -61,7 +61,7 @@ def header(row, args, fits, rec_id):
         unfitted.append(f"sampler offset {A['sigma_offset_mv']} mV 1-sigma")
     unfitted += [f"RJ {A['rj_ui']} UI rms", f"DJ {A['dj_uipp']} UIpp",
                  f"PD decision noise {args.vote_noise_ui} UI rms", "CTLE >5 GHz roll-off", "TX FFE off"]
-    print("UNFITTED ASSUMPTIONS (no transistor-level record): " + ", ".join(unfitted))
+    print("UNFITTED ASSUMPTIONS (no applicable transistor-level record): " + ", ".join(unfitted))
     if off is not None:
         sig = [lc.offset_corner(off, c)[1] for c in pick_corners(args, fits)]
         print(f"sampler offset : {off['monte_carlo']['n']} mismatch draws per corner of the RX latch, both trip "

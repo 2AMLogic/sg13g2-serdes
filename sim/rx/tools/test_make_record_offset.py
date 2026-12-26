@@ -81,11 +81,38 @@ class OffsetRecordTests(unittest.TestCase):
         return json.loads(self.report_path(stem).read_text())
 
     def render(self, qualified=False):
+        # Each synthetic input mutation represents a separate submission.
+        for name in ("record.md", "offset-summary.json"):
+            (self.out / name).unlink(missing_ok=True)
         self.assertEqual(mr.main(["make_record_offset.py", self.out]), 0 if qualified else 1)
         summary = json.loads((self.out / "offset-summary.json").read_text())
         self.assertIs(summary["qualified"], qualified)
         self.assertEqual(summary["link"] is None, not qualified)
         return summary
+
+    def test_existing_evidence_is_append_only(self):
+        report = self.out / "record.md"
+        summary = self.out / "offset-summary.json"
+        report.write_text("Original run\n\nErratum\n")
+        self.assertEqual(mr.main(["make_record_offset.py", self.out]), 1)
+        self.assertEqual(report.read_text(), "Original run\n\nErratum\n")
+        self.assertFalse(summary.exists())
+        report.unlink()
+        summary.write_text('{"withdrawal": {"reason": "write-order bias"}}')
+        self.assertEqual(mr.main(["make_record_offset.py", self.out]), 1)
+        self.assertIn("withdrawal", summary.read_text())
+        self.assertFalse(report.exists())
+
+    def test_control_verdict_names_the_invalid_source(self):
+        path = self.out / "inputs/latch_offset_ka.request.json"
+        request = json.loads(path.read_text())
+        request["measurements"][1]["search"]["source"] = "Vd"
+        save(path, request)
+        self.render()
+        lines = (self.out / "record.md").read_text().splitlines()
+        verdict = next(line for line in lines if line.startswith("- Known answer"))
+        self.assertIn("**FAILS**", verdict)
+        self.assertIn("each prior state requires its own test source", verdict)
 
     def test_all_controls_and_widest_corner(self):
         s = self.render(True)
@@ -159,10 +186,10 @@ class OffsetRecordTests(unittest.TestCase):
         self.report_path(mr.POP).unlink()
         self.assertIn("latch_offset: no report written", self.render()["diagnostics"])
 
-    def test_missing_search_metadata_on_first_render_and_rerender(self):
+    def test_missing_search_metadata_on_render(self):
         path = self.out / "inputs/latch_offset.request.json"
         original = path.read_bytes()
-        for case in ("missing request on first render", "missing request on rerender", "missing bracket", "missing resolution"):
+        for case in ("missing request on first render", "missing bracket", "missing resolution"):
             with self.subTest(case=case):
                 if case.startswith("missing request"):
                     path.unlink()
@@ -181,7 +208,6 @@ class OffsetRecordTests(unittest.TestCase):
                 self.assertIn(diagnostic, md)
                 self.assertIn("n/a mV", md)
                 path.write_bytes(original)
-                self.render(True)  # the next failure must replace this verdict
 
     def test_debug_generation_expands_to_one_typical_draw_per_request(self):
         debug = self.out / "debug"

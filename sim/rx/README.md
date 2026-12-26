@@ -103,6 +103,9 @@ The reversed-order control repeats the nominal draws and the first two mismatch 
 PVT point with the positive write first. Paired runs must resolve opposite first-write q signs
 and reproduce each midpoint within 0.2 mV at the same PVT, sample index and both seeds.
 The PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
+The renderer writes each record once. For the first run, the appended `withdrawal` in
+`offset-summary.json` supersedes the original qualification and R8 input. R8 reports the
+reason and uses the UNFITTED 5 mV offset sigma until a qualified replacement arrives.
 With a qualified record, `link_bench.py r8` draws the offset of a simulated corner from N(pooled mean, pooled sigma) of both trip points, gives
 every other R8 corner the simulated corner with the largest sigma, and refuses a record whose `latch_cml.spice` hash
 is not the committed latch. Sampler noise stays an assumption.
