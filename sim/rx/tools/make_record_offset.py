@@ -8,6 +8,7 @@ and verified netlist identities can supply R8 with a sampler offset.
 """
 import json
 import math
+import os
 from dataclasses import dataclass, field
 from itertools import combinations
 from pathlib import Path
@@ -19,7 +20,9 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "sim/tools"))
 from record_common import report_or_error, sha  # noqa: E402
 
-POP, NOM, KA, INDEP = STEMS = ("latch_offset", "latch_offset_nom", "latch_offset_ka", "hbt_mismatch_indep")
+POP, NOM, KA, INDEP = "latch_offset", "latch_offset_nom", "latch_offset_ka", "hbt_mismatch_indep"
+REV, NOM_REV = "latch_offset_rev", "latch_offset_nom_rev"
+STEMS = (POP, NOM, KA, INDEP, REV, NOM_REV)
 UP, DN = "latch_offset_up_v", "latch_offset_dn_v"
 LATCH_NETLIST = "design/rx/netlists/latch_cml.spice"
 Z95 = 1.959964          # two-sided 95 % normal quantile
@@ -84,6 +87,7 @@ class Run:
     request: dict = field(default_factory=dict)
     report: dict = field(default_factory=dict)
     sections: dict = field(default_factory=dict)
+    required_draws: set = field(default_factory=set)   # production (PVT, index) keys
     searches: dict = field(default_factory=dict)
     good: dict = field(default_factory=dict)   # (PVT, sample index) -> measurement values
     seeds: dict = field(default_factory=dict)
@@ -119,11 +123,45 @@ def request_sections(request):
     return result
 
 
+def check_production_request(run, stem):
+    """Grade the archived submission against the checked-in production request."""
+    path = Path(__file__).resolve().parents[1] / f"{stem}.request.json"
+    production = json.loads(path.read_text())
+    sections = request_sections(production)
+    n = production["monte_carlo"]["n"]
+    run.required_draws = {(cid, i) for cid in sections for i in range(n)}
+    for cid, expected_sections in sections.items():
+        if cid not in run.sections:
+            run.errors.append(f"missing production corner {cid} ({n} draws)")
+            continue
+        if run.sections[cid] != expected_sections:
+            run.errors.append(f"{cid}: submitted model sections differ from production")
+        if type(run.n) is not int or run.n < n or (stem == POP and run.n != n):
+            run.errors.append(f"{cid}: requested {run.n} draws, production requires {n}")
+    for cid in sorted(run.sections.keys() - sections.keys()):
+        run.errors.append(f"unexpected production corner {cid}")
+    expected_searches = {m["name"]: m["search"] for m in production["measurements"] if "search" in m}
+    if list(run.searches) != list(expected_searches):
+        run.errors.append("missing or incorrect prior-state search order")
+    for name, submitted in run.searches.items():
+        expected = expected_searches[name]
+        if submitted["source"] != expected["source"]:
+            run.errors.append(f"{name}: each prior state requires its own test source ({expected['source']})")
+        if submitted["tol"] > expected["tol"]:
+            run.errors.append(f"{name}: search resolution exceeds the production limit of {expected['tol'] * 1e3:g} mV")
+        for field in ("analysis", "predicate"):
+            if submitted.get(field) != expected[field]:
+                run.errors.append(f"{name}: readout {field} differs from production: "
+                                  f"submitted {submitted.get(field)!r}, expected {expected[field]!r}")
+
+
 def finite(x):
     return type(x) in (float, int) and math.isfinite(x)
 
 
 def requested_searches(measurements):
+    if len({m["name"] for m in measurements}) != len(measurements):
+        raise ValueError("duplicate measurement name in threshold request")
     searches = {m["name"]: m["search"] for m in measurements if "search" in m}
     if set(searches) != {UP, DN}:
         raise ValueError("request must specify both trip point searches")
@@ -152,7 +190,7 @@ def valid_search(search, spec, value):
             and math.isclose(value, (lo + hi) / 2, abs_tol=1e-12))
 
 
-def read_units(run):
+def read_units(run, first_write_sign):
     expected = {(cid, i) for cid in run.sections for i in range(run.n)}
     seen = set()
     used_seeds = set()
@@ -190,6 +228,9 @@ def read_units(run):
                 problems.append(f"{n}: missing or failed measurement")
             elif n in run.searches and not valid_search(m.get("search") or {}, run.searches[n], v):
                 problems.append(f"{n}: invalid or unconverged threshold search")
+            elif run.searches and n == "latch_q_set_v" and first_write_sign * v <= 0:
+                polarity = "positive" if first_write_sign > 0 else "negative"
+                problems.append(f"{n}: expected a {polarity} first-write state, got {v:g} V")
             else:
                 values[n] = v
         if problems:
@@ -212,7 +253,7 @@ def load_run(out, stem, latch_sha):
             run.searches = requested_searches(run.request["measurements"])
         names = {m["name"] for m in run.request["measurements"]}
         required = ({f"hbt_indep_ic{i}" for i in range(1, 5)} if stem == INDEP else
-                    {UP, DN, "latch_qcm_v", "latch_ckcm_v", "latch_input_cm_v", "latch_diag_drive_error_v"})
+                    {UP, DN, "latch_q_set_v", "latch_qcm_v", "latch_ckcm_v", "latch_input_cm_v", "latch_diag_drive_error_v"})
         if required - names:
             raise ValueError(f"missing requested measurements: {sorted(required - names)}")
         deck = inputs / run.request["netlist"]
@@ -231,9 +272,13 @@ def load_run(out, stem, latch_sha):
         for k in ("n", "seed", "vary", "seed_scope"):
             if (env.get("monte_carlo") or {}).get(k) != run.request["monte_carlo"][k]:
                 run.errors.append(f"reported monte_carlo.{k} differs from request")
-        read_units(run)
+        read_units(run, first_write_sign=1 if stem in (REV, NOM_REV) else -1)
     except (OSError, KeyError, ValueError, TypeError) as exc:
         run.errors.append(str(exc))
+    try:
+        check_production_request(run, stem)
+    except (OSError, KeyError, ValueError, TypeError) as exc:
+        run.errors.append(f"cannot verify production request: {exc}")
     return run
 
 
@@ -271,11 +316,38 @@ def known_answer(pop, ka, vos_mv):
         dq.append(abs(v["latch_qcm_v"] - base["latch_qcm_v"]) * 1e3)
     error = max((abs(s + vos_mv) for s in shifts), default=None)
     shift_tol_mv = 2 * pop.tol_mv if pop.tol_mv is not None else None
-    ok = (ka.ok and len(dq) == len(ka.good) and len(dq) >= 2 and error is not None
+    ok = (not pop.errors and ka.ok and len(dq) == len(ka.good) and len(dq) >= 2 and error is not None
           and shift_tol_mv is not None and error <= shift_tol_mv and max(dq) <= 0.05)
     return {"paired": len(dq), "unpaired": unpaired, "vos_mv": vos_mv, "mean_shift_mv": mean(shifts) if shifts else None,
             "max_abs_error_mv": error, "tol_mv": shift_tol_mv,
             "draw_fingerprint_max_dqcm_mv": max(dq, default=None), "ok": ok}
+
+
+def order_control(forward, reverse, additional_pairs=()):
+    """Check required draw pairs and any additional reversed draws."""
+    pairs = []
+    unpaired = []
+    failures = []
+    for key in sorted(reverse.required_draws.union(additional_pairs, reverse.good)):
+        first = forward.good.get(key)
+        swapped = reverse.good.get(key)
+        if first is None or swapped is None or forward.seeds[key] != reverse.seeds[key]:
+            unpaired.append(f"{key[0]}/mc{key[1]}")
+            continue
+        changes = []
+        for name, direction in ((UP, "rising"), (DN, "falling")):
+            change = (swapped[name] - first[name]) * 1e3
+            changes.append(change)
+            if abs(change) > forward.tol_mv * (1 + 1e-9):
+                failures.append(f"{key[0]}/mc{key[1]} {direction} threshold changed by {change:+.6g} mV "
+                                f"(limit {forward.tol_mv:g} mV)")
+        pairs.append(changes)
+    ok = (bool(pairs) and forward.ok and reverse.ok and forward.sections == reverse.sections
+          and not (unpaired or failures))
+    return {"paired": len(pairs), "unpaired": unpaired, "threshold_failures": failures,
+            "max_abs_threshold_change_mv": max((abs(d) for pair in pairs for d in pair), default=None),
+            "max_abs_midpoint_change_mv": max((abs(mean(pair)) for pair in pairs), default=None),
+            "tol_mv": forward.tol_mv, "ok": ok}
 
 
 def independence(run):
@@ -295,6 +367,15 @@ def independence(run):
             "pair_correlation": corr, "pair_ratio_cv": ratio_cv, "ok": ok}
 
 
+def readout_time(search):
+    analysis = search.get("analysis")
+    if not isinstance(analysis, dict) or analysis.get("kind") != "tran":
+        return None
+    args = analysis.get("args")
+    fields = args.split() if isinstance(args, str) else []
+    return fields[1] if len(fields) >= 2 else None
+
+
 def summarize(out):
     issues = []
     inputs = out / "inputs"
@@ -305,12 +386,12 @@ def summarize(out):
         latch_sha, pdk = None, {}
         issues.append(str(exc))
     runs = {stem: load_run(out, stem, latch_sha) for stem in STEMS}
-    pop, nom, ka, indep = (runs[stem] for stem in STEMS)
+    pop, nom, ka, indep, rev, nom_rev = (runs[stem] for stem in STEMS)
     search = pop.searches.get(UP, {})
     bracket_mv = [search[k] * 1e3 for k in ("lo", "hi")] if search else None
-    for run in (pop, nom, ka):
+    for run in runs.values():
         for spec in run.searches.values():
-            if search and any(spec[k] != search[k] for k in ("source", "lo", "hi", "tol")):
+            if search and any(spec[k] != search[k] for k in ("lo", "hi", "tol")):
                 run.errors.append("threshold searches use different bounds or resolution")
 
     corners = {cid: corner_stats(pop, cid) for cid in pop.sections}
@@ -322,10 +403,16 @@ def summarize(out):
         if c["pooled_mv"]["ci95_sigma"] is None:
             issues.append(f"{cid}: insufficient independent dies for pooled uncertainty")
 
+    nominal_pairs = nom.good.keys() | nom.failed.keys()
     controls = {"negative": negative_control(nom),
                 "known_answer": known_answer(pop, ka, 5.0),
-                "independence": independence(indep)}
+                "independence": independence(indep),
+                "order_mismatch": order_control(pop, rev),
+                "order_nominal": order_control(nom, nom_rev, nominal_pairs)}
+    dependencies = {"negative": (NOM,), "known_answer": (POP, KA), "independence": (INDEP,),
+                    "order_nominal": (NOM, NOM_REV), "order_mismatch": (POP, REV)}
     for label, control in controls.items():
+        control["errors"] = [f"{stem}: {error}" for stem in dependencies[label] for error in runs[stem].errors]
         if not control["ok"]:
             issues.append(f"{label} control failed")
     for stem, run in runs.items():
@@ -341,13 +428,15 @@ def summarize(out):
                         "simulated corner with the largest pooled sigma.",
                 "default_corner": default, "mean_mv": widest["mean"], "sigma_mv": widest["sigma"]}
     return {
-        "schema": 2, "issue": 457, "label": "simulated (latch mismatch Monte Carlo)",
+        "schema": 5, "issue": 457, "label": "simulated (latch mismatch Monte Carlo)",
         "qualified": link is not None, "diagnostics": issues,
         "latch_netlist": LATCH_NETLIST, "latch_netlist_sha256": latch_sha,
         "bench_netlist_sha256": pop.deck_sha, "pdk": pdk.get("release_tag"),
         "engine_version": pop.report.get("environment", {}).get("engine_version"),
         "monte_carlo": pop.request.get("monte_carlo"), "sections": pop.sections,
-        "search": {"source": search.get("source"), "bracket_mv": bracket_mv,
+        "search": {"sources": {k: v["source"] for k, v in pop.searches.items()},
+                   "analysis": search.get("analysis"), "bracket_mv": bracket_mv,
+                   "readout": {k: readout_time(v) for k, v in pop.searches.items()},
                    "tol_mv": pop.tol_mv, "prior_state": {UP: 0, DN: 1}},
         "corners": corners, "controls": controls, "link": link,
         "runs": {stem: {"status": r.report.get("status"), "request_sha256": r.request_sha,
@@ -367,6 +456,7 @@ def interval(pair):
 
 
 def markdown(s):
+    readout = s["search"]["readout"]
     lines = [
         "# RX latch input offset under mismatch (#457)", "",
         "**Simulated sizing evidence.** " + ("Qualified for R8." if s["qualified"] else "Unqualified for R8."),
@@ -375,9 +465,12 @@ def markdown(s):
         "The 5 GHz clock buffer and CTLE use nominal HBTs (mm_ok=0). Mismatch applies to the six latch HBTs "
         "and five rsil resistors. The PDK models HBT mismatch by a per-instance area factor "
         "agauss(1, 0.1, 1), independent of Nx.",
-        f"The two bisections per die use differential input Vd in {interval(s['search']['bracket_mv'])} mV "
-        f"at {fmt(s['search']['tol_mv'])} mV resolution. A −0.3 V or +0.3 V input writes the prior state. "
-        "The sign of q at the end of hold determines the decision. Every probe uses the same die.",
+        f"The two bisections per die vary the differential input in {interval(s['search']['bracket_mv'])} mV "
+        f"at {fmt(s['search']['tol_mv'])} mV resolution. The requested transient stop times are "
+        f"`{readout.get(UP) or 'n/a'}` for the rising threshold and "
+        f"`{readout.get(DN) or 'n/a'}` for the falling threshold. "
+        "Every probe uses the same die. Qualification requires matched conditioning in both write orders "
+        "and the production decision predicate, q > 0 at the 495 ps end-of-hold readout.",
         f"PDK {s['pdk']}, ngspice {s['engine_version']}. Submitted latch SHA-256 "
         f"`{s['latch_netlist_sha256']}`, population deck SHA-256 `{s['bench_netlist_sha256']}`. "
         "The submitted requests, decks and latch are archived in `inputs/`. Seeds, sections, hashes, "
@@ -398,7 +491,11 @@ def markdown(s):
                      f"{fmt(p['sigma'])} {interval(p['ci95_sigma'])} | {fmt(c['hysteresis_mv']['mean'])} |")
     n, k, i = (s["controls"][key] for key in ("negative", "known_answer", "independence"))
     def verdict(control):
-        return "**HOLDS**" if control["ok"] else "**FAILS**"
+        if control["ok"]:
+            return "**HOLDS**"
+        if control["errors"]:
+            return "**FAILS** (" + "; ".join(control["errors"]) + ")"
+        return "**FAILS**"
 
     lines += ["", "## Controls", "",
               f"- Negative (plain sections) {verdict(n)}. {n['n']} valid draws. "
@@ -411,8 +508,18 @@ def markdown(s):
               f"- Per-device independence {verdict(i)}. Four grounded-substrate HBTs at one bias, "
               f"{i['n']} valid draws. Each pair requires |correlation| < 0.6 and current-ratio CV > 0.02. "
               f"Maximum |correlation| {fmt(max(map(abs, i['pair_correlation']), default=None))}, "
-              f"minimum ratio CV {fmt(min(i['pair_ratio_cv'], default=None))}.",
-              "", "## Run diagnostics", ""]
+              f"minimum ratio CV {fmt(min(i['pair_ratio_cv'], default=None))}."]
+    for name, kind in (("order_nominal", "nominal"), ("order_mismatch", "mismatch")):
+        control = s["controls"][name]
+        lines.append(f"- Reversed writes ({kind}) {verdict(control)}. {control['paired']} seed-matched pairs, "
+                     f"maximum absolute threshold change {fmt(control['max_abs_threshold_change_mv'])} mV "
+                     f"(limit {fmt(control['tol_mv'])} mV). "
+                     f"Maximum absolute midpoint change {fmt(control['max_abs_midpoint_change_mv'])} mV.")
+    lines += ["", "## Run diagnostics", ""]
+    for control_name in ("order_nominal", "order_mismatch"):
+        for unit in s["controls"][control_name]["unpaired"]:
+            lines.append(f"- {control_name}: {unit} has no valid same-die, opposite-write pair.")
+        lines.extend(f"- {control_name}: {failure}" for failure in s["controls"][control_name]["threshold_failures"])
     for stem, run in s["runs"].items():
         lines.append(f"- {stem}: {run['status'] or 'no report'}, {run['valid']} valid units.")
         for unit, reasons in run["failed"].items():
@@ -429,14 +536,21 @@ def markdown(s):
 
 def main(argv):
     out = Path(argv[1])
+    report = out / "record.md"
+    target = out / "offset-summary.json"
+    if report.exists() or target.exists():
+        print(f"make_record_offset.py: refusing to overwrite existing evidence in {out}", file=sys.stderr)
+        return 1
     summary = summarize(out)
-    # R8 reads this file directly. Publish the verdict in one rename before
-    # writing the human-readable report, including when re-rendering failures.
+    # Publish the machine-readable verdict last. Hard links create each
+    # destination atomically and refuse an existing file even on a racing run.
     with TemporaryDirectory(dir=out) as tmp:
-        staged = Path(tmp) / "offset-summary.json"
+        staged = Path(tmp) / target.name
         staged.write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
-        staged.replace(out / staged.name)
-    (out / "record.md").write_text(markdown(summary))
+        staged_report = Path(tmp) / report.name
+        staged_report.write_text(markdown(summary))
+        os.link(staged_report, report)
+        os.link(staged, target)
     print("make_record_offset.py:", "qualified for R8" if summary["qualified"] else "unqualified, see record.md")
     return 0 if summary["qualified"] else 1
 

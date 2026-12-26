@@ -28,7 +28,7 @@ RXDECK = os.path.join(REPO, "sim", "rx", "ctle_ac.sp")
 
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 from gen_common import inline, ngspice_request, write_pair, write_request  # noqa: E402
-from hbt_corners import CAP_LIB, DIO_LIB, HBT_LIB, PROCESS_SECTIONS, SUPPLY_V, TEMPERATURE_C  # noqa: E402
+from hbt_corners import HBT_LIB, SUPPLY_V, TEMPERATURE_C, corner_axes  # noqa: E402
 
 CPAD = "70.66f"
 
@@ -136,16 +136,15 @@ def ffe_meas():
     return m
 
 
+def f4_corners(processes):
+    """`processes` of corner_axes() on its supply and temperature axes, in the committed F4 key order."""
+    axes = corner_axes()
+    return {"process": processes, "supply_v": axes["supply_v"], "temperature_c": axes["temperature_c"]}
+
+
 def ffe_request(tag, rname):
-    hbt, cap, dio = next(s for s in PROCESS_SECTIONS if s[0] == "hbt_" + rname)
-    corners = {
-        "process": [{"name": rname, "sections": [
-            {"lib": HBT_LIB, "section": hbt},
-            {"lib": CAP_LIB, "section": cap},
-            {"lib": DIO_LIB, "section": dio}]}],
-        "supply_v": {"vdd": SUPPLY_V},
-        "temperature_c": TEMPERATURE_C,
-    }
+    proc = next(p for p in corner_axes()["process"] if p["name"] == "hbt_" + rname)
+    corners = f4_corners([dict(proc, name=rname)])
     return ngspice_request("f4_ffe_pulse_%s.sp" % tag, HBT_LIB, corners,
                            {"kind": "tran", "args": "1p %s" % num(T_END)}, ffe_meas(), 120)
 
@@ -175,13 +174,9 @@ def ctle_meas():
 
 
 def ctle_request():
-    corners = {"process": [{"name": hbt, "sections": [
-        {"lib": HBT_LIB, "section": hbt}, {"lib": CAP_LIB, "section": cap}, {"lib": DIO_LIB, "section": dio}]}
-        for hbt, cap, dio in PROCESS_SECTIONS],
-        "supply_v": {"vdd": SUPPLY_V}, "temperature_c": TEMPERATURE_C}
     # The 1499 intervals are exactly 10 MHz wide. All measurements land on
     # sweep points, so vdb, vr and vi describe the same complex response.
-    return ngspice_request("f4_ctle_ac.sp", HBT_LIB, corners,
+    return ngspice_request("f4_ctle_ac.sp", HBT_LIB, f4_corners(corner_axes()["process"]),
                            {"kind": "ac", "args": "lin 1500 1e7 1.5e10"}, ctle_meas(), 120)
 
 
