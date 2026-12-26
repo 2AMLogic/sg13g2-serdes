@@ -4,9 +4,11 @@ from cocotb.triggers import FallingEdge
 
 import bench_util as bu
 
+ST_LOCKED, ST_LOST = 1 << 0, 1 << 5
+
 
 async def setup(dut):
-    for n in ("chk_locked", "chk_err", "chk_bits", "freq_sat", "eye_busy", "eye_done",
+    for n in ("chk_locked", "chk_lost", "chk_err", "chk_bits", "freq_sat", "eye_busy", "eye_done",
               "eye_invalid", "eye_err", "eye_bits", "pi_code", "freq"):
         getattr(dut, n).value = 0
     await bu.start(dut)
@@ -91,6 +93,15 @@ async def status_and_readouts(dut):
     dut.chk_locked.value, dut.freq_sat.value = 1, 1
     dut.eye_busy.value, dut.eye_done.value, dut.eye_invalid.value = 1, 0, 1
     bu.expect("status", await spi.read(0x06), 0b10111, "STATUS")
+    # STATUS[5]: the checker's sticky lost-lock flag, read-only and independent of chk_locked
+    dut.chk_lost.value = 1
+    bu.expect("lost", await spi.read(0x06), 0b110111, "STATUS with chk_lost")
+    dut.chk_locked.value = 0
+    bu.expect("lost-unlocked", await spi.read(0x06), 0b110110, "chk_lost reads without chk_locked")
+    bu.expect("lost-held", await spi.read(0x06), 0b110110, "STATUS held across reads")
+    await spi.write(0x06, 0xFFFF)             # STATUS is read-only
+    bu.expect("lost-ro", await spi.read(0x06), 0b110110, "STATUS ignores writes")
+    dut.chk_locked.value, dut.chk_lost.value = 1, 0
     dut.eye_err.value, dut.eye_bits.value = 0xCAFE0001, 0x00000040
     bu.expect("eye-err", await spi.read32(0x0B), 0xCAFE0001, "EYE_ERR")
     bu.expect("eye-bits", await spi.read32(0x0D), 0x40, "EYE_BIT")

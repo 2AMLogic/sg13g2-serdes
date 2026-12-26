@@ -32,3 +32,12 @@ The spec-coverage disclosure, tapless explanation and negative controls of the
 2026-11-20 record (`../2026-11-20-9f98e1e/`) apply unchanged to this run's spec
 and rule set; they were not re-run on the new GDS. The antenna half is skipped
 on purpose (findings-only), as in every record here.
+
+## Erratum (2026-12-25, issue #462)
+
+`11.digital` no longer cites this record. Issue #462 re-routed the partition
+(`layout/digital/records/2026-12-25-t233012-b990901/`), and the key moved to
+the ERC report of `layout/digital/erc-records/2026-12-25-t234323-05e1e11/`
+(commit `ece0059`), with that route's place-and-route report and
+`manifests/evidence/item4.json`. This record's `clean` stands for the GDS it
+graded, `2026-12-24-t060842-d30eb10`.
