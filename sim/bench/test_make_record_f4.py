@@ -117,6 +117,91 @@ def full(c7_db=8.0):
     return reps
 
 
+def stage(path, reports):
+    """A complete record directory holding `reports`, as run_f4.sh and the renderer leave it."""
+    path.mkdir(parents=True)
+    write_requests(path)
+    (path / "batch-set.json").write_text(json.dumps(envelope(reports)))
+    for name, rep in reports.items():
+        (path / (name + ".report.json")).write_text(json.dumps(rep))
+    return path
+
+
+def test_record_without_a_baseline_carries_no_comparison():
+    grade, text = run(full())
+    assert "comparison" not in grade and "issue #475" not in text
+
+
+def test_baseline_comparison_sets_today_beside_the_revised_ctle():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp) / "records"
+        earlier = stage(root / "20000101-000000-earlier-f4-ffe-ctle-composed", full(8.0))
+        grade, _ = mr.main(earlier)
+        grade["sources"] = {"tx": "x", "ctle": "20000101-000000-earlier-f4-ffe-ctle"}
+        (earlier / "grade.json").write_text(mr.grade_json(grade))
+        ctle = root / "20000101-000000-earlier-f4-ffe-ctle" / "members" / CTLE
+        ctle.mkdir(parents=True)
+        (ctle / "report.json").write_text(json.dumps(full(8.0)[CTLE]))
+        revised = stage(root / "20000101-000002-abc1234-f4-ffe-ctle", full(10.5))
+        grade, text = mr.main(revised, earlier)
+        cmp = grade["comparison"]
+        assert cmp["baseline"]["record"] == earlier.name and len(cmp["baseline"]["grade_sha256"]) == 64
+        assert len(cmp["corners"]) == 27 and not cmp["unshared"]
+        row = cmp["corners"]["hbt_typ/1.200V/27C"]
+        assert row["today"]["c7_g5g_db"] == 8.0 and row["revised"]["c7_g5g_db"] == 10.5
+        assert row["today"]["c0_g0p1g_db"] == row["revised"]["c0_g0p1g_db"] == 0.0
+        assert row["revised"]["cursor_v"] == grade["combined"]["hbt_typ/1.200V/27C"]["cursor_v"]
+        assert "## Revised CTLE against the earlier circuit (issue #475)" in text
+        assert "**CTLE lowers the residual ISI at %d of 27 compared corners.**" % sum(
+            1 for r in cmp["corners"].values() if r["ctle_helps"]) in text
+        assert "| hbt_typ/1.200V/27C | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +8.00 / +10.50 |" in text
+        assert "- CTLE lowers the residual ISI (issue #475): met at" in text
+        saved = json.loads((revised / "grade.json").read_text(), parse_constant=reject_nonfinite)
+        assert saved == grade
+        # The renderer refuses to overwrite the published pair, baseline or not.
+        try:
+            mr.main(revised, earlier)
+        except FileExistsError:
+            pass
+        else:
+            raise AssertionError("a completed record was re-published")
+
+
+def test_baseline_comparison_lists_the_corners_where_the_ctle_does_not_help():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp) / "records"
+        earlier = stage(root / "20000101-000000-earlier-f4-ffe-ctle", full(8.0))
+        grade, _ = mr.main(earlier)
+        ctle = earlier / "members" / CTLE
+        ctle.mkdir(parents=True)
+        (ctle / "report.json").write_text(json.dumps(full(8.0)[CTLE]))
+        revised = stage(root / "20000101-000002-abc1234-f4-ffe-ctle", full(8.0))
+        # The same CTLE twice: no corner can beat its own best CTLE-code-0 pair by a tie-break alone.
+        grade, text = mr.main(revised, earlier)
+        assert grade["comparison"]["baseline"]["ctle_report"] == "%s/members/%s/report.json" % (earlier.name, CTLE)
+        unmet = [c for c, r in grade["comparison"]["corners"].items() if r["ctle_helps"] is False]
+        helped = [c for c, r in grade["comparison"]["corners"].items() if r["ctle_helps"] is True]
+        assert len(unmet) + len(helped) == 27
+        if unmet:
+            assert "Corners where the criterion is **unmet**:" in text
+            assert "unmet at " + unmet[0] in text
+        assert "**CTLE lowers the residual ISI at %d of 27 compared corners.**" % len(helped) in text
+
+
+def test_baseline_must_carry_a_combined_response_and_its_ctle_report():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp) / "records"
+        ctle_only = stage(root / "20000101-000000-ctle-only", {CTLE: ctle_report(9.0)})
+        mr.main(ctle_only)
+        revised = stage(root / "20000101-000002-abc1234-f4-ffe-ctle", full(10.5))
+        try:
+            mr.main(revised, ctle_only)
+        except ValueError as exc:
+            assert "baseline record must carry" in str(exc)
+        else:
+            raise AssertionError("a CTLE-only record was accepted as the baseline")
+
+
 def test_ctle_measurements_land_on_the_ac_sweep_grid():
     request = json.loads((mr.bench / (CTLE + ".request.json")).read_text())
     analysis = request["analysis"]
@@ -493,7 +578,7 @@ def test_ctle_requires_the_complete_circuit():
     env = ct["environment"]
     deck, circuit = env["netlist_closure"]
     source = (mr.repo / circuit["path"]).read_bytes()
-    modified = source.replace(b"vcm 2000 m=1", b"vcm 200 m=1")
+    modified = source.replace(b"vcm 40 m=1", b"vcm 4 m=1")
     assert modified != source
     other = dict(circuit, sha256=hashlib.sha256(modified).hexdigest())
     with tempfile.TemporaryDirectory() as tmp:

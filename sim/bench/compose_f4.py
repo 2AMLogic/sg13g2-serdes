@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compose the F4 grade of issue #460 from two `run_f4.sh` record directories.
 
-    python3 -I sim/bench/compose_f4.py <tx record> <ctle record> <new record directory>
+    python3 -I sim/bench/compose_f4.py <tx record> <ctle record> <new record directory> [<baseline record>]
 
 <tx record> returned the three loaded TX reports (`f4_ffe_pulse_{typ,bcs,wcs}`) and <ctle record>
 the dense CTLE report (`f4_ctle_ac_dense`); no fleet attempt launched all four members
@@ -14,6 +14,8 @@ report, the combined TX FFE -> CH-A -> CTLE response from both, per corner. The 
 holds only `grade.json` and `record.md`; the reports stay in their records, which `grade.json`
 names under `sources`, with every input path prefixed by its record's name. It is created
 atomically once both outputs are ready. Needs numpy (`uv run --no-project --with "numpy==2.3.4" -- ...`).
+A fourth argument names the composed record of the earlier CTLE (issue #475): the new record then
+sets today's gains, main cursor and ISI beside the revised circuit's (`make_record_f4.load_baseline`).
 """
 import ctypes
 import errno
@@ -31,11 +33,21 @@ import make_record_f4 as mr  # noqa: E402
 CTLE = mr.MEMBERS[3]
 
 
+def published_baseline(source):
+    """The baseline a graded record was published against (issue #475), read back from its grade.json."""
+    path = source / "grade.json"
+    if not path.is_file():
+        return None
+    record = (json.loads(path.read_bytes()).get("comparison") or {}).get("baseline", {}).get("record")
+    return mr.load_baseline(source.parent / record) if record else None
+
+
 def load(source, wanted):
     """Check the whole source record, then select the members it contributes."""
     batch_digest, members = mr.collected_reports(source)
     if any(os.path.lexists(source / name) for name in ("grade.json", "record.md")):
-        grade, text = mr.build_record(source, members, mr.input_hashes(batch_digest, members))
+        grade, text = mr.build_record(source, members, mr.input_hashes(batch_digest, members),
+                                      baseline=published_baseline(source))
         mr.verify_survivors(source, mr.grade_json(grade), text)
 
     selected = {name: members[name] for name in wanted}
@@ -120,7 +132,7 @@ def rename_exclusive(stage, out):
         raise OSError(code, os.strerror(code), out)
 
 
-def main(tx_dir, ctle_dir, out):
+def main(tx_dir, ctle_dir, out, baseline=None):
     out = pathlib.Path(out)
     if os.path.lexists(out):
         raise FileExistsError(f"{out} already exists. F4 records are append-only.")
@@ -133,7 +145,8 @@ def main(tx_dir, ctle_dir, out):
     verify_shared_models(members)
     sources = {"tx": tx_dir.name, "ctle": ctle_dir.name}
     inputs = dict(sorted((tx_inputs | ctle_inputs).items()))
-    record, text = mr.build_record(out, members, inputs, sources)
+    record, text = mr.build_record(out, members, inputs, sources,
+                                   baseline=mr.load_baseline(baseline) if baseline is not None else None)
     if not record["combined"]:
         raise ValueError("no corner has both TX and CTLE analyses")
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
@@ -145,7 +158,7 @@ def main(tx_dir, ctle_dir, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         raise SystemExit(__doc__.strip().splitlines()[2].strip())
     try:
         main(*sys.argv[1:])

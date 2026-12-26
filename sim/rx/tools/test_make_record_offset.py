@@ -168,7 +168,8 @@ class OffsetRecordTests(unittest.TestCase):
     def test_reviewed_known_answer_draw(self):
         # Replay of production draw 1 as a single typical unit in all three decks:
         # --debug, monte_carlo.seed_mode=sequential, seed=1445447597.
-        # Keep the other draws synthetic.
+        # Keep the other draws synthetic. Re-simulated on the revised CTLE that
+        # sets the data common mode (issue #475: 0.9352 V, was 0.9400 V).
         pair = json.loads((PROBE.parent / "latch-offset-known-answer-draw1.json").read_text())
         for stem, probe in pair.items():
             path = self.out / "inputs" / f"{stem}.request.json"
@@ -180,7 +181,7 @@ class OffsetRecordTests(unittest.TestCase):
             save(self.report_path(stem), rep)
         control = self.render(True)["controls"]["known_answer"]
         self.assertEqual(control["paired"], 8)
-        self.assertAlmostEqual(control["max_abs_error_mv"], 0.0390625)
+        self.assertAlmostEqual(control["max_abs_error_mv"], 0.078125)
         self.assertEqual(control["draw_fingerprint_max_dqcm_mv"], 0.0)
 
         # Substitute a different simulated die's fingerprint only. Even with

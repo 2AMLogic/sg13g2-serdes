@@ -7,6 +7,12 @@ v {xschem version=3.4.6 file_version=1.2
 * current, and so the output common mode, is the same for every code. HBT only
 * (spec R3). Control inputs are differential levels (cK high = positive).
 * Sizing choice, not a result.
+* 
+* Issue #475: the AC-coupling MIM is about 1 pF (26 um square) and its bias
+* return is 40 ohm, so the boost path's zero sits near 4 GHz, where CH-A loses
+* its 10 dB, instead of near 0.3 GHz. The flat pair takes more of the tail
+* current (Rt1 130 ohm) so the HF gain is about 1.25 V/V and the LF gain about
+* 0.33 V/V; code 7 peaks near 11 dB at 5 GHz with steps of about 1 dB.
 }
 G {}
 K {}
@@ -36,10 +42,10 @@ C {devices/lab_pin.sym} 280 30 2 0 {name=l5 sig_type=std_logic lab=outp}
 C {devices/lab_pin.sym} 240 60 0 0 {name=l6 sig_type=std_logic lab=inn}
 C {devices/lab_pin.sym} 280 90 2 0 {name=l7 sig_type=std_logic lab=e2}
 C {devices/lab_pin.sym} 280 60 2 0 {name=l8 sig_type=std_logic lab=vss}
-C {devices/res.sym} 420 60 0 0 {name=Rt1a value=220 m=1}
+C {devices/res.sym} 420 60 0 0 {name=Rt1a value=130 m=1}
 C {devices/lab_pin.sym} 420 30 0 0 {name=l9 sig_type=std_logic lab=e1}
 C {devices/lab_pin.sym} 420 90 0 0 {name=l10 sig_type=std_logic lab=vss}
-C {devices/res.sym} 580 60 0 0 {name=Rt1b value=220 m=1}
+C {devices/res.sym} 580 60 0 0 {name=Rt1b value=130 m=1}
 C {devices/lab_pin.sym} 580 30 0 0 {name=l11 sig_type=std_logic lab=e2}
 C {devices/lab_pin.sym} 580 90 0 0 {name=l12 sig_type=std_logic lab=vss}
 C {devices/res.sym} 740 60 0 0 {name=RLa value=60 m=1}
@@ -48,16 +54,16 @@ C {devices/lab_pin.sym} 740 90 0 0 {name=l14 sig_type=std_logic lab=outn}
 C {devices/res.sym} 900 60 0 0 {name=RLb value=60 m=1}
 C {devices/lab_pin.sym} 900 30 0 0 {name=l15 sig_type=std_logic lab=vdd}
 C {devices/lab_pin.sym} 900 90 0 0 {name=l16 sig_type=std_logic lab=outp}
-C {sg13g2_pr/cap_cmim.sym} 100 190 0 0 {name=Cca model=cap_cmim w=10u l=10u m=1 spiceprefix=X}
+C {sg13g2_pr/cap_cmim.sym} 100 190 0 0 {name=Cca model=cap_cmim w=26u l=26u m=1 spiceprefix=X}
 C {devices/lab_pin.sym} 100 160 0 0 {name=l17 sig_type=std_logic lab=inp}
 C {devices/lab_pin.sym} 100 220 0 0 {name=l18 sig_type=std_logic lab=hpp}
-C {sg13g2_pr/cap_cmim.sym} 260 190 0 0 {name=Ccb model=cap_cmim w=10u l=10u m=1 spiceprefix=X}
+C {sg13g2_pr/cap_cmim.sym} 260 190 0 0 {name=Ccb model=cap_cmim w=26u l=26u m=1 spiceprefix=X}
 C {devices/lab_pin.sym} 260 160 0 0 {name=l19 sig_type=std_logic lab=inn}
 C {devices/lab_pin.sym} 260 220 0 0 {name=l20 sig_type=std_logic lab=hpn}
-C {devices/res.sym} 420 190 0 0 {name=Rca value=2000 m=1}
+C {devices/res.sym} 420 190 0 0 {name=Rca value=40 m=1}
 C {devices/lab_pin.sym} 420 160 0 0 {name=l21 sig_type=std_logic lab=hpp}
 C {devices/lab_pin.sym} 420 220 0 0 {name=l22 sig_type=std_logic lab=vcm}
-C {devices/res.sym} 580 190 0 0 {name=Rcb value=2000 m=1}
+C {devices/res.sym} 580 190 0 0 {name=Rcb value=40 m=1}
 C {devices/lab_pin.sym} 580 160 0 0 {name=l23 sig_type=std_logic lab=hpn}
 C {devices/lab_pin.sym} 580 220 0 0 {name=l24 sig_type=std_logic lab=vcm}
 C {sg13g2_pr/npn13G2.sym} 100 320 0 0 {name=Qfa model=npn13G2 spiceprefix=X Nx=7}
@@ -70,10 +76,10 @@ C {devices/lab_pin.sym} 280 290 2 0 {name=l29 sig_type=std_logic lab=outp}
 C {devices/lab_pin.sym} 240 320 0 0 {name=l30 sig_type=std_logic lab=hpn}
 C {devices/lab_pin.sym} 280 350 2 0 {name=l31 sig_type=std_logic lab=efb}
 C {devices/lab_pin.sym} 280 320 2 0 {name=l32 sig_type=std_logic lab=vss}
-C {devices/res.sym} 420 320 0 0 {name=Rfa value=62.86 m=1}
+C {devices/res.sym} 420 320 0 0 {name=Rfa value=72.86 m=1}
 C {devices/lab_pin.sym} 420 290 0 0 {name=l33 sig_type=std_logic lab=efa}
 C {devices/lab_pin.sym} 420 350 0 0 {name=l34 sig_type=std_logic lab=vss}
-C {devices/res.sym} 580 320 0 0 {name=Rfb value=62.86 m=1}
+C {devices/res.sym} 580 320 0 0 {name=Rfb value=72.86 m=1}
 C {devices/lab_pin.sym} 580 290 0 0 {name=l35 sig_type=std_logic lab=efb}
 C {devices/lab_pin.sym} 580 350 0 0 {name=l36 sig_type=std_logic lab=vss}
 C {sg13g2_pr/npn13G2.sym} 100 450 0 0 {name=Qa0 model=npn13G2 spiceprefix=X Nx=1}
@@ -86,10 +92,10 @@ C {devices/lab_pin.sym} 280 420 2 0 {name=l41 sig_type=std_logic lab=cb0}
 C {devices/lab_pin.sym} 240 450 0 0 {name=l42 sig_type=std_logic lab=hpn}
 C {devices/lab_pin.sym} 280 480 2 0 {name=l43 sig_type=std_logic lab=eb0}
 C {devices/lab_pin.sym} 280 450 2 0 {name=l44 sig_type=std_logic lab=vss}
-C {devices/res.sym} 420 450 0 0 {name=Ra0 value=440 m=1}
+C {devices/res.sym} 420 450 0 0 {name=Ra0 value=510 m=1}
 C {devices/lab_pin.sym} 420 420 0 0 {name=l45 sig_type=std_logic lab=ea0}
 C {devices/lab_pin.sym} 420 480 0 0 {name=l46 sig_type=std_logic lab=vss}
-C {devices/res.sym} 580 450 0 0 {name=Rb0 value=440 m=1}
+C {devices/res.sym} 580 450 0 0 {name=Rb0 value=510 m=1}
 C {devices/lab_pin.sym} 580 420 0 0 {name=l47 sig_type=std_logic lab=eb0}
 C {devices/lab_pin.sym} 580 480 0 0 {name=l48 sig_type=std_logic lab=vss}
 C {sg13g2_pr/npn13G2.sym} 740 450 0 0 {name=Spa0 model=npn13G2 spiceprefix=X Nx=1}
@@ -122,10 +128,10 @@ C {devices/lab_pin.sym} 280 550 2 0 {name=l69 sig_type=std_logic lab=cb1}
 C {devices/lab_pin.sym} 240 580 0 0 {name=l70 sig_type=std_logic lab=hpn}
 C {devices/lab_pin.sym} 280 610 2 0 {name=l71 sig_type=std_logic lab=eb1}
 C {devices/lab_pin.sym} 280 580 2 0 {name=l72 sig_type=std_logic lab=vss}
-C {devices/res.sym} 420 580 0 0 {name=Ra1 value=220 m=1}
+C {devices/res.sym} 420 580 0 0 {name=Ra1 value=255 m=1}
 C {devices/lab_pin.sym} 420 550 0 0 {name=l73 sig_type=std_logic lab=ea1}
 C {devices/lab_pin.sym} 420 610 0 0 {name=l74 sig_type=std_logic lab=vss}
-C {devices/res.sym} 580 580 0 0 {name=Rb1 value=220 m=1}
+C {devices/res.sym} 580 580 0 0 {name=Rb1 value=255 m=1}
 C {devices/lab_pin.sym} 580 550 0 0 {name=l75 sig_type=std_logic lab=eb1}
 C {devices/lab_pin.sym} 580 610 0 0 {name=l76 sig_type=std_logic lab=vss}
 C {sg13g2_pr/npn13G2.sym} 740 580 0 0 {name=Spa1 model=npn13G2 spiceprefix=X Nx=2}
@@ -158,10 +164,10 @@ C {devices/lab_pin.sym} 280 680 2 0 {name=l97 sig_type=std_logic lab=cb2}
 C {devices/lab_pin.sym} 240 710 0 0 {name=l98 sig_type=std_logic lab=hpn}
 C {devices/lab_pin.sym} 280 740 2 0 {name=l99 sig_type=std_logic lab=eb2}
 C {devices/lab_pin.sym} 280 710 2 0 {name=l100 sig_type=std_logic lab=vss}
-C {devices/res.sym} 420 710 0 0 {name=Ra2 value=110 m=1}
+C {devices/res.sym} 420 710 0 0 {name=Ra2 value=127.5 m=1}
 C {devices/lab_pin.sym} 420 680 0 0 {name=l101 sig_type=std_logic lab=ea2}
 C {devices/lab_pin.sym} 420 740 0 0 {name=l102 sig_type=std_logic lab=vss}
-C {devices/res.sym} 580 710 0 0 {name=Rb2 value=110 m=1}
+C {devices/res.sym} 580 710 0 0 {name=Rb2 value=127.5 m=1}
 C {devices/lab_pin.sym} 580 680 0 0 {name=l103 sig_type=std_logic lab=eb2}
 C {devices/lab_pin.sym} 580 740 0 0 {name=l104 sig_type=std_logic lab=vss}
 C {sg13g2_pr/npn13G2.sym} 740 710 0 0 {name=Spa2 model=npn13G2 spiceprefix=X Nx=4}
