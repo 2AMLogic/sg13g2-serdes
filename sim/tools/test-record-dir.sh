@@ -20,11 +20,12 @@
 # exit line under the renderers' names, and returns the simulator's own status.
 # No PDK, no batch fleet: bash, git and python3 only. Exit 0 = all checks hold.
 set -uo pipefail
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HERE="$(CDPATH='' cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 FIXED_TS=20380119-031408
+TMP_ROOT="$(CDPATH='' cd -- "${TMPDIR:-/tmp}" && pwd -P)" || exit 1
 # Brackets in the fixture path exercise literal working-directory comparisons.
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/test-record-dir[1].XXXXXXXX")" || exit 1
+TMP="$(mktemp -d "${TMP_ROOT%/}/test-record-dir[1].XXXXXXXX")" || exit 1
 trap 'rm -rf "$TMP"' EXIT
 fail() {
   echo "test-record-dir: FAIL: $*" >&2
@@ -193,15 +194,18 @@ check_runner tx-vce    sim/tx/run_sizing.sh   vce     "-vce"            8
 REPO_DIR="$TMP/repo"
 # shellcheck source=record-dir.sh
 . "$REPO_DIR/sim/tools/record-dir.sh"
-# stand-in simulator: writes its argv and directory to --report-out, talks on
-# both streams, exits as told
+# Stand-in simulator: records its argv, directory and request contents,
+# writes to both streams, and exits as told.
 cat > "$TMP/bin/fake-sim" <<'EOF'
 #!/usr/bin/env bash
+report=""
 prev=""
 for a in "$@"; do
-  [ "${prev}" = --report-out ] && printf '{"argv":"%s","cwd":"%s"}\n' "$*" "$PWD" > "$a"
+  [ "$prev" = --report-out ] && report="$a"
   prev="$a"
 done
+request="$(cat -- "$prev")" || exit 8
+printf '{"argv":"%s","cwd":"%s","request":%s}\n' "$*" "$PWD" "$request" > "$report"
 echo "fake-sim stdout"
 echo "fake-sim stderr" >&2
 exit "${FAKE_SIM_EXIT:-0}"
@@ -210,19 +214,28 @@ chmod +x "$TMP/bin/fake-sim"
 cd "$TMP/repo" || exit 1
 rec="$(reserve_sim_record_dir 'test records')" || fail "could not reserve a relative record directory"
 # A matching path under the request directory would silently accept misplaced evidence.
-mkdir -p "sim/rx/$rec" || exit 1
+mkdir -p "requests/$rec" "$TMP/alternate/requests" || exit 1
+printf '%s\n' '{"source":"caller"}' > requests/example.request.json
+printf '%s\n' '{"source":"alternate"}' > "$TMP/alternate/requests/example.request.json"
+# CDPATH offers another request with the same name. A separate Bash process
+# keeps errexit active in the helper even though this test inspects its status.
 for st in 0 1 3 7; do
   r=0
-  line="$(FAKE_SIM_EXIT="$st" run_sim_request sim/rx "$rec" ctle_ac fake-sim --backend batch)" || r=$?
+  line="$(REPO_DIR="$REPO_DIR" CDPATH="$TMP/alternate" FAKE_SIM_EXIT="$st" bash -e -c '
+    . "$REPO_DIR/sim/tools/record-dir.sh"
+    run_sim_request requests "$1" example fake-sim --backend batch
+  ' bash "$rec")" || r=$?
   [ "${r}" -eq "${st}" ] || fail "run_sim_request: returned ${r} for a simulator exit ${st}"
-  [ "${line}" = "ctle_ac exit=${st}" ] \
-    || fail "run_sim_request: printed '${line}', expected only 'ctle_ac exit=${st}'"
+  [ "${line}" = "example exit=${st}" ] \
+    || fail "run_sim_request: printed '${line}', expected only 'example exit=${st}'"
 done
-rmdir "sim/rx/$rec" || fail "run_sim_request: evidence written under the request directory"
-[ "$(cat "$rec/exit-codes.txt")" = $'ctle_ac exit=0\nctle_ac exit=1\nctle_ac exit=3\nctle_ac exit=7' ] \
+rmdir "requests/$rec" || fail "run_sim_request: evidence written under the request directory"
+[ "$(cat "$rec/exit-codes.txt")" = $'example exit=0\nexample exit=1\nexample exit=3\nexample exit=7' ] \
   || fail "run_sim_request: exit log is not one appended line per run: $(tr '\n' ';' < "$rec/exit-codes.txt")"
-[ "$(cat "$rec/ctle_ac.stderr.txt")" = "fake-sim stderr" ] || fail "run_sim_request: simulator stderr not kept"
-[ "$(cat "$rec/ctle_ac.report.json")" = "{\"argv\":\"--backend batch --report-out $PWD/$rec/ctle_ac.report.json ctle_ac.request.json\",\"cwd\":\"$PWD/sim/rx\"}" ] \
-  || fail "run_sim_request: not run from the request directory with --report-out and the request last: $(cat "$rec/ctle_ac.report.json")"
-echo "test-record-dir: PASS: run_sim_request (runs from the request directory, files report, stderr and exit line, returns the simulator's status)"
+[ "$(cat "$rec/example.stderr.txt")" = "fake-sim stderr" ] || fail "run_sim_request: simulator stderr not kept"
+expected_report="$(printf '{"argv":"--backend batch --report-out %s example.request.json","cwd":"%s","request":{"source":"caller"}}' \
+  "$PWD/$rec/example.report.json" "$PWD/requests")"
+[ "$(cat "$rec/example.report.json")" = "$expected_report" ] \
+  || fail "run_sim_request: expected the caller's request and report path: $(cat "$rec/example.report.json")"
+echo "test-record-dir: PASS: run_sim_request (caller-relative paths, report and stderr capture, exit logging under errexit)"
 echo "test-record-dir: all runners hold the reservation contract"

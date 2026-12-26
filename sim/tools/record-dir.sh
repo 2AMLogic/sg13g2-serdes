@@ -45,13 +45,14 @@ run_sim_request() { # run_sim_request <request-dir> <record-dir> <request-stem> 
   # `<stem> exit=<status>` is appended to <record-dir>/exit-codes.txt. Echo
   # that line and return the simulator's own exit status: whether a status
   # fails the request set stays the runner's decision.
-  local request_dir="$1" record_dir="$2" stem="$3" status
+  local request_dir="$1" record_dir="$2" stem="$3" status=0
   shift 3
-  # Keep a relative reservation anchored to the caller when the simulator changes directory.
+  # Anchor both paths to the caller before cd, which searches CDPATH for relative operands.
+  [[ "$request_dir" = /* ]] || request_dir="${PWD%/}/$request_dir"
   [[ "$record_dir" = /* ]] || record_dir="${PWD%/}/$record_dir"
+  # Capture failure before returning it, even for callers using errexit.
   ( cd "${request_dir}" && "$@" --report-out "${record_dir}/${stem}.report.json" "${stem}.request.json" \
-      >/dev/null 2>"${record_dir}/${stem}.stderr.txt" )
-  status=$?
+      >/dev/null 2>"${record_dir}/${stem}.stderr.txt" ) || status=$?
   echo "${stem} exit=${status}" | tee -a "${record_dir}/exit-codes.txt"
   return "${status}"
 }
