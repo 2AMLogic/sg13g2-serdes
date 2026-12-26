@@ -14,6 +14,7 @@ import os
 import pathlib
 import sys
 import tempfile
+from fractions import Fraction
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -113,6 +114,24 @@ def full(c7_db=8.0):
     reps = {m: tx_report(p) for m, p in zip(TX, mr.PROC)}
     reps[CTLE] = ctle_report(c7_db)
     return reps
+
+
+def test_ctle_measurements_land_on_the_ac_sweep_grid():
+    request = json.loads((mr.bench / (CTLE + ".request.json")).read_text())
+    analysis = request["analysis"]
+    sweep, points, first_hz, last_hz = analysis["args"].split()
+    assert analysis["kind"] == "ac" and sweep == "lin"
+    start, stop = Fraction(first_hz), Fraction(last_hz)
+    frequency_step = (stop - start) / (int(points) - 1)
+    sweep_frequencies = {start + i * frequency_step for i in range(int(points))}
+    measured_frequencies = {
+        Fraction(card["spice"].split(" at=", 1)[1]) for card in request["measurements"]
+    }
+    assert len(measured_frequencies) == 23
+    assert {100_000_000, 5_000_000_000} <= measured_frequencies
+    off_grid = measured_frequencies - sweep_frequencies
+    assert not off_grid, f"{len(off_grid)} CTLE measurement frequencies fall between sweep points"
+    assert frequency_step == 10_000_000
 
 
 def test_margin_sentence_follows_the_data():

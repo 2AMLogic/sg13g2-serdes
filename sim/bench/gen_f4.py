@@ -159,9 +159,9 @@ def freq_tag(f):
 
 
 def ctle_meas():
-    # Magnitude as vdb, phase through vr / vi: ngspice 47 `.meas ac find vp(x) at=f`
-    # returns a wrong value (an RC low-pass reads -0.56 deg at 100 MHz for -32 deg),
-    # so the phase is atan2(vi, vr) in the analysis, not a card of its own.
+    # ngspice's vp() returns radians by default. Setting units=degrees via
+    # options.ngspice_init changes the entire session. Keep vr and vi for complex
+    # composition. Their phase is atan2(vi, vr), independent of that setting.
     m = []
     for k in range(8):
         for f in CTLE_FREQS_HZ:
@@ -179,10 +179,10 @@ def ctle_request():
         {"lib": HBT_LIB, "section": hbt}, {"lib": CAP_LIB, "section": cap}, {"lib": DIO_LIB, "section": dio}]}
         for hbt, cap, dio in PROCESS_SECTIONS],
         "supply_v": {"vdd": SUPPLY_V}, "temperature_c": TEMPERATURE_C}
-    # 1500 intervals between the endpoints (9.99333 MHz each). ngspice interpolates
-    # .meas FIND ... AT for requested frequencies between sweep points.
+    # The 1499 intervals are exactly 10 MHz wide. All measurements land on
+    # sweep points, so vdb, vr and vi describe the same complex response.
     return ngspice_request("f4_ctle_ac.sp", HBT_LIB, corners,
-                           {"kind": "ac", "args": "lin 1501 1e7 1.5e10"}, ctle_meas(), 120)
+                           {"kind": "ac", "args": "lin 1500 1e7 1.5e10"}, ctle_meas(), 120)
 
 
 def main():

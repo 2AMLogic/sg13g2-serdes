@@ -159,10 +159,10 @@ Three transistor-level benches and one behavioural composition, all simulated:
   load; one transient per process corner steps the enable codes 000/001/011/111 and samples the pad
   single-bit response at 32 points per UI over -1..+5 UI, plus the steady-state and transition instants.
 - `sim/bench/f4_ctle_ac.sp` is `sim/rx/ctle_ac.sp` byte for byte; `f4_ctle_ac_dense.request.json` measures it at
-  23 frequencies from 10 MHz to 15 GHz. ngspice interpolates off-grid readings on the 1501-point
-  linear AC sweep (9.99333 MHz spacing). The phase is `atan2(vi, vr)` of the report: ngspice 47's
-  `.meas ac find vp(x) at=f` returns a wrong value through `klt sim` (an RC low-pass reads -0.56 deg at
-  100 MHz where the phase is -32 deg), so no `vp()` card is used.
+  23 frequencies from 10 MHz to 15 GHz, all on the 10 MHz grid of the linear AC sweep. ngspice's
+  `.meas ac` returns `vp()` in radians by default. Setting `options.ngspice_init` to
+  `["set units=degrees"]` switches the whole session to degrees. The request records `vr` and `vi`
+  for complex composition. Those values give phase as `atan2(vi, vr)` independently of that setting.
 - `sim/bench/make_record_f4.py <record>` grades R10 (peaking per CTLE code) and R5 (de-emphasis per FFE code from
   the loaded driver). For the combined TX FFE -> CH-A -> CTLE single-bit response, it selects the usable pair
   with the least residual ISI. It needs numpy (`uv run --no-project --with "numpy==2.3.4" -- python -I ...`).

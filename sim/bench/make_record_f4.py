@@ -844,8 +844,8 @@ def render(out, grade, reps, missing, requests):
     w("- Channel: CH-A of `spec/channel/channel_model.py` (R14, DR-004): IL = 1.2 sqrt(f) + 1.5 f dB, **pure 1.0 ns delay, "
       "no dispersion, no reflections** -- an analytic model, fitted to no transistor-level record by design.")
     w("- CTLE: the **simulated small-signal complex response** of this record's `f4_ctle_ac_dense` report at 23 frequencies "
-      "from 10 MHz to 15 GHz (real and imaginary parts of `dif`). ngspice interpolates off-grid measurements on the "
-      "1501-point linear sweep (9.99333 MHz spacing). The composition linearly interpolates between the 23 samples, "
+      "from 10 MHz to 15 GHz (real and imaginary parts of `dif`). All 23 frequencies lie on the 10 MHz linear AC "
+      "sweep grid. The composition linearly interpolates between the 23 samples, "
       "uses a real DC point and holds the response flat above 15 GHz (the composition grid runs to 160 GHz). "
       "No phase or delay assumption beyond that interpolation; the pulse is re-centred on its peak and "
       "the cursors are read on a 1/32 UI grid.")

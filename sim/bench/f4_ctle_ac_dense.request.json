@@ -74,7 +74,7 @@
   },
   "analysis": {
     "kind": "ac",
-    "args": "lin 1501 1e7 1.5e10"
+    "args": "lin 1500 1e7 1.5e10"
   },
   "measurements": [
     {

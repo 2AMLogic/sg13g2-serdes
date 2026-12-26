@@ -94,7 +94,7 @@
         "role": "testbench",
         "path": "sim/bench/f4_ctle_ac_dense.request.json",
         "passed": true,
-        "content_hash": "sha256:ff8dd8653473f3f3660e7ea03affe9537be0000a485a61b4eb93c25195e2c4b5"
+        "content_hash": "sha256:b9e069d9291c43f7d88ccb8aeae835975a16e6bb1c694094ccfac8151456ed24"
       },
       {
         "check": "present",
