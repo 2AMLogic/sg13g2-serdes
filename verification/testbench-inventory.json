@@ -200,6 +200,32 @@
       }
     },
     {
+      "path": "sim/rx/latch_offset_nom_rev.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-nom",
+          "--request",
+          "sim/rx/latch_offset_nom_rev.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/rx/latch_offset_rev.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-rev",
+          "--request",
+          "sim/rx/latch_offset_rev.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
       "path": "sim/rx/latch_offset_ka.request.json",
       "cold_start": {
         "argv": [

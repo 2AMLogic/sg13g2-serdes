@@ -19,7 +19,9 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "sim/tools"))
 from record_common import report_or_error, sha  # noqa: E402
 
-POP, NOM, KA, INDEP = STEMS = ("latch_offset", "latch_offset_nom", "latch_offset_ka", "hbt_mismatch_indep")
+POP, NOM, KA, INDEP = "latch_offset", "latch_offset_nom", "latch_offset_ka", "hbt_mismatch_indep"
+REV, NOM_REV = "latch_offset_rev", "latch_offset_nom_rev"
+STEMS = (POP, NOM, KA, INDEP, REV, NOM_REV)
 UP, DN = "latch_offset_up_v", "latch_offset_dn_v"
 LATCH_NETLIST = "design/rx/netlists/latch_cml.spice"
 Z95 = 1.959964          # two-sided 95 % normal quantile
@@ -212,7 +214,7 @@ def load_run(out, stem, latch_sha):
             run.searches = requested_searches(run.request["measurements"])
         names = {m["name"] for m in run.request["measurements"]}
         required = ({f"hbt_indep_ic{i}" for i in range(1, 5)} if stem == INDEP else
-                    {UP, DN, "latch_qcm_v", "latch_ckcm_v", "latch_input_cm_v", "latch_diag_drive_error_v"})
+                    {UP, DN, "latch_q_set_v", "latch_qcm_v", "latch_ckcm_v", "latch_input_cm_v", "latch_diag_drive_error_v"})
         if required - names:
             raise ValueError(f"missing requested measurements: {sorted(required - names)}")
         deck = inputs / run.request["netlist"]
@@ -278,6 +280,25 @@ def known_answer(pop, ka, vos_mv):
             "draw_fingerprint_max_dqcm_mv": max(dq, default=None), "ok": ok}
 
 
+def order_control(forward, reverse):
+    """Each reversed-order midpoint must reproduce the same die within one search resolution."""
+    deltas = []
+    unpaired = []
+    for key, swapped in reverse.good.items():
+        first = forward.good.get(key)
+        if (first is None or forward.seeds[key] != reverse.seeds[key]
+                or first["latch_q_set_v"] >= 0 or swapped["latch_q_set_v"] <= 0):
+            unpaired.append(f"{key[0]}/mc{key[1]}")
+            continue
+        delta = (swapped[UP] + swapped[DN] - first[UP] - first[DN]) * 1e3 / 2
+        deltas.append(abs(delta))
+    worst = max(deltas, default=None)
+    ok = (forward.ok and reverse.ok and forward.sections == reverse.sections and not unpaired
+          and worst is not None and worst <= forward.tol_mv)
+    return {"paired": len(deltas), "unpaired": unpaired, "max_abs_midpoint_change_mv": worst,
+            "tol_mv": forward.tol_mv, "ok": ok}
+
+
 def independence(run):
     cols = [[abs(v[f"hbt_indep_ic{i}"]) for v in run.good.values()] for i in range(1, 5)]
     n = len(run.good)
@@ -305,13 +326,20 @@ def summarize(out):
         latch_sha, pdk = None, {}
         issues.append(str(exc))
     runs = {stem: load_run(out, stem, latch_sha) for stem in STEMS}
-    pop, nom, ka, indep = (runs[stem] for stem in STEMS)
+    pop, nom, ka, indep, rev, nom_rev = (runs[stem] for stem in STEMS)
     search = pop.searches.get(UP, {})
     bracket_mv = [search[k] * 1e3 for k in ("lo", "hi")] if search else None
-    for run in (pop, nom, ka):
-        for spec in run.searches.values():
-            if search and any(spec[k] != search[k] for k in ("source", "lo", "hi", "tol")):
-                run.errors.append("threshold searches use different bounds or resolution")
+    for stem in (POP, NOM, KA, REV, NOM_REV):
+        run = runs[stem]
+        swapped = stem in (REV, NOM_REV)
+        expected_order = [DN, UP] if swapped else [UP, DN]
+        if list(run.searches) != expected_order:
+            run.errors.append("missing or incorrect prior-state search order")
+        for index, spec in enumerate(run.searches.values()):
+            if spec["source"] != ("Vd", "Vd2")[index]:
+                run.errors.append("each prior state requires its own test source")
+            if search and any(spec.get(k) != search.get(k) for k in ("lo", "hi", "tol", "analysis", "predicate")):
+                run.errors.append("threshold searches use different bounds, resolution or readout")
 
     corners = {cid: corner_stats(pop, cid) for cid in pop.sections}
     for cid, c in corners.items():
@@ -324,7 +352,8 @@ def summarize(out):
 
     controls = {"negative": negative_control(nom),
                 "known_answer": known_answer(pop, ka, 5.0),
-                "independence": independence(indep)}
+                "independence": independence(indep),
+                "order_mismatch": order_control(pop, rev), "order_nominal": order_control(nom, nom_rev)}
     for label, control in controls.items():
         if not control["ok"]:
             issues.append(f"{label} control failed")
@@ -341,13 +370,14 @@ def summarize(out):
                         "simulated corner with the largest pooled sigma.",
                 "default_corner": default, "mean_mv": widest["mean"], "sigma_mv": widest["sigma"]}
     return {
-        "schema": 2, "issue": 457, "label": "simulated (latch mismatch Monte Carlo)",
+        "schema": 3, "issue": 457, "label": "simulated (latch mismatch Monte Carlo)",
         "qualified": link is not None, "diagnostics": issues,
         "latch_netlist": LATCH_NETLIST, "latch_netlist_sha256": latch_sha,
         "bench_netlist_sha256": pop.deck_sha, "pdk": pdk.get("release_tag"),
         "engine_version": pop.report.get("environment", {}).get("engine_version"),
         "monte_carlo": pop.request.get("monte_carlo"), "sections": pop.sections,
-        "search": {"source": search.get("source"), "bracket_mv": bracket_mv,
+        "search": {"sources": {k: v["source"] for k, v in pop.searches.items()},
+                   "analysis": search.get("analysis"), "bracket_mv": bracket_mv,
                    "tol_mv": pop.tol_mv, "prior_state": {UP: 0, DN: 1}},
         "corners": corners, "controls": controls, "link": link,
         "runs": {stem: {"status": r.report.get("status"), "request_sha256": r.request_sha,
@@ -376,7 +406,10 @@ def markdown(s):
         "and five rsil resistors. The PDK models HBT mismatch by a per-instance area factor "
         "agauss(1, 0.1, 1), independent of Nx.",
         f"The two bisections per die use differential input Vd in {interval(s['search']['bracket_mv'])} mV "
-        f"at {fmt(s['search']['tol_mv'])} mV resolution. A −0.3 V or +0.3 V input writes the prior state. "
+        f"at {fmt(s['search']['tol_mv'])} mV resolution. Both probes require matched conditioning and "
+        "start a fresh transient at zero differential input. "
+        "The prior-state write ramps to −0.3 V or +0.3 V at 20 ps and tapers from 250 to 270 ps as the test "
+        "voltage is applied. Both decisions are read at 495 ps with self-heating enabled. "
         "The sign of q at the end of hold determines the decision. Every probe uses the same die.",
         f"PDK {s['pdk']}, ngspice {s['engine_version']}. Submitted latch SHA-256 "
         f"`{s['latch_netlist_sha256']}`, population deck SHA-256 `{s['bench_netlist_sha256']}`. "
@@ -411,8 +444,16 @@ def markdown(s):
               f"- Per-device independence {verdict(i)}. Four grounded-substrate HBTs at one bias, "
               f"{i['n']} valid draws. Each pair requires |correlation| < 0.6 and current-ratio CV > 0.02. "
               f"Maximum |correlation| {fmt(max(map(abs, i['pair_correlation']), default=None))}, "
-              f"minimum ratio CV {fmt(min(i['pair_ratio_cv'], default=None))}.",
-              "", "## Run diagnostics", ""]
+              f"minimum ratio CV {fmt(min(i['pair_ratio_cv'], default=None))}."]
+    for name, kind in (("order_nominal", "nominal"), ("order_mismatch", "mismatch")):
+        control = s["controls"][name]
+        lines.append(f"- Reversed writes ({kind}) {verdict(control)}. {control['paired']} seed-matched pairs, "
+                     f"maximum absolute midpoint change {fmt(control['max_abs_midpoint_change_mv'])} mV "
+                     f"(limit {fmt(control['tol_mv'])} mV).")
+    lines += ["", "## Run diagnostics", ""]
+    for control_name in ("order_nominal", "order_mismatch"):
+        for unit in s["controls"][control_name]["unpaired"]:
+            lines.append(f"- {control_name}: {unit} has no valid same-die, opposite-write pair.")
     for stem, run in s["runs"].items():
         lines.append(f"- {stem}: {run['status'] or 'no report'}, {run['valid']} valid units.")
         for unit, reasons in run["failed"].items():

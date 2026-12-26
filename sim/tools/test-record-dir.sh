@@ -182,7 +182,7 @@ check_runner() { # check_runner <name> <script> [set-arg] [id-suffix] [sim-calls
 }
 
 check_runner rx        sim/rx/run_sizing.sh   ""      ""                5
-check_runner rx-offset sim/rx/run_sizing.sh   offset  "-latch-offset"   4 staged
+check_runner rx-offset sim/rx/run_sizing.sh   offset  "-latch-offset"   6 staged
 check_runner smoke     sim/smoke/run_smoke.sh ""      ""                3
 check_runner tx-hbt    sim/tx/run_sizing.sh   ""      ""                6
 check_runner tx-mos    sim/tx/run_sizing.sh   mos     "-mos"            3

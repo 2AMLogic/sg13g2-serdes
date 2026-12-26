@@ -24,12 +24,13 @@ def save(path, data):
     path.write_text(json.dumps(data))
 
 
-def sample(cid, k, readings, searches):
+def sample(cid, k, readings, searches, reverse=False):
     measurements = []
     for name, v in readings.items():
         m = {"name": name, "value": v, "status": "pass"}
         if name in searches:
-            m["search"] = {"source": "Vd", "iterations": 10, "lo": v - 5e-5, "hi": v + 5e-5, "converged": True}
+            first = mr.DN if reverse else mr.UP
+            m["search"] = {"source": "Vd" if name == first else "Vd2", "iterations": 10, "lo": v - 5e-5, "hi": v + 5e-5, "converged": True}
         measurements.append(m)
     return {"corner_id": f"{cid}/mc{k}", "status": "pass", "measurements": measurements,
             "monte_carlo": {"sample_index": k, "seed": 1000 + k, "mismatch_seed": 2000 + k}}
@@ -38,12 +39,12 @@ def sample(cid, k, readings, searches):
 def offset_values(stem, cid, k):
     u = (1 + 0.25 * ((7 * k) % 13 - 6)) * (3 if cid == SLOW else 1)
     d = u - 0.4 * (3 if cid == SLOW else 1)
-    if stem == mr.NOM:
+    if stem in (mr.NOM, mr.NOM_REV):
         u, d = 0.5, 0.1
     if stem == mr.KA:
         u, d = u - 5, d - 5
     return {mr.UP: u / 1e3, mr.DN: d / 1e3, "latch_qcm_v": 0.9 + k / 1e4, "latch_diag_drive_error_v": 0.0,
-            "latch_ckcm_v": 0.95, "latch_q_set_v": -0.28, "latch_q_vd0_v": 0.1, "latch_input_cm_v": 0.7417}
+            "latch_ckcm_v": 0.95, "latch_q_set_v": 0.28 if stem in (mr.REV, mr.NOM_REV) else -0.28, "latch_q_vd0_v": 0.1, "latch_input_cm_v": 0.7417}
 
 
 def build(out):
@@ -60,7 +61,7 @@ def build(out):
                     readings = {f"hbt_indep_ic{i}": -rng.gauss(1e-3, 1e-4) for i in range(1, 5)}
                 else:
                     readings = offset_values(stem, cid, k)
-                corners.append(sample(cid, k, readings, (mr.UP, mr.DN)))
+                corners.append(sample(cid, k, readings, (mr.UP, mr.DN), reverse=stem in (mr.REV, mr.NOM_REV)))
         save(out / f"{stem}.report.json",
              {"status": "pass", "corners": corners, "environment": {"netlist_sha256": mr.sha(deck),
               "monte_carlo": req["monte_carlo"], "engine_version": "47"}})
@@ -97,7 +98,7 @@ class OffsetRecordTests(unittest.TestCase):
         self.assertEqual(s["link"]["default_corner"], SLOW)
         self.assertEqual(s["controls"]["known_answer"]["paired"], 8)
         self.assertEqual(s["controls"]["independence"]["n"], 24)
-        self.assertEqual((self.out / "record.md").read_text().count("**HOLDS**"), 3)
+        self.assertEqual((self.out / "record.md").read_text().count("**HOLDS**"), 5)
 
     def test_real_klt_report_and_submitted_search_bounds(self):
         # klt 0.10.0, ngspice 47, IHP v0.3.0. One typical draw, single-threaded.
@@ -116,7 +117,7 @@ class OffsetRecordTests(unittest.TestCase):
         self.assertEqual(s["corners"][TYP]["seeds"], [[0, 549638956, 1096481666]])
 
     def test_reviewed_known_answer_draw(self):
-        # Replay of production draw 1 as a single typical unit in both decks:
+        # Replay of production draw 1 as a single typical unit in all three decks:
         # --debug, monte_carlo.seed_mode=sequential, seed=1445447597.
         # Keep the other draws synthetic.
         pair = json.loads((PROBE.parent / "latch-offset-known-answer-draw1.json").read_text())
@@ -150,7 +151,7 @@ class OffsetRecordTests(unittest.TestCase):
         self.assertFalse(wrong["ok"])
 
     def test_missing_controls_or_population(self):
-        for stem in (mr.NOM, mr.KA, mr.INDEP):
+        for stem in (mr.NOM, mr.KA, mr.INDEP, mr.REV, mr.NOM_REV):
             self.report_path(stem).unlink()
         s = self.render()
         self.assertEqual(sum(c["n"] for c in s["corners"].values()), 128)
@@ -185,7 +186,7 @@ class OffsetRecordTests(unittest.TestCase):
     def test_debug_generation_expands_to_one_typical_draw_per_request(self):
         debug = self.out / "debug"
         gen_requests.main(["gen_requests.py", "--debug", str(debug)])
-        for stem, total in zip(mr.STEMS, (128, 6, 8, 24)):
+        for stem, total in zip(mr.STEMS, (128, 6, 8, 24, 8, 6), strict=True):
             with self.subTest(stem=stem):
                 name = f"{stem}.request.json"
                 full = json.loads((self.out / "inputs" / name).read_text())
@@ -248,18 +249,60 @@ class OffsetRecordTests(unittest.TestCase):
                 self.assertEqual(k["paired"], 8 if case in ("wrong shift", "wrong fingerprint") else 7)
 
     def test_detects_hysteresis_without_between_die_spread(self):
-        for stem in (mr.POP, mr.KA):
+        for stem in (mr.POP, mr.KA, mr.REV):
             rep = self.report(stem)
             for unit in rep["corners"]:
                 shift = -5 if stem == mr.KA else 0
                 values = {mr.UP: (3 + shift) / 1e3, mr.DN: (2.5 + shift) / 1e3}
-                unit["measurements"][:2] = sample(TYP, 0, values, values)["measurements"]
+                unit["measurements"][:2] = sample(TYP, 0, values, values, reverse=stem == mr.REV)["measurements"]
             save(self.report_path(stem), rep)
         s = self.render()
         self.assertGreater(s["corners"][TYP]["pooled_mv"]["sigma"], 0)
         self.assertTrue(all(c["ok"] for c in s["controls"].values()))
         for direction in ("up_mv", "dn_mv"):
             self.assertIn(f"{direction} between-die sigma", " ".join(s["diagnostics"]))
+
+    def test_reversed_order_requires_every_seed_matched_midpoint_and_opposite_write(self):
+        # A passing forward negative control cannot detect a polarity-order bias.
+        for stem, control in ((mr.NOM_REV, "order_nominal"), (mr.REV, "order_mismatch")):
+            original = self.report(stem)
+            for defect in ("order bias", "same write", "different die", "missing draw"):
+                with self.subTest(stem=stem, defect=defect):
+                    rep = self.report(stem)
+                    unit = rep["corners"][-1]
+                    if defect == "order bias":
+                        for m in unit["measurements"]:
+                            if "search" in m:
+                                m["value"] += 0.0003
+                                for end in ("lo", "hi"):
+                                    m["search"][end] += 0.0003
+                    elif defect == "same write":
+                        next(m for m in unit["measurements"] if m["name"] == "latch_q_set_v")["value"] = -0.28
+                    elif defect == "different die":
+                        unit["monte_carlo"]["mismatch_seed"] += 1000
+                    else:
+                        rep["corners"].pop()
+                    save(self.report_path(stem), rep)
+                    s = self.render()
+                    self.assertTrue(s["controls"]["negative"]["ok"])
+                    self.assertFalse(s["controls"][control]["ok"])
+                    save(self.report_path(stem), original)
+
+    def test_mismatched_read_time_and_unreversed_search_order_are_rejected(self):
+        path = self.out / "inputs" / f"{mr.REV}.request.json"
+        original = json.loads(path.read_text())
+        for defect in ("late read", "forward order"):
+            with self.subTest(defect=defect):
+                r = json.loads(path.read_text())
+                if defect == "late read":
+                    r["measurements"][0]["search"]["analysis"]["args"] = "2p 1.095n 0 0.5p"
+                else:
+                    r["measurements"][:2] = reversed(r["measurements"][:2])
+                save(path, r)
+                s = self.render()
+                self.assertFalse(s["controls"]["order_mismatch"]["ok"])
+                self.assertIn("readout" if defect == "late read" else "search order", " ".join(s["diagnostics"]))
+                save(path, original)
 
     def test_independence_control_rejects_degenerate_currents(self):
         rep = self.report(mr.INDEP)

@@ -1,0 +1,134 @@
+{
+  "engine": "ngspice",
+  "netlist": "latch_offset_ka.sp",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerHBT.lib"
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "hbt_typ",
+          "sections": [
+            {
+              "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+              "section": "hbt_typ_mismatch"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+              "section": "dio_tt"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ_mismatch"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "vdd": 1.2
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "1p 0.5n 0 0.5p",
+    "linearize": true
+  },
+  "measurements": [
+    {
+      "name": "latch_offset_up_v",
+      "unit": "V",
+      "search": {
+        "source": "Vd",
+        "lo": -0.06,
+        "hi": 0.06,
+        "tol": 0.0002,
+        "max_iter": 20,
+        "analysis": {
+          "kind": "tran",
+          "args": "2p 0.495n 0 0.5p"
+        },
+        "predicate": {
+          "expr": "v(q) > 0",
+          "at": "end"
+        }
+      }
+    },
+    {
+      "name": "latch_offset_dn_v",
+      "unit": "V",
+      "search": {
+        "source": "Vd",
+        "lo": -0.06,
+        "hi": 0.06,
+        "tol": 0.0002,
+        "max_iter": 20,
+        "analysis": {
+          "kind": "tran",
+          "args": "2p 1.095n 0 0.5p"
+        },
+        "predicate": {
+          "expr": "v(q) > 0",
+          "at": "end"
+        }
+      }
+    },
+    {
+      "name": "latch_qcm_v",
+      "unit": "V",
+      "expr": "mean(v(qcm)[110,190])"
+    },
+    {
+      "name": "latch_ckcm_v",
+      "unit": "V",
+      "expr": "mean(v(ckcm)[110,190])"
+    },
+    {
+      "name": "latch_q_set_v",
+      "unit": "V",
+      "expr": "v(q)[190]"
+    },
+    {
+      "name": "latch_q_vd0_v",
+      "unit": "V",
+      "expr": "v(q)[490]"
+    },
+    {
+      "name": "latch_input_cm_v",
+      "unit": "V",
+      "expr": "v(dcm)[300]"
+    },
+    {
+      "name": "latch_diag_drive_error_v",
+      "unit": "V",
+      "limits": {
+        "max": 1e-06
+      },
+      "expr": "vecmax(abs(v(din)-v(setl)))"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "timeout_s": 240,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ]
+  },
+  "monte_carlo": {
+    "n": 8,
+    "seed": 20261226,
+    "vary": "mismatch",
+    "seed_scope": "point"
+  },
+  "batch": {
+    "job_ceiling_check": "split"
+  }
+}

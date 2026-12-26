@@ -217,7 +217,7 @@
       "requests": [
         "sim/rx/latch_offset.request.json"
       ],
-      "description": "RX latch input-referred decision offset: 32 mismatch draws at each of 4 PVT points, each draw bisected twice (prior state 0 and 1) inside its own ngspice process; the population and fitted R8 result are pending under issue #457",
+      "description": "RX latch input-referred decision offset. Each of 32 dies per PVT point is probed from both prior states with matched conditioning and readout.",
       "corner_set": "hbt_typ/1.200V/27C, hbt_wcs/1.200V/-40C, hbt_bcs/1.080V/27C, hbt_wcs/1.080V/-40C x 32 mismatch Monte Carlo draws (seed 20261226, scope point)",
       "units_per_request": 128,
       "required_measurements": [
@@ -237,16 +237,37 @@
         "R8"
       ],
       "requests": [
-        "sim/rx/latch_offset_nom.request.json"
+        "sim/rx/latch_offset_nom.request.json",
+        "sim/rx/latch_offset_nom_rev.request.json"
       ],
-      "description": "Negative control of rx-latch-offset: the same deck at plain sections, so every seed must give the same offset within the search resolution",
+      "description": "Nominal negative and reversed-order controls. Both writes start from zero differential input and are read at 495 ps. The midpoint must reproduce within 0.2 mV for each paired draw.",
       "corner_set": "hbt_typ/1.200V/27C x 6 Monte Carlo draws at plain hbt/cap/dio/res sections",
       "units_per_request": 6,
       "required_measurements": [
         "latch_offset_up_v",
-        "latch_offset_dn_v"
+        "latch_offset_dn_v",
+        "latch_q_set_v"
       ],
       "limitations": "A control, not a result: it shows the search and the deck give one offset when nothing varies."
+    },
+    {
+      "id": "rx-latch-offset-rev",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/latch_offset_rev.request.json"
+      ],
+      "description": "Check the pooled midpoint after reversing the write and search order on the same mismatch dies.",
+      "corner_set": "The four population PVT points x the first two population seeds per point",
+      "units_per_request": 8,
+      "required_measurements": [
+        "latch_offset_up_v",
+        "latch_offset_dn_v",
+        "latch_q_set_v"
+      ],
+      "limitations": "Checks order dependence within the 0.2 mV search resolution on eight paired dies."
     },
     {
       "id": "rx-latch-offset-ka",
@@ -593,7 +614,7 @@
       ],
       "description": "Statistical eye over R14 with sampler offset Monte Carlo: pad amplitude for BER 1e-12 by dual-Dirac Q-scale extrapolation",
       "corner_set": "27-pt HBT PVT-full (ctle_ac record corners) x sampler offset MC draws",
-      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). R8 assumes a 5 mV sampler offset sigma until the latch mismatch population and controls qualify (#457). Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). The first latch-offset population was withdrawn for write-order bias. A fitted R8 result requires a new fleet record that passes the reversed-order controls (#457). Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     },
     {
       "id": "link-r11-cdr-lock",
