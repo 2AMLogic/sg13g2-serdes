@@ -129,7 +129,7 @@
         "role": "testbench",
         "path": "sim/bench/linkcore.py",
         "passed": true,
-        "content_hash": "sha256:17a43029f0a19bccf393ea2c8eb438caa2e631375576e4b6f68750efda03319b"
+        "content_hash": "sha256:bf44c02084e03e8dda6a34ad6150b158f0b26d07067e7232d9e51e034dbdd9ce"
       },
       {
         "check": "present",

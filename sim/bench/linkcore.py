@@ -187,8 +187,7 @@ def pulse_response(channel, rate_gbps, ctle_pts):
     rect = np.zeros(n)
     rect[:M] = 1.0
     f = np.fft.rfftfreq(n, dt)                       # GHz
-    il = channel_model.CHANNELS[channel][0] * np.sqrt(f) + channel_model.CHANNELS[channel][1] * f
-    gain_db = -il + (ctle_gain_db(f, ctle_pts) if ctle_pts is not None else 0.0)
+    gain_db = -channel_model.il_db(channel, f, np.sqrt) + (ctle_gain_db(f, ctle_pts) if ctle_pts is not None else 0.0)
     p = np.fft.irfft(np.fft.rfft(rect) * 10 ** (gain_db / 20.0), n)
     c0 = int(np.argmax(p))
     return p, c0

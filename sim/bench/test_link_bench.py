@@ -152,6 +152,25 @@ def test_eye_closes_without_signal():
     assert lc.bathtub(pm, 0.001, 0.002, 0.0, ker).min() > 1e-3
 
 
+def test_pulse_response_takes_its_loss_from_the_channel_model():
+    """Issue #472: the R14 loss law has one definition, channel_model.il_db. The eye hands it the FFT grid in
+    GHz with numpy's sqrt -- lossless, the pulse is the TX rect -- and that array path equals the scalar
+    default the table and Touchstone CLI use, bin for bin."""
+    seen = {}
+
+    def il_db(ch, f_ghz, sqrt=None):
+        seen.update(ch=ch, f=f_ghz, sqrt=sqrt)
+        return np.zeros_like(f_ghz)
+
+    with patch.object(lc.channel_model, "il_db", il_db):
+        p, c0 = lc.pulse_response("CH-B", 10.0, None)
+    assert seen["ch"] == "CH-B" and seen["sqrt"] is np.sqrt
+    assert np.array_equal(seen["f"], np.fft.rfftfreq(lc.M * lc.NUI, 0.1 / lc.M)) and np.isclose(seen["f"][1], 10.0 / lc.NUI)
+    assert c0 < lc.M and np.allclose(p, np.r_[np.ones(lc.M), np.zeros(lc.M * (lc.NUI - 1))])
+    assert np.array_equal(lc.channel_model.il_db("CH-A", seen["f"], np.sqrt),
+                          [lc.channel_model.il_db("CH-A", v) for v in seen["f"]])
+
+
 def test_loop_override_is_model_only():
     n = 20000
     base = cm.run(n, vote_noise_ui=0.02, kp=16, ki=1, frac=0, decim=1)[n // 2:] / cm.UI   # the former RTL loop
