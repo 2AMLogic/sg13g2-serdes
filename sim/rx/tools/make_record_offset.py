@@ -126,7 +126,8 @@ def main(argv):
     tol_mv = next(m["search"]["tol"] for m in pop["measurements"] if "search" in m) * 1e3
     lo_mv = next(m["search"]["lo"] for m in pop["measurements"] if "search" in m) * 1e3
     hi_mv = next(m["search"]["hi"] for m in pop["measurements"] if "search" in m) * 1e3
-    mc = env.get("monte_carlo", {})
+    mc = dict(json.load(open(os.path.join(REPO, "sim", "rx", "latch_offset.request.json"))).get("monte_carlo", {}))
+    mc.update({k: v for k, v in (env.get("monte_carlo") or {}).items() if v is not None})
     pop_s = samples(pop)
     corners = {}
     for cid in sorted(pop_s):
@@ -263,10 +264,10 @@ def main(argv):
                  f"offset within the resolution.")
     k = controls.get("known_answer")
     if k:
-        L.append(f"- Known-answer control: an ideal {k['vos_mv'] * 1e3:g} mV source in series with the input "
+        L.append(f"- Known-answer control: an ideal {k['vos_mv']:g} mV source in series with the input "
                  f"(`latch_offset_ka.sp`) moves the trip point of {k['paired']} paired draws of {k['corner']} by "
                  f"{k['shift_mv']['mean']:+.4f} mV (sigma {k['shift_mv']['sigma']:.4f} mV), largest departure from "
-                 f"{-k['vos_mv'] * 1e3:+g} mV {k['max_abs_error_mv']:.4g} mV against {k['tol_mv']:g} mV; the largest "
+                 f"{-k['vos_mv']:+g} mV {k['max_abs_error_mv']:.4g} mV against {k['tol_mv']:g} mV; the largest "
                  f"change of the draw fingerprint `latch_qcm_v` is "
                  f"{(k['draw_fingerprint_max_dqcm_mv'] or 0) * 1e3:.4g} uV, so both decks saw the same draws. "
                  f"**{'HOLDS' if k['ok'] else 'FAILS'}**.")
@@ -279,10 +280,9 @@ def main(argv):
                  f"{max(i['pair_ratio_cv']):.3f} (a shared factor would give 0). "
                  f"**{'HOLDS' if i['ok'] else 'FAILS'}**: the draws are independent per device.")
     clk = [c["clock_cm_sigma_uv"] for c in corners.values() if c["clock_cm_sigma_uv"] is not None]
-    L += [f"- The clock-buffer output common mode `latch_ckcm_v` has a sigma of at most "
-          f"{max(clk) * 1e-3:.4f} mV over the draws (nominal devices), against a latch output common-mode sigma "
-          f"of {min(c['up_mv']['sigma'] for c in corners.values() if c['up_mv']['sigma']) if any(c['up_mv']['sigma'] for c in corners.values()) else 0:.3f} mV "
-          f"of offset: the environment cells do not draw.", "",
+    if clk:
+        L += [f"- The clock-buffer output common mode `latch_ckcm_v` has a sigma of at most "
+              f"{max(clk) * 1e-3:.4f} mV over the draws: its devices are nominal, so the environment cells do not draw.", "",
           "## Use by the link bench", "",
           f"`sim/bench/link_bench.py r8` draws its sampler offset from N(pooled mean, pooled sigma) of this record "
           f"(`offset-summary.json`): an R8 corner measured here uses its own values, every other R8 corner takes "

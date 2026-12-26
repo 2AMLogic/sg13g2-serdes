@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:9cadcd61ba6a81eb7f7697127336ca6d54b117c47b2b73213db07b3ea6fec188"
+        "content_hash": "sha256:7b2afe466d6ce15cc744c3b70212f8ee5e55699956b9ad0e89f727e8a2e4183f"
       },
       {
         "check": "present",
@@ -227,7 +227,7 @@
         "role": "hygiene",
         "path": "sim/bench/test_link_bench.py",
         "passed": true,
-        "content_hash": "sha256:b0c5a04a8a3196eb053fb9d5c07a8cd44082aa2eac54eb551548f7ceadd6cbe2"
+        "content_hash": "sha256:c8e1da0b56822a1d317467dd376187a000d204b57df44b0971b08d958b9b0824"
       },
       {
         "check": "present",
