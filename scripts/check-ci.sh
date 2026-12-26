@@ -172,6 +172,9 @@ check_harness() {
     echo "::error file=verification/test_gen_evidence_map.py::item 8 evidence-map self-test failed" >&2; return 1; }
   python3 -I verification/gen_evidence_map.py --check || {
     echo "::error file=verification/evidence-map.md::item 8 evidence map differs from verification/evidence-map.json, or a pinned report is missing or incompatible (regenerate: python3 -I verification/gen_evidence_map.py)" >&2; return 1; }
+  echo "harness: sim/rx/tools/test_make_record.py"
+  python3 -I sim/rx/tools/test_make_record.py || {
+    echo "::error file=sim/rx/tools/test_make_record.py::RX HBT record rendering failed" >&2; return 1; }
   echo "harness: sim/rx/tools/test_make_record_mos.py"
   python3 -I sim/rx/tools/test_make_record_mos.py || {
     echo "::error file=sim/rx/tools/test_make_record_mos.py::RX record rendering failed" >&2; return 1; }
