@@ -290,7 +290,7 @@
         "role": "hygiene",
         "path": "sim/tools/record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:c76406d7f0d6ef1d48908e73d1e3556207038059efc2bbce3fcf94bf633003ef"
+        "content_hash": "sha256:9889bd4db5ccdb2c138ccce40603ebec0f9eb5c3de75180bb297f398f1c4f711"
       },
       {
         "check": "present",
@@ -304,7 +304,7 @@
         "role": "hygiene",
         "path": "sim/tools/test-record-dir.sh",
         "passed": true,
-        "content_hash": "sha256:84e5c353d3d7fd3d333622242e7f39f66ebe5a174a4a396564ecfcc5317df6a8"
+        "content_hash": "sha256:23f775ca0ad357e8e657bf10e3b9d246feb7bc2dd67e54419fce3409dfc169dd"
       },
       {
         "check": "command",

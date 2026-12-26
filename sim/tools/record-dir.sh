@@ -1,4 +1,7 @@
-# record-dir.sh -- name and reserve an append-only sim record directory (sourced).
+# record-dir.sh -- name and reserve an append-only sim record directory, then
+# file each request's run in it (sourced). The rx, tx and smoke runners source
+# this file; the reservation is reserve_sim_record_dir and the per-request
+# capture is run_sim_request.
 #
 # The sim-side half of the reservation: it builds the record id
 # `<UTC yyyymmdd-HHMMSS>-<short HEAD SHA>` plus the caller's optional set
@@ -31,4 +34,22 @@ reserve_sim_record_dir() { # reserve_sim_record_dir <records-root> [id-suffix]
   out="${1%/}/${id}"
   reserve_record_dir "${out}" "record-dir" || return 1
   printf '%s\n' "${out}"
+}
+
+run_sim_request() { # run_sim_request <request-dir> <record-dir> <request-stem> <simulator command> [args...]
+  # Run one request and file what it produced in the reserved record directory
+  # under the names the renderers read (sim/tools/record_common.py). The
+  # simulator runs from <request-dir> as `<simulator> <args> --report-out
+  # <record-dir>/<stem>.report.json <stem>.request.json`; its stdout is
+  # discarded, its stderr is saved as <record-dir>/<stem>.stderr.txt, and
+  # `<stem> exit=<status>` is appended to <record-dir>/exit-codes.txt. Echo
+  # that line and return the simulator's own exit status: whether a status
+  # fails the request set stays the runner's decision.
+  local request_dir="$1" record_dir="$2" stem="$3" status
+  shift 3
+  ( cd "${request_dir}" && "$@" --report-out "${record_dir}/${stem}.report.json" "${stem}.request.json" \
+      >/dev/null 2>"${record_dir}/${stem}.stderr.txt" )
+  status=$?
+  echo "${stem} exit=${status}" | tee -a "${record_dir}/exit-codes.txt"
+  return "${status}"
 }
