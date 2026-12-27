@@ -210,3 +210,7 @@ Limits: collector <= 1.32 V, Vce <= 1.4 V (open-base BVCEO), reverse Vbe <= 1.0 
 - **Partial record.** Only `ctle_op` and `ctle_tran` returned reports. `latch_regen` and `pad_ac` were refused `batch_no_capacity` after a 900 s wait; the `ctle_ac` retry (wait 600 s) was stopped by a 300 s outer `timeout` with no report (the retry overwrote the stderr of its refused first attempt). So this record has no AC response, and `linkcore.ctle_fits` cannot use it.
 - **Commands as actually run** differ from the generated lines above: each had its own `-o` scratch directory (a shared one is refused `outdir_locked`; those first refusals were overwritten and left out of `exit-codes.txt`), the requests ran in parallel, and the `ctle_tran` retry used `--wait-for-capacity 600` under `timeout 300`. klt client: repo-local `.venv`, 0.10.0.
 - Not covered by the ideal-source benches: the 26 um coupling MIM raises CTLE input capacitance (series C about 90 fF, was 60 fF) at the core-to-pad seam.
+
+## Erratum (2026-12-27, PR #486)
+
+This record describes CTLE SHA-256 `228843ad51aeb305b9ea23b73c5f1d0a6b0b8b21938d6f1dc560a61c69c39fda`. The [revised sizing and replay](../20261227-021607-0f02c15-ctle/record.md) cover CTLE `9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a`, including the R9 impedance and return-loss grids, R10 and the combined CH-A response. The results above apply to the earlier circuit.

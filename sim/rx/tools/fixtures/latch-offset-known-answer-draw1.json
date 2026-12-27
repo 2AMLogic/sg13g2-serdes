@@ -1,7 +1,7 @@
 {
   "latch_offset": {
     "production_request_sha256": "b480f27f29a68327979e6defeceac830ee8c907c8fe8e11d267430b4b73036c2",
-    "netlist_sha256": "5e82b8cab4120fb6a0fb0fc30ac41cf6cccf611b2ba28a32aa05c7a4e9529b9f",
+    "netlist_sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2",
     "unit": {
       "corner_id": "hbt_typ/1.200V/27C/mc0",
       "process": "hbt_typ",
@@ -10,8 +10,8 @@
       },
       "temperature_c": 27,
       "status": "pass",
-      "runtime_s": 5.877,
-      "peak_rss_bytes": 138342400,
+      "runtime_s": 6.63,
+      "peak_rss_bytes": 125788160,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -47,21 +47,21 @@
         },
         {
           "name": "latch_qcm_v",
-          "value": 0.8621159,
+          "value": 0.8602652,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_ckcm_v",
-          "value": 0.8071999,
+          "value": 0.8073938,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_q_set_v",
-          "value": -0.321579,
+          "value": -0.32378,
           "unit": "V",
           "status": "pass",
           "margin": null
@@ -75,7 +75,7 @@
         },
         {
           "name": "latch_input_cm_v",
-          "value": 0.9352275,
+          "value": 0.9366724,
           "unit": "V",
           "status": "pass",
           "margin": null
@@ -106,7 +106,7 @@
   },
   "latch_offset_ka": {
     "production_request_sha256": "3e32977783b7428cca2ee50190be57fef7e7192722471597e29d2548ea1e66ad",
-    "netlist_sha256": "adc38e44d39f8cee4dadb8c5e49ddb08cc46262962834b29d9b0b596b760e17e",
+    "netlist_sha256": "4f8d2f24adf18df8d530580169d989a21ce43a9f7e734119877b2b076752fc5e",
     "unit": {
       "corner_id": "hbt_typ/1.200V/27C/mc0",
       "process": "hbt_typ",
@@ -115,8 +115,8 @@
       },
       "temperature_c": 27,
       "status": "pass",
-      "runtime_s": 6.027,
-      "peak_rss_bytes": 138395648,
+      "runtime_s": 6.786,
+      "peak_rss_bytes": 125693952,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -152,21 +152,21 @@
         },
         {
           "name": "latch_qcm_v",
-          "value": 0.8621159,
+          "value": 0.8602652,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_ckcm_v",
-          "value": 0.8071999,
+          "value": 0.8073938,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_q_set_v",
-          "value": -0.321579,
+          "value": -0.32378,
           "unit": "V",
           "status": "pass",
           "margin": null
@@ -180,7 +180,7 @@
         },
         {
           "name": "latch_input_cm_v",
-          "value": 0.9352275,
+          "value": 0.9366724,
           "unit": "V",
           "status": "pass",
           "margin": null
@@ -211,7 +211,7 @@
   },
   "latch_offset_rev": {
     "production_request_sha256": "31c3d3200b862de0e66de8ec2396f995602af70742c73631cc318bb9358c270f",
-    "netlist_sha256": "72ca542256a37d7dfa0e2c21c9e895e6f6921db3e934584f40807afb6196fedf",
+    "netlist_sha256": "2dc6ddc8901c0419c5136e48ad8eb2973e3a65667fff37043def934c07ef2282",
     "unit": {
       "corner_id": "hbt_typ/1.200V/27C/mc0",
       "process": "hbt_typ",
@@ -220,8 +220,8 @@
       },
       "temperature_c": 27,
       "status": "pass",
-      "runtime_s": 6.027,
-      "peak_rss_bytes": 138502144,
+      "runtime_s": 6.935,
+      "peak_rss_bytes": 125550592,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -257,21 +257,21 @@
         },
         {
           "name": "latch_qcm_v",
-          "value": 0.8626721,
+          "value": 0.8608281,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_ckcm_v",
-          "value": 0.8069961,
+          "value": 0.8071896,
           "unit": "V",
           "status": "pass",
           "margin": null
         },
         {
           "name": "latch_q_set_v",
-          "value": 0.3197055,
+          "value": 0.3218952,
           "unit": "V",
           "status": "pass",
           "margin": null
@@ -285,7 +285,7 @@
         },
         {
           "name": "latch_input_cm_v",
-          "value": 0.9352275,
+          "value": 0.9366724,
           "unit": "V",
           "status": "pass",
           "margin": null

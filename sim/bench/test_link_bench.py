@@ -206,8 +206,21 @@ def test_loop_override_is_model_only():
 
 
 def test_r12_grid_contains_the_mask_amplitude():
-    rc, out = run_bench("r12", "--quick", "--corners", CORNER, "--kp", "8", "--ki", "0")
-    assert "meets" in out and "BELOW MASK" not in out, out        # exact mask amplitude graded, not a coarse grid
+    # Set the eye width and the SJ response so that every frequency passes
+    # exactly at its own mask. Dropping the mask from the grid must fail.
+    def peak_at_mask(n, sj_uipp, sj_hz, **_):
+        peak = 0.25 * (sj_uipp / lc.r12_mask(sj_hz))
+        return np.full(n, peak * cm.UI)
+
+    for width, expected_rc, verdict in [(0.5, 0, "meets"), (0.49, 3, "BELOW MASK")]:
+        with patch.object(cm, "run", peak_at_mask), patch.object(lb, "eye", return_value=(None, {"ok": True, "width": width})):
+            rc, out = run_bench("r12", "--strict", "--quick", "--corners", CORNER)
+        assert rc == expected_rc and verdict in out, out
+
+
+def test_r12_nominal_rtl_loop_meets_the_mask():
+    rc, out = run_bench("r12", "--strict", "--quick", "--corners", CORNER)
+    assert rc == 0 and "meets" in out, out
 
 
 def test_loop_too_slow_for_ppm_is_reported():

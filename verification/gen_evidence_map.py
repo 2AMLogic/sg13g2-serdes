@@ -37,6 +37,8 @@ DIRECTIONS = ("tx", "rx")
 SCOPES = ("component", "end-to-end")
 UNKNOWN = "unknown"
 NOT_APPLICABLE = "n/a"
+CTLE = "design/rx/netlists/ctle.spice"
+CTLE_DECKS = {"sim/rx/pad_ac.sp", "sim/rx/r9_sdd11.sp", "sim/rx/ctle_ac.sp", "sim/rx/ctle_op.sp"}
 OPS = {"identity": 1, "reciprocal": 1, "capacitance": 1, "difference": 2}
 RECORD_REVISION = re.compile(r"^\d{8}-\d{6}-([0-9a-f]{7})(?:-|$)")
 ROW = re.compile(r"^\| (R\d+) \| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|")
@@ -170,6 +172,16 @@ def check_conditions(repo, s, rep):
     deck = pathlib.PurePosixPath(net["path"])
     if not deck.name or deck.is_absolute() or ".." in deck.parts:
         fail(f"source {s['id']}: invalid repository netlist path {net['path']!r}")
+    if str(deck) in CTLE_DECKS:
+        closure = (rep.get("environment") or {}).get("netlist_closure")
+        if not isinstance(closure, list):
+            fail(f"source {s['id']}: missing netlist closure for {deck}")
+        for rel in (str(deck), CTLE):
+            entries = [e.get("sha256") for e in closure if isinstance(e, dict)
+                       and e.get("scope") == "repo" and e.get("path") == rel]
+            path = repo / rel
+            if not path.is_file() or entries != [hashlib.sha256(path.read_bytes()).hexdigest()]:
+                fail(f"source {s['id']}: {s['report']} does not match the current {rel}")
     req = request_path(deck)
     try:
         kind = json.loads((repo / req).read_text(encoding="utf-8"))["analysis"]["kind"]

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "t1-item-8-evidence-map",
-  "note": "T1 item 8: committed TX and RX `klt sim` results mapped to the PROPOSED spec rows (spec/target-spec.md, issue #2, not ratified) and validation-plan gates (spec/validation-plan.md). verification/evidence-map.md is generated from this file and the pinned raw reports by verification/gen_evidence_map.py. Curated 2026-12-13 at a688e3d. Simulated, never measured; no coverage class is a signoff.",
+  "note": "T1 item 8: committed TX and RX `klt sim` results mapped to the PROPOSED spec rows (spec/target-spec.md, issue #2, not ratified) and validation-plan gates (spec/validation-plan.md). verification/evidence-map.md is generated from this file and the pinned raw reports by verification/gen_evidence_map.py. Initial map at a688e3d. The CTLE and R9 traces use the 0f02c15 sizing. Simulated, never measured; no coverage class is a signoff.",
   "sources": [
     {
       "id": "tx-sizing-ee22e3c-ffe0-typ",
@@ -74,31 +74,41 @@
       "basis": "DC sweep of the pad node from -0.6 to 1.8 V against VDD = supply on the padp leg: extracted clamp diodes and an ideal 5.12 ohm seam resistor. The record id carries no revision."
     },
     {
-      "id": "rx-padac-d08c0c7",
+      "id": "rx-padac-0f02c15",
       "direction": "rx",
       "scope": "component",
-      "report": "sim/rx/records/20261211-053744-d08c0c7-r9-extracted-pad/pad_ac.report.json",
-      "sha256": "ad04ed737026417a95196e97391e9aacee4364afd0aee34685e5155ca0965883",
+      "report": "sim/rx/records/20261227-021607-0f02c15-ctle/pad_ac.report.json",
+      "sha256": "f0c341b125f3eef2eb261f96a589a8de0be3c231c2dd3d7590a87b6d5a137881",
       "lane_rate": "unknown",
       "termination": "100 Ω differential (2 x 50 Ω ideal to vcm)",
       "basis": "AC sweep with a 1 V differential AC drive (+-0.5 V about vcm); differential current sensed as (I(Vip) - I(Vin))/2, so |Zdiff| = 1/|I|. Each leg carries its routed-net metal capacitance (26.284768 fF and 26.064676 fF), a 4 Ω series resistor, PDK clamp diodes and the code-0 CTLE input. A probe frequency is not a lane rate."
     },
     {
-      "id": "rx-ctleac-14d2158",
+      "id": "rx-sdd11-0f02c15",
       "direction": "rx",
       "scope": "component",
-      "report": "sim/rx/records/20261123-102613-14d2158/ctle_ac.report.json",
-      "sha256": "f02487e011364340c009d390915d771edadd69eb63d73cbff7d20554fd3e19c0",
+      "report": "sim/rx/records/20261227-021607-0f02c15-ctle/r9_sdd11.report.json",
+      "sha256": "58ded353aa03ec8712273ec9873cd152713c416cad2b9e54a40e96d4761e7b78",
+      "lane_rate": "unknown",
+      "termination": "100 Ω differential reference port, scaled ideal on-chip resistors",
+      "basis": "Differential reflection of the routed pad shunts, clamps, terminations and code-0 CTLE from 1 MHz to 5 GHz. The 27 HBT-family points each run at three resistor scales."
+    },
+    {
+      "id": "rx-ctleac-0f02c15",
+      "direction": "rx",
+      "scope": "component",
+      "report": "sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac.report.json",
+      "sha256": "576a7e313fa0804e55b75fd88c5fa2b65869fab7d6f60951974f085844340c37",
       "lane_rate": "unknown",
       "termination": "n/a (ideal voltage drive, 80 fF placeholder load)",
       "basis": "AC sweep with a 1 V differential AC drive into eight CTLE copies, one per peaking code; 80 fF placeholder per output. A probe frequency is not a lane rate."
     },
     {
-      "id": "rx-ctleop-14d2158",
+      "id": "rx-ctleop-0f02c15",
       "direction": "rx",
       "scope": "component",
-      "report": "sim/rx/records/20261123-102613-14d2158/ctle_op.report.json",
-      "sha256": "ae3338261bc4e682c5a8a37ccb2b9223606f1aa879b40fb3c35216ad95967630",
+      "report": "sim/rx/records/20261227-021607-0f02c15-ctle/ctle_op.report.json",
+      "sha256": "28cba66ed4212329a60b62b86ad022f4ba7d4a2ad53b4775b4898d965c3be302",
       "lane_rate": "n/a",
       "termination": "n/a (ideal DC source)",
       "basis": "DC operating point of the same eight CTLE copies with ideal sources at 0 V differential."
@@ -235,7 +245,7 @@
     },
     {
       "id": "rx-r9-zdiff-5g-typ",
-      "source": "rx-padac-d08c0c7",
+      "source": "rx-padac-0f02c15",
       "corner": "hbt_typ/1.200V/27C",
       "metrics": ["pad_idiff_5g_a"],
       "derive": {"op": "reciprocal"},
@@ -247,7 +257,7 @@
     },
     {
       "id": "rx-r9-zdiff-0p1g-typ",
-      "source": "rx-padac-d08c0c7",
+      "source": "rx-padac-0f02c15",
       "corner": "hbt_typ/1.200V/27C",
       "metrics": ["pad_idiff_0p1g_a"],
       "derive": {"op": "reciprocal"},
@@ -258,8 +268,19 @@
       "why": "The same bench at 0.1 GHz: an AC magnitude near DC, not the R9 DC resistance check; ideal resistors, no resistor corners."
     },
     {
+      "id": "rx-r9-sdd11-worst",
+      "source": "rx-sdd11-0f02c15",
+      "corner": "hbt_wcs/1.080V/125C/params:r9_rscale=0.9",
+      "metrics": ["r9_sdd11_max_to_5g_db"],
+      "unit": "dB",
+      "row": "R9",
+      "gate": null,
+      "coverage": "partial",
+      "why": "Worst band maximum among 81 modeled cases. All meet the proposed −10 dB target. The ±10% resistor rows scale ideal resistors and the pad model omits package parasitics."
+    },
+    {
       "id": "rx-r10-ctle-c7-typ",
-      "source": "rx-ctleac-14d2158",
+      "source": "rx-ctleac-0f02c15",
       "corner": "hbt_typ/1.200V/27C",
       "metrics": ["ctle_c7_g5g_db", "ctle_c7_g0p1g_db"],
       "derive": {"op": "difference"},
@@ -267,11 +288,11 @@
       "row": "R10",
       "gate": null,
       "coverage": "partial",
-      "why": "Peaking of code 7 at one corner: gain at 5 GHz minus gain at 0.1 GHz for the schematic CTLE with an 80 fF placeholder load. The combined channel+FFE+CTLE pulse response is not simulated."
+      "why": "Peaking of code 7 at one corner: gain at 5 GHz minus gain at 0.1 GHz for the schematic CTLE with an 80 fF placeholder load. The separate F4 composition uses the schematic CTLE and CH-A."
     },
     {
       "id": "rx-r3-ctle-vc-typ",
-      "source": "rx-ctleop-14d2158",
+      "source": "rx-ctleop-0f02c15",
       "corner": "hbt_typ/1.200V/27C",
       "metrics": ["ctle_c0_xd0_q1_vc_max"],
       "derive": {"op": "identity"},
@@ -340,6 +361,7 @@
     {"id": "tx-r18-padcap", "label": "TX pad-leg capacitance at 5 GHz", "traces": ["tx-r18-padcap-typ"]},
     {"id": "tx-r19-clamp", "label": "TX extracted-clamp DC current", "traces": ["tx-r19-clamp-p1p8-typ"]},
     {"id": "rx-r9-zdiff", "label": "RX R9 differential impedance magnitude at 0.1 and 5 GHz", "traces": ["rx-r9-zdiff-5g-typ", "rx-r9-zdiff-0p1g-typ"]},
+    {"id": "rx-r9-return-loss", "label": "RX differential reflection through 5 GHz", "traces": ["rx-r9-sdd11-worst"]},
     {"id": "rx-r10-ctle", "label": "RX R10 CTLE peaking, code 7", "traces": ["rx-r10-ctle-c7-typ"]},
     {"id": "rx-r3-ctle", "label": "RX R3 CTLE collector maximum", "traces": ["rx-r3-ctle-vc-typ"]},
     {"id": "rx-r3-latch", "label": "RX R3 latch collector maximum", "traces": ["rx-r3-latch-qs1-vc-bcs"]},
@@ -373,7 +395,7 @@
     {
       "id": "r9",
       "rows": ["R9"],
-      "text": "R9 asks 100 ohm differential +-10 % and SDD11 <= -10 dB to 5 GHz over PVT-full including resistor corners. Ungraded: the DC resistance check (the 0.1 GHz trace is an AC magnitude), SDD11 (no return-loss measurement of the RX pad) and resistor corners (both resistors on each leg are ideal)."
+      "text": "R9 asks 100 ohm differential +-10 % and SDD11 <= -10 dB to 5 GHz over PVT-full including resistor corners. The 1 MHz resistance proxy and three ideal-resistor rows leave physical DC resistance and resistor process variation ungraded (#240)."
     },
     {
       "id": "pads",

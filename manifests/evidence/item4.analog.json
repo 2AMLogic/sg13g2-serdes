@@ -2,7 +2,7 @@
   "schema_version": 3,
   "engine": "klayout-runset",
   "layout": {
-    "path": "layout/analog/top/records/2026-12-27-t013529-4715a07/serdes_analog_top.gds",
+    "path": "layout/analog/top/records/2026-12-27-t021727-0f02c15/serdes_analog_top.gds",
     "scope": "repo"
   },
   "reference": "serdes_analog_top.cir",
@@ -318,8 +318,8 @@
       "sg13_lv_nmos": 43,
       "sg13_lv_pmos": 30,
       "npn13G2": 81,
-      "rsil": 77,
-      "rppd": 13,
+      "rsil": 73,
+      "rppd": 17,
       "cap_cmim": 7,
       "diodevdd_2kv": 4,
       "diodevss_2kv": 4
@@ -328,8 +328,8 @@
       "sg13_lv_nmos": 43,
       "sg13_lv_pmos": 30,
       "NPN13G2": 81,
-      "RSIL": 77,
-      "RPPD": 13,
+      "RSIL": 73,
+      "RPPD": 17,
       "CAP_CMIM": 7,
       "DIODEVDD_2KV": 4,
       "DIODEVSS_2KV": 4
@@ -339,8 +339,8 @@
       "DIODEVDD_2KV": 4,
       "DIODEVSS_2KV": 4,
       "NPN13G2": 56,
-      "RPPD": 11,
-      "RSIL": 53,
+      "RPPD": 15,
+      "RSIL": 49,
       "SG13_LV_NMOS": 22,
       "SG13_LV_PMOS": 14
     },
@@ -422,13 +422,13 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "17d8fba41d4d20a8a942ba014b0c5973374cf37509509d92c2cf47649e4c60f9",
-    "reference_sha256": "227d46e4fcf4037dbe8db9aa74bbef2327078f23e03f665c74e192792eade3b6",
+    "layout_sha256": "71cc646c395ca2d2450db8e17bfa09d423d3bf77684374ebc2ff99e252762f4f",
+    "reference_sha256": "4c05ec44bc93f00309ff9e030f5fa12dae84b57dc9b70b8e26ed4a7a20889339",
     "reference_netlist_closure": [
       {
         "path": "layout/analog/top/lvs/serdes_analog_top.cir",
         "scope": "repo",
-        "sha256": "227d46e4fcf4037dbe8db9aa74bbef2327078f23e03f665c74e192792eade3b6"
+        "sha256": "4c05ec44bc93f00309ff9e030f5fa12dae84b57dc9b70b8e26ed4a7a20889339"
       }
     ],
     "extracted_netlist": null
@@ -445,7 +445,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:17d8fba41d4d20a8a942ba014b0c5973374cf37509509d92c2cf47649e4c60f9",
+      "content_hash": "sha256:71cc646c395ca2d2450db8e17bfa09d423d3bf77684374ebc2ff99e252762f4f",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",
@@ -466,7 +466,7 @@
   "mismatches": [],
   "net_correspondence": [
     {
-      "layout": "\\$836",
+      "layout": "\\$853",
       "reference": "RX_B0",
       "pin": false
     },
@@ -481,7 +481,7 @@
       "pin": false
     },
     {
-      "layout": "\\$837",
+      "layout": "\\$854",
       "reference": "RX_B90",
       "pin": false
     },
@@ -536,67 +536,67 @@
       "pin": true
     },
     {
-      "layout": "\\$656",
+      "layout": "\\$655",
       "reference": "RX_CLK_MIN",
       "pin": false
     },
     {
-      "layout": "\\$657",
+      "layout": "\\$656",
       "reference": "RX_CLK_MIP",
       "pin": false
     },
     {
-      "layout": "\\$659",
+      "layout": "\\$658",
       "reference": "RX_CLK_MQN",
       "pin": false
     },
     {
-      "layout": "\\$660",
+      "layout": "\\$659",
       "reference": "RX_CLK_MQP",
       "pin": false
     },
     {
-      "layout": "\\$706",
+      "layout": "\\$705",
       "reference": "RX_CLK_TI1",
       "pin": false
     },
     {
-      "layout": "\\$846",
+      "layout": "\\$835",
       "reference": "RX_CLK_TI2",
       "pin": false
     },
     {
-      "layout": "\\$707",
+      "layout": "\\$706",
       "reference": "RX_CLK_TQ1",
       "pin": false
     },
     {
-      "layout": "\\$847",
+      "layout": "\\$836",
       "reference": "RX_CLK_TQ2",
       "pin": false
     },
     {
-      "layout": "\\$941",
+      "layout": "\\$940",
       "reference": "RX_CLK_VI1",
       "pin": false
     },
     {
-      "layout": "\\$946",
+      "layout": "\\$977",
       "reference": "RX_CLK_VI2",
       "pin": false
     },
     {
-      "layout": "\\$942",
+      "layout": "\\$941",
       "reference": "RX_CLK_VQ1",
       "pin": false
     },
     {
-      "layout": "\\$947",
+      "layout": "\\$978",
       "reference": "RX_CLK_VQ2",
       "pin": false
     },
     {
-      "layout": "\\$1187",
+      "layout": "\\$1182",
       "reference": "RX_CTLE_CA0",
       "pin": false
     },
@@ -626,17 +626,17 @@
       "pin": false
     },
     {
-      "layout": "\\$892",
+      "layout": "\\$891",
       "reference": "RX_CTLE_E1",
       "pin": false
     },
     {
-      "layout": "\\$945",
+      "layout": "\\$944",
       "reference": "RX_CTLE_E2",
       "pin": false
     },
     {
-      "layout": "\\$1189",
+      "layout": "\\$1188",
       "reference": "RX_CTLE_EA0",
       "pin": false
     },
@@ -671,17 +671,17 @@
       "pin": false
     },
     {
-      "layout": "\\$1145",
+      "layout": "\\$1151",
       "reference": "RX_CTLE_EFB",
       "pin": false
     },
     {
-      "layout": "\\$627",
+      "layout": "\\$626",
       "reference": "RX_CTLE_HPN",
       "pin": false
     },
     {
-      "layout": "\\$606",
+      "layout": "\\$1090",
       "reference": "RX_CTLE_HPP",
       "pin": false
     },
@@ -726,102 +726,102 @@
       "pin": false
     },
     {
-      "layout": "\\$948",
+      "layout": "\\$945",
       "reference": "RX_LAT_D0_EH",
       "pin": false
     },
     {
-      "layout": "\\$662",
+      "layout": "\\$661",
       "reference": "RX_LAT_D0_ES",
       "pin": false
     },
     {
-      "layout": "\\$949",
+      "layout": "\\$946",
       "reference": "RX_LAT_D0_ETH",
       "pin": false
     },
     {
-      "layout": "\\$607",
+      "layout": "\\$606",
       "reference": "RX_LAT_D0_ETS",
       "pin": false
     },
     {
-      "layout": "\\$1182",
+      "layout": "\\$1183",
       "reference": "RX_LAT_D0_VL",
       "pin": false
     },
     {
-      "layout": "\\$950",
+      "layout": "\\$947",
       "reference": "RX_LAT_D180_EH",
       "pin": false
     },
     {
-      "layout": "\\$663",
+      "layout": "\\$662",
       "reference": "RX_LAT_D180_ES",
       "pin": false
     },
     {
-      "layout": "\\$951",
+      "layout": "\\$948",
       "reference": "RX_LAT_D180_ETH",
       "pin": false
     },
     {
-      "layout": "\\$610",
+      "layout": "\\$609",
       "reference": "RX_LAT_D180_ETS",
       "pin": false
     },
     {
-      "layout": "\\$1183",
+      "layout": "\\$1184",
       "reference": "RX_LAT_D180_VL",
       "pin": false
     },
     {
-      "layout": "\\$954",
+      "layout": "\\$951",
       "reference": "RX_LAT_E270_EH",
       "pin": false
     },
     {
-      "layout": "\\$665",
+      "layout": "\\$664",
       "reference": "RX_LAT_E270_ES",
       "pin": false
     },
     {
-      "layout": "\\$955",
+      "layout": "\\$952",
       "reference": "RX_LAT_E270_ETH",
       "pin": false
     },
     {
-      "layout": "\\$616",
+      "layout": "\\$615",
       "reference": "RX_LAT_E270_ETS",
       "pin": false
     },
     {
-      "layout": "\\$1185",
+      "layout": "\\$1186",
       "reference": "RX_LAT_E270_VL",
       "pin": false
     },
     {
-      "layout": "\\$952",
+      "layout": "\\$949",
       "reference": "RX_LAT_E90_EH",
       "pin": false
     },
     {
-      "layout": "\\$664",
+      "layout": "\\$663",
       "reference": "RX_LAT_E90_ES",
       "pin": false
     },
     {
-      "layout": "\\$953",
+      "layout": "\\$950",
       "reference": "RX_LAT_E90_ETH",
       "pin": false
     },
     {
-      "layout": "\\$613",
+      "layout": "\\$612",
       "reference": "RX_LAT_E90_ETS",
       "pin": false
     },
     {
-      "layout": "\\$1184",
+      "layout": "\\$1185",
       "reference": "RX_LAT_E90_VL",
       "pin": false
     },
@@ -831,17 +831,17 @@
       "pin": false
     },
     {
-      "layout": "\\$619",
+      "layout": "\\$618",
       "reference": "RX_LVL_D0_X",
       "pin": false
     },
     {
-      "layout": "\\$620",
+      "layout": "\\$619",
       "reference": "RX_LVL_D0_Y",
       "pin": false
     },
     {
-      "layout": "\\$608",
+      "layout": "\\$607",
       "reference": "RX_LVL_D0_Z",
       "pin": false
     },
@@ -851,17 +851,17 @@
       "pin": false
     },
     {
-      "layout": "\\$621",
+      "layout": "\\$620",
       "reference": "RX_LVL_D180_X",
       "pin": false
     },
     {
-      "layout": "\\$622",
+      "layout": "\\$621",
       "reference": "RX_LVL_D180_Y",
       "pin": false
     },
     {
-      "layout": "\\$611",
+      "layout": "\\$610",
       "reference": "RX_LVL_D180_Z",
       "pin": false
     },
@@ -871,17 +871,17 @@
       "pin": false
     },
     {
-      "layout": "\\$625",
+      "layout": "\\$624",
       "reference": "RX_LVL_E270_X",
       "pin": false
     },
     {
-      "layout": "\\$626",
+      "layout": "\\$625",
       "reference": "RX_LVL_E270_Y",
       "pin": false
     },
     {
-      "layout": "\\$617",
+      "layout": "\\$616",
       "reference": "RX_LVL_E270_Z",
       "pin": false
     },
@@ -891,17 +891,17 @@
       "pin": false
     },
     {
-      "layout": "\\$623",
+      "layout": "\\$622",
       "reference": "RX_LVL_E90_X",
       "pin": false
     },
     {
-      "layout": "\\$624",
+      "layout": "\\$623",
       "reference": "RX_LVL_E90_Y",
       "pin": false
     },
     {
-      "layout": "\\$614",
+      "layout": "\\$613",
       "reference": "RX_LVL_E90_Z",
       "pin": false
     },
@@ -916,42 +916,42 @@
       "pin": true
     },
     {
-      "layout": "\\$628",
+      "layout": "\\$627",
       "reference": "RX_QN_D0",
       "pin": false
     },
     {
-      "layout": "\\$629",
+      "layout": "\\$628",
       "reference": "RX_QN_D180",
       "pin": false
     },
     {
-      "layout": "\\$631",
+      "layout": "\\$630",
       "reference": "RX_QN_E270",
       "pin": false
     },
     {
-      "layout": "\\$630",
+      "layout": "\\$629",
       "reference": "RX_QN_E90",
       "pin": false
     },
     {
-      "layout": "\\$913",
+      "layout": "\\$912",
       "reference": "RX_QP_D0",
       "pin": false
     },
     {
-      "layout": "\\$914",
+      "layout": "\\$913",
       "reference": "RX_QP_D180",
       "pin": false
     },
     {
-      "layout": "\\$916",
+      "layout": "\\$915",
       "reference": "RX_QP_E270",
       "pin": false
     },
     {
-      "layout": "\\$915",
+      "layout": "\\$914",
       "reference": "RX_QP_E90",
       "pin": false
     },
@@ -961,7 +961,7 @@
       "pin": true
     },
     {
-      "layout": "\\$53",
+      "layout": "\\$52",
       "reference": "TX_BIAS_ER",
       "pin": false
     },
@@ -991,12 +991,12 @@
       "pin": true
     },
     {
-      "layout": "\\$222",
+      "layout": "\\$223",
       "reference": "TX_CN",
       "pin": false
     },
     {
-      "layout": "\\$223",
+      "layout": "\\$224",
       "reference": "TX_CP",
       "pin": false
     },
@@ -1066,12 +1066,12 @@
       "pin": false
     },
     {
-      "layout": "\\$397",
+      "layout": "\\$395",
       "reference": "TX_DRV_ETP0",
       "pin": false
     },
     {
-      "layout": "\\$484",
+      "layout": "\\$485",
       "reference": "TX_DRV_ETP1",
       "pin": false
     },
@@ -1096,42 +1096,42 @@
       "pin": true
     },
     {
-      "layout": "\\$15",
+      "layout": "\\$12",
       "reference": "TX_FFE_EN_ENB0",
       "pin": false
     },
     {
-      "layout": "\\$16",
+      "layout": "\\$13",
       "reference": "TX_FFE_EN_ENB1",
       "pin": false
     },
     {
-      "layout": "\\$17",
+      "layout": "\\$14",
       "reference": "TX_FFE_EN_ENB2",
       "pin": false
     },
     {
-      "layout": "\\$26",
+      "layout": "\\$25",
       "reference": "TX_LVL_D1",
       "pin": false
     },
     {
-      "layout": "\\$27",
+      "layout": "\\$26",
       "reference": "TX_LVL_O1",
       "pin": false
     },
     {
-      "layout": "\\$20",
+      "layout": "\\$18",
       "reference": "TX_LVL_S",
       "pin": false
     },
     {
-      "layout": "\\$25",
+      "layout": "\\$24",
       "reference": "TX_LVL_VBM",
       "pin": false
     },
     {
-      "layout": "\\$142",
+      "layout": "\\$143",
       "reference": "TX_MN",
       "pin": false
     },
@@ -1141,32 +1141,32 @@
       "pin": false
     },
     {
-      "layout": "\\$501",
+      "layout": "\\$503",
       "reference": "TX_MUX_MAIN_EA",
       "pin": false
     },
     {
-      "layout": "\\$414",
+      "layout": "\\$413",
       "reference": "TX_MUX_MAIN_EB",
       "pin": false
     },
     {
-      "layout": "\\$498",
+      "layout": "\\$500",
       "reference": "TX_MUX_MAIN_MIDA",
       "pin": false
     },
     {
-      "layout": "\\$409",
+      "layout": "\\$408",
       "reference": "TX_MUX_MAIN_MIDB",
       "pin": false
     },
     {
-      "layout": "\\$526",
+      "layout": "\\$490",
       "reference": "TX_MUX_MAIN_NCA",
       "pin": false
     },
     {
-      "layout": "\\$400",
+      "layout": "\\$425",
       "reference": "TX_MUX_MAIN_NCB",
       "pin": false
     },
@@ -1176,47 +1176,47 @@
       "pin": false
     },
     {
-      "layout": "\\$395",
+      "layout": "\\$398",
       "reference": "TX_MUX_MAIN_SB",
       "pin": false
     },
     {
-      "layout": "\\$500",
+      "layout": "\\$502",
       "reference": "TX_MUX_MAIN_SQA",
       "pin": false
     },
     {
-      "layout": "\\$413",
+      "layout": "\\$412",
       "reference": "TX_MUX_MAIN_SQB",
       "pin": false
     },
     {
-      "layout": "\\$18",
+      "layout": "\\$15",
       "reference": "TX_MUX_MAIN_VLM",
       "pin": false
     },
     {
-      "layout": "\\$504",
+      "layout": "\\$506",
       "reference": "TX_MUX_POST_EA",
       "pin": false
     },
     {
-      "layout": "\\$416",
+      "layout": "\\$415",
       "reference": "TX_MUX_POST_EB",
       "pin": false
     },
     {
-      "layout": "\\$499",
+      "layout": "\\$501",
       "reference": "TX_MUX_POST_MIDA",
       "pin": false
     },
     {
-      "layout": "\\$411",
+      "layout": "\\$410",
       "reference": "TX_MUX_POST_MIDB",
       "pin": false
     },
     {
-      "layout": "\\$527",
+      "layout": "\\$491",
       "reference": "TX_MUX_POST_NCA",
       "pin": false
     },
@@ -1231,22 +1231,22 @@
       "pin": false
     },
     {
-      "layout": "\\$396",
+      "layout": "\\$399",
       "reference": "TX_MUX_POST_SB",
       "pin": false
     },
     {
-      "layout": "\\$503",
+      "layout": "\\$505",
       "reference": "TX_MUX_POST_SQA",
       "pin": false
     },
     {
-      "layout": "\\$415",
+      "layout": "\\$414",
       "reference": "TX_MUX_POST_SQB",
       "pin": false
     },
     {
-      "layout": "\\$19",
+      "layout": "\\$16",
       "reference": "TX_MUX_POST_VLM",
       "pin": false
     },
@@ -1261,22 +1261,22 @@
       "pin": true
     },
     {
-      "layout": "\\$249",
+      "layout": "\\$54",
       "reference": "TX_PN",
       "pin": false
     },
     {
-      "layout": "\\$1",
+      "layout": "\\$55",
       "reference": "TX_PP",
       "pin": false
     },
     {
-      "layout": "\\$86",
+      "layout": "\\$87",
       "reference": "TX_PRE_MAIN_E",
       "pin": false
     },
     {
-      "layout": "\\$34",
+      "layout": "\\$33",
       "reference": "TX_PRE_MAIN_ET",
       "pin": false
     },
@@ -1286,12 +1286,12 @@
       "pin": false
     },
     {
-      "layout": "\\$87",
+      "layout": "\\$88",
       "reference": "TX_PRE_POST_E",
       "pin": false
     },
     {
-      "layout": "\\$35",
+      "layout": "\\$34",
       "reference": "TX_PRE_POST_ET",
       "pin": false
     },
@@ -1301,7 +1301,7 @@
       "pin": false
     },
     {
-      "layout": "\\$143",
+      "layout": "\\$144",
       "reference": "TX_QN",
       "pin": false
     },
@@ -1311,32 +1311,32 @@
       "pin": false
     },
     {
-      "layout": "\\$55",
+      "layout": "\\$56",
       "reference": "TX_RN",
       "pin": false
     },
     {
-      "layout": "\\$56",
+      "layout": "\\$57",
       "reference": "TX_RP",
       "pin": false
     },
     {
-      "layout": "\\$4",
+      "layout": "\\$1",
       "reference": "TX_VBN",
       "pin": false
     },
     {
-      "layout": "\\$2",
+      "layout": "\\$20",
       "reference": "TX_VBP0",
       "pin": false
     },
     {
-      "layout": "\\$23",
+      "layout": "\\$21",
       "reference": "TX_VBP1",
       "pin": false
     },
     {
-      "layout": "\\$3",
+      "layout": "\\$23",
       "reference": "TX_VBP2",
       "pin": false
     },

@@ -311,3 +311,7 @@ Per-corner figures are in `grade.json` under `comparison`.
 - Bondwire, package, pad-to-pad coupling and a channel with reflections or dispersion; a fitted sampler, offset or noise (no Monte Carlo record exists, DR-002).
 - Resistor corners on the CTLE, MOS corners anywhere in these decks, mismatch.
 - Post-layout parasitics: every deck is a schematic bench.
+
+## Erratum (2026-12-27, PR #486)
+
+This record describes CTLE SHA-256 `228843ad51aeb305b9ea23b73c5f1d0a6b0b8b21938d6f1dc560a61c69c39fda`. The [revised sizing and replay](../../../rx/records/20261227-021607-0f02c15-ctle/record.md) cover CTLE `9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a`, including the R9 impedance and return-loss grids, R10 and the combined CH-A response. The results above apply to the earlier circuit.

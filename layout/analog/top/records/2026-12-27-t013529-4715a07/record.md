@@ -26,3 +26,7 @@ It supersedes `2026-12-25-t101217-edb8d3a`, which stays unchanged.
 The negative controls of earlier records were not repeated on this GDS.
 Geometry and connectivity results only; nothing here is a measurement, and the
 spec is PROPOSED (#2).
+
+## Erratum (2026-12-27, PR #486)
+
+The live LVS request and manifest now bind the [revised routed top](../2026-12-27-t021727-0f02c15/record.md). The GDS hash and results above describe the prior 26 µm CTLE assembly.

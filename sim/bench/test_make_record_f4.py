@@ -182,9 +182,17 @@ def test_baseline_comparison_lists_the_corners_where_the_ctle_does_not_help():
         unmet = [c for c, r in grade["comparison"]["corners"].items() if r["ctle_helps"] is False]
         helped = [c for c, r in grade["comparison"]["corners"].items() if r["ctle_helps"] is True]
         assert len(unmet) + len(helped) == 27
-        if unmet:
-            assert "Corners where the criterion is **unmet**:" in text
-            assert "unmet at " + unmet[0] in text
+        assert unmet
+        assert "unmet at " + unmet[0] in text
+        # A nonzero-code winner can tie the best code-0 pair to the precision
+        # of choose(). Report the actual comparison value in that case too.
+        cid = unmet[0]
+        revised = grade["comparison"]["corners"][cid]["revised"]
+        revised.update(best=[0, 1], isi=0.4155001)
+        grade["combined"][cid]["isi_ffe_only"] = 0.4154998
+        lines = []
+        mr.comparison_section(lines.append, grade["comparison"], grade["combined"])
+        assert f"{cid} (pair 0 / 1, ISI 0.416 against 0.415 with CTLE 0)" in "\n".join(lines)
         assert "**CTLE lowers the residual ISI at %d of 27 compared corners.**" % len(helped) in text
 
 
@@ -578,7 +586,7 @@ def test_ctle_requires_the_complete_circuit():
     env = ct["environment"]
     deck, circuit = env["netlist_closure"]
     source = (mr.repo / circuit["path"]).read_bytes()
-    modified = source.replace(b"vcm 40 m=1", b"vcm 4 m=1")
+    modified = source.replace(b"Rca hpp vcm ", b"Rca hpp vss ", 1)
     assert modified != source
     other = dict(circuit, sha256=hashlib.sha256(modified).hexdigest())
     with tempfile.TemporaryDirectory() as tmp:

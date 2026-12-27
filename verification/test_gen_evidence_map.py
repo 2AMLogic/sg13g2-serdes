@@ -28,7 +28,7 @@ FFE0_WCS = TX + "tx_sizing_ffe0_wcs.report.json"
 FFE1_TYP = TX + "tx_sizing_ffe1_typ.report.json"
 MUX = TX + "tx_mos_mux2to1_cml.report.json"
 TX_LVL = "sim/tx/records/20261123-035024-5214c04-mos/tx_mos_tx_lvl_cml2cmos.report.json"
-PAD_AC = RX + "20261211-053744-d08c0c7-r9-extracted-pad/pad_ac.report.json"
+PAD_AC = RX + "20261227-021607-0f02c15-ctle/pad_ac.report.json"
 FFE0_TYP_PIN = "97ad089b4d23f0e08e1baea49857785569fa5e6bbbaf89812c3b827df36d0961"
 ON_FFE0_TYP = {"tx-r4-steady-ffe0-typ", "tx-r7-rise-ffe0-typ", "tx-r16-idd-ffe0-typ"}
 
@@ -42,6 +42,9 @@ def scratch_inputs():
     for rel in list(inputs[3:]):
         deck = json.loads((REPO / rel).read_text(encoding="utf-8"))["netlist"]["path"]
         inputs.append(gm.request_path(deck))
+        if deck in gm.CTLE_DECKS:
+            inputs.append(deck)
+    inputs.append(gm.CTLE)
     return inputs
 
 
@@ -137,10 +140,24 @@ def test_tx_positive_control_is_partial_r4_sizing_evidence():
 def test_rx_positive_control_is_partial_r9_component_evidence():
     e = trace(build_with(), "rx-r9-zdiff-5g-typ")
     assert (e["input"], e["coverage"], e["row"], e["gate"]) == ("ok", "partial", "R9", None)
-    assert e["metric"] == "pad_idiff_5g_a = 0.0103639 A"
-    assert abs(e["value"] - 96.489) < 1e-3 and e["result"] == "96.4888 Ω"
-    assert (e["corner"], e["revision"], e["lane_rate"]) == ("hbt_typ/1.200V/27C", "d08c0c7", "unknown")
+    assert e["metric"] == "pad_idiff_5g_a = 0.0106157 A"
+    assert abs(e["value"] - 94.200) < 1e-3 and e["result"] == "94.2001 Ω"
+    assert (e["corner"], e["revision"], e["lane_rate"]) == ("hbt_typ/1.200V/27C", "0f02c15", "unknown")
     assert e["termination"] == "100 Ω differential (2 x 50 Ω ideal to vcm)"
+
+
+def test_pad_report_must_describe_the_current_ctle():
+    expect_exit(lambda root: (root / gm.CTLE).write_text("resized CTLE"),
+                "rx-padac-0f02c15", "does not match the current " + gm.CTLE)
+
+    def remove_closure(root):
+        path = root / PAD_AC
+        report = json.loads(path.read_bytes())
+        del report["environment"]["netlist_closure"]
+        path.write_text(json.dumps(report))
+        edit(lambda dec: source(dec, "rx-padac-0f02c15").update(
+            sha256=hashlib.sha256(path.read_bytes()).hexdigest()))(root)
+    expect_exit(remove_closure, "rx-padac-0f02c15", "missing netlist closure")
 
 
 def test_failed_and_missing_measurements_are_kept():
@@ -213,7 +230,7 @@ def test_a_file_that_is_not_a_corner_report_is_incompatible():
     def clobber(root):
         (root / PAD_AC).write_text("{}\n", encoding="utf-8")
         digest = hashlib.sha256(b"{}\n").hexdigest()
-        edit(lambda dec: source(dec, "rx-padac-d08c0c7").__setitem__("sha256", digest))(root)
+        edit(lambda dec: source(dec, "rx-padac-0f02c15").__setitem__("sha256", digest))(root)
     res = build_with(clobber)
     assert len(res["problems"]) == 2
     assert all("is not a klt sim corner report" in p for p in res["problems"])
@@ -238,14 +255,14 @@ def test_an_unknown_lane_rate_is_not_comparable_with_a_known_one():
 
 
 def test_an_ac_probe_cannot_declare_a_lane_rate():
-    expect_exit(edit(lambda dec: source(dec, "rx-padac-d08c0c7").__setitem__("lane_rate", "5 Gb/s")),
-                "source rx-padac-d08c0c7: an AC probe (sim/rx/pad_ac.request.json) does not "
+    expect_exit(edit(lambda dec: source(dec, "rx-padac-0f02c15").__setitem__("lane_rate", "5 Gb/s")),
+                "source rx-padac-0f02c15: an AC probe (sim/rx/pad_ac.request.json) does not "
                 "establish a lane rate", "'unknown', not '5 Gb/s'")
 
 
 def test_a_dc_analysis_has_no_lane_rate():
-    expect_exit(edit(lambda dec: source(dec, "rx-ctleop-14d2158").__setitem__("lane_rate", "unknown")),
-                "source rx-ctleop-14d2158: a DC analysis (sim/rx/ctle_op.request.json) has no "
+    expect_exit(edit(lambda dec: source(dec, "rx-ctleop-0f02c15").__setitem__("lane_rate", "unknown")),
+                "source rx-ctleop-0f02c15: a DC analysis (sim/rx/ctle_op.request.json) has no "
                 "lane rate", "'n/a', not 'unknown'")
 
 
@@ -258,7 +275,7 @@ def test_lane_rate_check_requires_a_readable_request_with_a_supported_analysis()
                 path.unlink()
             else:
                 path.write_text(payload, encoding="utf-8")
-        expect_exit(change, "source rx-padac-d08c0c7", request)
+        expect_exit(change, "source rx-padac-0f02c15", request)
 
 
 def test_lane_rate_check_requires_a_repo_netlist():
@@ -268,8 +285,8 @@ def test_lane_rate_check_requires_a_repo_netlist():
         report["netlist"]["scope"] = "external"
         path.write_text(json.dumps(report), encoding="utf-8")
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        edit(lambda dec: source(dec, "rx-padac-d08c0c7").__setitem__("sha256", digest))(root)
-    expect_exit(change, "source rx-padac-d08c0c7", "netlist")
+        edit(lambda dec: source(dec, "rx-padac-0f02c15").__setitem__("sha256", digest))(root)
+    expect_exit(change, "source rx-padac-0f02c15", "netlist")
 
 
 def test_a_valued_trace_cannot_be_classed_missing():
@@ -302,7 +319,7 @@ def test_every_proposed_row_and_gate_is_listed_and_an_untraced_one_is_missing():
 def test_only_comparable_traces_get_a_result_range():
     text = gm.render(build_with())
     assert "| 194.138 to 402.155 mVppd |" in text
-    assert "| 96.4888 to 99.8941 Ω |" in text
+    assert "| 94.2001 to 99.973 Ω |" in text
     assert ("(`tx-mux-edge`) | tx-mux-rise-ss-wcs | 10 Gb/s | n/a (predriver input and 20 fF) "
             "| none recorded |") in text
 

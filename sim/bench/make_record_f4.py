@@ -892,34 +892,36 @@ def pair_text(best):
     return "n/a" if best is None else "%d / %d" % tuple(best)
 
 
-def comparison_section(w, cmp):
+def comparison_section(w, cmp, combined, ctle_sha=None):
     b = cmp["baseline"]
     corners = cmp["corners"]
     w("## Revised CTLE against the earlier circuit (issue #475)")
     w("")
-    w("Today's figures come from the composed record `%s` (`grade.json` sha256 `%s`) and the CTLE report it names, "
-      "`%s` (sha256 `%s`): the CTLE it graded is `design/rx/netlists/ctle.spice` before issue #475 (Rt1 220 ohm, "
-      "Rca 2 kohm, 10 um AC-coupling MIM, RU 440 ohm). This record's CTLE moves the boost zero to about 4 GHz "
-      "(Rca 40 ohm, 26 um MIM, RU 510 ohm) and gives the flat pair more of the tail current (Rt1 130 ohm). "
-      "Gains are the simulated differential gain of the dense AC bench at 0.1 GHz and 5 GHz for codes 0 and 7; the main "
-      "cursor and ISI are those of the least-ISI pair. Simulated, never measured." %
-      (b["record"], b["grade_sha256"], b["ctle_report"], b["ctle_report_sha256"]))
+    intro = ("Today's figures come from the composed record `%s` (`grade.json` sha256 `%s`) and the CTLE report it names, "
+             "`%s` (sha256 `%s`)" % (b["record"], b["grade_sha256"], b["ctle_report"], b["ctle_report_sha256"]))
+    # Preserve the published description only for the two circuits it actually compared.
+    if (ctle_sha == "228843ad51aeb305b9ea23b73c5f1d0a6b0b8b21938d6f1dc560a61c69c39fda"
+            and b["record"] == "20261226-122000-43fbdc0-f4-ffe-ctle-composed"):
+        intro += (": the CTLE it graded is `design/rx/netlists/ctle.spice` before issue #475 (Rt1 220 ohm, "
+                  "Rca 2 kohm, 10 um AC-coupling MIM, RU 440 ohm). This record's CTLE moves the boost zero to about 4 GHz "
+                  "(Rca 40 ohm, 26 um MIM, RU 510 ohm) and gives the flat pair more of the tail current (Rt1 130 ohm)")
+    w(intro + ". Gains are the simulated differential gain of the dense AC bench at 0.1 GHz and 5 GHz for codes 0 and 7; "
+      "the main cursor and ISI are those of the least-ISI pair. Simulated, never measured.")
     w("")
     w("Rule of issue #475: at every corner the least-ISI pair uses a nonzero CTLE code and its ISI is below the "
       "best CTLE-code-0 pair. Not a spec row; nothing here is graded.")
     w("")
-    helps = [ctle_helps_text(c) for c in corners.values()]
+    helps = [c["ctle_helps"] for c in corners.values()]
     met = sum(1 for x in helps if x is True)
-    unmet = [c for c in corners if ctle_helps_text(corners[c]) is False]
-    uncomposed = [c for c in corners if ctle_helps_text(corners[c]) is None]
+    unmet = [c for c in corners if corners[c]["ctle_helps"] is False]
+    uncomposed = [c for c in corners if corners[c]["ctle_helps"] is None]
     w("**CTLE lowers the residual ISI at %d of %d compared corners.**" % (met, len(corners)))
     w("")
     if unmet:
         w("Corners where the criterion is **unmet**: %s." % "; ".join(
             "%s (pair %s, ISI %s against %s with CTLE 0)" % (
                 c, pair_text(corners[c]["revised"]["best"]), fmt(corners[c]["revised"]["isi"], "{:.3f}"),
-                fmt(corners[c]["revised"]["isi"] if corners[c]["revised"]["best"] and corners[c]["revised"]["best"][1] == 0
-                    else None, "{:.3f}"))
+                fmt(combined[c]["isi_ffe_only"], "{:.3f}"))
             for c in unmet))
         w("")
     if uncomposed:
@@ -943,14 +945,10 @@ def comparison_section(w, cmp):
             " / ".join(fmt(None if x["cursor_v"] is None else x["cursor_v"] * 1e3, "{:.1f}") for x in (t, r)),
             " / ".join(fmt(x["isi"], "{:.3f}") for x in (t, r)),
             " / ".join(pair_text(x["best"]) for x in (t, r)),
-            {True: "yes", False: "no", None: "n/a"}[ctle_helps_text(row)]))
+            {True: "yes", False: "no", None: "n/a"}[row["ctle_helps"]]))
     w("")
     w("Per-corner figures are in `grade.json` under `comparison`.")
     w("")
-
-
-def ctle_helps_text(row):
-    return row["ctle_helps"]
 
 
 def absent_requests(w, out, requests, late, sources):
@@ -1133,7 +1131,9 @@ def render(out, grade, reps, missing, requests):
 
     cmp = grade.get("comparison")
     if cmp:
-        comparison_section(w, cmp)
+        closure = reps.get(MEMBERS[3], {}).get("environment", {}).get("netlist_closure", [])
+        ctle_sha = closure[1]["sha256"] if len(closure) == 2 else None  # verified root deck, then CTLE include
+        comparison_section(w, cmp, comb, ctle_sha)
 
     w("## Limits missed")
     w("")

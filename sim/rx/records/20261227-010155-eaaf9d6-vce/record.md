@@ -174,3 +174,7 @@ Limits: collector <= 1.32 V, Vce <= 1.4 V (open-base BVCEO), reverse Vbe <= 1.0 
 - **Commands as actually run** differ from the generated lines above: requests ran in parallel, each with its own `-o` scratch directory. `ctle_ac` and `pad_ac` used `--wait-for-capacity 600`. The first `latch_regen` attempt (600 s) was refused (`latch_regen.first-attempt.stderr.txt`); the report is from a second attempt (420 s). klt client: repo-local `.venv`, 0.10.0.
 - **Margin to watch:** the smallest combined-response ISI margin of the CTLE-code rule is 0.005 at `hbt_wcs/1.320V/-40C` (`sim/bench/records/20261226-221150-5f06a9b-f4-ffe-ctle/`); mismatch and parasitics are not simulated.
 - **What the ideal source hides:** the 26 um coupling MIM raises CTLE input capacitance (series C about 90 fF, was 60 fF). With the boost zero near 4 GHz, its loading at 5 GHz across the core-to-pad seam is not covered by these benches.
+
+## Erratum (2026-12-27, PR #486)
+
+This record describes CTLE SHA-256 `228843ad51aeb305b9ea23b73c5f1d0a6b0b8b21938d6f1dc560a61c69c39fda`. The [revised sizing and replay](../20261227-021607-0f02c15-ctle/record.md) cover CTLE `9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a`, including the R9 impedance and return-loss grids, R10 and the combined CH-A response. The results above apply to the earlier circuit.

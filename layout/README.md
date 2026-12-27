@@ -57,7 +57,7 @@
   equal to name order, the TX convention; `rx_core.gds` holds all four cells;
   per-cell GDS and compose requests/reports alongside). `lvl_cml2cmos`
   composes from an explicit per-net route plan (issue #199, see "Per-cell
-  analog route plans" below) and is DRC clean + LVS match per record. The newest RX record, `analog/rx/records/2026-12-27-t013419-4715a07/`,
+  analog route plans" below) and is DRC clean + LVS match per record. The newest RX record, `analog/rx/records/2026-12-27-t021607-0f02c15/`,
   regenerates the cells at the 0.10.0 pin so that evidence passes `klt lvs --check`.
   The three HBT cells (`ctle`, `latch_cml`, and `clk_buf_quad`) also use
   explicit route plans. Each plan is checked against the SPICE terminals and
@@ -371,14 +371,14 @@ Since #425 the pin is klayout-tools 0.10.0, whose curated deck is a third revisi
 | Partition | Report | status | violations |
 |---|---|---|---|
 | digital | `layout/digital/records/2026-12-25-t233012-b990901/drc.json` (0.10.0 deck) | `clean` | 0 |
-| analog | [2026-12-27-t013529-4715a07/drc.json](analog/top/records/2026-12-27-t013529-4715a07/drc.json) (0.10.0 deck) | `clean` | 0 |
+| analog | [2026-12-27-t021727-0f02c15/drc.json](analog/top/records/2026-12-27-t021727-0f02c15/drc.json) (0.10.0 deck) | `clean` | 0 |
 | analog (superseded, placed-only top) | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
 
 The table is partition-level only (the digital and analog-top GDS): per-cell reports sit in their own records, e.g. the `pad_esd` and `rx_term_pad` DRC reports in `layout/analog/pads/records/2026-11-12-fc8a7fa/`, summarised in the `analog/pads/` entry above.
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog.** The manifest pins `3.analog` to the routed assembly [`2026-12-27-t013529-4715a07`](analog/top/records/2026-12-27-t013529-4715a07/record.md) (#475; markers cleared in #456): `clean`, 0 markers, no waiver, under the pinned deck. The record names the cause of each of the 21 markers the superseded `2026-12-11-t120604-6820176` top carried under this deck, and its negative controls. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
+**Analog.** The manifest pins `3.analog` to the routed assembly [`2026-12-27-t021727-0f02c15`](analog/top/records/2026-12-27-t021727-0f02c15/record.md) (#475; markers cleared in #456): `clean`, 0 markers, no waiver, under the pinned deck. The record names the cause of each of the 21 markers the superseded `2026-12-11-t120604-6820176` top carried under this deck, and its negative controls. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).

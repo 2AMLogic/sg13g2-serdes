@@ -460,3 +460,7 @@ Strict foundry LVS at klt 0.10.9: `match`, 259/259 devices, 177/177 nets,
 37/37 pins (`manifests/evidence/item4.analog.json`). The removed-device control
 was not repeated on this GDS.
 [Assembly record](../records/2026-12-27-t013529-4715a07/record.md)
+
+## Erratum (2026-12-27, issue #475, PR #486)
+
+The [revised assembly](../records/2026-12-27-t021727-0f02c15/record.md) supersedes the 26 µm CTLE layout. The [strict LVS request](top.request.json) now compares its GDS to the reference generated at `0f02c15`. The [foundry-runset report](../../../../manifests/evidence/item4.analog.json) returns `match`.
