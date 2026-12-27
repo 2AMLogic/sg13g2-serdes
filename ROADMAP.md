@@ -107,9 +107,14 @@ checked instead of trusted.
 ## Next
 
 - **Make the mux switch at the 0.4 Vpp bound** at slow, 1.08 V, -40 C (#336).
-  The operator kept the bound (DR-015). Run the two archived 45-corner sweeps
-  and compare the 6 µm candidate with the 8 µm control before deciding
-  whether to adopt it.
+  The operator kept the bound (DR-015). The two archived 45-corner sweeps
+  ran: the 6 µm second-inverter NMOS passes the ±33 mV cycle screen at every
+  corner with no collector, reverse-Vbe or Vce limit exceeded, for up to
+  1.43 mW more loaded-bench power; the 8 µm production cell fails two
+  `ss_wcs` 1.08 V corners
+  ([record](sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)).
+  Next: adopt the cell (schematic, netlists, TX layout, DRC, LVS, errata),
+  then bring DR-015's "not switched" note to ratification.
 - **Implement the B1 stages** once PR #346 lands: the CML divider chain and
   serializer/deserializer stages S1 to S3, the TX word-data converter, and the
   RX rework to convert at the word boundary
@@ -147,7 +152,7 @@ checked instead of trusted.
 | Operator | Post or authorize the correction to **0.400 Vpp per loaded 5 GHz clock input** on VCO #319, PLL #312 and LC PLL #206. Link the replies on #315. The EE review still requests changes on the nominal-resistor R3 violation, minimum loaded-pin slew, and how increasing mux swing reduces R3 headroom. | PR #315 ([operator handoff](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7497956734), [EE review](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7513036793)), then #320 |
 | Operator | Manual acceptance check on a provisioned host | #180 |
 | Fleet worker with `batch-runner-submit` | Run the corrected R4 sweep on the existing, blocked PR | #286, PR #288 |
-| Fleet worker with `batch-runner-submit` | Run the mux control and candidate across 45 corners each | #336 |
+| Operator | Remove the "not switched" note from DR-015 by ratified PR once the 6 µm mux cell is adopted and its layout evidence exists; the 45-corner comparison supports it | #336 |
 | 45-corner fleet verification | Adopt or drop the HBT RX converter candidate | #374, PR #372, #251 |
 | Next item-9 re-attestation | Migrate the six-deck TX corner workaround | #263 |
 | PR #247 | `rppd` bench corrections | #301, #302, #345 |
