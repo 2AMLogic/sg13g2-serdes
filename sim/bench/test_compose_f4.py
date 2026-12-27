@@ -93,6 +93,47 @@ def test_composition_equals_the_single_record_grade():
             raise AssertionError("a CTLE record without the CTLE report must be refused")
 
 
+def test_composed_record_sets_the_earlier_ctle_beside_the_revised_one():
+    reps = fleet_reports()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        earlier_dir = root / "20200101-000000-a-f4-ffe-ctle"
+        earlier = record(earlier_dir, dict(reps, **{t.CTLE: t.ctle_report(8.0)}))
+        tx_dir, ctle_dir = root / "20200101-000001-b-f4-ffe-ctle", root / "20200101-000002-c-f4-ffe-ctle"
+        record(tx_dir, {m: reps[m] for m in t.TX})
+        record(ctle_dir, {t.CTLE: reps[t.CTLE]})
+        out = root / "20200101-000003-d-f4-ffe-ctle-composed"
+        composed, text = cf.main(tx_dir, ctle_dir, out, earlier_dir)
+        cmp = composed["comparison"]
+        assert cmp["baseline"]["record"] == earlier["record"] and len(cmp["corners"]) == 27
+        row = cmp["corners"]["hbt_wcs/1.320V/125C"]
+        assert row["today"]["c7_g5g_db"] == 8.0 and row["revised"]["c7_g5g_db"] == 10.5
+        assert row["today"]["cursor_v"] == earlier["combined"]["hbt_wcs/1.320V/125C"]["cursor_v"]
+        assert "## Revised CTLE against the earlier circuit (issue #475)" in text
+        # The baseline is read back from a published grade.json, so a record rendered against it
+        # re-renders identically when it is a compose source.
+        assert cf.published_baseline(out)["record"] == earlier["record"]
+        whole_dir = root / "20200101-000004-e-f4-ffe-ctle"
+        whole_dir.mkdir()
+        t.write_requests(whole_dir)
+        (whole_dir / "batch-set.json").write_text(json.dumps(t.envelope(reps)))
+        for name, rep in reps.items():
+            (whole_dir / (name + ".report.json")).write_text(json.dumps(rep))
+        whole, text = mr.main(whole_dir, earlier_dir)
+        assert whole["comparison"] == composed["comparison"]
+        assert cf.published_baseline(whole_dir)["record"] == earlier["record"]
+        selected, _ = cf.load(whole_dir, mr.MEMBERS)
+        assert set(selected) == set(mr.MEMBERS)
+        (whole_dir / "grade.json").write_text(json.dumps(whole | {"comparison": None}))
+        (whole_dir / "record.md").write_text(text)
+        try:
+            cf.load(whole_dir, mr.MEMBERS)
+        except ValueError as exc:
+            assert "disagrees with the current inputs" in str(exc)
+        else:
+            raise AssertionError("a record whose comparison was dropped must not re-render cleanly")
+
+
 def test_model_provenance_before_composition():
     reps = fleet_reports()
     with tempfile.TemporaryDirectory() as tmp:

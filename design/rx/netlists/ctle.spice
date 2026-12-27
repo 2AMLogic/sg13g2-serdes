@@ -15,14 +15,14 @@
 *.iopin outn
 XQ1 outn inp e1 vss npn13G2 Nx=2
 XQ2 outp inn e2 vss npn13G2 Nx=2
-Rt1a e1 vss 220 m=1
-Rt1b e2 vss 220 m=1
+Rt1a e1 vss 300 m=1
+Rt1b e2 vss 300 m=1
 RLa vdd outn 60 m=1
 RLb vdd outp 60 m=1
-XCca inp hpp cap_cmim w=10u l=10u m=1
-XCcb inn hpn cap_cmim w=10u l=10u m=1
-Rca hpp vcm 2000 m=1
-Rcb hpn vcm 2000 m=1
+XCca inp hpp cap_cmim w=8u l=8u m=1
+XCcb inn hpn cap_cmim w=8u l=8u m=1
+Rca hpp vcm 450 m=1
+Rcb hpn vcm 450 m=1
 XQfa outn hpp efa vss npn13G2 Nx=7
 XQfb outp hpn efb vss npn13G2 Nx=7
 Rfa efa vss 62.86 m=1

@@ -134,14 +134,14 @@ Rsn padn inn vss rsil l=3.295u w=8.0u b=0 m=1
 .subckt ctle inp inn vcm vdd vss c0 c0b c1 c1b c2 c2b outp outn
 QQ1 outn inp e1 vss npn13G2 we=0.07u le=0.90u m=2
 QQ2 outp inn e2 vss npn13G2 we=0.07u le=0.90u m=2
-Rt1a e1 vss vss rppd l=0.585u w=1.0u b=0 m=1
-Rt1b e2 vss vss rppd l=0.585u w=1.0u b=0 m=1
+Rt1a e1 vss vss rppd l=0.895u w=1.0u b=0 m=1
+Rt1b e2 vss vss rppd l=0.895u w=1.0u b=0 m=1
 RLa vdd outn vss rsil l=3.12u w=0.5u b=0 m=1
 RLb vdd outp vss rsil l=3.12u w=0.5u b=0 m=1
-CCca inp hpp cap_cmim w=10u l=10u m=1
-CCcb inn hpn cap_cmim w=10u l=10u m=1
-Rca hpp vcm vss rppd l=7.51u w=1.0u b=0 m=1
-Rcb hpn vcm vss rppd l=7.51u w=1.0u b=0 m=1
+CCca inp hpp cap_cmim w=8u l=8u m=1
+CCcb inn hpn cap_cmim w=8u l=8u m=1
+Rca hpp vcm vss rppd l=1.48u w=1.0u b=0 m=1
+Rcb hpn vcm vss rppd l=1.48u w=1.0u b=0 m=1
 QQfa outn hpp efa vss npn13G2 we=0.07u le=0.90u m=7
 QQfb outp hpn efb vss npn13G2 we=0.07u le=0.90u m=7
 Rfa efa vss vss rsil l=3.33u w=0.5u b=0 m=1

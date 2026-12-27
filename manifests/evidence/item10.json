@@ -213,7 +213,7 @@
         "role": "hygiene",
         "path": "sim/bench/compose_f4.py",
         "passed": true,
-        "content_hash": "sha256:4a70e32817c416aba895d0bf3b993371a56de8605d636dab9a2ab627c4fa1881"
+        "content_hash": "sha256:c958287afbc49a08485c05e1633cea3c156829eaddc1650ffa44b9cb62be4d8d"
       },
       {
         "check": "present",
@@ -234,7 +234,7 @@
         "role": "hygiene",
         "path": "sim/bench/make_record_f4.py",
         "passed": true,
-        "content_hash": "sha256:a9d246af5e935dc43b42f928cc2e6fdbc5cfc546a2103b09b4681aba6ae97c04"
+        "content_hash": "sha256:85f7b3f5197178c3d9f0eabf19fe5a1b31ea7a9d54fca32f7343cb888fe8562a"
       },
       {
         "check": "present",
@@ -248,7 +248,7 @@
         "role": "hygiene",
         "path": "sim/bench/test_compose_f4.py",
         "passed": true,
-        "content_hash": "sha256:ae2c20d36a928b640238a62fe54498768a50154bc9e1bbbfff7ed2648ac0f0a6"
+        "content_hash": "sha256:a9aace1b1ccef6c46cf12b41cc70941eb23c4053a8ea8a94b6ace042e4e638cb"
       },
       {
         "check": "present",
@@ -262,14 +262,14 @@
         "role": "hygiene",
         "path": "sim/bench/test_link_bench.py",
         "passed": true,
-        "content_hash": "sha256:5b70e1ec8b87f39a7b4939607bb04146e941cbce4d711cc8b177a29e4cf2db2d"
+        "content_hash": "sha256:5c12cf46d63ac9771aeb72e4c51d0d156291b4775e82d98bb356dce8142255e2"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/bench/test_make_record_f4.py",
         "passed": true,
-        "content_hash": "sha256:cc42f28567ae5c11c9de4d6fd540d4a787324f1f0a771ff6a55e38135d37a3c9"
+        "content_hash": "sha256:b587a52e7b540ef6f322c2bb81ac8f9020110f46ce36406b4d4c25d9730995dc"
       },
       {
         "check": "present",
@@ -297,7 +297,7 @@
         "role": "hygiene",
         "path": "sim/rx/tools/test_make_record_offset.py",
         "passed": true,
-        "content_hash": "sha256:7dc3f54e246a0f43a90693398bb0cb69b41f277485f60df791eace2aeda3133d"
+        "content_hash": "sha256:33eddbd1f4e1ea83261440a3cb02fe1f274411cd53419b047279228e1090c2b2"
       },
       {
         "check": "present",

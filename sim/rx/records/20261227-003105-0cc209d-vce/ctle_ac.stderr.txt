@@ -1,0 +1,2 @@
+klt: batch job klt-sim-c64ef543f92c submitting to s3://<bucket>/jobs/klt-sim-c64ef543f92c
+klt sim: batch job klt-sim-c64ef543f92c: submitted

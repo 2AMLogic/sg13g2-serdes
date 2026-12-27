@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 4,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "f4_ffe_pulse_typ.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-202f54dfa848",
+      "job_ids": [
+        "klt-sim-202f54dfa848"
+      ],
+      "report": "members/f4_ffe_pulse_typ/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-202f54dfa848",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "f4_ffe_pulse_bcs.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-bd64ba2da6cb",
+      "job_ids": [
+        "klt-sim-bd64ba2da6cb"
+      ],
+      "report": "members/f4_ffe_pulse_bcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-bd64ba2da6cb",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "f4_ffe_pulse_wcs.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-5190d4ddc1b3",
+      "job_ids": [
+        "klt-sim-5190d4ddc1b3"
+      ],
+      "report": "members/f4_ffe_pulse_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-5190d4ddc1b3",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "f4_ctle_ac_dense.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-cf0b42b17420",
+      "job_ids": [
+        "klt-sim-cf0b42b17420"
+      ],
+      "report": "members/f4_ctle_ac_dense/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-cf0b42b17420",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

@@ -41,13 +41,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:40a6e71c84a6bc28b803b1022e215d302169b5a61911fb346744df7f3fa5b77e",
+        "content_hash": "sha256:edbb0dc7e82628ab8d6acb513be23cee7a86b28ce4d97b2c44a9da637338caf3",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:40a6e71c84a6bc28b803b1022e215d302169b5a61911fb346744df7f3fa5b77e",
+          "content_hash": "sha256:edbb0dc7e82628ab8d6acb513be23cee7a86b28ce4d97b2c44a9da637338caf3",
           "input_verified": true,
           "members": [
             {
@@ -79,7 +79,7 @@
                 "path": "design/rx/ctle.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:41dde6f3d85550e67562216c0827a2a0740ae27aa2064d5384a71ac9870a96ff",
+              "content_hash": "sha256:e51c912040ce376b86ce92d4b2a8d58e7a46b50c5c7a1e7587da20e7c83ed54a",
               "status": "verified"
             },
             {
@@ -135,7 +135,7 @@
                 "path": "design/rx/netlists/ctle.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:38acd49237c792f3a1df857546548cca05d4ff487048d9a4c2515dd5fa4dcaa8",
+              "content_hash": "sha256:9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a",
               "status": "verified"
             },
             {
@@ -167,7 +167,7 @@
                 "path": "design/rx/netlists/rx_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:c686ce0101c0d16f32a89ee817bc6b14f907e99e8374261db78a745ddf01d60d",
+              "content_hash": "sha256:d27c11498382c7cfbc8b11dfebe5e4763075a16279b535110a9926994f1e0383",
               "status": "verified"
             },
             {
@@ -207,7 +207,7 @@
                 "path": "design/rx/tools/gen_schematics.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:b6bc2b9360ca05f6f1f8bdfc1101cd7536e62bc3ecd39eda72b2bd97b0fed102",
+              "content_hash": "sha256:8ae946b90faaca2d7fd0563679d33d7e7ff1a1505e6cf14c1ac5f2ca13a2338f",
               "status": "verified"
             },
             {
@@ -543,13 +543,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:40a6e71c84a6bc28b803b1022e215d302169b5a61911fb346744df7f3fa5b77e",
+        "content_hash": "sha256:edbb0dc7e82628ab8d6acb513be23cee7a86b28ce4d97b2c44a9da637338caf3",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:40a6e71c84a6bc28b803b1022e215d302169b5a61911fb346744df7f3fa5b77e",
+          "content_hash": "sha256:edbb0dc7e82628ab8d6acb513be23cee7a86b28ce4d97b2c44a9da637338caf3",
           "input_verified": true,
           "members": [
             {
@@ -581,7 +581,7 @@
                 "path": "design/rx/ctle.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:41dde6f3d85550e67562216c0827a2a0740ae27aa2064d5384a71ac9870a96ff",
+              "content_hash": "sha256:e51c912040ce376b86ce92d4b2a8d58e7a46b50c5c7a1e7587da20e7c83ed54a",
               "status": "verified"
             },
             {
@@ -637,7 +637,7 @@
                 "path": "design/rx/netlists/ctle.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:38acd49237c792f3a1df857546548cca05d4ff487048d9a4c2515dd5fa4dcaa8",
+              "content_hash": "sha256:9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a",
               "status": "verified"
             },
             {
@@ -669,7 +669,7 @@
                 "path": "design/rx/netlists/rx_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:c686ce0101c0d16f32a89ee817bc6b14f907e99e8374261db78a745ddf01d60d",
+              "content_hash": "sha256:d27c11498382c7cfbc8b11dfebe5e4763075a16279b535110a9926994f1e0383",
               "status": "verified"
             },
             {
@@ -709,7 +709,7 @@
                 "path": "design/rx/tools/gen_schematics.py",
                 "scope": "repo"
               },
-              "content_hash": "sha256:b6bc2b9360ca05f6f1f8bdfc1101cd7536e62bc3ecd39eda72b2bd97b0fed102",
+              "content_hash": "sha256:8ae946b90faaca2d7fd0563679d33d7e7ff1a1505e6cf14c1ac5f2ca13a2338f",
               "status": "verified"
             },
             {
@@ -1045,19 +1045,19 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
+        "content_hash": "sha256:71cc646c395ca2d2450db8e17bfa09d423d3bf77684374ebc2ff99e252762f4f",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 2,
           "path": {
-            "path": "layout/analog/top/records/2026-12-25-t101217-edb8d3a/serdes_analog_top.gds",
+            "path": "layout/analog/top/records/2026-12-27-t021727-0f02c15/serdes_analog_top.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
+          "content_hash": "sha256:71cc646c395ca2d2450db8e17bfa09d423d3bf77684374ebc2ff99e252762f4f",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-          "source": "layout/analog/top/records/2026-12-25-t101217-edb8d3a/serdes_analog_top.gds",
+          "source": "layout/analog/top/records/2026-12-27-t021727-0f02c15/serdes_analog_top.gds",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": null,
@@ -1117,11 +1117,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/analog/top/records/2026-12-25-t101217-edb8d3a/drc.json",
+        "file": "layout/analog/top/records/2026-12-27-t021727-0f02c15/drc.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
+        "content_hash": "sha256:71cc646c395ca2d2450db8e17bfa09d423d3bf77684374ebc2ff99e252762f4f",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -1275,7 +1275,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
+        "content_hash": "sha256:71cc646c395ca2d2450db8e17bfa09d423d3bf77684374ebc2ff99e252762f4f",
         "input_verified": true,
         "exit_status": 0,
         "engine": "klayout-runset",
@@ -1298,7 +1298,7 @@
         "reference_drift": {
           "state": "unverifiable",
           "reference": "serdes_analog_top.cir",
-          "cited_reference_sha256": "af9566a22edf819ae590784e91295b01d1a2e2dc1977d0ce3196cee65a39f751",
+          "cited_reference_sha256": "4c05ec44bc93f00309ff9e030f5fa12dae84b57dc9b70b8e26ed4a7a20889339",
           "current_reference_sha256": null
         },
         "coverage_qualification": {
@@ -1717,11 +1717,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/analog/top/erc-records/2026-12-25-t101329-edb8d3a/erc.report.json",
+        "file": "layout/analog/top/erc-records/2026-12-27-t021815-0f02c15/erc.report.json",
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
+        "content_hash": "sha256:71cc646c395ca2d2450db8e17bfa09d423d3bf77684374ebc2ff99e252762f4f",
         "input_verified": true,
         "exit_status": 0,
         "deck_drift": {
@@ -1732,11 +1732,11 @@
         },
         "parts": [
           {
-            "file": "layout/analog/top/erc-records/2026-12-25-t101329-edb8d3a/erc.report.json",
+            "file": "layout/analog/top/erc-records/2026-12-27-t021815-0f02c15/erc.report.json",
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
+            "content_hash": "sha256:71cc646c395ca2d2450db8e17bfa09d423d3bf77684374ebc2ff99e252762f4f",
             "input_verified": true,
             "exit_status": 0,
             "deck_drift": {
@@ -1751,7 +1751,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:c4ad16503f7a950eb09d9025c5dd44aceaf4d5c77bab908c90acf54cd7a6c5c6",
+            "content_hash": "sha256:71cc646c395ca2d2450db8e17bfa09d423d3bf77684374ebc2ff99e252762f4f",
             "input_verified": true,
             "exit_status": 0,
             "engine": "klayout-runset",
@@ -1774,7 +1774,7 @@
             "reference_drift": {
               "state": "unverifiable",
               "reference": "serdes_analog_top.cir",
-              "cited_reference_sha256": "af9566a22edf819ae590784e91295b01d1a2e2dc1977d0ce3196cee65a39f751",
+              "cited_reference_sha256": "4c05ec44bc93f00309ff9e030f5fa12dae84b57dc9b70b8e26ed4a7a20889339",
               "current_reference_sha256": null
             },
             "coverage_qualification": {
