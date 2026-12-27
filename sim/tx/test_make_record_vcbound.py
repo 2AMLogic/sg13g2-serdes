@@ -1,4 +1,4 @@
-"""Replay the archived collector-bound reports and exercise both deck checks without fleet jobs."""
+"""Replay the archived collector-bound reports and exercise the renderer's refusals without fleet jobs."""
 import hashlib
 import json
 import os
@@ -97,6 +97,20 @@ cp "$VCBOUND_ARCHIVE/${3%.request.json}.report.json" "$2"
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("tx_mosvc_mux2to1_cml_tmax0p1: staged deck SHA-256", result.stderr)
                 self.assertFalse((out / "record.md").exists())
+
+    def test_empty_report_has_no_bound(self):
+        out = self.root / "empty"
+        shutil.copytree(ARCHIVE, out, ignore=shutil.ignore_patterns("record.md"))
+        path = out / "tx_mosvc_mux2to1_cml_rt.report.json"
+        report = json.loads(path.read_text())
+        report["corners"] = []
+        path.write_text(json.dumps(report))
+        result = subprocess.run([sys.executable, "-I", self.tx / "make_record_vcbound.py", out],
+                                text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("tx_mosvc_mux2to1_cml_rt: report lists no corners", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse((out / "record.md").exists())
 
 
 if __name__ == "__main__":
