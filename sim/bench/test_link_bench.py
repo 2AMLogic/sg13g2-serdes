@@ -145,6 +145,27 @@ def test_extrapolation_failure_is_reported():
     assert x is None and "need 3" in why
 
 
+def test_ctle_fits_refuses_a_record_of_another_ctle():
+    """A ctle_ac record is read only if it measured the committed CTLE netlist; a different hash, or
+    a report that names none, stops the bench."""
+    have = lc.hashlib.sha256((lc.REPO / lc.CTLE_NETLIST).read_bytes()).hexdigest()
+    values = [{"name": f"ctle_c{k}_g{f}g_db", "value": 1.0} for k in range(8) for f in ("0p1", "2p5", "5")]
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = pathlib.Path(tmp)
+        for closure, ok in (([{"path": lc.CTLE_NETLIST, "sha256": have}], True),
+                            ([{"path": lc.CTLE_NETLIST, "sha256": "0" * 64}], False),
+                            ([], False)):
+            (rec / "ctle_ac.report.json").write_text(json.dumps(
+                {"environment": {"netlist_closure": closure},
+                 "corners": [{"corner_id": CORNER, "status": "pass", "measurements": values}]}))
+            try:
+                fits, _ = lc.ctle_fits(rec)
+            except SystemExit as exc:
+                assert not ok and "is stale" in str(exc)
+            else:
+                assert ok and fits[CORNER][7] == (1.0, 1.0, 1.0)
+
+
 def test_eye_closes_without_signal():
     fits, _ = lc.ctle_fits()
     p, c0 = lc.pulse_response("CH-A", 10.0, np.array(fits[CORNER][7]))
