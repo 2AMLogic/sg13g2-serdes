@@ -1,0 +1,16 @@
+27-Dec-2026 09:12:28 | INFO    | Your Klayout version is: KLayout 0.30.12
+27-Dec-2026 09:12:28 | INFO    | Running SG13G2 LVS checks on design <repo>/layout/analog/rx/records/2026-12-27-t021607-0f02c15/ctle.gds on cell ctle
+27-Dec-2026 09:12:34 | INFO    | ==============================================================================
+27-Dec-2026 09:12:34 | INFO    | Important Summary
+27-Dec-2026 09:12:34 | INFO    | +------------------+---------------------------------------------------------------+
+27-Dec-2026 09:12:34 | INFO    | | Status           | NET_ONLY                                                      |
+27-Dec-2026 09:12:34 | INFO    | | Mode             | NET_ONLY                                                      |
+27-Dec-2026 09:12:34 | INFO    | | Outcome          | NET_ONLY mode: extracted netlist generated from layout only.  |
+27-Dec-2026 09:12:34 | INFO    | | Layout           | ctle.gds                                                      |
+27-Dec-2026 09:12:34 | INFO    | | Top Cell         | ctle                                                          |
+27-Dec-2026 09:12:34 | INFO    | | Results Dir      | <run-dir>/ctle |
+27-Dec-2026 09:12:34 | INFO    | | Warnings         | 0                                                             |
+27-Dec-2026 09:12:34 | INFO    | | Errors           | 0                                                             |
+27-Dec-2026 09:12:34 | INFO    | | Run Time (s)     | 15.972                                                        |
+27-Dec-2026 09:12:34 | INFO    | +------------------+---------------------------------------------------------------+
+27-Dec-2026 09:12:34 | INFO    | ==============================================================================
