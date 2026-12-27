@@ -142,10 +142,10 @@ def render_sym(block):
 # the record under sim/rx/records/ says what each was checked against.
 # --------------------------------------------------------------------------
 RL_CTLE = 60
-RT1 = 130
-RU = 510
-RCA = 40        # AC-coupling bias return, issue #475: boost zero near 4 GHz
-CC_SIDE_UM = 26 # AC-coupling MIM side (about 1 pF), issue #475
+RT1 = 300
+RU = 440
+RCA = 450       # ohms from each boost-path input to vcm
+CC_SIDE_UM = 8  # square MIM coupling capacitor per input
 RL_LATCH = 180
 RS_LATCH = 95   # shared load-return series R, issue #266
 RS_CLK = 5      # per-chain load-return series R for both stages, issue #266
@@ -190,11 +190,10 @@ current, and so the output common mode, is the same for every code. HBT only
 (spec R3). Control inputs are differential levels (cK high = positive).
 Sizing choice, not a result.
 
-Issue #475: the AC-coupling MIM is about 1 pF (26 um square) and its bias
-return is 40 ohm, so the boost path's zero sits near 4 GHz, where CH-A loses
-its 10 dB, instead of near 0.3 GHz. The flat pair takes more of the tail
-current (Rt1 130 ohm) so the HF gain is about 1.25 V/V and the LF gain about
-0.33 V/V; code 7 peaks near 11 dB at 5 GHz with steps of about 1 dB.
+Issue #475: each input drives the boost cells through an 8 um square MIM
+with a 450 ohm bias return. The smaller coupling capacitance and higher
+return impedance reduce pad loading at 5 GHz. The 300 ohm flat-pair
+emitter resistors set the ratio of the broadband and steered currents.
 """)
     s.npn("Q1", "outn", "inp", "e1", 2, 0, 0)
     s.npn("Q2", "outp", "inn", "e2", 2, 1, 0)

@@ -134,38 +134,38 @@ Rsn padn inn vss rsil l=3.295u w=8.0u b=0 m=1
 .subckt ctle inp inn vcm vdd vss c0 c0b c1 c1b c2 c2b outp outn
 QQ1 outn inp e1 vss npn13G2 we=0.07u le=0.90u m=2
 QQ2 outp inn e2 vss npn13G2 we=0.07u le=0.90u m=2
-Rt1a e1 vss vss rsil l=8.32u w=0.5u b=0 m=1
-Rt1b e2 vss vss rsil l=8.32u w=0.5u b=0 m=1
+Rt1a e1 vss vss rppd l=0.895u w=1.0u b=0 m=1
+Rt1b e2 vss vss rppd l=0.895u w=1.0u b=0 m=1
 RLa vdd outn vss rsil l=3.12u w=0.5u b=0 m=1
 RLb vdd outp vss rsil l=3.12u w=0.5u b=0 m=1
-CCca inp hpp cap_cmim w=26u l=26u m=1
-CCcb inn hpn cap_cmim w=26u l=26u m=1
-Rca hpp vcm vss rsil l=1.635u w=0.5u b=0 m=1
-Rcb hpn vcm vss rsil l=1.635u w=0.5u b=0 m=1
+CCca inp hpp cap_cmim w=8u l=8u m=1
+CCcb inn hpn cap_cmim w=8u l=8u m=1
+Rca hpp vcm vss rppd l=1.48u w=1.0u b=0 m=1
+Rcb hpn vcm vss rppd l=1.48u w=1.0u b=0 m=1
 QQfa outn hpp efa vss npn13G2 we=0.07u le=0.90u m=7
 QQfb outp hpn efb vss npn13G2 we=0.07u le=0.90u m=7
-Rfa efa vss vss rsil l=4.075u w=0.5u b=0 m=1
-Rfb efb vss vss rsil l=4.075u w=0.5u b=0 m=1
+Rfa efa vss vss rsil l=3.33u w=0.5u b=0 m=1
+Rfb efb vss vss rsil l=3.33u w=0.5u b=0 m=1
 QQa0 ca0 hpp ea0 vss npn13G2 we=0.07u le=0.90u m=1
 QQb0 cb0 hpn eb0 vss npn13G2 we=0.07u le=0.90u m=1
-Ra0 ea0 vss vss rppd l=1.715u w=1.0u b=0 m=1
-Rb0 eb0 vss vss rppd l=1.715u w=1.0u b=0 m=1
+Ra0 ea0 vss vss rppd l=1.44u w=1.0u b=0 m=1
+Rb0 eb0 vss vss rppd l=1.44u w=1.0u b=0 m=1
 QSpa0 outn c0 ca0 vss npn13G2 we=0.07u le=0.90u m=1
 QSna0 outp c0b ca0 vss npn13G2 we=0.07u le=0.90u m=1
 QSpb0 outp c0 cb0 vss npn13G2 we=0.07u le=0.90u m=1
 QSnb0 outn c0b cb0 vss npn13G2 we=0.07u le=0.90u m=1
 QQa1 ca1 hpp ea1 vss npn13G2 we=0.07u le=0.90u m=2
 QQb1 cb1 hpn eb1 vss npn13G2 we=0.07u le=0.90u m=2
-Ra1 ea1 vss vss rppd l=0.72u w=1.0u b=0 m=1
-Rb1 eb1 vss vss rppd l=0.72u w=1.0u b=0 m=1
+Ra1 ea1 vss vss rppd l=0.585u w=1.0u b=0 m=1
+Rb1 eb1 vss vss rppd l=0.585u w=1.0u b=0 m=1
 QSpa1 outn c1 ca1 vss npn13G2 we=0.07u le=0.90u m=2
 QSna1 outp c1b ca1 vss npn13G2 we=0.07u le=0.90u m=2
 QSpb1 outp c1 cb1 vss npn13G2 we=0.07u le=0.90u m=2
 QSnb1 outn c1b cb1 vss npn13G2 we=0.07u le=0.90u m=2
 QQa2 ca2 hpp ea2 vss npn13G2 we=0.07u le=0.90u m=4
 QQb2 cb2 hpn eb2 vss npn13G2 we=0.07u le=0.90u m=4
-Ra2 ea2 vss vss rsil l=8.135u w=0.5u b=0 m=1
-Rb2 eb2 vss vss rsil l=8.135u w=0.5u b=0 m=1
+Ra2 ea2 vss vss rsil l=6.835u w=0.5u b=0 m=1
+Rb2 eb2 vss vss rsil l=6.835u w=0.5u b=0 m=1
 QSpa2 outn c2 ca2 vss npn13G2 we=0.07u le=0.90u m=4
 QSna2 outp c2b ca2 vss npn13G2 we=0.07u le=0.90u m=4
 QSpb2 outp c2 cb2 vss npn13G2 we=0.07u le=0.90u m=4
