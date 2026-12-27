@@ -376,7 +376,7 @@
     {
       "id": "end-to-end-rows",
       "rows": ["R1", "R8", "R11", "R12", "R13", "R15"],
-      "text": "The end-to-end lane rows have no trace in this table. Their evidence is the behavioural link benches (`sim/bench/link_bench.py`, records under `sim/bench/records/`), which sit outside the TX and RX record trees mapped here and are fitted to a `ctle_ac` record with sampler offset, jitter and loop delay printed as unfitted assumptions (`sim/README.md`). Mapping them is a separate increment."
+      "text": "The end-to-end lane rows have no trace in this table. Their evidence is the behavioural link benches (`sim/bench/link_bench.py`, records under `sim/bench/records/`), which sit outside the TX and RX record trees mapped here and are fitted to a `ctle_ac` record; R8 fits its sampler offset to a qualified latch-offset record where one exists, and the remaining inputs (sampler noise, jitter, loop delay) are printed as unfitted assumptions (`sim/README.md`). Mapping them is a separate increment."
     },
     {
       "id": "benches-not-traced",

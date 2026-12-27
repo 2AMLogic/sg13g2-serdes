@@ -79,7 +79,7 @@ inside `klt signoff --attest 9`'s sanitized cold-start environment; with no `.ve
 | `rx-mos-lvl-cml2cmos` | R2 R16 | 5 MOS corners x 3 V x 3 T | `rx/lvl_cml2cmos` |
 | `tx-return-loss` | R6 (SDD22 on the extracted pad load; driver on and off requests) | 27-pt HBT PVT-full per request | `bench/r6_tx_return_loss_{on,off}` |
 | `rx-clk-quality` | R20 (duty, quadrature; RJ is a gap) | 27-pt HBT PVT-full | `bench/r20_clk_quality` |
-| `link-r8-sensitivity` | R8 | 27-pt HBT PVT-full x sampler offset MC (matched-history latch offset record pending, #457) | `bench/link_bench.py r8` |
+| `link-r8-sensitivity` | R8 | 27-pt HBT PVT-full x sampler offset MC (offset from the qualified latch-offset record `rx/records/20261227-074741-9cc6ccd-latch-offset`, #457 / #485) | `bench/link_bench.py r8` |
 | `link-r11-cdr-lock` | R11 | PVT-edge (corner-independent, see below) | `bench/link_bench.py r11` |
 | `link-r12-jtol` | R12 | 4 PVT-edge corners for the eye | `bench/link_bench.py r12` |
 | `link-r13-offset` | R13 | PVT-edge (corner-independent) | `bench/link_bench.py r13` |
@@ -146,9 +146,16 @@ three-point CTLE fit and its error against the dense AC response are quantified 
 (§ "Three-point CTLE fit", below). The latch records give q swing and regeneration times. R8 requires 32 latch-offset draws at each
 of four PVT points. On each seed-matched control pair, the rising and falling thresholds must each
 reproduce within 0.2 mV when the prior-state order is reversed. The first fleet record used unequal
-thermal histories. R8 prints the withdrawal reason and uses the UNFITTED 5 mV offset sigma
-pending a matched-history fleet run (#457). See the
+thermal histories and is withdrawn; see its
 [latch-offset erratum](rx/records/20261226-091720-8745444-latch-offset/record.md#erratum-2026-12-26-issue-457-pr-473).
+The matched-history fleet record on the revised CTLE, `rx/records/20261227-074741-9cc6ccd-latch-offset`
+(issue #485), passes its reversed-order controls (0 mV threshold change over 6 + 8 seed-matched pairs) and
+supplies R8's offset: pooled sigma 5.27-6.51 mV at the four PVT points, every mean interval covering zero.
+R8 fitted to it reads 363.2 mVppd worst against the 50 mVppd target
+([`bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners`](bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners/record.md)),
+where R8 on the UNFITTED 5 mV offset reads 342.2 mVppd. On the revised CTLE that record also has R12 below
+the mask at `hbt_wcs/1.080V/-40C` and the R15 eye a third narrower than on the pre-#475 circuit; the limits
+are unchanged.
 `sim/rx/records/20261114-050716-eb34d10` is the first latch record with no `error` corner: regeneration is measured
 to two fixed \|q\| levels, and every corner returns a time to the 0.10 V floor level (1.5-17.5 ps) plus either a
 time to the 0.25 V decision level or an explicit `not_reached` verdict. The six 1.080 V corners are `not_reached`
