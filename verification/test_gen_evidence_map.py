@@ -125,6 +125,13 @@ def test_committed_declaration_builds_and_matches_the_table():
     assert gm.render(res) == (REPO / gm.OUT).read_text(encoding="utf-8")
 
 
+def test_build_keeps_the_validated_trace_index_in_declaration_order():
+    res = build_with()
+    declared = declaration()["traces"]
+    assert list(res["trace_index"]) == [t["id"] for t in declared]
+    assert res["trace_index"] == {t["id"]: t for t in declared}
+
+
 def test_tx_positive_control_is_partial_r4_sizing_evidence():
     e = trace(build_with(), "tx-r4-steady-ffe0-typ")
     assert (e["input"], e["coverage"], e["row"], e["gate"]) == ("ok", "partial", "R4", None)
@@ -322,6 +329,21 @@ def test_only_comparable_traces_get_a_result_range():
     assert "| 94.2001 to 99.973 Ω |" in text
     assert ("(`tx-mux-edge`) | tx-mux-rise-ss-wcs | 10 Gb/s | n/a (predriver input and 20 fF) "
             "| none recorded |") in text
+
+
+def test_a_group_with_a_missing_input_keeps_its_declared_conditions():
+    text = gm.render(build_with(lambda root: (root / PAD_AC).unlink()))
+    assert ("| RX R9 differential impedance magnitude at 0.1 and 5 GHz (`rx-r9-zdiff`) "
+            "| rx-r9-zdiff-5g-typ, rx-r9-zdiff-0p1g-typ | unknown "
+            "| 100 Ω differential (2 x 50 Ω ideal to vcm) "
+            "| not comparable: an input is missing or incompatible |") in text
+
+
+def test_a_group_whose_members_use_different_units_has_no_result_range():
+    res = build_with(edit(lambda dec: trace_dec(dec, "tx-r4-steady-ffe0-wcs").__setitem__("unit", "V")))
+    row = next(line for line in gm.render(res).splitlines()
+               if line.startswith("| TX R4 settled-preamble swing"))
+    assert row.endswith("| 10 Gb/s | 100 Ω differential | none recorded |")
 
 
 def test_row_thresholds_and_pad_target_miss_are_visible():
