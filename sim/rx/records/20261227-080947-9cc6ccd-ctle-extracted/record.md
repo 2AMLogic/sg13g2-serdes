@@ -158,7 +158,7 @@ The criteria were fixed before the sweep was run:
 
 ## Composed CH-A response
 
-Both CTLE responses composed with the same archived TX pulses ([`20261226-221150-5f06a9b-f4-ffe-ctle`](../../../bench/records/20261226-221150-5f06a9b-f4-ffe-ctle/record.md)) through CH-A by the F4 grader. The recomputed schematic grade replays the published `f4-grade.json` byte for byte. ISI is the sum of absolute off-cursor amplitudes over the main cursor; CTLE-0 ISI is the least ISI of any pair with CTLE code 0.
+Both CTLE responses composed with the same archived TX pulses ([`20261226-221150-5f06a9b-f4-ffe-ctle`](../../../bench/records/20261226-221150-5f06a9b-f4-ffe-ctle/record.md)) through CH-A by the F4 grader. The recomputed schematic grade matches `f4-grade.json` with exact input hashes and decisions. Replay allows an absolute difference of 1e-12 in floating-point values for CPU rounding. ISI is the sum of absolute off-cursor amplitudes over the main cursor; CTLE-0 ISI is the least ISI of any pair with CTLE code 0.
 
 | corner | best pair (sch / ext) | residual ISI (sch / ext) | CTLE-0 ISI (sch / ext) | main cursor mV (sch / ext) |
 |---|---|---:|---:|---:|

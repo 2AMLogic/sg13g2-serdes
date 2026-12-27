@@ -4,7 +4,7 @@
     uv run --no-project --with "numpy==2.3.4" -- python -I sim/bench/test_compare_f4_extracted.py
 
 The committed extraction record is the fixture: build() must replay its comparison.json and
-record.md byte for byte from the archived inputs, and every tampering with an archived input,
+record.md from the archived inputs, and every tampering with an archived input,
 the report's provenance or a surviving output must be refused.
 """
 import json
@@ -89,11 +89,18 @@ class RecordTest(unittest.TestCase):
     def setUpClass(cls):
         cls.grade = ce.build(RECORD)
 
-    def test_committed_record_replays_byte_for_byte(self):
-        self.assertEqual(f4.grade_json(self.grade), (RECORD / ce.COMPARISON).read_text())
+    def test_committed_record_replays(self):
+        ce.verify_existing(RECORD / ce.COMPARISON, f4.grade_json(self.grade))
         rendered = ce.render(self.grade)
         self.assertEqual(rendered, (RECORD / ce.RECORD).read_text())
         self.assertIn("simulated code-0 gain at 0.1 GHz", rendered)
+
+    def test_replay_only_allows_float_roundoff(self):
+        grade = dict(sha="abc", best=[1, 0], isi=0.25, passed=True)
+        self.assertTrue(ce.replay_matches(grade, dict(grade, isi=0.25 + 1e-15)))
+        for change in (dict(isi=0.25 + 1e-10), dict(best=[1, 1]), dict(best=[1]), dict(sha="xyz"),
+                       dict(passed=1), dict(extra=None)):
+            self.assertFalse(ce.replay_matches(grade, dict(grade, **change)))
 
     def test_grade_shape(self):
         g, s = self.grade, self.grade["summary"]

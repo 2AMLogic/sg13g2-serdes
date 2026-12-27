@@ -45,6 +45,9 @@ PHASE_DEG = 5.0    # 8.7% of the complex response at any frequency, under the 12
 I01, I5 = gen_f4.CTLE_FREQS_HZ.index(1e8), gen_f4.CTLE_FREQS_HZ.index(5e9)
 FREQ_GHZ = [f / 1e9 for f in gen_f4.CTLE_FREQS_HZ]
 SIDES = ("schematic", "extracted")
+# NumPy's vector kernels can differ in the last bits across CPUs. This bound
+# is well below the six decimal places used to select the least-ISI pair.
+REPLAY_TOL = 1e-12
 
 
 def criteria():
@@ -155,6 +158,19 @@ def extrema(diffs):
     return out
 
 
+def replay_matches(actual, archived):
+    """Require identical structure, input pins and decisions, allowing float roundoff."""
+    if type(actual) is not type(archived):
+        return False
+    if isinstance(actual, dict):
+        return actual.keys() == archived.keys() and all(replay_matches(v, archived[k]) for k, v in actual.items())
+    if isinstance(actual, list):
+        return len(actual) == len(archived) and all(replay_matches(a, b) for a, b in zip(actual, archived))
+    if isinstance(actual, float):
+        return math.isclose(actual, archived, rel_tol=0, abs_tol=REPLAY_TOL)
+    return actual == archived
+
+
 def build(out, schematic=SCHEMATIC_RECORD):
     out = pathlib.Path(out).resolve()
     info = json.loads((out / xc.INFO).read_bytes())
@@ -172,7 +188,8 @@ def build(out, schematic=SCHEMATIC_RECORD):
     sch_pins = {k: v for k, v in pins.items() if not k.startswith(out.relative_to(repo).as_posix() + "/")}
     published = dict(record=schematic.name, input_sha256=sch_pins, r10=r10_sch, r5=r5, combined=comb_sch,
                      comparison=f4.comparison(ct_sch, comb_sch, f4.load_baseline(BASELINE)))
-    if f4.grade_json(published) != (schematic / "f4-grade.json").read_text():
+    archived = json.loads((schematic / "f4-grade.json").read_bytes())
+    if not replay_matches(published, archived):
         raise ValueError("the schematic record's f4-grade.json does not replay from the same TX pulses and report")
 
     corners, changes = {}, []
@@ -397,7 +414,9 @@ def render(grade):
     w += ["## Composed CH-A response", "",
           "Both CTLE responses composed with the same archived TX pulses "
           f"([`{TX_SOURCE.name}`](../../../bench/records/{TX_SOURCE.name}/record.md)) through CH-A by the F4 grader. The "
-          "recomputed schematic grade replays the published `f4-grade.json` byte for byte. ISI is the sum of absolute "
+          "recomputed schematic grade matches `f4-grade.json` with exact input hashes and decisions. "
+          f"Replay allows an absolute difference of {REPLAY_TOL:g} in floating-point values for CPU rounding. "
+          "ISI is the sum of absolute "
           "off-cursor amplitudes over the main cursor; CTLE-0 ISI is the least ISI of any pair with CTLE code 0.", "",
           "| corner | best pair (sch / ext) | residual ISI (sch / ext) | CTLE-0 ISI (sch / ext) | main cursor mV (sch / ext) |",
           "|---|---|---:|---:|---:|"]
@@ -439,6 +458,8 @@ def verify_existing(path, content):
     existing, expected = path.read_bytes(), content.encode("utf-8")
     suffix = existing[len(expected):] if existing.startswith(expected) else b""
     if existing == expected or path.name == RECORD and re.match(rb"\s*(?:#+ *)?Erratum *\(?\d{4}-\d{2}-\d{2}\b", suffix):
+        return
+    if path.name == COMPARISON and replay_matches(json.loads(content), json.loads(existing)):
         return
     raise ValueError(f"{path.name} disagrees with the current inputs. Records are append-only.")
 

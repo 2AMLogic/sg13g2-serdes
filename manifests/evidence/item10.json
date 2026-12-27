@@ -213,7 +213,7 @@
         "role": "hygiene",
         "path": "sim/bench/compare_f4_extracted.py",
         "passed": true,
-        "content_hash": "sha256:a9bc89d46c7fe463d9bed29c995771c30ec475e179f61d588fb5e0f6372e73e0"
+        "content_hash": "sha256:b2fbdeb9d229c46bb245deb8369a0d5cab4bae394fbc538c8eb68aa8b7067d62"
       },
       {
         "check": "present",
@@ -262,7 +262,7 @@
         "role": "hygiene",
         "path": "sim/bench/test_compare_f4_extracted.py",
         "passed": true,
-        "content_hash": "sha256:edbc72077f8c7242c3acce8284fe5e99f20156c1c11af3c865e2155f27b66ce5"
+        "content_hash": "sha256:02c80b458cc056d9791d99370b487520782cd9b982356746f01726f186a50331"
       },
       {
         "check": "present",

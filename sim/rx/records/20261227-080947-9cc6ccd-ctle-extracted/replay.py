@@ -15,6 +15,7 @@ import compare_f4_extracted as ce  # noqa: E402
 import make_record_f4 as f4  # noqa: E402
 
 grade = ce.build(record)
+ce.verify_existing(record / ce.COMPARISON, f4.grade_json(grade))
 if ce.render(grade) != (record / ce.RECORD).read_text():
     raise SystemExit("record.md disagrees with the archived inputs")
-sys.stdout.write(f4.grade_json(grade))
+sys.stdout.write((record / ce.COMPARISON).read_text())
