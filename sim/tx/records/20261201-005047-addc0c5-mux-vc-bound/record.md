@@ -126,6 +126,6 @@ Cited -> committed (`5689840b`):
 
 - `sim/tx/tx_mos_mux2to1_cml.sp`: `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` -> `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de`
 
-This record bounds the numerical uncertainty of the 8 µm cell's collector peak on the deck at the cited hash. The bound was not repeated on the 6 µm deck `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de`; the 6 µm cell's collector peaks are the single runs of `records/20261227-162959-0ad7e272-mux-w6-pvt/`.
+This record bounds the numerical uncertainty of the 8 µm cell's collector peak on the deck at the cited hash. For replay, [vcbound/](../../vcbound/) now holds that exact deck and the five requests listed under Pins and inputs. Each file retains its recorded SHA-256. The bound was not repeated on the 6 µm deck `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de`; the 6 µm cell's collector peaks are the single runs of `records/20261227-162959-0ad7e272-mux-w6-pvt/`.
 
 Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.

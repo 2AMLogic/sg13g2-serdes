@@ -47,6 +47,7 @@
     "sim/rx/tools/test_make_record_offset.py",
     "sim/rx/tools/test_make_record_r9.py",
     "sim/tx/test_make_record_muxpvt.py",
+    "sim/tx/test_make_record_vcbound.py",
     "sim/tools/test-record-dir.sh",
     "sim/tools/test-osdi-missing-dpkg-deb.sh",
     "sim/tools/record-dir.sh",

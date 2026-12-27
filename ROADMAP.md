@@ -110,7 +110,7 @@ checked instead of trusted.
   The operator kept the bound (DR-015). The two archived 45-corner sweeps
   ran: the 6 µm second-inverter NMOS passes the ±33 mV cycle screen at every
   corner with no collector, reverse-Vbe or Vce limit exceeded, for up to
-  1.43 mW more loaded-bench power; the 8 µm production cell fails two
+  1.43 mW more loaded-bench power; the 8 µm control fails two
   `ss_wcs` 1.08 V corners
   ([record](sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)).
   The 6 µm cell is adopted (`5689840b`): generator, schematic, both exported
