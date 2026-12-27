@@ -14,7 +14,7 @@ reproduce steps.
 | `smoke/records/<id>/` | append-only run records (reports, `record.md`); never edited after the fact |
 | `rx/` | RX sizing benches (CTLE AC per setting, latch regeneration at 5 GHz, HBT node stress, termination first look). `rx/tools/gen_requests.py` writes the bench bodies and `klt sim` requests; `rx/run_sizing.sh` submits the 27-point HBT PVT grid to the batch fleet and writes `rx/records/<id>/` (append-only); `rx/run_sizing.sh mos` submits the 45-corner MOS set (`lvl_cml2cmos`, latch-driven, issue #241) into `rx/records/<id>-mos/`; `rx/run_sizing.sh r9` submits the 81-corner R9 return loss grid (`r9_sdd11`, issue #243) into `rx/records/<id>-r9-sdd11/`; `rx/run_sizing.sh offset` submits the latch input-offset population with its controls (issue #457) into `rx/records/<id>-latch-offset/`. Sizing evidence, not spec results |
 | `tx/` | TX sizing decks, requests and append-only records (issue #21); see `tx/README.md` |
-| `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009). The F4 benches of issue #460: `gen_f4.py` (the loaded TX FFE single-bit response decks `f4_ffe_pulse_*`, the dense CTLE AC request `f4_ctle_ac_dense` on a verbatim copy of `rx/ctle_ac.sp`), `run_f4.sh` (one `--batch-set` to the fleet, append-only `records/<id>-f4-ffe-ctle/`) and `make_record_f4.py` (the R5 / R10 grade and the combined TX FFE -> CH-A -> CTLE response, `grade.json` + `record.md`; each section is graded over the corners its own reports hold, renderer test `test_make_record_f4.py`) |
+| `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009, `ctle_fit_error.py`, the three-point CTLE fit against the dense AC response of issue #485). The F4 benches of issue #460: `gen_f4.py` (the loaded TX FFE single-bit response decks `f4_ffe_pulse_*`, the dense CTLE AC request `f4_ctle_ac_dense` on a verbatim copy of `rx/ctle_ac.sp`), `run_f4.sh` (one `--batch-set` to the fleet, append-only `records/<id>-f4-ffe-ctle/`) and `make_record_f4.py` (the R5 / R10 grade and the combined TX FFE -> CH-A -> CTLE response, `grade.json` + `record.md`; each section is graded over the corners its own reports hold, renderer test `test_make_record_f4.py`) |
 | `harness/` | fetched by `scripts/setup-env.sh` per `reuse.lock.json` (gitignored, never committed) |
 
 ## HBT models
@@ -136,10 +136,14 @@ Chain: `sim/rx/records/<newest>/ctle_ac.report.json` (per-corner CTLE gain at 0.
 model -> `spec/channel/channel_model.py` (R14) pulse response -> statistical eye (PRBS-31 as independent symbols)
 -> dual-Dirac Q-scale wall/amplitude fit to 1e-12. The time-domain CDR uses `rtl/tests/serdes_ref.CdrFilter`
 (bit-exact against the RTL) with KP/KI/FMAX/FRAC/DECIM parsed from `rtl/serdes_cdr_filter.v` (the DR-011
-second-order loop since #134; the 27-corner R11/R12/R13/R15 grading of the RTL's own values is
-`bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`) and the delay parsed from
+second-order loop since #134; its 27-corner R11/R12/R13/R15 grading is recorded per CTLE fit record: on the
+pre-#475 CTLE `bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`, on the revised CTLE
+(`sim/rx/records/20261227-021607-0f02c15-ctle`) the newest `*-27corners` record under `bench/records/`,
+issue #485) and the delay parsed from
 DR-007; its recovered-clock error feeds the R15 eye. `--kp/--ki/--frac/--decim` are model what-ifs. Every printed figure carries its DR-002 label and the record
-it is fitted to. The latch records give q swing and regeneration times. R8 requires 32 latch-offset draws at each
+it is fitted to; `linkcore.ctle_fits` refuses a `ctle_ac` record measured on another CTLE netlist. The
+three-point CTLE fit and its error against the dense AC response are quantified by `ctle_fit_error.py`
+(§ "Three-point CTLE fit", below). The latch records give q swing and regeneration times. R8 requires 32 latch-offset draws at each
 of four PVT points. On each seed-matched control pair, the rising and falling thresholds must each
 reproduce within 0.2 mV when the prior-state order is reversed. The first fleet record used unequal
 thermal histories. R8 prints the withdrawal reason and uses the UNFITTED 5 mV offset sigma
@@ -247,3 +251,15 @@ TX waveform. Missing measurements are shown alongside the surviving results.
 
 Both runs are the 27-point HBT-family grid, not PVT-full: no MOS device is in either deck (the TX bench drives
 `vbp0..2` from ideal sources) and the CTLE resistors are ideal, so the MOS and resistor axes are absent.
+
+### Three-point CTLE fit against the dense response (issue #485)
+
+The link benches fit each corner's CTLE through three points (gain at 0.1 / 2.5 / 5 GHz per code,
+`linkcore.ctle_gain_db`), so a revised CTLE with a sharper low-frequency turn needs the fit error
+written down beside the eye figures. `python3 -I sim/bench/ctle_fit_error.py [<rx record>]` compares
+that model with the dense AC report (`f4_ctle_ac_dense.report.json`, 23 frequencies) of the same record,
+both bound to the committed CTLE: model minus dense |H| in dB at every dense frequency up to 5 GHz per
+code and corner, and the R15 eye without CDR jitter with the dense response in the model's place (the
+same -20 dB/dec roll-off above 5 GHz, so only the fit differs). It refuses a record whose two reports
+disagree at the fit frequencies or were measured on another CTLE. Self-test: `test_ctle_fit_error.py`.
+

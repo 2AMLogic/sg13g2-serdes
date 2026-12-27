@@ -152,6 +152,10 @@ check_harness() {
   uv run --no-project --with "${bench_install}" -- \
     python -I sim/bench/test_link_bench.py || {
     echo "::error file=sim/bench/test_link_bench.py::bench self-test failed" >&2; return 1; }
+  echo "harness: sim/bench/test_ctle_fit_error.py under ${bench_install}"
+  uv run --no-project --with "${bench_install}" -- \
+    python -I sim/bench/test_ctle_fit_error.py || {
+    echo "::error file=sim/bench/test_ctle_fit_error.py::three-point CTLE fit error self-test failed" >&2; return 1; }
   echo "harness: sim/bench/test_make_record_f4.py under ${bench_install}"
   uv run --no-project --with "${bench_install}" -- \
     python -I sim/bench/test_make_record_f4.py || {
@@ -181,6 +185,9 @@ check_harness() {
   echo "harness: sim/rx/tools/test_make_record_r9.py"
   python3 -I sim/rx/tools/test_make_record_r9.py || {
     echo "::error file=sim/rx/tools/test_make_record_r9.py::R9 record rendering failed" >&2; return 1; }
+  echo "harness: sim/rx/tools/test_compare_r9.py"
+  python3 -I sim/rx/tools/test_compare_r9.py || {
+    echo "::error file=sim/rx/tools/test_compare_r9.py::R9 before/after comparison failed" >&2; return 1; }
   echo "harness: sim/rx/tools/test_make_record_offset.py"
   python3 -I sim/rx/tools/test_make_record_offset.py >/dev/null || {
     echo "::error file=sim/rx/tools/test_make_record_offset.py::latch offset record rendering failed" >&2; return 1; }
