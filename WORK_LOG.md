@@ -8,6 +8,19 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-27
+
+- **PR #493**: refactor(verification): reuse the validated trace index for the evidence map (#490)
+- **PR #491**: fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell (#336)
+- **PR #489**: feat(sim): record the 45-corner mux comparison of the 6 µm second-inverter NMOS (#336)
+- **PR #487**: feat(rx): compare the extracted CTLE AC response with the schematic record
+- **PR #488**: sim: re-run the link benches and latch offset on the revised CTLE; re-pin the latch evidence (#485)
+- **PR #486**: fix(rx): move the CTLE boost band to Nyquist so its codes meet R10 and lower residual ISI (#475)
+- **Issue #490** (closed): Reuse the validated trace index for evidence-map group checks and rendering
+- **Issue #484** (closed): Compare extracted and schematic F4 AC response for the merged CTLE layout
+- **Issue #485** (closed): sim: re-run the records that still cite the pre-#475 CTLE (behavioural link benches, production latch offset, evidence map)
+- **Issue #475** (closed): rx: the CTLE does not equalize CH-A: code 7 below 10 dB at 14 of 27 corners and no code lowers residual ISI (R10, F4 records)
+
 ### 2026-12-26
 
 - **PR #482**: refactor(sim): count R10 passes while rendering the RX sizing table (issue #481)
