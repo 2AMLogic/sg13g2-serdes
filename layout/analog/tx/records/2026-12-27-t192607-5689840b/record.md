@@ -46,8 +46,10 @@ resistors, the capacitor and `TIE_VSS` keep their origins (18 of 26 blocks).
 The cell is 1.0 µm shorter at the top edge (bbox y -74.60 .. 20.54 µm against
 -74.60 .. 21.54) and as wide as before (x -3.30 .. 138.425 µm).
 
-Read back per layer with `gds_xor.py` (per-layer `Region` XOR of the flattened
-top cell; A = superseded record, B = this record):
+Read back per layer with
+[`gds_xor.py`](../../../../pin-records/2026-12-15-t184800-4d8b847/gds_xor.py)
+(per-layer `Region` XOR of the flattened top cell; A = superseded record,
+B = this record):
 
 | Layer | XOR polygons | Area, this record minus superseded (µm²) |
 |---|---:|---:|
@@ -141,21 +143,21 @@ Every row equals the superseded record's.
 ## Freshness gates (2026-12-27)
 
 `scripts/check-analog-lvs-fresh.sh`: exit 0. Every TX cell reads from this
-record: `tx_lvl_cml2cmos` and `ffe_en` match their inputs (engine klayout,
-`klt lvs --check` exit 0); `bias`, `predriver`, `driver_ffe` and `mux2to1_cml`
-are DRC clean and bound to their GDS.
-
-`scripts/check-ci.sh fresh`: exit 0, 14 axes verified. Axes 7-8
-(`analog_cell_verify` / `analog_drc_verify`) on each routed cell:
+record:
 
 ```
-OK   axis 7-8 (DRC clean + LVS match, GDS + reference hashes bound): layout/analog/tx/records/2026-12-27-t192607-5689840b/tx_lvl_cml2cmos
-OK   axis 7-8 (DRC clean + LVS match, GDS + reference hashes bound): layout/analog/tx/records/2026-12-27-t192607-5689840b/ffe_en
-OK   axis 7-8 (DRC clean, GDS hash bound):                             layout/analog/tx/records/2026-12-27-t192607-5689840b/bias
-OK   axis 7-8 (DRC clean, GDS hash bound):                             layout/analog/tx/records/2026-12-27-t192607-5689840b/predriver
-OK   axis 7-8 (DRC clean, GDS hash bound):                             layout/analog/tx/records/2026-12-27-t192607-5689840b/driver_ffe
-OK   axis 7-8 (DRC clean, GDS hash bound):                             layout/analog/tx/records/2026-12-27-t192607-5689840b/mux2to1_cml
+OK -- layout/analog/tx/records/2026-12-27-t192607-5689840b/tx_lvl_cml2cmos matches its inputs (engine klayout, power unchecked)
+OK -- layout/analog/tx/records/2026-12-27-t192607-5689840b/ffe_en matches its inputs (engine klayout, power unchecked)
+OK -- layout/analog/tx/records/2026-12-27-t192607-5689840b/bias DRC clean and bound to its GDS (no LVS verdict at this pin: npn13G2 is not extracted)
+OK -- layout/analog/tx/records/2026-12-27-t192607-5689840b/predriver DRC clean and bound to its GDS (no LVS verdict at this pin: npn13G2 is not extracted)
+OK -- layout/analog/tx/records/2026-12-27-t192607-5689840b/driver_ffe DRC clean and bound to its GDS (no LVS verdict at this pin: npn13G2 is not extracted)
+OK -- layout/analog/tx/records/2026-12-27-t192607-5689840b/mux2to1_cml DRC clean and bound to its GDS (no LVS verdict at this pin: npn13G2 is not extracted)
 ```
+
+`scripts/check-ci.sh fresh`: exit 0, 14 axes verified; axes 7-8
+(`analog_cell_verify` / `analog_drc_verify`) bind each routed cell's DRC (and,
+for the CMOS pair, LVS) report to this record's GDS and to the reference
+subcircuit. `scripts/check-ci.sh` (all) exits 0 with these records committed.
 
 RX is not part of this record and no RX file changed.
 

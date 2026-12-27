@@ -152,3 +152,21 @@ at 0.4 Vpp per clock input, with the `XRSm` collector-load return:
 | sf_typ | 1.080 V | 38.9 | 102.2 | 188.4 |
 | sf_typ | 1.200 V | 184.1 | 242.3 | 298.1 |
 | sf_typ | 1.320 V | 297.7 | 348.5 | 397.9 |
+
+## Erratum (2026-12-27, issue #336, commit 5689840b)
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` and the `sim/tx/tx_mos_mux2to1_cml.sp` sha256 `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
+
+    -XMN2a sqa mida vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2a sqa mida vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+    -XMN2b sqb midb vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2b sqb midb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+
+Cited -> committed (`5689840b`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` -> `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e`
+- `sim/tx/tx_mos_mux2to1_cml.sp`: `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` -> `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de`
+
+This record's mux collector, reverse-Vbe and Vce maxima were taken on the 8 µm cell and stand as that cell's. The 6 µm cell's corresponding maxima over the same 45 corners are in `records/20261227-162959-0ad7e272-mux-w6-pvt/`: worst collector peak 1299.58 mV (`sf_typ/1.320V/-40C`) against this record's 1318.48 mV (`ss_wcs/1.320V/-40C`), worst reverse Vbe -147.375 mV, worst Vce 954.99 mV, 0 corners over any limit. That bench measures the settled window 6-10 ns and adds a 0 V ammeter in each tail; it is not a like-for-like rerun of this record's whole-run cards. The `tx_lvl_cml2cmos`, `ffe_en`, `tx_sizing_*` and bias figures are unaffected.
+
+Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.

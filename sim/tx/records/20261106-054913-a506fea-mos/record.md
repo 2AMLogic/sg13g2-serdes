@@ -499,3 +499,20 @@ figure here to describe either load, so nothing in this record is superseded by
 `records/20261123-211956-ee22e3c-vce/`, and nothing in it stands as a figure
 for the old load. Nothing was re-simulated and no number in this record
 changes. The original text above is unchanged.
+
+## Erratum (2026-12-27, issue #336, commit 5689840b)
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
+
+    -XMN2a sqa mida vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2a sqa mida vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+    -XMN2b sqb midb vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2b sqb midb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+
+Cited -> committed (`5689840b`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` -> `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e`
+
+This record reports no mux figure: its mux batch job failed before any corner ran (the Erratum above), so nothing in it stands as a figure for either cell. The `tx_lvl_cml2cmos` and `ffe_en` figures are unaffected; those cells did not change.
+
+Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.
