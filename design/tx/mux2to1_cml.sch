@@ -63,7 +63,7 @@ N 1160 30 1160 10 {}
 C {lab_pin.sym} 1160 10 0 0 {name=l15 lab=vdd}
 N 1160 60 1190 60 {}
 C {lab_pin.sym} 1190 60 0 0 {name=l16 lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 1400 60 0 0 {name=MN2a model=sg13_lv_nmos spiceprefix=X w=8u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1400 60 0 0 {name=MN2a model=sg13_lv_nmos spiceprefix=X w=6u l=0.13u ng=2 m=1}
 N 1420 30 1420 10 {}
 C {lab_pin.sym} 1420 10 0 0 {name=l17 lab=sqa}
 N 1380 60 1350 60 {}
@@ -109,7 +109,7 @@ N 1160 330 1160 310 {}
 C {lab_pin.sym} 1160 310 0 0 {name=l35 lab=vdd}
 N 1160 360 1190 360 {}
 C {lab_pin.sym} 1190 360 0 0 {name=l36 lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 1400 360 0 0 {name=MN2b model=sg13_lv_nmos spiceprefix=X w=8u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1400 360 0 0 {name=MN2b model=sg13_lv_nmos spiceprefix=X w=6u l=0.13u ng=2 m=1}
 N 1420 330 1420 310 {}
 C {lab_pin.sym} 1420 310 0 0 {name=l37 lab=sqb}
 N 1380 360 1350 360 {}

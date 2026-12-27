@@ -3,9 +3,13 @@
 python3 -I sim/tx/mux_cold.py <output-directory> {sweep,control,w6,w4,w2} [--pvt]
 Each swing plateau lasts 10 ns. Grade both polarities in each of its last 20 cycles.
 The full-PVT comparison uses the fixed 0.4 Vpp drive and the batch backend.
+`control` is the production cell; `w<N>` sets both XMN2 widths to N um whatever the
+production value is. The archived records under sim/tx/records/ ran when production
+was 8 um (generator commit 4dd9cdc); reproduce them from their saved decks.
 """
 
 import argparse
+import re
 import sys
 from itertools import pairwise
 from pathlib import Path
@@ -58,8 +62,10 @@ def inputs(tag, full_pvt, swing_mv=400):
             f"Vtail{side} s{side} src{side} 0\nXRs{side} src{side} vss vss",
         )
         if tag.startswith("w"):
-            device = f"XMN2{side} sq{side} mid{side} vss vss sg13_lv_nmos w="
-            deck = replace_one(deck, device + "8u ", device + tag[1:] + "u ")
+            deck, n = re.subn(rf"(XMN2{side} sq{side} mid{side} vss vss sg13_lv_nmos w=)\S+ ",
+                              rf"\g<1>{tag[1:]}u ", deck)
+            if n != 1:
+                raise ValueError(f"Recheck the probe against the mux netlist: XMN2{side}")
 
     stem = tag if swing_mv == 400 else f"{tag}_{swing_mv}"
     req = tb.mos_request("mux2to1_cml", stem + ".sp")
