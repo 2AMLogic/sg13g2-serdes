@@ -29,8 +29,8 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
 | 1 Design sources | met | met | `manifests/evidence/item1.json` |
-| 2 Layout | met | met | `layout/analog/top/records/2026-12-25-t101217-edb8d3a/`, `layout/digital/records/2026-12-25-t233012-b990901/` |
-| 3 DRC clean | met | met | The [routed analog DRC report](layout/analog/top/records/2026-12-25-t101217-edb8d3a/drc.json) and the digital report are clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
+| 2 Layout | met | met | `layout/analog/top/records/2026-12-27-t013529-4715a07/`, `layout/digital/records/2026-12-25-t233012-b990901/` |
+| 3 DRC clean | met | met | The [routed analog DRC report](layout/analog/top/records/2026-12-27-t013529-4715a07/drc.json) and the digital report are clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
 | 4 LVS clean | met | met | `manifests/evidence/item4.json` (digital), `manifests/evidence/item4.analog.json` (analog, #128) |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
@@ -38,12 +38,12 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins `verification/testbench-inventory.json` |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
-| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-25-t234323-05e1e11/`; analog: `layout/analog/top/erc-records/2026-12-25-t101329-edb8d3a/` (#29) |
+| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-25-t234323-05e1e11/`; analog: `layout/analog/top/erc-records/2026-12-27-t013607-4715a07/` (#29) |
 
 Qualifications the table does not show:
 
 - **Analog DRC is clean within the curated deck's scope.** The routed top of
-  `2026-12-25-t101217-edb8d3a` has 0 markers and no waiver under the 0.10.0
+  `2026-12-27-t013529-4715a07` has 0 markers and no waiver under the 0.10.0
   deck (#456). The deck does not model the `LU.*`/`Pad.*` rules or check
   `NW.b1` and four pSD rules, and the foundry DRC deck was not run on the top
   ([layout/README.md](layout/README.md#drc-t1-item-3-26)).
@@ -54,7 +54,7 @@ Qualifications the table does not show:
   and the report's `power_connectivity` is `unchecked`: that half of item 4
   was not asked on this engine.
 - **Analog item 11 is the structural half on one layout.** The ERC supply
-  record (`layout/analog/top/erc-records/2026-12-25-t101329-edb8d3a/`) grades
+  record (`layout/analog/top/erc-records/2026-12-27-t013607-4715a07/`) grades
   the GDS the analog LVS request names, with `vdd` and `vss` resolved through
   the child cells' supply labels as well as the top's ports. It declares no
   `nets[].roles`, so a severed unlabelled rail is not measured, and no

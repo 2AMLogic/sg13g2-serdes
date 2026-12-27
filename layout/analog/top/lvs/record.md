@@ -449,3 +449,14 @@ reference gives `mismatch` (exit 3), 81 layout against 80 reference HBTs.
 
 [Production report](../../../../manifests/evidence/item4.analog.json) ·
 [Assembly record](../records/2026-12-25-t101217-edb8d3a/record.md)
+
+## Re-run on the re-sized CTLE, 2026-12-27 (#475)
+
+`top.request.json` now names
+`../records/2026-12-27-t013529-4715a07/serdes_analog_top.gds` (SHA-256
+`17d8fba41d4d20a8a942ba014b0c5973374cf37509509d92c2cf47649e4c60f9`).
+`serdes_analog_top.cir` is the `gen_reference.py` output for the #475 netlists.
+Strict foundry LVS at klt 0.10.9: `match`, 259/259 devices, 177/177 nets,
+37/37 pins (`manifests/evidence/item4.analog.json`). The removed-device control
+was not repeated on this GDS.
+[Assembly record](../records/2026-12-27-t013529-4715a07/record.md)
