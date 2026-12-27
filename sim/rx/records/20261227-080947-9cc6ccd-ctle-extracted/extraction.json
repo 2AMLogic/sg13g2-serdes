@@ -1,0 +1,705 @@
+{
+ "card_map": "Q$n -> XQn, R$n -> XRn, C$n -> XCn: subcircuit calls of the pinned ngspice models; nodes and parameters unchanged",
+ "cell": "ctle",
+ "census": {
+  "hbts": {
+   "fingers": 60,
+   "groups": 22,
+   "instances": [
+    {
+     "b": "inp",
+     "c": "outn",
+     "cards": [
+      "XQ1",
+      "XQ2"
+     ],
+     "e": "e1",
+     "fingers": 2,
+     "nx": 2,
+     "schematic": "XQ1",
+     "sub": "vss"
+    },
+    {
+     "b": "inn",
+     "c": "outp",
+     "cards": [
+      "XQ3",
+      "XQ4"
+     ],
+     "e": "e2",
+     "fingers": 2,
+     "nx": 2,
+     "schematic": "XQ2",
+     "sub": "vss"
+    },
+    {
+     "b": "hpp",
+     "c": "outn",
+     "cards": [
+      "XQ5",
+      "XQ6",
+      "XQ7",
+      "XQ8",
+      "XQ9",
+      "XQ10",
+      "XQ11"
+     ],
+     "e": "efa",
+     "fingers": 7,
+     "nx": 7,
+     "schematic": "XQfa",
+     "sub": "vss"
+    },
+    {
+     "b": "hpn",
+     "c": "outp",
+     "cards": [
+      "XQ12",
+      "XQ13",
+      "XQ14",
+      "XQ15",
+      "XQ16",
+      "XQ17",
+      "XQ18"
+     ],
+     "e": "efb",
+     "fingers": 7,
+     "nx": 7,
+     "schematic": "XQfb",
+     "sub": "vss"
+    },
+    {
+     "b": "hpp",
+     "c": "ca0",
+     "cards": [
+      "XQ19"
+     ],
+     "e": "ea0",
+     "fingers": 1,
+     "nx": 1,
+     "schematic": "XQa0",
+     "sub": "vss"
+    },
+    {
+     "b": "hpn",
+     "c": "cb0",
+     "cards": [
+      "XQ21"
+     ],
+     "e": "eb0",
+     "fingers": 1,
+     "nx": 1,
+     "schematic": "XQb0",
+     "sub": "vss"
+    },
+    {
+     "b": "c0",
+     "c": "outn",
+     "cards": [
+      "XQ20"
+     ],
+     "e": "ca0",
+     "fingers": 1,
+     "nx": 1,
+     "schematic": "XSpa0",
+     "sub": "vss"
+    },
+    {
+     "b": "c0b",
+     "c": "outp",
+     "cards": [
+      "XQ22"
+     ],
+     "e": "ca0",
+     "fingers": 1,
+     "nx": 1,
+     "schematic": "XSna0",
+     "sub": "vss"
+    },
+    {
+     "b": "c0",
+     "c": "outp",
+     "cards": [
+      "XQ23"
+     ],
+     "e": "cb0",
+     "fingers": 1,
+     "nx": 1,
+     "schematic": "XSpb0",
+     "sub": "vss"
+    },
+    {
+     "b": "c0b",
+     "c": "outn",
+     "cards": [
+      "XQ24"
+     ],
+     "e": "cb0",
+     "fingers": 1,
+     "nx": 1,
+     "schematic": "XSnb0",
+     "sub": "vss"
+    },
+    {
+     "b": "hpp",
+     "c": "ca1",
+     "cards": [
+      "XQ25",
+      "XQ26"
+     ],
+     "e": "ea1",
+     "fingers": 2,
+     "nx": 2,
+     "schematic": "XQa1",
+     "sub": "vss"
+    },
+    {
+     "b": "hpn",
+     "c": "cb1",
+     "cards": [
+      "XQ27",
+      "XQ28"
+     ],
+     "e": "eb1",
+     "fingers": 2,
+     "nx": 2,
+     "schematic": "XQb1",
+     "sub": "vss"
+    },
+    {
+     "b": "c1",
+     "c": "outn",
+     "cards": [
+      "XQ29",
+      "XQ30"
+     ],
+     "e": "ca1",
+     "fingers": 2,
+     "nx": 2,
+     "schematic": "XSpa1",
+     "sub": "vss"
+    },
+    {
+     "b": "c1b",
+     "c": "outp",
+     "cards": [
+      "XQ33",
+      "XQ34"
+     ],
+     "e": "ca1",
+     "fingers": 2,
+     "nx": 2,
+     "schematic": "XSna1",
+     "sub": "vss"
+    },
+    {
+     "b": "c1",
+     "c": "outp",
+     "cards": [
+      "XQ31",
+      "XQ32"
+     ],
+     "e": "cb1",
+     "fingers": 2,
+     "nx": 2,
+     "schematic": "XSpb1",
+     "sub": "vss"
+    },
+    {
+     "b": "c1b",
+     "c": "outn",
+     "cards": [
+      "XQ35",
+      "XQ36"
+     ],
+     "e": "cb1",
+     "fingers": 2,
+     "nx": 2,
+     "schematic": "XSnb1",
+     "sub": "vss"
+    },
+    {
+     "b": "hpp",
+     "c": "ca2",
+     "cards": [
+      "XQ37",
+      "XQ38",
+      "XQ39",
+      "XQ40"
+     ],
+     "e": "ea2",
+     "fingers": 4,
+     "nx": 4,
+     "schematic": "XQa2",
+     "sub": "vss"
+    },
+    {
+     "b": "hpn",
+     "c": "cb2",
+     "cards": [
+      "XQ41",
+      "XQ42",
+      "XQ43",
+      "XQ44"
+     ],
+     "e": "eb2",
+     "fingers": 4,
+     "nx": 4,
+     "schematic": "XQb2",
+     "sub": "vss"
+    },
+    {
+     "b": "c2",
+     "c": "outn",
+     "cards": [
+      "XQ45",
+      "XQ46",
+      "XQ47",
+      "XQ48"
+     ],
+     "e": "ca2",
+     "fingers": 4,
+     "nx": 4,
+     "schematic": "XSpa2",
+     "sub": "vss"
+    },
+    {
+     "b": "c2b",
+     "c": "outp",
+     "cards": [
+      "XQ53",
+      "XQ54",
+      "XQ55",
+      "XQ56"
+     ],
+     "e": "ca2",
+     "fingers": 4,
+     "nx": 4,
+     "schematic": "XSna2",
+     "sub": "vss"
+    },
+    {
+     "b": "c2",
+     "c": "outp",
+     "cards": [
+      "XQ49",
+      "XQ50",
+      "XQ51",
+      "XQ52"
+     ],
+     "e": "cb2",
+     "fingers": 4,
+     "nx": 4,
+     "schematic": "XSpb2",
+     "sub": "vss"
+    },
+    {
+     "b": "c2b",
+     "c": "outn",
+     "cards": [
+      "XQ57",
+      "XQ58",
+      "XQ59",
+      "XQ60"
+     ],
+     "e": "cb2",
+     "fingers": 4,
+     "nx": 4,
+     "schematic": "XSnb2",
+     "sub": "vss"
+    }
+   ]
+  },
+  "mims": {
+   "count": 2,
+   "instances": [
+    {
+     "extracted": "XC75",
+     "model": "cap_cmim",
+     "nets": [
+      "inp",
+      "hpp"
+     ],
+     "params": {
+      "A": "64p",
+      "P": "32u",
+      "l": "8u",
+      "m": "1",
+      "w": "8u"
+     },
+     "schematic": "XCca"
+    },
+    {
+     "extracted": "XC76",
+     "model": "cap_cmim",
+     "nets": [
+      "inn",
+      "hpn"
+     ],
+     "params": {
+      "A": "64p",
+      "P": "32u",
+      "l": "8u",
+      "m": "1",
+      "w": "8u"
+     },
+     "schematic": "XCcb"
+    }
+   ]
+  },
+  "nets": {
+   "extracted": 31,
+   "internal": 18,
+   "ports": 13
+  },
+  "ports": [
+   "inp",
+   "inn",
+   "vcm",
+   "vdd",
+   "vss",
+   "c0",
+   "c0b",
+   "c1",
+   "c1b",
+   "c2",
+   "c2b",
+   "outp",
+   "outn"
+  ],
+  "resistors": {
+   "count": 14,
+   "instances": [
+    {
+     "extracted": "XR69",
+     "model": "rppd",
+     "nets": [
+      "e1",
+      "vss"
+     ],
+     "ohm": 300.0,
+     "params": {
+      "b": "0",
+      "l": "0.895u",
+      "m": "1",
+      "ps": "0u",
+      "w": "1u"
+     },
+     "schematic": "Rt1a"
+    },
+    {
+     "extracted": "XR70",
+     "model": "rppd",
+     "nets": [
+      "e2",
+      "vss"
+     ],
+     "ohm": 300.0,
+     "params": {
+      "b": "0",
+      "l": "0.895u",
+      "m": "1",
+      "ps": "0u",
+      "w": "1u"
+     },
+     "schematic": "Rt1b"
+    },
+    {
+     "extracted": "XR61",
+     "model": "rsil",
+     "nets": [
+      "vdd",
+      "outn"
+     ],
+     "ohm": 60.0,
+     "params": {
+      "b": "0",
+      "l": "3.12u",
+      "m": "1",
+      "ps": "0u",
+      "w": "0.5u"
+     },
+     "schematic": "RLa"
+    },
+    {
+     "extracted": "XR62",
+     "model": "rsil",
+     "nets": [
+      "vdd",
+      "outp"
+     ],
+     "ohm": 60.0,
+     "params": {
+      "b": "0",
+      "l": "3.12u",
+      "m": "1",
+      "ps": "0u",
+      "w": "0.5u"
+     },
+     "schematic": "RLb"
+    },
+    {
+     "extracted": "XR67",
+     "model": "rppd",
+     "nets": [
+      "hpp",
+      "vcm"
+     ],
+     "ohm": 450.0,
+     "params": {
+      "b": "0",
+      "l": "1.48u",
+      "m": "1",
+      "ps": "0u",
+      "w": "1u"
+     },
+     "schematic": "Rca"
+    },
+    {
+     "extracted": "XR68",
+     "model": "rppd",
+     "nets": [
+      "hpn",
+      "vcm"
+     ],
+     "ohm": 450.0,
+     "params": {
+      "b": "0",
+      "l": "1.48u",
+      "m": "1",
+      "ps": "0u",
+      "w": "1u"
+     },
+     "schematic": "Rcb"
+    },
+    {
+     "extracted": "XR63",
+     "model": "rsil",
+     "nets": [
+      "efa",
+      "vss"
+     ],
+     "ohm": 62.86,
+     "params": {
+      "b": "0",
+      "l": "3.33u",
+      "m": "1",
+      "ps": "0u",
+      "w": "0.5u"
+     },
+     "schematic": "Rfa"
+    },
+    {
+     "extracted": "XR64",
+     "model": "rsil",
+     "nets": [
+      "efb",
+      "vss"
+     ],
+     "ohm": 62.86,
+     "params": {
+      "b": "0",
+      "l": "3.33u",
+      "m": "1",
+      "ps": "0u",
+      "w": "0.5u"
+     },
+     "schematic": "Rfb"
+    },
+    {
+     "extracted": "XR71",
+     "model": "rppd",
+     "nets": [
+      "ea0",
+      "vss"
+     ],
+     "ohm": 440.0,
+     "params": {
+      "b": "0",
+      "l": "1.44u",
+      "m": "1",
+      "ps": "0u",
+      "w": "1u"
+     },
+     "schematic": "Ra0"
+    },
+    {
+     "extracted": "XR72",
+     "model": "rppd",
+     "nets": [
+      "eb0",
+      "vss"
+     ],
+     "ohm": 440.0,
+     "params": {
+      "b": "0",
+      "l": "1.44u",
+      "m": "1",
+      "ps": "0u",
+      "w": "1u"
+     },
+     "schematic": "Rb0"
+    },
+    {
+     "extracted": "XR73",
+     "model": "rppd",
+     "nets": [
+      "ea1",
+      "vss"
+     ],
+     "ohm": 220.0,
+     "params": {
+      "b": "0",
+      "l": "0.585u",
+      "m": "1",
+      "ps": "0u",
+      "w": "1u"
+     },
+     "schematic": "Ra1"
+    },
+    {
+     "extracted": "XR74",
+     "model": "rppd",
+     "nets": [
+      "eb1",
+      "vss"
+     ],
+     "ohm": 220.0,
+     "params": {
+      "b": "0",
+      "l": "0.585u",
+      "m": "1",
+      "ps": "0u",
+      "w": "1u"
+     },
+     "schematic": "Rb1"
+    },
+    {
+     "extracted": "XR65",
+     "model": "rsil",
+     "nets": [
+      "ea2",
+      "vss"
+     ],
+     "ohm": 110.0,
+     "params": {
+      "b": "0",
+      "l": "6.835u",
+      "m": "1",
+      "ps": "0u",
+      "w": "0.5u"
+     },
+     "schematic": "Ra2"
+    },
+    {
+     "extracted": "XR66",
+     "model": "rsil",
+     "nets": [
+      "eb2",
+      "vss"
+     ],
+     "ohm": 110.0,
+     "params": {
+      "b": "0",
+      "l": "6.835u",
+      "m": "1",
+      "ps": "0u",
+      "w": "0.5u"
+     },
+     "schematic": "Rb2"
+    }
+   ]
+  }
+ },
+ "extractor": {
+  "args": [
+   "--layout",
+   "ctle.gds",
+   "--topcell",
+   "ctle",
+   "--net_only",
+   "--no_simplify"
+  ],
+  "interconnect_parasitics": "None extracted (--net_only extracts devices and connectivity only): no interconnect resistance or capacitance is extracted or added",
+  "klayout_version": "KLayout 0.30.12",
+  "lvs_deck_sha256": "e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7",
+  "pdk": "ihp-sg13g2",
+  "release": "v0.3.0",
+  "run_lvs_sha256": "1962fea8dcd8a96b7b353760f153cd734b7491e20b0d3acf6a45f5711915499b",
+  "runner": "IHP-Open-PDK klayout/tech/lvs/run_lvs.py"
+ },
+ "model_sections_added": {
+  "cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+  "cornerDIO.lib": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b",
+  "cornerHBT.lib": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462",
+  "cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+  "osdi_preload": [
+   "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+  ],
+  "osdi_sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+  "resistor_models": {
+   "sheet_resistance_ohm_per_square": {
+    "bcs": {
+     "rhigh": 1020.0,
+     "rppd": 234.0,
+     "rsil": 6.02
+    },
+    "typ": {
+     "rhigh": 1360.0,
+     "rppd": 260.0,
+     "rsil": 7.0
+    },
+    "wcs": {
+     "rhigh": 1700.0,
+     "rppd": 286.0,
+     "rsil": 7.98
+    }
+   },
+   "temperature_coefficients": {
+    "rppd": {
+     "tc1_per_c": 0.00017,
+     "tc2_per_c2": 4e-07
+    },
+    "rsil": {
+     "tc1_per_c": 0.0031,
+     "tc2_per_c2": 3e-07
+    }
+   }
+  }
+ },
+ "raw_extraction": {
+  "log": "run_lvs.log",
+  "path": "ctle_extracted.cir",
+  "ports": [],
+  "sha256": "957f60862a97dcf45cd34afbebb26ca3cc6a0889dfbbab484932b6efb2d9129d",
+  "top": [
+   "ctle"
+  ]
+ },
+ "simulator_input": {
+  "deck": {
+   "base": "sim/bench/f4_ctle_ac.sp",
+   "change": ".include ../../design/rx/netlists/ctle.spice -> .include ctle_extracted.spice",
+   "path": "f4_ctle_ac_extracted.sp",
+   "sha256": "e1e694bcc5a8e34c1dc6cc7998616bd9423b75dbe528de0a7866fa42d6fafa3e"
+  },
+  "request": {
+   "base": "sim/bench/f4_ctle_ac_dense.request.json",
+   "change": "netlist renamed; cornerRES.lib section res_typ/bcs/wcs ganged to hbt_typ/bcs/wcs; options.osdi_preload r3_cmc.osdi",
+   "path": "f4_ctle_ac_extracted.request.json",
+   "sha256": "2cdfa9dead86b05343a430f7a91323eac8a615f2ee9ec291d40f492fbbe8ec34"
+  },
+  "subckt": {
+   "path": "ctle_extracted.spice",
+   "sha256": "393593e2e7ce00c6606cebc34b85c5833db0ef8a9b8bb6caddbaab10426d1127"
+  }
+ },
+ "source_gds": {
+  "path": "layout/analog/rx/records/2026-12-27-t021607-0f02c15/ctle.gds",
+  "sha256": "b88b82d71c0e186e2b0a12cb04b62f6420e2438245d12eb04f3edcb11555dbc4"
+ },
+ "tools": {
+  "klt": "klayout-tools==0.10.0",
+  "ngspice": "47"
+ }
+}

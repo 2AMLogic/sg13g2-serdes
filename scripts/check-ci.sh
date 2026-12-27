@@ -164,6 +164,13 @@ check_harness() {
   uv run --no-project --with "${bench_install}" -- \
     python -I sim/bench/test_compose_f4.py || {
     echo "::error file=sim/bench/test_compose_f4.py::F4 composition failed" >&2; return 1; }
+  echo "harness: sim/bench/test_extract_ctle.py"
+  python3 -I sim/bench/test_extract_ctle.py || {
+    echo "::error file=sim/bench/test_extract_ctle.py::CTLE extraction adapter failed" >&2; return 1; }
+  echo "harness: sim/bench/test_compare_f4_extracted.py under ${bench_install}"
+  uv run --no-project --with "${bench_install}" -- \
+    python -I sim/bench/test_compare_f4_extracted.py || {
+    echo "::error file=sim/bench/test_compare_f4_extracted.py::extracted CTLE comparison failed" >&2; return 1; }
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
