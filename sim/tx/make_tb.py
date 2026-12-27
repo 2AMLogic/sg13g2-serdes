@@ -22,8 +22,8 @@ blocker #3 was cleared by PR #76):
                                             (MOS tt/ff/ss/fs/sf) x 3 supplies x 3 temps
 
 Issue #272, the collector-peak numerical bound on that mux bench (prefix tx_mosvc_):
-  sim/tx/tx_mosvc_mux2to1_cml_<part>.request.json   five single-corner requests at
-                                             ss_wcs/1.32 V/-40 C on the default deck:
+  sim/tx/vcbound/tx_mosvc_mux2to1_cml_<part>.request.json   five single-corner requests at
+                                             ss_wcs/1.32 V/-40 C on the frozen 8 µm deck:
                                              base (verbatim), tmax2p (4-token .tran
                                              control), rt / tmax0p5 / tmax0p1 (the
                                              reltol ladder as three corners.options
@@ -413,8 +413,8 @@ def ck_tag(sw):
 # Issue #272: numerical bound on the mux collector peak at the worst corner of
 # records/20261123-211956-ee22e3c-vce (ss_wcs/1.320V/-40C, vc_max_mux_outn
 # 1.31848 V against the 1.32 V R3 ceiling). Separate prefix tx_mosvc_ so the
-# tx_mos_* set and its records are untouched. The deck is the default
-# tx_mos_mux2to1_cml.sp (clock swing unchanged at 0.4 V per side); only the
+# tx_mos_* set and its records are untouched. vcbound/ holds the baseline's
+# 8 µm tx_mos_mux2to1_cml.sp (0.4 V per side) beside the five requests. Only the
 # request changes: one corner, a .tran tmax per request (analysis.args is
 # request-wide) and the tolerance ladder as corners.options units.
 VC_CORNER = ("ss_wcs", 1.32, -40)
@@ -477,8 +477,10 @@ if __name__ == "__main__":
             tag = ck_tag(sw)
             write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
                        mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
+    vc_dir = os.path.join(HERE, "vcbound")
+    os.makedirs(vc_dir, exist_ok=True)
     for part in VC_REQUESTS:
-        write_request(HERE, "tx_mosvc_%s" % vc_tag(part), vc_request(part))
+        write_request(vc_dir, "tx_mosvc_%s" % vc_tag(part), vc_request(part))
     # HBT, capacitor and resistor corners move together; the resistor sheet scale and
     # the FFE setting are baked into each deck (the batch worker does not honour
     # corners.params, see sim/tx/README.md).

@@ -9,12 +9,19 @@ and later windows. Reads the bound reports, the requests and the bounded
 record's own report; writes record.md beside the reports. Erroring and missing
 units are kept and listed. Simulated, not measured; no spec/ row is graded.
 """
+import argparse
 import json
 import pathlib
 import sys
 
-out = pathlib.Path(sys.argv[1])
-tx = out.parent.parent
+parser = argparse.ArgumentParser(description=__doc__)
+mode = parser.add_mutually_exclusive_group(required=True)
+mode.add_argument("--check-inputs", action="store_true", help="verify every request's deck before submission")
+mode.add_argument("out", type=pathlib.Path, nargs="?", help="directory containing the sweep reports")
+cli = parser.parse_args()
+
+tx = pathlib.Path(__file__).resolve().parent
+inputs = tx / "vcbound"
 repo = tx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
@@ -31,8 +38,14 @@ WINDOWS = [("s1", 0, 2), ("s2", 2, 4), ("p1", 4, 6), ("p2", 6, 8), ("p3", 8, 10)
 # at most this fraction of the margin, and no setting at or above the ceiling.
 WELL_UNDER = 3
 
-pdk, tool = rc.load_pins(repo)
-sha = rc.sha
+deck = inputs / (DECK + ".sp")
+deck_hash = rc.sha(deck)
+
+
+def verify_report_deck(report, source):
+    staged = (report.get("environment") or {}).get("netlist_sha256")
+    if staged != deck_hash:
+        sys.exit(f"{source}: staged deck SHA-256 {staged!r} differs from vcbound/{deck.name} ({deck_hash})")
 
 
 def mv(v):
@@ -51,7 +64,21 @@ def banner(env):
 
 
 # --- the bounded record: its own values at this corner, from its own report ---
-brep = json.loads((tx / "records" / BOUND / (DECK + ".report.json")).read_text())
+baseline = tx / "records" / BOUND / (DECK + ".report.json")
+brep = json.loads(baseline.read_text())
+verify_report_deck(brep, baseline)
+requests = {}
+for req in REQS:
+    path = inputs / (req + ".request.json")
+    request = json.loads(path.read_text())
+    if request.get("netlist") != deck.name:
+        sys.exit(f"{path}: expected netlist {deck.name!r}, got {request.get('netlist')!r}")
+    requests[req] = request
+if cli.check_inputs:
+    sys.exit(0)
+
+out = cli.out
+pdk, tool = rc.load_pins(repo)
 bcorner = next(c for c in brep["corners"] if c["corner_id"] == CORNER)
 b_outp, b_outn = rc.val(bcorner, OUTP), rc.val(bcorner, OUTN)
 margin_mv = (CEIL - max(b_outp, b_outn)) * 1000
@@ -65,7 +92,8 @@ for req in REQS:
     if rep is None:
         missing.append((req, msg))
         continue
-    args = json.loads((tx / (req + ".request.json")).read_text())["analysis"]["args"]
+    verify_report_deck(rep, req)
+    args = requests[req]["analysis"]["args"]
     by_req[req] = []
     for i, k in enumerate(rep["corners"]):
         u = {"req": req, "tag": req.rsplit("_", 1)[1], "corner": k, "args": args, "rep": rep,
@@ -90,9 +118,8 @@ L = [f"# mux2to1_cml collector-peak numerical bound record {out.name}", "",
      *rc.pins_header(pdk, tool),
      f"- bounds record `records/{BOUND}/` (read from its `{DECK}.report.json`, corner "
      f"`{CORNER}`); its staged `environment.netlist_sha256` `{b_env.get('netlist_sha256')}`",
-     f"- deck `{DECK}.sp` sha256 `{sha(tx / (DECK + '.sp'))}` (the default mux bench, not "
-     "regenerated for this record)",
-     *[f"- `{r}.request.json` sha256 `{sha(tx / (r + '.request.json'))}`" for r in REQS],
+     f"- frozen 8 µm deck `vcbound/{deck.name}` sha256 `{deck_hash}`",
+     *[f"- `vcbound/{r}.request.json` sha256 `{rc.sha(inputs / (r + '.request.json'))}`" for r in REQS],
      "- ideal 5 GHz clock at the assumed 0.4 V per side (0.8 V differential), an assumption, "
      "not a spec value (DR-015, `Status: proposed`, from the issue #98 sweep, unratified "
      "under #2 / #44); data A held 1 / B held 0. Clock swing unchanged here by design.",

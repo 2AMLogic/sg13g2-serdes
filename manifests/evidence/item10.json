@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 54/54 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 55/55 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 54,
-    "passed_count": 54,
+    "check_count": 55,
+    "passed_count": 55,
     "checks": [
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:549f27cf2240ddab3793929e721269b1d486c3538c21c3776c8ea3a271da78a6"
+        "content_hash": "sha256:ce17e9dd5acd32f82b350fbaa8f73e229f29dc3f549dd6962f1cba46570b3597"
       },
       {
         "check": "present",
@@ -363,6 +363,13 @@
         "content_hash": "sha256:1c31c379d912d340ee9195a61f93aa99d4490da8da40d472f164262bed12ba53"
       },
       {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/tx/test_make_record_vcbound.py",
+        "passed": true,
+        "content_hash": "sha256:a69beb7d12759ad0e8cd7ccf5a9e45180ecb89e2f5346da5461937cb7d65c840"
+      },
+      {
         "check": "command",
         "role": "audit",
         "name": "ci-json",
@@ -425,7 +432,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:9789e4481534f3dbda5582a2041915c580389ca9b6f25f6739410df354f77f62"
+      "content_hash": "sha256:5297b6169c237b42ac9c97605a76e2ee4e53549441fd7bd4f0ab763c72859cc1"
     }
   }
 }

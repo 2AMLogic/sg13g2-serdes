@@ -1,0 +1,1740 @@
+{
+  "schema_version": 4,
+  "file": {
+    "path": "layout/analog/tx/records/2026-12-27-t192607-5689840b/mux2to1_cml.gds",
+    "scope": "repo"
+  },
+  "deck": "sg13g2",
+  "top": "mux2to1_cml",
+  "dbu_um": 0.001,
+  "netlist_path": "extracted.cir",
+  "netlist_sha256": "557e9f908e2b57718f1a78ea83312dc030ea96c8accdddf67a172091fa33ba7f",
+  "netlist_normalized_sha256": "3affae29ddda63d56eae1bea664cce39875e9db3d219c752d8fc20e82b1c136e",
+  "status": "extracted",
+  "device_count": 43,
+  "net_count": 27,
+  "pin_count": 21,
+  "device_counts": {
+    "cap_cmim": 2,
+    "nfet": 16,
+    "pfet": 12,
+    "rppd": 2,
+    "rsil": 11
+  },
+  "dummy_devices_dropped": 0,
+  "ignored_layers": [
+    {
+      "layer": 1,
+      "datatype": 20,
+      "shapes": 4
+    },
+    {
+      "layer": 26,
+      "datatype": 0,
+      "shapes": 4
+    },
+    {
+      "layer": 33,
+      "datatype": 0,
+      "shapes": 8
+    },
+    {
+      "layer": 51,
+      "datatype": 0,
+      "shapes": 8
+    }
+  ],
+  "device_recognition_only_layers": [
+    {
+      "layer": 7,
+      "datatype": 21,
+      "shapes": 4
+    },
+    {
+      "layer": 8,
+      "datatype": 2,
+      "shapes": 8
+    },
+    {
+      "layer": 10,
+      "datatype": 2,
+      "shapes": 4
+    },
+    {
+      "layer": 24,
+      "datatype": 0,
+      "shapes": 11
+    },
+    {
+      "layer": 28,
+      "datatype": 0,
+      "shapes": 2
+    },
+    {
+      "layer": 36,
+      "datatype": 0,
+      "shapes": 2
+    },
+    {
+      "layer": 63,
+      "datatype": 0,
+      "shapes": 20
+    },
+    {
+      "layer": 111,
+      "datatype": 0,
+      "shapes": 13
+    },
+    {
+      "layer": 128,
+      "datatype": 0,
+      "shapes": 13
+    },
+    {
+      "layer": 129,
+      "datatype": 0,
+      "shapes": 2
+    }
+  ],
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "cap_cmim",
+    "rfcmim",
+    "cap_cmomi",
+    "cap_cmomf",
+    "resistor",
+    "dantenna",
+    "dpantenna",
+    "inductor"
+  ],
+  "devices": [
+    {
+      "name": "$1",
+      "class": "nfet",
+      "nets": {
+        "s": "vss",
+        "g": "ncb",
+        "d": "midb",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 2.0,
+        "as_um2": 0.96,
+        "ad_um2": 0.54,
+        "ps_um": 4.96,
+        "pd_um": 2.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMN1b__mux2to1_cml_XMN1b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMN1b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$10",
+      "class": "nfet",
+      "nets": {
+        "s": "mida",
+        "g": "nca",
+        "d": "vss",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 2.0,
+        "as_um2": 0.54,
+        "ad_um2": 0.96,
+        "ps_um": 2.54,
+        "pd_um": 4.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMN1a__mux2to1_cml_XMN1a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMN1a__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$11",
+      "class": "nfet",
+      "nets": {
+        "s": "vss",
+        "g": "mida",
+        "d": "sqa",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 3.0,
+        "as_um2": 1.44,
+        "ad_um2": 0.81,
+        "ps_um": 6.96,
+        "pd_um": 3.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMN2a__mux2to1_cml_XMN2a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMN2a__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$12",
+      "class": "nfet",
+      "nets": {
+        "s": "sqa",
+        "g": "mida",
+        "d": "vss",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 3.0,
+        "as_um2": 0.81,
+        "ad_um2": 1.44,
+        "ps_um": 3.54,
+        "pd_um": 6.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMN2a__mux2to1_cml_XMN2a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMN2a__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$13",
+      "class": "nfet",
+      "nets": {
+        "s": "sa",
+        "g": "sqa",
+        "d": "ea",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 5.0,
+        "as_um2": 2.4,
+        "ad_um2": 1.35,
+        "ps_um": 10.96,
+        "pd_um": 5.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMTa__mux2to1_cml_XMTa",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMTa__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$14",
+      "class": "nfet",
+      "nets": {
+        "s": "ea",
+        "g": "sqa",
+        "d": "sa",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 5.0,
+        "as_um2": 1.35,
+        "ad_um2": 1.35,
+        "ps_um": 5.54,
+        "pd_um": 5.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMTa__mux2to1_cml_XMTa",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMTa__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$15",
+      "class": "nfet",
+      "nets": {
+        "s": "sa",
+        "g": "sqa",
+        "d": "ea",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 5.0,
+        "as_um2": 1.35,
+        "ad_um2": 1.35,
+        "ps_um": 5.54,
+        "pd_um": 5.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMTa__mux2to1_cml_XMTa",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMTa__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$16",
+      "class": "nfet",
+      "nets": {
+        "s": "ea",
+        "g": "sqa",
+        "d": "sa",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 5.0,
+        "as_um2": 1.35,
+        "ad_um2": 2.4,
+        "ps_um": 5.54,
+        "pd_um": 10.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMTa__mux2to1_cml_XMTa",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMTa__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$17",
+      "class": "pfet",
+      "nets": {
+        "s": "vdd",
+        "g": "ncb",
+        "d": "midb",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.92,
+        "ad_um2": 1.08,
+        "ps_um": 8.96,
+        "pd_um": 4.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMP1b__mux2to1_cml_XMP1b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP1b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$18",
+      "class": "pfet",
+      "nets": {
+        "s": "midb",
+        "g": "ncb",
+        "d": "vdd",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.08,
+        "ad_um2": 1.92,
+        "ps_um": 4.54,
+        "pd_um": 8.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMP1b__mux2to1_cml_XMP1b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP1b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$19",
+      "class": "pfet",
+      "nets": {
+        "s": "vdd",
+        "g": "midb",
+        "d": "sqb",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.92,
+        "ad_um2": 1.08,
+        "ps_um": 8.96,
+        "pd_um": 4.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMP2b__mux2to1_cml_XMP2b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP2b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$2",
+      "class": "nfet",
+      "nets": {
+        "s": "midb",
+        "g": "ncb",
+        "d": "vss",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 2.0,
+        "as_um2": 0.54,
+        "ad_um2": 0.96,
+        "ps_um": 2.54,
+        "pd_um": 4.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMN1b__mux2to1_cml_XMN1b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMN1b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$20",
+      "class": "pfet",
+      "nets": {
+        "s": "sqb",
+        "g": "midb",
+        "d": "vdd",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.08,
+        "ad_um2": 1.08,
+        "ps_um": 4.54,
+        "pd_um": 4.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMP2b__mux2to1_cml_XMP2b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP2b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$21",
+      "class": "pfet",
+      "nets": {
+        "s": "vdd",
+        "g": "midb",
+        "d": "sqb",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.08,
+        "ad_um2": 1.08,
+        "ps_um": 4.54,
+        "pd_um": 4.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMP2b__mux2to1_cml_XMP2b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP2b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$22",
+      "class": "pfet",
+      "nets": {
+        "s": "sqb",
+        "g": "midb",
+        "d": "vdd",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.08,
+        "ad_um2": 1.92,
+        "ps_um": 4.54,
+        "pd_um": 8.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMP2b__mux2to1_cml_XMP2b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP2b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$23",
+      "class": "pfet",
+      "nets": {
+        "s": "vdd",
+        "g": "nca",
+        "d": "mida",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.92,
+        "ad_um2": 1.08,
+        "ps_um": 8.96,
+        "pd_um": 4.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMP1a__mux2to1_cml_XMP1a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP1a__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$24",
+      "class": "pfet",
+      "nets": {
+        "s": "mida",
+        "g": "nca",
+        "d": "vdd",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.08,
+        "ad_um2": 1.92,
+        "ps_um": 4.54,
+        "pd_um": 8.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMP1a__mux2to1_cml_XMP1a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP1a__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$25",
+      "class": "pfet",
+      "nets": {
+        "s": "vdd",
+        "g": "mida",
+        "d": "sqa",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.92,
+        "ad_um2": 1.08,
+        "ps_um": 8.96,
+        "pd_um": 4.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMP2a__mux2to1_cml_XMP2a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP2a__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$26",
+      "class": "pfet",
+      "nets": {
+        "s": "sqa",
+        "g": "mida",
+        "d": "vdd",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.08,
+        "ad_um2": 1.08,
+        "ps_um": 4.54,
+        "pd_um": 4.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMP2a__mux2to1_cml_XMP2a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP2a__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$27",
+      "class": "pfet",
+      "nets": {
+        "s": "vdd",
+        "g": "mida",
+        "d": "sqa",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.08,
+        "ad_um2": 1.08,
+        "ps_um": 4.54,
+        "pd_um": 4.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMP2a__mux2to1_cml_XMP2a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP2a__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$28",
+      "class": "pfet",
+      "nets": {
+        "s": "sqa",
+        "g": "mida",
+        "d": "vdd",
+        "b": "vdd"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 4.0,
+        "as_um2": 1.08,
+        "ad_um2": 1.92,
+        "ps_um": 4.54,
+        "pd_um": 8.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMP2a__mux2to1_cml_XMP2a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMP2a__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$29",
+      "class": "cap_cmim",
+      "nets": {
+        "a": "nca",
+        "b": "ckp"
+      },
+      "params": {
+        "c_f": 7.462e-14,
+        "area_um2": 49.0,
+        "perimeter_um": 28.0
+      },
+      "instance_path": [
+        {
+          "cell": "XCca__mux2to1_cml_XCca",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XCca__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$3",
+      "class": "nfet",
+      "nets": {
+        "s": "vss",
+        "g": "midb",
+        "d": "sqb",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 3.0,
+        "as_um2": 1.44,
+        "ad_um2": 0.81,
+        "ps_um": 6.96,
+        "pd_um": 3.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMN2b__mux2to1_cml_XMN2b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMN2b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$30",
+      "class": "cap_cmim",
+      "nets": {
+        "a": "ncb",
+        "b": "ckn"
+      },
+      "params": {
+        "c_f": 7.462e-14,
+        "area_um2": 49.0,
+        "perimeter_um": 28.0
+      },
+      "instance_path": [
+        {
+          "cell": "XCcb__mux2to1_cml_XCcb",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XCcb__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$31",
+      "class": "rsil",
+      "nets": {
+        "a": "\\$2",
+        "b": "vlm",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 34.42088,
+        "l_um": 38.1,
+        "w_um": 8.0,
+        "area_um2": 304.8,
+        "perimeter_um": 92.2
+      },
+      "instance_path": [
+        {
+          "cell": "XRLn__mux2to1_cml_XRLn",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRLn__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$32",
+      "class": "rsil",
+      "nets": {
+        "a": "\\$4",
+        "b": "vlm",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 34.42088,
+        "l_um": 38.1,
+        "w_um": 8.0,
+        "area_um2": 304.8,
+        "perimeter_um": 92.2
+      },
+      "instance_path": [
+        {
+          "cell": "XRLp__mux2to1_cml_XRLp",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRLp__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$33",
+      "class": "rsil",
+      "nets": {
+        "a": "vlm",
+        "b": "vdd",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 9.116885,
+        "l_um": 9.145,
+        "w_um": 8.0,
+        "area_um2": 73.16,
+        "perimeter_um": 34.29
+      },
+      "instance_path": [
+        {
+          "cell": "XRSm__mux2to1_cml_XRSm",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRSm__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$34",
+      "class": "rsil",
+      "nets": {
+        "a": "\\$2",
+        "b": "\\$3",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 34.42088,
+        "l_um": 38.1,
+        "w_um": 8.0,
+        "area_um2": 304.8,
+        "perimeter_um": 92.2
+      },
+      "instance_path": [
+        {
+          "cell": "XRLn__mux2to1_cml_XRLn",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRLn__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$35",
+      "class": "rsil",
+      "nets": {
+        "a": "\\$4",
+        "b": "\\$5",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 34.42088,
+        "l_um": 38.1,
+        "w_um": 8.0,
+        "area_um2": 304.8,
+        "perimeter_um": 92.2
+      },
+      "instance_path": [
+        {
+          "cell": "XRLp__mux2to1_cml_XRLp",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRLp__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$36",
+      "class": "rsil",
+      "nets": {
+        "a": "outn",
+        "b": "\\$3",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 34.42088,
+        "l_um": 38.1,
+        "w_um": 8.0,
+        "area_um2": 304.8,
+        "perimeter_um": 92.2
+      },
+      "instance_path": [
+        {
+          "cell": "XRLn__mux2to1_cml_XRLn",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRLn__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$37",
+      "class": "rsil",
+      "nets": {
+        "a": "outp",
+        "b": "\\$5",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 34.42088,
+        "l_um": 38.1,
+        "w_um": 8.0,
+        "area_um2": 304.8,
+        "perimeter_um": 92.2
+      },
+      "instance_path": [
+        {
+          "cell": "XRLp__mux2to1_cml_XRLp",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRLp__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$38",
+      "class": "rsil",
+      "nets": {
+        "a": "vss",
+        "b": "\\$10",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 31.086923,
+        "l_um": 34.285,
+        "w_um": 8.0,
+        "area_um2": 274.28,
+        "perimeter_um": 84.57
+      },
+      "instance_path": [
+        {
+          "cell": "XRsb__mux2to1_cml_XRsb",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRsb__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$39",
+      "class": "rsil",
+      "nets": {
+        "a": "sb",
+        "b": "\\$10",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 31.086923,
+        "l_um": 34.285,
+        "w_um": 8.0,
+        "area_um2": 274.28,
+        "perimeter_um": 84.57
+      },
+      "instance_path": [
+        {
+          "cell": "XRsb__mux2to1_cml_XRsb",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRsb__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$4",
+      "class": "nfet",
+      "nets": {
+        "s": "sqb",
+        "g": "midb",
+        "d": "vss",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 3.0,
+        "as_um2": 0.81,
+        "ad_um2": 1.44,
+        "ps_um": 3.54,
+        "pd_um": 6.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMN2b__mux2to1_cml_XMN2b",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMN2b__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$40",
+      "class": "rsil",
+      "nets": {
+        "a": "vss",
+        "b": "\\$24",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 31.086923,
+        "l_um": 34.285,
+        "w_um": 8.0,
+        "area_um2": 274.28,
+        "perimeter_um": 84.57
+      },
+      "instance_path": [
+        {
+          "cell": "XRsa__mux2to1_cml_XRsa",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRsa__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$41",
+      "class": "rsil",
+      "nets": {
+        "a": "sa",
+        "b": "\\$24",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 31.086923,
+        "l_um": 34.285,
+        "w_um": 8.0,
+        "area_um2": 274.28,
+        "perimeter_um": 84.57
+      },
+      "instance_path": [
+        {
+          "cell": "XRsa__mux2to1_cml_XRsa",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRsa__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$42",
+      "class": "rppd",
+      "nets": {
+        "a": "midb",
+        "b": "ncb",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 19902.055336,
+        "l_um": 38.46,
+        "w_um": 0.5,
+        "area_um2": 19.23,
+        "perimeter_um": 77.92
+      },
+      "instance_path": [
+        {
+          "cell": "XRfb__mux2to1_cml_XRfb",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRfb__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$43",
+      "class": "rppd",
+      "nets": {
+        "a": "mida",
+        "b": "nca",
+        "w": "vss"
+      },
+      "params": {
+        "r_ohm": 19902.055336,
+        "l_um": 38.46,
+        "w_um": 0.5,
+        "area_um2": 19.23,
+        "perimeter_um": 77.92
+      },
+      "instance_path": [
+        {
+          "cell": "XRfa__mux2to1_cml_XRfa",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XRfa__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$5",
+      "class": "nfet",
+      "nets": {
+        "s": "sb",
+        "g": "sqb",
+        "d": "eb",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 5.0,
+        "as_um2": 2.4,
+        "ad_um2": 1.35,
+        "ps_um": 10.96,
+        "pd_um": 5.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMTb__mux2to1_cml_XMTb",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMTb__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$6",
+      "class": "nfet",
+      "nets": {
+        "s": "eb",
+        "g": "sqb",
+        "d": "sb",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 5.0,
+        "as_um2": 1.35,
+        "ad_um2": 1.35,
+        "ps_um": 5.54,
+        "pd_um": 5.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMTb__mux2to1_cml_XMTb",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMTb__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$7",
+      "class": "nfet",
+      "nets": {
+        "s": "sb",
+        "g": "sqb",
+        "d": "eb",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 5.0,
+        "as_um2": 1.35,
+        "ad_um2": 1.35,
+        "ps_um": 5.54,
+        "pd_um": 5.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMTb__mux2to1_cml_XMTb",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMTb__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$8",
+      "class": "nfet",
+      "nets": {
+        "s": "eb",
+        "g": "sqb",
+        "d": "sb",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 5.0,
+        "as_um2": 1.35,
+        "ad_um2": 2.4,
+        "ps_um": 5.54,
+        "pd_um": 10.96
+      },
+      "instance_path": [
+        {
+          "cell": "XMTb__mux2to1_cml_XMTb",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMTb__core",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$9",
+      "class": "nfet",
+      "nets": {
+        "s": "vss",
+        "g": "nca",
+        "d": "mida",
+        "b": "vss"
+      },
+      "params": {
+        "l_um": 0.13,
+        "w_um": 2.0,
+        "as_um2": 0.96,
+        "ad_um2": 0.54,
+        "ps_um": 4.96,
+        "pd_um": 2.54
+      },
+      "instance_path": [
+        {
+          "cell": "XMN1a__mux2to1_cml_XMN1a",
+          "array_index": null
+        },
+        {
+          "cell": "mux2to1_cml_XMN1a__core",
+          "array_index": null
+        }
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "\\$10",
+      "pin": false,
+      "device_count": 2,
+      "structural_id": "$anon<$38.b,$39.b>",
+      "net_id": 10,
+      "pin_index": null,
+      "label_positions_um": []
+    },
+    {
+      "name": "\\$2",
+      "pin": false,
+      "device_count": 2,
+      "structural_id": "$anon<$31.a,$34.a>",
+      "net_id": 2,
+      "pin_index": null,
+      "label_positions_um": []
+    },
+    {
+      "name": "\\$24",
+      "pin": false,
+      "device_count": 2,
+      "structural_id": "$anon<$40.b,$41.b>",
+      "net_id": 24,
+      "pin_index": null,
+      "label_positions_um": []
+    },
+    {
+      "name": "\\$3",
+      "pin": false,
+      "device_count": 2,
+      "structural_id": "$anon<$34.b,$36.b>",
+      "net_id": 3,
+      "pin_index": null,
+      "label_positions_um": []
+    },
+    {
+      "name": "\\$4",
+      "pin": false,
+      "device_count": 2,
+      "structural_id": "$anon<$32.a,$35.a>",
+      "net_id": 4,
+      "pin_index": null,
+      "label_positions_um": []
+    },
+    {
+      "name": "\\$5",
+      "pin": false,
+      "device_count": 2,
+      "structural_id": "$anon<$35.b,$37.b>",
+      "net_id": 5,
+      "pin_index": null,
+      "label_positions_um": []
+    },
+    {
+      "name": "ckn",
+      "pin": true,
+      "device_count": 1,
+      "structural_id": null,
+      "net_id": 20,
+      "pin_index": 0,
+      "label_positions_um": [
+        {
+          "text": "ckn",
+          "x_um": 4.1,
+          "y_um": -22.48
+        }
+      ]
+    },
+    {
+      "name": "ckp",
+      "pin": true,
+      "device_count": 1,
+      "structural_id": null,
+      "net_id": 34,
+      "pin_index": 1,
+      "label_positions_um": [
+        {
+          "text": "ckp",
+          "x_um": 4.1,
+          "y_um": 9.52
+        }
+      ]
+    },
+    {
+      "name": "dan",
+      "pin": true,
+      "device_count": 0,
+      "structural_id": null,
+      "net_id": 33,
+      "pin_index": 20,
+      "label_positions_um": [
+        {
+          "text": "dan",
+          "x_um": 77.2,
+          "y_um": 2.19
+        }
+      ]
+    },
+    {
+      "name": "dap",
+      "pin": true,
+      "device_count": 0,
+      "structural_id": null,
+      "net_id": 31,
+      "pin_index": 19,
+      "label_positions_um": [
+        {
+          "text": "dap",
+          "x_um": 32.7,
+          "y_um": 2.19
+        }
+      ]
+    },
+    {
+      "name": "dbn",
+      "pin": true,
+      "device_count": 0,
+      "structural_id": null,
+      "net_id": 19,
+      "pin_index": 18,
+      "label_positions_um": [
+        {
+          "text": "dbn",
+          "x_um": 77.2,
+          "y_um": -29.81
+        }
+      ]
+    },
+    {
+      "name": "dbp",
+      "pin": true,
+      "device_count": 0,
+      "structural_id": null,
+      "net_id": 17,
+      "pin_index": 17,
+      "label_positions_um": [
+        {
+          "text": "dbp",
+          "x_um": 32.7,
+          "y_um": -29.81
+        }
+      ]
+    },
+    {
+      "name": "ea",
+      "pin": true,
+      "device_count": 4,
+      "structural_id": null,
+      "net_id": 32,
+      "pin_index": 2,
+      "label_positions_um": [
+        {
+          "text": "ea",
+          "x_um": 49.942,
+          "y_um": 6.43
+        }
+      ]
+    },
+    {
+      "name": "eb",
+      "pin": true,
+      "device_count": 4,
+      "structural_id": null,
+      "net_id": 18,
+      "pin_index": 3,
+      "label_positions_um": [
+        {
+          "text": "eb",
+          "x_um": 49.942,
+          "y_um": -25.57
+        }
+      ]
+    },
+    {
+      "name": "mida",
+      "pin": true,
+      "device_count": 11,
+      "structural_id": null,
+      "net_id": 29,
+      "pin_index": 4,
+      "label_positions_um": [
+        {
+          "text": "mida",
+          "x_um": 14.3,
+          "y_um": 5.715
+        }
+      ]
+    },
+    {
+      "name": "midb",
+      "pin": true,
+      "device_count": 11,
+      "structural_id": null,
+      "net_id": 15,
+      "pin_index": 5,
+      "label_positions_um": [
+        {
+          "text": "midb",
+          "x_um": 14.3,
+          "y_um": -26.285
+        }
+      ]
+    },
+    {
+      "name": "nca",
+      "pin": true,
+      "device_count": 6,
+      "structural_id": null,
+      "net_id": 35,
+      "pin_index": 6,
+      "label_positions_um": [
+        {
+          "text": "nca",
+          "x_um": 12.88,
+          "y_um": 5.715
+        }
+      ]
+    },
+    {
+      "name": "ncb",
+      "pin": true,
+      "device_count": 6,
+      "structural_id": null,
+      "net_id": 8,
+      "pin_index": 7,
+      "label_positions_um": [
+        {
+          "text": "ncb",
+          "x_um": 12.88,
+          "y_um": -26.285
+        }
+      ]
+    },
+    {
+      "name": "outn",
+      "pin": true,
+      "device_count": 1,
+      "structural_id": null,
+      "net_id": 6,
+      "pin_index": 8,
+      "label_positions_um": [
+        {
+          "text": "outn",
+          "x_um": 30.0,
+          "y_um": -11.54
+        }
+      ]
+    },
+    {
+      "name": "outp",
+      "pin": true,
+      "device_count": 1,
+      "structural_id": null,
+      "net_id": 21,
+      "pin_index": 9,
+      "label_positions_um": [
+        {
+          "text": "outp",
+          "x_um": 79.4,
+          "y_um": -11.54
+        }
+      ]
+    },
+    {
+      "name": "sa",
+      "pin": true,
+      "device_count": 5,
+      "structural_id": null,
+      "net_id": 23,
+      "pin_index": 10,
+      "label_positions_um": [
+        {
+          "text": "sa",
+          "x_um": 70.745,
+          "y_um": -1.2
+        }
+      ]
+    },
+    {
+      "name": "sb",
+      "pin": true,
+      "device_count": 5,
+      "structural_id": null,
+      "net_id": 9,
+      "pin_index": 11,
+      "label_positions_um": [
+        {
+          "text": "sb",
+          "x_um": 70.745,
+          "y_um": -33.2
+        }
+      ]
+    },
+    {
+      "name": "sqa",
+      "pin": true,
+      "device_count": 10,
+      "structural_id": null,
+      "net_id": 30,
+      "pin_index": 12,
+      "label_positions_um": [
+        {
+          "text": "sqa",
+          "x_um": 21.62,
+          "y_um": 5.88
+        }
+      ]
+    },
+    {
+      "name": "sqb",
+      "pin": true,
+      "device_count": 10,
+      "structural_id": null,
+      "net_id": 16,
+      "pin_index": 13,
+      "label_positions_um": [
+        {
+          "text": "sqb",
+          "x_um": 21.62,
+          "y_um": -26.12
+        }
+      ]
+    },
+    {
+      "name": "vdd",
+      "pin": true,
+      "device_count": 25,
+      "structural_id": null,
+      "net_id": 22,
+      "pin_index": 14,
+      "label_positions_um": [
+        {
+          "text": "vdd",
+          "x_um": 24.05,
+          "y_um": -25.54
+        },
+        {
+          "text": "vdd",
+          "x_um": 24.05,
+          "y_um": 6.46
+        },
+        {
+          "text": "vdd",
+          "x_um": 24.05,
+          "y_um": 10.6
+        }
+      ]
+    },
+    {
+      "name": "vlm",
+      "pin": true,
+      "device_count": 3,
+      "structural_id": null,
+      "net_id": 1,
+      "pin_index": 15,
+      "label_positions_um": [
+        {
+          "text": "vlm",
+          "x_um": 97.68,
+          "y_um": -74.5
+        }
+      ]
+    },
+    {
+      "name": "vss",
+      "pin": true,
+      "device_count": 39,
+      "structural_id": null,
+      "net_id": 36,
+      "pin_index": 16,
+      "label_positions_um": [
+        {
+          "text": "vss",
+          "x_um": -2.5,
+          "y_um": -6.25
+        },
+        {
+          "text": "vss",
+          "x_um": 4.335,
+          "y_um": -2.5
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "8 candidate 'dantenna' regions match every other drawn-layer predicate of that device class but are missing its device-recognition marker Recog.diode (99/31) -- so this geometry extracted as no device at all rather than as a diode, and the zero device count for this class is not evidence that the layout contains none. Draw the missing layer(s), or run `klt deck devices --deck sg13g2 --class dantenna` for the class's complete marker/requires/excludes set. See docs/cli/extract.md's 'Marker-gated and predicate-gated device classes' section. Note: this geometry also matches SiGe HBT (npn13G2/npn13G2l/npn13G2v), a device family this deck does not model, so it is probably not a diode at all -- see the sg13g2.py docstring section 'SiGe HBTs -- investigated, declined (issue #1232)'.",
+    "2 drawn capacitors ('cap_cmim') written as a fixed-value 'C' card (the deck's nominal area+perimeter value) -- PDK process corners (e.g. mimcap_ff/mimcap_ss) do not apply to it, so schematic-vs-extracted deltas at non-typical corners include a capacitor-corner term; pass --pdk to bind the PDK capacitor subcircuit instead. See docs/cli/extract.md's 'SPICE model binding' section.",
+    "4 layers (1/20, 26/0, 33/0, 51/0) carrying 24 shapes are outside 'sg13g2' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
+  ],
+  "black_box_regions": [],
+  "abstracted_cells": [],
+  "unmodelled_poly": [],
+  "merged_net_labels": [],
+  "split_net_labels": [],
+  "voltage_domain_warnings": [],
+  "missing_flavour_markers": [],
+  "unsupported_devices": [],
+  "unbiased_pmos_body_nets": [],
+  "single_terminal_nets": [],
+  "dead_metal": [],
+  "dead_metal_omitted": false,
+  "dead_metal_summary": {
+    "clusters": 0,
+    "shapes": 0,
+    "area_um2": 0.0,
+    "by_layer": []
+  },
+  "matched_device_groups": [],
+  "def_pin_promotion": null,
+  "pin_renames": null,
+  "rename_declared_pins": false,
+  "declared_pins": null,
+  "def_pins": null,
+  "label_layers": null,
+  "device_models": null,
+  "probes": [],
+  "pdk": null,
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:c4e01fe0d16122c7024963d58a0c41106bb62d68cb8874818c80fc9106ba573c",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  },
+  "parasitics": null,
+  "spef_path": null,
+  "subcircuit": null,
+  "metrics": {
+    "extract__device__count": 43,
+    "extract__net__count": 27,
+    "extract__pin__count": 21
+  },
+  "timing": {
+    "stages": {
+      "read_layout": 0.001,
+      "l2n_extract_netlist": 0.005,
+      "device_extraction": 0.035,
+      "diagnostics": 0.0,
+      "unsupported_devices": 0.0,
+      "unmodeled_marker_diagnostic": 0.0,
+      "netlist_write": 0.001,
+      "netlist_hash": 0.0,
+      "netlist_normalized_hash": 0.002
+    },
+    "total_seconds": 0.067,
+    "unattributed_seconds": 0.023
+  }
+}

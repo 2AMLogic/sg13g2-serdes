@@ -29,8 +29,8 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
 | 1 Design sources | met | met | `manifests/evidence/item1.json` |
-| 2 Layout | met | met | `layout/analog/top/records/2026-12-27-t021727-0f02c15/`, `layout/digital/records/2026-12-25-t233012-b990901/` |
-| 3 DRC clean | met | met | The [routed analog DRC report](layout/analog/top/records/2026-12-27-t021727-0f02c15/drc.json) and the digital report are clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
+| 2 Layout | met | met | `layout/analog/top/records/2026-12-27-t193109-5689840b/`, `layout/digital/records/2026-12-25-t233012-b990901/` |
+| 3 DRC clean | met | met | The [routed analog DRC report](layout/analog/top/records/2026-12-27-t193109-5689840b/drc.json) and the digital report are clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
 | 4 LVS clean | met | met | `manifests/evidence/item4.json` (digital), `manifests/evidence/item4.analog.json` (analog, #128) |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
@@ -38,12 +38,12 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins `verification/testbench-inventory.json` |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
-| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-25-t234323-05e1e11/`; analog: `layout/analog/top/erc-records/2026-12-27-t021815-0f02c15/` (#29) |
+| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-25-t234323-05e1e11/`; analog: `layout/analog/top/erc-records/2026-12-27-t193303-5689840/` (#29) |
 
 Qualifications the table does not show:
 
 - **Analog DRC is clean within the curated deck's scope.** The routed top of
-  `2026-12-27-t021727-0f02c15` has 0 markers and no waiver under the 0.10.0
+  `2026-12-27-t193109-5689840b` has 0 markers and no waiver under the 0.10.0
   deck (#456). The deck does not model the `LU.*`/`Pad.*` rules or check
   `NW.b1` and four pSD rules, and the foundry DRC deck was not run on the top
   ([layout/README.md](layout/README.md#drc-t1-item-3-26)).
@@ -54,7 +54,7 @@ Qualifications the table does not show:
   and the report's `power_connectivity` is `unchecked`: that half of item 4
   was not asked on this engine.
 - **Analog item 11 is the structural half on one layout.** The ERC supply
-  record (`layout/analog/top/erc-records/2026-12-27-t021815-0f02c15/`) grades
+  record (`layout/analog/top/erc-records/2026-12-27-t193303-5689840/`) grades
   the GDS the analog LVS request names, with `vdd` and `vss` resolved through
   the child cells' supply labels as well as the top's ports. It declares no
   `nets[].roles`, so a severed unlabelled rail is not measured, and no
@@ -110,11 +110,17 @@ checked instead of trusted.
   The operator kept the bound (DR-015). The two archived 45-corner sweeps
   ran: the 6 µm second-inverter NMOS passes the ±33 mV cycle screen at every
   corner with no collector, reverse-Vbe or Vce limit exceeded, for up to
-  1.43 mW more loaded-bench power; the 8 µm production cell fails two
+  1.43 mW more loaded-bench power; the 8 µm control fails two
   `ss_wcs` 1.08 V corners
   ([record](sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)).
-  Next: adopt the cell (schematic, netlists, TX layout, DRC, LVS, errata),
-  then bring DR-015's "not switched" note to ratification.
+  The 6 µm cell is adopted (`5689840b`): generator, schematic, both exported
+  netlists and the committed decks; the deck the bench now emits for the
+  production cell is byte-identical to that record's `w6.sp`. The TX layout
+  record `layout/analog/tx/records/2026-12-27-t192607-5689840b/` reads both
+  devices back at 6 µm with DRC clean; the routed top, its LVS match and the
+  analog ERC are regenerated on it. Next: bring DR-015's "not switched" note
+  to ratification (operator step); extracted parasitics, mismatch Monte Carlo
+  and the loaded-pad R4 check stay open.
 - **Implement the B1 stages** once PR #346 lands: the CML divider chain and
   serializer/deserializer stages S1 to S3, the TX word-data converter, and the
   RX rework to convert at the word boundary
@@ -152,7 +158,7 @@ checked instead of trusted.
 | Operator | Post or authorize the correction to **0.400 Vpp per loaded 5 GHz clock input** on VCO #319, PLL #312 and LC PLL #206. Link the replies on #315. The EE review still requests changes on the nominal-resistor R3 violation, minimum loaded-pin slew, and how increasing mux swing reduces R3 headroom. | PR #315 ([operator handoff](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7497956734), [EE review](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7513036793)), then #320 |
 | Operator | Manual acceptance check on a provisioned host | #180 |
 | Fleet worker with `batch-runner-submit` | Run the corrected R4 sweep on the existing, blocked PR | #286, PR #288 |
-| Operator | Remove the "not switched" note from DR-015 by ratified PR once the 6 µm mux cell is adopted and its layout evidence exists; the 45-corner comparison supports it | #336 |
+| Operator | Remove the "not switched" note from DR-015 by ratified PR: the 6 µm mux cell is adopted with its layout evidence on `main` (commit `5689840b` and the record that follows it), and the 45-corner comparison supports it | #336 |
 | 45-corner fleet verification | Adopt or drop the HBT RX converter candidate | #374, PR #372, #251 |
 | Next item-9 re-attestation | Migrate the six-deck TX corner workaround | #263 |
 | PR #247 | `rppd` bench corrections | #301, #302, #345 |
