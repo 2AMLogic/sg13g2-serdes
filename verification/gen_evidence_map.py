@@ -300,14 +300,14 @@ def build(repo):
     dec = load_json(repo, MAP)
     rows = table((repo / SPEC).read_text(encoding="utf-8"), ROW, SPEC)
     gates = table((repo / PLAN).read_text(encoding="utf-8"), GATE, PLAN)
-    sources, _ = validate(dec, rows, gates)
+    sources, traces = validate(dec, rows, gates)
     for s in sources.values():
         s["_state"] = read_report(repo, s)
         if s["_state"]["input"] == "ok":
             check_conditions(repo, s, s["_state"]["report"])
     for g in dec["groups"]:
         for field in ("lane_rate", "termination"):
-            values = {sources[traces_of(dec, tid)][field] for tid in g["traces"]}
+            values = {sources[traces[tid]["source"]][field] for tid in g["traces"]}
             if len(values) > 1:
                 fail(f"incomparable group {g['id']}: traces mix {field} values {sorted(values)}; "
                      "split the group or correct the sources")
@@ -318,6 +318,7 @@ def build(repo):
         "rows": rows,
         "gates": gates,
         "traces": ev,
+        "trace_index": traces,
         "sources": {sid: s["_state"] for sid, s in sources.items()},
         "row_coverage": {r: rollup({e["coverage"] for e in ok if e["row"] == r}) for r in rows},
         "gate_coverage": {g: rollup({e["coverage"] for e in ok if e["gate"] == g}) for g in gates},
@@ -326,16 +327,12 @@ def build(repo):
     }
 
 
-def traces_of(dec, tid):
-    return next(t for t in dec["traces"] if t["id"] == tid)["source"]
-
-
 def cell(text):
     return str(text).replace("|", "\\|")
 
 
 def render(res):
-    dec, ev = res["declaration"], res["traces"]
+    dec, ev, traces = res["declaration"], res["traces"], res["trace_index"]
     by_id = {s["id"]: s for s in dec["sources"]}
     L = [
         "# T1 item 8 evidence map: TX and RX records against the proposed validation plan",
@@ -419,8 +416,8 @@ def render(res):
     ]
     for g in dec["groups"]:
         members = [ev[tid] for tid in g["traces"]]
-        src = by_id[traces_of(dec, g["traces"][0])]
-        units = {t["unit"] for t in dec["traces"] if t["id"] in g["traces"]}
+        src = by_id[traces[g["traces"][0]]["source"]]
+        units = {traces[tid]["unit"] for tid in g["traces"]}
         vals = sorted(m["value"] for m in members if m.get("value") is not None)
         if any(m["input"] != "ok" for m in members):
             span = "not comparable: an input is missing or incompatible"
