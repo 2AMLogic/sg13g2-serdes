@@ -669,6 +669,7 @@
  },
  "raw_extraction": {
   "log": "run_lvs.log",
+  "log_note": "The original log was omitted from the commit. This log comes from a repeat extraction of the same GDS with the pinned runner and deck. Only the timestamp in the raw netlist header differed.",
   "path": "ctle_extracted.cir",
   "ports": [],
   "sha256": "957f60862a97dcf45cd34afbebb26ca3cc6a0889dfbbab484932b6efb2d9129d",

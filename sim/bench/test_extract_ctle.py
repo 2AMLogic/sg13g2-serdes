@@ -10,6 +10,7 @@ exercised without klayout.
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -131,6 +132,16 @@ class BindTest(unittest.TestCase):
 
 
 class FixtureTest(unittest.TestCase):
+    @unittest.skipUnless((REPO / ".git").exists(), "Git ignore rules require a checkout")
+    def test_record_logs_are_visible_to_git(self):
+        # Check the ignore rules even for files already tracked in the index.
+        for path, ignored in ((RECORD / xc.LOG, False),
+                              ("sim/bench/records/new/runner/output.log", False),
+                              ("sim/rx/run_lvs.log", True)):
+            with self.subTest(path=path):
+                result = subprocess.run(["git", "check-ignore", "--no-index", "--quiet", path], cwd=REPO)
+                self.assertEqual(result.returncode, 0 if ignored else 1)
+
     def test_deck_is_the_dense_bench_with_one_line_changed(self):
         dense, deck = xc.DENSE_DECK.read_text(), xc.extract_deck()
         self.assertEqual(deck.replace(f".include {xc.SUBCKT}", xc.SCHEMATIC_INCLUDE), dense)

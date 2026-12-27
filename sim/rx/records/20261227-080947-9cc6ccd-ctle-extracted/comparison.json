@@ -15737,6 +15737,7 @@
   },
   "raw_extraction": {
    "log": "run_lvs.log",
+   "log_note": "The original log was omitted from the commit. This log comes from a repeat extraction of the same GDS with the pinned runner and deck. Only the timestamp in the raw netlist header differed.",
    "path": "ctle_extracted.cir",
    "ports": [],
    "sha256": "957f60862a97dcf45cd34afbebb26ca3cc6a0889dfbbab484932b6efb2d9129d",
@@ -15786,12 +15787,12 @@
   "sim/rx/records/20261227-021607-0f02c15-ctle/f4_ctle_ac_dense.report.json": "7a0aa3133c601d9b14d27abde83f97c2fc79c9f0e663537eb0a9fcc7e4e59fab",
   "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/ctle_extracted.cir": "957f60862a97dcf45cd34afbebb26ca3cc6a0889dfbbab484932b6efb2d9129d",
   "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/ctle_extracted.spice": "393593e2e7ce00c6606cebc34b85c5833db0ef8a9b8bb6caddbaab10426d1127",
-  "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/extraction.json": "fa72f96a30f1cd826d3a80e21fac1b7eb948bdf597de7df03af11c086c308e87",
+  "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/extraction.json": "2f686bcb178e7d96614c30b6a817afb3e12356a13a189bc3290e4aae28248751",
   "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/f4_ctle_ac_extracted.batch-receipt.json": "6063fc28a5035c1c7de02e333d897073bc462a5523a8fb6993d08dcac3cffa26",
   "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/f4_ctle_ac_extracted.report.json": "72493e7f035fc4c3118d61213a2009c971d8c47327228d852ae2172c0a18dc29",
   "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/f4_ctle_ac_extracted.request.json": "2cdfa9dead86b05343a430f7a91323eac8a615f2ee9ec291d40f492fbbe8ec34",
   "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/f4_ctle_ac_extracted.sp": "e1e694bcc5a8e34c1dc6cc7998616bd9423b75dbe528de0a7866fa42d6fafa3e",
-  "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/run_lvs.log": "3ecf731d57ffe63efa6ad1498ac6cf4180921ff9a3157636e1161a1815bd6ce9"
+  "sim/rx/records/20261227-080947-9cc6ccd-ctle-extracted/run_lvs.log": "8429b2b7f9fbe3884b35ba679b0d9b781887d72b412f06222fb58ebb5b00b6e5"
  },
  "material": {
   "gain": true,

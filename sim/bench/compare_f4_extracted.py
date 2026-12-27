@@ -234,7 +234,7 @@ def judge(changes, ext):
 
 
 def by_temperature(corners, info):
-    """Per temperature: the rsil coefficient's effect on its own resistance, and the measured code-0 LF gain shift."""
+    """Per temperature: the rsil coefficient's effect on its own resistance, and the simulated code-0 LF gain shift."""
     tc = info["model_sections_added"]["resistor_models"]["temperature_coefficients"]["rsil"]
     out = {}
     for temp in gen_f4.TEMPERATURE_C:
@@ -259,6 +259,7 @@ def pair(row):
 def render(grade):
     s, m, info, run = grade["summary"], grade["material"], grade["extraction"], grade["run"]
     census, ext, src, sim = info["census"], info["extractor"], info["source_gds"], info["simulator_input"]
+    raw = info["raw_extraction"]
     added, g, p = info["model_sections_added"], s["max_abs_gain_db"], s["max_abs_phase_deg"]
     missing = "; ".join(f"{side}: {', '.join(why)}" for side, why in grade["failed_or_missing"].items() if why)
     w = ["# Extracted CTLE AC response against the schematic", "",
@@ -283,9 +284,9 @@ def render(grade):
           f"- Leaf: `{src['path']}`, SHA-256 `{src['sha256']}` (the `0f02c15` layout of PR #486).",
           f"- Extractor: IHP-Open-PDK {ext['release']} `run_lvs.py {' '.join(ext['args'])}`, {ext['klayout_version']}; "
           f"`run_lvs.py` SHA-256 `{ext['run_lvs_sha256']}`, deck `sg13g2.lvs` "
-          f"`{ext['lvs_deck_sha256']}`. Raw extraction [{info['raw_extraction']['path']}]({info['raw_extraction']['path']})"
-          f" `{info['raw_extraction']['sha256']}`, whose `.SUBCKT ctle` has an empty port list; runner log "
-          f"[{info['raw_extraction']['log']}]({info['raw_extraction']['log']}).",
+          f"`{ext['lvs_deck_sha256']}`. Raw extraction [{raw['path']}]({raw['path']})"
+          f" `{raw['sha256']}`, whose `.SUBCKT ctle` has an empty port list; runner log "
+          f"[{raw['log']}]({raw['log']})." + (" " + raw["log_note"] if "log_note" in raw else ""),
           f"- Interconnect parasitics: {ext['interconnect_parasitics']}. The drawn `rsil` and `rppd` "
           "subcircuits carry their own end resistance and substrate capacitance (`rz`, `ca`, `cp` of `r3_cmc`), which the "
           "schematic's ideal resistors do not; the HBT and MIM cards are the schematic's models.",
@@ -373,7 +374,7 @@ def render(grade):
           f"temperature coefficient of {rsil['rsil']['tc1_per_c'] * 1e6:.0f} ppm/°C that the schematic's ideal resistors "
           "do not; on its own resistance that is "
           f"{cold['rsil_resistance_shift_db']:+.2f} dB at −40 °C and {hot['rsil_resistance_shift_db']:+.2f} dB at 125 °C. "
-          "The measured code-0 gain at 0.1 GHz moves "
+          "The simulated code-0 gain at 0.1 GHz moves "
           f"{cold['measured_c0_gain_0p1g_db'][0]:+.2f} to {cold['measured_c0_gain_0p1g_db'][1]:+.2f} dB over the nine "
           f"corners at −40 °C and {hot['measured_c0_gain_0p1g_db'][0]:+.2f} to {hot['measured_c0_gain_0p1g_db'][1]:+.2f} dB "
           f"at 125 °C, against {nom['measured_c0_gain_0p1g_db'][0]:+.2f} to {nom['measured_c0_gain_0p1g_db'][1]:+.2f} dB at "

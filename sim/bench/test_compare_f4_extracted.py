@@ -91,7 +91,9 @@ class RecordTest(unittest.TestCase):
 
     def test_committed_record_replays_byte_for_byte(self):
         self.assertEqual(f4.grade_json(self.grade), (RECORD / ce.COMPARISON).read_text())
-        self.assertEqual(ce.render(self.grade), (RECORD / ce.RECORD).read_text())
+        rendered = ce.render(self.grade)
+        self.assertEqual(rendered, (RECORD / ce.RECORD).read_text())
+        self.assertIn("simulated code-0 gain at 0.1 GHz", rendered)
 
     def test_grade_shape(self):
         g, s = self.grade, self.grade["summary"]
