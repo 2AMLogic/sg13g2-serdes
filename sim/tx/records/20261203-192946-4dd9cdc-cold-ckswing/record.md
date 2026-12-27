@@ -69,7 +69,7 @@ done
 
 Compare all 45 identities for switching, collector voltage, reverse Vbe and Vce, retain errors and compare the loaded-bench current and output swings against control. The full-PVT result and a separate ratified decision on DR-015 are pending.
 
-## Erratum (2026-12-27, issue #336, commit 5689840b)
+## Erratum (2026-12-27, issue #336, PR #491, commit 5689840b)
 
 The `design/tx/netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
 

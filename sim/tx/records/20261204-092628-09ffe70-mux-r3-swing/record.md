@@ -70,7 +70,7 @@ OMP_THREAD_LIMIT=1 klt sim --report-out "$scratch/replay.json" \
 
 The expected klt exit code is 3 for this R3 failure. Each row of the CSV identifies one request by process pair, temperature, drive and setting. Use those arguments to regenerate another input or run its archived request directly.
 
-## Erratum (2026-12-27, issue #336, commit 5689840b)
+## Erratum (2026-12-27, issue #336, PR #491, commit 5689840b)
 
 The `design/tx/netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
 

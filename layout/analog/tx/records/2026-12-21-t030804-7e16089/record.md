@@ -171,7 +171,7 @@ in every report; verdicts unaffected); KLayout 0.30.12 for the foundry deck.
 | `driver_ffe.gds` | `388f036d3ce464793d63349b80e7eb1e59e70270ac756c9e32bf47304bd9d0c2` |
 | `mux2to1_cml.gds` | `d61c2eca766b9dd65fa4c34955c8995f1f1ccfba3fb9e6eb28353d96d0d567d6` |
 
-## Erratum (2026-12-27, issue #336, commit 5689840b)
+## Erratum (2026-12-27, issue #336, PR #491, commit 5689840b)
 
 The `design/tx/netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` and the `design/tx/netlists/tx_top.spice` sha256 `e94f895b236a7d957a12a64a3b2b80fa8011db6724df3c1081a3e53edfc0a541` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
 
