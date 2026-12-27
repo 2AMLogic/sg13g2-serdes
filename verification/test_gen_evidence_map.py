@@ -176,13 +176,13 @@ def test_r3_reports_the_worst_latch_collector_voltage():
     res = build_with()
     tid = "rx-r3-latch-qs1-vc-bcs"
     e = trace(res, tid)
-    assert (e["source"], e["corner"]) == ("rx-latch-14d2158", "hbt_bcs/1.320V/125C")
-    assert (e["metric"], e["value"]) == ("latch_xl_qs1_vc_max = 1.39012 V", 1.39012)
-    assert (e["row"], e["coverage"]) == ("R3", "failed")
-    assert e["source_status"] == ("report fail (18/27 corners); corner fail; measurement fail; "
-                                  "limit max 1.32 V; margin -0.07012 V")
+    assert (e["source"], e["corner"]) == ("rx-latch-0f02c15", "hbt_bcs/1.320V/125C")
+    assert (e["metric"], e["value"]) == ("latch_xl_qs1_vc_max = 1.31369 V", 1.31369)
+    assert (e["row"], e["coverage"]) == ("R3", "partial")
+    assert e["source_status"] == ("report pass_partial (27/27 corners); corner pass; measurement pass; "
+                                  "limit max 1.32 V; margin 0.00631 V")
     summary = next(line for line in gm.render(res).splitlines() if line.startswith("| R3 |"))
-    assert "| failed |" in summary and f"{tid} (failed, 1.39012 V)" in summary
+    assert "| partial |" in summary and f", {tid}, " in summary and "(failed, 1.31369 V)" not in summary
 
 
 def test_a_declared_limit_and_margin_are_reported_in_the_trace_unit():
@@ -190,7 +190,7 @@ def test_a_declared_limit_and_margin_are_reported_in_the_trace_unit():
     assert trace(res, "tx-r3-vc-pre-main-ffe1-wcs")["source_status"].endswith(
         "limit max 1.32 V; margin 0.00872 V")
     assert trace(res, "rx-latch-regen-up-typ")["source_status"].endswith(
-        "limit max 100 ps; margin 80.7377 ps")
+        "limit max 100 ps; margin 67.1607 ps")
     assert trace(res, "rx-lvl-tck-cd608e7")["source_status"].endswith(
         "limit max 100 ps; margin -58.417 ps")
 
@@ -310,7 +310,7 @@ def test_every_proposed_row_and_gate_is_listed_and_an_untraced_one_is_missing():
     assert list(res["rows"]) == [f"R{i}" for i in range(1, 23)]
     assert list(res["gates"]) == [f"G{i}" for i in range(1, 7)]
     assert [(r, c) for r, c in res["row_coverage"].items() if c != "missing"] == [
-        ("R3", "failed"), ("R4", "failed"), ("R7", "partial"), ("R9", "partial"),
+        ("R3", "partial"), ("R4", "failed"), ("R7", "partial"), ("R9", "partial"),
         ("R10", "partial"), ("R16", "partial"), ("R18", "partial"), ("R19", "partial")]
     assert [(g, c) for g, c in res["gate_coverage"].items() if c != "missing"] == [
         ("G2", "partial"), ("G4", "partial"), ("G5", "partial")]

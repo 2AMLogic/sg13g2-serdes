@@ -1,0 +1,5045 @@
+{
+  "bench_netlist_sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2",
+  "controls": {
+    "independence": {
+      "errors": [],
+      "ic_cv": [
+        0.09279479007823375,
+        0.13649794490039602,
+        0.10638485013947298,
+        0.09132254536575143
+      ],
+      "ic_ua": [
+        145.31279166666667,
+        137.32970833333334,
+        142.52179166666664,
+        143.19887500000002
+      ],
+      "n": 24,
+      "ok": true,
+      "pair_correlation": [
+        0.2257715836366364,
+        0.27994560899604,
+        0.13233436984828081,
+        -0.08777127484933626,
+        -0.009764078034501402,
+        -0.019208098871622364
+      ],
+      "pair_ratio_cv": [
+        0.1482861979624149,
+        0.12130201891083284,
+        0.12167624265291795,
+        0.1773817694880484,
+        0.1683546619919078,
+        0.14672060992493988
+      ]
+    },
+    "known_answer": {
+      "draw_fingerprint_max_dqcm_mv": 0.0,
+      "errors": [],
+      "max_abs_error_mv": 0.078125,
+      "mean_shift_mv": -5.00244140625,
+      "ok": true,
+      "paired": 8,
+      "tol_mv": 0.4,
+      "unpaired": [],
+      "vos_mv": 5.0
+    },
+    "negative": {
+      "errors": [],
+      "n": 6,
+      "ok": true,
+      "range_mv": {
+        "latch_offset_dn_v": 0.0,
+        "latch_offset_up_v": 0.0
+      },
+      "tol_mv": 0.2
+    },
+    "order_mismatch": {
+      "errors": [],
+      "max_abs_midpoint_change_mv": 0.0,
+      "max_abs_threshold_change_mv": 0.0,
+      "ok": true,
+      "paired": 8,
+      "threshold_failures": [],
+      "tol_mv": 0.2,
+      "unpaired": []
+    },
+    "order_nominal": {
+      "errors": [],
+      "max_abs_midpoint_change_mv": 0.0,
+      "max_abs_threshold_change_mv": 0.0,
+      "ok": true,
+      "paired": 6,
+      "threshold_failures": [],
+      "tol_mv": 0.2,
+      "unpaired": []
+    }
+  },
+  "corners": {
+    "hbt_bcs/1.080V/27C": {
+      "clock_cm_sigma_uv": 1183.4914827057771,
+      "dn_mv": {
+        "ci95_mean": [
+          -3.8333130089717593,
+          0.8523559777217593
+        ],
+        "ci95_sigma": [
+          5.065049876219639,
+          8.332765040325077
+        ],
+        "mean": -1.490478515625,
+        "n": 32,
+        "sigma": 6.496604538993109
+      },
+      "failed": [],
+      "hysteresis_mv": {
+        "ci95_mean": [
+          0.3258407497060809,
+          0.3626358127939189
+        ],
+        "ci95_sigma": [
+          0.03977422013117074,
+          0.06543454440029713
+        ],
+        "mean": 0.3442382812499999,
+        "n": 32,
+        "sigma": 0.05101576200705311
+      },
+      "input_cm_v": 0.9495201,
+      "n": 32,
+      "n_requested": 32,
+      "pooled_mv": {
+        "ci95_mean": [
+          -3.6638976615481624,
+          1.0271789115481624
+        ],
+        "ci95_sigma": [
+          4.80314484096734,
+          8.209710197003764
+        ],
+        "mean": -1.318359375,
+        "n": 64,
+        "n_dies": 32,
+        "sigma": 6.506427518985552
+      },
+      "seeds": [
+        [
+          0,
+          1140149,
+          1826926738
+        ],
+        [
+          1,
+          733629566,
+          990299027
+        ],
+        [
+          2,
+          100085255,
+          1016181059
+        ],
+        [
+          3,
+          532461724,
+          407103738
+        ],
+        [
+          4,
+          866987520,
+          1573070515
+        ],
+        [
+          5,
+          1012406118,
+          1468825864
+        ],
+        [
+          6,
+          1299345610,
+          218761203
+        ],
+        [
+          7,
+          2104924517,
+          541092537
+        ],
+        [
+          8,
+          1981316161,
+          1981864431
+        ],
+        [
+          9,
+          2030328405,
+          1995625412
+        ],
+        [
+          10,
+          196301736,
+          13764451
+        ],
+        [
+          11,
+          1257362336,
+          497861303
+        ],
+        [
+          12,
+          1074835540,
+          1259228502
+        ],
+        [
+          13,
+          193676553,
+          1508667208
+        ],
+        [
+          14,
+          940341129,
+          25344458
+        ],
+        [
+          15,
+          94601049,
+          1679659063
+        ],
+        [
+          16,
+          1179058139,
+          983714989
+        ],
+        [
+          17,
+          1665637310,
+          1205198195
+        ],
+        [
+          18,
+          288563402,
+          524984514
+        ],
+        [
+          19,
+          1432842895,
+          1968603671
+        ],
+        [
+          20,
+          1246947899,
+          1911437239
+        ],
+        [
+          21,
+          1330718112,
+          1763362898
+        ],
+        [
+          22,
+          1879242021,
+          1909925761
+        ],
+        [
+          23,
+          1981165413,
+          1209689696
+        ],
+        [
+          24,
+          846626632,
+          1141482870
+        ],
+        [
+          25,
+          1991856323,
+          1642135040
+        ],
+        [
+          26,
+          1425586831,
+          183522853
+        ],
+        [
+          27,
+          2042503469,
+          986647458
+        ],
+        [
+          28,
+          852492302,
+          268336123
+        ],
+        [
+          29,
+          1719915127,
+          75632974
+        ],
+        [
+          30,
+          24842904,
+          443282239
+        ],
+        [
+          31,
+          1932812292,
+          1309138703
+        ]
+      ],
+      "up_mv": {
+        "ci95_mean": [
+          -3.494515235028601,
+          1.2020347662786008
+        ],
+        "ci95_sigma": [
+          5.076811885418047,
+          8.352115305662567
+        ],
+        "mean": -1.146240234375,
+        "n": 32,
+        "sigma": 6.511690890403943
+      }
+    },
+    "hbt_typ/1.200V/27C": {
+      "clock_cm_sigma_uv": 1453.0266220808862,
+      "dn_mv": {
+        "ci95_mean": [
+          -1.786732628115372,
+          2.401967003115372
+        ],
+        "ci95_sigma": [
+          4.527842792338977,
+          7.448978993322359
+        ],
+        "mean": 0.3076171875000001,
+        "n": 32,
+        "sigma": 5.807564536464412
+      },
+      "failed": [],
+      "hysteresis_mv": {
+        "ci95_mean": [
+          0.3191133672326689,
+          0.35471475776733086
+        ],
+        "ci95_sigma": [
+          0.038483900427648994,
+          0.06331177538930893
+        ],
+        "mean": 0.3369140624999999,
+        "n": 32,
+        "sigma": 0.0493607542484902
+      },
+      "input_cm_v": 0.9366724,
+      "n": 32,
+      "n_requested": 32,
+      "pooled_mv": {
+        "ci95_mean": [
+          -1.6143778416694103,
+          2.5665262791694103
+        ],
+        "ci95_sigma": [
+          4.681074105951158,
+          6.9174344443942175
+        ],
+        "mean": 0.47607421875,
+        "n": 64,
+        "n_dies": 32,
+        "sigma": 5.799254275172688
+      },
+      "seeds": [
+        [
+          0,
+          549638956,
+          1096481666
+        ],
+        [
+          1,
+          1445447597,
+          1725819197
+        ],
+        [
+          2,
+          1968604111,
+          713966083
+        ],
+        [
+          3,
+          2045130806,
+          1402442544
+        ],
+        [
+          4,
+          1226692032,
+          667653687
+        ],
+        [
+          5,
+          776080763,
+          1037154957
+        ],
+        [
+          6,
+          1040189922,
+          1354653195
+        ],
+        [
+          7,
+          932402644,
+          783827846
+        ],
+        [
+          8,
+          1368863520,
+          915898619
+        ],
+        [
+          9,
+          362054068,
+          979585265
+        ],
+        [
+          10,
+          574588813,
+          697418954
+        ],
+        [
+          11,
+          1411839382,
+          1681242596
+        ],
+        [
+          12,
+          1214571180,
+          1807927258
+        ],
+        [
+          13,
+          852692506,
+          1432980205
+        ],
+        [
+          14,
+          1792328735,
+          1453224049
+        ],
+        [
+          15,
+          471508429,
+          1601045050
+        ],
+        [
+          16,
+          1155766216,
+          1377184099
+        ],
+        [
+          17,
+          1677077825,
+          987109210
+        ],
+        [
+          18,
+          688372051,
+          1532055025
+        ],
+        [
+          19,
+          53484898,
+          1193235899
+        ],
+        [
+          20,
+          769135185,
+          2087629877
+        ],
+        [
+          21,
+          459180844,
+          403045718
+        ],
+        [
+          22,
+          638373939,
+          1168348107
+        ],
+        [
+          23,
+          1567201439,
+          379398320
+        ],
+        [
+          24,
+          939717975,
+          351749774
+        ],
+        [
+          25,
+          407689667,
+          939094049
+        ],
+        [
+          26,
+          1136277805,
+          1335355908
+        ],
+        [
+          27,
+          979809621,
+          1953532136
+        ],
+        [
+          28,
+          728815022,
+          1858856033
+        ],
+        [
+          29,
+          594436906,
+          768317125
+        ],
+        [
+          30,
+          1221638157,
+          468605042
+        ],
+        [
+          31,
+          1949297582,
+          1541723699
+        ]
+      ],
+      "up_mv": {
+        "ci95_mean": [
+          -1.4420537389308072,
+          2.7311162389308072
+        ],
+        "ci95_sigma": [
+          4.511055761693317,
+          7.4213618157005214
+        ],
+        "mean": 0.64453125,
+        "n": 32,
+        "sigma": 5.786032922333455
+      }
+    },
+    "hbt_wcs/1.080V/-40C": {
+      "clock_cm_sigma_uv": 827.1506045094329,
+      "dn_mv": {
+        "ci95_mean": [
+          -4.052934241626364,
+          0.1930709603763645
+        ],
+        "ci95_sigma": [
+          4.589788178359546,
+          7.550888423566093
+        ],
+        "mean": -1.9299316406249998,
+        "n": 32,
+        "sigma": 5.887017786842129
+      },
+      "failed": [],
+      "hysteresis_mv": {
+        "ci95_mean": [
+          0.34013671874999984,
+          0.38496093749999993
+        ],
+        "ci95_sigma": [
+          0.048453466148819936,
+          0.07971320296431235
+        ],
+        "mean": 0.3625488281249999,
+        "n": 32,
+        "sigma": 0.062148056940223975
+      },
+      "input_cm_v": 1.044538,
+      "n": 32,
+      "n_requested": 32,
+      "pooled_mv": {
+        "ci95_mean": [
+          -3.8682797550733325,
+          0.37096530194833255
+        ],
+        "ci95_sigma": [
+          4.528030736766986,
+          7.233007660907749
+        ],
+        "mean": -1.7486572265625,
+        "n": 64,
+        "n_dies": 32,
+        "sigma": 5.8805191988373675
+      },
+      "seeds": [
+        [
+          0,
+          711807972,
+          2100121881
+        ],
+        [
+          1,
+          303401270,
+          1142452527
+        ],
+        [
+          2,
+          671172852,
+          575115001
+        ],
+        [
+          3,
+          1277154376,
+          1068595123
+        ],
+        [
+          4,
+          1549034856,
+          138621185
+        ],
+        [
+          5,
+          811921652,
+          335187374
+        ],
+        [
+          6,
+          56712025,
+          574505875
+        ],
+        [
+          7,
+          951051676,
+          1464330043
+        ],
+        [
+          8,
+          1459812030,
+          1159710877
+        ],
+        [
+          9,
+          1358414448,
+          846858261
+        ],
+        [
+          10,
+          1003767943,
+          445397995
+        ],
+        [
+          11,
+          1496992798,
+          1247398134
+        ],
+        [
+          12,
+          930175089,
+          1689231974
+        ],
+        [
+          13,
+          1748161773,
+          22597162
+        ],
+        [
+          14,
+          1516371408,
+          10981707
+        ],
+        [
+          15,
+          1358786710,
+          1846854757
+        ],
+        [
+          16,
+          1807541879,
+          356333578
+        ],
+        [
+          17,
+          693762627,
+          1918541366
+        ],
+        [
+          18,
+          78686887,
+          1337087262
+        ],
+        [
+          19,
+          1470167312,
+          737953764
+        ],
+        [
+          20,
+          105865708,
+          719279035
+        ],
+        [
+          21,
+          1554077404,
+          1386681631
+        ],
+        [
+          22,
+          1459626342,
+          1803685588
+        ],
+        [
+          23,
+          1662773080,
+          1182953115
+        ],
+        [
+          24,
+          2124202752,
+          1969981682
+        ],
+        [
+          25,
+          1471173400,
+          1112178310
+        ],
+        [
+          26,
+          851005407,
+          970379754
+        ],
+        [
+          27,
+          2029222733,
+          1735553580
+        ],
+        [
+          28,
+          344925591,
+          200059078
+        ],
+        [
+          29,
+          1308927891,
+          462626366
+        ],
+        [
+          30,
+          1115029049,
+          345868776
+        ],
+        [
+          31,
+          266106255,
+          1897022438
+        ]
+      ],
+      "up_mv": {
+        "ci95_mean": [
+          -3.6836792081417045,
+          0.5489135831417045
+        ],
+        "ci95_sigma": [
+          4.57528981549042,
+          7.527036446939956
+        ],
+        "mean": -1.5673828125,
+        "n": 32,
+        "sigma": 5.8684216955250905
+      }
+    },
+    "hbt_wcs/1.200V/-40C": {
+      "clock_cm_sigma_uv": 1246.0168378807211,
+      "dn_mv": {
+        "ci95_mean": [
+          -3.4551933079780732,
+          0.3424003392280732
+        ],
+        "ci95_sigma": [
+          4.1050704365455655,
+          6.753455199388754
+        ],
+        "mean": -1.556396484375,
+        "n": 32,
+        "sigma": 5.265302392412587
+      },
+      "failed": [],
+      "hysteresis_mv": {
+        "ci95_mean": [
+          0.3329702801608881,
+          0.3701547198391119
+        ],
+        "ci95_sigma": [
+          0.04019512307086566,
+          0.06612699272498718
+        ],
+        "mean": 0.3515625,
+        "n": 32,
+        "sigma": 0.051555626374694526
+      },
+      "input_cm_v": 1.041543,
+      "n": 32,
+      "n_requested": 32,
+      "pooled_mv": {
+        "ci95_mean": [
+          -3.2813453252596103,
+          0.5201148565096101
+        ],
+        "ci95_sigma": [
+          3.849092640208624,
+          6.698216816148896
+        ],
+        "mean": -1.380615234375,
+        "n": 64,
+        "n_dies": 32,
+        "sigma": 5.2736547281787605
+      },
+      "seeds": [
+        [
+          0,
+          822819487,
+          1630262178
+        ],
+        [
+          1,
+          1846388612,
+          1488754663
+        ],
+        [
+          2,
+          505244653,
+          624721052
+        ],
+        [
+          3,
+          1492678724,
+          1387543172
+        ],
+        [
+          4,
+          995792285,
+          198856957
+        ],
+        [
+          5,
+          557231449,
+          91666714
+        ],
+        [
+          6,
+          1189663383,
+          580589362
+        ],
+        [
+          7,
+          1870885288,
+          1064761349
+        ],
+        [
+          8,
+          1512184357,
+          1808608024
+        ],
+        [
+          9,
+          781996237,
+          1917189902
+        ],
+        [
+          10,
+          2052755284,
+          1483798429
+        ],
+        [
+          11,
+          289299700,
+          1446297475
+        ],
+        [
+          12,
+          1755864061,
+          355474066
+        ],
+        [
+          13,
+          105619978,
+          810468438
+        ],
+        [
+          14,
+          416797910,
+          1768925927
+        ],
+        [
+          15,
+          880146087,
+          355272945
+        ],
+        [
+          16,
+          2027536281,
+          1702207106
+        ],
+        [
+          17,
+          1908909526,
+          174979830
+        ],
+        [
+          18,
+          1290842353,
+          964540272
+        ],
+        [
+          19,
+          753185581,
+          1422721645
+        ],
+        [
+          20,
+          1357938332,
+          1966729135
+        ],
+        [
+          21,
+          1766875335,
+          1763596183
+        ],
+        [
+          22,
+          1733564935,
+          741523423
+        ],
+        [
+          23,
+          224507183,
+          1899300277
+        ],
+        [
+          24,
+          1747927515,
+          1231831926
+        ],
+        [
+          25,
+          1045387147,
+          1634464006
+        ],
+        [
+          26,
+          1201169036,
+          440792458
+        ],
+        [
+          27,
+          1701168718,
+          1010068541
+        ],
+        [
+          28,
+          1370928336,
+          319189170
+        ],
+        [
+          29,
+          241714966,
+          1192518770
+        ],
+        [
+          30,
+          2083918550,
+          574492372
+        ],
+        [
+          31,
+          68289553,
+          814032053
+        ]
+      ],
+      "up_mv": {
+        "ci95_mean": [
+          -3.1075407969929056,
+          0.6978728282429059
+        ],
+        "ci95_sigma": [
+          4.113523568609243,
+          6.767361866660122
+        ],
+        "mean": -1.204833984375,
+        "n": 32,
+        "sigma": 5.276144665929267
+      }
+    }
+  },
+  "diagnostics": [],
+  "engine_version": "47",
+  "issue": 457,
+  "label": "simulated (latch mismatch Monte Carlo)",
+  "latch_netlist": "design/rx/netlists/latch_cml.spice",
+  "latch_netlist_sha256": "1d0996da4c387373e1c9137ed3e46752df900dc9a7eb03498f0e7b38ccadc30c",
+  "link": {
+    "default_corner": "hbt_bcs/1.080V/27C",
+    "mean_mv": -1.318359375,
+    "rule": "Use the simulated corner's pooled mean and sigma. For other R8 corners use the simulated corner with the largest pooled sigma.",
+    "sigma_mv": 6.506427518985552
+  },
+  "monte_carlo": {
+    "n": 32,
+    "seed": 20261226,
+    "seed_scope": "point",
+    "vary": "mismatch"
+  },
+  "pdk": "v0.3.0",
+  "qualified": true,
+  "runs": {
+    "hbt_mismatch_indep": {
+      "deck_sha256": "a3eb88b98870d35022e40c4316c891ef7718716bdb1e1dabde72043e1e2f471b",
+      "failed": {},
+      "remote": {
+        "ami_id": "ami-001472b34c8e75632",
+        "availability_zone": "us-east-1c",
+        "client_collected_at": "2026-12-27T08:19:12.865578Z",
+        "client_klt_version": "0.10.0",
+        "client_launched_at": "2026-12-27T08:18:40.681459Z",
+        "client_status_terminal_at": "2026-12-27T08:19:12.091758Z",
+        "client_submitted_at": "2026-12-27T08:17:49.995524Z",
+        "concurrency": "1",
+        "corner_section_libs_comparison": {
+          "reason": "models_staged",
+          "status": "not_comparable"
+        },
+        "elapsed_seconds": 11,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_id": "i-03b32b03c65b374d9",
+        "instance_type": "c7i.4xlarge",
+        "job_ceiling": {
+          "basis": "conservative_serial_bound",
+          "check": "warn",
+          "exceeds_ceiling": false,
+          "image_profile": "sim",
+          "job_bound_s": 1560.0,
+          "job_unit_count": 24,
+          "max_job_seconds": 3600.0,
+          "max_job_seconds_source": "fleet_config",
+          "max_units_per_job": 58,
+          "overhead_s": 120.0,
+          "per_unit_timeout_s": 60,
+          "recommended_hosts": 1,
+          "unit_count": 24
+        },
+        "job_id": "klt-sim-041cab1a65ba",
+        "lifecycle": "spot",
+        "models_lib_comparison": {
+          "reason": "no_models_lib",
+          "status": "not_comparable"
+        },
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          }
+        ],
+        "runner_klt_version": "0.10.0",
+        "runner_model_inputs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "sg13g2_hbt_mod.lib",
+            "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+          },
+          {
+            "name": "sg13g2_hbt_mod_mismatch.lib",
+            "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+          },
+          {
+            "name": "sg13g2_hbt_stat.lib",
+            "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+          }
+        ],
+        "runner_models_lib_sha256": null,
+        "runner_netlist_closure": [
+          {
+            "sha256": "a3eb88b98870d35022e40c4316c891ef7718716bdb1e1dabde72043e1e2f471b"
+          }
+        ],
+        "runner_osdi_preload": null,
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "corners.process[].sections[]",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "engine_build_comparison": {
+            "digest": "mismatch",
+            "status": "match"
+          },
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerHBT.lib",
+              "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+            },
+            {
+              "name": "sg13g2_hbt_mod.lib",
+              "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+            },
+            {
+              "name": "sg13g2_hbt_mod_mismatch.lib",
+              "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+            },
+            {
+              "name": "sg13g2_hbt_stat.lib",
+              "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+            }
+          ],
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_scope": "image",
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "basis": "staged_model_inputs",
+            "status": "match"
+          },
+          "simulator": {
+            "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        }
+      },
+      "request_sha256": "f515c582cf35938815b42f5d04f922624d3898359599572cd80bb200b88827a6",
+      "status": "pass",
+      "valid": 24
+    },
+    "latch_offset": {
+      "deck_sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2",
+      "failed": {},
+      "remote": {
+        "fleet": [
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1b",
+            "client_collected_at": "2026-12-27T08:04:08.775832Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": null,
+            "client_status_terminal_at": "2026-12-27T08:04:08.048539Z",
+            "client_submitted_at": null,
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 24,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-00d37e6e1c9388f3b",
+            "instance_type": "c7i.4xlarge",
+            "job_id": "klt-sim-56fe1a9c465c",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": true,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          },
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1d",
+            "client_collected_at": "2026-12-27T08:04:11.516121Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": null,
+            "client_status_terminal_at": "2026-12-27T08:04:10.763701Z",
+            "client_submitted_at": null,
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 29,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-082878247ef062133",
+            "instance_type": "m6i.4xlarge",
+            "job_id": "klt-sim-c4e8f4572bd8",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": true,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          },
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1a",
+            "client_collected_at": "2026-12-27T08:04:14.245000Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": null,
+            "client_status_terminal_at": "2026-12-27T08:04:13.514153Z",
+            "client_submitted_at": null,
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 25,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-0665739af470e2c19",
+            "instance_type": "c7i.4xlarge",
+            "job_id": "klt-sim-4b08e0aa77a3",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": true,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          },
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1d",
+            "client_collected_at": "2026-12-27T08:04:17.019421Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": null,
+            "client_status_terminal_at": "2026-12-27T08:04:16.240714Z",
+            "client_submitted_at": null,
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 28,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-05a20bcbca8a08444",
+            "instance_type": "m6i.4xlarge",
+            "job_id": "klt-sim-2801814d6075",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": true,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          },
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1c",
+            "client_collected_at": "2026-12-27T08:17:45.624573Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": "2026-12-27T08:16:42.368127Z",
+            "client_status_terminal_at": "2026-12-27T08:17:44.804349Z",
+            "client_submitted_at": "2026-12-27T08:04:18.777119Z",
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 42,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-03af1a75211602812",
+            "instance_type": "c7i.4xlarge",
+            "job_id": "klt-sim-da348c814445",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": false,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          },
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1b",
+            "client_collected_at": "2026-12-27T08:11:27.393607Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": "2026-12-27T08:10:24.602991Z",
+            "client_status_terminal_at": "2026-12-27T08:11:26.683307Z",
+            "client_submitted_at": "2026-12-27T08:04:18.722262Z",
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 28,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-09378fb95f18d8042",
+            "instance_type": "m6i.4xlarge",
+            "job_id": "klt-sim-43dafd297661",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": false,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          },
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1d",
+            "client_collected_at": "2026-12-27T08:07:03.211207Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": "2026-12-27T08:06:00.251366Z",
+            "client_status_terminal_at": "2026-12-27T08:07:02.406901Z",
+            "client_submitted_at": "2026-12-27T08:04:18.715960Z",
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 27,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-0f216830786f4de93",
+            "instance_type": "m6i.4xlarge",
+            "job_id": "klt-sim-269ab83b5ed2",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": false,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          },
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1f",
+            "client_collected_at": "2026-12-27T08:07:27.783334Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": "2026-12-27T08:06:24.766317Z",
+            "client_status_terminal_at": "2026-12-27T08:07:27.002279Z",
+            "client_submitted_at": "2026-12-27T08:04:18.737580Z",
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 26,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-0c851b65a8ccceed8",
+            "instance_type": "c7i.4xlarge",
+            "job_id": "klt-sim-0ad6c5e51d53",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": false,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          },
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1b",
+            "client_collected_at": "2026-12-27T08:09:24.099387Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": "2026-12-27T08:08:21.253834Z",
+            "client_status_terminal_at": "2026-12-27T08:09:23.341217Z",
+            "client_submitted_at": "2026-12-27T08:04:18.774346Z",
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 29,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-0fe2f452a8aec61cb",
+            "instance_type": "m6i.4xlarge",
+            "job_id": "klt-sim-3e5a5c6f6b8f",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": false,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          },
+          {
+            "ami_id": "ami-001472b34c8e75632",
+            "availability_zone": "us-east-1b",
+            "client_collected_at": "2026-12-27T08:09:29.890914Z",
+            "client_klt_version": "0.10.0",
+            "client_launched_at": "2026-12-27T08:07:56.393614Z",
+            "client_status_terminal_at": "2026-12-27T08:09:29.196485Z",
+            "client_submitted_at": "2026-12-27T08:04:18.752641Z",
+            "concurrency": "1",
+            "corner_section_libs_comparison": {
+              "reason": "models_staged",
+              "status": "not_comparable"
+            },
+            "elapsed_seconds": 59,
+            "exit_code": "0",
+            "image_profile": "sim",
+            "instance_id": "i-0e3132320b9e553b7",
+            "instance_type": "c6i.4xlarge",
+            "job_id": "klt-sim-f3972cdf8b56",
+            "lifecycle": "spot",
+            "models_lib_comparison": {
+              "reason": "no_models_lib",
+              "status": "not_comparable"
+            },
+            "netlist_closure_verified_by": "worker",
+            "physical_cores": "8",
+            "provider": "aws-batch-fleet",
+            "region": "us-east-1",
+            "resumed": false,
+            "runner_compatibility": "match",
+            "runner_corner_section_libs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              }
+            ],
+            "runner_klt_version": "0.10.0",
+            "runner_model_inputs": [
+              {
+                "name": "cornerHBT.lib",
+                "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+              },
+              {
+                "name": "cornerCAP.lib",
+                "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+              },
+              {
+                "name": "cornerDIO.lib",
+                "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+              },
+              {
+                "name": "cornerRES.lib",
+                "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+              },
+              {
+                "name": "sg13g2_hbt_mod.lib",
+                "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+              },
+              {
+                "name": "sg13g2_hbt_mod_mismatch.lib",
+                "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+              },
+              {
+                "name": "sg13g2_hbt_stat.lib",
+                "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+              },
+              {
+                "name": "capacitors_mod.lib",
+                "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+              },
+              {
+                "name": "capacitors_mod_mismatch.lib",
+                "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+              },
+              {
+                "name": "capacitors_stat.lib",
+                "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+              },
+              {
+                "name": "diodes.lib",
+                "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+              },
+              {
+                "name": "sg13g2_esd.lib",
+                "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_mod.lib",
+                "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+              },
+              {
+                "name": "sg13g2_dschottky_nbl1_stat.lib",
+                "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+              },
+              {
+                "name": "resistors_mod.lib",
+                "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+              },
+              {
+                "name": "resistors_mod_mismatch.lib",
+                "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+              },
+              {
+                "name": "resistors_stat.lib",
+                "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+              }
+            ],
+            "runner_models_lib_sha256": null,
+            "runner_netlist_closure": [
+              {
+                "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+              }
+            ],
+            "runner_osdi_preload": [
+              {
+                "name": "r3_cmc.osdi",
+                "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+              }
+            ],
+            "runner_request_features": {
+              "missing": [],
+              "required": [
+                "search",
+                "measurements[].expr",
+                "corners.units",
+                "options.osdi_preload",
+                "options.stage_model_inputs"
+              ],
+              "status": "supported"
+            },
+            "spot": true,
+            "state": "done",
+            "worker_environment": {
+              "capture": "ok",
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "engine_build_comparison": {
+                "digest": "mismatch",
+                "status": "match"
+              },
+              "image_manifest": null,
+              "model_inputs": [
+                {
+                  "name": "cornerHBT.lib",
+                  "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+                },
+                {
+                  "name": "cornerCAP.lib",
+                  "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+                },
+                {
+                  "name": "cornerDIO.lib",
+                  "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+                },
+                {
+                  "name": "cornerRES.lib",
+                  "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+                },
+                {
+                  "name": "sg13g2_hbt_mod.lib",
+                  "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+                },
+                {
+                  "name": "sg13g2_hbt_mod_mismatch.lib",
+                  "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+                },
+                {
+                  "name": "sg13g2_hbt_stat.lib",
+                  "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+                },
+                {
+                  "name": "capacitors_mod.lib",
+                  "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+                },
+                {
+                  "name": "capacitors_mod_mismatch.lib",
+                  "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+                },
+                {
+                  "name": "capacitors_stat.lib",
+                  "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+                },
+                {
+                  "name": "diodes.lib",
+                  "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+                },
+                {
+                  "name": "sg13g2_esd.lib",
+                  "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_mod.lib",
+                  "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+                },
+                {
+                  "name": "sg13g2_dschottky_nbl1_stat.lib",
+                  "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+                },
+                {
+                  "name": "resistors_mod.lib",
+                  "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+                },
+                {
+                  "name": "resistors_mod_mismatch.lib",
+                  "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+                },
+                {
+                  "name": "resistors_stat.lib",
+                  "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+                }
+              ],
+              "ngspice_init": {
+                "lines": [
+                  "set num_threads=1"
+                ],
+                "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+                "source": "thread_pin"
+              },
+              "omp_num_threads": null,
+              "pdk": {
+                "install": {
+                  "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+                  "synced": null,
+                  "version": "0.3.0",
+                  "via": null
+                },
+                "models_staged": true,
+                "root": "/opt/pdk",
+                "stamp_scheme": null,
+                "stamp_scope": "image",
+                "stamp_sha256": null,
+                "stamp_text": null,
+                "store_layout": "flat",
+                "variant": "ihp-sg13g2"
+              },
+              "pdk_stamp_comparison": {
+                "basis": "staged_model_inputs",
+                "status": "match"
+              },
+              "simulator": {
+                "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+                "binary_source": "PATH",
+                "requested_binary": "ngspice",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                "version_probe": "ok"
+              },
+              "threads_per_worker": 1
+            }
+          }
+        ],
+        "image_profile": "sim",
+        "job_ceiling": {
+          "basis": "conservative_serial_bound",
+          "check": "split",
+          "effective_hosts": 6,
+          "exceeds_ceiling": true,
+          "image_profile": "sim",
+          "job_bound_s": 18600.0,
+          "job_unit_count": 77,
+          "max_job_seconds": 3600.0,
+          "max_job_seconds_source": "fleet_config",
+          "max_units_per_job": 14,
+          "overhead_s": 120.0,
+          "per_unit_timeout_s": 240,
+          "recommended_hosts": 6,
+          "split": true,
+          "unit_count": 77,
+          "warning": "batch job bound 18600s (options.timeout_s 240s x 77 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 6 to run one job per shard of at most 14 units, each within the ceiling"
+        },
+        "job_ids": [
+          "klt-sim-56fe1a9c465c",
+          "klt-sim-c4e8f4572bd8",
+          "klt-sim-4b08e0aa77a3",
+          "klt-sim-2801814d6075",
+          "klt-sim-da348c814445",
+          "klt-sim-43dafd297661",
+          "klt-sim-269ab83b5ed2",
+          "klt-sim-0ad6c5e51d53",
+          "klt-sim-3e5a5c6f6b8f",
+          "klt-sim-f3972cdf8b56"
+        ],
+        "run": {
+          "complete": true,
+          "completed_units": 128,
+          "declared_hosts": 1,
+          "first_launch": "2026-12-27T07:57:50.288014+00:00",
+          "history_coverage": "from_start",
+          "last_terminal": "2026-12-27T08:17:44.804349+00:00",
+          "observed_launched_jobs": 10,
+          "observed_rounds": 2,
+          "rounds": 2,
+          "total_units": 128
+        },
+        "runner_compatibility": "match"
+      },
+      "request_sha256": "b480f27f29a68327979e6defeceac830ee8c907c8fe8e11d267430b4b73036c2",
+      "status": "pass",
+      "valid": 128
+    },
+    "latch_offset_ka": {
+      "deck_sha256": "4f8d2f24adf18df8d530580169d989a21ce43a9f7e734119877b2b076752fc5e",
+      "failed": {},
+      "remote": {
+        "ami_id": "ami-001472b34c8e75632",
+        "availability_zone": "us-east-1b",
+        "client_collected_at": "2026-12-27T08:18:58.422510Z",
+        "client_klt_version": "0.10.0",
+        "client_launched_at": "2026-12-27T08:18:26.032956Z",
+        "client_status_terminal_at": "2026-12-27T08:18:57.615282Z",
+        "client_submitted_at": "2026-12-27T08:17:50.153090Z",
+        "concurrency": "1",
+        "corner_section_libs_comparison": {
+          "reason": "models_staged",
+          "status": "not_comparable"
+        },
+        "elapsed_seconds": 19,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_id": "i-0ffc4beec335622b4",
+        "instance_type": "c6i.4xlarge",
+        "job_ceiling": {
+          "basis": "conservative_serial_bound",
+          "check": "split",
+          "effective_hosts": 1,
+          "exceeds_ceiling": false,
+          "image_profile": "sim",
+          "job_bound_s": 2040.0,
+          "job_unit_count": 8,
+          "max_job_seconds": 3600.0,
+          "max_job_seconds_source": "fleet_config",
+          "max_units_per_job": 14,
+          "overhead_s": 120.0,
+          "per_unit_timeout_s": 240,
+          "recommended_hosts": 1,
+          "split": false,
+          "unit_count": 8
+        },
+        "job_id": "klt-sim-1ea245dcfdfb",
+        "lifecycle": "spot",
+        "models_lib_comparison": {
+          "reason": "no_models_lib",
+          "status": "not_comparable"
+        },
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+          },
+          {
+            "name": "cornerDIO.lib",
+            "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          }
+        ],
+        "runner_klt_version": "0.10.0",
+        "runner_model_inputs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+          },
+          {
+            "name": "cornerDIO.lib",
+            "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          },
+          {
+            "name": "sg13g2_hbt_mod.lib",
+            "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+          },
+          {
+            "name": "sg13g2_hbt_mod_mismatch.lib",
+            "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+          },
+          {
+            "name": "sg13g2_hbt_stat.lib",
+            "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+          },
+          {
+            "name": "capacitors_mod.lib",
+            "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+          },
+          {
+            "name": "capacitors_mod_mismatch.lib",
+            "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+          },
+          {
+            "name": "capacitors_stat.lib",
+            "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+          },
+          {
+            "name": "diodes.lib",
+            "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+          },
+          {
+            "name": "sg13g2_esd.lib",
+            "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_mod.lib",
+            "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_stat.lib",
+            "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+          }
+        ],
+        "runner_models_lib_sha256": null,
+        "runner_netlist_closure": [
+          {
+            "sha256": "4f8d2f24adf18df8d530580169d989a21ce43a9f7e734119877b2b076752fc5e"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "search",
+            "measurements[].expr",
+            "corners.units",
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "engine_build_comparison": {
+            "digest": "mismatch",
+            "status": "match"
+          },
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerHBT.lib",
+              "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+            },
+            {
+              "name": "cornerCAP.lib",
+              "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+            },
+            {
+              "name": "cornerDIO.lib",
+              "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+            },
+            {
+              "name": "cornerRES.lib",
+              "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+            },
+            {
+              "name": "sg13g2_hbt_mod.lib",
+              "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+            },
+            {
+              "name": "sg13g2_hbt_mod_mismatch.lib",
+              "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+            },
+            {
+              "name": "sg13g2_hbt_stat.lib",
+              "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+            },
+            {
+              "name": "capacitors_mod.lib",
+              "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+            },
+            {
+              "name": "capacitors_mod_mismatch.lib",
+              "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+            },
+            {
+              "name": "capacitors_stat.lib",
+              "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+            },
+            {
+              "name": "diodes.lib",
+              "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+            },
+            {
+              "name": "sg13g2_esd.lib",
+              "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+            },
+            {
+              "name": "sg13g2_dschottky_nbl1_mod.lib",
+              "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+            },
+            {
+              "name": "sg13g2_dschottky_nbl1_stat.lib",
+              "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+            },
+            {
+              "name": "resistors_mod.lib",
+              "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+            },
+            {
+              "name": "resistors_mod_mismatch.lib",
+              "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+            },
+            {
+              "name": "resistors_stat.lib",
+              "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+            }
+          ],
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_scope": "image",
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "basis": "staged_model_inputs",
+            "status": "match"
+          },
+          "simulator": {
+            "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        }
+      },
+      "request_sha256": "3e32977783b7428cca2ee50190be57fef7e7192722471597e29d2548ea1e66ad",
+      "status": "pass",
+      "valid": 8
+    },
+    "latch_offset_nom": {
+      "deck_sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2",
+      "failed": {},
+      "remote": {
+        "ami_id": "ami-001472b34c8e75632",
+        "availability_zone": "us-east-1b",
+        "client_collected_at": "2026-12-27T08:47:45.222726Z",
+        "client_klt_version": "0.10.0",
+        "client_launched_at": "2026-12-27T08:47:13.131745Z",
+        "client_status_terminal_at": "2026-12-27T08:47:44.487644Z",
+        "client_submitted_at": "2026-12-27T08:33:02.058499Z",
+        "concurrency": "1",
+        "corner_section_libs_comparison": {
+          "reason": "models_staged",
+          "status": "not_comparable"
+        },
+        "elapsed_seconds": 17,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_id": "i-05d9cbd7feb948ee2",
+        "instance_type": "m6i.4xlarge",
+        "job_ceiling": {
+          "basis": "conservative_serial_bound",
+          "check": "split",
+          "effective_hosts": 1,
+          "exceeds_ceiling": false,
+          "image_profile": "sim",
+          "job_bound_s": 1560.0,
+          "job_unit_count": 6,
+          "max_job_seconds": 3600.0,
+          "max_job_seconds_source": "fleet_config",
+          "max_units_per_job": 14,
+          "overhead_s": 120.0,
+          "per_unit_timeout_s": 240,
+          "recommended_hosts": 1,
+          "split": false,
+          "unit_count": 6
+        },
+        "job_id": "klt-sim-c9a67c47957e",
+        "lifecycle": "spot",
+        "models_lib_comparison": {
+          "reason": "no_models_lib",
+          "status": "not_comparable"
+        },
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+          },
+          {
+            "name": "cornerDIO.lib",
+            "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          }
+        ],
+        "runner_klt_version": "0.10.0",
+        "runner_model_inputs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+          },
+          {
+            "name": "cornerDIO.lib",
+            "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          },
+          {
+            "name": "sg13g2_hbt_mod.lib",
+            "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+          },
+          {
+            "name": "sg13g2_hbt_mod_mismatch.lib",
+            "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+          },
+          {
+            "name": "sg13g2_hbt_stat.lib",
+            "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+          },
+          {
+            "name": "capacitors_mod.lib",
+            "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+          },
+          {
+            "name": "capacitors_mod_mismatch.lib",
+            "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+          },
+          {
+            "name": "capacitors_stat.lib",
+            "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+          },
+          {
+            "name": "diodes.lib",
+            "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+          },
+          {
+            "name": "sg13g2_esd.lib",
+            "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_mod.lib",
+            "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_stat.lib",
+            "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+          }
+        ],
+        "runner_models_lib_sha256": null,
+        "runner_netlist_closure": [
+          {
+            "sha256": "d6fa8fd0f55f7951b8a9710f2500e9732262c44126df3adb74862f08b6f5b0e2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "search",
+            "measurements[].expr",
+            "corners.units",
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "engine_build_comparison": {
+            "digest": "mismatch",
+            "status": "match"
+          },
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerHBT.lib",
+              "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+            },
+            {
+              "name": "cornerCAP.lib",
+              "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+            },
+            {
+              "name": "cornerDIO.lib",
+              "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+            },
+            {
+              "name": "cornerRES.lib",
+              "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+            },
+            {
+              "name": "sg13g2_hbt_mod.lib",
+              "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+            },
+            {
+              "name": "sg13g2_hbt_mod_mismatch.lib",
+              "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+            },
+            {
+              "name": "sg13g2_hbt_stat.lib",
+              "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+            },
+            {
+              "name": "capacitors_mod.lib",
+              "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+            },
+            {
+              "name": "capacitors_mod_mismatch.lib",
+              "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+            },
+            {
+              "name": "capacitors_stat.lib",
+              "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+            },
+            {
+              "name": "diodes.lib",
+              "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+            },
+            {
+              "name": "sg13g2_esd.lib",
+              "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+            },
+            {
+              "name": "sg13g2_dschottky_nbl1_mod.lib",
+              "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+            },
+            {
+              "name": "sg13g2_dschottky_nbl1_stat.lib",
+              "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+            },
+            {
+              "name": "resistors_mod.lib",
+              "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+            },
+            {
+              "name": "resistors_mod_mismatch.lib",
+              "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+            },
+            {
+              "name": "resistors_stat.lib",
+              "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+            }
+          ],
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_scope": "image",
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "basis": "staged_model_inputs",
+            "status": "match"
+          },
+          "simulator": {
+            "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        }
+      },
+      "request_sha256": "e79588cf81928e04ddd7b17bf754b109edd067412283a04f287b758854dce97e",
+      "status": "pass",
+      "valid": 6
+    },
+    "latch_offset_nom_rev": {
+      "deck_sha256": "2dc6ddc8901c0419c5136e48ad8eb2973e3a65667fff37043def934c07ef2282",
+      "failed": {},
+      "remote": {
+        "ami_id": "ami-001472b34c8e75632",
+        "availability_zone": "us-east-1f",
+        "client_collected_at": "2026-12-27T08:50:57.941859Z",
+        "client_klt_version": "0.10.0",
+        "client_launched_at": "2026-12-27T08:49:24.386125Z",
+        "client_status_terminal_at": "2026-12-27T08:50:57.186503Z",
+        "client_submitted_at": "2026-12-27T08:48:17.954255Z",
+        "concurrency": "1",
+        "corner_section_libs_comparison": {
+          "reason": "models_staged",
+          "status": "not_comparable"
+        },
+        "elapsed_seconds": 71,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_id": "i-0bbaf5343f2afac9b",
+        "instance_type": "m6i.4xlarge",
+        "job_ceiling": {
+          "basis": "conservative_serial_bound",
+          "check": "split",
+          "effective_hosts": 1,
+          "exceeds_ceiling": false,
+          "image_profile": "sim",
+          "job_bound_s": 1560.0,
+          "job_unit_count": 6,
+          "max_job_seconds": 3600.0,
+          "max_job_seconds_source": "fleet_config",
+          "max_units_per_job": 14,
+          "overhead_s": 120.0,
+          "per_unit_timeout_s": 240,
+          "recommended_hosts": 1,
+          "split": false,
+          "unit_count": 6
+        },
+        "job_id": "klt-sim-9031149109b0",
+        "lifecycle": "spot",
+        "models_lib_comparison": {
+          "reason": "no_models_lib",
+          "status": "not_comparable"
+        },
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+          },
+          {
+            "name": "cornerDIO.lib",
+            "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          }
+        ],
+        "runner_klt_version": "0.10.0",
+        "runner_model_inputs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+          },
+          {
+            "name": "cornerDIO.lib",
+            "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          },
+          {
+            "name": "sg13g2_hbt_mod.lib",
+            "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+          },
+          {
+            "name": "sg13g2_hbt_mod_mismatch.lib",
+            "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+          },
+          {
+            "name": "sg13g2_hbt_stat.lib",
+            "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+          },
+          {
+            "name": "capacitors_mod.lib",
+            "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+          },
+          {
+            "name": "capacitors_mod_mismatch.lib",
+            "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+          },
+          {
+            "name": "capacitors_stat.lib",
+            "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+          },
+          {
+            "name": "diodes.lib",
+            "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+          },
+          {
+            "name": "sg13g2_esd.lib",
+            "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_mod.lib",
+            "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_stat.lib",
+            "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+          }
+        ],
+        "runner_models_lib_sha256": null,
+        "runner_netlist_closure": [
+          {
+            "sha256": "2dc6ddc8901c0419c5136e48ad8eb2973e3a65667fff37043def934c07ef2282"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "search",
+            "measurements[].expr",
+            "corners.units",
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "engine_build_comparison": {
+            "digest": "mismatch",
+            "status": "match"
+          },
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerHBT.lib",
+              "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+            },
+            {
+              "name": "cornerCAP.lib",
+              "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+            },
+            {
+              "name": "cornerDIO.lib",
+              "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+            },
+            {
+              "name": "cornerRES.lib",
+              "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+            },
+            {
+              "name": "sg13g2_hbt_mod.lib",
+              "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+            },
+            {
+              "name": "sg13g2_hbt_mod_mismatch.lib",
+              "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+            },
+            {
+              "name": "sg13g2_hbt_stat.lib",
+              "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+            },
+            {
+              "name": "capacitors_mod.lib",
+              "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+            },
+            {
+              "name": "capacitors_mod_mismatch.lib",
+              "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+            },
+            {
+              "name": "capacitors_stat.lib",
+              "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+            },
+            {
+              "name": "diodes.lib",
+              "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+            },
+            {
+              "name": "sg13g2_esd.lib",
+              "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+            },
+            {
+              "name": "sg13g2_dschottky_nbl1_mod.lib",
+              "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+            },
+            {
+              "name": "sg13g2_dschottky_nbl1_stat.lib",
+              "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+            },
+            {
+              "name": "resistors_mod.lib",
+              "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+            },
+            {
+              "name": "resistors_mod_mismatch.lib",
+              "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+            },
+            {
+              "name": "resistors_stat.lib",
+              "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+            }
+          ],
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_scope": "image",
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "basis": "staged_model_inputs",
+            "status": "match"
+          },
+          "simulator": {
+            "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        }
+      },
+      "request_sha256": "eca2bdc5bbc3ac10f40a19f6f56f5cc97d741ce9ba9e3037be84f59e870551ea",
+      "status": "pass",
+      "valid": 6
+    },
+    "latch_offset_rev": {
+      "deck_sha256": "2dc6ddc8901c0419c5136e48ad8eb2973e3a65667fff37043def934c07ef2282",
+      "failed": {},
+      "remote": {
+        "ami_id": "ami-001472b34c8e75632",
+        "availability_zone": "us-east-1b",
+        "client_collected_at": "2026-12-27T08:20:21.118604Z",
+        "client_klt_version": "0.10.0",
+        "client_launched_at": "2026-12-27T08:19:49.089274Z",
+        "client_status_terminal_at": "2026-12-27T08:20:20.408312Z",
+        "client_submitted_at": "2026-12-27T08:17:49.950217Z",
+        "concurrency": "1",
+        "corner_section_libs_comparison": {
+          "reason": "models_staged",
+          "status": "not_comparable"
+        },
+        "elapsed_seconds": 19,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_id": "i-06b13b4b3f90aba84",
+        "instance_type": "c6i.4xlarge",
+        "job_ceiling": {
+          "basis": "conservative_serial_bound",
+          "check": "split",
+          "effective_hosts": 1,
+          "exceeds_ceiling": false,
+          "image_profile": "sim",
+          "job_bound_s": 2040.0,
+          "job_unit_count": 8,
+          "max_job_seconds": 3600.0,
+          "max_job_seconds_source": "fleet_config",
+          "max_units_per_job": 14,
+          "overhead_s": 120.0,
+          "per_unit_timeout_s": 240,
+          "recommended_hosts": 1,
+          "split": false,
+          "unit_count": 8
+        },
+        "job_id": "klt-sim-c4abe4242e50",
+        "lifecycle": "spot",
+        "models_lib_comparison": {
+          "reason": "no_models_lib",
+          "status": "not_comparable"
+        },
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+          },
+          {
+            "name": "cornerDIO.lib",
+            "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          }
+        ],
+        "runner_klt_version": "0.10.0",
+        "runner_model_inputs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+          },
+          {
+            "name": "cornerDIO.lib",
+            "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          },
+          {
+            "name": "sg13g2_hbt_mod.lib",
+            "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+          },
+          {
+            "name": "sg13g2_hbt_mod_mismatch.lib",
+            "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+          },
+          {
+            "name": "sg13g2_hbt_stat.lib",
+            "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+          },
+          {
+            "name": "capacitors_mod.lib",
+            "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+          },
+          {
+            "name": "capacitors_mod_mismatch.lib",
+            "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+          },
+          {
+            "name": "capacitors_stat.lib",
+            "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+          },
+          {
+            "name": "diodes.lib",
+            "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+          },
+          {
+            "name": "sg13g2_esd.lib",
+            "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_mod.lib",
+            "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_stat.lib",
+            "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+          }
+        ],
+        "runner_models_lib_sha256": null,
+        "runner_netlist_closure": [
+          {
+            "sha256": "2dc6ddc8901c0419c5136e48ad8eb2973e3a65667fff37043def934c07ef2282"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "search",
+            "measurements[].expr",
+            "corners.units",
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "engine_build_comparison": {
+            "digest": "mismatch",
+            "status": "match"
+          },
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerHBT.lib",
+              "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+            },
+            {
+              "name": "cornerCAP.lib",
+              "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+            },
+            {
+              "name": "cornerDIO.lib",
+              "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+            },
+            {
+              "name": "cornerRES.lib",
+              "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+            },
+            {
+              "name": "sg13g2_hbt_mod.lib",
+              "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+            },
+            {
+              "name": "sg13g2_hbt_mod_mismatch.lib",
+              "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+            },
+            {
+              "name": "sg13g2_hbt_stat.lib",
+              "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+            },
+            {
+              "name": "capacitors_mod.lib",
+              "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+            },
+            {
+              "name": "capacitors_mod_mismatch.lib",
+              "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+            },
+            {
+              "name": "capacitors_stat.lib",
+              "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+            },
+            {
+              "name": "diodes.lib",
+              "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+            },
+            {
+              "name": "sg13g2_esd.lib",
+              "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+            },
+            {
+              "name": "sg13g2_dschottky_nbl1_mod.lib",
+              "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+            },
+            {
+              "name": "sg13g2_dschottky_nbl1_stat.lib",
+              "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+            },
+            {
+              "name": "resistors_mod.lib",
+              "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+            },
+            {
+              "name": "resistors_mod_mismatch.lib",
+              "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+            },
+            {
+              "name": "resistors_stat.lib",
+              "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+            }
+          ],
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_scope": "image",
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "basis": "staged_model_inputs",
+            "status": "match"
+          },
+          "simulator": {
+            "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        }
+      },
+      "request_sha256": "31c3d3200b862de0e66de8ec2396f995602af70742c73631cc318bb9358c270f",
+      "status": "pass",
+      "valid": 8
+    }
+  },
+  "schema": 5,
+  "search": {
+    "analysis": {
+      "args": "2p 0.495n 0 0.5p",
+      "kind": "tran"
+    },
+    "bracket_mv": [
+      -60.0,
+      60.0
+    ],
+    "prior_state": {
+      "latch_offset_dn_v": 1,
+      "latch_offset_up_v": 0
+    },
+    "readout": {
+      "latch_offset_dn_v": "0.495n",
+      "latch_offset_up_v": "0.495n"
+    },
+    "sources": {
+      "latch_offset_dn_v": "Vd2",
+      "latch_offset_up_v": "Vd"
+    },
+    "tol_mv": 0.2
+  },
+  "sections": {
+    "hbt_bcs/1.080V/27C": [
+      "hbt_bcs_mismatch",
+      "cap_bcs",
+      "dio_ff",
+      "res_bcs_mismatch"
+    ],
+    "hbt_typ/1.200V/27C": [
+      "hbt_typ_mismatch",
+      "cap_typ",
+      "dio_tt",
+      "res_typ_mismatch"
+    ],
+    "hbt_wcs/1.080V/-40C": [
+      "hbt_wcs_mismatch",
+      "cap_wcs",
+      "dio_ss",
+      "res_wcs_mismatch"
+    ],
+    "hbt_wcs/1.200V/-40C": [
+      "hbt_wcs_mismatch",
+      "cap_wcs",
+      "dio_ss",
+      "res_wcs_mismatch"
+    ]
+  }
+}

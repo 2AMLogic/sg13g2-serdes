@@ -1,0 +1,64 @@
+== CTLE three-point fit error against the dense AC response ==  (nothing below is measured)
+record     : sim/rx/records/20261227-021607-0f02c15-ctle
+reports    : ctle_ac.report.json (gain at 0.1 / 2.5 / 5 GHz per code, the link benches' fit points; 27 corners)
+             f4_ctle_ac_dense.report.json (23 frequencies from 0.01 to 15 GHz; the 16 up to 5 GHz are compared)
+CTLE       : design/rx/netlists/ctle.spice sha256 9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a; both reports are bound to it and agree at the three fit points within 0.0000 dB
+model      : linkcore.ctle_gain_db, |H| piecewise-linear in log10(f) through the three points
+error      : model - dense |H|, dB, at the dense frequencies; 16 x 27 corners x 8 codes
+
+Overall    : max |error| 2.788 dB (code 5, 0.5 GHz, hbt_bcs/1.320V/-40C); RMS 0.986 dB; |error| <= 0.5 dB at 69.4 % of the points
+
+Per code over all corners:
+
+  code   max |error| dB   at GHz   corner                        RMS dB   mean error 2.5..5 GHz
+  ----   ---------------   ------   ---------------------------   ------   ---------------------
+  0              0.353      0.7   hbt_wcs/1.080V/-40C           0.106                +0.010
+  1              1.347      0.7   hbt_typ/1.320V/-40C           0.628                -0.070
+  2              2.131      0.5   hbt_bcs/1.320V/-40C           0.977                -0.099
+  3              2.583      0.5   hbt_bcs/1.320V/-40C           1.129                -0.110
+  4              2.769      0.5   hbt_bcs/1.320V/-40C           1.175                -0.114
+  5              2.788      0.5   hbt_bcs/1.320V/-40C           1.165                -0.115
+  6              2.706      0.5   hbt_bcs/1.320V/-40C           1.124                -0.115
+  7              2.660      0.3   hbt_bcs/1.320V/-40C           1.066                -0.114
+
+Mean signed error by frequency (dB), code 7, all 27 corners:
+
+  GHz    0.01    0.03     0.1     0.2     0.3     0.5     0.7       1     1.5       2     2.5       3     3.5       4     4.5       5
+  err   +0.37   +0.32   +0.00   +1.92   +2.42   +2.18   +1.59   +0.83   +0.14   -0.06   +0.00   -0.17   -0.22   -0.19   -0.11   +0.00
+
+Between 0.1 and 2.5 GHz the model's straight line in log10(f) joins the flat low-frequency plateau to the boosted band; the dense response turns between the two, so the model reads high by up to 2.79 dB (any code, any corner). From 2.5 to 5 GHz the two agree within 0.24 dB. Above 5 GHz neither is fitted: both roll off at 20 dB/dec (UNFITTED ASSUMPTION).
+
+Eye effect: the R15 composition without CDR jitter, CH-A at 10 Gb/s, 500 mVppd, CTLE code 7, sampler noise 2 mV rms (UNFITTED ASSUMPTION); width at BER 1e-12 extrapolated (dual-Dirac Q-scale wall fit, BER 1e-9..1e-4). The dense column replaces the three-point model with the dense response up to 5 GHz and keeps the -20 dB/dec roll-off above it.
+
+corner                  3-point      dense <= 5 GHz   difference
+---------------------   ----------   ---------------   ----------
+hbt_typ/1.080V/-40C         +0.287 UI           +0.272 UI     -0.016 UI
+hbt_typ/1.080V/27C          +0.308 UI           +0.292 UI     -0.017 UI
+hbt_typ/1.080V/125C         +0.311 UI           +0.298 UI     -0.013 UI
+hbt_typ/1.200V/-40C         +0.308 UI           +0.300 UI     -0.008 UI
+hbt_typ/1.200V/27C          +0.310 UI           +0.302 UI     -0.009 UI
+hbt_typ/1.200V/125C         +0.315 UI           +0.302 UI     -0.013 UI
+hbt_typ/1.320V/-40C         +0.311 UI           +0.305 UI     -0.006 UI
+hbt_typ/1.320V/27C          +0.313 UI           +0.305 UI     -0.008 UI
+hbt_typ/1.320V/125C         +0.319 UI           +0.303 UI     -0.016 UI
+hbt_bcs/1.080V/-40C         +0.304 UI           +0.301 UI     -0.003 UI
+hbt_bcs/1.080V/27C          +0.321 UI           +0.321 UI     +0.000 UI
+hbt_bcs/1.080V/125C         +0.327 UI           +0.319 UI     -0.007 UI
+hbt_bcs/1.200V/-40C         +0.326 UI           +0.324 UI     -0.002 UI
+hbt_bcs/1.200V/27C          +0.327 UI           +0.325 UI     -0.003 UI
+hbt_bcs/1.200V/125C         +0.330 UI           +0.323 UI     -0.007 UI
+hbt_bcs/1.320V/-40C         +0.329 UI           +0.328 UI     -0.001 UI
+hbt_bcs/1.320V/27C          +0.330 UI           +0.327 UI     -0.002 UI
+hbt_bcs/1.320V/125C         +0.329 UI           +0.322 UI     -0.008 UI
+hbt_wcs/1.080V/-40C         +0.266 UI           +0.244 UI     -0.021 UI
+hbt_wcs/1.080V/27C          +0.294 UI           +0.275 UI     -0.019 UI
+hbt_wcs/1.080V/125C         +0.305 UI           +0.285 UI     -0.020 UI
+hbt_wcs/1.200V/-40C         +0.299 UI           +0.284 UI     -0.015 UI
+hbt_wcs/1.200V/27C          +0.303 UI           +0.287 UI     -0.016 UI
+hbt_wcs/1.200V/125C         +0.310 UI           +0.285 UI     -0.024 UI
+hbt_wcs/1.320V/-40C         +0.303 UI           +0.290 UI     -0.014 UI
+hbt_wcs/1.320V/27C          +0.306 UI           +0.286 UI     -0.020 UI
+hbt_wcs/1.320V/125C         +0.308 UI           +0.282 UI     -0.026 UI
+
+worst 3-point width +0.266 UI (hbt_wcs/1.080V/-40C); worst dense width +0.244 UI (hbt_wcs/1.080V/-40C); largest |difference| 0.026 UI over 27 corners
+

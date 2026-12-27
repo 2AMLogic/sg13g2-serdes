@@ -1,0 +1,41 @@
+== R15: R15 PRBS-31 statistical eye + CDR, 1e-12 by dual-Dirac extrapolation ==  (nothing below is measured)
+fit record : sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac.report.json (27 CTLE gain corners)
+link       : CH-A @ 10 Gb/s, pad swing 500 mVppd, CTLE code 7, PRBS-31 treated as independent symbols over +-24 cursors
+CDR loop   : KP=8 KI=1 FMAX=1023, integral 6 fractional bits updated every 16 words, from rtl/serdes_cdr_filter.v via rtl/tests/serdes_ref.CdrFilter; delay 7 digital (DR-007, cited) + 1 analog (UNFITTED ASSUMPTION, DR-007)
+UNFITTED ASSUMPTIONS (no applicable transistor-level record): sampler noise 2.0 mV rms, RJ 0.02 UI rms, DJ 0.0625 UIpp, PD decision noise 0.02 UI rms, CTLE >5 GHz roll-off, TX FFE off
+
+CDR recovered-clock jitter feeds the eye (DR-002 step d): PRBS-31, 0 ppm, locked
+  recovered-clock error: rms 0.0281 UI, peak 0.0625 UI [simulated (behavioural bang-bang, loop per above; vote noise UNFITTED)]
+
+corner                 floor BER   width@1e-12 (extrap.)  fit resid  direct BER@best  w/o CDR jitter  label
+hbt_typ/1.080V/-40C    1.89e-18      +0.154 UI             0.017     1.89e-18             +0.287 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.080V/27C     2.88e-19      +0.162 UI             0.015     2.88e-19             +0.308 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.080V/125C    1.43e-19      +0.168 UI             0.015     1.43e-19             +0.311 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.200V/-40C    1.78e-19      +0.164 UI             0.015     1.78e-19             +0.308 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.200V/27C     1.45e-19      +0.166 UI             0.015     1.45e-19             +0.310 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.200V/125C    9.92e-20      +0.171 UI             0.015     9.92e-20             +0.315 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.320V/-40C    1.30e-19      +0.166 UI             0.016     1.30e-19             +0.311 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.320V/27C     1.14e-19      +0.168 UI             0.015     1.14e-19             +0.313 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.320V/125C    7.15e-20      +0.171 UI             0.020     7.15e-20             +0.319 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.080V/-40C    3.32e-19      +0.165 UI             0.018     3.32e-19             +0.304 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.080V/27C     6.73e-20      +0.175 UI             0.019     6.73e-20             +0.321 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.080V/125C    3.87e-20      +0.179 UI             0.019     3.87e-20             +0.327 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.200V/-40C    4.02e-20      +0.177 UI             0.020     4.02e-20             +0.326 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.200V/27C     3.49e-20      +0.178 UI             0.020     3.49e-20             +0.327 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.200V/125C    2.77e-20      +0.181 UI             0.020     2.77e-20             +0.330 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.320V/-40C    2.91e-20      +0.179 UI             0.020     2.91e-20             +0.329 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.320V/27C     2.77e-20      +0.180 UI             0.020     2.77e-20             +0.330 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.320V/125C    2.07e-20      +0.184 UI             0.020     2.07e-20             +0.329 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.080V/-40C    1.03e-17      +0.137 UI             0.016     1.03e-17             +0.266 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.080V/27C     9.10e-19      +0.154 UI             0.019     9.10e-19             +0.294 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.080V/125C    3.69e-19      +0.158 UI             0.015     3.69e-19             +0.305 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.200V/-40C    5.70e-19      +0.155 UI             0.020     5.70e-19             +0.299 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.200V/27C     4.22e-19      +0.155 UI             0.016     4.22e-19             +0.303 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.200V/125C    2.46e-19      +0.161 UI             0.015     2.46e-19             +0.310 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.320V/-40C    4.09e-19      +0.154 UI             0.016     4.09e-19             +0.303 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.320V/27C     3.27e-19      +0.156 UI             0.016     3.27e-19             +0.306 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.320V/125C    1.77e-19      +0.165 UI             0.015     1.77e-19             +0.308 UI  extrapolated (dual-Dirac Q-scale wall fit, BER 1e-09..1e-04) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+
+worst eye width at BER 1e-12: +0.137 UI; extrapolation failures: 0
+BER figures are simulated/extrapolated, not measured. Fit validation on held-out corners (DR-002 step 3) is NOT done: there is no transistor-level link-level result to validate against.
+result: thresholds met
