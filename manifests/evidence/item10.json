@@ -367,7 +367,7 @@
         "role": "hygiene",
         "path": "sim/tx/test_make_record_vcbound.py",
         "passed": true,
-        "content_hash": "sha256:a69beb7d12759ad0e8cd7ccf5a9e45180ecb89e2f5346da5461937cb7d65c840"
+        "content_hash": "sha256:6df5ea0980e85f413784be90ca9cdea504f63e8da92a581dc93ada60d6fb2201"
       },
       {
         "check": "command",
