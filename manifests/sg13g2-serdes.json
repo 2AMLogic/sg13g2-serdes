@@ -4,7 +4,7 @@
   "evidence": {
     "1": {
       "file": "manifests/evidence/item1.json",
-      "content_hash": "sha256:40a6e71c84a6bc28b803b1022e215d302169b5a61911fb346744df7f3fa5b77e"
+      "content_hash": "sha256:a374cb0c8981b8b5cac75d7a7fd77bfa7b47b0d6d15018e95e8ef73634180240"
     },
     "9": {
       "file": "manifests/evidence/item9.json",
