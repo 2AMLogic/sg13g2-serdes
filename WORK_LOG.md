@@ -8,14 +8,21 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-28
+
+- **PR #496**: Collect the corrected R4 fleet grid and publish the 1.08 V assessment
+
 ### 2026-12-27
 
+- **PR #494**: refactor(tx): read the collector-bound run summary from request-keyed reports (#492)
+- **PR #495**: docs: Guide document maintenance update
 - **PR #493**: refactor(verification): reuse the validated trace index for the evidence map (#490)
 - **PR #491**: fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell (#336)
 - **PR #489**: feat(sim): record the 45-corner mux comparison of the 6 µm second-inverter NMOS (#336)
 - **PR #487**: feat(rx): compare the extracted CTLE AC response with the schematic record
 - **PR #488**: sim: re-run the link benches and latch offset on the revised CTLE; re-pin the latch evidence (#485)
 - **PR #486**: fix(rx): move the CTLE boost band to Nyquist so its codes meet R10 and lower residual ISI (#475)
+- **Issue #492** (closed): Use request-level reports for the TX mux collector-bound run summary
 - **Issue #490** (closed): Reuse the validated trace index for evidence-map group checks and rendering
 - **Issue #484** (closed): Compare extracted and schematic F4 AC response for the merged CTLE layout
 - **Issue #485** (closed): sim: re-run the records that still cite the pre-#475 CTLE (behavioural link benches, production latch offset, evidence map)
