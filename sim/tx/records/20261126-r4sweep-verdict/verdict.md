@@ -1,8 +1,9 @@
 # TX R4 swing-shortfall verdict (issue #286)
 
 **Sizing evidence, not a spec result and not a measurement.** Simulated, FFE off, fixed external 100 ohm
-differential load behind the R18 pad stand-in (4 ohm + 70.66 fF extracted pad C + PDK ESD diodes). No
-`spec/` row is edited or graded; R3 and R4 are as ratified.
+differential load behind the R18 pad stand-in (4 ohm + 70.66 fF extracted pad C + PDK ESD diodes).
+The proposed R3 and R4 rows remain ungraded. The [December 28 erratum](#erratum-2026-12-28)
+gives the comparison on the current series-return circuit. The following sections document the earlier runs.
 
 Circuit revision: `main` at `5c4eac5` (driver back-termination RT1/RT2 = 50 ohm typical, load return as on
 main). PR #270's revised load return is **not** simulated here, so nothing below is a conclusion about it.
@@ -111,4 +112,75 @@ The corrected 13 WCS, four TYP and four BCS requests all stopped before fleet su
 
 ## Erratum 2026-12-28
 
-The corrected grid was submitted again after merging `main`, which includes the PR #270 series load return, so the decks were regenerated (commit `1a04151d`). The circuit described above and in the 2026-11-26 erratum is therefore no longer the current one. 15 of the 21 requests were accepted by the fleet and none had launched when the session ended. The other six WCS requests have no submission on record. **No corrected fleet point has a result**, so the operating point, R3 margins and headroom conclusion stay open. Job ids are listed in the [WCS](../20261228-033952-1a04151d-r4sweep-wcs-current/record.md), [TYP](../20261228-033952-1a04151d-r4sweep-typ-current/record.md) and [BCS](../20261228-033952-1a04151d-r4sweep-bcs-current/record.md) records. [PR #288](https://github.com/2AMLogic/sg13g2-serdes/pull/288)
+The current grid uses the PR #270 series load return on merged `main` (regenerated decks at
+`1a04151d`). The 21 requests use the floating bias offset and physical terminal probes. They retain the
+fixed external 100 Ω load behind the R18 pad model, with FFE off.
+
+### Fleet coverage
+
+The [WCS](../20261228-033952-1a04151d-r4sweep-wcs-current/record.md),
+[TYP](../20261228-033952-1a04151d-r4sweep-typ-current/record.md) and
+[BCS](../20261228-033952-1a04151d-r4sweep-bcs-current/record.md) records list 15 fleet job IDs. Two WCS
+reports give **18 of 189** fleet candidate/corner results. Both completion receipts match their
+manifest job IDs, submitted request digests and deck hashes. The report input hashes also match.
+At 1.08 V and −40 °C, +80 mV bias alone gives **237.811 mVppd**, and RT ×1.5 alone gives
+**236.536 mVppd**. Of the 171 outstanding results, 117 have recorded job IDs and 54 belong to
+six WCS requests with no recorded ID. Check the 13 outstanding IDs and collect their available
+reports before submitting missing work. This worker could run the decks locally and lacked
+the fleet provisioning script and `batch-runner-submit` profile needed to collect jobs.
+
+### Local cross-check on the same decks
+
+Local ngspice 47 with klt 0.10.0 attempted all 189 points on the pinned SG13G2 v0.3.0
+PDK. The reports contain 172 passing corners, three with failed limits and 14 solver errors.
+The static pad swings agree at all 18 overlapping fleet corners at the reports' precision.
+Raw reports and the individual solver errors are in the
+[local WCS](../20261228-041658-1a04151d-r4sweep-wcs-local/record.md),
+[local TYP](../20261228-041658-1a04151d-r4sweep-typ-local/record.md) and
+[local BCS](../20261228-041658-1a04151d-r4sweep-bcs-local/record.md) records.
+
+The bias, predriver and driver hashes match the
+[#270 sizing baseline](../20261123-211956-ee22e3c-vce/record.md). The local instrumented control
+reproduces the two FFE-off static sample pairs at reported precision. The all-slices-on values
+come from the same baseline and describe de-emphasis.
+
+| Corner | Baseline FFE off (mVppd) | Local instrumented FFE off (mVppd) | Baseline all slices on (mVppd) |
+|---|---:|---:|---:|
+| WCS, 1.08 V, −40 °C | 194.138 | 194.138 | 123.788 |
+| TYP, 1.20 V, 27 °C | 402.155 | 402.155 | 257.268 |
+
+At WCS, 1.08 V and −40 °C, +80 mV bias raises collector current from 4.299 to 5.382 mA
+and reduces minimum tail Vce from 96.265 to 82.069 mV. Raising bias to +120 mV
+increases current to 5.673 mA, while swing falls from 237.811 to 233.889 mVppd.
+RT ×1.5 alone delivers 236.536 mVppd with 4.298 mA and 95.725 mV minimum tail Vce.
+These comparisons show diminishing swing return from additional tail bias and
+a separate contribution from back-termination. They leave the cause of the
+bias-axis limit open.
+
+All 13 local candidates fall below 500 mVppd at WCS, 1.08 V and −40 °C. The largest
+static value there is **410.640 mVppd** (+80 mV, RT ×6). At WCS, 1.08 V and 125 °C
+that candidate falls to 145.633 mVppd. Among the four candidates run across all
+three process pairings, +80 mV with RT ×3 gives the highest minimum at 1.08 V
+across the nine process/temperature pairs. Its worst measured static and PRBS-run
+swings are **370.019 and 369.610 mVppd** at WCS, −40 °C. The static margin to the
+500 mVppd target is −129.981 mV and the margin to the 300 mVppd fallback is +70.019 mV.
+Across its 25 completed corners at all supplies, the smallest driver R3 margin is
+344.498 mV (`vc_max_drv_out_n`) and the smallest predriver/bias margin is
+9.190 mV (`vc_max_pre_main_outn`), both at WCS, 1.32 V and −40 °C.
+Two 1.32 V, 125 °C solver errors, at WCS and BCS, leave its full-grid R3 margin unknown.
+RT ×4 has a 23.960 mV predriver collector excess at BCS, 1.32 V and −40 °C.
+Across the 175 local corners with both swing measurements, the largest static versus
+PRBS-run difference is 19.622 mVppd (+80 mV, RT ×6, BCS, 1.32 V and −40 °C).
+
+The local comparison narrows the sizing options. Fleet collection and the errored
+corners still limit the operating-point and stress conclusions for [#286](https://github.com/2AMLogic/sg13g2-serdes/issues/286)
+and [#249](https://github.com/2AMLogic/sg13g2-serdes/issues/249). The proposed R3 and
+R4 rows remain ungraded.
+
+To reproduce a local report from the inputs at `1a04151d`, source `scripts/env.sh`
+after `scripts/setup-env.sh` and run the request with the pinned klt. For example:
+
+```sh
+klt sim sim/tx/r4sweep_ctl_wcs.request.json --backend local-parallel \
+  --max-workers 4 --format json --report-out /tmp/r4sweep_ctl_wcs.report.json.gz
+```

@@ -5,12 +5,12 @@
 ## Pins and inputs
 - PDK: IHP-GmbH/IHP-Open-PDK v0.3.0 (sim/pdk.json), tarball sha256 `f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc`
 - Repository klt pin: `9152898a2cde84ba0ec2d95b1053ba3274053108`. Executed versions are in report provenance.
-- circuit revision: the `design/tx/netlists/` files hashed below. They include the series load return of PR #270; driver back-termination RT1/RT2 = 50 ohm typical at RT scale 1.
+- Input source: Git `1a04151d4e4320b81ac1f45fe7d7d13e7fd6a2c2`. Circuit: PR #270 series load return. RT1/RT2 = 50 ohm typical at RT scale 1.
 - generator `sim/tx/make_sweep_r4.py` sha256 `b458ed4e83c55d7f24459feb37a847030535d77efa1413fa9d7f1dec837bd0a2`, candidates `sim/tx/r4sweep_candidates.json` sha256 `7ef527d2b5f99a85d49733e6d79aa613ac6e786278564b5bb7f0c38879e2fa4a`
-- `r4sweep_ctl_typ.sp` sha256 `a8867cfb72c3df8779985f60567fb314b94ee9077c8f3f06efcac9652367c910`, request sha256 `32d576a4562d190e7ec8f4723772a9778035949f9db6881d768010de6a0b6ab6`
-- `r4sweep_c_p80_r300_typ.sp` sha256 `5f157c82df8c405527b155d982a1262abde4fb0974cc10a643cb151c572b11e3`, request sha256 `ddc48594710681b3e30525b442a58c628d31ef880a89cd3a2e2a891ca9097ade`
-- `r4sweep_c_p80_r400_typ.sp` sha256 `e3d3422e85a56949501beccd17f4dab17bb8dd9ef8cdf01c80757570ea22db51`, request sha256 `9d2ba84cc2d6afe3ac9a108b734abbb078fd23c0295de48f5a92ed87bf69c875`
-- `r4sweep_c_p80_r600_typ.sp` sha256 `5199ee5678031b7ab1f5bf81162aa4b522628f50a170e3ce928fc645a284eb86`, request sha256 `309c55f64513d0675580342211ddc4803193f89395324c2d78bd9d291f1e08af`
+- `r4sweep_ctl_typ.sp` sha256 `a8867cfb72c3df8779985f60567fb314b94ee9077c8f3f06efcac9652367c910`, `r4sweep_ctl_typ.request.json` sha256 `32d576a4562d190e7ec8f4723772a9778035949f9db6881d768010de6a0b6ab6`
+- `r4sweep_c_p80_r300_typ.sp` sha256 `5f157c82df8c405527b155d982a1262abde4fb0974cc10a643cb151c572b11e3`, `r4sweep_c_p80_r300_typ.request.json` sha256 `ddc48594710681b3e30525b442a58c628d31ef880a89cd3a2e2a891ca9097ade`
+- `r4sweep_c_p80_r400_typ.sp` sha256 `e3d3422e85a56949501beccd17f4dab17bb8dd9ef8cdf01c80757570ea22db51`, `r4sweep_c_p80_r400_typ.request.json` sha256 `9d2ba84cc2d6afe3ac9a108b734abbb078fd23c0295de48f5a92ed87bf69c875`
+- `r4sweep_c_p80_r600_typ.sp` sha256 `5199ee5678031b7ab1f5bf81162aa4b522628f50a170e3ce928fc645a284eb86`, `r4sweep_c_p80_r600_typ.request.json` sha256 `309c55f64513d0675580342211ddc4803193f89395324c2d78bd9d291f1e08af`
 - netlist `design/tx/netlists/bias.spice` sha256 `65855605637769fa33445dfe22c55dedce04b7577ac83a211286d0336e3a47e0`
 - netlist `design/tx/netlists/predriver.spice` sha256 `7560c58c40f02776081d1eb27b67d3373c5750c9abd18d81932261b45b32f331`
 - netlist `design/tx/netlists/driver_ffe.spice` sha256 `874e0b5eea8d1201873fccbe623c9c2185cb569b2225813c7bcd25992b7064e8`
@@ -51,27 +51,29 @@ Extrema use available measurements. Gaps are listed below.
 - c_p80_r400: missing report for all 9 requested corners.
 - c_p80_r600: missing report for all 9 requested corners.
 
-## Control cross-check against `records/20261123-022802-fedf656-vce` (main `5c4eac5`)
+## Control cross-check
 
-That record predates the PR #270 load return, so a difference from `ctl` includes the circuit change. It is not a bench reproduction check.
+Baseline: [`20261123-211956-ee22e3c-vce`](../20261123-211956-ee22e3c-vce/record.md) (PR #270 series load return).
+The three TX cell hashes match the baseline record.
 
-| set | corner | recorded static mVppd (hi - lo) | this record, `ctl` |
-|---|---|---:|---:|
-| tx_sizing_ffe0_wcs | wcs/1.080V/-40C | 207.1 | n/a |
-| tx_sizing_ffe1_wcs | wcs/1.080V/-40C | 132.0 | n/a |
-| tx_sizing_ffe0_typ | typ/1.200V/27C | 416.9 | n/a |
-| tx_sizing_ffe1_typ | typ/1.200V/27C | 267.4 | n/a |
+| set | corner | recorded static mVppd (hi - lo) | this record, `ctl` | delta mVppd |
+|---|---|---:|---:|---:|
+| tx_sizing_ffe0_wcs | wcs/1.080V/-40C | 194.138 | n/a | n/a |
+| tx_sizing_ffe1_wcs | wcs/1.080V/-40C | 123.788 | n/a | n/a |
+| tx_sizing_ffe0_typ | typ/1.200V/27C | 402.155 | n/a | n/a |
+| tx_sizing_ffe1_typ | typ/1.200V/27C | 257.268 | n/a | n/a |
 
 ## Run
 - batch-set exit=4
 
-## Submitted fleet jobs (no result collected)
+## Fleet collection
 
-State when this record was written: not launched, no report. Collect with `klt sim <request> --attach <job id>` rather than resubmitting.
+The client manifest records submission-time state. Use `klt sim <request> --job-status <job id>`
+for outstanding jobs and `klt sim <request> --attach <job id>` to collect their reports.
 
-| job id | request |
-|---|---|
-| `klt-sim-9dc6843bcab8` | `r4sweep_ctl_typ.request.json` |
-| `klt-sim-2b7e28540cdb` | `r4sweep_c_p80_r300_typ.request.json` |
-| `klt-sim-0f630c8014c0` | `r4sweep_c_p80_r400_typ.request.json` |
-| `klt-sim-f49893192b5c` | `r4sweep_c_p80_r600_typ.request.json` |
+| Request | Job ID | Evidence in this record |
+|---|---|---|
+| `r4sweep_ctl_typ.request.json` | `klt-sim-9dc6843bcab8` | Job ID recorded, report outstanding |
+| `r4sweep_c_p80_r300_typ.request.json` | `klt-sim-2b7e28540cdb` | Job ID recorded, report outstanding |
+| `r4sweep_c_p80_r400_typ.request.json` | `klt-sim-0f630c8014c0` | Job ID recorded, report outstanding |
+| `r4sweep_c_p80_r600_typ.request.json` | `klt-sim-f49893192b5c` | Job ID recorded, report outstanding |

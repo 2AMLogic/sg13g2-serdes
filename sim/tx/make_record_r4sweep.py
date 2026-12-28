@@ -1,34 +1,85 @@
 """Render record.md for a sim/tx/records/<id>-r4sweep-<proc>*/ directory (issue #286).
 
 Reads the per-candidate klt sim reports written by run_r4sweep.sh (<out>/batch/<stem>/
-report.json, stem r4sweep_<cand>_<proc>), the candidate table and, as the control
-cross-check, the main-baseline FFE-off / all-slices-on reports of the issue #242 record.
+report.json or report.json.gz), the requested inputs and the matching issue #242
+control reports.
+Use --input-rev for older runs to select the Git revision that holds their inputs.
 Failing, erroring and missing corners are kept and listed. Sizing evidence only: the
 tables report what was simulated and make no claim beyond the tested range. Exit 2
 after writing the record when a report, corner or measurement is incomplete.
 """
+import argparse
+import gzip
+import hashlib
 import json
 import pathlib
+import re
+import subprocess
 import sys
 
-out = pathlib.Path(sys.argv[1])
-proc = sys.argv[2]
-tx = out.parent.parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("record", type=pathlib.Path)
+parser.add_argument("process", choices=("wcs", "typ", "bcs"))
+parser.add_argument("--input-rev", help="Git revision containing the submitted requests and decks")
+args = parser.parse_args()
+out = args.record
+proc = args.process
+tx = pathlib.Path(__file__).resolve().parent
 repo = tx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
-pdk, tool = rc.load_pins(repo)
-sha = rc.sha
-
-CONTROL_REC = "20261123-022802-fedf656-vce"
+BASELINES = (
+    ("20261123-211956-ee22e3c-vce", "PR #270 series load return"),
+    ("20261123-022802-fedf656-vce", "pre-#270 load return"),
+)
+CELL_PATHS = tuple(f"design/tx/netlists/{cell}.spice" for cell in ("bias", "predriver", "driver_ffe"))
 LIM = "wcs/1.080V/-40C"   # control cross-check row (wcs process)
 PLIM = f"{proc}/1.080V/-40C"  # limiting-corner row for this record's process
-candidates = {c["id"]: c for c in json.loads((tx / "r4sweep_candidates.json").read_text())}
+input_rev = None
+if args.input_rev:
+    input_rev = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", f"{args.input_rev}^{{commit}}"],
+        cwd=repo, text=True,
+    ).strip()
+
+
+def input_bytes(path):
+    if input_rev:
+        return subprocess.check_output(["git", "show", f"{input_rev}:{path}"], cwd=repo)
+    return (repo / path).read_bytes()
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def report_deck_hashes(report):
+    hashes = [(report.get("environment") or {}).get("netlist_sha256")]
+    origin = (report.get("provenance") or {}).get("input") or {}
+    if origin.get("role") == "netlist":
+        hashes.append(origin.get("content_hash"))
+    return {str(h).removeprefix("sha256:") for h in hashes if h is not None}
+
+
+pdk = json.loads(input_bytes("sim/pdk.json"))
+tool = json.loads(input_bytes("layout/toolchain.json"))
+cell_hashes = {path: digest(input_bytes(path)) for path in CELL_PATHS}
+for baseline_record, topology in BASELINES:
+    baseline_md = (tx / "records" / baseline_record / "record.md").read_text()
+    baseline_hashes = dict(re.findall(r"- netlist `([^`]+)` sha256 `([0-9a-f]{64})`", baseline_md))
+    if all(baseline_hashes.get(path) == sha for path, sha in cell_hashes.items()):
+        break
+else:
+    baseline_record = None
+    topology = "no matching issue #242 control record"
+
+candidates_input = input_bytes("sim/tx/r4sweep_candidates.json")
+candidates = {c["id"]: c for c in json.loads(candidates_input)}
 manifest_path = out / "batch" / "set-manifest.json"
 directories = {}
 if manifest_path.is_file():
     for item in json.loads(manifest_path.read_text())["requests"]:
-        # The manifest carries the submitter's absolute path. Reports travel with the batch.
+        # Reports travel with the batch. Older manifests recorded an absolute path.
         directories[pathlib.Path(item["request"]).name] = pathlib.Path(item["dir"]).name
 filenames = list(directories)
 input_list = out / "requests.txt"
@@ -41,14 +92,33 @@ if not filenames:
 CANDS = []
 reports = {}
 requests = {}
+input_hashes = {}
+rejected = {}
 for filename in filenames:
     name = pathlib.Path(filename).name
     cand = name.removeprefix("r4sweep_").removesuffix(f"_{proc}.request.json")
     CANDS.append(candidates[cand])
-    requests[cand] = json.loads((tx / name).read_text())
+    request_bytes = input_bytes(f"sim/tx/{name}")
+    request = requests[cand] = json.loads(request_bytes)
+    deck_hash = digest(input_bytes(f"sim/tx/{request['netlist']}"))
+    input_hashes[cand] = (request["netlist"], deck_hash, name, digest(request_bytes))
     path = out / "batch" / directories.get(name, name.removesuffix(".request.json")) / "report.json"
-    if path.is_file():
-        reports[cand] = json.loads(path.read_text())
+    compressed = path.with_suffix(".json.gz")
+    plain = path.is_file()
+    if plain or compressed.is_file():
+        try:
+            report = json.loads(path.read_bytes() if plain else gzip.decompress(compressed.read_bytes()))
+            if not isinstance(report, dict) or not isinstance(report.get("corners"), list):
+                raise ValueError("expected a report object with a corner list")
+        except (ValueError, EOFError, OSError) as error:
+            rejected[cand] = f"unreadable report ({error})"
+            continue
+        report_hashes = report_deck_hashes(report)
+        if report_hashes != {deck_hash}:
+            found = ", ".join(sorted(report_hashes)) or "none"
+            rejected[cand] = f"report deck hash mismatch (selected {deck_hash}; reported {found})"
+            continue
+        reports[cand] = report
 
 
 def corner(rep, cid):
@@ -99,19 +169,14 @@ L = [f"# TX R4 swing-shortfall sweep record {out.name}", "",
      "## Pins and inputs",
      f"- PDK: {pdk['source']} {pdk['release_tag']} (sim/pdk.json), tarball sha256 `{pdk['tarball_sha256']}`",
      f"- Repository klt pin: `{tool['klt_last_verified_commit']}`. Executed versions are in report provenance.",
-     "- circuit revision: the `design/tx/netlists/` files hashed below. They include the "
-     "series load return of PR #270; driver back-termination RT1/RT2 = 50 ohm typical at "
-     "RT scale 1.",
-     f"- generator `sim/tx/make_sweep_r4.py` sha256 `{sha(tx / 'make_sweep_r4.py')}`, "
-     f"candidates `sim/tx/r4sweep_candidates.json` sha256 `{sha(tx / 'r4sweep_candidates.json')}`"]
-for c in CANDS:
-    n = f"r4sweep_{c['id']}_{proc}"
-    if (tx / (n + ".sp")).exists():
-        L.append(f"- `{n}.sp` sha256 `{sha(tx / (n + '.sp'))}`, request sha256 "
-                 f"`{sha(tx / (n + '.request.json'))}`")
-for cell in ("bias", "predriver", "driver_ffe"):
-    L.append(f"- netlist `design/tx/netlists/{cell}.spice` sha256 "
-             f"`{sha(repo / 'design' / 'tx' / 'netlists' / (cell + '.spice'))}`")
+     f"- Input source: {f'Git `{input_rev}`' if input_rev else 'working tree'}. "
+     f"Circuit: {topology}. RT1/RT2 = 50 ohm typical at RT scale 1.",
+     f"- generator `sim/tx/make_sweep_r4.py` sha256 `{digest(input_bytes('sim/tx/make_sweep_r4.py'))}`, "
+     f"candidates `sim/tx/r4sweep_candidates.json` sha256 `{digest(candidates_input)}`"]
+for deck, deck_hash, request, request_hash in input_hashes.values():
+    L.append(f"- `{deck}` sha256 `{deck_hash}`, `{request}` sha256 `{request_hash}`")
+for path, sha in cell_hashes.items():
+    L.append(f"- netlist `{path}` sha256 `{sha}`")
 L += ["", "## Swing quantity", "",
       "`swing = v(padp) - v(padn)` across the fixed external 100 ohm differential load "
       "(`Rload`), behind the R18 pad stand-in per leg (4 ohm series + 70.66 fF extracted pad "
@@ -168,14 +233,13 @@ for c in CANDS:
     rep = reports.get(cand)
     if rep is None:
         incomplete = True
-        failed.append(f"- {cand}: missing report for all {len(expected)} requested corners.")
-        L.append(f"| {cand} | 0/0/0/{len(expected)} (missing report) | n/a | n/a | n/a | n/a |")
+        problem = rejected.get(cand, "missing report")
+        failed.append(f"- {cand}: {problem} for all {len(expected)} requested corners.")
+        status = "rejected report" if cand in rejected else "missing report"
+        L.append(f"| {cand} | 0/0/0/{len(expected)} ({status}) | n/a | n/a | n/a | n/a |")
         continue
 
     cards = {m["name"] for m in req["measurements"]}
-    if any(m["name"] == "tail_i_main_a" for m in rep.get("measurements", [])):
-        cards -= {"tail_ic_main_a", "tail_ie_main_a"}
-        cards.add("tail_i_main_a")
     worst, worstp, mn = None, None, None
     counts = {"pass": 0, "fail": 0, "error": 0, "missing": 0}
     for cid in expected:
@@ -218,25 +282,25 @@ for c in CANDS:
     L.append(f"| {cand} | {count_text} | {stress_text(worst)} | {stress_text(worstp)} | {min_text} | {mv(ref)} |")
 L += ["", "## Failing, errored or missing data", ""] + (failed or ["- none"]) + [""]
 
-# ---- control cross-check against the main-baseline record
-L += [f"## Control cross-check against `records/{CONTROL_REC}` (main `5c4eac5`)", "",
-      "That record predates the PR #270 load return, so a difference from `ctl` includes "
-      "the circuit change. It is not a bench reproduction check.", "",
-      "| set | corner | recorded static mVppd (hi - lo) | this record, `ctl` |", "|---|---|---:|---:|"]
-for tag, cid in (("tx_sizing_ffe0_wcs", LIM), ("tx_sizing_ffe1_wcs", LIM),
-                 ("tx_sizing_ffe0_typ", "typ/1.200V/27C"), ("tx_sizing_ffe1_typ", "typ/1.200V/27C")):
-    p = tx / "records" / CONTROL_REC / f"{tag}.report.json"
-    ctl = None
-    if p.exists():
-        cc = corner(json.loads(p.read_text()), cid)
-        ctl = static(cc or {})
-    mine = None
-    rep = reports.get("ctl")
-    if rep and tag.startswith("tx_sizing_ffe0") and tag.endswith(proc):
-        cc = corner(rep, cid)
-        mine = static(cc or {})
-    L.append(f"| {tag} | {cid} | {mv(ctl)} | {mv(mine)} |")
-L += ["", "## Run", "- " + "; ".join(rc.exit_codes(out))]
+L += ["## Control cross-check", ""]
+if baseline_record is None:
+    L.append("No baseline matches the selected bias, predriver and driver hashes.")
+else:
+    L += [f"Baseline: [`{baseline_record}`](../{baseline_record}/record.md) ({topology}).",
+          "The three TX cell hashes match the baseline record.", "",
+          "| set | corner | recorded static mVppd (hi - lo) | this record, `ctl` | delta mVppd |",
+          "|---|---|---:|---:|---:|"]
+    for tag, cid in (("tx_sizing_ffe0_wcs", LIM), ("tx_sizing_ffe1_wcs", LIM),
+                     ("tx_sizing_ffe0_typ", "typ/1.200V/27C"), ("tx_sizing_ffe1_typ", "typ/1.200V/27C")):
+        path = tx / "records" / baseline_record / f"{tag}.report.json"
+        baseline = static(corner(json.loads(path.read_text()), cid) or {})
+        ctl = None
+        if tag.startswith("tx_sizing_ffe0") and tag.endswith(proc):
+            ctl = static(corner(reports.get("ctl", {}), cid) or {})
+        delta = ctl - baseline if ctl is not None and baseline is not None else None
+        L.append(f"| {tag} | {cid} | {number(baseline, 1000)} | {number(ctl, 1000)} | {number(delta, 1000)} |")
+L += ["", "## Run"]
+L.extend(f"- {line}" for line in rc.exit_codes(out))
 (out / "record.md").write_text("\n".join(L) + "\n")
 print(f"wrote {out / 'record.md'}")
 if incomplete:

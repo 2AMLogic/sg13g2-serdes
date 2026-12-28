@@ -16,7 +16,7 @@
       "job_ids": [
         "klt-sim-3cca8fe07ca8"
       ],
-      "report": "/home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-286/sim/tx/records/20261126-095254-5c4eac5-r4sweep-bcs/batch/r4sweep_ctl_bcs/report.json",
+      "report": "sim/tx/records/20261126-095254-5c4eac5-r4sweep-bcs/batch/r4sweep_ctl_bcs/report.json",
       "error": null,
       "shards": [
         {
@@ -35,7 +35,7 @@
       "job_ids": [
         "klt-sim-4adf10f4e0fc"
       ],
-      "report": "/home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-286/sim/tx/records/20261126-095254-5c4eac5-r4sweep-bcs/batch/r4sweep_c_p80_r300_bcs/report.json",
+      "report": "sim/tx/records/20261126-095254-5c4eac5-r4sweep-bcs/batch/r4sweep_c_p80_r300_bcs/report.json",
       "error": null,
       "shards": [
         {
@@ -54,7 +54,7 @@
       "job_ids": [
         "klt-sim-3640b054f4e5"
       ],
-      "report": "/home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-286/sim/tx/records/20261126-095254-5c4eac5-r4sweep-bcs/batch/r4sweep_c_p80_r400_bcs/report.json",
+      "report": "sim/tx/records/20261126-095254-5c4eac5-r4sweep-bcs/batch/r4sweep_c_p80_r400_bcs/report.json",
       "error": null,
       "shards": [
         {
@@ -73,7 +73,7 @@
       "job_ids": [
         "klt-sim-519db87223ab"
       ],
-      "report": "/home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-286/sim/tx/records/20261126-095254-5c4eac5-r4sweep-bcs/batch/r4sweep_c_p80_r600_bcs/report.json",
+      "report": "sim/tx/records/20261126-095254-5c4eac5-r4sweep-bcs/batch/r4sweep_c_p80_r600_bcs/report.json",
       "error": null,
       "shards": [
         {
