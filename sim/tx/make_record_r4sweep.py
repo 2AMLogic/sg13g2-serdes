@@ -99,9 +99,9 @@ L = [f"# TX R4 swing-shortfall sweep record {out.name}", "",
      "## Pins and inputs",
      f"- PDK: {pdk['source']} {pdk['release_tag']} (sim/pdk.json), tarball sha256 `{pdk['tarball_sha256']}`",
      f"- Repository klt pin: `{tool['klt_last_verified_commit']}`. Executed versions are in report provenance.",
-     "- circuit revision: this commit's `design/tx/netlists/{bias,predriver,driver_ffe}.spice` "
-     "(main `5c4eac5` driver, back-termination RT1/RT2 = 50 ohm typical). The revised load "
-     "return of PR #270 is NOT in this record; see the scope note below.",
+     "- circuit revision: the `design/tx/netlists/` files hashed below. They include the "
+     "series load return of PR #270; driver back-termination RT1/RT2 = 50 ohm typical at "
+     "RT scale 1.",
      f"- generator `sim/tx/make_sweep_r4.py` sha256 `{sha(tx / 'make_sweep_r4.py')}`, "
      f"candidates `sim/tx/r4sweep_candidates.json` sha256 `{sha(tx / 'r4sweep_candidates.json')}`"]
 for c in CANDS:
@@ -220,6 +220,8 @@ L += ["", "## Failing, errored or missing data", ""] + (failed or ["- none"]) + 
 
 # ---- control cross-check against the main-baseline record
 L += [f"## Control cross-check against `records/{CONTROL_REC}` (main `5c4eac5`)", "",
+      "That record predates the PR #270 load return, so a difference from `ctl` includes "
+      "the circuit change. It is not a bench reproduction check.", "",
       "| set | corner | recorded static mVppd (hi - lo) | this record, `ctl` |", "|---|---|---:|---:|"]
 for tag, cid in (("tx_sizing_ffe0_wcs", LIM), ("tx_sizing_ffe1_wcs", LIM),
                  ("tx_sizing_ffe0_typ", "typ/1.200V/27C"), ("tx_sizing_ffe1_typ", "typ/1.200V/27C")):
