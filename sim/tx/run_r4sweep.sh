@@ -25,7 +25,7 @@ done
 [[ ${#REQS[@]} -gt 0 ]] || { echo "run_r4sweep.sh: no requests for ${PROC} -- run make_sweep_r4.py ${PROC}" >&2; exit 3; }
 OUT="$(reserve_sim_record_dir "${HERE}/records" "-r4sweep-${PROC}${TAG}")" || exit 3
 printf '%s\n' "${REQS[@]}" >"${OUT}/requests.txt"
-( cd "${HERE}" && klt sim --format json --wait-for-capacity 600 --max-in-flight 2 \
+( cd "${HERE}" && klt sim --format json --wait-for-capacity 600 --max-in-flight "${R4_IN_FLIGHT:-2}" \
     --batch-set "${REQS[@]}" -o "${OUT}/batch" >"${OUT}/envelope.json" 2>"${OUT}/stderr.txt" )
 e=$?
 echo "batch-set exit=${e}" | tee "${OUT}/exit-codes.txt"
