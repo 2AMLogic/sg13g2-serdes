@@ -11,7 +11,7 @@ a spec result and not a measurement.**
 | `run_sizing.sh [mos\|vce\|ckswing\|vcbound]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), or five single-corner requests with `vcbound` (`vcbound/tx_mosvc_*`, issue #272, pinned to `--backend batch`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing` or `-mux-vc-bound` for the named modes. |
 | `make_record.py` / `make_record_mos.py` / `make_record_vce.py` / `make_record_ckswing.py` / `make_record_vcbound.py` / `make_record_muxpvt.py` | render `records/<id>/record.md` for the HBT, MOS, VCE, clock-swing and collector-peak bound sets, and `record.md` plus `comparison.csv` for the 45-corner 8 µm against 6 µm mux comparison (`<id>-mux-w6-pvt`), respectively |
 | `test_make_record_muxpvt.py` | renderer tests for the 45-corner mux comparison: the cycle grading, the committed record, and the missing-report, foreign-grid and foreign-deck refusals (`python3 -I sim/tx/test_make_record_muxpvt.py`) |
-| `make_sweep_r4.py` / `run_r4sweep.sh <proc> [tag]` / `make_record_r4sweep.py` | R4 swing-shortfall sweep (issue #286). Tail-bias and back-termination candidates on the TX sizing bench with FFE off. The [current verdict](records/20261126-r4sweep-verdict/verdict.md#erratum-2026-12-28) links the fleet and local sizing results. |
+| `make_sweep_r4.py` / `run_r4sweep.sh <proc> [tag]` / `make_record_r4sweep.py` / `make_assessment_r4sweep.py` | R4 swing-shortfall sweep (issue #286). Tail-bias and back-termination candidates on the TX sizing bench with FFE off. The [verdict](records/20261126-r4sweep-verdict/verdict.md) links the historical and local sizing results; the dated [fleet assessment](records/20261228-r4sweep-fleet-assessment/assessment.md) covers all 189 fleet pairs. |
 | `records/<id>/` | append-only run records; never edited after the fact |
 
 Reproduce: `source scripts/env.sh && python3 -I sim/tx/make_tb.py && sim/tx/run_sizing.sh`.
@@ -21,7 +21,18 @@ For an archived R4 sweep, render a copy of its record directory with
 Use the revision of the submitted inputs, such as `4a2bb18` for the historical buffered
 grid or `1a04151d` for the series-return grid. To recover a fleet result, use the
 request and job ID from the record's set manifest with `klt sim <request> --attach <job-id>`.
-Every record traces to `sim/pdk.json`.
+A job whose launch was refused or never issued has a `job.json` but no `status.json`:
+`--job-status <id>` reads `pending` and `--attach` reports "never started"; the client
+never re-launches it, so re-submit the request (`run_r4sweep.sh` with `R4_CANDS=`) and
+record both the dead ID and the new job. Every record traces to `sim/pdk.json`.
+
+The series-return grid is collected: 21 requests, 189 candidate/corner pairs, across
+`records/20261228-033952-1a04151d-r4sweep-{wcs,typ,bcs}-current/` (two completed reports,
+13 job IDs that never launched) and the six `-fleet*` records of 2026-12-28.
+`python3 -I sim/tx/make_assessment_r4sweep.py <dir> --input-rev 1a04151d` renders the dated
+assessment from those records and the local cross-check, refusing any report whose deck
+hash, receipt or job identity does not match the submitted inputs (exit 2 once written
+while any requested corner is not a pass). `test_r4sweep_record.py` covers both renderers.
 
 What runs, HBT set: `bias`, `predriver` (x2) and `driver_ffe`. The PDK `rsil` there is a
 behavioural resistor from the PDK symbol's formula. The batch worker did not honour
