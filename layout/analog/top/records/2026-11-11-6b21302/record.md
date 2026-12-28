@@ -34,3 +34,16 @@ LVS (#27) or extraction claim.
 Re-running into a scratch directory gives a stream `klt diff` reports
 `equivalent` (bytes differ only by GDS write timestamps), and an identical
 `summary.json`. The attestation therefore records no `regeneration` hash.
+
+## Erratum (2026-12-11, issue #396, PR #397)
+
+The Attestation row above and the sentence "This record is cited under
+`2.analog`" are no longer true. PR #139 (`fddcac0`, 2026-11-12) repointed the
+`source` of `manifests/evidence/item2.analog-top.json` from this record to
+`layout/analog/top/records/2026-11-12-0193777/serdes_analog_top.gds`. PR #379
+(`72ba77a`, 2026-12-11) then moved it again. At `dc81331`,
+`manifests/sg13g2-serdes.json` binds `2.analog` to that envelope, whose `source`
+is `layout/analog/top/records/2026-12-11-t043017-847bf4a/serdes_analog_top.gds`.
+This record's stream and figures are unchanged; only the citation moved, so
+the envelope path in the table row still names the right file but that file no
+longer attests this record.

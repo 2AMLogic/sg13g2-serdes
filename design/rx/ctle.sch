@@ -7,6 +7,11 @@ v {xschem version=3.4.6 file_version=1.2
 * current, and so the output common mode, is the same for every code. HBT only
 * (spec R3). Control inputs are differential levels (cK high = positive).
 * Sizing choice, not a result.
+* 
+* Issue #475: each input drives the boost cells through an 8 um square MIM
+* with a 450 ohm bias return. The smaller coupling capacitance and higher
+* return impedance reduce pad loading at 5 GHz. The 300 ohm flat-pair
+* emitter resistors set the ratio of the broadband and steered currents.
 }
 G {}
 K {}
@@ -36,10 +41,10 @@ C {devices/lab_pin.sym} 280 30 2 0 {name=l5 sig_type=std_logic lab=outp}
 C {devices/lab_pin.sym} 240 60 0 0 {name=l6 sig_type=std_logic lab=inn}
 C {devices/lab_pin.sym} 280 90 2 0 {name=l7 sig_type=std_logic lab=e2}
 C {devices/lab_pin.sym} 280 60 2 0 {name=l8 sig_type=std_logic lab=vss}
-C {devices/res.sym} 420 60 0 0 {name=Rt1a value=220 m=1}
+C {devices/res.sym} 420 60 0 0 {name=Rt1a value=300 m=1}
 C {devices/lab_pin.sym} 420 30 0 0 {name=l9 sig_type=std_logic lab=e1}
 C {devices/lab_pin.sym} 420 90 0 0 {name=l10 sig_type=std_logic lab=vss}
-C {devices/res.sym} 580 60 0 0 {name=Rt1b value=220 m=1}
+C {devices/res.sym} 580 60 0 0 {name=Rt1b value=300 m=1}
 C {devices/lab_pin.sym} 580 30 0 0 {name=l11 sig_type=std_logic lab=e2}
 C {devices/lab_pin.sym} 580 90 0 0 {name=l12 sig_type=std_logic lab=vss}
 C {devices/res.sym} 740 60 0 0 {name=RLa value=60 m=1}
@@ -48,16 +53,16 @@ C {devices/lab_pin.sym} 740 90 0 0 {name=l14 sig_type=std_logic lab=outn}
 C {devices/res.sym} 900 60 0 0 {name=RLb value=60 m=1}
 C {devices/lab_pin.sym} 900 30 0 0 {name=l15 sig_type=std_logic lab=vdd}
 C {devices/lab_pin.sym} 900 90 0 0 {name=l16 sig_type=std_logic lab=outp}
-C {sg13g2_pr/cap_cmim.sym} 100 190 0 0 {name=Cca model=cap_cmim w=10u l=10u m=1 spiceprefix=X}
+C {sg13g2_pr/cap_cmim.sym} 100 190 0 0 {name=Cca model=cap_cmim w=8u l=8u m=1 spiceprefix=X}
 C {devices/lab_pin.sym} 100 160 0 0 {name=l17 sig_type=std_logic lab=inp}
 C {devices/lab_pin.sym} 100 220 0 0 {name=l18 sig_type=std_logic lab=hpp}
-C {sg13g2_pr/cap_cmim.sym} 260 190 0 0 {name=Ccb model=cap_cmim w=10u l=10u m=1 spiceprefix=X}
+C {sg13g2_pr/cap_cmim.sym} 260 190 0 0 {name=Ccb model=cap_cmim w=8u l=8u m=1 spiceprefix=X}
 C {devices/lab_pin.sym} 260 160 0 0 {name=l19 sig_type=std_logic lab=inn}
 C {devices/lab_pin.sym} 260 220 0 0 {name=l20 sig_type=std_logic lab=hpn}
-C {devices/res.sym} 420 190 0 0 {name=Rca value=2000 m=1}
+C {devices/res.sym} 420 190 0 0 {name=Rca value=450 m=1}
 C {devices/lab_pin.sym} 420 160 0 0 {name=l21 sig_type=std_logic lab=hpp}
 C {devices/lab_pin.sym} 420 220 0 0 {name=l22 sig_type=std_logic lab=vcm}
-C {devices/res.sym} 580 190 0 0 {name=Rcb value=2000 m=1}
+C {devices/res.sym} 580 190 0 0 {name=Rcb value=450 m=1}
 C {devices/lab_pin.sym} 580 160 0 0 {name=l23 sig_type=std_logic lab=hpn}
 C {devices/lab_pin.sym} 580 220 0 0 {name=l24 sig_type=std_logic lab=vcm}
 C {sg13g2_pr/npn13G2.sym} 100 320 0 0 {name=Qfa model=npn13G2 spiceprefix=X Nx=7}

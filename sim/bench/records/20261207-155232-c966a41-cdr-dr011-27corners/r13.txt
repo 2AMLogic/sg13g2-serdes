@@ -1,0 +1,23 @@
+== R13: R13 +-300 ppm offset, slips over 1e6 UI ==  (nothing below is measured)
+fit record : sim/rx/records/20261123-102613-14d2158/ctle_ac.report.json (27 corners; latch record carries q swing only - no sampler offset/noise statistics)
+link       : CH-A @ 10 Gb/s, pad swing 500 mVppd, CTLE code 7, PRBS-31 treated as independent symbols over +-24 cursors
+CDR loop   : KP=8 KI=1 FMAX=1023, integral 6 fractional bits updated every 16 words, from rtl/serdes_cdr_filter.v via rtl/tests/serdes_ref.CdrFilter; delay 7 digital (DR-007, cited) + 1 analog (UNFITTED ASSUMPTION, DR-007)
+UNFITTED ASSUMPTIONS (no transistor-level record): sampler noise 2.0 mV rms, sampler offset 5.0 mV 1-sigma, RJ 0.02 UI rms, DJ 0.0625 UIpp, PD decision noise 0.02 UI rms, CTLE >5 GHz roll-off, TX FFE off
+
+Frequency offset: lock for 30000 words, then count slips (|e| >= 0.5 UI) over 1000000 UI
+ppm     analog delay   peak |e| UI   slips   label
+ +300   assumed        0.0656            0   simulated (behavioural bang-bang) no slips
+ +300   0 (sens.)      0.0609            0   simulated (behavioural bang-bang) no slips
+ +300   2 (sens.)      0.0789            0   simulated (behavioural bang-bang) no slips
+ -300   assumed        0.0666            0   simulated (behavioural bang-bang) no slips
+ -300   0 (sens.)      0.0629            0   simulated (behavioural bang-bang) no slips
+ -300   2 (sens.)      0.0790            0   simulated (behavioural bang-bang) no slips
+ +500   assumed        0.0715            0   simulated (behavioural bang-bang) no slips (stretch column, not graded)
+ +500   0 (sens.)      0.0591            0   simulated (behavioural bang-bang) no slips (stretch column, not graded)
+ +500   2 (sens.)      0.0777            0   simulated (behavioural bang-bang) no slips (stretch column, not graded)
+ -500   assumed        0.0681            0   simulated (behavioural bang-bang) no slips (stretch column, not graded)
+ -500   0 (sens.)      0.0673            0   simulated (behavioural bang-bang) no slips (stretch column, not graded)
+ -500   2 (sens.)      0.0769            0   simulated (behavioural bang-bang) no slips (stretch column, not graded)
+PVT-edge: corner-independent in this model (see r11); analog delay sensitivity shown instead.
+proposed R13 (+-300 ppm, zero slips over 1e6 UI): MET
+result: thresholds met

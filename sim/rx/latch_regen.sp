@@ -2,7 +2,8 @@
 * Ideal 5 GHz clock source (the SG13G2 clock candidates do not meet R20, see
 * spec/clock-requirement.md): common mode 0.8333 vdd, +-150 mV per phase, ideal
 * quadrature and 50 % duty. Data: +-10 mV differential toggling every 200 ps
-* inside the hold phase, common mode 0.8167 vdd (the CTLE output common mode).
+* inside the hold phase. A quiescent code-7 CTLE supplies the corner-specific common mode.
+.include ../../design/rx/netlists/ctle.spice
 .include ../../design/rx/netlists/latch_cml.spice
 .include ../../design/rx/netlists/clk_buf_quad.spice
 Vdd vdd 0 1.2
@@ -15,11 +16,15 @@ Cb0 b0 0 20f
 Cb1 b180 0 20f
 Cb2 b90 0 20f
 Cb3 b270 0 20f
-Bdcm dcm 0 V=0.8167*v(vdd)
+Bin_cm in_cm 0 V=0.7917*v(vdd)
+Bkl kl 0 V=v(vdd)-0.25
+Xref in_cm in_cm in_cm vdd 0 vdd kl vdd kl vdd kl op on ctle
+Bdcm dcm 0 V=(v(op)+v(on))/2
 Vdp dp dcm pulse(-0.01 0.01 250p 20p 20p 180p 400p)
 Vdn dn dcm pulse(0.01 -0.01 250p 20p 20p 180p 400p)
 Xl dp dn b0 b180 vdd 0 qp qn latch_cml
 Bck ck 0 V=v(b0)-v(b180)
+Bqcm qcm 0 V=(v(qp)+v(qn))/2
 Bq q 0 V=v(qp)-v(qn)
 Bclk_xclk_qi1a_vbe_node clk_xclk_qi1a_vbe_node 0 V=v(xclk.ti1)-v(ck0)
 Bclk_xclk_qi1a_vce_node clk_xclk_qi1a_vce_node 0 V=v(xclk.min)-v(xclk.ti1)

@@ -142,9 +142,13 @@ def render_sym(block):
 # the record under sim/rx/records/ says what each was checked against.
 # --------------------------------------------------------------------------
 RL_CTLE = 60
-RT1 = 220
+RT1 = 300
 RU = 440
-RL_LATCH = 100
+RCA = 450       # ohms from each boost-path input to vcm
+CC_SIDE_UM = 8  # square MIM coupling capacitor per input
+RL_LATCH = 180
+RS_LATCH = 95   # shared load-return series R, issue #266
+RS_CLK = 5      # per-chain load-return series R for both stages, issue #266
 RE_LATCH = 40
 NX_LATCH = 2
 
@@ -185,6 +189,11 @@ is 1 + 2*code*gu/g1 with code = c2c1c0 in 0..7, so 8 steps from 0 dB; total
 current, and so the output common mode, is the same for every code. HBT only
 (spec R3). Control inputs are differential levels (cK high = positive).
 Sizing choice, not a result.
+
+Issue #475: each input drives the boost cells through an 8 um square MIM
+with a 450 ohm bias return. The smaller coupling capacitance and higher
+return impedance reduce pad loading at 5 GHz. The 300 ohm flat-pair
+emitter resistors set the ratio of the broadband and steered currents.
 """)
     s.npn("Q1", "outn", "inp", "e1", 2, 0, 0)
     s.npn("Q2", "outp", "inn", "e2", 2, 1, 0)
@@ -192,10 +201,10 @@ Sizing choice, not a result.
     s.res("Rt1b", "e2", "vss", RT1, 3, 0)
     s.res("RLa", "vdd", "outn", RL_CTLE, 4, 0)
     s.res("RLb", "vdd", "outp", RL_CTLE, 5, 0)
-    s.mim("Cca", "inp", "hpp", 10, 0, 1)
-    s.mim("Ccb", "inn", "hpn", 10, 1, 1)
-    s.res("Rca", "hpp", "vcm", 2000, 2, 1)
-    s.res("Rcb", "hpn", "vcm", 2000, 3, 1)
+    s.mim("Cca", "inp", "hpp", CC_SIDE_UM, 0, 1)
+    s.mim("Ccb", "inn", "hpn", CC_SIDE_UM, 1, 1)
+    s.res("Rca", "hpp", "vcm", RCA, 2, 1)
+    s.res("Rcb", "hpn", "vcm", RCA, 3, 1)
     # fixed cell, weight 7, positive polarity
     s.npn("Qfa", "outn", "hpp", "efa", 7, 0, 2)
     s.npn("Qfb", "outp", "hpn", "efb", 7, 1, 2)
@@ -232,8 +241,12 @@ high. Sizing choice, not a result.
     s.npn("Qth", "eh", "clkn", "eth", nx, 2, 1)
     s.res("Rts", "ets", "vss", RE_LATCH, 1, 1)
     s.res("Rth", "eth", "vss", RE_LATCH, 3, 1)
-    s.res("RLp", "vdd", "qp", RL_LATCH, 4, 0)
-    s.res("RLn", "vdd", "qn", RL_LATCH, 5, 0)
+    # Load return `vl` sits RS_LATCH below vdd (issue #266, DR-005 option 1): the
+    # off-side collector rests at vl, not the rail, so the Cbc kick from the
+    # cross-coupled pair stays under R3's 1.32 V at +10 % supply.
+    s.res("Rsl", "vdd", "vl", RS_LATCH, 6, 0)
+    s.res("RLp", "vl", "qp", RL_LATCH, 4, 0)
+    s.res("RLn", "vl", "qn", RL_LATCH, 5, 0)
     return s
 
 
@@ -254,14 +267,17 @@ Sizing choice, not a result.
         s.npn("Q%s1a" % tag, "m%sn" % tag, ip, "t%s1" % tag, 2, 0, r)
         s.npn("Q%s1b" % tag, "m%sp" % tag, in_, "t%s1" % tag, 2, 1, r)
         s.res("Rt%s1" % tag, "t%s1" % tag, "vss", 85, 2, r)
-        s.res("RL%s1a" % tag, "vdd", "m%sn" % tag, 100, 3, r)
-        s.res("RL%s1b" % tag, "vdd", "m%sp" % tag, 100, 4, r)
+        s.res("Rs%s1" % tag, "vdd", "v%s1" % tag, RS_CLK, 5, r)
+        s.res("RL%s1a" % tag, "v%s1" % tag, "m%sn" % tag, 100, 3, r)
+        s.res("RL%s1b" % tag, "v%s1" % tag, "m%sp" % tag, 100, 4, r)
         # stage 2: larger load, low common mode output
         s.npn("Q%s2a" % tag, on, "m%sn" % tag, "t%s2" % tag, 2, 0, r + 1)
         s.npn("Q%s2b" % tag, op, "m%sp" % tag, "t%s2" % tag, 2, 1, r + 1)
         s.res("Rt%s2" % tag, "t%s2" % tag, "vss", 85, 2, r + 1)
-        s.res("RL%s2a" % tag, "vdd", on, 225, 3, r + 1)
-        s.res("RL%s2b" % tag, "vdd", op, 225, 4, r + 1)
+        # stage-2 load return RS_CLK below vdd (issue #266, DR-005 option 1)
+        s.res("Rs%s2" % tag, "vdd", "v%s2" % tag, RS_CLK, 5, r + 1)
+        s.res("RL%s2a" % tag, "v%s2" % tag, on, 225, 3, r + 1)
+        s.res("RL%s2b" % tag, "v%s2" % tag, op, 225, 4, r + 1)
     return s
 
 

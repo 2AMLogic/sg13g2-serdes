@@ -1,0 +1,7 @@
+{
+  "schema": "klt.lvs.request/1",
+  "engine": "klayout",
+  "layout": {"file": "../ffe_en.gds", "deck": "sg13g2", "top": "ffe_en"},
+  "reference": {"netlist": "../../../../../../design/tx/netlists/ffe_en.spice", "top": "ffe_en", "form": "subckt-call", "deck": "sg13g2"},
+  "options": {"anchor_top_level_pins": true, "combine_devices": true, "compare_parameters": {"rsil": ["W", "L"]}, "parameter_tolerance": 0.00002}
+}

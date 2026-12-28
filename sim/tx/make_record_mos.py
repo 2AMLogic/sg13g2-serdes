@@ -5,7 +5,6 @@ requests, sim/pdk.json and design/tx/netlists/*.spice (for hashes); writes recor
 beside the reports. Failing, erroring and missing corners are kept and listed.
 Sizing evidence only.
 """
-import json
 import pathlib
 import sys
 
@@ -18,29 +17,15 @@ pdk, tool = rc.load_pins(repo)
 CELLS = ["mux2to1_cml", "tx_lvl_cml2cmos", "ffe_en"]
 sha = rc.sha
 
-reps, missing = {}, []
-for c in CELLS:
-    rep, msg = rc.report_or_error(out, f"tx_mos_{c}")
-    if rep is not None:
-        reps[c] = rep
-    else:
-        missing.append((c, msg))
+reps, missing = rc.load_reports(out, [(c, f"tx_mos_{c}") for c in CELLS])
 
 
 L = [f"# TX MOS-cell sizing record {out.name}", "",
      rc.SIZING_BANNER + " Simulated, first-cut "
      "sizes, ideal-source drive. No `spec/` row is graded here.", "",
-     "## Pins and inputs",
-     f"- PDK: {pdk['source']} {pdk['release_tag']} (sim/pdk.json), tarball sha256 `{pdk['tarball_sha256']}`",
-     f"- klt: `{tool['klt_last_verified_commit']}`"]
+     *rc.pins_header(pdk, tool)]
 for c in CELLS:
-    # The deck the simulator used is the one the run recorded (environment.netlist_sha256);
-    # the working-tree deck may have changed since an archived run. Fall back to the
-    # working tree only when the run wrote no report, and say so.
-    staged = (reps[c]["environment"].get("netlist_sha256") if c in reps else None)
-    deck = (f"`{staged}`" if staged
-            else f"`{sha(tx / f'tx_mos_{c}.sp')}` (working tree; the run recorded no staged hash)")
-    L.append(f"- `tx_mos_{c}.sp` sha256 {deck}, "
+    L.append(f"- `tx_mos_{c}.sp` sha256 {rc.deck_sha(reps.get(c), tx / f'tx_mos_{c}.sp')}, "
              f"`tx_mos_{c}.request.json` sha256 `{sha(tx / f'tx_mos_{c}.request.json')}`")
     L.append(f"- netlist `design/tx/netlists/{c}.spice` sha256 "
              f"`{sha(repo / 'design' / 'tx' / 'netlists' / (c + '.spice'))}`")
@@ -49,24 +34,11 @@ L.append("")
 
 exit_codes = "; ".join(rc.exit_codes(out))
 L += ["## Run", f"- {exit_codes}"]
-for c, msg in missing:
-    L.append(f"- {c}: NO REPORT: {msg}")
-corners = {}
-for c, rep in reps.items():
-    rem = rep["environment"].get("remote") or {}
-    L.append(f"- {c}: status **{rep['status']}** ({rep['passed']}/{rep['corner_count']} corners pass, "
-             f"{rep.get('failed', 0)} fail, {rep['errored']} error), backend job `{rem.get('job_id')}`")
-    corners[c] = rep["corners"]
+L += rc.run_status_lines(reps, missing)
+corners = {c: rep["corners"] for c, rep in reps.items()}
 L.append("")
 
-bad = [(c, k) for c, cs in corners.items() for k in cs if k.get("status") not in ("pass", "ok")]
-if bad:
-    L += ["## Failing or erroring corners (kept, not dropped)", ""]
-    for c, k in bad:
-        d = (k.get("diagnostics") or [{}])[0]
-        L.append(f"- {c}/{k['corner_id']}: {k.get('status')} {d.get('code') or ''} "
-                 f"{(d.get('message') or '')[:240]}".rstrip())
-    L.append("")
+L += rc.bad_corner_lines(corners)
 
 
 val = rc.val

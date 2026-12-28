@@ -1,0 +1,256 @@
+{
+ "schema_version": 1,
+ "generator": "gen-compose",
+ "cell_name": "probe",
+ "gds_path": "./probe.gds",
+ "pdk": {
+  "name": "ihp-sg13g2",
+  "variant": "ihp-sg13g2",
+  "version": null
+ },
+ "dbu_um": 0.001,
+ "bbox_um": {
+  "x0": 0.0,
+  "y0": -5.0,
+  "x1": 45.84,
+  "y1": 13.5
+ },
+ "ports": [],
+ "blocks": [
+  {
+   "id": "Q",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "probe_Q",
+   "source_path": "./q.gds",
+   "source_digest": "sha256:fdfcc912e8f11dfae52e6f7a6037d0c39f4b9e0f7566a3cc8af6f057faaa5c04",
+   "offset_um": {
+    "x": -0.0,
+    "y": -0.0
+   },
+   "bbox_um": {
+    "x0": 0.0,
+    "y0": 0.0,
+    "x1": 6.7,
+    "y1": 7.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "Q__probe_Q",
+   "abuts": []
+  },
+  {
+   "id": "RC",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "probe_RC",
+   "source_path": "./RC.gds",
+   "source_digest": "sha256:e1ceb4ef8fbc29dc85ae8a536fafe7ad2b3260c0c7bbd978a79189fe1f7d4282",
+   "offset_um": {
+    "x": 40.0,
+    "y": 11.5
+   },
+   "bbox_um": {
+    "x0": 40.0,
+    "y0": 11.5,
+    "x1": 45.84,
+    "y1": 13.5
+   },
+   "orientation": "none",
+   "placed_cell_name": "RC__probe_RC",
+   "abuts": []
+  },
+  {
+   "id": "RE",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "probe_RE",
+   "source_path": "./RE.gds",
+   "source_digest": "sha256:6efe9dc8af930b8b637f54ef1f1ba98786fd3f67c12c46759a7c3f76950df835",
+   "offset_um": {
+    "x": 40.0,
+    "y": 7.5
+   },
+   "bbox_um": {
+    "x0": 40.0,
+    "y0": 7.5,
+    "x1": 45.84,
+    "y1": 9.5
+   },
+   "orientation": "none",
+   "placed_cell_name": "RE__probe_RE",
+   "abuts": []
+  },
+  {
+   "id": "RB",
+   "source": "generator_report",
+   "generator": "res_array",
+   "cell_name": "probe_RB",
+   "source_path": "./RB.gds",
+   "source_digest": "sha256:31e87a30727092c76f7005660ca938771ece6ab224211d02c237239f5c41de33",
+   "offset_um": {
+    "x": 40.0,
+    "y": -5.0
+   },
+   "bbox_um": {
+    "x0": 40.0,
+    "y0": -5.0,
+    "x1": 45.84,
+    "y1": -3.0
+   },
+   "orientation": "none",
+   "placed_cell_name": "RB__probe_RB",
+   "abuts": []
+  }
+ ],
+ "nets": [
+  {
+   "net": "n_C",
+   "pins": [
+    {
+     "block": "Q",
+     "port": "C_X"
+    },
+    {
+     "block": "RC",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 42.25,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "Q",
+       "port": "C_X"
+      },
+      {
+       "block": "RC",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 42.25,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "n_E",
+   "pins": [
+    {
+     "block": "Q",
+     "port": "E_M2"
+    },
+    {
+     "block": "RE",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 42.035000000000004,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "Q",
+       "port": "E_M2"
+      },
+      {
+       "block": "RE",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 42.035000000000004,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  },
+  {
+   "net": "n_B",
+   "pins": [
+    {
+     "block": "Q",
+     "port": "B_X"
+    },
+    {
+     "block": "RB",
+     "port": "R0_A"
+    }
+   ],
+   "routed": true,
+   "route_length_um": 40.8,
+   "status": "routed",
+   "landed_on_block": true,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "Q",
+       "port": "B_X"
+      },
+      {
+       "block": "RB",
+       "port": "R0_A"
+      }
+     ],
+     "routed": true,
+     "route_length_um": 40.8,
+     "reason": null,
+     "channel_track": 0,
+     "landed_on_block": true
+    }
+   ]
+  }
+ ],
+ "pins": [],
+ "unrouted_nets": [],
+ "drc_hints": {
+  "min_spacing_um": null,
+  "matched_groups": [
+   {
+    "matched_group_id": "bjt_array:1x1:npn13G2",
+    "blocks": [
+     "Q"
+    ],
+    "placement_symmetric": null
+   },
+   {
+    "matched_group_id": "res_array:1",
+    "blocks": [
+     "RC",
+     "RE",
+     "RB"
+    ],
+    "placement_symmetric": null
+   }
+  ],
+  "notes": []
+ },
+ "warnings": [],
+ "provenance": {
+  "klt_version": "0.9.0",
+  "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+  "klt_reinstall_spec": "klayout-tools==0.9.0",
+  "klayout_version": "0.30.14",
+  "pdk": {
+   "name": "ihp-sg13g2",
+   "source": "PDK_ROOT environment variable",
+   "version": null,
+   "ambiguous_sources": [
+    "search root: ~/share/pdk"
+   ]
+  },
+  "deck": null,
+  "input": null
+ }
+}

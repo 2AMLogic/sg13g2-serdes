@@ -63,7 +63,7 @@ N 1160 30 1160 10 {}
 C {lab_pin.sym} 1160 10 0 0 {name=l15 lab=vdd}
 N 1160 60 1190 60 {}
 C {lab_pin.sym} 1190 60 0 0 {name=l16 lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 1400 60 0 0 {name=MN2a model=sg13_lv_nmos spiceprefix=X w=8u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1400 60 0 0 {name=MN2a model=sg13_lv_nmos spiceprefix=X w=6u l=0.13u ng=2 m=1}
 N 1420 30 1420 10 {}
 C {lab_pin.sym} 1420 10 0 0 {name=l17 lab=sqa}
 N 1380 60 1350 60 {}
@@ -109,7 +109,7 @@ N 1160 330 1160 310 {}
 C {lab_pin.sym} 1160 310 0 0 {name=l35 lab=vdd}
 N 1160 360 1190 360 {}
 C {lab_pin.sym} 1190 360 0 0 {name=l36 lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 1400 360 0 0 {name=MN2b model=sg13_lv_nmos spiceprefix=X w=8u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1400 360 0 0 {name=MN2b model=sg13_lv_nmos spiceprefix=X w=6u l=0.13u ng=2 m=1}
 N 1420 330 1420 310 {}
 C {lab_pin.sym} 1420 310 0 0 {name=l37 lab=sqb}
 N 1380 360 1350 360 {}
@@ -182,13 +182,18 @@ N 360 930 360 910 {}
 C {lab_pin.sym} 360 910 0 0 {name=l67 lab=sb}
 N 360 990 360 1010 {}
 C {lab_pin.sym} 360 1010 0 0 {name=l68 lab=vss}
-C {sg13g2_pr/rsil.sym} 620 960 0 0 {name=RLp model=rsil spiceprefix=X w=8u l=114.3u b=0 m=1 body=vss}
+C {sg13g2_pr/rsil.sym} 620 960 0 0 {name=RSm model=rsil spiceprefix=X w=8u l=9.143u b=0 m=1 body=vss}
 N 620 930 620 910 {}
 C {lab_pin.sym} 620 910 0 0 {name=l69 lab=vdd}
 N 620 990 620 1010 {}
-C {lab_pin.sym} 620 1010 0 0 {name=l70 lab=outp}
-C {sg13g2_pr/rsil.sym} 880 960 0 0 {name=RLn model=rsil spiceprefix=X w=8u l=114.3u b=0 m=1 body=vss}
+C {lab_pin.sym} 620 1010 0 0 {name=l70 lab=vlm}
+C {sg13g2_pr/rsil.sym} 880 960 0 0 {name=RLp model=rsil spiceprefix=X w=8u l=114.3u b=0 m=1 body=vss}
 N 880 930 880 910 {}
-C {lab_pin.sym} 880 910 0 0 {name=l71 lab=vdd}
+C {lab_pin.sym} 880 910 0 0 {name=l71 lab=vlm}
 N 880 990 880 1010 {}
-C {lab_pin.sym} 880 1010 0 0 {name=l72 lab=outn}
+C {lab_pin.sym} 880 1010 0 0 {name=l72 lab=outp}
+C {sg13g2_pr/rsil.sym} 1140 960 0 0 {name=RLn model=rsil spiceprefix=X w=8u l=114.3u b=0 m=1 body=vss}
+N 1140 930 1140 910 {}
+C {lab_pin.sym} 1140 910 0 0 {name=l73 lab=vlm}
+N 1140 990 1140 1010 {}
+C {lab_pin.sym} 1140 1010 0 0 {name=l74 lab=outn}

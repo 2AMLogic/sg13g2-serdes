@@ -62,7 +62,9 @@ class PrbsChk:
     The checker is a pipeline (issue #36): call `clock(word)` once per clock edge
     (word=None for an idle clock, en = 0); the attributes then hold what the DUT
     outputs show after that edge. `err` / `bits` are the resolved counter values
-    (the RTL err_cnt port includes its pending carry)."""
+    (the RTL err_cnt port includes its pending carry). `lock_lost` is the sticky
+    flag of issue #462: set on the clock `locked` falls to a loss (never to
+    `clear`), held through the relock, cleared by `clear`."""
 
     def __init__(self, order, lock_words=4, loss_thr=8):
         self.order, self.lock_words, self.loss_thr = order, lock_words, loss_thr
@@ -71,6 +73,7 @@ class PrbsChk:
     def clear(self):
         self.rr = self.f = 0
         self.good, self.locked, self.was_locked = 0, False, False
+        self.lock_lost = False
         self.vA = self.hcA = False
         self.rxA = 0
         self.vB = self.wlB = False
@@ -138,6 +141,7 @@ class PrbsChk:
             else:
                 good = 0
         nxt["locked"], nxt["good"] = locked, good
+        nxt["lock_lost"] = self.lock_lost or lost
         nxt["vA"] = word is not None
         if word is not None:
             nxt["hcA"], nxt["rxA"], nxt["rr"] = hc_now, word, rr_new
@@ -166,24 +170,47 @@ class CdrPd:
 
 
 class CdrFilter:
-    def __init__(self, kp=16, ki=1, fmax=1023, phase_init=0x2000):
+    """Second-order loop filter of serdes_cdr_filter.v (DR-011), clocked like the RTL:
+    `update(corr)` is a clock with an accepted word, `idle()` a clock without one.
+
+    The integrator `fint` carries `frac` fractional bits (frequency step ki * 2^-frac LSB
+    per vote) and takes one step per `decim` accepted words, from the vote accumulator;
+    `freq` (the RTL freq_o port, three clocks later) is its whole-LSB view. The vote sum
+    and the integrator adder are pipelined, so the integrator result reaches the phase
+    accumulator four clocks after the group-closing word: a word's phase sum adds the
+    frequency as it was four clocks earlier. The RTL shows pi_code two clocks and
+    freq_o / freq_sat three clocks after the model."""
+
+    def __init__(self, kp=8, ki=1, fmax=1023, phase_init=0x2000, frac=6, decim=16):
         self.kp, self.ki, self.fmax, self.phase_init = kp, ki, fmax, phase_init
+        self.frac, self.decim = frac, decim
         self.clear()
 
     def clear(self):
-        self.phase, self.freq, self.sat = self.phase_init, 0, False
+        self.phase, self.fint, self.sat = self.phase_init, 0, False
+        self.acc, self.cnt = 0, 0
+        self.fq = [0] * 4              # integrator value the phase sum adds now, and the next three clocks
+
+    @property
+    def freq(self):
+        return self.fint >> self.frac
 
     @property
     def pi_code(self):
         return (self.phase >> 7) & 0x7F
 
+    def idle(self):
+        self.fq = self.fq[1:] + [self.fint]
+
     def update(self, corr):
-        f = self.freq + self.ki * corr
-        p = self.phase + self.kp * corr + self.freq
-        if f > self.fmax:
-            self.freq, self.sat = self.fmax, True
-        elif f < -self.fmax:
-            self.freq, self.sat = -self.fmax, True
-        else:
-            self.freq, self.sat = f, False
+        p = self.phase + self.kp * corr + (self.fq[0] >> self.frac)
+        self.acc += corr
+        self.cnt += 1
+        if self.cnt >= self.decim:
+            f = self.fint + self.ki * self.acc
+            lim = self.fmax << self.frac
+            self.fint = max(-lim, min(lim, f))
+            self.sat = f > lim or f < -lim
+            self.acc, self.cnt = 0, 0
+        self.fq = self.fq[1:] + [self.fint]
         self.phase = p & 0x3FFF

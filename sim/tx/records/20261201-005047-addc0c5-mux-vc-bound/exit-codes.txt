@@ -1,0 +1,5 @@
+tx_mosvc_mux2to1_cml_base exit=0
+tx_mosvc_mux2to1_cml_tmax2p exit=0
+tx_mosvc_mux2to1_cml_rt exit=0
+tx_mosvc_mux2to1_cml_tmax0p5 exit=0
+tx_mosvc_mux2to1_cml_tmax0p1 exit=0

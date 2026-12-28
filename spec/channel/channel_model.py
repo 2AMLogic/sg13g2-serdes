@@ -21,9 +21,11 @@ TD_NS = 1.0
 NYQUIST_GHZ = {"5 Gb/s": 2.5, "10 Gb/s": 5.0, "12.5 Gb/s": 6.25}
 
 
-def il_db(ch, f_ghz):
+def il_db(ch, f_ghz, sqrt=math.sqrt):
+    """Insertion loss [dB] at f_ghz. Array callers pass their grid and its sqrt (e.g. numpy.sqrt);
+    the scalar default keeps this module standard-library only."""
     k_skin, k_diel = CHANNELS[ch]
-    return k_skin * math.sqrt(f_ghz) + k_diel * f_ghz
+    return k_skin * sqrt(f_ghz) + k_diel * f_ghz
 
 
 def s21(ch, f_ghz):

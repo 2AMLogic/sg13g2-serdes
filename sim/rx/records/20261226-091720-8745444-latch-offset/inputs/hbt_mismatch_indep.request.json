@@ -1,0 +1,61 @@
+{
+  "engine": "ngspice",
+  "netlist": "hbt_mismatch_indep.sp",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerHBT.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "hbt_typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ_mismatch"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      27
+    ]
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vdmy 0 1m 1m"
+  },
+  "measurements": [
+    {
+      "name": "hbt_indep_ic1",
+      "unit": "A",
+      "spice": ".meas dc hbt_indep_ic1 find i(Vc1) at=0"
+    },
+    {
+      "name": "hbt_indep_ic2",
+      "unit": "A",
+      "spice": ".meas dc hbt_indep_ic2 find i(Vc2) at=0"
+    },
+    {
+      "name": "hbt_indep_ic3",
+      "unit": "A",
+      "spice": ".meas dc hbt_indep_ic3 find i(Vc3) at=0"
+    },
+    {
+      "name": "hbt_indep_ic4",
+      "unit": "A",
+      "spice": ".meas dc hbt_indep_ic4 find i(Vc4) at=0"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "timeout_s": 60,
+    "keep_artifacts": false
+  },
+  "monte_carlo": {
+    "n": 24,
+    "seed": 20261226,
+    "vary": "mismatch",
+    "seed_scope": "point"
+  }
+}

@@ -181,3 +181,33 @@ Time from the clock edge that closes the sample phase to |q| = 0.25 V (about 85 
 - Sampler offset and noise (Monte Carlo, DR-002), CDR, link behaviour, clock duty/quadrature error (R20 +-1 %, +-2 deg) and mismatch: not simulated.
 - Full PVT-full grid (135 points): not run; only the 27-point HBT-family grid (MOS corners absent), `hbt_*` sections ganged with `cap_*` and `dio_*`. The spec's 7-point PVT-edge set is a subset of it.
 - Unconfirmed: the +-10 % supply tolerance is a proposal (DR-003); temperature -40/27/125 C is a proposal.
+
+## Erratum (2026-12-01, issue #299, PR #307)
+
+This record describes the latch input as "+-10 mV differential input". The
+deck (`sim/rx/latch_regen.sp`, since its first commit `ace29de`) drives the
+two input legs with opposite-polarity +-10 mV sources, so the differential
+stimulus is **+-10 mV per leg, i.e. +-20 mV differential (40 mV peak to
+peak)**, with a transition every 200 ps and a 400 ps period. The original
+wording therefore understates the differential swing 2x. Only this prose is
+affected: the decks, reports and numbers are unchanged, and nothing was
+re-simulated (the runs used the stimulus described here). The same
+correction for the deck comment, the HBT renderer and the MOS record is
+PR #254 (issue #241); this erratum is appended to the nine records that
+predate it. The original text above is unchanged.
+
+
+## Erratum (2026-12-07, issue #266, PR #268)
+
+PR #268 revised the latch and quadrature buffer load returns and changed the
+latch bench from fixed data common mode to code-7 CTLE bias. The measurements
+above describe the as-run inputs listed below.
+Use the [December sizing study](../20261207-rx-collector-ceiling/record.md)
+for the revised design. The new SHA-256 values below are from revision
+`5aae2223dd168d0182a3356ad77184ae2cd89e61`.
+
+| Report | Repository input | As-run SHA-256 | New SHA-256 |
+|---|---|---|---|
+| [latch_regen.report.json](latch_regen.report.json) | `sim/rx/latch_regen.sp` | `b1cdb31db7e947ea162207c6724a80bf24b99837f98acd8ca653a6593284ef9c` | `299c269ba2b857860e3d0ba13d8d15b3965c9140843752af074edb55acb5aaf1` |
+| [latch_regen.report.json](latch_regen.report.json) | `design/rx/netlists/latch_cml.spice` | `f829d16d83c2bc026d5aff9b7edc14206956a1c73b31df5d29fc2ca1b368166a` | `1d0996da4c387373e1c9137ed3e46752df900dc9a7eb03498f0e7b38ccadc30c` |
+| [latch_regen.report.json](latch_regen.report.json) | `design/rx/netlists/clk_buf_quad.spice` | `95f3356809f3bff3f6d1c25738b3faa73182ce099689abf19f7417e2018ed148` | `aa4c0b4f7f73113c4439d82328939f69ae4d6c5ce19b04b29b2c662c71c3978c` |

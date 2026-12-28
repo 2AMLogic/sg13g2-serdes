@@ -1,0 +1,12 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 11/12/2026 10:08
+
+.SUBCKT rx_term_pad
+R$1 padp vcm \$1 rsil w=1u l=5.975u ps=0u b=0 m=1
+R$2 padn vcm \$1 rsil w=1u l=5.975u ps=0u b=0 m=1
+R$3 padp inp \$1 rsil w=8u l=3.295u ps=0u b=0 m=1
+R$4 padn inn \$1 rsil w=8u l=3.295u ps=0u b=0 m=1
+D$5 vss vdd padp diodevdd_2kv m=1
+D$6 vss vdd padn diodevdd_2kv m=1
+D$7 vdd vss padp diodevss_2kv m=1
+D$8 vdd vss padn diodevss_2kv m=1
+.ENDS rx_term_pad

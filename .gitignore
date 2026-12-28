@@ -8,6 +8,8 @@ __pycache__/
 # sim/ harness: per-corner ngspice logs under corners/ are committed evidence
 # (append-only record trail), so they escape the *.log rule.
 !sim/*/corners/**/*.log
+# Extractor and runner logs in simulation records are append-only evidence too.
+!sim/*/records/**/*.log
 sim/build/
 # flow/ synthesis: per-record Yosys logs are committed evidence (the same
 # append-only rationale as sim/*/corners above), so they escape *.log too.
@@ -91,7 +93,8 @@ sim/harness/
 .loom/api-keys-*/
 .loom/account-health.json
 .loom/account-health.lock
-.loom/account-ranking.*
+.loom/account-ranking.codex
+.loom/codex-quota-releases.json
 .loom/CANARY
 .loom/*.log
 .loom/*.sock
@@ -100,6 +103,7 @@ sim/harness/
 .loom/.install.lock
 .loom/logs/
 .loom/.resync-in-progress
+.loom/.*-*-started
 .loom/gh-config/
 .loom/gh-config.*/
 .loom/gh-config-*/
@@ -107,6 +111,8 @@ sim/harness/
 .loom/gh-config-by-owner.*/
 .loom/gh-config-by-owner-*/
 /.loom-local/
+/node_modules/
+/pnpm-lock.yaml
 # <<< loom-managed <<<
 
 # Repo Skills machine-local install metadata (absolute source path + timestamp)

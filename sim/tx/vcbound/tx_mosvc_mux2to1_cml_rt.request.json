@@ -1,0 +1,243 @@
+{
+  "engine": "ngspice",
+  "netlist": "tx_mos_mux2to1_cml.sp",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "ss_wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd": [
+        1.32
+      ]
+    },
+    "temperature_c": [
+      -40
+    ],
+    "options": {
+      "reltol": [
+        0.001,
+        0.0001,
+        1e-05
+      ],
+      "abstol": [
+        1e-12,
+        1e-13,
+        1e-14
+      ],
+      "vntol": [
+        1e-06,
+        1e-07,
+        1e-08
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "2p 1e-08"
+  },
+  "measurements": [
+    {
+      "name": "out_diff_max",
+      "unit": "V",
+      "spice": ".meas tran out_diff_max max v(vd) from=6e-09 to=1e-08"
+    },
+    {
+      "name": "out_diff_min",
+      "unit": "V",
+      "spice": ".meas tran out_diff_min min v(vd) from=6e-09 to=1e-08"
+    },
+    {
+      "name": "out_cm_avg",
+      "unit": "V",
+      "spice": ".meas tran out_cm_avg avg par('0.5*(v(mp)+v(mn))') from=6e-09 to=1e-08"
+    },
+    {
+      "name": "rise_pm30mv_s",
+      "unit": "s",
+      "spice": ".meas tran rise_pm30mv_s trig v(vd) val=-0.03 rise=1 td=6e-09 targ v(vd) val=0.03 rise=1 td=6e-09"
+    },
+    {
+      "name": "fall_pm30mv_s",
+      "unit": "s",
+      "spice": ".meas tran fall_pm30mv_s trig v(vd) val=0.03 fall=1 td=6e-09 targ v(vd) val=-0.03 fall=1 td=6e-09"
+    },
+    {
+      "name": "idd_avg",
+      "unit": "A",
+      "spice": ".meas tran idd_avg avg par('-i(vdd)') from=6e-09 to=1e-08"
+    },
+    {
+      "name": "vc_max_mux_outp",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp max v(mp) from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.32
+      }
+    },
+    {
+      "name": "vc_max_mux_outn",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn max v(mn) from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.32
+      }
+    },
+    {
+      "name": "vbe_rev_max_mux_a1",
+      "unit": "V",
+      "spice": ".meas tran vbe_rev_max_mux_a1 max par('v(xmux.ea)-v(dap)') from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.0
+      }
+    },
+    {
+      "name": "vbe_rev_max_mux_a2",
+      "unit": "V",
+      "spice": ".meas tran vbe_rev_max_mux_a2 max par('v(xmux.ea)-v(dan)') from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.0
+      }
+    },
+    {
+      "name": "vbe_rev_max_mux_b1",
+      "unit": "V",
+      "spice": ".meas tran vbe_rev_max_mux_b1 max par('v(xmux.eb)-v(dbp)') from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.0
+      }
+    },
+    {
+      "name": "vbe_rev_max_mux_b2",
+      "unit": "V",
+      "spice": ".meas tran vbe_rev_max_mux_b2 max par('v(xmux.eb)-v(dbn)') from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.0
+      }
+    },
+    {
+      "name": "vce_max_mux_a1",
+      "unit": "V",
+      "spice": ".meas tran vce_max_mux_a1 max par('v(mn)-v(xmux.ea)') from=6e-09 to=1e-08"
+    },
+    {
+      "name": "vce_max_mux_a2",
+      "unit": "V",
+      "spice": ".meas tran vce_max_mux_a2 max par('v(mp)-v(xmux.ea)') from=6e-09 to=1e-08"
+    },
+    {
+      "name": "vce_max_mux_b1",
+      "unit": "V",
+      "spice": ".meas tran vce_max_mux_b1 max par('v(mn)-v(xmux.eb)') from=6e-09 to=1e-08"
+    },
+    {
+      "name": "vce_max_mux_b2",
+      "unit": "V",
+      "spice": ".meas tran vce_max_mux_b2 max par('v(mp)-v(xmux.eb)') from=6e-09 to=1e-08"
+    },
+    {
+      "name": "sq_a_max",
+      "unit": "V",
+      "spice": ".meas tran sq_a_max max v(xmux.sqa) from=6e-09 to=1e-08"
+    },
+    {
+      "name": "sq_a_min",
+      "unit": "V",
+      "spice": ".meas tran sq_a_min min v(xmux.sqa) from=6e-09 to=1e-08"
+    },
+    {
+      "name": "vc_max_mux_outp_s1",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp_s1 max v(mp) from=0 to=2e-09"
+    },
+    {
+      "name": "vc_max_mux_outn_s1",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn_s1 max v(mn) from=0 to=2e-09"
+    },
+    {
+      "name": "vc_max_mux_outp_s2",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp_s2 max v(mp) from=2e-09 to=4e-09"
+    },
+    {
+      "name": "vc_max_mux_outn_s2",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn_s2 max v(mn) from=2e-09 to=4e-09"
+    },
+    {
+      "name": "vc_max_mux_outp_p1",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp_p1 max v(mp) from=4e-09 to=6e-09"
+    },
+    {
+      "name": "vc_max_mux_outn_p1",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn_p1 max v(mn) from=4e-09 to=6e-09"
+    },
+    {
+      "name": "vc_max_mux_outp_p2",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp_p2 max v(mp) from=6e-09 to=8e-09"
+    },
+    {
+      "name": "vc_max_mux_outn_p2",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn_p2 max v(mn) from=6e-09 to=8e-09"
+    },
+    {
+      "name": "vc_max_mux_outp_p3",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp_p3 max v(mp) from=8e-09 to=1e-08"
+    },
+    {
+      "name": "vc_max_mux_outn_p3",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn_p3 max v(mn) from=8e-09 to=1e-08"
+    },
+    {
+      "name": "vc_max_mux_outp_all",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outp_all max v(mp) from=0 to=1e-08"
+    },
+    {
+      "name": "vc_max_mux_outn_all",
+      "unit": "V",
+      "spice": ".meas tran vc_max_mux_outn_all max v(mn) from=0 to=1e-08"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "timeout_s": 600,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ]
+  }
+}

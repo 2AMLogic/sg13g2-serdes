@@ -144,6 +144,30 @@
       "limitations": "Placeholder CTLE load; combined channel+FFE+CTLE pulse response is not part of this bench"
     },
     {
+      "id": "rx-ctle-ac-dense",
+      "partition": "analog",
+      "rows": [
+        "R10"
+      ],
+      "requests": [
+        "sim/bench/f4_ctle_ac_dense.request.json"
+      ],
+      "description": "CTLE AC response of all 8 peaking codes at 23 frequencies from 10 MHz to 15 GHz (magnitude, real and imaginary parts), for R10 peaking and the combined CH-A response",
+      "corner_set": "3 HBT/CAP/DIO ganged process corners x 1.08/1.2/1.32 V x -40/27/125 C (27-point HBT-family grid)",
+      "units_per_request": 27,
+      "required_measurements": [
+        "ctle_c0_g0p1g_db",
+        "ctle_c0_g5g_db",
+        "ctle_c0_re5g_v",
+        "ctle_c0_im5g_v",
+        "ctle_c7_g0p1g_db",
+        "ctle_c7_g5g_db",
+        "ctle_c7_re5g_v",
+        "ctle_c7_im5g_v"
+      ],
+      "limitations": "Schematic-only, ideal-source drive, 80 fF placeholder load, ideal resistors (resistor corners cannot act). Same deck as rx-ctle-ac. No limits are attached; sim/bench/make_record_f4.py grades R10 (proposed row). The transistor-level record is sim/bench/records/20261226-105239-43fbdc0-f4-ffe-ctle, R10 graded at all 27 corners; the combined TX FFE -> CH-A -> CTLE response over all 32 setting pairs per corner is in sim/bench/records/20261226-122000-43fbdc0-f4-ffe-ctle-composed, composed from the two fleet records by sim/bench/compose_f4.py"
+    },
+    {
       "id": "rx-ctle-op",
       "partition": "analog",
       "rows": [
@@ -182,7 +206,108 @@
         "latch_q_max_v",
         "latch_q_min_v"
       ],
-      "limitations": "Regeneration time only: sampler offset/noise Monte Carlo is not in this bench; no record carries those statistics. The statistical eye (R8, R15) is link-r8-sensitivity / link-r15-method, which print the sampler offset/noise as UNFITTED ASSUMPTIONS. Regeneration is measured to two fixed absolute levels of |q|, neither swing-relative (a .meas card cannot reference an earlier .meas result and expr is unusable on the fleet runner, klayout-tools#4217): 0.25 V (the decision level the DR-002 fits need) and a 0.10 V floor level every corner crosses. At the six 1.080 V corners peak |q| asymptotes below 0.25 V, so latch_t_regen_up/dn are graded not_reached there (on_unreached: null) rather than erroring the corner -- a swing limit, not a speed limit: the same corners reach the 0.10 V floor in 6.6-17.5 ps. No corner in the grid misses the 100 ps first-look limit at either level. The request still exits 3 because the nine 1.320 V corners exceed the DR-003 collector limit; that is a separate, recorded finding and is not relaxed here. Newest record: sim/rx/records/20261114-050716-eb34d10 (errored 0, not_reached 12)"
+      "limitations": "The quiescent code-7 CTLE sets the common mode at each corner. An ideal differential data pulse, ideal clock and one latch isolate regeneration at 0.10 V and 0.25 V. A missing 0.25 V crossing has no decision-time verdict. The bench excludes converter loading, sampler offset and noise (the offset has its own bench, rx-latch-offset). See sim/rx/records/20261207-rx-collector-ceiling/record.md for the matched before/after results. Connected R8 and R12 remain open."
+    },
+    {
+      "id": "rx-latch-offset",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/latch_offset.request.json"
+      ],
+      "description": "RX latch input-referred decision offset. Each of 32 dies per PVT point is probed from both prior states with matched conditioning and readout.",
+      "corner_set": "hbt_typ/1.200V/27C, hbt_wcs/1.200V/-40C, hbt_bcs/1.080V/27C, hbt_wcs/1.080V/-40C x 32 mismatch Monte Carlo draws (seed 20261226, scope point)",
+      "units_per_request": 128,
+      "required_measurements": [
+        "latch_offset_up_v",
+        "latch_offset_dn_v",
+        "latch_qcm_v",
+        "latch_ckcm_v",
+        "latch_input_cm_v",
+        "latch_diag_drive_error_v"
+      ],
+      "limitations": "Latch-only mismatch: the six latch HBTs (hbt_<idx>_mismatch, a per-instance area factor agauss(1, 0.1, 1) with no Nx dependence) and its five rsil resistors (res_<idx>_mismatch) draw; the clock buffer and the quiescent code-7 CTLE common mode are at nominal devices (mm_ok=0), with the ideal-resistor CTLE common mode of latch_regen, not the physical-resistor one. Decision = sign of q at the end of the hold phase at 5 GHz with 100 ps sample phases; a +-0.3 V input writes the prior state. Search resolution 0.2 mV in a +-60 mV bracket; a draw outside the bracket is a failed draw. Sampler noise, timing offset of the clock path and hysteresis as a separate model input are not covered."
+    },
+    {
+      "id": "rx-latch-offset-nom",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/latch_offset_nom.request.json",
+        "sim/rx/latch_offset_nom_rev.request.json"
+      ],
+      "description": "Nominal negative and reversed-order controls. Both writes start from zero differential input and are read at 495 ps. Each paired draw must reproduce both the rising and falling thresholds within 0.2 mV.",
+      "corner_set": "hbt_typ/1.200V/27C x 6 Monte Carlo draws at plain hbt/cap/dio/res sections",
+      "units_per_request": 6,
+      "required_measurements": [
+        "latch_offset_up_v",
+        "latch_offset_dn_v",
+        "latch_q_set_v"
+      ],
+      "limitations": "A control, not a result: it shows the search and the deck give one offset when nothing varies."
+    },
+    {
+      "id": "rx-latch-offset-rev",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/latch_offset_rev.request.json"
+      ],
+      "description": "Check that each rising and falling threshold reproduces within 0.2 mV after reversing the write and search order on the same mismatch dies.",
+      "corner_set": "The four population PVT points x the first two population seeds per point",
+      "units_per_request": 8,
+      "required_measurements": [
+        "latch_offset_up_v",
+        "latch_offset_dn_v",
+        "latch_q_set_v"
+      ],
+      "limitations": "Checks order dependence within the 0.2 mV search resolution on eight paired dies."
+    },
+    {
+      "id": "rx-latch-offset-ka",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/latch_offset_ka.request.json"
+      ],
+      "description": "Known-answer control of rx-latch-offset: a +5 mV ideal source in series with the input must move every paired draw's trip point by -5 mV",
+      "corner_set": "hbt_typ/1.200V/27C x 8 mismatch Monte Carlo draws (the same draws as samples 0-7 of rx-latch-offset)",
+      "units_per_request": 8,
+      "required_measurements": [
+        "latch_offset_up_v",
+        "latch_offset_dn_v",
+        "latch_qcm_v",
+        "latch_diag_drive_error_v"
+      ],
+      "limitations": "A control, not a result."
+    },
+    {
+      "id": "rx-hbt-mismatch-indep",
+      "partition": "analog",
+      "rows": [
+        "R8"
+      ],
+      "requests": [
+        "sim/rx/hbt_mismatch_indep.request.json"
+      ],
+      "description": "Per-device independence of the HBT mismatch draw: four npn13G2 Nx=2 at one bias, one collector current each per draw",
+      "corner_set": "hbt_typ at 27 C x 24 mismatch Monte Carlo draws",
+      "units_per_request": 24,
+      "required_measurements": [
+        "hbt_indep_ic1",
+        "hbt_indep_ic2",
+        "hbt_indep_ic3",
+        "hbt_indep_ic4"
+      ],
+      "limitations": "Shows the agauss area factor is drawn per instance under hbt_typ_mismatch; it does not validate the 10 % magnitude against silicon."
     },
     {
       "id": "rx-term-pad",
@@ -200,7 +325,52 @@
         "pad_idiff_0p1g_a",
         "pad_idiff_5g_a"
       ],
-      "limitations": "Ideal resistors and a placeholder pad capacitance (PDK bondpad is empty); |Zdiff| only, SDD11 is not extracted, resistor corners not applied"
+      "limitations": "Two-point |Zdiff| with ideal resistors (resistor corners not applied) and PDK clamp diodes. Each pad shunt represents only the routed RX net's quasi-static metal-to-substrate capacitance. The bench omits rail coupling, bondpads and package parasitics. SDD11 is benched by rx-return-loss."
+    },
+    {
+      "id": "rx-return-loss",
+      "partition": "analog",
+      "rows": [
+        "R9"
+      ],
+      "requests": [
+        "sim/rx/r9_sdd11.request.json"
+      ],
+      "description": "RX termination + routed pad + CTLE input from a 100 ohm differential port: SDD11 from 1 MHz to 10 GHz, as a band maximum to 5 GHz (the R9 target, the request's one limit) and to 7.5 GHz (the stretch), and |Zdiff| at 1 MHz, 0.1 GHz and 5 GHz",
+      "corner_set": "3 HBT/CAP/DIO ganged process corners x 1.08/1.2/1.32 V x -40/27/125 C x 3 resistor rows (0.9, 1.0, 1.1 on all four rx_term_pad resistors, a corners.params axis) = 81 corners",
+      "units_per_request": 81,
+      "required_measurements": [
+        "r9_sdd11_5g_db",
+        "r9_sdd11_max_to_5g_db",
+        "r9_sdd11_max_to_7p5g_db",
+        "r9_zdiff_1m_ohm",
+        "r9_zdiff_5g_ohm"
+      ],
+      "limitations": "Simulated, not measured. Same pad model as rx-term-pad: each pad shunt is the routed RX cell's quasi-static metal-to-substrate capacitance (26.284768 fF and 26.064676 fF, layout/analog/pads/records/2026-12-11-t024451-9d0c761), no bondpad, no bondwire or package, and the extraction's coupling to VDD and VSS (11.9 fF and 13.2 fF per leg) is omitted; the clamps are the schematic PDK diode models. The resistors are ideal: the resistor rows are the R9 window (0.9, 1.0, 1.1), not the PDK sheet-resistance corners (cornerRES.lib res_bcs and res_wcs are -14 % and +14 % on rsh_rsil), and the rows sit on the target's +-10 % edges by construction. The CTLE input is at peaking code 0 with its placeholder loads. DC is approximated by 1 MHz (AC-coupled port); SDD11 is not measured below 1 MHz and only the differential reflection is measured. R9 itself stays a proposal until the spec is ratified; the record grades this model against it (newest record: sim/rx/records/20261213-064209-2404b48-r9-sdd11, 81 of 81 corners inside -10 dB to 5 GHz, worst -18.42 dB)"
+    },
+    {
+      "id": "rx-mos-lvl-cml2cmos",
+      "partition": "analog",
+      "rows": [
+        "R2",
+        "R16"
+      ],
+      "requests": [
+        "sim/rx/lvl_cml2cmos.request.json"
+      ],
+      "description": "lvl_cml2cmos driven by the latch it loads in rx_top, with a 5 Gb/s half-rate latch input: output levels, delay from the latch hold edge, edge times, pulse widths and the converter's own supply current (evidence gate G3, issue #241)",
+      "corner_set": "5 MOS corners (tt/ff/ss/fs/sf, each ganged with an HBT/CAP/RES section as in sim/tx) x 1.08/1.2/1.32 V x -40/27/125 C (45-point subset of the 135-point mixed-stage PVT-full grid)",
+      "units_per_request": 45,
+      "required_measurements": [
+        "lvl_out_hi_v",
+        "lvl_out_lo_v",
+        "lvl_tck_lh90_s",
+        "lvl_tck_hl10_s",
+        "lvl_hi_margin_v",
+        "lvl_lo_margin_v",
+        "lvl_idd_avg"
+      ],
+      "limitations": "Schematic netlists with ideal clock and data sources and an assumed 20 fF load. The lvl_cml2cmos layout has clean DRC and matching LVS (layout/analog/rx/records/2026-11-23-9f3e17c). Extracted parasitics and the eventual CMOS deserializer load are absent from this timing run. The half-rate input changes every 200 ps outside the Xlat_d0 sample aperture. The receiver input UI is 100 ps. Xlat_d180 samples the alternate eye centre and has no separate run. At a transition Xlat_e90 and Xlat_e270 close near zero differential. The settled d0 case is an optimistic upper bound on their decision swing and settling margin. The two limits in the request (the output reaching 90 % of vdd rising and 10 % falling within 100 ps of the latch hold edge) are first-look bounds, not spec values: DR-008 item 3 leaves the converter unspecified, so a pass corner is not evidence against any row. The latch's own 1.080 V swing limit is part of the stimulus, since the converter sees the latch output. Event times are absolute `when` crossings combined by the record renderer. Newest record: sim/rx/records/20261123-025944-cd608e7-mos (2/45 corners inside both bounds at the archived default timestep, errored 0; numerically unverified and inconclusive, a finer step fails one of them)"
     },
     {
       "id": "pad-cap-extracted",
@@ -264,6 +434,48 @@
         "r6_sdd22_max_to_7p5g_db"
       ],
       "limitations": "Pad: the PDK bondpad model has no capacitance, so each bondpad is the extracted pad-metal C (70.66 fF to ground, quasi-static lumped, layout/analog/pads/records/2026-11-12-fc8a7fa) plus the PDK ESD diodes; no bondwire/package, no pad-to-pad coupling, no distributed 5 GHz effect; PDK dantenna/dpantenna equivalence to the clamp not established (LVS #27); both TX legs carry the same extracted per-leg capacitance (the extraction covers the padp leg and takes padn as identical); simulated, not measured. DC is approximated by 1 MHz (AC-coupled port). Driver-on is the FFE-off balanced-pair small-signal point; FFE-on slices and the mux/predriver input stage are not exercised (mux outputs replaced by their DC mid level). rsil is the behavioural stand-in at typical rsh, no resistor corner. No limits are attached: the bench reports SDD22, it does not claim a pass"
+    },
+    {
+      "id": "tx-ffe-pulse",
+      "partition": "analog",
+      "rows": [
+        "R5"
+      ],
+      "requests": [
+        "sim/bench/f4_ffe_pulse_typ.request.json",
+        "sim/bench/f4_ffe_pulse_bcs.request.json",
+        "sim/bench/f4_ffe_pulse_wcs.request.json"
+      ],
+      "description": "Loaded TX FFE single-bit response: bias, predrivers and driver_ffe with pad load, the four enable codes, 32 samples per UI and the steady-state and transition levels",
+      "corner_set": "per request: one HBT/CAP/DIO ganged process corner x 1.08/1.2/1.32 V x -40/27/125 C; three requests give the 27-point HBT-family grid (no MOS sections, so not PVT-full)",
+      "units_per_request": 9,
+      "required_measurements": [
+        "ffe0_ss_lo_v",
+        "ffe0_ss_hi_v",
+        "ffe0_tr_hi_v",
+        "ffe0_tr_lo_v",
+        "ffe0_h000",
+        "ffe0_h191",
+        "ffe1_ss_lo_v",
+        "ffe1_ss_hi_v",
+        "ffe1_tr_hi_v",
+        "ffe1_tr_lo_v",
+        "ffe1_h000",
+        "ffe1_h191",
+        "ffe2_ss_lo_v",
+        "ffe2_ss_hi_v",
+        "ffe2_tr_hi_v",
+        "ffe2_tr_lo_v",
+        "ffe2_h000",
+        "ffe2_h191",
+        "ffe3_ss_lo_v",
+        "ffe3_ss_hi_v",
+        "ffe3_tr_hi_v",
+        "ffe3_tr_lo_v",
+        "ffe3_h000",
+        "ffe3_h191"
+      ],
+      "limitations": "Schematic-only. vbp0..2 come from ideal sources at en*vbn, so the ffe_en CMOS cell and MOS corners are absent. rsil is the behavioural stand-in carrying the ganged rsh corner. Pad load is the tx_sizing one (4 ohm stand-in, 70.66 fF extracted pad-metal C, PDK ESD clamps, 100 ohm), no bondwire or package. No limits are attached; sim/bench/make_record_f4.py grades R5 (proposed row). The transistor-level record is sim/bench/records/20261226-111622-43fbdc0-f4-ffe-ctle, R5 graded at all 27 corners (sim/bench/records/20261225-213000-263e0c16-f4-ffe-ctle holds the fleet refusal of 2026-12-25)"
     },
     {
       "id": "rx-clk-quality",
@@ -334,6 +546,17 @@
       "limitations": ""
     },
     {
+      "id": "rtl-eye-lock",
+      "partition": "digital",
+      "rows": [
+        "R22"
+      ],
+      "rtl_bench": "eye_lock",
+      "description": "cocotb + Icarus bench: eye monitor behind the PRBS checker, lock loss on a counted word",
+      "corner_set": "n/a (functional RTL simulation; timing is graded by STA, not here)",
+      "limitations": ""
+    },
+    {
       "id": "rtl-ctrl",
       "partition": "digital",
       "rows": [
@@ -391,7 +614,7 @@
       ],
       "description": "Statistical eye over R14 with sampler offset Monte Carlo: pad amplitude for BER 1e-12 by dual-Dirac Q-scale extrapolation",
       "corner_set": "27-pt HBT PVT-full (ctle_ac record corners) x sampler offset MC draws",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). The first latch-offset population was withdrawn for write-order bias. A fitted R8 result requires a new fleet record that passes the reversed-order controls (#457). Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     },
     {
       "id": "link-r11-cdr-lock",
@@ -405,7 +628,7 @@
       ],
       "description": "Behavioural bang-bang CDR (rtl/serdes_cdr_filter.v loop via serdes_ref) lock and hold from a phase offset, PRBS-31",
       "corner_set": "PVT-edge declared corner-independent: loop model has no per-corner input",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). This row does not use the R8 offset population. Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     },
     {
       "id": "link-r12-jtol",
@@ -419,7 +642,7 @@
       ],
       "description": "SJ amplitude vs frequency through the behavioural CDR, graded against the R12 mask and the per-corner 1e-12 eye",
       "corner_set": "4 PVT-edge corners (bcs, wcs x {1.08 V, 125 C} and {1.32 V, -40 C}) for the eye; loop corner-independent",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). This row does not use the R8 offset population. Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     },
     {
       "id": "link-r13-offset",
@@ -433,7 +656,7 @@
       ],
       "description": "+-300 ppm offset behavioural run, zero slips over 1e6 UI, with analog-delay sensitivity",
       "corner_set": "PVT-edge declared corner-independent; analog delay 0/assumed/2 instead",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). This row does not use the R8 offset population. Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     },
     {
       "id": "link-r15-method",
@@ -447,7 +670,7 @@
       ],
       "description": "Error-rate method entry point: PRBS-31 statistical eye + behavioural CDR jitter, 1e-12 by dual-Dirac wall extrapolation",
       "corner_set": "27-pt HBT PVT-full (ctle_ac record corners)",
-      "limitations": "Behavioural (DR-002): fitted only to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). UNFITTED ASSUMPTIONS, printed by every run: sampler offset/noise (no sampler Monte Carlo record exists), RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
+      "limitations": "Behavioural (DR-002): fitted to the ctle_ac record (gain at 0.1/2.5/5 GHz per corner). This row does not use the R8 offset population. Unfitted inputs include sampler noise, RJ/DJ, PD decision noise, CTLE roll-off above 5 GHz, analog loop delay (DR-007). TX FFE off; channel phase is a pure delay (symmetric pulse). No fit validation on held-out corners (DR-002 step 3). Figures are simulated/extrapolated, never measured."
     }
   ]
 }

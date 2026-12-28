@@ -21,10 +21,7 @@ sha = rc.sha
 L = [f"# TX sizing record {out.name}", "",
      rc.SIZING_BANNER + " Simulated, "
      "first-cut sizes, ideal-source drive, extracted pad-metal C + PDK ESD diodes (issue #142).", "",
-     "## Pins and inputs",
-     f"- PDK: {pdk['source']} {pdk['release_tag']} (sim/pdk.json), tarball sha256 `{pdk['tarball_sha256']}`",
-     f"- klt: `{tool['klt_last_verified_commit']}`",
-     ]
+     *rc.pins_header(pdk, tool)]
 for t in TAGS:
     L.append(f"- `tx_sizing_{t}.sp` sha256 `{sha(tx / f'tx_sizing_{t}.sp')}`, "
              f"`tx_sizing_{t}.request.json` sha256 `{sha(tx / f'tx_sizing_{t}.request.json')}`")
@@ -33,23 +30,13 @@ for c in ("bias", "predriver", "driver_ffe"):
 L.append("")
 exit_codes = "\n".join(rc.exit_codes(out))
 L += ["## Run", f"- {exit_codes}"]
-reps, missing = {}, []
-for t in TAGS:
-    rep, msg = rc.report_or_error(out, f"tx_sizing_{t}")
-    if rep is not None:
-        reps[t] = rep
-    else:
-        missing.append((t, msg))
-for t, msg in missing:
-    L.append(f"- {t}: NO REPORT: {msg}")
+reps, missing = rc.load_reports(out, [(t, f"tx_sizing_{t}") for t in TAGS])
+L += rc.run_status_lines(reps, missing)
 if not reps:
     (out / "record.md").write_text("\n".join(L) + "\n")
     sys.exit(0)
 corners = []
 for t, rep in reps.items():
-    rem = rep["environment"].get("remote") or {}
-    L.append(f"- {t}: status **{rep['status']}** ({rep['passed']}/{rep['corner_count']} corners pass, "
-             f"{rep.get('failed', 0)} fail, {rep['errored']} error), backend job `{rem.get('job_id')}`")
     for c in rep["corners"]:
         c = dict(c, corner_id=f"{t}/{c['corner_id']}")
         corners.append(c)

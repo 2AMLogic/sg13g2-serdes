@@ -1,0 +1,2009 @@
+{
+ "schema": "klt.gen_compose.request/1",
+ "pdk": {
+  "variant": "ihp-sg13g2"
+ },
+ "blocks": [
+  {
+   "id": "XMPi0",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "mos_array",
+    "cell_name": "ffe_en_XMPi0",
+    "gds_path": "./ffe_en/XMPi0.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": -0.15,
+     "y0": -0.15,
+     "x1": 1.24,
+     "y1": 2.07
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 180
+     },
+     {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.8800000000000001,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 0
+     },
+     {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.545,
+      "y_um": 1.71,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.4,
+     "matched_group_id": "mos_array:1x1:array",
+     "snapped_to_grid": false,
+     "notes": [
+      "gate length below 0.28um (this generator's own default): the S/D local-metal pads are automatically padded clear of the gate (issue #1187), so no S/D metal minimum-spacing violation results from this alone -- but params.l_um itself may still violate the target PDK's own poly minimum-width rule (e.g. sky130's poly.width.1 floor is 0.15um), which this generator does not check",
+      "family 'sg13g2' declares no S/D implant role ('pplus') for flavor 'pfet' -- no implant mask was drawn"
+     ],
+     "voltage_flavor": null,
+     "voltage_flavor_mark_present": false,
+     "sd_implant_present": false
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   },
+   "orientation": "mirror_y"
+  },
+  {
+   "id": "XMNi0",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "mos_array",
+    "cell_name": "ffe_en_XMNi0",
+    "gds_path": "./ffe_en/XMNi0.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 1.09,
+     "y1": 1.42
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 180
+     },
+     {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.8800000000000001,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 0
+     },
+     {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.545,
+      "y_um": 1.21,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.4,
+     "matched_group_id": "mos_array:1x1:array",
+     "snapped_to_grid": false,
+     "notes": [
+      "gate length below 0.28um (this generator's own default): the S/D local-metal pads are automatically padded clear of the gate (issue #1187), so no S/D metal minimum-spacing violation results from this alone -- but params.l_um itself may still violate the target PDK's own poly minimum-width rule (e.g. sky130's poly.width.1 floor is 0.15um), which this generator does not check",
+      "family 'sg13g2' declares no S/D implant role ('nplus') for flavor 'nfet' -- no implant mask was drawn"
+     ],
+     "voltage_flavor": null,
+     "voltage_flavor_mark_present": false,
+     "sd_implant_present": false
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "XRb0",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "res_array",
+    "cell_name": "ffe_en_XRb0",
+    "gds_path": "./ffe_en/XRb0.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 36.555,
+     "y1": 18.8
+    },
+    "device_count": 8,
+    "ports": [
+     {
+      "name": "R0_A",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 1.0,
+      "width_um": 2.0,
+      "direction_deg": 180
+     },
+     {
+      "name": "R7_B",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 17.8,
+      "width_um": 2.0,
+      "direction_deg": 180
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.5,
+     "foreign_clearance_um": 0.4,
+     "matched_group_id": "res_array:8",
+     "snapped_to_grid": false,
+     "notes": [
+      "series=true: 7 joint jumper(s) (num - 1) join the units end to end; only R0_A and R7_B are reported as ports. Per-joint overhead (jumper length): 0.3999999999999999um at a row fold (row_pitch_um - pad_height_um)"
+     ]
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "XMNd0",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "mos_array",
+    "cell_name": "ffe_en_XMNd0",
+    "gds_path": "./ffe_en/XMNd0.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 1.09,
+     "y1": 2.92
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 1.0,
+      "width_um": 2.0,
+      "direction_deg": 180
+     },
+     {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.8800000000000001,
+      "y_um": 1.0,
+      "width_um": 2.0,
+      "direction_deg": 0
+     },
+     {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.545,
+      "y_um": 2.71,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.4,
+     "matched_group_id": "mos_array:1x1:array",
+     "snapped_to_grid": false,
+     "notes": [
+      "gate length below 0.28um (this generator's own default): the S/D local-metal pads are automatically padded clear of the gate (issue #1187), so no S/D metal minimum-spacing violation results from this alone -- but params.l_um itself may still violate the target PDK's own poly minimum-width rule (e.g. sky130's poly.width.1 floor is 0.15um), which this generator does not check",
+      "family 'sg13g2' declares no S/D implant role ('nplus') for flavor 'nfet' -- no implant mask was drawn"
+     ],
+     "voltage_flavor": null,
+     "voltage_flavor_mark_present": false,
+     "sd_implant_present": false
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "XMPi1",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "mos_array",
+    "cell_name": "ffe_en_XMPi1",
+    "gds_path": "./ffe_en/XMPi1.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": -0.15,
+     "y0": -0.15,
+     "x1": 1.24,
+     "y1": 2.07
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 180
+     },
+     {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.8800000000000001,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 0
+     },
+     {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.545,
+      "y_um": 1.71,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.4,
+     "matched_group_id": "mos_array:1x1:array",
+     "snapped_to_grid": false,
+     "notes": [
+      "gate length below 0.28um (this generator's own default): the S/D local-metal pads are automatically padded clear of the gate (issue #1187), so no S/D metal minimum-spacing violation results from this alone -- but params.l_um itself may still violate the target PDK's own poly minimum-width rule (e.g. sky130's poly.width.1 floor is 0.15um), which this generator does not check",
+      "family 'sg13g2' declares no S/D implant role ('pplus') for flavor 'pfet' -- no implant mask was drawn"
+     ],
+     "voltage_flavor": null,
+     "voltage_flavor_mark_present": false,
+     "sd_implant_present": false
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   },
+   "orientation": "mirror_y"
+  },
+  {
+   "id": "XMNi1",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "mos_array",
+    "cell_name": "ffe_en_XMNi1",
+    "gds_path": "./ffe_en/XMNi1.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 1.09,
+     "y1": 1.42
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 180
+     },
+     {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.8800000000000001,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 0
+     },
+     {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.545,
+      "y_um": 1.21,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.4,
+     "matched_group_id": "mos_array:1x1:array",
+     "snapped_to_grid": false,
+     "notes": [
+      "gate length below 0.28um (this generator's own default): the S/D local-metal pads are automatically padded clear of the gate (issue #1187), so no S/D metal minimum-spacing violation results from this alone -- but params.l_um itself may still violate the target PDK's own poly minimum-width rule (e.g. sky130's poly.width.1 floor is 0.15um), which this generator does not check",
+      "family 'sg13g2' declares no S/D implant role ('nplus') for flavor 'nfet' -- no implant mask was drawn"
+     ],
+     "voltage_flavor": null,
+     "voltage_flavor_mark_present": false,
+     "sd_implant_present": false
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "XRb1",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "res_array",
+    "cell_name": "ffe_en_XRb1",
+    "gds_path": "./ffe_en/XRb1.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 36.555,
+     "y1": 18.8
+    },
+    "device_count": 8,
+    "ports": [
+     {
+      "name": "R0_A",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 1.0,
+      "width_um": 2.0,
+      "direction_deg": 180
+     },
+     {
+      "name": "R7_B",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 17.8,
+      "width_um": 2.0,
+      "direction_deg": 180
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.5,
+     "foreign_clearance_um": 0.4,
+     "matched_group_id": "res_array:8",
+     "snapped_to_grid": false,
+     "notes": [
+      "series=true: 7 joint jumper(s) (num - 1) join the units end to end; only R0_A and R7_B are reported as ports. Per-joint overhead (jumper length): 0.3999999999999999um at a row fold (row_pitch_um - pad_height_um)"
+     ]
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "XMNd1",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "mos_array",
+    "cell_name": "ffe_en_XMNd1",
+    "gds_path": "./ffe_en/XMNd1.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 1.09,
+     "y1": 2.92
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 1.0,
+      "width_um": 2.0,
+      "direction_deg": 180
+     },
+     {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.8800000000000001,
+      "y_um": 1.0,
+      "width_um": 2.0,
+      "direction_deg": 0
+     },
+     {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.545,
+      "y_um": 2.71,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.4,
+     "matched_group_id": "mos_array:1x1:array",
+     "snapped_to_grid": false,
+     "notes": [
+      "gate length below 0.28um (this generator's own default): the S/D local-metal pads are automatically padded clear of the gate (issue #1187), so no S/D metal minimum-spacing violation results from this alone -- but params.l_um itself may still violate the target PDK's own poly minimum-width rule (e.g. sky130's poly.width.1 floor is 0.15um), which this generator does not check",
+      "family 'sg13g2' declares no S/D implant role ('nplus') for flavor 'nfet' -- no implant mask was drawn"
+     ],
+     "voltage_flavor": null,
+     "voltage_flavor_mark_present": false,
+     "sd_implant_present": false
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "XMPi2",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "mos_array",
+    "cell_name": "ffe_en_XMPi2",
+    "gds_path": "./ffe_en/XMPi2.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": -0.15,
+     "y0": -0.15,
+     "x1": 1.24,
+     "y1": 2.07
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 180
+     },
+     {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.8800000000000001,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 0
+     },
+     {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.545,
+      "y_um": 1.71,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.4,
+     "matched_group_id": "mos_array:1x1:array",
+     "snapped_to_grid": false,
+     "notes": [
+      "gate length below 0.28um (this generator's own default): the S/D local-metal pads are automatically padded clear of the gate (issue #1187), so no S/D metal minimum-spacing violation results from this alone -- but params.l_um itself may still violate the target PDK's own poly minimum-width rule (e.g. sky130's poly.width.1 floor is 0.15um), which this generator does not check",
+      "family 'sg13g2' declares no S/D implant role ('pplus') for flavor 'pfet' -- no implant mask was drawn"
+     ],
+     "voltage_flavor": null,
+     "voltage_flavor_mark_present": false,
+     "sd_implant_present": false
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   },
+   "orientation": "mirror_y"
+  },
+  {
+   "id": "XMNi2",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "mos_array",
+    "cell_name": "ffe_en_XMNi2",
+    "gds_path": "./ffe_en/XMNi2.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 1.09,
+     "y1": 1.42
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 180
+     },
+     {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.8800000000000001,
+      "y_um": 0.25,
+      "width_um": 0.5,
+      "direction_deg": 0
+     },
+     {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.545,
+      "y_um": 1.21,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.4,
+     "matched_group_id": "mos_array:1x1:array",
+     "snapped_to_grid": false,
+     "notes": [
+      "gate length below 0.28um (this generator's own default): the S/D local-metal pads are automatically padded clear of the gate (issue #1187), so no S/D metal minimum-spacing violation results from this alone -- but params.l_um itself may still violate the target PDK's own poly minimum-width rule (e.g. sky130's poly.width.1 floor is 0.15um), which this generator does not check",
+      "family 'sg13g2' declares no S/D implant role ('nplus') for flavor 'nfet' -- no implant mask was drawn"
+     ],
+     "voltage_flavor": null,
+     "voltage_flavor_mark_present": false,
+     "sd_implant_present": false
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "XRb2",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "res_array",
+    "cell_name": "ffe_en_XRb2",
+    "gds_path": "./ffe_en/XRb2.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 36.555,
+     "y1": 18.8
+    },
+    "device_count": 8,
+    "ports": [
+     {
+      "name": "R0_A",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 1.0,
+      "width_um": 2.0,
+      "direction_deg": 180
+     },
+     {
+      "name": "R7_B",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 17.8,
+      "width_um": 2.0,
+      "direction_deg": 180
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.5,
+     "foreign_clearance_um": 0.4,
+     "matched_group_id": "res_array:8",
+     "snapped_to_grid": false,
+     "notes": [
+      "series=true: 7 joint jumper(s) (num - 1) join the units end to end; only R0_A and R7_B are reported as ports. Per-joint overhead (jumper length): 0.3999999999999999um at a row fold (row_pitch_um - pad_height_um)"
+     ]
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "XMNd2",
+   "generator_report": {
+    "schema_version": 1,
+    "generator": "mos_array",
+    "cell_name": "ffe_en_XMNd2",
+    "gds_path": "./ffe_en/XMNd2.gds",
+    "pdk": {
+     "name": "ihp-sg13g2",
+     "variant": "ihp-sg13g2",
+     "version": null
+    },
+    "dbu_um": 0.001,
+    "bbox_um": {
+     "x0": 0.0,
+     "y0": 0.0,
+     "x1": 1.09,
+     "y1": 2.92
+    },
+    "device_count": 1,
+    "ports": [
+     {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 1.0,
+      "width_um": 2.0,
+      "direction_deg": 180
+     },
+     {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.8800000000000001,
+      "y_um": 1.0,
+      "width_um": 2.0,
+      "direction_deg": 0
+     },
+     {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+       "layer": 8,
+       "datatype": 0,
+       "name": null
+      },
+      "x_um": 0.545,
+      "y_um": 2.71,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+     }
+    ],
+    "navigable_regions": [],
+    "drc_hints": {
+     "min_spacing_um": 0.4,
+     "matched_group_id": "mos_array:1x1:array",
+     "snapped_to_grid": false,
+     "notes": [
+      "gate length below 0.28um (this generator's own default): the S/D local-metal pads are automatically padded clear of the gate (issue #1187), so no S/D metal minimum-spacing violation results from this alone -- but params.l_um itself may still violate the target PDK's own poly minimum-width rule (e.g. sky130's poly.width.1 floor is 0.15um), which this generator does not check",
+      "family 'sg13g2' declares no S/D implant role ('nplus') for flavor 'nfet' -- no implant mask was drawn"
+     ],
+     "voltage_flavor": null,
+     "voltage_flavor_mark_present": false,
+     "sd_implant_present": false
+    },
+    "warnings": [],
+    "provenance": {
+     "klt_version": "0.9.0",
+     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+     "klt_reinstall_spec": "klayout-tools==0.9.0",
+     "klayout_version": "0.30.14",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+     },
+     "deck": null,
+     "input": null
+    }
+   }
+  },
+  {
+   "id": "TIE_VDD",
+   "cell": {
+    "gds_path": "./ffe_en/tie_vdd.gds",
+    "cell_name": "ffe_en_tie_vdd",
+    "ports": [
+     {
+      "name": "TAP",
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      },
+      "x_um": 0.75,
+      "y_um": 1.5,
+      "width_um": 1.5,
+      "direction_deg": 90
+     }
+    ]
+   }
+  },
+  {
+   "id": "TIE_VSS",
+   "cell": {
+    "gds_path": "./ffe_en/tie_vss.gds",
+    "cell_name": "ffe_en_tie_vss",
+    "ports": [
+     {
+      "name": "TAP",
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      },
+      "x_um": 0.75,
+      "y_um": 1.25,
+      "width_um": 1.5,
+      "direction_deg": 90
+     }
+    ]
+   }
+  },
+  {
+   "id": "TIE_VSS_1",
+   "cell": {
+    "gds_path": "./ffe_en/tie_vss_1.gds",
+    "cell_name": "ffe_en_tie_vss_1",
+    "ports": [
+     {
+      "name": "TAP",
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      },
+      "x_um": 0.75,
+      "y_um": 1.25,
+      "width_um": 1.5,
+      "direction_deg": 90
+     }
+    ]
+   }
+  },
+  {
+   "id": "TIE_VSS_2",
+   "cell": {
+    "gds_path": "./ffe_en/tie_vss_2.gds",
+    "cell_name": "ffe_en_tie_vss_2",
+    "ports": [
+     {
+      "name": "TAP",
+      "layer": {
+       "layer": 8,
+       "datatype": 0
+      },
+      "x_um": 0.75,
+      "y_um": 1.25,
+      "width_um": 1.5,
+      "direction_deg": 90
+     }
+    ]
+   }
+  }
+ ],
+ "placement": {
+  "strategy": "explicit",
+  "order": [
+   "XMPi0",
+   "XMNi0",
+   "XRb0",
+   "XMNd0",
+   "XMPi1",
+   "XMNi1",
+   "XRb1",
+   "XMNd1",
+   "XMPi2",
+   "XMNi2",
+   "XRb2",
+   "XMNd2",
+   "TIE_VDD",
+   "TIE_VSS",
+   "TIE_VSS_1",
+   "TIE_VSS_2"
+  ],
+  "origins_um": {
+   "XRb0": {
+    "x": 10.0,
+    "y": 8.0
+   },
+   "XMNi0": {
+    "x": 4.0,
+    "y": 0.0
+   },
+   "XMPi0": {
+    "x": 4.0,
+    "y": 4.69
+   },
+   "XMNd0": {
+    "x": 6.3,
+    "y": 0.0
+   },
+   "TIE_VSS": {
+    "x": 0.5,
+    "y": -6.5
+   },
+   "XRb1": {
+    "x": 49.555,
+    "y": 8.0
+   },
+   "XMNi1": {
+    "x": 43.555,
+    "y": 0.0
+   },
+   "XMPi1": {
+    "x": 43.555,
+    "y": 4.69
+   },
+   "XMNd1": {
+    "x": 45.855,
+    "y": 0.0
+   },
+   "TIE_VSS_1": {
+    "x": 40.055,
+    "y": -6.5
+   },
+   "XRb2": {
+    "x": 89.11,
+    "y": 8.0
+   },
+   "XMNi2": {
+    "x": 83.11,
+    "y": 0.0
+   },
+   "XMPi2": {
+    "x": 83.11,
+    "y": 4.69
+   },
+   "XMNd2": {
+    "x": 85.41,
+    "y": 0.0
+   },
+   "TIE_VSS_2": {
+    "x": 79.61,
+    "y": -6.5
+   },
+   "TIE_VDD": {
+    "x": 1.0,
+    "y": 2.4
+   }
+  }
+ },
+ "connectivity": [
+  {
+   "net": "vdd",
+   "pins": [
+    {
+     "block": "XMPi0",
+     "port": "U0_S"
+    },
+    {
+     "block": "XMPi1",
+     "port": "U0_S"
+    },
+    {
+     "block": "XMPi2",
+     "port": "U0_S"
+    },
+    {
+     "block": "TIE_VDD",
+     "port": "TAP"
+    }
+   ],
+   "layer_role": "metal3",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "TIE_VDD",
+      "port": "TAP"
+     },
+     "to_pin": {
+      "block": "XMPi0",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       1.8,
+       5.84
+      ],
+      [
+       4.21,
+       5.84
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMPi1",
+      "port": "U0_S"
+     },
+     "to_pin": {
+      "block": "XMPi0",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       43.765,
+       5.84
+      ],
+      [
+       4.21,
+       5.84
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMPi2",
+      "port": "U0_S"
+     },
+     "to_pin": {
+      "block": "XMPi0",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       83.32,
+       5.84
+      ],
+      [
+       4.21,
+       5.84
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "vss",
+   "pins": [
+    {
+     "block": "XMNi0",
+     "port": "U0_S"
+    },
+    {
+     "block": "XMNd0",
+     "port": "U0_S"
+    },
+    {
+     "block": "XMNi1",
+     "port": "U0_S"
+    },
+    {
+     "block": "XMNd1",
+     "port": "U0_S"
+    },
+    {
+     "block": "XMNi2",
+     "port": "U0_S"
+    },
+    {
+     "block": "XMNd2",
+     "port": "U0_S"
+    },
+    {
+     "block": "TIE_VSS",
+     "port": "TAP"
+    },
+    {
+     "block": "TIE_VSS_1",
+     "port": "TAP"
+    },
+    {
+     "block": "TIE_VSS_2",
+     "port": "TAP"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "TIE_VSS",
+      "port": "TAP"
+     },
+     "to_pin": {
+      "block": "XMNi0",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       1.25,
+       -2.5
+      ],
+      [
+       4.21,
+       -2.5
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMNd0",
+      "port": "U0_S"
+     },
+     "to_pin": {
+      "block": "XMNi0",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       6.51,
+       -2.5
+      ],
+      [
+       4.21,
+       -2.5
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "TIE_VSS_1",
+      "port": "TAP"
+     },
+     "to_pin": {
+      "block": "XMNi1",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       40.805,
+       -2.5
+      ],
+      [
+       43.765,
+       -2.5
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMNd1",
+      "port": "U0_S"
+     },
+     "to_pin": {
+      "block": "XMNi1",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       46.065,
+       -2.5
+      ],
+      [
+       43.765,
+       -2.5
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMNi1",
+      "port": "U0_S"
+     },
+     "to_pin": {
+      "block": "XMNd0",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       43.765,
+       -2.5
+      ],
+      [
+       6.51,
+       -2.5
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "TIE_VSS_2",
+      "port": "TAP"
+     },
+     "to_pin": {
+      "block": "XMNi2",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       80.36,
+       -2.5
+      ],
+      [
+       83.32,
+       -2.5
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMNd2",
+      "port": "U0_S"
+     },
+     "to_pin": {
+      "block": "XMNi2",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       85.62,
+       -2.5
+      ],
+      [
+       83.32,
+       -2.5
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMNi2",
+      "port": "U0_S"
+     },
+     "to_pin": {
+      "block": "XMNd1",
+      "port": "U0_S"
+     },
+     "waypoints_um": [
+      [
+       83.32,
+       -2.5
+      ],
+      [
+       46.065,
+       -2.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "vbn",
+   "pins": [
+    {
+     "block": "XRb0",
+     "port": "R0_A"
+    },
+    {
+     "block": "XRb1",
+     "port": "R0_A"
+    },
+    {
+     "block": "XRb2",
+     "port": "R0_A"
+    }
+   ],
+   "layer_role": "metal3",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XRb1",
+      "port": "R0_A"
+     },
+     "to_pin": {
+      "block": "XRb0",
+      "port": "R0_A"
+     },
+     "waypoints_um": [
+      [
+       48.955,
+       9.0
+      ],
+      [
+       48.955,
+       7.2
+      ],
+      [
+       9.4,
+       7.2
+      ],
+      [
+       9.4,
+       9.0
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XRb2",
+      "port": "R0_A"
+     },
+     "to_pin": {
+      "block": "XRb1",
+      "port": "R0_A"
+     },
+     "waypoints_um": [
+      [
+       88.51,
+       9.0
+      ],
+      [
+       88.51,
+       7.2
+      ],
+      [
+       48.955,
+       7.2
+      ],
+      [
+       48.955,
+       9.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "vbp0",
+   "pins": [
+    {
+     "block": "XMNd0",
+     "port": "U0_D"
+    },
+    {
+     "block": "XRb0",
+     "port": "R7_B"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XMNd0",
+      "port": "U0_D"
+     },
+     "to_pin": {
+      "block": "XRb0",
+      "port": "R7_B"
+     },
+     "waypoints_um": [
+      [
+       7.93,
+       1.0
+      ],
+      [
+       7.93,
+       25.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "en0",
+   "pins": [
+    {
+     "block": "XMNi0",
+     "port": "U0_G"
+    },
+    {
+     "block": "XMPi0",
+     "port": "U0_G"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XMNi0",
+      "port": "U0_G"
+     },
+     "to_pin": {
+      "block": "XMPi0",
+      "port": "U0_G"
+     }
+    }
+   ]
+  },
+  {
+   "net": "enb0",
+   "pins": [
+    {
+     "block": "XMNi0",
+     "port": "U0_D"
+    },
+    {
+     "block": "XMPi0",
+     "port": "U0_D"
+    },
+    {
+     "block": "XMNd0",
+     "port": "U0_G"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XMNi0",
+      "port": "U0_D"
+     },
+     "to_pin": {
+      "block": "XMPi0",
+      "port": "U0_D"
+     },
+     "waypoints_um": [
+      [
+       5.63,
+       0.25
+      ],
+      [
+       5.63,
+       4.19
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMNd0",
+      "port": "U0_G"
+     },
+     "to_pin": {
+      "block": "XMNi0",
+      "port": "U0_D"
+     },
+     "waypoints_um": [
+      [
+       6.845,
+       3.4
+      ],
+      [
+       5.63,
+       3.4
+      ],
+      [
+       5.63,
+       0.25
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "vbp1",
+   "pins": [
+    {
+     "block": "XMNd1",
+     "port": "U0_D"
+    },
+    {
+     "block": "XRb1",
+     "port": "R7_B"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XMNd1",
+      "port": "U0_D"
+     },
+     "to_pin": {
+      "block": "XRb1",
+      "port": "R7_B"
+     },
+     "waypoints_um": [
+      [
+       47.485,
+       1.0
+      ],
+      [
+       47.485,
+       25.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "en1",
+   "pins": [
+    {
+     "block": "XMNi1",
+     "port": "U0_G"
+    },
+    {
+     "block": "XMPi1",
+     "port": "U0_G"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XMNi1",
+      "port": "U0_G"
+     },
+     "to_pin": {
+      "block": "XMPi1",
+      "port": "U0_G"
+     }
+    }
+   ]
+  },
+  {
+   "net": "enb1",
+   "pins": [
+    {
+     "block": "XMNi1",
+     "port": "U0_D"
+    },
+    {
+     "block": "XMPi1",
+     "port": "U0_D"
+    },
+    {
+     "block": "XMNd1",
+     "port": "U0_G"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XMNi1",
+      "port": "U0_D"
+     },
+     "to_pin": {
+      "block": "XMPi1",
+      "port": "U0_D"
+     },
+     "waypoints_um": [
+      [
+       45.185,
+       0.25
+      ],
+      [
+       45.185,
+       4.19
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMNd1",
+      "port": "U0_G"
+     },
+     "to_pin": {
+      "block": "XMNi1",
+      "port": "U0_D"
+     },
+     "waypoints_um": [
+      [
+       46.4,
+       3.4
+      ],
+      [
+       45.185,
+       3.4
+      ],
+      [
+       45.185,
+       0.25
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "vbp2",
+   "pins": [
+    {
+     "block": "XMNd2",
+     "port": "U0_D"
+    },
+    {
+     "block": "XRb2",
+     "port": "R7_B"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XMNd2",
+      "port": "U0_D"
+     },
+     "to_pin": {
+      "block": "XRb2",
+      "port": "R7_B"
+     },
+     "waypoints_um": [
+      [
+       87.04,
+       1.0
+      ],
+      [
+       87.04,
+       25.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "net": "en2",
+   "pins": [
+    {
+     "block": "XMNi2",
+     "port": "U0_G"
+    },
+    {
+     "block": "XMPi2",
+     "port": "U0_G"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XMNi2",
+      "port": "U0_G"
+     },
+     "to_pin": {
+      "block": "XMPi2",
+      "port": "U0_G"
+     }
+    }
+   ]
+  },
+  {
+   "net": "enb2",
+   "pins": [
+    {
+     "block": "XMNi2",
+     "port": "U0_D"
+    },
+    {
+     "block": "XMPi2",
+     "port": "U0_D"
+    },
+    {
+     "block": "XMNd2",
+     "port": "U0_G"
+    }
+   ],
+   "layer_role": "metal2",
+   "legs": [
+    {
+     "from_pin": {
+      "block": "XMNi2",
+      "port": "U0_D"
+     },
+     "to_pin": {
+      "block": "XMPi2",
+      "port": "U0_D"
+     },
+     "waypoints_um": [
+      [
+       84.74,
+       0.25
+      ],
+      [
+       84.74,
+       4.19
+      ]
+     ]
+    },
+    {
+     "from_pin": {
+      "block": "XMNd2",
+      "port": "U0_G"
+     },
+     "to_pin": {
+      "block": "XMNi2",
+      "port": "U0_D"
+     },
+     "waypoints_um": [
+      [
+       85.955,
+       3.4
+      ],
+      [
+       84.74,
+       3.4
+      ],
+      [
+       84.74,
+       0.25
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "pins": [
+  {
+   "net": "vdd",
+   "block": "TIE_VDD",
+   "port": "TAP"
+  },
+  {
+   "net": "vss",
+   "block": "TIE_VSS",
+   "port": "TAP"
+  },
+  {
+   "net": "vbn",
+   "block": "XRb0",
+   "port": "R0_A"
+  },
+  {
+   "net": "en0",
+   "block": "XMNi0",
+   "port": "U0_G"
+  },
+  {
+   "net": "vbp0",
+   "block": "XRb0",
+   "port": "R7_B"
+  },
+  {
+   "net": "en1",
+   "block": "XMNi1",
+   "port": "U0_G"
+  },
+  {
+   "net": "vbp1",
+   "block": "XRb1",
+   "port": "R7_B"
+  },
+  {
+   "net": "en2",
+   "block": "XMNi2",
+   "port": "U0_G"
+  },
+  {
+   "net": "vbp2",
+   "block": "XRb2",
+   "port": "R7_B"
+  }
+ ],
+ "routing": {
+  "layer_role": "metal3",
+  "width_um": 0.2
+ },
+ "options": {
+  "cell_name": "ffe_en",
+  "output": "./ffe_en.gds"
+ }
+}

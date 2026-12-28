@@ -7,6 +7,8 @@
 Every figure is labelled per DR-002: `simulated (behavioural, fitted to <record>)` or
 `extrapolated (<method>, <fit range>)`. Nothing is measured. A model input with no
 transistor-level record is printed as an UNFITTED ASSUMPTION, never as a result.
+R8 checks the latch mismatch record for reversed-order controls before using its offset
+(issue #457). Sampler noise stays an UNFITTED ASSUMPTION.
 Exit 0 whenever the bench ran (the cold start must complete; the verdict is in the output). With --strict:
 3 when a proposed-spec threshold is not met (reported, never relaxed).
 The benches run locally in one process (numpy only); multi-corner TRANSISTOR-LEVEL inputs
@@ -26,36 +28,54 @@ import linkcore as lc  # noqa: E402
 A = lc.ASSUMPTIONS
 
 
+def loop_overridden(args):
+    """True when a flag replaces an RTL loop parameter in the model (kp / ki / frac / decim)."""
+    return args.kp is not None or args.ki is not None or args.frac is not None or args.decim is not None
+
+
+def arch_overridden(args):
+    """True when a DR-011 model-only option is on (gear shift, sign vote, digital delay, PI step)."""
+    return bool(args.gear) or args.vote != "sum" or args.digital_delay is not None or args.pi_shift != 7
+
+
 def header(row, args, fits, rec_id):
     p, d = lc.rtl_loop_params(), lc.dr007_delays()
     print(f"== {row}: {args.title} ==  (nothing below is measured)")
-    print(f"fit record : sim/rx/records/{rec_id}/ctle_ac.report.json ({len(fits)} corners; latch record "
-          f"carries q swing only - no sampler offset/noise statistics)")
+    print(f"fit record : sim/rx/records/{rec_id}/ctle_ac.report.json ({len(fits)} CTLE gain corners)")
     print(f"link       : {args.channel} @ {args.rate:g} Gb/s, pad swing {args.swing_mvppd:g} mVppd, "
           f"CTLE code {args.ctle_code}, PRBS-31 treated as independent symbols over +-{lc.KCUR} cursors")
-    print(f"CDR loop   : KP={p['KP']} KI={p['KI']} FMAX={p['FMAX']} from rtl/serdes_cdr_filter.v via "
-          f"rtl/tests/serdes_ref.CdrFilter; delay {d['digital']} digital (DR-007, cited) + "
-          f"{d['analog_assumed']} analog (UNFITTED ASSUMPTION, DR-007)")
-    if args.kp is not None or args.ki is not None:
+    print(f"CDR loop   : KP={p['KP']} KI={p['KI']} FMAX={p['FMAX']}, integral {p['FRAC']} fractional bits updated "
+          f"every {p['DECIM']} words, from rtl/serdes_cdr_filter.v via rtl/tests/serdes_ref.CdrFilter; "
+          f"delay {d['digital']} digital (DR-007, cited) + {d['analog_assumed']} analog (UNFITTED ASSUMPTION, DR-007)")
+    if loop_overridden(args):
         print(f"LOOP WHAT-IF: KP={p['KP'] if args.kp is None else args.kp} KI={p['KI'] if args.ki is None else args.ki} "
+              f"frac {p['FRAC'] if args.frac is None else args.frac} decim {p['DECIM'] if args.decim is None else args.decim} "
               "override the RTL values in the MODEL only (simulated what-if; rtl/ is unchanged)")
-    if args.frac or args.decim != 1 or args.gear or args.vote != "sum" or args.digital_delay is not None or args.pi_shift != 7:
-        print(f"ARCH WHAT-IF (DR-011, model only; rtl/ is unchanged): integral frac bits {args.frac}, integral decimation "
-              f"{args.decim}, gear {args.gear or 'off'} (kp_acq,ki_acq,words), vote {args.vote}, digital delay "
-              f"{'7 (DR-007)' if args.digital_delay is None else args.digital_delay} words, PI step 2^{args.pi_shift} LSB "
-              f"(1/{2 ** (13 - args.pi_shift)} UI)")
-    print("UNFITTED ASSUMPTIONS (no transistor-level record): "
-          f"sampler noise {A['sigma_noise_mv']} mV rms, sampler offset {A['sigma_offset_mv']} mV 1-sigma, "
-          f"RJ {A['rj_ui']} UI rms, DJ {A['dj_uipp']} UIpp, PD decision noise {args.vote_noise_ui} UI rms, "
-          f"CTLE >5 GHz roll-off, TX FFE off")
+    if arch_overridden(args):
+        print(f"ARCH WHAT-IF (DR-011, model only; rtl/ is unchanged): gear {args.gear or 'off'} (kp_acq,ki_acq,words), "
+              f"vote {args.vote}, digital delay {'7 (DR-007)' if args.digital_delay is None else args.digital_delay} words, "
+              f"PI step 2^{args.pi_shift} LSB (1/{2 ** (13 - args.pi_shift)} UI)")
+    off = getattr(args, "offset_record", None)
+    unfitted = [f"sampler noise {A['sigma_noise_mv']} mV rms"]
+    if row == "R8" and off is None:
+        unfitted.append(f"sampler offset {A['sigma_offset_mv']} mV 1-sigma")
+    unfitted += [f"RJ {A['rj_ui']} UI rms", f"DJ {A['dj_uipp']} UIpp",
+                 f"PD decision noise {args.vote_noise_ui} UI rms", "CTLE >5 GHz roll-off", "TX FFE off"]
+    print("UNFITTED ASSUMPTIONS (no applicable transistor-level record): " + ", ".join(unfitted))
+    if off is not None:
+        sig = [lc.offset_corner(off, c)[1] for c in pick_corners(args, fits)]
+        print(f"sampler offset : {off['monte_carlo']['n']} mismatch draws per corner of the RX latch, both trip "
+              f"points pooled, {len(off['corners'])} corners simulated, sigma {min(sig):.2f}..{max(sig):.2f} mV over "
+              f"the {len(sig)} corners run [simulated (mismatch Monte Carlo, per-draw threshold search), fitted to "
+              f"{off['path']}; {off['link']['rule']}]")
 
 
 def loop_kw(args):
-    """Model-level what-if overrides (--kp/--ki); None keeps the RTL value. The RTL is never changed by a flag."""
-    kw = {"kp": args.kp, "ki": args.ki}
-    if args.frac or args.decim != 1 or args.gear or args.vote != "sum" or args.digital_delay is not None or args.pi_shift != 7:
-        gear = tuple(int(x) for x in args.gear.split(",")) if args.gear else None
-        kw.update(frac=args.frac, decim=args.decim, gear=gear, vote=args.vote,
+    """Model-level what-if overrides (--kp/--ki/--frac/--decim); None keeps the RTL value. The RTL is never
+    changed by a flag. The DR-011 model-only options ride along when on."""
+    kw = {"kp": args.kp, "ki": args.ki, "frac": args.frac, "decim": args.decim}
+    if arch_overridden(args):
+        kw.update(gear=tuple(int(x) for x in args.gear.split(",")) if args.gear else None, vote=args.vote,
                   digital_delay=args.digital_delay, pi_shift=args.pi_shift)
     return kw
 
@@ -116,18 +136,25 @@ def r15(args, fits, rec_id):
 
 # ---- R8 ----------------------------------------------------------------------------------
 def r8(args, fits, rec_id):
-    rng = np.random.default_rng(7)
+    offset_rec = getattr(args, "offset_record", None)
     ndraw = 6 if args.quick else 16
-    offs = np.abs(rng.normal(0.0, A["sigma_offset_mv"] / 1e3, ndraw))
+    draws = np.random.default_rng(7).standard_normal(ndraw)
+    if offset_rec is None:
+        source = f"N(0,{A['sigma_offset_mv']} mV) [UNFITTED]"
+    else:
+        source = (f"N(pooled mean, pooled sigma) per corner from {offset_rec['path']} [simulated: "
+                  f"{offset_rec['monte_carlo']['n']} mismatch draws x {len(offset_rec['corners'])} corners]")
     amps_mv = np.geomspace(3.0, 600.0, 40)
     sig = A["sigma_noise_mv"] / 1e3
     ker = lc.jitter_kernel(A["rj_ui"], A["dj_uipp"])
-    print(f"\nMonte Carlo on the sampler: {ndraw} offset draws N(0,{A['sigma_offset_mv']} mV) [UNFITTED]; "
+    print(f"\nMonte Carlo on the sampler: {ndraw} offset draws {source}; "
           f"amplitude = settled differential swing at the pad (channel DC gain 0 dB), mVppd")
     print("corner                 worst-draw sens. (extrap.)   median   direct@worst   label")
     allworst, fails = [], 0
     for cid in pick_corners(args, fits):
         pm = corner_pmfs(args, fits, cid)
+        mu, sd = lc.offset_corner(offset_rec, cid) if offset_rec else (0.0, A["sigma_offset_mv"])
+        offs = (mu + sd * draws) / 1e3
         base = lc.bathtub(pm, 0.05, sig, 0.0, ker)
         mb = int(np.argmin(base))
         shifts = sorted(ker)
@@ -162,8 +189,10 @@ def r8(args, fits, rec_id):
     worst = max(good) if good else float("nan")
     print(f"\nworst sensitivity over {len(allworst)} corners x {ndraw} draws: {worst:.1f} mVppd at BER 1e-12 "
           f"(extrapolated, not measured); extrapolation failures: {fails}")
+    tail = ("sampler offset/noise are UNFITTED" if offset_rec is None
+            else f"sampler offset fitted to {offset_rec['path']}, sampler noise UNFITTED")
     print(f"proposed R8 target 50 mVppd: {'MET' if good and worst <= 50 and not fails else 'NOT MET'} "
-          f"(reported, not relaxed; sampler offset/noise are UNFITTED)")
+          f"(reported, not relaxed; {tail})")
     return 0 if good and worst <= 50 and not fails else 3
 
 
@@ -279,13 +308,13 @@ def main(argv=None):
                     help="rms noise on each PD decision, UI (UNFITTED; 0 = noise-free DR-007 case)")
     ap.add_argument("--fmax", type=int, default=None, help="override FMAX (negative control only)")
     ap.add_argument("--kp", type=int, default=None, help="what-if KP in the model (default: RTL value)")
-    ap.add_argument("--ki", type=int, default=None, help="what-if KI in the model (default: RTL value)")
-    ap.add_argument("--frac", type=int, default=0, help="DR-011 model: integral accumulator fractional bits")
-    ap.add_argument("--decim", type=int, default=1, help="DR-011 model: integral path updates once per N words")
-    ap.add_argument("--gear", default=None, help="DR-011 model: KP_ACQ,KI_ACQ,WORDS timer gear shift (acquisition gains first)")
-    ap.add_argument("--vote", choices=("sum", "sign"), default="sum", help="DR-011 model: per-word vote (sum = RTL; sign = majority)")
-    ap.add_argument("--digital-delay", type=int, default=None, help="DR-011 model: digital loop latency, words (DR-007: 7)")
-    ap.add_argument("--pi-shift", type=int, default=7, help="DR-011 model: PI step = 2^N LSB (7 = 1/64 UI, the RTL pi_code)")
+    ap.add_argument("--ki", type=int, default=None, help="what-if KI in the model (default: RTL value, 1 = 2^-FRAC LSB per vote)")
+    ap.add_argument("--frac", type=int, default=None, help="what-if integral accumulator fractional bits (default: RTL value)")
+    ap.add_argument("--decim", type=int, default=None, help="what-if integral update period, words (default: RTL value)")
+    ap.add_argument("--gear", default=None, help="DR-011 model what-if: KP_ACQ,KI_ACQ,WORDS timer gear shift (acquisition gains first)")
+    ap.add_argument("--vote", choices=("sum", "sign"), default="sum", help="DR-011 model what-if: per-word vote (sum = RTL; sign = majority)")
+    ap.add_argument("--digital-delay", type=int, default=None, help="DR-011 model what-if: digital loop latency, words (DR-007: 7)")
+    ap.add_argument("--pi-shift", type=int, default=7, help="DR-011 model what-if: PI step = 2^N LSB (7 = 1/64 UI, the RTL pi_code)")
     ap.add_argument("--strict", action="store_true", help="exit 3 when a proposed-spec threshold is not met")
     ap.add_argument("--quick", action="store_true", help="short configuration (smoke test)")
     args = ap.parse_args(argv)
@@ -293,6 +322,7 @@ def main(argv=None):
     if args.corners is None:
         args.corners = "full" if args.bench in ("r8", "r15") else "edge"
     fits, rec_id = lc.ctle_fits()
+    args.offset_record = lc.sampler_offset() if args.bench == "r8" else None
     header(args.bench.upper(), args, fits, rec_id)
     rc = run(args, fits, rec_id)
     print(f"result: {'thresholds met' if rc == 0 else 'a proposed-spec threshold is NOT met (see above)'}")

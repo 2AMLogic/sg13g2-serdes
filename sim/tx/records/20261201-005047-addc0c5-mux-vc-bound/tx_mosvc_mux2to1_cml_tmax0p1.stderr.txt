@@ -1,0 +1,31 @@
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-272/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this run read -- pin the root explicitly (--pdk-root, or a request's models.pdk_root) to disable the search and choose deliberately.
+klt: batch job klt-sim-16ab0083eddd submitting to s3://<bucket>/jobs/klt-sim-16ab0083eddd
+klt sim: batch job klt-sim-16ab0083eddd: submitted
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-272/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this run read -- pin the root explicitly (--pdk-root, or a request's models.pdk_root) to disable the search and choose deliberately.
+klt sim: batch job klt-sim-16ab0083eddd state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-16ab0083eddd was never started: it has a job.json but no status.json after 124s, so no instance has booted for it. Its launch was probably refused (for example batch_concurrency_cap while earlier jobs sit pending) or never issued; still waiting, but it may never run
+klt sim: batch job klt-sim-16ab0083eddd state=no status.json yet elapsed=310s
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-272/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this run read -- pin the root explicitly (--pdk-root, or a request's models.pdk_root) to disable the search and choose deliberately.
+klt sim: batch job klt-sim-16ab0083eddd state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-16ab0083eddd was never started: it has a job.json but no status.json after 124s, so no instance has booted for it. Its launch was probably refused (for example batch_concurrency_cap while earlier jobs sit pending) or never issued; still waiting, but it may never run
+klt sim: client terminated by SIGTERM while waiting on job klt-sim-16ab0083eddd (region us-east-1); the remote job is left running -- the fleet has no cancel
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: client terminated by SIGTERM while waiting on job klt-sim-16ab0083eddd (region us-east-1); the remote job is left running -- the fleet has no cancel",
+    "code": "batch_client_interrupted"
+  }
+}
+klt sim: --- client killed before launch was refused/issued; cancelling klt-sim-16ab0083eddd and resubmitting with --wait-for-capacity 600 ---
+usage: klt [-h] [--version] <command> ...
+klt: error: unrecognized arguments: --cancel tx_mosvc_mux2to1_cml_tmax0p1.request.json
+klt sim: batch backend failed: batch-fleet-provision.sh cancel failed (exit 1): error: job klt-sim-16ab0083eddd has no pending or running instance in fleet batch-runner — nothing to cancel, nothing written
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-serdes/.loom/worktrees/issue-272/.cache/pdk/IHP-Open-PDK-0.3.0 (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this run read -- pin the root explicitly (--pdk-root, or a request's models.pdk_root) to disable the search and choose deliberately.
+klt: batch job klt-sim-4ed307fcfc32 submitting to s3://<bucket>/jobs/klt-sim-4ed307fcfc32
+klt sim: batch job klt-sim-4ed307fcfc32: submitted
+klt sim: batch job klt-sim-4ed307fcfc32 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-4ed307fcfc32`
+klt sim: batch job klt-sim-4ed307fcfc32 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-4ed307fcfc32: running
+klt sim: batch job klt-sim-4ed307fcfc32 state=running elapsed=33s
+klt sim: batch job klt-sim-4ed307fcfc32: done

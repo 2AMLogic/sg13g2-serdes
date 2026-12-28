@@ -1,0 +1,43 @@
+{
+ "probe": "npn13G2 via crowding: one 1x2 bjt_array block, net N Q1_E-Q2_E on metal2 (klayout-tools#5399 reproduction)",
+ "klt_command": [
+  "uvx",
+  "--quiet",
+  "--from",
+  "klayout-tools==0.9.0",
+  "klt"
+ ],
+ "klt_resolved_path": null,
+ "klt_version": "klt 0.9.0",
+ "gen_exitcode": 0,
+ "compose_exitcode": 0,
+ "composed_gds_written": true,
+ "drc_exitcode": 3,
+ "block": {
+  "bbox_um": {
+   "x0": 0.0,
+   "y0": 0.0,
+   "x1": 15.4,
+   "y1": 7.11
+  },
+  "device_count": 2,
+  "ports": [
+   "Q1_E",
+   "Q1_B",
+   "Q1_C",
+   "Q2_E",
+   "Q2_B",
+   "Q2_C"
+  ]
+ },
+ "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+ "klayout_version": "0.30.14",
+ "klayout_version_mismatch": true,
+ "deck_content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+ "files": {
+  "c.gds": "sha256:37e580cae301e9600f420e3dba219b9bede39c5148ecb9ea5bc35c99518d4e21",
+  "compose.request.json": "sha256:c428d8b67edfbf636b2b59465870fe92ff5f66878379fe242a9096044143c6ed",
+  "compose.response.json": "sha256:156b70779d92308b5825ecda49ca7412eacb289edc4cf46399df2fe0a202ea2c",
+  "q.gds": "sha256:aa6b031202e34d5f7e778e683bdc12e5c8a65489ea38147c7f1962513550a0e8"
+ }
+}
