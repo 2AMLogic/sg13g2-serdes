@@ -43,9 +43,28 @@ whenever a record carries a `ctle_tran` report.
 
 The R9 pad record compares the 50 fF shunts with the routed RX capacitances
 at both frequencies over all 27 corners. [R9 comparison](records/20261211-053744-d08c0c7-r9-extracted-pad/record.md).
+On the revised CTLE the same two benches are in `records/20261227-021607-0f02c15-ctle` (|Zdiff| at 5 GHz
+93.906-94.742 ohm over 27 corners, 81 of 81 SDD11 cases inside -10 dB to 5 GHz); the
+[before/after table](../bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners/r9-comparison.md)
+against those two records is written by `tools/compare_r9.py` (issue #485).
 
-`records/20261123-102613-14d2158` is the newest HBT-set record and the one the
-behavioural link benches should fit to: it re-runs the four benches of
+`records/20261227-021607-0f02c15-ctle` is the newest record and the one the
+behavioural link benches fit to (its `ctle_ac` is the newest by name, and `linkcore.ctle_fits`
+refuses a record measured on another CTLE). It is the CTLE of PR #486 (issue #475: 300 ohm `Rt1a`,
+8 um `XCca`, include sha256 `9fea193a9c02`), run with the local backend at `0f02c15`: `ctle_ac`,
+`ctle_op`, `ctle_tran`, `latch_regen`, `pad_ac`, `r9_sdd11` and the dense AC report, 27 corners each.
+All 27 `latch_regen` corners completed: 9 are `not_reached` at the 0.25 V level, no stress reading is
+over a DR-003 limit and the highest collector is 1.31369 V (hbt_bcs/1.320V/125C); `ctle_tran` peaks at
+1.26630 V Vc and 1.25025 V Vce (hbt_wcs/1.320V/-40C, 800 mVppd, code 7). The 27-corner link-bench
+grading against it is [`bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners`](../bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners/record.md)
+(issue #485): R8 363.2 mVppd worst (NOT MET), R12 below the mask at one corner, R15 eye +0.137 UI worst.
+`records/20261227-003105-0cc209d-vce`, `records/20261227-010155-eaaf9d6-vce` and
+`records/20261227-021119-d6822ac-r9` are the partial records of that review, kept as found: the first two
+on the 26 um coupling MIM (members refused for fleet capacity are missing), the last the reviewed head
+of PR #486 where the pad impedance fell to 53.984 ohm and 0 of 81 SDD11 cases met -10 dB.
+
+`records/20261123-102613-14d2158` is the last record on the pre-#475 CTLE (220 ohm `Rt1a`, 10 um
+`XCca`), kept because earlier records cite it by hash. It re-runs the four benches of
 `records/20261114-050716-eb34d10` (identical latch verdicts: 0 `error`
 corners, 12 `not_reached`, the nine 1.32 V collector findings unchanged) and
 adds the CTLE transient node-stress bench of issue #256 — see "CTLE transient
@@ -74,7 +93,12 @@ found: every corner errored because the pinned klt 0.9.0 client met a 0.10.0 fle
 
 The [first latch input-offset record](records/20261226-091720-8745444-latch-offset/record.md)
 is retained as submitted. Its erratum withdraws the fit because the two write histories gave an
-order-dependent midpoint. The corrected population and its fitted R8 result are pending (#457).
+order-dependent midpoint. The corrected population on the revised CTLE is
+[`records/20261227-074741-9cc6ccd-latch-offset`](records/20261227-074741-9cc6ccd-latch-offset/record.md)
+(issue #485): 32 valid dies at each of the four PVT points, both trip points, all five controls holding
+(reversed-order threshold change 0 mV over 6 + 8 seed-matched pairs), pooled sigma 5.27-6.51 mV, qualified
+for R8; its erratum records how the fleet run was composed. R8 fitted to it reads 363.2 mVppd worst against
+the 50 mVppd target (`bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners/record.md`).
 
 `records/20261123-025944-cd608e7-mos` is the MOS-set record (`run_sizing.sh mos`, issue #241), the first that simulates `lvl_cml2cmos`. The HBT records above say the converter is "not simulated"; that statement is superseded for that cell only.
 
@@ -267,6 +291,11 @@ swing does not, and its worst Vc is 1.067 V. Worst Vce
 1.309 V; reverse Vbe never leaves forward bias anywhere (worst -0.334 V). An
 earlier record (`records/20261123-050201-5214c04`) drove one polarity only and is superseded
 by an Erratum in that record. The 5 mV collector margin is a sizing finding for #22, not a spec relaxation.
+
+On the revised CTLE of PR #486 the same bench is `records/20261227-021607-0f02c15-ctle/ctle_tran`
+(27 of 27 corners): again no DR-003 violation, with a wider margin — worst Vc 1.26630 V and worst Vce
+1.25025 V (`ctle_hi_c7_xdh7_q1`, hbt_wcs/1.320V/-40C) and worst reverse Vbe -0.394 V
+(`ctle_hi_c0_xdh0_spb2`, hbt_bcs/1.080V/125C). The 1.315 V figure above describes the pre-#475 circuit.
 
 ## Constraints that shaped the benches
 

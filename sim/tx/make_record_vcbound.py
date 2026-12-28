@@ -9,12 +9,19 @@ and later windows. Reads the bound reports, the requests and the bounded
 record's own report; writes record.md beside the reports. Erroring and missing
 units are kept and listed. Simulated, not measured; no spec/ row is graded.
 """
+import argparse
 import json
 import pathlib
 import sys
 
-out = pathlib.Path(sys.argv[1])
-tx = out.parent.parent
+parser = argparse.ArgumentParser(description=__doc__)
+mode = parser.add_mutually_exclusive_group(required=True)
+mode.add_argument("--check-inputs", action="store_true", help="verify every request's deck before submission")
+mode.add_argument("out", type=pathlib.Path, nargs="?", help="directory containing the sweep reports")
+cli = parser.parse_args()
+
+tx = pathlib.Path(__file__).resolve().parent
+inputs = tx / "vcbound"
 repo = tx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
@@ -31,8 +38,14 @@ WINDOWS = [("s1", 0, 2), ("s2", 2, 4), ("p1", 4, 6), ("p2", 6, 8), ("p3", 8, 10)
 # at most this fraction of the margin, and no setting at or above the ceiling.
 WELL_UNDER = 3
 
-pdk, tool = rc.load_pins(repo)
-sha = rc.sha
+deck = inputs / (DECK + ".sp")
+deck_hash = rc.sha(deck)
+
+
+def verify_report_deck(report, source):
+    staged = (report.get("environment") or {}).get("netlist_sha256")
+    if staged != deck_hash:
+        sys.exit(f"{source}: staged deck SHA-256 {staged!r} differs from vcbound/{deck.name} ({deck_hash})")
 
 
 def mv(v):
@@ -51,27 +64,38 @@ def banner(env):
 
 
 # --- the bounded record: its own values at this corner, from its own report ---
-brep = json.loads((tx / "records" / BOUND / (DECK + ".report.json")).read_text())
+baseline = tx / "records" / BOUND / (DECK + ".report.json")
+brep = json.loads(baseline.read_text())
+verify_report_deck(brep, baseline)
+requests = {}
+for req in REQS:
+    path = inputs / (req + ".request.json")
+    request = json.loads(path.read_text())
+    if request.get("netlist") != deck.name:
+        sys.exit(f"{path}: expected netlist {deck.name!r}, got {request.get('netlist')!r}")
+    requests[req] = request
+if cli.check_inputs:
+    sys.exit(0)
+
+out = cli.out
+pdk, tool = rc.load_pins(repo)
 bcorner = next(c for c in brep["corners"] if c["corner_id"] == CORNER)
 b_outp, b_outn = rc.val(bcorner, OUTP), rc.val(bcorner, OUTN)
 margin_mv = (CEIL - max(b_outp, b_outn)) * 1000
 b_env = brep["environment"]
 b_rem = b_env.get("remote") or {}
 
-# --- the bound reports: one unit per (request, corner) ---
-units, missing, by_req = [], [], {}
-for req in REQS:
-    rep, msg = rc.report_or_error(out, req)
-    if rep is None:
-        missing.append((req, msg))
-        continue
-    args = json.loads((tx / (req + ".request.json")).read_text())["analysis"]["args"]
-    by_req[req] = []
+# --- the bound reports, keyed by request in sweep order; one unit per (request, corner) ---
+reports, missing = rc.load_reports(out, [(req, req) for req in REQS])
+units = []
+for req, rep in reports.items():
+    verify_report_deck(rep, req)
+    if not rep["corners"]:
+        sys.exit(f"{req}: report lists no corners")
+    args = requests[req]["analysis"]["args"]
     for i, k in enumerate(rep["corners"]):
-        u = {"req": req, "tag": req.rsplit("_", 1)[1], "corner": k, "args": args, "rep": rep,
-             "unit": ("single" if "/options:" not in k["corner_id"] else "rung %d" % i)}
-        units.append(u)
-        by_req[req].append(k)
+        units.append({"req": req, "tag": req.rsplit("_", 1)[1], "corner": k, "args": args,
+                      "unit": "single" if "/options:" not in k["corner_id"] else "rung %d" % i})
 
 
 def unit_ok(u):
@@ -90,15 +114,14 @@ L = [f"# mux2to1_cml collector-peak numerical bound record {out.name}", "",
      *rc.pins_header(pdk, tool),
      f"- bounds record `records/{BOUND}/` (read from its `{DECK}.report.json`, corner "
      f"`{CORNER}`); its staged `environment.netlist_sha256` `{b_env.get('netlist_sha256')}`",
-     f"- deck `{DECK}.sp` sha256 `{sha(tx / (DECK + '.sp'))}` (the default mux bench, not "
-     "regenerated for this record)",
-     *[f"- `{r}.request.json` sha256 `{sha(tx / (r + '.request.json'))}`" for r in REQS],
+     f"- frozen 8 µm deck `vcbound/{deck.name}` sha256 `{deck_hash}`",
+     *[f"- `vcbound/{r}.request.json` sha256 `{rc.sha(inputs / (r + '.request.json'))}`" for r in REQS],
      "- ideal 5 GHz clock at the assumed 0.4 V per side (0.8 V differential), an assumption, "
      "not a spec value (DR-015, `Status: proposed`, from the issue #98 sweep, unratified "
      "under #2 / #44); data A held 1 / B held 0. Clock swing unchanged here by design.",
      ""]
 if units:
-    e = units[0]["rep"]["environment"]
+    e = reports[units[0]["req"]]["environment"]
     bk = (e.get("backend") or {}).get("resolved", "?")
     bbk = (b_env.get("backend") or {}).get("resolved", "?")
     L += [f"- engine: this record's units ran on backend `{bk}` with `{banner(e)}`, binary "
@@ -108,17 +131,16 @@ if units:
 L += ["## Run", "- " + "; ".join(rc.exit_codes(out))]
 for req, msg in missing:
     L.append(f"- {req}: NO REPORT: {msg}")
-for req in by_req:
-    rep = next(u["rep"] for u in units if u["req"] == req)
+for req, rep in reports.items():
     rem = rep["environment"].get("remote") or {}
     L.append(f"- {req}: status **{rep['status']}** ({rep['passed']}/{rep['corner_count']} units pass, "
              f"{rep.get('failed', 0)} fail, {rep['errored']} error), `.tran "
-             f"{next(u['args'] for u in units if u['req'] == req)}`, backend job `{rem.get('job_id')}`")
+             f"{requests[req]['analysis']['args']}`, backend job `{rem.get('job_id')}`")
 L.append(f"- bounded record's job `{b_rem.get('job_id')}` (runner "
          f"{b_rem.get('runner_klt_version', '?')}); this record's runner "
-         f"{(units[0]['rep']['environment'].get('remote') or {}).get('runner_klt_version', '?') if units else '?'}")
+         f"{(reports[units[0]['req']]['environment'].get('remote') or {}).get('runner_klt_version', '?') if units else '?'}")
 L.append("")
-L += rc.bad_corner_lines(by_req, sort_rows=True)
+L += rc.bad_corner_lines({req: rep["corners"] for req, rep in reports.items()}, sort_rows=True)
 
 L += ["## What is bounded", "",
       f"`{BOUND}` records `{OUTP}` = **{mv(b_outp)} mV** and `{OUTN}` = **{mv(b_outn)} mV** at "

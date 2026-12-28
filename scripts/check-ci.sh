@@ -160,6 +160,17 @@ check_harness() {
   uv run --no-project --with "${bench_install}" --with "klayout-tools==${KLT_VERSION}" -- \
     python -I sim/bench/test_run_f4.py || {
     echo "::error file=sim/bench/test_run_f4.py::F4 report collection failed" >&2; return 1; }
+  echo "harness: sim/bench/test_compose_f4.py"
+  uv run --no-project --with "${bench_install}" -- \
+    python -I sim/bench/test_compose_f4.py || {
+    echo "::error file=sim/bench/test_compose_f4.py::F4 composition failed" >&2; return 1; }
+  echo "harness: sim/bench/test_extract_ctle.py"
+  python3 -I sim/bench/test_extract_ctle.py || {
+    echo "::error file=sim/bench/test_extract_ctle.py::CTLE extraction adapter failed" >&2; return 1; }
+  echo "harness: sim/bench/test_compare_f4_extracted.py under ${bench_install}"
+  uv run --no-project --with "${bench_install}" -- \
+    python -I sim/bench/test_compare_f4_extracted.py || {
+    echo "::error file=sim/bench/test_compare_f4_extracted.py::extracted CTLE comparison failed" >&2; return 1; }
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
@@ -168,6 +179,9 @@ check_harness() {
     echo "::error file=verification/test_gen_evidence_map.py::item 8 evidence-map self-test failed" >&2; return 1; }
   python3 -I verification/gen_evidence_map.py --check || {
     echo "::error file=verification/evidence-map.md::item 8 evidence map differs from verification/evidence-map.json, or a pinned report is missing or incompatible (regenerate: python3 -I verification/gen_evidence_map.py)" >&2; return 1; }
+  echo "harness: sim/rx/tools/test_make_record.py"
+  python3 -I sim/rx/tools/test_make_record.py || {
+    echo "::error file=sim/rx/tools/test_make_record.py::RX HBT record rendering failed" >&2; return 1; }
   echo "harness: sim/rx/tools/test_make_record_mos.py"
   python3 -I sim/rx/tools/test_make_record_mos.py || {
     echo "::error file=sim/rx/tools/test_make_record_mos.py::RX record rendering failed" >&2; return 1; }
@@ -177,6 +191,11 @@ check_harness() {
   echo "harness: sim/rx/tools/test_make_record_offset.py"
   python3 -I sim/rx/tools/test_make_record_offset.py >/dev/null || {
     echo "::error file=sim/rx/tools/test_make_record_offset.py::latch offset record rendering failed" >&2; return 1; }
+  echo "harness: sim/tx/test_make_record_muxpvt.py"
+  python3 -I sim/tx/test_make_record_muxpvt.py >/dev/null || {
+    echo "::error file=sim/tx/test_make_record_muxpvt.py::mux 45-corner comparison record rendering failed" >&2; return 1; }
+  echo "harness: sim/tx/test_make_record_vcbound.py"
+  python3 -I sim/tx/test_make_record_vcbound.py || return 1
   echo "harness: sim/tools/test-record-dir.sh"
   bash sim/tools/test-record-dir.sh || {
     echo "::error file=sim/tools/test-record-dir.sh::record-dir reservation self-test failed" >&2; return 1; }
@@ -245,7 +264,8 @@ check_harness() {
 #   4. same report's .environment.layout_sha256 == sha256sum of
 #      <top>.gate.spice committed in that same lvs-record dir.
 #   5. every generated deck and `klt sim` request under sim/rx,
-#      sim/bench/{r6,r20,f4}_* and sim/tx/tx_{mos,mosck,mosvc,sizing}_* is
+#      sim/bench/{r6,r20,f4}_*, sim/tx/tx_{mos,mosck,sizing}_* and
+#      sim/tx/vcbound/tx_mosvc_*.request.json is
 #      byte-identical to its committed copy (fresh_sim_decks below). Record
 #      manifests pin *.request.json by sha256, including order and indentation.
 #   6. item 11.digital cites the newest clean ERC report. Its GDS path and
@@ -297,7 +317,8 @@ check_harness() {
 # its rsil stripes (#457). Run each default entry point with python3 -I (RX's
 # --debug changes the grid), compare the generated and tracked path sets, then
 # compare each pair with cmp. The TX patterns cover make_tb.py's 12 decks and
-# 17 requests. The hand-written sim/tx/pad_*.sp decks are outside its output.
+# 17 requests, including the five requests for the archived vcbound deck.
+# make_tb.py does not generate the vcbound deck itself or the pad decks.
 fresh_sim_decks() (
   local scratch gen f rc=0 committed generated
   scratch=$(mktemp -d) \
@@ -327,7 +348,7 @@ fresh_sim_decks() (
                           ':(glob)sim/bench/f4_*.sp' ':(glob)sim/bench/f4_*.request.json' \
                           ':(glob)sim/tx/tx_mos_*.sp' ':(glob)sim/tx/tx_mos_*.request.json' \
                           ':(glob)sim/tx/tx_mosck_*.sp' ':(glob)sim/tx/tx_mosck_*.request.json' \
-                          ':(glob)sim/tx/tx_mosvc_*.sp' ':(glob)sim/tx/tx_mosvc_*.request.json' \
+                          ':(glob)sim/tx/vcbound/tx_mosvc_*.request.json' \
                           ':(glob)sim/tx/tx_sizing_*.sp' ':(glob)sim/tx/tx_sizing_*.request.json' | sort)
   generated=$(cd "$scratch" && shopt -s nullglob && for f in sim/rx/*.sp sim/rx/*.request.json \
       sim/bench/r6_*.sp sim/bench/r6_*.request.json \
@@ -335,7 +356,7 @@ fresh_sim_decks() (
       sim/bench/f4_*.sp sim/bench/f4_*.request.json \
       sim/tx/tx_mos_*.sp sim/tx/tx_mos_*.request.json \
       sim/tx/tx_mosck_*.sp sim/tx/tx_mosck_*.request.json \
-      sim/tx/tx_mosvc_*.sp sim/tx/tx_mosvc_*.request.json \
+      sim/tx/vcbound/tx_mosvc_*.request.json \
       sim/tx/tx_sizing_*.sp sim/tx/tx_sizing_*.request.json; do echo "$f"; done | sort)
   while IFS= read -r f; do
     [ -n "$f" ] || continue

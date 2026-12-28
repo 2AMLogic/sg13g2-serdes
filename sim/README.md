@@ -14,7 +14,7 @@ reproduce steps.
 | `smoke/records/<id>/` | append-only run records (reports, `record.md`); never edited after the fact |
 | `rx/` | RX sizing benches (CTLE AC per setting, latch regeneration at 5 GHz, HBT node stress, termination first look). `rx/tools/gen_requests.py` writes the bench bodies and `klt sim` requests; `rx/run_sizing.sh` submits the 27-point HBT PVT grid to the batch fleet and writes `rx/records/<id>/` (append-only); `rx/run_sizing.sh mos` submits the 45-corner MOS set (`lvl_cml2cmos`, latch-driven, issue #241) into `rx/records/<id>-mos/`; `rx/run_sizing.sh r9` submits the 81-corner R9 return loss grid (`r9_sdd11`, issue #243) into `rx/records/<id>-r9-sdd11/`; `rx/run_sizing.sh offset` submits the latch input-offset population with its controls (issue #457) into `rx/records/<id>-latch-offset/`. Sizing evidence, not spec results |
 | `tx/` | TX sizing decks, requests and append-only records (issue #21); see `tx/README.md` |
-| `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009). The F4 benches of issue #460: `gen_f4.py` (the loaded TX FFE single-bit response decks `f4_ffe_pulse_*`, the dense CTLE AC request `f4_ctle_ac_dense` on a verbatim copy of `rx/ctle_ac.sp`), `run_f4.sh` (one `--batch-set` to the fleet, append-only `records/<id>-f4-ffe-ctle/`) and `make_record_f4.py` (the R5 / R10 grade and the combined TX FFE -> CH-A -> CTLE response, `grade.json` + `record.md`; each section is graded over the corners its own reports hold, renderer test `test_make_record_f4.py`) |
+| `bench/` | testbench registry for T1 item 9: `benches.json` (one entry per bench: spec rows, requests, corner set, declared measurements) and `gen_inventory.py`, which derives `verification/testbench-inventory.json` from it. Also the DR-002 behavioural benches (`link_bench.py`, `linkcore.py`, `cdrmodel.py`, smoke test `test_link_bench.py`, and `link_sensitivity.py`, the one-factor-at-a-time CDR dither attribution of DR-009, `ctle_fit_error.py`, the three-point CTLE fit against the dense AC response of issue #485). The F4 benches of issue #460: `gen_f4.py` (the loaded TX FFE single-bit response decks `f4_ffe_pulse_*`, the dense CTLE AC request `f4_ctle_ac_dense` on a verbatim copy of `rx/ctle_ac.sp`), `run_f4.sh` (one `--batch-set` to the fleet, append-only `records/<id>-f4-ffe-ctle/`) and `make_record_f4.py` (the R5 / R10 grade and the combined TX FFE -> CH-A -> CTLE response, `grade.json` + `record.md`; each section is graded over the corners its own reports hold, renderer test `test_make_record_f4.py`). The extracted-cell comparison of issue #484: `extract_ctle.py` (IHP foundry `--net_only` extraction of the routed `ctle` leaf -> ngspice adapter, the dense bench with its include swapped and the request with the resistor sections; test `test_extract_ctle.py`) and `compare_f4_extracted.py` (R10 on both responses, per-code gain and phase differences, the materiality verdict and the CH-A recomposition as `comparison.json` + `record.md` in `rx/records/<id>-ctle-extracted/`; test `test_compare_f4_extracted.py`) |
 | `harness/` | fetched by `scripts/setup-env.sh` per `reuse.lock.json` (gitignored, never committed) |
 
 ## HBT models
@@ -79,7 +79,7 @@ inside `klt signoff --attest 9`'s sanitized cold-start environment; with no `.ve
 | `rx-mos-lvl-cml2cmos` | R2 R16 | 5 MOS corners x 3 V x 3 T | `rx/lvl_cml2cmos` |
 | `tx-return-loss` | R6 (SDD22 on the extracted pad load; driver on and off requests) | 27-pt HBT PVT-full per request | `bench/r6_tx_return_loss_{on,off}` |
 | `rx-clk-quality` | R20 (duty, quadrature; RJ is a gap) | 27-pt HBT PVT-full | `bench/r20_clk_quality` |
-| `link-r8-sensitivity` | R8 | 27-pt HBT PVT-full x sampler offset MC (matched-history latch offset record pending, #457) | `bench/link_bench.py r8` |
+| `link-r8-sensitivity` | R8 | 27-pt HBT PVT-full x sampler offset MC (offset from the qualified latch-offset record `rx/records/20261227-074741-9cc6ccd-latch-offset`, #457 / #485) | `bench/link_bench.py r8` |
 | `link-r11-cdr-lock` | R11 | PVT-edge (corner-independent, see below) | `bench/link_bench.py r11` |
 | `link-r12-jtol` | R12 | 4 PVT-edge corners for the eye | `bench/link_bench.py r12` |
 | `link-r13-offset` | R13 | PVT-edge (corner-independent) | `bench/link_bench.py r13` |
@@ -136,15 +136,26 @@ Chain: `sim/rx/records/<newest>/ctle_ac.report.json` (per-corner CTLE gain at 0.
 model -> `spec/channel/channel_model.py` (R14) pulse response -> statistical eye (PRBS-31 as independent symbols)
 -> dual-Dirac Q-scale wall/amplitude fit to 1e-12. The time-domain CDR uses `rtl/tests/serdes_ref.CdrFilter`
 (bit-exact against the RTL) with KP/KI/FMAX/FRAC/DECIM parsed from `rtl/serdes_cdr_filter.v` (the DR-011
-second-order loop since #134; the 27-corner R11/R12/R13/R15 grading of the RTL's own values is
-`bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`) and the delay parsed from
+second-order loop since #134; its 27-corner R11/R12/R13/R15 grading is recorded per CTLE fit record: on the
+pre-#475 CTLE `bench/records/20261207-155232-c966a41-cdr-dr011-27corners/record.md`, on the revised CTLE
+(`sim/rx/records/20261227-021607-0f02c15-ctle`) the newest `*-27corners` record under `bench/records/`,
+issue #485) and the delay parsed from
 DR-007; its recovered-clock error feeds the R15 eye. `--kp/--ki/--frac/--decim` are model what-ifs. Every printed figure carries its DR-002 label and the record
-it is fitted to. The latch records give q swing and regeneration times. R8 requires 32 latch-offset draws at each
+it is fitted to; `linkcore.ctle_fits` refuses a `ctle_ac` record measured on another CTLE netlist. The
+three-point CTLE fit and its error against the dense AC response are quantified by `ctle_fit_error.py`
+(§ "Three-point CTLE fit", below). The latch records give q swing and regeneration times. R8 requires 32 latch-offset draws at each
 of four PVT points. On each seed-matched control pair, the rising and falling thresholds must each
 reproduce within 0.2 mV when the prior-state order is reversed. The first fleet record used unequal
-thermal histories. R8 prints the withdrawal reason and uses the UNFITTED 5 mV offset sigma
-pending a matched-history fleet run (#457). See the
+thermal histories and is withdrawn; see its
 [latch-offset erratum](rx/records/20261226-091720-8745444-latch-offset/record.md#erratum-2026-12-26-issue-457-pr-473).
+The matched-history fleet record on the revised CTLE, `rx/records/20261227-074741-9cc6ccd-latch-offset`
+(issue #485), passes its reversed-order controls (0 mV threshold change over 6 + 8 seed-matched pairs) and
+supplies R8's offset: pooled sigma 5.27-6.51 mV at the four PVT points, every mean interval covering zero.
+R8 fitted to it reads 363.2 mVppd worst against the 50 mVppd target
+([`bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners`](bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners/record.md)),
+where R8 on the UNFITTED 5 mV offset reads 342.2 mVppd. On the revised CTLE that record also has R12 below
+the mask at `hbt_wcs/1.080V/-40C` and the R15 eye a third narrower than on the pre-#475 circuit; the limits
+are unchanged.
 `sim/rx/records/20261114-050716-eb34d10` is the first latch record with no `error` corner: regeneration is measured
 to two fixed \|q\| levels, and every corner returns a time to the 0.10 V floor level (1.5-17.5 ps) plus either a
 time to the 0.25 V decision level or an explicit `not_reached` verdict. The six 1.080 V corners are `not_reached`
@@ -169,12 +180,38 @@ Three transistor-level benches and one behavioural composition, all simulated:
 - `sim/bench/make_record_f4.py <record>` grades R10 (peaking per CTLE code) and R5 (de-emphasis per FFE code from
   the loaded driver). For the combined TX FFE -> CH-A -> CTLE single-bit response, it selects the usable pair
   with the least residual ISI. It needs numpy (`uv run --no-project --with "numpy==2.3.4" -- python -I ...`).
+- `sim/bench/compose_f4.py <tx record> <ctle record> <new record>`: the same grade from a record that returned
+  the TX members and one that returned the CTLE member, when no fleet attempt launched all four. The reports
+  stay in their records and every input path is prefixed with its record's name (`test_compose_f4.py`).
 
     source scripts/env.sh && python3 -I sim/bench/gen_f4.py && sim/bench/run_f4.sh
     uv run --no-project --with "numpy==2.3.4" -- python -I sim/bench/make_record_f4.py sim/bench/records/<id>
 
+Records under `bench/records/` (append-only): `20261225-213000-263e0c16-f4-ffe-ctle` is the fleet refusal of
+2026-12-25 (no report, no grade). The graded fleet runs of 2026-12-26 (decks at `43fbdc0`) are
+`20261226-105239-43fbdc0-f4-ffe-ctle`, whose dense CTLE report grades R10 at all 27 corners, and
+`20261226-111622-43fbdc0-f4-ffe-ctle`, whose three loaded TX reports grade R5 at all 27 corners. No fleet
+attempt launched all four members (shared-budget refusals, `batch_no_capacity`), so neither record carries
+the combined response on its own. `20261226-122000-43fbdc0-f4-ffe-ctle-composed` is written by
+`sim/bench/compose_f4.py` from those two records, after each passes the renderer's checks on its own: the same
+R5 and R10 grades and the combined TX FFE -> CH-A -> CTLE response over the 32 setting pairs per corner. It
+holds `grade.json` and `record.md` and names the source records under `sources`. Before composition,
+the filenames and SHA-256 digests of the HBT, CAP and DIO libraries and their dependencies must agree
+across the returning workers of all four members and with each available staged model manifest.
+Every `grade.json` or `record.md` a source holds must also agree with what the renderer computes from
+the collected inputs, whether one survives or both, with an appended dated Erratum allowed in
+`record.md`. The check is read-only, and a source with neither output is composed from its inputs.
+The composed grade pins both
+batch envelopes and only the report and request snapshot used for each member. A late report's job IDs
+and status come from that member's source.
+The composer publishes both files together with an exclusive directory rename.
+A competing writer that reserves the destination keeps it, even while the directory is empty.
+If publication is interrupted before the rename, the same command can be retried.
+
 The runner checks all eight generated F4 files before submitting to the fleet. If the batch fails, the runner
-returns its exit status and retains the original reports in `members/<member>/report.json`.
+returns its exit status and retains the original reports in `members/<member>/report.json`. A member the fleet
+refuses for capacity is re-submitted in up to `F4_CAPACITY_RETRIES` further passes (default 1), each with its own
+600 s capacity wait, while the members that finished are kept.
 The `report` and `expected_report` paths in `batch-set.json` are relative to the record directory.
 A `not_launched` error with a null `report` preserves the batch's outcome at its launch deadline,
 even if a report subsequently arrives at the expected path. The renderer accepts a late report only
@@ -204,7 +241,11 @@ relative to the record directory (for example, `members/f4_ffe_pulse_typ/report.
 Preserve the original member files, statuses, job IDs, errors and null report entries.
 
 The renderer publishes `grade.json` and `record.md` once per record, including the SHA-256 hashes of
-the input reports and batch envelope. The grade also pins the original rendered Markdown. If only one
+the input reports and batch envelope. Per corner, `pairs` and `excluded_pairs` account for all 32 setting
+pairs: each one is composed, or listed with the reason it is not (an unusable FFE code, a CTLE code
+without its complex samples, a non-positive composed main cursor). When both analyses ran but no pair
+was usable, the corner has `pairs: 0`, a null `best` and a reason for each pair. The coverage denominator
+is the full 27-corner grid. The grade also pins the original rendered Markdown. If only one
 output exists after an interrupted publication, rerun the same renderer command with the same inputs.
 The surviving output must agree with the recomputed content (an appended dated Erratum in
 `record.md` is allowed). The renderer creates the missing file and preserves the survivor. When
@@ -217,3 +258,15 @@ TX waveform. Missing measurements are shown alongside the surviving results.
 
 Both runs are the 27-point HBT-family grid, not PVT-full: no MOS device is in either deck (the TX bench drives
 `vbp0..2` from ideal sources) and the CTLE resistors are ideal, so the MOS and resistor axes are absent.
+
+### Three-point CTLE fit against the dense response (issue #485)
+
+The link benches fit each corner's CTLE through three points (gain at 0.1 / 2.5 / 5 GHz per code,
+`linkcore.ctle_gain_db`), so a revised CTLE with a sharper low-frequency turn needs the fit error
+written down beside the eye figures. `python3 -I sim/bench/ctle_fit_error.py [<rx record>]` compares
+that model with the dense AC report (`f4_ctle_ac_dense.report.json`, 23 frequencies) of the same record,
+both bound to the committed CTLE: model minus dense |H| in dB at every dense frequency up to 5 GHz per
+code and corner, and the R15 eye without CDR jitter with the dense response in the model's place (the
+same -20 dB/dec roll-off above 5 GHz, so only the fit differs). It refuses a record whose two reports
+disagree at the fit frequencies or were measured on another CTLE. Self-test: `test_ctle_fit_error.py`.
+

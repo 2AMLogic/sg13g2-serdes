@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 4,
+  "refused": 4,
+  "refused_codes": [
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "r4sweep_ctl_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-94657e47e261",
+      "job_ids": [
+        "klt-sim-94657e47e261"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-94657e47e261 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-94657e47e261; re-attach it with --attach klt-sim-94657e47e261, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-94657e47e261",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "sim/tx/records/20261228-033952-1a04151d-r4sweep-bcs-current/batch/r4sweep_ctl_bcs/report.json"
+    },
+    {
+      "index": 1,
+      "request": "r4sweep_c_p80_r300_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-54618146ed4c",
+      "job_ids": [
+        "klt-sim-54618146ed4c"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-54618146ed4c was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-54618146ed4c; re-attach it with --attach klt-sim-54618146ed4c, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-54618146ed4c",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "sim/tx/records/20261228-033952-1a04151d-r4sweep-bcs-current/batch/r4sweep_c_p80_r300_bcs/report.json"
+    },
+    {
+      "index": 2,
+      "request": "r4sweep_c_p80_r400_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-200a02503a30",
+      "job_ids": [
+        "klt-sim-200a02503a30"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-200a02503a30 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-200a02503a30; re-attach it with --attach klt-sim-200a02503a30, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-200a02503a30",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "sim/tx/records/20261228-033952-1a04151d-r4sweep-bcs-current/batch/r4sweep_c_p80_r400_bcs/report.json"
+    },
+    {
+      "index": 3,
+      "request": "r4sweep_c_p80_r600_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-f5d4226586a9",
+      "job_ids": [
+        "klt-sim-f5d4226586a9"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5d4226586a9 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-f5d4226586a9; re-attach it with --attach klt-sim-f5d4226586a9, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-f5d4226586a9",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "sim/tx/records/20261228-033952-1a04151d-r4sweep-bcs-current/batch/r4sweep_c_p80_r600_bcs/report.json"
+    }
+  ]
+}

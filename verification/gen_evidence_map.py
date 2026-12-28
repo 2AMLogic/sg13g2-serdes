@@ -37,6 +37,8 @@ DIRECTIONS = ("tx", "rx")
 SCOPES = ("component", "end-to-end")
 UNKNOWN = "unknown"
 NOT_APPLICABLE = "n/a"
+CTLE = "design/rx/netlists/ctle.spice"
+CTLE_DECKS = {"sim/rx/pad_ac.sp", "sim/rx/r9_sdd11.sp", "sim/rx/ctle_ac.sp", "sim/rx/ctle_op.sp"}
 OPS = {"identity": 1, "reciprocal": 1, "capacitance": 1, "difference": 2}
 RECORD_REVISION = re.compile(r"^\d{8}-\d{6}-([0-9a-f]{7})(?:-|$)")
 ROW = re.compile(r"^\| (R\d+) \| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|")
@@ -170,6 +172,16 @@ def check_conditions(repo, s, rep):
     deck = pathlib.PurePosixPath(net["path"])
     if not deck.name or deck.is_absolute() or ".." in deck.parts:
         fail(f"source {s['id']}: invalid repository netlist path {net['path']!r}")
+    if str(deck) in CTLE_DECKS:
+        closure = (rep.get("environment") or {}).get("netlist_closure")
+        if not isinstance(closure, list):
+            fail(f"source {s['id']}: missing netlist closure for {deck}")
+        for rel in (str(deck), CTLE):
+            entries = [e.get("sha256") for e in closure if isinstance(e, dict)
+                       and e.get("scope") == "repo" and e.get("path") == rel]
+            path = repo / rel
+            if not path.is_file() or entries != [hashlib.sha256(path.read_bytes()).hexdigest()]:
+                fail(f"source {s['id']}: {s['report']} does not match the current {rel}")
     req = request_path(deck)
     try:
         kind = json.loads((repo / req).read_text(encoding="utf-8"))["analysis"]["kind"]
@@ -288,14 +300,14 @@ def build(repo):
     dec = load_json(repo, MAP)
     rows = table((repo / SPEC).read_text(encoding="utf-8"), ROW, SPEC)
     gates = table((repo / PLAN).read_text(encoding="utf-8"), GATE, PLAN)
-    sources, _ = validate(dec, rows, gates)
+    sources, traces = validate(dec, rows, gates)
     for s in sources.values():
         s["_state"] = read_report(repo, s)
         if s["_state"]["input"] == "ok":
             check_conditions(repo, s, s["_state"]["report"])
     for g in dec["groups"]:
         for field in ("lane_rate", "termination"):
-            values = {sources[traces_of(dec, tid)][field] for tid in g["traces"]}
+            values = {sources[traces[tid]["source"]][field] for tid in g["traces"]}
             if len(values) > 1:
                 fail(f"incomparable group {g['id']}: traces mix {field} values {sorted(values)}; "
                      "split the group or correct the sources")
@@ -306,6 +318,7 @@ def build(repo):
         "rows": rows,
         "gates": gates,
         "traces": ev,
+        "trace_index": traces,
         "sources": {sid: s["_state"] for sid, s in sources.items()},
         "row_coverage": {r: rollup({e["coverage"] for e in ok if e["row"] == r}) for r in rows},
         "gate_coverage": {g: rollup({e["coverage"] for e in ok if e["gate"] == g}) for g in gates},
@@ -314,16 +327,12 @@ def build(repo):
     }
 
 
-def traces_of(dec, tid):
-    return next(t for t in dec["traces"] if t["id"] == tid)["source"]
-
-
 def cell(text):
     return str(text).replace("|", "\\|")
 
 
 def render(res):
-    dec, ev = res["declaration"], res["traces"]
+    dec, ev, traces = res["declaration"], res["traces"], res["trace_index"]
     by_id = {s["id"]: s for s in dec["sources"]}
     L = [
         "# T1 item 8 evidence map: TX and RX records against the proposed validation plan",
@@ -407,8 +416,8 @@ def render(res):
     ]
     for g in dec["groups"]:
         members = [ev[tid] for tid in g["traces"]]
-        src = by_id[traces_of(dec, g["traces"][0])]
-        units = {t["unit"] for t in dec["traces"] if t["id"] in g["traces"]}
+        src = by_id[traces[g["traces"][0]]["source"]]
+        units = {traces[tid]["unit"] for tid in g["traces"]}
         vals = sorted(m["value"] for m in members if m.get("value") is not None)
         if any(m["input"] != "ok" for m in members):
             span = "not comparable: an input is missing or incompatible"

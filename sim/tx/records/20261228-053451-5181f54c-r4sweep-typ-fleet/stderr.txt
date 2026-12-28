@@ -1,0 +1,22 @@
+klt: batch job klt-sim-ff74141a74c1 submitting to s3://<bucket>/jobs/klt-sim-ff74141a74c1
+klt: batch job klt-sim-efdd7d0cb2db submitting to s3://<bucket>/jobs/klt-sim-efdd7d0cb2db
+klt sim: batch job klt-sim-ff74141a74c1 (sim/tx/r4sweep_ctl_typ.request.json): submitted
+klt sim: batch job klt-sim-efdd7d0cb2db (sim/tx/r4sweep_c_p80_r300_typ.request.json): submitted
+klt sim: batch job klt-sim-efdd7d0cb2db launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-efdd7d0cb2db`
+klt sim: batch job klt-sim-efdd7d0cb2db state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-ff74141a74c1 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-ff74141a74c1`
+klt sim: batch job klt-sim-ff74141a74c1 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-efdd7d0cb2db (sim/tx/r4sweep_c_p80_r300_typ.request.json): running
+klt sim: batch job klt-sim-efdd7d0cb2db state=running elapsed=32s
+klt sim: batch job klt-sim-ff74141a74c1 (sim/tx/r4sweep_ctl_typ.request.json): done
+klt: batch job klt-sim-57a35f4a3ab8 submitting to s3://<bucket>/jobs/klt-sim-57a35f4a3ab8
+klt sim: batch job klt-sim-57a35f4a3ab8 (sim/tx/r4sweep_c_p80_r400_typ.request.json): submitted
+klt sim: batch job klt-sim-efdd7d0cb2db (sim/tx/r4sweep_c_p80_r300_typ.request.json): done
+klt: batch job klt-sim-3b7e2498f622 submitting to s3://<bucket>/jobs/klt-sim-3b7e2498f622
+klt sim: batch job klt-sim-3b7e2498f622 (sim/tx/r4sweep_c_p80_r600_typ.request.json): submitted
+klt sim: batch job klt-sim-57a35f4a3ab8 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-57a35f4a3ab8`
+klt sim: batch job klt-sim-57a35f4a3ab8 state=no status.json yet elapsed=6s
+klt sim: batch job klt-sim-3b7e2498f622 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-3b7e2498f622`
+klt sim: batch job klt-sim-3b7e2498f622 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-57a35f4a3ab8 (sim/tx/r4sweep_c_p80_r400_typ.request.json): done
+klt sim: batch job klt-sim-3b7e2498f622 (sim/tx/r4sweep_c_p80_r600_typ.request.json): failed

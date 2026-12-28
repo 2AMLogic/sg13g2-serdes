@@ -1,0 +1,20 @@
+klt: batch job klt-sim-2ed9acec2c31 submitting to s3://<bucket>/jobs/klt-sim-2ed9acec2c31
+klt: batch job klt-sim-73c5cdaf9ecf submitting to s3://<bucket>/jobs/klt-sim-73c5cdaf9ecf
+klt: batch job klt-sim-7dfd57b19afc submitting to s3://<bucket>/jobs/klt-sim-7dfd57b19afc
+klt: batch job klt-sim-b35ed4232846 submitting to s3://<bucket>/jobs/klt-sim-b35ed4232846
+klt: batch job klt-sim-4ae5673fb378 submitting to s3://<bucket>/jobs/klt-sim-4ae5673fb378
+klt: batch job klt-sim-3ce348997aad submitting to s3://<bucket>/jobs/klt-sim-3ce348997aad
+klt: batch job klt-sim-04bbb0f47e81 submitting to s3://<bucket>/jobs/klt-sim-04bbb0f47e81
+klt sim: batch job klt-sim-2ed9acec2c31 (r4sweep_rtk_150_wcs.request.json): submitted
+klt sim: batch job klt-sim-4ae5673fb378 (r4sweep_dvb_m40_wcs.request.json): submitted
+klt sim: batch job klt-sim-7dfd57b19afc (r4sweep_dvb_p120_wcs.request.json): submitted
+klt sim: batch job klt-sim-3ce348997aad (r4sweep_dvb_p40_wcs.request.json): submitted
+klt sim: batch job klt-sim-b35ed4232846 (r4sweep_rtk_125_wcs.request.json): submitted
+klt sim: batch job klt-sim-73c5cdaf9ecf (r4sweep_ctl_wcs.request.json): submitted
+klt sim: batch job klt-sim-04bbb0f47e81 (r4sweep_dvb_p80_wcs.request.json): submitted
+klt sim: batch job klt-sim-2ed9acec2c31 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-2ed9acec2c31`
+klt sim: batch job klt-sim-2ed9acec2c31 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-04bbb0f47e81 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-04bbb0f47e81`
+klt sim: batch job klt-sim-04bbb0f47e81 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-2ed9acec2c31 (r4sweep_rtk_150_wcs.request.json): done
+klt sim: batch job klt-sim-04bbb0f47e81 (r4sweep_dvb_p80_wcs.request.json): done

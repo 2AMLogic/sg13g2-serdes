@@ -30,6 +30,7 @@ SIZING=(tx_sizing_ffe0_bcs tx_sizing_ffe0_typ tx_sizing_ffe0_wcs
 SET="${1:-hbt}"
 CAPACITY_WAIT=900
 KLT_ARGS=()
+REQUEST_DIR="${HERE}"
 case "${SET}" in
   hbt) REQS=("${SIZING[@]}"); SUFFIX=""; RECORD=make_record.py ;;
   mos) REQS=(tx_mos_mux2to1_cml tx_mos_tx_lvl_cml2cmos tx_mos_ffe_en); SUFFIX="-mos"; RECORD=make_record_mos.py ;;
@@ -38,6 +39,8 @@ case "${SET}" in
     REQS=(tx_mosvc_mux2to1_cml_{base,tmax2p,rt,tmax0p5,tmax0p1})
     SUFFIX="-mux-vc-bound"
     RECORD=make_record_vcbound.py
+    REQUEST_DIR="${HERE}/vcbound"
+    python3 -I "${HERE}/${RECORD}" --check-inputs || exit 3
     CAPACITY_WAIT=600
     KLT_ARGS=(--backend batch)
     ;;
@@ -55,7 +58,7 @@ OUT="$(reserve_sim_record_dir "${HERE}/records" "${SUFFIX}")" || exit 3
 r=0
 : > "${OUT}/exit-codes.txt"
 for tag in "${REQS[@]}"; do
-  run_sim_request "${HERE}" "${OUT}" "${tag}" \
+  run_sim_request "${REQUEST_DIR}" "${OUT}" "${tag}" \
     klt sim --format json ${KLT_ARGS[@]+"${KLT_ARGS[@]}"} --wait-for-capacity "${CAPACITY_WAIT}"
   e=$?
   # exit 3 = a declared limit failed: the report is still complete evidence

@@ -145,6 +145,27 @@ def test_extrapolation_failure_is_reported():
     assert x is None and "need 3" in why
 
 
+def test_ctle_fits_refuses_a_record_of_another_ctle():
+    """A ctle_ac record is read only if it measured the committed CTLE netlist; a different hash, or
+    a report that names none, stops the bench."""
+    have = lc.hashlib.sha256((lc.REPO / lc.CTLE_NETLIST).read_bytes()).hexdigest()
+    values = [{"name": f"ctle_c{k}_g{f}g_db", "value": 1.0} for k in range(8) for f in ("0p1", "2p5", "5")]
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = pathlib.Path(tmp)
+        for closure, ok in (([{"path": lc.CTLE_NETLIST, "sha256": have}], True),
+                            ([{"path": lc.CTLE_NETLIST, "sha256": "0" * 64}], False),
+                            ([], False)):
+            (rec / "ctle_ac.report.json").write_text(json.dumps(
+                {"environment": {"netlist_closure": closure},
+                 "corners": [{"corner_id": CORNER, "status": "pass", "measurements": values}]}))
+            try:
+                fits, _ = lc.ctle_fits(rec)
+            except SystemExit as exc:
+                assert not ok and "is stale" in str(exc)
+            else:
+                assert ok and fits[CORNER][7] == (1.0, 1.0, 1.0)
+
+
 def test_eye_closes_without_signal():
     fits, _ = lc.ctle_fits()
     p, c0 = lc.pulse_response("CH-A", 10.0, np.array(fits[CORNER][7]))
@@ -185,8 +206,21 @@ def test_loop_override_is_model_only():
 
 
 def test_r12_grid_contains_the_mask_amplitude():
-    rc, out = run_bench("r12", "--quick", "--corners", CORNER, "--kp", "8", "--ki", "0")
-    assert "meets" in out and "BELOW MASK" not in out, out        # exact mask amplitude graded, not a coarse grid
+    # Set the eye width and the SJ response so that every frequency passes
+    # exactly at its own mask. Dropping the mask from the grid must fail.
+    def peak_at_mask(n, sj_uipp, sj_hz, **_):
+        peak = 0.25 * (sj_uipp / lc.r12_mask(sj_hz))
+        return np.full(n, peak * cm.UI)
+
+    for width, expected_rc, verdict in [(0.5, 0, "meets"), (0.49, 3, "BELOW MASK")]:
+        with patch.object(cm, "run", peak_at_mask), patch.object(lb, "eye", return_value=(None, {"ok": True, "width": width})):
+            rc, out = run_bench("r12", "--strict", "--quick", "--corners", CORNER)
+        assert rc == expected_rc and verdict in out, out
+
+
+def test_r12_nominal_rtl_loop_meets_the_mask():
+    rc, out = run_bench("r12", "--strict", "--quick", "--corners", CORNER)
+    assert rc == 0 and "meets" in out, out
 
 
 def test_loop_too_slow_for_ppm_is_reported():

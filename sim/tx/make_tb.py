@@ -22,8 +22,8 @@ blocker #3 was cleared by PR #76):
                                             (MOS tt/ff/ss/fs/sf) x 3 supplies x 3 temps
 
 Issue #272, the collector-peak numerical bound on that mux bench (prefix tx_mosvc_):
-  sim/tx/tx_mosvc_mux2to1_cml_<part>.request.json   five single-corner requests at
-                                             ss_wcs/1.32 V/-40 C on the default deck:
+  sim/tx/vcbound/tx_mosvc_mux2to1_cml_<part>.request.json   five single-corner requests at
+                                             ss_wcs/1.32 V/-40 C on the frozen 8 µm deck:
                                              base (verbatim), tmax2p (4-token .tran
                                              control), rt / tmax0p5 / tmax0p1 (the
                                              reltol ladder as three corners.options
@@ -391,17 +391,10 @@ MOS_CELLS = {
 }
 
 
-# Issue #98: mux clock-swing sweep (per-side swing, V). Separate prefix tx_mosck_ so the
-# default tx_mos_* set and its record are untouched.
+# Mux clock-swing sweep (#98), in volts per side. Generate the tx_mosck_* decks
+# from the current netlists. The November and December 8 µm records pin their
+# original decks separately (see sim/tx/README.md).
 CK_SWINGS = [0.1, 0.2, 0.3]
-# Issue #316 froze this family (EMIT_CKSWING False) while the committed tx_mosck_* decks
-# were the inputs of the archived record sim/tx/records/20261110-232100-f7361f7-ckswing/,
-# run before PR #270 (#265) returned the predriver and mux loads through the RS / RSm
-# series resistors. The #308 re-record (records/20261201-004324-4bdf179-ckswing/) has
-# regenerated the three decks with those loads, so the family is emitted again and the
-# fresh gate (scripts/check-ci.sh, axis 5) derives them from here. The archived record's
-# as-run decks are documented in its erratum, not by the committed decks.
-EMIT_CKSWING = True
 
 
 def ck_tag(sw):
@@ -411,8 +404,8 @@ def ck_tag(sw):
 # Issue #272: numerical bound on the mux collector peak at the worst corner of
 # records/20261123-211956-ee22e3c-vce (ss_wcs/1.320V/-40C, vc_max_mux_outn
 # 1.31848 V against the 1.32 V R3 ceiling). Separate prefix tx_mosvc_ so the
-# tx_mos_* set and its records are untouched. The deck is the default
-# tx_mos_mux2to1_cml.sp (clock swing unchanged at 0.4 V per side); only the
+# tx_mos_* set and its records are untouched. vcbound/ holds the baseline's
+# 8 µm tx_mos_mux2to1_cml.sp (0.4 V per side) beside the five requests. Only the
 # request changes: one corner, a .tran tmax per request (analysis.args is
 # request-wide) and the tolerance ladder as corners.options units.
 VC_CORNER = ("ss_wcs", 1.32, -40)
@@ -470,13 +463,14 @@ def vc_request(part):
 if __name__ == "__main__":
     for cell, (deck_fn, _, _, _) in MOS_CELLS.items():
         write_pair(HERE, "tx_mos_%s" % cell, deck_fn(), mos_request(cell))
-    if EMIT_CKSWING:
-        for sw in CK_SWINGS:
-            tag = ck_tag(sw)
-            write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
-                       mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
+    for sw in CK_SWINGS:
+        tag = ck_tag(sw)
+        write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
+                   mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
+    vc_dir = os.path.join(HERE, "vcbound")
+    os.makedirs(vc_dir, exist_ok=True)
     for part in VC_REQUESTS:
-        write_request(HERE, "tx_mosvc_%s" % vc_tag(part), vc_request(part))
+        write_request(vc_dir, "tx_mosvc_%s" % vc_tag(part), vc_request(part))
     # HBT, capacitor and resistor corners move together; the resistor sheet scale and
     # the FFE setting are baked into each deck (the batch worker does not honour
     # corners.params, see sim/tx/README.md).

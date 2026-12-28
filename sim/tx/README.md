@@ -5,15 +5,34 @@ a spec result and not a measurement.**
 
 | Path | What |
 |---|---|
-| `make_tb.py` | generates the decks and requests below from `design/tx/netlists/` |
+| `make_tb.py` | Generates the sizing, MOS and clock-swing decks and requests from `design/tx/netlists/`. Also generates the collector-bound requests that use the archived 8 µm deck in `vcbound/`. |
 | `tx_sizing_ffe{0,1}_{typ,bcs,wcs}.sp` / `.request.json` | six `klt sim` requests, each 3 supplies (1.08/1.2/1.32 V) x 3 temperatures (-40/27/125 C) = 9 corners (54 over the six); FFE off or all three post-cursor slices on; HBT, capacitor and resistor corners move together |
 | `tx_mos_{mux2to1_cml,tx_lvl_cml2cmos,ffe_en}.sp` / `.request.json` | three MOS-cell `klt sim` requests (issue #80), each 5 process pairings x 3 supplies x 3 temperatures = 45 corners; PSP103 and the real `r3_cmc` resistors via `osdi_preload` |
-| `run_sizing.sh [mos\|vce\|ckswing\|vcbound]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), or five single-corner requests with `vcbound` (`tx_mosvc_*`, issue #272, pinned to `--backend batch`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing` or `-mux-vc-bound` for the named modes. |
-| `make_record.py` / `make_record_mos.py` / `make_record_vce.py` / `make_record_ckswing.py` / `make_record_vcbound.py` | render `records/<id>/record.md` for the HBT, MOS, VCE, clock-swing and collector-peak bound sets, respectively |
+| `run_sizing.sh [mos\|vce\|ckswing\|vcbound]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), or five single-corner requests with `vcbound` (`vcbound/tx_mosvc_*`, issue #272, pinned to `--backend batch`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing` or `-mux-vc-bound` for the named modes. |
+| `make_record.py` / `make_record_mos.py` / `make_record_vce.py` / `make_record_ckswing.py` / `make_record_vcbound.py` / `make_record_muxpvt.py` | render `records/<id>/record.md` for the HBT, MOS, VCE, clock-swing and collector-peak bound sets, and `record.md` plus `comparison.csv` for the 45-corner 8 µm against 6 µm mux comparison (`<id>-mux-w6-pvt`), respectively |
+| `test_make_record_muxpvt.py` | renderer tests for the 45-corner mux comparison: the cycle grading, the committed record, and the missing-report, foreign-grid and foreign-deck refusals (`python3 -I sim/tx/test_make_record_muxpvt.py`) |
+| `make_sweep_r4.py` / `run_r4sweep.sh <proc> [tag]` / `make_record_r4sweep.py` / `make_assessment_r4sweep.py` | R4 swing-shortfall sweep (issue #286). Tail-bias and back-termination candidates on the TX sizing bench with FFE off. The [verdict](records/20261126-r4sweep-verdict/verdict.md) links the historical and local sizing results; the dated [fleet assessment](records/20261228-r4sweep-fleet-assessment/assessment.md) covers all 189 fleet pairs. |
 | `records/<id>/` | append-only run records; never edited after the fact |
 
 Reproduce: `source scripts/env.sh && python3 -I sim/tx/make_tb.py && sim/tx/run_sizing.sh`.
-Every record traces to `sim/pdk.json`.
+
+For an archived R4 sweep, render a copy of its record directory with
+`python3 -I sim/tx/make_record_r4sweep.py <copy> <proc> --input-rev <rev>`.
+Use the revision of the submitted inputs, such as `4a2bb18` for the historical buffered
+grid or `1a04151d` for the series-return grid. To recover a fleet result, use the
+request and job ID from the record's set manifest with `klt sim <request> --attach <job-id>`.
+A job whose launch was refused or never issued has a `job.json` but no `status.json`:
+`--job-status <id>` reads `pending` and `--attach` reports "never started"; the client
+never re-launches it, so re-submit the request (`run_r4sweep.sh` with `R4_CANDS=`) and
+record both the dead ID and the new job. Every record traces to `sim/pdk.json`.
+
+The series-return grid is collected: 21 requests, 189 candidate/corner pairs, across
+`records/20261228-033952-1a04151d-r4sweep-{wcs,typ,bcs}-current/` (two completed reports,
+13 job IDs that never launched) and the six `-fleet*` records of 2026-12-28.
+`python3 -I sim/tx/make_assessment_r4sweep.py <dir> --input-rev 1a04151d` renders the dated
+assessment from those records and the local cross-check, refusing any report whose deck
+hash, receipt or job identity does not match the submitted inputs (exit 2 once written
+while any requested corner is not a pass). `test_r4sweep_record.py` covers both renderers.
 
 What runs, HBT set: `bias`, `predriver` (x2) and `driver_ffe`. The PDK `rsil` there is a
 behavioural resistor from the PDK symbol's formula. The batch worker did not honour
@@ -64,10 +83,10 @@ MOS-set run status:
     bracket for a ±33 mV output criterion at −40 °C.
     [Sweep record](records/20261110-232100-f7361f7-ckswing/record.md) · [DR-015](../../spec/decisions/DR-015-mux-clock-swing.md)
   - `records/20261201-004324-4bdf179-ckswing/` (issue #308): the same sweep re-run
-    on decks regenerated after `bad094e` (series-returned predriver and mux loads),
+    on the 8 µm mux with series-returned predriver and mux loads (`bad094e`),
     klt 0.9.0 client and runner, ngspice-47. Output swing is within 1 % of the
-    2026-11-10 record at all 135 points and still rises with swing, so DR-015's
-    result stands. The simulator reports 28 of the 29 former collector-ceiling
+    2026-11-10 record at all 135 points and still rises with clock swing in this
+    comparison. The simulator reports 28 of the 29 former collector-ceiling
     failures as passes (by collector measurement the count is 30 to 1; the
     30th was a timing `error` point, `sw100` `ss_wcs/1.320V/-40C`, now 0.85 mV
     under R3). All seven marginal samples stayed below R3 at their original drives
@@ -79,12 +98,13 @@ MOS-set run status:
     low-swing timing errors recur at the same corners.
     [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338) ·
     [Re-run record](records/20261201-004324-4bdf179-ckswing/record.md)
-  - The three `tx_mosck_*` decks were **frozen** by issue #316 while they were the inputs of the
-    2026-11-10 record, which ran before PR #270 (#265) returned the `predriver` and
-    `mux2to1_cml` loads through the `RS` / `RSm` series resistors. The #308 re-record
-    above regenerated them with the current load topology, so `make_tb.py` emits them again
-    (`EMIT_CKSWING`) and the fresh gate checks them; the 2026-11-10 record's as-run decks are
-    documented in its errata, not by the committed files.
+  - `make_tb.py` generates the three `tx_mosck_*` decks for new runs from the
+    adopted 6 µm mux and series-returned loads. CI checks their freshness.
+    For the November 10 archive, see its [input recovery erratum](records/20261110-232100-f7361f7-ckswing/record.md#erratum-2026-12-01-issue-319-pr-322).
+    The December 1 archive pins the [8 µm decks at `9bc1cb0`](https://github.com/2AMLogic/sg13g2-serdes/tree/9bc1cb0464cd9bd7bf515c90a8a95fdf295e7036/sim/tx).
+    The [6 µm run](records/20261227-162959-0ad7e272-mux-w6-pvt/record.md) covers
+    0.400 Vpp per input across 45 corners. The lower drives still need a run on
+    that cell.
   - Request bound: each 45-unit job finished in about 100 s, so the 45 x 1800 s
     `timeout_s` bound warning was advisory. `timeout_s` is now 75 s per unit in the MOS
     requests (45 x 75 s = 3375 s, under the fleet's 3600 s ceiling); per-unit runtime was
@@ -129,8 +149,10 @@ Violations are kept and marked in the table, not dropped and not fixed there. Fi
 
 The `-vce` record `records/20261123-211956-ee22e3c-vce/` leaves the worst mux collector 1.5 mV
 under R3's 1.32 V ceiling (`ss_wcs/1.32 V/-40 C`, 1.31848 V over 6-10 ns), read from one
-ngspice transient. `run_sizing.sh vcbound` bounds the numerical uncertainty of that peak at the
-same corner on the same deck: the `.tran` card with and without an explicit `tmax`, `tmax` at
+ngspice transient on the 8 µm cell. For replay, [vcbound/](vcbound/) holds the five
+requests beside the 8 µm deck. `run_sizing.sh vcbound` checks that every request uses the
+deck pinned by the baseline report before submitting the sweep. The renderer checks each
+report's staged deck hash against those bytes before grading. The sweep varies the `.tran` card with and without an explicit `tmax`, `tmax` at
 2 / 0.5 / 0.1 ps, and a `reltol`/`abstol`/`vntol` ladder (1e-3 to 1e-5) as `corners.options`
 units, each re-measured over consecutive 2 ns windows. Record
 `records/20261201-005047-addc0c5-mux-vc-bound/`: spread 0.07 mV across the settings, every
@@ -143,7 +165,7 @@ pending #2 / #44, and the residual R3 exposure is tracked in #249). Simulated, n
 
 ### R3 at lower clock drives (issue #338)
 
-At 0.300 Vpp per input, both mux collectors reach 1.32028 V with a 0.1 ps maximum timestep
+In the 8 µm sweep at 0.300 Vpp per input, both mux collectors reach 1.32028 V with a 0.1 ps maximum timestep
 at `ss_wcs`, 1.320 V, −40 °C. The seven earlier samples with less than 1 mV of collector headroom
 stay below R3 at their original drives. A 5 mV drive grid also finds a solver-sensitive
 peak near the ceiling at `sf_typ`, −40 °C. The record gives both collector voltages,
@@ -164,4 +186,8 @@ The R4 sizing decks (`tx_sizing_*`, generated by `make_tb.py`) and the R6 decks 
 
 ## Cold mux clock swing and tail sizing (issue #336)
 
-At `ss_wcs`, 1.08 V, −40 °C, the production cell first reaches the ±33 mV output criterion in every settled clock period at 0.641 Vpp per input on a 1 mV grid. A bench trial narrowing both second-inverter NMOS devices from 8 to 6 µm passes at 0.400 Vpp per input with 4.17 mV of margin. The record includes the failed points, tail currents, HBT headroom, and the two 45-corner batch requests pending execution. [Cold-corner simulation record](records/20261203-192946-4dd9cdc-cold-ckswing/record.md)
+At `ss_wcs`, 1.08 V, −40 °C, the historical 8 µm control first reaches the ±33 mV output criterion in every settled clock period at 0.641 Vpp per input on a 1 mV grid. A bench trial narrowing both second-inverter NMOS devices from 8 to 6 µm passes at 0.400 Vpp per input with 4.17 mV of margin. The record includes the failed points, tail currents, HBT headroom, and the two requests subsequently run across 45 corners. [Cold-corner simulation record](records/20261203-192946-4dd9cdc-cold-ckswing/record.md)
+
+### 6 µm second-inverter NMOS across 45 corners (issue #336)
+
+The two archived 45-corner requests ran unmodified on the batch fleet (client and runner klt 0.10.0) at 0.400 Vpp per input. The 8 µm control fails the ±33 mV cycle criterion at `ss_wcs/1.080V/-40C` (−31.31 mV, 0 of 20 cycles) and `ss_wcs/1.080V/27C` (−19.99 mV, 0 of 20), and holds under 6 mV of margin at `fs_typ`, `tt_typ` and `sf_typ` at 1.08 V, −40 °C. Narrowing `XMN2a` and `XMN2b` to 6 µm passes all 20 cycles at all 45 corners, with 4.17 mV to spare at the DR-015 corner. Over 6–10 ns, no corner of either cell exceeds 1.32 V on a mux collector, 1.0 V of reverse Vbe or 1.4 V of Vce; the 6 µm cell's collector peak is 4.99 to 31.42 mV below the control's at every corner (worst 1299.58 mV against 1318.48 mV). It draws 0.48 mA more loaded-bench current on average and 1.19 mA at most (0.56 mW and 1.43 mW), and never reduces the output swing. `make_record_muxpvt.py` renders `records/<id>-mux-w6-pvt/` from the two reports and pairs every corner in `comparison.csv`; `test_make_record_muxpvt.py` covers the grading and the refusals. The 6 µm cell is adopted: `XMN2a` and `XMN2b` are 6 µm in the generator, the schematic and both exported netlists, and the default `tx_mos_mux2to1_cml.sp` deck carries it. The deck `mux_cold.py` now emits for `control` from the adopted netlist is byte-identical to the comparison record's `w6.sp`, so that record is the 45-corner run of the adopted cell; its `control` was the 8 µm cell at generator commit `4dd9cdc`. Removing the DR-015 note is a separate ratified step. [45-corner comparison record](records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)

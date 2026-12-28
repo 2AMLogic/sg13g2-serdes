@@ -369,3 +369,27 @@ with the December deck. Changing both load returns accounts for the 3.69 mV
 reduction at this point. The December result still exceeds R3 by 0.32 mV.
 The historical comparison at the other 134 points still combines the load
 and engine changes. [Controlled runs](../20261207-090439-4c11c0e-mux-load-return/record.md)
+
+## Erratum (2026-12-27, issue #336, PR #491, commit 5689840b)
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
+
+    -XMN2a sqa mida vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2a sqa mida vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+    -XMN2b sqb midb vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2b sqb midb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+
+Cited -> committed (`5689840b`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` -> `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e`
+
+This record's clock-swing sweep (0.1, 0.2 and 0.3 Vpp per side) was taken on the 8 µm cell with the pre-`bad094e` load, on the frozen decks it names; those decks are not regenerated (#316). The 6 µm cell has no recorded sweep below 0.400 Vpp per side, so the sweep is not re-pointed. Its 0.400 Vpp result is `records/20261227-162959-0ad7e272-mux-w6-pvt/`: 20 of 20 settled cycles at ±33 mV at all 45 corners.
+
+Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.
+
+## 2026-12-28 input note (PR #315)
+
+The generated `tx_mosck_*` decks now use the adopted 6 µm mux for new runs.
+The November run retains the original inputs described in its errata above.
+The [December 1 re-run](../20261201-004324-4bdf179-ckswing/record.md) pins
+the 8 µm decks at `9bc1cb0`.

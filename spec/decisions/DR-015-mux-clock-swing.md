@@ -246,7 +246,7 @@ re-run. That leaves 0.456 V to the 1.4 V minimum BVCEO. The proposed Cbc
 feedthrough mechanism is a hypothesis. The data inputs hold the HBT bases
 at DC, the 20 ps clock edges enter the squarers, and the archived peak
 voltages do not identify the current path.
-[Re-run record](../../sim/tx/records/20261201-004324-4bdf179-ckswing/record.md) · [Bench connections](../../sim/tx/tx_mosck_mux2to1_cml_sw300.sp)
+[Re-run record](../../sim/tx/records/20261201-004324-4bdf179-ckswing/record.md) · [8 µm bench connections](https://github.com/2AMLogic/sg13g2-serdes/blob/9bc1cb0464cd9bd7bf515c90a8a95fdf295e7036/sim/tx/tx_mosck_mux2to1_cml_sw300.sp)
 
 **The operator retained 0.400 Vpp per loaded clock input** (0.800 Vpp
 differential) and assigned the cold-corner switching miss to the mux.
@@ -358,3 +358,15 @@ the R3 failure is at 1.320 V. Raising swing for R4 can cost R3 headroom at the
 high-supply corner, and the size of that cost for any particular fix is not yet
 known.
 [December 1 drive sweep](../../sim/tx/records/20261201-004324-4bdf179-ckswing/record.md) · [0.400 Vpp report](../../sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json) · [Switching #336](https://github.com/2AMLogic/sg13g2-serdes/issues/336) · [R3 #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338)
+
+## 2026-12-28 evidence note on the adopted mux (PR #315)
+
+The lower-drive sweeps and the cold-corner switching misses above were
+recorded with 8 µm second-inverter NMOS devices. Commit `5689840b` adopted
+the 6 µm devices. In the 45-corner schematic comparison at 0.400 Vpp per
+input with 20 ps edges, the adopted cell reaches both ±33 mV thresholds in
+all 20 settled cycles at all 45 corners. The worst passing margin is
+4.17 mV at `ss_wcs`, 1.08 V, −40 °C. The 0.100–0.300 Vpp sweep and its R3
+findings remain evidence for the 8 µm cell. The clock interface stays
+proposed and the 6 µm cell still needs lower-drive coverage.
+[45-corner switching record](../../sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)

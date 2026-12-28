@@ -88,6 +88,9 @@ rtl_loop_params = loop_inputs.rtl_loop_params
 dr007_delays = loop_inputs.dr007_delays
 
 
+CTLE_NETLIST = "design/rx/netlists/ctle.spice"
+
+
 def latest_rx_record():
     recs = sorted(p for p in (REPO / "sim/rx/records").iterdir() if (p / "ctle_ac.report.json").exists())
     if not recs:
@@ -96,9 +99,19 @@ def latest_rx_record():
 
 
 def ctle_fits(record=None):
-    """{corner_id: {code: (g0.1, g2.5, g5) dB}} from the ctle_ac record, plus the record id."""
+    """{corner_id: {code: (g0.1, g2.5, g5) dB}} from the ctle_ac record, plus the record id.
+
+    A record is bound to the CTLE it measured: the netlist hash in its report must equal the
+    committed netlist's, so a stale record stops the bench instead of describing another circuit."""
     rec = pathlib.Path(record) if record else latest_rx_record()
     rep = json.loads((rec / "ctle_ac.report.json").read_text())
+    closure = rep.get("environment", {}).get("netlist_closure", [])
+    measured = next((e.get("sha256") for e in closure if e.get("path") == CTLE_NETLIST), None)
+    have = hashlib.sha256((REPO / CTLE_NETLIST).read_bytes()).hexdigest()
+    if measured != have:
+        raise SystemExit(
+            f"linkcore: the CTLE record {rec.name} is stale: it was measured on {CTLE_NETLIST} sha256 "
+            f"{measured}, but the committed CTLE is {have}. Re-run sim/rx/run_sizing.sh.")
     fits = {}
     for c in rep["corners"]:
         if c.get("status") != "pass":

@@ -269,3 +269,10 @@ This leaves 0.456 V to the separate 1.4 V minimum BVCEO. The collector
 peak measurements establish the R3 violation. Its current path remains
 unverified.
 [0.300 Vpp report](tx_mosck_mux2to1_cml_sw300.report.json) · [R3 limits](../../../../spec/target-spec.md)
+
+## 2026-12-28 input note (PR #315)
+
+For replay, recover the decks and requests from
+[`9bc1cb0`](https://github.com/2AMLogic/sg13g2-serdes/tree/9bc1cb0464cd9bd7bf515c90a8a95fdf295e7036/sim/tx)
+and check them against the hashes above. This sweep used the 8 µm mux.
+The generated decks for new runs use the 6 µm mux adopted in `5689840b`.

@@ -11,6 +11,7 @@ the survivor. Each section is graded over the corners its own reports hold: R5 n
 R10 the CTLE report, the combined response both. Every number is simulated, never measured, and
 R5 / R10 are PROPOSED rows (issue #2, not ratified).
 """
+from dataclasses import dataclass, field
 import hashlib
 import importlib.util
 import json
@@ -97,7 +98,8 @@ def ctle_codes(v):
         response = None
         if all(re is not None and im is not None for re, im in samples):
             response = np.array([complex(re, im) for re, im in samples])
-        per[k] = dict(peak=g5 - g01 if g01 is not None and g5 is not None else None, H=response)
+        per[k] = dict(peak=g5 - g01 if g01 is not None and g5 is not None else None, H=response,
+                      g01=g01, g5=g5)
     return per
 
 
@@ -263,6 +265,40 @@ def choose(res):
     return min(res, key=lambda kj: (round(res[kj]["isi"], 6), kj), default=None)
 
 
+def excluded_pairs(valid_tx, per_ctle, res, codes):
+    """Why each setting pair of one corner has no composed response: [[ffe, ctle, reason], ...]."""
+    why = []
+    for k in CODES:
+        if k not in valid_tx:
+            reason = "; ".join(dict.fromkeys(codes[k]["reasons"])) or "incomplete pulse waveform"
+            why += [[k, j, "FFE code %d: %s" % (k, reason)] for j in per_ctle]
+    for j, code in per_ctle.items():
+        if code["H"] is None:
+            why += [[k, j, "CTLE code %d: missing or non-finite complex samples" % j] for k in valid_tx]
+    for k in valid_tx:
+        for j, code in per_ctle.items():
+            if code["H"] is not None and (k, j) not in res:
+                why.append([k, j, "non-positive or non-finite composed main cursor"])
+    return why
+
+
+def codes_span(codes):
+    codes = sorted(codes)
+    if len(codes) == 1:
+        return str(codes[0])
+    if codes == list(range(codes[0], codes[-1] + 1)):
+        return "%d..%d" % (codes[0], codes[-1])
+    return ", ".join(map(str, codes))
+
+
+def describe_pairs(pairs):
+    """'FFE 3 with CTLE 0..7' for a whole row or column, else the explicit FFE k / CTLE j list."""
+    ffes, ctles = {k for k, _ in pairs}, {j for _, j in pairs}
+    if (len(ffes) == 1 or len(ctles) == 1) and len(pairs) == len(ffes) * len(ctles):
+        return "FFE %s with CTLE %s" % (codes_span(ffes), codes_span(ctles))
+    return ", ".join("FFE %d / CTLE %d" % kj for kj in sorted(pairs))
+
+
 def report_workers(rep):
     """klt's single-job or per-shard remote provenance; a lost shard is None."""
     remote = rep["environment"].get("remote") or {}
@@ -352,6 +388,24 @@ def verify_deck(member, rep):
         raise ValueError(f"{member}: netlist_closure must match the RX deck and its {circuit} include")
 
 
+@dataclass
+class CollectedMember:
+    request: dict
+    report: dict | None = None
+    points: set = field(default_factory=set)
+    inputs: dict = field(default_factory=dict)
+    late: str | None = None
+    missing: str | None = None
+
+
+def input_hashes(batch_digest, members):
+    pins = {"batch-set.json": batch_digest}
+    for name in MEMBERS:  # stable renderer order, independent of the batch envelope's request order
+        if name in members:
+            pins.update(members[name].inputs)
+    return pins
+
+
 def collected_reports(out):
     """Resolve original member reports and verify any legacy flat copies."""
     batch = out / "batch-set.json"
@@ -359,20 +413,21 @@ def collected_reports(out):
         raise ValueError("No completed batch-set.json: only run_f4.sh record directories can be graded")
     data = batch.read_bytes()
     requests = json.loads(data)["requests"]
-    entries = {r["request"]: r for r in requests}
     if sorted(r["request"] for r in requests) != sorted(m + ".request.json" for m in MEMBERS):
         raise ValueError("Incomplete batch-set.json: expected one entry per F4 request")
-    inputs = {batch.name: hashlib.sha256(data).hexdigest()}
+    batch_digest = hashlib.sha256(data).hexdigest()
+    members = {}
 
-    reps, missing, late, executed = {}, [], {}, {}
-    for member in MEMBERS:
+    for entry in requests:
+        member = entry["request"].removesuffix(".request.json")
+        collected = CollectedMember(entry)
+        members[member] = collected
         flat = member + ".report.json"
         original = f"members/{member}/report.json"
         copies = {path: (out / path).read_bytes() for path in (original, flat) if (out / path).exists()}
         if len(copies) == 2 and copies[flat] != copies[original]:
             raise ValueError(f"Conflicting reports for {member}: {flat} disagrees with {original}")
 
-        entry = entries[member + ".request.json"]
         if entry["report"] is not None:
             # Batch records point directly at the member file in its original
             # directory; a legacy envelope may name a flat copy.
@@ -398,8 +453,7 @@ def collected_reports(out):
             if entry["status"] != "error":
                 raise ValueError(f"Incomplete report collection for {member}: null report with {entry['status']} status")
             if not copies:
-                _, msg = rc.report_or_error(out, member)
-                missing.append((member, msg))
+                _, collected.missing = rc.report_or_error(out, member)
                 continue
 
             # klt can freeze a not_launched outcome and still collect a report
@@ -417,27 +471,22 @@ def collected_reports(out):
                     raise ValueError(f"job IDs {jobs} do not match the recorded request")
                 verify_deck(member, rep)
                 points, snapshot, digest = verify_request(member, out)
-                late[member] = f"Late report accepted (status {rep['status']}, jobs {', '.join(jobs)})"
+                collected.late = f"Late report accepted (status {rep['status']}, jobs {', '.join(jobs)})"
             except (ValueError, KeyError, TypeError, AttributeError) as exc:
-                late[member] = f"Late report excluded: {exc}"
-                missing.append((member, late[member]))
-                inputs[path] = hashlib.sha256(data).hexdigest()
+                collected.late = collected.missing = f"Late report excluded: {exc}"
+                collected.inputs[path] = hashlib.sha256(data).hexdigest()
                 continue
 
-        inputs[path] = hashlib.sha256(data).hexdigest()
-        inputs[snapshot] = digest
-        executed[member] = points
-        reps[member] = rep
+        collected.inputs[path] = hashlib.sha256(data).hexdigest()
+        collected.inputs[snapshot] = digest
+        collected.points = points
+        collected.report = rep
 
-    return reps, missing, requests, inputs, late, executed
+    return batch_digest, members
 
 
-def main(out):
-    out = pathlib.Path(out).resolve()
-    if all(os.path.lexists(out / name) for name in ("grade.json", "record.md")):
-        raise FileExistsError(f"{out}: both outputs already exist. F4 records are append-only.")
-    reps, missing, requests, inputs, late, executed = collected_reports(out)
-    tx, ct, excluded = corner_data(reps, executed)
+def grade_corners(tx, ct):
+    """Grade R5 and R10 independently, and account for every pair where both analyses ran."""
     r10, r5, comb = {}, {}, {}
     for k in sorted(ct, key=order):
         peak, steps, reasons = r10_row(ct[k])
@@ -453,25 +502,124 @@ def main(out):
                     if not r5[cid]["codes"][code]["reasons"] and all(finite(x) for x in d["h"])}
         res = combined(valid_tx, ct[k])
         best = choose(res)
-        if best is None:
-            continue
+        winner = res.get(best, {})
         no_eq = res.get((0, 0), {})
         ctle_only = choose({kj: v for kj, v in res.items() if kj[0] == 0})
         ffe_only = choose({kj: v for kj, v in res.items() if kj[1] == 0})
         comb[cid] = dict(
-            best=list(best), isi=res[best]["isi"], cursor_v=res[best]["cursor_v"], cursors=res[best]["cursors"],
+            best=list(best) if best is not None else None, isi=winner.get("isi"),
+            cursor_v=winner.get("cursor_v"), cursors=winner.get("cursors"),
             isi_no_eq=no_eq.get("isi"), isi_ctle_only=res.get(ctle_only, {}).get("isi"),
             isi_ffe_only=res.get(ffe_only, {}).get("isi"),
             isi_grid=[[res.get((a, b), {}).get("isi") for b in range(8)] for a in CODES],
-            cursor_no_eq_v=no_eq.get("cursor_v"))
+            cursor_no_eq_v=no_eq.get("cursor_v"), pairs=len(res),
+            excluded_pairs=excluded_pairs(valid_tx, ct[k], res, r5[cid]["codes"]))
+    return r10, r5, comb
+
+
+# ---- comparison with the earlier CTLE (issue #475) ------------------------------------------
+GAIN_KEYS = ("c0_g0p1g_db", "c7_g0p1g_db", "c0_g5g_db", "c7_g5g_db")
+
+
+def ctle_helps(row):
+    """The least-ISI pair uses a nonzero CTLE code and its ISI is below the best CTLE-code-0 pair
+    (None where no setting pair was composed)."""
+    if row["best"] is None or row["isi"] is None or row["isi_ffe_only"] is None:
+        return None
+    return row["best"][1] != 0 and row["isi"] < row["isi_ffe_only"]
+
+
+def corner_figure(per_ctle, row):
+    """The CTLE gains at 0.1 GHz and 5 GHz (codes 0 and 7) and the chosen pair of one corner."""
+    gains = {} if per_ctle is None else {
+        "c%d_%s" % (k, name): per_ctle[k][short] for k in (0, 7)
+        for name, short in (("g0p1g_db", "g01"), ("g5g_db", "g5"))}
+    row = row or {}
+    return dict(gains, cursor_v=row.get("cursor_v"), isi=row.get("isi"),
+                best=list(row["best"]) if row.get("best") is not None else None)
+
+
+def load_baseline(path):
+    """The composed F4 record of the earlier CTLE: per corner the CTLE gains of its dense AC report
+    and the chosen pair's main cursor and ISI. Refuses a record that does not carry both."""
+    path = pathlib.Path(path).resolve()
+    grade_bytes = (path / "grade.json").read_bytes()
+    grade = json.loads(grade_bytes)
+    ctle_dir = path.parent / grade["sources"]["ctle"] if "sources" in grade else path
+    candidates = [ctle_dir / "members" / MEMBERS[3] / "report.json", ctle_dir / (MEMBERS[3] + ".report.json")]
+    report_path = next((c for c in candidates if c.is_file()), candidates[0])
+    try:
+        report_bytes = report_path.read_bytes()
+    except OSError as exc:
+        raise ValueError(f"{path.name}: the baseline record carries no {MEMBERS[3]} report ({exc.strerror})") from None
+    rep = json.loads(report_bytes)
+    gains = {}
+    for c in rep["corners"]:
+        if not analysis_completed(c):
+            continue
+        values = {m["name"]: m["value"] for m in c.get("measurements", [])
+                  if m.get("status") == "pass" and finite(m.get("value"))}
+        per = ctle_codes(values)
+        gains[c["corner_id"]] = {"c%d_%s" % (k, name): per[k][short] for k in (0, 7)
+                                 for name, short in (("g0p1g_db", "g01"), ("g5g_db", "g5"))}
+    combined = grade.get("combined") or {}
+    if not combined or not all(cid in gains for cid in combined):
+        raise ValueError(f"{path.name}: the baseline record must carry a combined response and a CTLE report "
+                         "with every composed corner")
+    return dict(record=path.name, grade_sha256=hashlib.sha256(grade_bytes).hexdigest(),
+                ctle_report=report_path.relative_to(path.parent).as_posix(),
+                ctle_report_sha256=hashlib.sha256(report_bytes).hexdigest(),
+                corners={cid: dict(gains[cid], cursor_v=row.get("cursor_v"), isi=row.get("isi"), best=row.get("best"))
+                         for cid, row in combined.items()})
+
+
+def comparison(ct, comb, baseline):
+    """Today's figures beside the revised circuit's, and the CTLE-contributes rule of issue #475."""
+    corners = {}
+    for cid in sorted(set(comb) & set(baseline["corners"]), key=lambda cid: order(GRID_ID[cid])):
+        revised = corner_figure(ct.get(GRID_ID.get(cid)), comb[cid])
+        corners[cid] = dict(today=baseline["corners"][cid], revised=revised, ctle_helps=ctle_helps(comb[cid]))
+    return dict(baseline={key: baseline[key] for key in ("record", "grade_sha256", "ctle_report", "ctle_report_sha256")},
+                corners=corners, unshared=sorted(set(comb) ^ set(baseline["corners"])))
+
+
+GRID_ID = {cid_of(k): k for k in GRID}
+
+
+def build_record(out, members, inputs, sources=None, baseline=None):
+    requests = [m.request for m in members.values()]
+    reps = {name: members[name].report for name in MEMBERS if members[name].report is not None}
+    missing = [(name, members[name].missing) for name in MEMBERS if members[name].missing is not None]
+    late = {name: m.late for name, m in members.items() if m.late is not None}
+    tx, ct, excluded = corner_data(reps, {name: members[name].points for name in reps})
+    r10, r5, comb = grade_corners(tx, ct)
     grade = {"record": out.name, "corner_set": "27-point HBT-family grid (hbt_typ/bcs/wcs x 1.08/1.2/1.32 V x -40/27/125 C)",
              "r10": r10, "r5": r5, "combined": comb, "tx_corners": sorted("/".join(map(str, k)) for k in tx),
              "ctle_corners": len(ct), "excluded_corners": excluded,
              "input_sha256": inputs, "late_reports": late}
+    if sources is not None:
+        grade["sources"] = sources
+    if baseline is not None:
+        grade["comparison"] = comparison(ct, comb, baseline)
     text = render(out, grade, reps, missing, requests)
     grade["rendered_record_sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    publish(out, json.dumps(grade, indent=1, sort_keys=True, allow_nan=False) + "\n", text)
     return grade, text
+
+
+def main(out, baseline=None):
+    out = pathlib.Path(out).resolve()
+    if all(os.path.lexists(out / name) for name in ("grade.json", "record.md")):
+        raise FileExistsError(f"{out}: both outputs already exist. F4 records are append-only.")
+    batch_digest, members = collected_reports(out)
+    grade, text = build_record(out, members, input_hashes(batch_digest, members),
+                               baseline=load_baseline(baseline) if baseline is not None else None)
+    publish(out, grade_json(grade), text)
+    return grade, text
+
+
+def grade_json(grade):
+    """The published bytes of a grade."""
+    return json.dumps(grade, indent=1, sort_keys=True, allow_nan=False) + "\n"
 
 
 def verify_existing(path, content):
@@ -484,16 +632,31 @@ def verify_existing(path, content):
         suffix = existing[len(expected):].lstrip()
         if re.match(rb"(?:#+ *)?Erratum *\(?\d{4}-\d{2}-\d{2}\b", suffix):
             return
-    raise ValueError(f"{path} disagrees with the current inputs. F4 records are append-only.")
+    detail = ""
+    if path.name == "grade.json":
+        # Name the changed inputs, when the difference is in the input pins.
+        try:
+            old, new = json.loads(existing)["input_sha256"], json.loads(content)["input_sha256"]
+            changed = sorted(name for name in old.keys() | new.keys() if old.get(name) != new.get(name))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            changed = []
+        if changed:
+            detail = f" Changed input_sha256: {', '.join(changed)}."
+    raise ValueError(f"{path} disagrees with the current inputs.{detail} F4 records are append-only.")
+
+
+def verify_survivors(out, grade, record):
+    """Read-only: every output already in `out` must agree with the recomputed one."""
+    for name, content in (("grade.json", grade), ("record.md", record)):
+        if os.path.lexists(out / name):
+            verify_existing(out / name, content)
 
 
 def publish(out, grade, record):
     """Publish missing outputs exclusively, with a checked retry after interruption."""
     outputs = {"grade.json": grade, "record.md": record}
     # Validate every survivor before writing either missing output.
-    for name, content in outputs.items():
-        if os.path.lexists(out / name):
-            verify_existing(out / name, content)
+    verify_survivors(out, grade, record)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         stage = pathlib.Path(tmp)
         for name, content in outputs.items():
@@ -670,28 +833,49 @@ def r5_section(w, r5):
 
 
 def combined_section(w, comb):
-    ids = list(comb)
-    w(coverage_line(comb, "missing data or no usable setting pair"))
+    graded = [c for c, row in comb.items() if row["pairs"]]
+    w(coverage_line(graded, "missing data or no usable setting pair"))
     w("")
-    w("| corner | pair FFE/CTLE | main cursor (mV) | pre | post | ISI chosen | ISI none | ISI ctle only | ISI ffe only |")
-    w("|---|---|---|---|---|---|---|---|---|")
-    for c in ids:
-        cb = comb[c]
+    w("| corner | pair FFE/CTLE | pairs composed (of 32) | main cursor (mV) | pre | post | ISI chosen | ISI none | ISI ctle only | ISI ffe only |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    for c, cb in comb.items():
+        if cb["best"] is None:
+            w(f"| {c} | n/a | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |")
+            continue
         cur = cb["cursors"]
-        w("| %s | %d / %d | %.1f | %.3f | %.3f | %.3f | %s | %s | %s |" % (
-            c, cb["best"][0], cb["best"][1], cb["cursor_v"] * 1e3, max(abs(x) for x in cur[:KCUR]),
+        w("| %s | %d / %d | %d | %.1f | %.3f | %.3f | %.3f | %s | %s | %s |" % (
+            c, cb["best"][0], cb["best"][1], cb["pairs"], cb["cursor_v"] * 1e3, max(abs(x) for x in cur[:KCUR]),
             max(abs(x) for x in cur[KCUR + 1:]), cb["isi"], fmt(cb["isi_no_eq"], "{:.3f}"),
             fmt(cb["isi_ctle_only"], "{:.3f}"), fmt(cb["isi_ffe_only"], "{:.3f}")))
     w("")
+    whole = sum(row["pairs"] == 32 for row in comb.values())
+    w("Setting pairs accounted for: all 32 (4 FFE x 8 CTLE) are composed at %d of %d corners." % (whole, len(GRID)))
+    missing = [cid_of(k) for k in GRID if cid_of(k) not in comb]
+    if missing:
+        w("All 32 pairs are unavailable where a TX or CTLE analysis is missing: %s." % ", ".join(missing))
+    for c in comb:
+        groups = {}
+        for k, j, reason in comb[c]["excluded_pairs"]:
+            groups.setdefault(reason, []).append((k, j))
+        if groups:
+            w("")
+            w("- `%s`: %d of 32 pairs composed. Not composed: %s." % (
+                c, comb[c]["pairs"], "; ".join("%s (%s)" % (reason, describe_pairs(pairs))
+                                               for reason, pairs in groups.items())))
+    w("")
+    if not graded:
+        w("**Not composed.** No corner has both CTLE data and a usable FFE/CTLE setting pair.")
+        w("")
+        return
     w("Cursors of the chosen pair (normalised to the main cursor), -3..+6 UI:")
     w("")
     w("| corner | -3 | -2 | -1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 |")
     w("|---|---|---|---|---|---|---|---|---|---|---|")
-    for c in ids:
+    for c in graded:
         cur = comb[c]["cursors"]
         w("| %s | %s |" % (c, " | ".join("%.3f" % cur[KCUR + i] for i in range(-3, 7))))
     w("")
-    mid = ids[len(ids) // 2]
+    mid = graded[len(graded) // 2]
     w("ISI grid of one corner (rows FFE code, columns CTLE code): %s." % mid)
     w("")
     w("| FFE \\ CTLE | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |")
@@ -699,18 +883,86 @@ def combined_section(w, comb):
     for a in CODES:
         w("| %d | %s |" % (a, " | ".join(fmt(x, "{:.3f}") for x in comb[mid]["isi_grid"][a])))
     w("")
-    w("Per-corner numbers, the full cursor sets and the ISI grid of every corner are in `grade.json`.")
+    w("Per-corner numbers, the full cursor sets and the ISI grid of every corner are in `grade.json`, "
+      "with `pairs` and `excluded_pairs` (FFE code, CTLE code, reason) accounting for all 32 setting pairs.")
     w("")
 
 
-def absent_requests(w, out, requests, late):
+def pair_text(best):
+    return "n/a" if best is None else "%d / %d" % tuple(best)
+
+
+def comparison_section(w, cmp, combined, ctle_sha=None):
+    b = cmp["baseline"]
+    corners = cmp["corners"]
+    w("## Revised CTLE against the earlier circuit (issue #475)")
+    w("")
+    intro = ("Today's figures come from the composed record `%s` (`grade.json` sha256 `%s`) and the CTLE report it names, "
+             "`%s` (sha256 `%s`)" % (b["record"], b["grade_sha256"], b["ctle_report"], b["ctle_report_sha256"]))
+    # Preserve the published description only for the two circuits it actually compared.
+    if (ctle_sha == "228843ad51aeb305b9ea23b73c5f1d0a6b0b8b21938d6f1dc560a61c69c39fda"
+            and b["record"] == "20261226-122000-43fbdc0-f4-ffe-ctle-composed"):
+        intro += (": the CTLE it graded is `design/rx/netlists/ctle.spice` before issue #475 (Rt1 220 ohm, "
+                  "Rca 2 kohm, 10 um AC-coupling MIM, RU 440 ohm). This record's CTLE moves the boost zero to about 4 GHz "
+                  "(Rca 40 ohm, 26 um MIM, RU 510 ohm) and gives the flat pair more of the tail current (Rt1 130 ohm)")
+    w(intro + ". Gains are the simulated differential gain of the dense AC bench at 0.1 GHz and 5 GHz for codes 0 and 7; "
+      "the main cursor and ISI are those of the least-ISI pair. Simulated, never measured.")
+    w("")
+    w("Rule of issue #475: at every corner the least-ISI pair uses a nonzero CTLE code and its ISI is below the "
+      "best CTLE-code-0 pair. Not a spec row; nothing here is graded.")
+    w("")
+    helps = [c["ctle_helps"] for c in corners.values()]
+    met = sum(1 for x in helps if x is True)
+    unmet = [c for c in corners if corners[c]["ctle_helps"] is False]
+    uncomposed = [c for c in corners if corners[c]["ctle_helps"] is None]
+    w("**CTLE lowers the residual ISI at %d of %d compared corners.**" % (met, len(corners)))
+    w("")
+    if unmet:
+        w("Corners where the criterion is **unmet**: %s." % "; ".join(
+            "%s (pair %s, ISI %s against %s with CTLE 0)" % (
+                c, pair_text(corners[c]["revised"]["best"]), fmt(corners[c]["revised"]["isi"], "{:.3f}"),
+                fmt(combined[c]["isi_ffe_only"], "{:.3f}"))
+            for c in unmet))
+        w("")
+    if uncomposed:
+        w("Corners with no composed setting pair in this record: %s." % ", ".join(uncomposed))
+        w("")
+    if cmp["unshared"]:
+        w("Corners in only one of the two records: %s." % ", ".join(cmp["unshared"]))
+        w("")
+    w("| corner | LF gain c0 today / revised (dB) | LF gain c7 | 5 GHz gain c0 | 5 GHz gain c7 | main cursor today / "
+      "revised (mV) | ISI today / revised | pair FFE/CTLE today / revised | CTLE lowers ISI |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    for c, row in corners.items():
+        t, r = row["today"], row["revised"]
+
+        def gain(fig, key):
+            return fmt(fig.get(key), "{:+.2f}")
+
+        w("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            c, " / ".join(gain(x, "c0_g0p1g_db") for x in (t, r)), " / ".join(gain(x, "c7_g0p1g_db") for x in (t, r)),
+            " / ".join(gain(x, "c0_g5g_db") for x in (t, r)), " / ".join(gain(x, "c7_g5g_db") for x in (t, r)),
+            " / ".join(fmt(None if x["cursor_v"] is None else x["cursor_v"] * 1e3, "{:.1f}") for x in (t, r)),
+            " / ".join(fmt(x["isi"], "{:.3f}") for x in (t, r)),
+            " / ".join(pair_text(x["best"]) for x in (t, r)),
+            {True: "yes", False: "no", None: "n/a"}[row["ctle_helps"]]))
+    w("")
+    w("Per-corner figures are in `grade.json` under `comparison`.")
+    w("")
+
+
+def absent_requests(w, out, requests, late, sources):
     """Preserve the original outcomes, including any separately verified late reports."""
     absent = [r for r in requests if r["report"] is None]
     if not absent:
         return
     w("## Requests without a report in the batch outcome")
     w("")
-    w("From the batch-set envelope beside this file (`batch-set.json`; `batch-set.stderr.txt` is the client's log).")
+    if sources:
+        w(f"The TX requests come from `{sources['tx']}/batch-set.json` and the CTLE request "
+          f"from `{sources['ctle']}/batch-set.json`.")
+    else:
+        w("From the batch-set envelope beside this file (`batch-set.json`; `batch-set.stderr.txt` is the client's log).")
     w("")
     w("| request | status | code | job ids | subsequent report |")
     w("|---|---|---|---|---|")
@@ -721,7 +973,7 @@ def absent_requests(w, out, requests, late):
                                          ", ".join(r.get("job_ids") or []), late.get(member, "none")))
     w("")
     log = out / "batch-set.stderr.txt"
-    if log.exists() and "batch_no_capacity" in log.read_text():
+    if not sources and log.exists() and "batch_no_capacity" in log.read_text():
         w("The client log holds `batch_no_capacity` launch refusals.")
         w("")
 
@@ -737,6 +989,13 @@ def render(out, grade, reps, missing, requests):
       "not ratified) and are graded here against the first-look rules stated in each section. The operator ruling of "
       "2026-12-25 on PR #47 holds ratification until EE findings F1 to F4 are simulated; this record is F4.")
     w("")
+    if "sources" in grade:
+        tx, ctle = grade["sources"]["tx"], grade["sources"]["ctle"]
+        w(f"**Composed from two fleet records.** The TX members come from `{tx}` and the CTLE member from `{ctle}`; "
+          "no member was re-run and no report was altered. Each source record passes the renderer's checks on its "
+          "own; the reports stay where their batch envelopes put them, and every CTLE input path below is "
+          f"prefixed with `{ctle}`. Only the combined response needed both in one place.")
+        w("")
     w("## Corner set against the spec")
     w("")
     w("The F4 requests target the **27-point HBT-family grid**: `hbt_typ/bcs/wcs` x 1.08/1.2/1.32 V x -40/27/125 C, "
@@ -749,6 +1008,11 @@ def render(out, grade, reps, missing, requests):
       "`res_typ/bcs/wcs` cannot act on the CTLE result. The TX deck's `rsil` stand-in carries the ganged `rsh` corner "
       "(`res_bcs/typ/wcs`, as `sim/tx/tx_sizing_*`).")
     w("- Monte Carlo (mismatch): none.")
+    w("")
+    w("What that leaves open: the loaded FFE figures hold for an ideal enable drive, so what the `ffe_en` cell's own "
+      "drive of the `vbp` bases costs the de-emphasis is not in them; the CTLE peaking is what ideal resistors give, "
+      "so the spread of real resistors is not in these numbers; and no figure here is a distribution over mismatch. "
+      "The per-corner extrema bound the HBT family, supply and temperature only, and nothing on an omitted axis is graded.")
     w("")
     w("## Pins")
     w("")
@@ -769,7 +1033,10 @@ def render(out, grade, reps, missing, requests):
     w("## Runs")
     w("")
     w("- Runner: `sim/bench/run_f4.sh`. The set envelope is `batch-set.json` "
-      "(four members, up to four in flight, 600 s capacity wait and one capacity retry).")
+      "(four members, up to four in flight, 600 s capacity wait per pass). Capacity re-submits per "
+      "request in this run: %s." % ", ".join(
+          "`%s` %d" % (r["request"].removesuffix(".request.json"), r.get("capacity_retries") or 0)
+          for r in requests))
     for line in rc.run_status_lines(reps, [(m, msg) for m, msg in missing if m not in late]):
         w(line)
     for label, rep in reps.items():
@@ -780,7 +1047,7 @@ def render(out, grade, reps, missing, requests):
     for reason in grade["excluded_corners"]:
         w("- Excluded corner: " + reason)
     w("")
-    absent_requests(w, out, requests, late)
+    absent_requests(w, out, requests, late, grade.get("sources"))
     if not r10 and not r5:
         w("## Result: no graded corner")
         w("")
@@ -833,8 +1100,9 @@ def render(out, grade, reps, missing, requests):
     # ---- combined
     w("## Combined TX FFE -> CH-A -> CTLE single-bit response")
     w("")
-    w("**Simulated (behavioural composition over transistor-level records), never measured.** Up to 32 setting "
-      "pairs per corner (4 FFE x 8 CTLE). Each eligible pair requires a complete TX waveform, defined FFE de-emphasis "
+    w("**Simulated (behavioural composition over transistor-level records), never measured.** 32 setting "
+      "pairs per corner (4 FFE x 8 CTLE), each either composed or listed with the reason it is not. A pair is "
+      "composed only with a complete TX waveform, defined FFE de-emphasis "
       "and pulse ratios, all CTLE complex samples for that code, and a positive composed main cursor.")
     w("")
     w("- TX: the sampled single-bit response of this record's `f4_ffe_pulse_*` reports (32 samples per UI, -1..+5 UI), "
@@ -861,6 +1129,12 @@ def render(out, grade, reps, missing, requests):
         w("**Not composed.** No corner has both CTLE data and a usable FFE/CTLE setting pair. %s." % why_not(MEMBERS, reps, late))
         w("")
 
+    cmp = grade.get("comparison")
+    if cmp:
+        closure = reps.get(MEMBERS[3], {}).get("environment", {}).get("netlist_closure", [])
+        ctle_sha = closure[1]["sha256"] if len(closure) == 2 else None  # verified root deck, then CTLE include
+        comparison_section(w, cmp, comb, ctle_sha)
+
     w("## Limits missed")
     w("")
     for row, results in (("R10", r10), ("R5", r5)):
@@ -871,6 +1145,12 @@ def render(out, grade, reps, missing, requests):
               "proposed in its own issue." % (row, miss, len(graded)))
         else:
             w("- %s: not graded in this record." % row)
+    if cmp:
+        helps = [row["ctle_helps"] for row in cmp["corners"].values()]
+        w("- CTLE lowers the residual ISI (issue #475): met at %d of %d compared corners%s." % (
+            sum(1 for x in helps if x is True), len(helps),
+            "; unmet at " + ", ".join(c for c in cmp["corners"] if cmp["corners"][c]["ctle_helps"] is False)
+            if any(x is False for x in helps) else ""))
     w("- Neither run is PVT-full (see the corner set above).")
     w("")
     w("## Not simulated")
@@ -885,7 +1165,9 @@ def render(out, grade, reps, missing, requests):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("usage: make_record_f4.py <record directory> [<baseline composed record directory>]")
     try:
-        main(sys.argv[1])
-    except (FileExistsError, ValueError) as exc:
+        main(*sys.argv[1:])
+    except (FileExistsError, ValueError, OSError) as exc:
         raise SystemExit(str(exc)) from None

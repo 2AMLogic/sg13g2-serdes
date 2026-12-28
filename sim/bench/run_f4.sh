@@ -7,7 +7,8 @@
 #     python -I sim/bench/make_record_f4.py sim/bench/records/<id>   # grade + render record.md
 #
 # Four requests, submitted to the batch fleet as one `klt sim --batch-set` (all four in
-# flight together, one capacity-wait budget per pass, one re-submit pass after a refusal):
+# flight together, one 600 s capacity-wait budget per pass, finished members kept, and the
+# refused members re-submitted in up to F4_CAPACITY_RETRIES further passes; default 1):
 #   f4_ffe_pulse_{typ,bcs,wcs}   the loaded TX driver's single-bit response, four FFE codes each
 #   f4_ctle_ac_dense             sim/rx/ctle_ac.sp (verbatim copy) at a dense frequency list
 # The record preserves reports and the aggregate batch exit. Paths in the saved batch envelope
@@ -19,6 +20,8 @@ REPO_DIR="$(cd "${HERE}/../.." && pwd)"
 . "${REPO_DIR}/sim/tools/record-dir.sh"
 command -v klt >/dev/null 2>&1 || { echo "run_f4.sh: klt not on PATH" >&2; exit 3; }
 [[ -n "${PDK_ROOT:-}" ]] || { echo "run_f4.sh: PDK_ROOT unset -- 'source scripts/env.sh'" >&2; exit 3; }
+CAPACITY_RETRIES="${F4_CAPACITY_RETRIES:-1}"
+[[ "${CAPACITY_RETRIES}" =~ ^[0-9]+$ ]] || { echo "run_f4.sh: F4_CAPACITY_RETRIES must be a whole number (got '${CAPACITY_RETRIES}')" >&2; exit 3; }
 "${REPO_DIR}/design/check-netlists.sh" >/dev/null || { echo "run_f4.sh: netlists are stale or missing; run design/check-netlists.sh" >&2; exit 3; }
 "${REPO_DIR}/scripts/check-ci.sh" sim-decks || { echo "run_f4.sh: generated simulation decks or requests are stale" >&2; exit 3; }
 REQS=(f4_ffe_pulse_typ f4_ffe_pulse_bcs f4_ffe_pulse_wcs f4_ctle_ac_dense)
@@ -39,7 +42,7 @@ cp "${REPO_DIR}/design/rx/netlists/ctle.spice" "${inputs}/design/rx/netlists/"
 
 batch_rc=0
 ( cd "${inputs}/sim/bench" && klt sim --batch-set "${ARGS[@]}" --max-in-flight 4 \
-      --wait-for-capacity 600 --capacity-retries 1 --format json -o ../../../members \
+      --wait-for-capacity 600 --capacity-retries "${CAPACITY_RETRIES}" --format json -o ../../../members \
       >"${OUT}/batch-set.json" 2>"${OUT}/batch-set.stderr.txt" ) || batch_rc=$?
 printf 'batch-set exit=%s\n' "$batch_rc" | tee "${OUT}/exit-codes.txt"
 # Keep klt's member reports at their original paths. Canonicalize only the

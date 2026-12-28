@@ -117,6 +117,99 @@ def full(c7_db=8.0):
     return reps
 
 
+def stage(path, reports):
+    """A complete record directory holding `reports`, as run_f4.sh and the renderer leave it."""
+    path.mkdir(parents=True)
+    write_requests(path)
+    (path / "batch-set.json").write_text(json.dumps(envelope(reports)))
+    for name, rep in reports.items():
+        (path / (name + ".report.json")).write_text(json.dumps(rep))
+    return path
+
+
+def test_record_without_a_baseline_carries_no_comparison():
+    grade, text = run(full())
+    assert "comparison" not in grade and "issue #475" not in text
+
+
+def test_baseline_comparison_sets_today_beside_the_revised_ctle():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp) / "records"
+        earlier = stage(root / "20000101-000000-earlier-f4-ffe-ctle-composed", full(8.0))
+        grade, _ = mr.main(earlier)
+        grade["sources"] = {"tx": "x", "ctle": "20000101-000000-earlier-f4-ffe-ctle"}
+        (earlier / "grade.json").write_text(mr.grade_json(grade))
+        ctle = root / "20000101-000000-earlier-f4-ffe-ctle" / "members" / CTLE
+        ctle.mkdir(parents=True)
+        (ctle / "report.json").write_text(json.dumps(full(8.0)[CTLE]))
+        revised = stage(root / "20000101-000002-abc1234-f4-ffe-ctle", full(10.5))
+        grade, text = mr.main(revised, earlier)
+        cmp = grade["comparison"]
+        assert cmp["baseline"]["record"] == earlier.name and len(cmp["baseline"]["grade_sha256"]) == 64
+        assert len(cmp["corners"]) == 27 and not cmp["unshared"]
+        row = cmp["corners"]["hbt_typ/1.200V/27C"]
+        assert row["today"]["c7_g5g_db"] == 8.0 and row["revised"]["c7_g5g_db"] == 10.5
+        assert row["today"]["c0_g0p1g_db"] == row["revised"]["c0_g0p1g_db"] == 0.0
+        assert row["revised"]["cursor_v"] == grade["combined"]["hbt_typ/1.200V/27C"]["cursor_v"]
+        assert "## Revised CTLE against the earlier circuit (issue #475)" in text
+        assert "**CTLE lowers the residual ISI at %d of 27 compared corners.**" % sum(
+            1 for r in cmp["corners"].values() if r["ctle_helps"]) in text
+        assert "| hbt_typ/1.200V/27C | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +8.00 / +10.50 |" in text
+        assert "- CTLE lowers the residual ISI (issue #475): met at" in text
+        saved = json.loads((revised / "grade.json").read_text(), parse_constant=reject_nonfinite)
+        assert saved == grade
+        # The renderer refuses to overwrite the published pair, baseline or not.
+        try:
+            mr.main(revised, earlier)
+        except FileExistsError:
+            pass
+        else:
+            raise AssertionError("a completed record was re-published")
+
+
+def test_baseline_comparison_lists_the_corners_where_the_ctle_does_not_help():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp) / "records"
+        earlier = stage(root / "20000101-000000-earlier-f4-ffe-ctle", full(8.0))
+        grade, _ = mr.main(earlier)
+        ctle = earlier / "members" / CTLE
+        ctle.mkdir(parents=True)
+        (ctle / "report.json").write_text(json.dumps(full(8.0)[CTLE]))
+        revised = stage(root / "20000101-000002-abc1234-f4-ffe-ctle", full(8.0))
+        # The same CTLE twice: no corner can beat its own best CTLE-code-0 pair by a tie-break alone.
+        grade, text = mr.main(revised, earlier)
+        assert grade["comparison"]["baseline"]["ctle_report"] == "%s/members/%s/report.json" % (earlier.name, CTLE)
+        unmet = [c for c, r in grade["comparison"]["corners"].items() if r["ctle_helps"] is False]
+        helped = [c for c, r in grade["comparison"]["corners"].items() if r["ctle_helps"] is True]
+        assert len(unmet) + len(helped) == 27
+        assert unmet
+        assert "unmet at " + unmet[0] in text
+        # A nonzero-code winner can tie the best code-0 pair to the precision
+        # of choose(). Report the actual comparison value in that case too.
+        cid = unmet[0]
+        revised = grade["comparison"]["corners"][cid]["revised"]
+        revised.update(best=[0, 1], isi=0.4155001)
+        grade["combined"][cid]["isi_ffe_only"] = 0.4154998
+        lines = []
+        mr.comparison_section(lines.append, grade["comparison"], grade["combined"])
+        assert f"{cid} (pair 0 / 1, ISI 0.416 against 0.415 with CTLE 0)" in "\n".join(lines)
+        assert "**CTLE lowers the residual ISI at %d of 27 compared corners.**" % len(helped) in text
+
+
+def test_baseline_must_carry_a_combined_response_and_its_ctle_report():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp) / "records"
+        ctle_only = stage(root / "20000101-000000-ctle-only", {CTLE: ctle_report(9.0)})
+        mr.main(ctle_only)
+        revised = stage(root / "20000101-000002-abc1234-f4-ffe-ctle", full(10.5))
+        try:
+            mr.main(revised, ctle_only)
+        except ValueError as exc:
+            assert "baseline record must carry" in str(exc)
+        else:
+            raise AssertionError("a CTLE-only record was accepted as the baseline")
+
+
 def test_ctle_measurements_land_on_the_ac_sweep_grid():
     request = json.loads((mr.bench / (CTLE + ".request.json")).read_text())
     analysis = request["analysis"]
@@ -199,6 +292,7 @@ def test_one_missing_process_names_the_ungraded_corners():
     del reps[TX[2]]
     grade, text = run(reps)
     assert len(grade["r5"]) == len(grade["combined"]) == 18 and len(grade["r10"]) == 27
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 18 of 27 corners" in text
     assert "Graded corners: 18 of 27" in text and "hbt_wcs/1.080V/-40C" in text
 
 
@@ -268,7 +362,12 @@ def test_no_usable_tx_code_keeps_the_ctle_grade():
     corner = tx_report("typ")["corners"][0]
     corner["measurements"] = []
     grade, text = run({TX[0]: report([corner]), CTLE: ctle_report(10.5)})
-    assert len(grade["r5"]) == 1 and len(grade["r10"]) == 27 and not grade["combined"]
+    assert len(grade["r5"]) == 1 and len(grade["r10"]) == 27
+    row, = grade["combined"].values()
+    assert row["pairs"] == 0 and row["best"] is None and len(row["excluded_pairs"]) == 32
+    assert row["cursors"] is row["cursor_v"] is row["isi"] is None
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 0 of 27 corners" in text
+    assert "Cursors of the chosen pair" not in text
     assert "No adjacent codes have defined de-emphasis values" in text
     assert "No corner has both CTLE data and a usable FFE/CTLE setting pair" in text
 
@@ -334,6 +433,29 @@ def test_gain_and_waveform_errors_are_confined_to_their_consumers():
     assert grade["r5"][cid]["codes"][1]["D_pulse"] is not None
     grid = grade["combined"][cid]["isi_grid"]
     assert grid[1] == [None] * 8 and all(x is not None for k in (0, 2, 3) for x in grid[k])
+
+
+def test_combined_accounts_for_every_setting_pair():
+    grade, text = run(full())
+    assert all(c["pairs"] == 32 and not c["excluded_pairs"] for c in grade["combined"].values())
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 27 of 27 corners." in text and "Not composed" not in text
+    reps = full(10.5)
+    tx, ct = reps[TX[0]]["corners"][0], reps[CTLE]["corners"][0]
+    for m in tx["measurements"]:
+        if m["name"].startswith("ffe3_") and m["name"] != "ffe3_vbn_v":
+            m["value"] = 0.0
+    fail_measurement(ct, "ctle_c4_im15g_v")
+    grade, text = run(reps)
+    cid = ct["corner_id"]
+    comb = grade["combined"][cid]
+    assert comb["pairs"] == 21 and len(comb["excluded_pairs"]) == 11
+    assert sorted(c["pairs"] for c in grade["combined"].values()) == [21] + [32] * 26
+    assert "all 32 (4 FFE x 8 CTLE) are composed at 26 of 27 corners" in text
+    line = next(l for l in text.splitlines() if l.startswith("- `%s`: 21 of 32" % cid))
+    assert ("FFE code 3: non-positive steady-state or transition swing; non-positive pulse main cursor "
+            "(FFE 3 with CTLE 0..7)") in line
+    assert "CTLE code 4: missing or non-finite complex samples (FFE 0..2 with CTLE 4)" in line
+    assert "omitted axis is graded" in text
 
 
 def test_engine_errors_disqualify_even_finite_passing_measurements():
@@ -464,7 +586,7 @@ def test_ctle_requires_the_complete_circuit():
     env = ct["environment"]
     deck, circuit = env["netlist_closure"]
     source = (mr.repo / circuit["path"]).read_bytes()
-    modified = source.replace(b"vcm 2000 m=1", b"vcm 200 m=1")
+    modified = source.replace(b"Rca hpp vcm ", b"Rca hpp vss ", 1)
     assert modified != source
     other = dict(circuit, sha256=hashlib.sha256(modified).hexdigest())
     with tempfile.TemporaryDirectory() as tmp:

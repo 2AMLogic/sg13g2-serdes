@@ -1,0 +1,13 @@
+r4sweep_c_p120_r300_wcs exit=0
+r4sweep_c_p80_r200_wcs exit=0
+r4sweep_c_p80_r300_wcs exit=4
+r4sweep_c_p80_r400_wcs exit=0
+r4sweep_c_p80_r600_wcs exit=4
+r4sweep_ctl_wcs exit=4
+r4sweep_dvb_m40_wcs exit=4
+r4sweep_dvb_p120_wcs exit=4
+r4sweep_dvb_p40_wcs exit=4
+r4sweep_dvb_p80_wcs exit=0
+r4sweep_rtk_125_wcs exit=4
+r4sweep_rtk_150_wcs exit=0
+r4sweep_rtk_200_wcs exit=4
