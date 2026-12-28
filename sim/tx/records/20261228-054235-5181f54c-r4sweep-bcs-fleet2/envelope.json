@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 2,
+  "max_in_flight": 2,
+  "submitted": 1,
+  "refused": 2,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "r4sweep_ctl_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-e8fec390b5eb",
+      "job_ids": [
+        "klt-sim-e8fec390b5eb"
+      ],
+      "report": "sim/tx/records/20261228-054235-5181f54c-r4sweep-bcs-fleet2/batch/r4sweep_ctl_bcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-e8fec390b5eb",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "r4sweep_c_p80_r300_bcs.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 1): WARNING: stale image for profile=sim: resolved AMI ami-001472b34c8e75632 (created 2026-12-15T03:28:50.000Z) has PinDigest=e100670f5f37837a7df69b15422b6c8ef5a9852a32fdc17c668011f97677d898, expected 9ac71303300c7796bc6d5e5141f8bb56a0549b7a79c8c355fef598fb47cd4aa6 from this checkout's infra/aws (batch-image-pins.env) \u2014 pass --require-current-image to refuse instead\nerror: create-fleet failed:  aws: [ERROR]: Error when retrieving credentials from Ec2InstanceMetadata: No credentials found in credential_source referenced in profile batch-runner-submit",
+        "code": null
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-56216f14646e",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

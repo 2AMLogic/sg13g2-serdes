@@ -184,3 +184,62 @@ after `scripts/setup-env.sh` and run the request with the pinned klt. For exampl
 klt sim sim/tx/r4sweep_ctl_wcs.request.json --backend local-parallel \
   --max-workers 4 --format json --report-out /tmp/r4sweep_ctl_wcs.report.json.gz
 ```
+
+## Fleet collection 2026-12-28 (second erratum)
+
+All 189 corrected fleet candidate/corner pairs are now collected and assessed in the dated
+[assessment](../20261228-r4sweep-fleet-assessment/assessment.md), rendered by
+`sim/tx/make_assessment_r4sweep.py` from the raw reports. This supersedes the "18 of 189"
+coverage statement above; the local cross-check there stands and the fleet reproduces it
+exactly (identical status in all 189 pairs, 0.000 mVppd difference at the reports' precision).
+
+The 13 outstanding job IDs recorded in the three `-current` manifests were never launched:
+each had a `job.json` but no `status.json`, no instance booted, and `--attach` reported
+"never started". Two more staged jobs from this collection failed to launch on a transient
+loss of the fleet profile's credentials. All 15 are superseded one for one by the
+re-submissions, which reuse the two completed first-batch reports:
+
+| record | candidates | pass / fail / error |
+|---|---|---:|
+| [`20261228-051423-5181f54c-r4sweep-wcs-fleet`](../20261228-051423-5181f54c-r4sweep-wcs-fleet/record.md) | ctl, dvb_m40, dvb_p40, dvb_p120, rtk_125, rtk_200, c_p80_r200, c_p120_r300, c_p80_r400 | 75 / 0 / 6 |
+| [`20261228-053216-5181f54c-r4sweep-wcs-fleet2`](../20261228-053216-5181f54c-r4sweep-wcs-fleet2/record.md) | c_p80_r300, c_p80_r600 | 16 / 0 / 2 |
+| [`20261228-053451-5181f54c-r4sweep-typ-fleet`](../20261228-053451-5181f54c-r4sweep-typ-fleet/record.md) | ctl, c_p80_r300, c_p80_r400, c_p80_r600 | 34 / 1 / 1 |
+| [`20261228-053929-5181f54c-r4sweep-bcs-fleet`](../20261228-053929-5181f54c-r4sweep-bcs-fleet/record.md) | c_p80_r400, c_p80_r600 | 14 / 2 / 2 |
+| [`20261228-054235-5181f54c-r4sweep-bcs-fleet2`](../20261228-054235-5181f54c-r4sweep-bcs-fleet2/record.md) | ctl | 7 / 0 / 2 |
+| [`20261228-054541-5181f54c-r4sweep-bcs-fleet3`](../20261228-054541-5181f54c-r4sweep-bcs-fleet3/record.md) | c_p80_r300 | 8 / 0 / 1 |
+
+Over the 21 requests: **172 pass, 3 fail, 14 error**. The 14 errors are `timestep_too_small`
+at the initial transient operating point (no measurement), the same corners as the local run.
+The 3 fails are `vc_max_pre_post_outp/n` over 1.32 V at 1.32 V, −40 °C: `c_p80_r400` at BCS
+(−23.960 mV), `c_p80_r600` at BCS (−17.240 mV) and TYP (−3.110 mV). They are real R3
+violations on the predriver post-cursor nodes and are kept.
+
+On the fleet grid, FFE off, static at 1.08 V:
+
+- The as-designed control reproduces the #270 sizing baseline: 194.138 mVppd at WCS, 1.08 V,
+  −40 °C and 402.155 mVppd at TYP, 1.20 V, 27 °C (delta 0.000). The all-slices-on levels there
+  are 123.788 and 257.268 mVppd: de-emphasis, not VOD.
+- Every one of the 13 WCS candidates has its smallest 1.08 V swing below 500 mVppd. The best
+  supported operating point remains **+80 mV bias with RT ×3** (`c_p80_r300`): worst static
+  **370.019 mVppd** and worst settled PRBS-run **369.610 mVppd**, both at WCS, 1.08 V, −40 °C;
+  margins **−129.981 mV** to the 500 mVppd target and **+70.019 mV** to the 300 mVppd fallback.
+  It clears 300 mVppd at all nine 1.08 V process/temperature pairs and misses 500 at five.
+- Tail headroom: on the bias axis the main-tail current rises from 4.299 to 5.382 to 5.673 mA
+  (+0, +80, +120 mV) while its minimum Vce falls from 96.265 to 82.069 to 81.628 mV, and the
+  swing stops rising after +80 mV (237.811 to 233.889 mVppd): a binding limit on that axis.
+  On the back-termination axis the tail current and Vce are untouched (4.298 mA, 95.725 mV at
+  RT ×1.5) while the swing rises to 236.536 mVppd: headroom is not the only limit at this
+  corner. Neither knob alone reaches 300 mVppd.
+- `c_p80_r300` has no failed corner. Over its 25 completed corners the smallest driver margin is
+  344.498 mV (`vc_max_drv_out_n`) and the smallest predriver/bias margin is 9.190 mV
+  (`vc_max_pre_main_outn`), both at WCS, 1.32 V, −40 °C. Its two hot 1.32 V / 125 °C corners
+  (WCS, BCS) still error and are unmeasured; the assessment records why that does not move its
+  extrema and what would resolve them.
+- Raising RT lowers the driver collector extrema and the main pair's Vce at 1.32 V: the pair's
+  minimum Vce falls from 0.394 V (control) to 0.068 V (RT ×3), 0.053 V (RT ×4) and 0.033 V (RT ×6).
+  No R3 card bounds Vce below 1.4 V; this is a headroom observation for the sizing decision.
+
+The swing/stress conflict (RT ×4 and RT ×6 overshoot the predriver collector limit at 1.32 V,
+−40 °C; the control already sits 8.7 mV under it) is reported on #249 for disposition. The
+tested grid is the TX HBT sizing grid, not R4's PVT-full grid; the proposed R3 and R4 rows remain
+ungraded.

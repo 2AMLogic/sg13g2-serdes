@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 4,
+  "max_in_flight": 2,
+  "submitted": 2,
+  "refused": 4,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "r4sweep_ctl_bcs.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (job.json) failed (exit 255): aws: [ERROR]: Error when retrieving credentials from Ec2InstanceMetadata: No credentials found in credential_source referenced in profile batch-runner-submit",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 1,
+      "request": "r4sweep_c_p80_r300_bcs.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (15 input(s)) failed (exit 255): aws: [ERROR]: Error when retrieving credentials from Ec2InstanceMetadata: No credentials found in credential_source referenced in profile batch-runner-submit",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 2,
+      "request": "r4sweep_c_p80_r400_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-5bdbc3863f34",
+      "job_ids": [
+        "klt-sim-5bdbc3863f34"
+      ],
+      "report": "sim/tx/records/20261228-053929-5181f54c-r4sweep-bcs-fleet/batch/r4sweep_c_p80_r400_bcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-5bdbc3863f34",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "r4sweep_c_p80_r600_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-b441ba06b4fc",
+      "job_ids": [
+        "klt-sim-b441ba06b4fc"
+      ],
+      "report": "sim/tx/records/20261228-053929-5181f54c-r4sweep-bcs-fleet/batch/r4sweep_c_p80_r600_bcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-b441ba06b4fc",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

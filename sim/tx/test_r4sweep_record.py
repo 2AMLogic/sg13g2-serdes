@@ -12,6 +12,22 @@ TX = Path(__file__).resolve().parent
 STAGE3 = TX / "records/20261126-094722-5c4eac5-r4sweep-wcs-stage3"
 CURRENT = TX / "records/20261228-033952-1a04151d-r4sweep-wcs-current"
 HISTORICAL_INPUT = "4a2bb186b7f0a62cb5ce3ce8a77758a65641efcf"
+SERIES_INPUT = "1a04151d4e4320b81ac1f45fe7d7d13e7fd6a2c2"
+ASSESSMENT_RECORDS = (
+    "20261123-211956-ee22e3c-vce",
+    "20261228-033952-1a04151d-r4sweep-wcs-current",
+    "20261228-033952-1a04151d-r4sweep-typ-current",
+    "20261228-033952-1a04151d-r4sweep-bcs-current",
+    "20261228-041658-1a04151d-r4sweep-wcs-local",
+    "20261228-041658-1a04151d-r4sweep-typ-local",
+    "20261228-041658-1a04151d-r4sweep-bcs-local",
+    "20261228-051423-5181f54c-r4sweep-wcs-fleet",
+    "20261228-053216-5181f54c-r4sweep-wcs-fleet2",
+    "20261228-053451-5181f54c-r4sweep-typ-fleet",
+    "20261228-053929-5181f54c-r4sweep-bcs-fleet",
+    "20261228-054235-5181f54c-r4sweep-bcs-fleet2",
+    "20261228-054541-5181f54c-r4sweep-bcs-fleet3",
+)
 
 
 def render(out, *options):
@@ -20,6 +36,20 @@ def render(out, *options):
         capture_output=True, text=True,
     )
     return result, (out / "record.md").read_text()
+
+
+def assess(root, out):
+    result = subprocess.run(
+        [sys.executable, "-I", TX / "make_assessment_r4sweep.py", out, "--input-rev", SERIES_INPUT,
+         "--records-root", root],
+        capture_output=True, text=True,
+    )
+    return result, (out / "assessment.md").read_text() if (out / "assessment.md").is_file() else None
+
+
+def copy_records(destination):
+    for name in ASSESSMENT_RECORDS:
+        shutil.copytree(TX / "records" / name, destination / name)
 
 
 class RecordTest(unittest.TestCase):
@@ -141,6 +171,71 @@ class RecordTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertEqual(json.loads((out / "envelope.json").read_text())["requests"][0]["report"], repo_path)
             self.assertFalse(stdout.exists())
+
+    def test_assessment_accounts_for_the_grid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "assessment"
+            result, md = assess(TX / "records", out)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            for expected in ("**172 pass, 3 fail, 14 error** over 189 pairs",
+                             "15 fleet jobs were staged but never launched",
+                             "`klt-sim-73c5cdaf9ecf`", "`klt-sim-56216f14646e`",
+                             "| wcs/1.080V/-40C | 194.138 | 194.138 | +0.000 | 193.822 | 123.788 |",
+                             "| typ/1.200V/27C | 402.155 | 402.155 | +0.000 | 401.416 | 257.268 |",
+                             "| c_p80_r300 | +80 | 3.00 | wcs | 370.019 / 446.376 / 438.862 | 370.019 (wcs/1.080V/-40C) | 369.610 | -129.981 | +70.019 |",
+                             "| ctl | control | 4.299 | 4.312 | 96.265 |",
+                             "| dvb_p120 | bias only | 5.673 | 6.043 | 81.628 |",
+                             "**Best supported operating point on this grid: `c_p80_r300`**",
+                             "clears the 300 mVppd fallback at 9 of its 9 completed 1.08 V corners",
+                             "| c_p80_r300 | 370.019 (wcs/1.080V/-40C) | -129.981 | +70.019 | 0.3445 (`vc_max_drv_out_n`, wcs/1.320V/-40C) | 0.0092 (`vc_max_pre_main_outn`, wcs/1.320V/-40C) |",
+                             "| c_p80_r400 | bcs/1.320V/-40C | fail | `vc_max_pre_post_outp` 1.34396 V (margin -23.960 mV)",
+                             "| c_p80_r300 | bcs/1.320V/125C | error |",
+                             "| c_p80_r300 | predriver | 1.3108 (`vc_max_pre_main_outn`, wcs/1.320V/-40C) | -0.5051 (`vbe_rev_max_pre_post_p`, typ/1.320V/125C) |"):
+                with self.subTest(expected=expected):
+                    self.assertIn(expected, md)
+
+    def test_assessment_refuses_a_report_that_does_not_match_its_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "records"
+            root.mkdir()
+            copy_records(root)
+            out = Path(tmp) / "assessment"
+            rel = Path("20261228-053216-5181f54c-r4sweep-wcs-fleet2/batch/r4sweep_c_p80_r300_wcs")
+
+            receipt = root / rel / "batch-receipt.json"
+            data = json.loads(receipt.read_text())
+            data["job_id"] = "klt-sim-000000000000"
+            receipt.write_text(json.dumps(data))
+            result, md = assess(root, out)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("20261228-053216-5181f54c-r4sweep-wcs-fleet2/c_p80_r300: receipt does not match the report's job klt-sim-67793e3806fe", result.stderr)
+            self.assertIsNone(md)
+            data["job_id"] = "klt-sim-67793e3806fe"
+            receipt.write_text(json.dumps(data))
+
+            report_path = root / rel / "report.json"
+            report = json.loads(report_path.read_text())
+            report["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
+            report_path.write_text(json.dumps(report))
+            result, md = assess(root, out)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("report deck hash", result.stderr)
+            self.assertIsNone(md)
+
+            report = json.loads((TX / "records" / rel / "report.json").read_text())
+            report["environment"]["remote"]["ami_id"] = "ami-00000000000000000"
+            report_path.write_text(json.dumps(report))
+            result, md = assess(root, out)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("do not share one runner image", result.stderr)
+            self.assertIsNone(md)
+
+            shutil.copy(TX / "records" / rel / "report.json", report_path)
+            (root / "20261228-054541-5181f54c-r4sweep-bcs-fleet3/batch/r4sweep_c_p80_r300_bcs/report.json").unlink()
+            result, md = assess(root, out)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("expected the 21 candidate/process reports 21, found 20", result.stderr)
+            self.assertIsNone(md)
 
 
 if __name__ == "__main__":
