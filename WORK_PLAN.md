@@ -3,7 +3,7 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-27T23:37:09Z (snapshot; compare against live labels)_
+_Generated: 2026-12-29T00:38:39Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -22,7 +22,6 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 `loom:important`; taken before unlabelled work.
 
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
-- **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(held)*
 - **#429**: rx: the latch collector misses R3 at hbt_bcs/1.320 V/125 C on the drawn PDK resistors (3 of 100 samples, mean+3sigma 1.32128 V) *(held)*
@@ -37,7 +36,7 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V — open PR #288 (held)
+_None._
 
 ## In Progress
 
@@ -48,7 +47,6 @@ Issues currently being built (`loom:building`).
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
 - **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads
-- **#492**: Use request-level reports for the TX mux collector-bound run summary
 
 ## PRs Awaiting Review
 
@@ -60,7 +58,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
-- **#315**: fix(ci): derive sim/tx decks in the fresh axis; re-run ckswing sweep — closes #272, #308 *(held: champion merge-risk hold)*
+- **#315**: fix(ci): derive sim/tx decks in the fresh axis; re-run ckswing sweep — closes #308 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -72,7 +70,6 @@ Issues carrying `loom:curated`.
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply *(curated)*
 - **#251**: rx: lvl_cml2cmos gives no valid CMOS level inside the first-look window at 43 of 45 corners (schematic, latch-driven) *(curated)*
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz *(curated)*
-- **#286**: Characterize the TX pad swing shortfall against R4 at 1.08 V *(curated)*
 - **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e) *(curated)*
 - **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
@@ -94,13 +91,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 1 |
 | Very important | 2 |
-| Important | 5 |
+| Important | 4 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 6 |
+| In Progress (`loom:building`) | 5 |
 | Held, no other bucket | 8 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 11 |
+| Curated | 10 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
