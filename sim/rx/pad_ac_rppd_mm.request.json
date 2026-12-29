@@ -57,6 +57,11 @@
       "name": "pad_idiff_5g_a",
       "unit": "A",
       "spice": ".meas ac pad_idiff_5g_a find vm(idf) at=5e9"
+    },
+    {
+      "name": "positive_rppd_current_a",
+      "unit": "A",
+      "spice": ".meas ac positive_rppd_current_a find vm(ileg) at=1e8"
     }
   ],
   "options": {

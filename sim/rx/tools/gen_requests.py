@@ -416,6 +416,10 @@ def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
             continue
         if t[0] in ("Rtp", "Rtn") and len(t) >= 4 and t[3] == "50":
             strips = 1 if negative_control and t[0] == "Rtn" else RPPD_M
+            if win and diff_probe and t[0] == "Rtp":
+                # A zero-volt ammeter in XRtp excludes the parallel pad, ESD and CTLE currents.
+                L += [f"Vleg {t[1]} rtp_sense 0", "Hleg ileg 0 Vleg 1"]
+                t[1] = "rtp_sense"
             L.append("X%s %s %s 0 rppd w=%s l=%s m=%d b=0%s"
                      % (t[0], t[1], t[2], RPPD_W, RPPD_L, strips, " rzspec=p11rzspec" if win else ""))
             nsub += 1
@@ -528,6 +532,9 @@ def rppd_requests(debug=False):
     requests = {}
     for name, body, corners, probe, vary in cases:
         meas = pad_meas(grade_rppd=True, probe=probe)
+        if vary == "mismatch":
+            meas.append({"name": "positive_rppd_current_a", "unit": "A",
+                         "spice": ".meas ac positive_rppd_current_a find vm(ileg) at=1e8"})
         if name == "pad_ac_rppd_control":
             # Document that the original positive-only probe would miss this fault.
             meas.append({"name": "positive_pad_current_a", "unit": "A",

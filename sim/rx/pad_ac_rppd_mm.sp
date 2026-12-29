@@ -19,7 +19,9 @@
 .param p11sheet = 235+50*p11x
 .param rsh_rppd = p11sheet*2.006/p11w
 .param p11rzspec = 35e-6*2/p11w
-XRtp padp vcm 0 rppd w=2u l=0.5015u m=2 b=0 rzspec=p11rzspec
+Vleg padp rtp_sense 0
+Hleg ileg 0 Vleg 1
+XRtp rtp_sense vcm 0 rppd w=2u l=0.5015u m=2 b=0 rzspec=p11rzspec
 XRtn padn vcm 0 rppd w=2u l=0.5015u m=2 b=0 rzspec=p11rzspec
 Cpad_p padp 0 50f m=1
 Cpad_n padn 0 50f m=1

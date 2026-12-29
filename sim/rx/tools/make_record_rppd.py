@@ -9,11 +9,11 @@ and the geometry out of the bench deck, so the record cannot disagree with
 the run that produced it.
 """
 import json
-import json
 import math
 import pathlib
 import re
 import sys
+from statistics import mean, stdev
 
 out = pathlib.Path(sys.argv[1])
 # Recorded results are append-only evidence: a published record carries dated
@@ -29,7 +29,8 @@ repo = rx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
 sys.path.insert(0, str(rx / "tools"))
-from rppd_checks import complete_population, control_detected, loaded_r3_digest, matches_circuit  # noqa: E402
+from rppd_checks import (complete_population, control_detected, loaded_r3_digest,
+                         matches_circuit, single_leg_check, single_leg_expectation)
 pdk, tool = rc.load_pins(repo)
 codes = rc.exit_codes(out)
 
@@ -47,6 +48,11 @@ def current_circuit(env, name):
     deck_sha = rc.sha(repo / deck_path)
     return (env.get("netlist_sha256") == deck_sha and
             matches_circuit(env, {deck_path: deck_sha, ctle_path: rc.sha(repo / ctle_path)}))
+
+
+def verified_run(report, name):
+    request = json.loads((rx / f"{name}.request.json").read_text())
+    return current_circuit(report["environment"], name) and complete_population(report, request)
 
 
 def z(c, n):
@@ -135,6 +141,12 @@ for name in (MAIN, WIN):
         L.append("- NO REPORT: " + (main_err if name == MAIN else win_err)[:300])
         continue
     env = r["environment"]
+    if not verified_run(r, name):
+        L.append(f"- [Run report]({name}.report.json). Grid unverified against the current "
+                 "deck, CTLE and requested corners. Impedance table withheld.")
+        reports[name] = None
+        continue
+    L.append(f"- Verified CTLE SHA-256 `{rc.sha(repo / 'design/rx/netlists/ctle.spice')}`.")
     rem = env.get("remote") or {}
     backend = (env.get("backend") or {}).get("resolved")
     if backend in ("batch", "local"):
@@ -165,6 +177,7 @@ for name in (MAIN, WIN):
     r3 = loaded_r3_digest(env)
     L.append(f"- r3_cmc.osdi SHA-256 `{r3}`." if r3 else "- The report omits the loaded r3_cmc.osdi digest.")
 
+main_r, win_r = reports[MAIN], reports[WIN]
 L += ["", "## Bench",
       "",
       f"The two ideal 50 ohm legs of `design/rx/netlists/rx_term_pad.spice` are replaced by PDK",
@@ -288,7 +301,7 @@ if control:
     env = control["environment"]
     control_r3 = loaded_r3_digest(env)
     control_ok = (control_name + " exit=3" in codes and control_detected(control)
-                  and current_circuit(env, control_name)
+                  and verified_run(control, control_name)
                   and bool(control_r3))
     L += ["", f"[Control report]({control_name}.report.json). "
           f"Seeded fault **{'detected' if control_ok else 'unverified'}**. "
@@ -312,38 +325,57 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
     mcr = env.get("monte_carlo") or {}
     rem = env.get("remote") or {}
     job = f", job `{rem['job_id']}`" if rem.get("job_id") else ""
-    L += [f"- `monte_carlo` n={mcr.get('n')} seed={mcr.get('seed')} vary={mcr.get('vary')}; "
-          f"{r['passed']}/{r['corner_count']} samples pass the 90-110 Ω grade, {r['errored']} errors.",
-          f"- [Run report]({name}.report.json) · ngspice {env.get('engine_version')}{job}, "
+    L += [f"- [Run report]({name}.report.json) · ngspice {env.get('engine_version')}{job}, "
           f"klt {(r.get('provenance') or {}).get('klt_version', 'unreported')}.",
           f"- Reproduce with `cd sim/rx && klt sim --backend batch --wait-for-capacity 900 --format json {name}.request.json`.",
           f"- Reported deck SHA-256 `{env.get('netlist_sha256')}`, "
           f"loaded r3_cmc.osdi SHA-256 `{loaded_r3_digest(env) or 'unreported'}`."]
-    request = json.loads((rx / f"{name}.request.json").read_text())
-    if (not control_ok or loaded_r3_digest(env) != control_r3
-            or not current_circuit(env, name) or not complete_population(r, request)):
+    if (not control_ok or loaded_r3_digest(env) != control_r3 or not verified_run(r, name)
+            or control["environment"]["backend"]["resolved"] != "batch"
+            or env["backend"]["resolved"] != "batch"):
         populations_verified = False
         L.append("Population unverified. Reporting a distribution requires all requested draws, the "
-                 "verified negative control, the current deck and CTLE, and the same loaded model.")
+                 "verified negative control, the current deck and CTLE, and the same fleet-loaded model.")
         continue
-    L += ["", "| group | n | mean (Ω) | sigma (Ω) | min (Ω) | max (Ω) | below 90 | above 110 |",
-          "|---|---|---|---|---|---|---|---|"]
     groups = {}
     for c in r["corners"]:
-        z0 = z(c, "pad_idiff_0p1g_a")
-        if z0 is None:
+        group = edge(c) if name == MM else "nominal"
+        groups.setdefault(group, []).append(c)
+    if name == MM:
+        L += ["", "Single-leg card check at 100 MHz. XRtp sees 0.5 V AC. The intervals use "
+              "four sampling standard errors around the first-order mean and variance "
+              "for independent gauss(1,1,1) draws (see the R9 source note).", "",
+              "| p11x | mean, expected / observed (Ω) | variance, expected / observed (Ω²) | check |",
+              "|---|---|---|---|"]
+        leg_ok = True
+        for x, corners in sorted(groups.items()):
+            avg, var = single_leg_expectation(P11_RSH[x], P11_W[x], W_UM, float(L_U.rstrip("u")),
+                                              MI, corners[0]["temperature_c"])
+            check = single_leg_check([val(c, "positive_rppd_current_a") for c in corners], avg, var)
+            passed = check is not None and check[2]
+            leg_ok &= passed
+            L.append(f"| {x} | {avg:.3f} / {f(check[0] if check else None, '{:.3f}')} | "
+                     f"{var:.4f} / {f(check[1] if check else None, '{:.4f}')} | "
+                     f"{'pass' if passed else 'unverified'} |")
+        if not leg_ok:
+            populations_verified = False
+            L.append("Single-leg mismatch check unverified. Differential distribution withheld.")
             continue
-        key = re.sub(r"/mc\d+$", "", c["corner_id"])
-        groups.setdefault(key, []).append(z0)
-    for key, v in sorted(groups.items()):
-        n = len(v)
-        mean = sum(v) / n
-        sd = math.sqrt(sum((x - mean) ** 2 for x in v) / (n - 1)) if n > 1 else float("nan")
-        L.append(f"| {key} | {n} | {mean:.2f} | {sd:.3f} | {min(v):.2f} | {max(v):.2f} | "
+    if any((i := val(c, "pad_idiff_0p1g_a")) is None or not math.isfinite(i) or i <= 0
+           for c in r["corners"]):
+        populations_verified = False
+        L.append("Differential current missing or invalid. Distribution withheld.")
+        continue
+    L.append(f"- `monte_carlo` n={mcr['n']} seed={mcr['seed']} vary={mcr['vary']}. "
+             f"{r['passed']}/{r['corner_count']} samples pass the 90–110 Ω grade.")
+    L += ["", "| group | n | mean (Ω) | sigma (Ω) | min (Ω) | max (Ω) | below 90 | above 110 |",
+          "|---|---|---|---|---|---|---|---|"]
+    for key, corners in sorted(groups.items()):
+        v = [z(c, "pad_idiff_0p1g_a") for c in corners]
+        label = f"p11x={key}" if name == MM else key
+        L.append(f"| {label} | {len(v)} | {mean(v):.2f} | {stdev(v):.3f} | {min(v):.2f} | {max(v):.2f} | "
                  f"{sum(1 for x in v if x < 90.0)} | {sum(1 for x in v if x > 110.0)} |")
-    if not groups:
-        L.append("| (no sample returned a value) | | | | | | | |")
-L += ["", "Both populations sample only the typical process sections at 125 °C and nominal "
+L += ["", "Both requests specify the typical process sections at 125 °C and nominal "
       "supply. Neither is crossed with BCS/WCS. The local and global draws are separate "
       "campaigns. Production yield and evidence-tier item 6 remain open."]
 
@@ -362,6 +394,8 @@ L += ["", "## Not simulated",
       "- A measured (silicon) termination resistance: does not exist; nothing here is measured."]
 (out / "record.md").write_text("\n".join(L) + "\n")
 print(f"make_record_rppd.py: wrote {out / 'record.md'}")
+if not all(reports.values()):
+    sys.exit("make_record_rppd.py: deterministic grids unverified")
 if not control_ok:
     sys.exit("make_record_rppd.py: deterministic negative control unverified")
 if not populations_verified:

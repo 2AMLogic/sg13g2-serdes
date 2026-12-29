@@ -1,6 +1,9 @@
 """Checks used before reporting R9 Monte Carlo results."""
+from itertools import product
+import math
 from pathlib import PurePosixPath
 import re
+from statistics import mean, variance
 
 
 def loaded_r3_digest(environment):
@@ -25,18 +28,62 @@ def matches_circuit(environment, expected_files):
     return closure == expected_files
 
 
+def _axis_rows(columns):
+    """klt zips the columns within one supply or parameter axis."""
+    names = sorted(columns)
+    if not names:
+        return [()]
+    rows = zip(*(columns[k] for k in names), strict=True)
+    return [tuple(zip(names, values)) for values in rows]
+
+
 def complete_population(report, request):
-    """Require the declared draws at each edge before calculating a sample spread."""
-    mc = request["monte_carlo"]
+    """Require each requested R9 coordinate exactly once, including its draw index."""
+    mc = request.get("monte_carlo", {})
     observed = report["environment"].get("monte_carlo") or {}
-    if report.get("errored") != 0 or any(observed.get(key) != value for key, value in mc.items()):
+    if (report.get("errored") != 0 or bool(mc) != bool(observed)
+            or any(observed.get(key) != value for key, value in mc.items())):
         return False
-    edges = request["corners"].get("params", {}).get("p11x", [None])
-    expected = {(edge, i) for edge in edges for i in range(mc["n"])}
-    corners = report["corners"]
-    actual = {((c.get("params") or {}).get("p11x"), (c.get("monte_carlo") or {}).get("sample_index"))
+    axes = request["corners"]
+    if axes.keys() - {"process", "temperature_c", "supply_v", "params"}:
+        return False
+    expected = set(product((p["name"] for p in axes["process"]), axes["temperature_c"],
+                           _axis_rows(axes.get("supply_v", {})), _axis_rows(axes.get("params", {})),
+                           range(mc["n"]) if mc else [None]))
+    corners = report.get("corners", [])
+    if any(not isinstance(c.get("supply_v"), dict) or c.get("options") or c.get("variant")
+           for c in corners):
+        return False
+    actual = {(c.get("process"), c.get("temperature_c"), tuple(sorted(c["supply_v"].items())),
+               tuple(sorted((c.get("params") or {}).items())), (c.get("monte_carlo") or {}).get("sample_index"))
               for c in corners}
-    return len(corners) == len(expected) and actual == expected
+    return bool(expected) and len(corners) == len(expected) and actual == expected
+
+
+def single_leg_expectation(rsh, contact_width, width, length, strips, temperature):
+    """First-order R and variance for one rppd instance of the pinned mismatch card (µm, Ω)."""
+    drawn = width + 0.006   # wrapper's W input to r3_cmc; sw_mmgeo=0
+    effective = drawn + 0.006   # model xw
+    dt = temperature - 27
+    body = rsh * length / (effective * strips) * (1 + dt * (170e-6 + dt * 0.4e-6))
+    contacts = 2 * 35 / (contact_width * strips) * (1 - dt * 950e-6)
+    # Linearize exp(delta_rsh) * (L + delta_l) / (W + delta_w).
+    # Each independent gauss(1,1,1) has mean 1 and variance 1.
+    shifts = (body * 0.015 / math.sqrt(strips * length * drawn),
+              body * 0.01 / (length * math.sqrt(strips * drawn)),
+              -body * 0.01 / (effective * math.sqrt(strips * length)))
+    return contacts + body + sum(shifts), sum(s * s for s in shifts)
+
+
+def single_leg_check(currents, expected_mean, expected_variance):
+    """Compare 0.5 V / |I(XRtp)| with the card, allowing four sampling standard errors."""
+    if len(currents) < 2 or any(i is None or not math.isfinite(i) or i <= 0 for i in currents):
+        return None
+    values = [0.5 / i for i in currents]
+    avg, var, n = mean(values), variance(values), len(values)
+    ok = (abs(avg - expected_mean) <= 4 * math.sqrt(expected_variance / n)
+          and abs(var - expected_variance) <= 4 * expected_variance * math.sqrt(2 / (n - 1)))
+    return avg, var, ok
 
 
 def control_detected(report):

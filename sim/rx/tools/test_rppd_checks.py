@@ -1,11 +1,14 @@
 """Regression tests for the differential probe and the R9 control verdict."""
+import json
+import math
 from pathlib import Path
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_requests import rppd_requests
-from rppd_checks import complete_population, control_detected, loaded_r3_digest, matches_circuit
+from rppd_checks import (complete_population, control_detected, loaded_r3_digest, matches_circuit,
+                         single_leg_check, single_leg_expectation)
 
 
 class RppdChecks(unittest.TestCase):
@@ -45,8 +48,10 @@ class RppdChecks(unittest.TestCase):
 
     def test_one_case_or_duplicate_draw_cannot_stand_in_for_a_population(self):
         request = {"monte_carlo": {"n": 2, "seed": 7, "vary": "mismatch"},
-                   "corners": {"params": {"p11x": [0, 1]}}}
-        corners = [{"params": {"p11x": edge}, "monte_carlo": {"sample_index": i}}
+                   "corners": {"process": [{"name": "res_typ_mismatch"}], "temperature_c": [125],
+                               "params": {"p11x": [0, 1]}}}
+        corners = [{"process": "res_typ_mismatch", "temperature_c": 125, "supply_v": {},
+                    "params": {"p11x": edge}, "monte_carlo": {"sample_index": i}}
                    for edge in (0, 1) for i in range(2)]
         report = {"environment": {"monte_carlo": request["monte_carlo"].copy()},
                   "errored": 0, "corners": corners}
@@ -59,6 +64,29 @@ class RppdChecks(unittest.TestCase):
         report["environment"]["monte_carlo"]["seed"] += 1
         self.assertFalse(complete_population(report, request))
 
+    def test_global_draw_must_match_all_requested_coordinates(self):
+        records = Path(__file__).resolve().parents[1] / "records"
+        run = records / "20261229-030918-3f89b4b5-rppd-mc-check" / "one-case"
+        request = json.loads((run / "pad_ac_rppd_stat.request.json").read_text())
+        report = json.loads((run / "pad_ac_rppd_stat.report.json").read_text())
+        self.assertTrue(complete_population(report, request))
+        original = report["corners"][0]
+        for change in ({"temperature_c": 27}, {"process": "res_typ"},
+                       {"supply_v": {"vdd": 1.08}}, {"params": {"extra": 1}},
+                       {"options": {"gmin": 0.01}}):
+            with self.subTest(change=change):
+                report["corners"] = [original | change]
+                self.assertFalse(complete_population(report, request))
+
+    def test_deterministic_grid_requires_each_requested_supply_and_temperature(self):
+        rx = Path(__file__).resolve().parents[1]
+        archive = rx / "records" / "20261207-070856-adfe6f6-rppd-corners"
+        request = json.loads((rx / "pad_ac_rppd.request.json").read_text())
+        report = json.loads((archive / "pad_ac_rppd.report.json").read_text())
+        self.assertTrue(complete_population(report, request))
+        report["corners"][0]["supply_v"] = {"vdd": 1.3}
+        self.assertFalse(complete_population(report, request))
+
     def test_changed_ctle_invalidates_an_otherwise_matching_deck(self):
         circuit = {"sim/rx/pad_ac_rppd_mm.sp": "a" * 64, "design/rx/netlists/ctle.spice": "b" * 64}
         env = {"netlist_closure": [{"scope": "repo", "path": path, "sha256": digest}
@@ -66,6 +94,33 @@ class RppdChecks(unittest.TestCase):
         self.assertTrue(matches_circuit(env, circuit))
         circuit["design/rx/netlists/ctle.spice"] = "c" * 64
         self.assertFalse(matches_circuit(env, circuit))
+
+    def test_mismatch_ammeter_reads_only_the_positive_resistor_branch(self):
+        deck, req = rppd_requests()["pad_ac_rppd_mm"]
+        self.assertIn("Vleg padp rtp_sense 0", deck)
+        self.assertIn("XRtp rtp_sense vcm 0 rppd", deck)
+        self.assertEqual(sum("rtp_sense" in line for line in deck.splitlines()), 2)
+        self.assertIn("Hleg ileg 0 Vleg 1", deck)
+        self.assertIn("Vip padp vcm dc 0 ac 0.5", deck)
+        self.assertIn(".meas ac positive_rppd_current_a find vm(ileg) at=1e8",
+                      [m["spice"] for m in req["measurements"]])
+
+    def test_single_leg_checks_both_moments_and_every_draw(self):
+        avg, var = single_leg_expectation(235 * 2.006 / 2.036, 2.036, 2, 0.5015, 2, 125)
+        self.assertAlmostEqual(avg, 45.496, places=3)
+        self.assertAlmostEqual(var, 0.20427, places=5)
+        # Two symmetric values repeated 50 times with the desired sample variance.
+        delta = math.sqrt(var * 99 / 100)
+        samples = [avg - delta, avg + delta] * 50
+        a, v, ok = single_leg_check([0.5 / r for r in samples], avg, var)
+        self.assertTrue(ok)
+        self.assertAlmostEqual(a, avg)
+        self.assertAlmostEqual(v, var)
+        self.assertFalse(single_leg_check([0.5 / avg] * 100, avg, var)[2])
+        self.assertFalse(single_leg_check([0.5 / (r - 0.5) for r in samples], avg, var)[2])
+        for invalid in (None, 0, -1, math.inf, math.nan):
+            with self.subTest(invalid=invalid):
+                self.assertIsNone(single_leg_check([0.5 / avg] * 99 + [invalid], avg, var))
 
     def test_batch_requires_the_executors_model_hash(self):
         client_hash, runner_hash = "1" * 64, "2" * 64
