@@ -1,0 +1,2846 @@
+{
+  "engine": "ngspice",
+  "netlist": "f4_ctle_ac.sp",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerHBT.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "hbt_typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      },
+      {
+        "name": "hbt_bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ff"
+          }
+        ]
+      },
+      {
+        "name": "hbt_wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ss"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd": [
+        1.08,
+        1.2,
+        1.32
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "ac",
+    "args": "lin 1500 1e7 1.5e10"
+  },
+  "measurements": [
+    {
+      "name": "ctle_c0_g0p01g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g0p01g_db find vdb(dif0) at=10000000"
+    },
+    {
+      "name": "ctle_c0_re0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re0p01g_v find vr(dif0) at=10000000"
+    },
+    {
+      "name": "ctle_c0_im0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im0p01g_v find vi(dif0) at=10000000"
+    },
+    {
+      "name": "ctle_c0_g0p03g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g0p03g_db find vdb(dif0) at=30000000"
+    },
+    {
+      "name": "ctle_c0_re0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re0p03g_v find vr(dif0) at=30000000"
+    },
+    {
+      "name": "ctle_c0_im0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im0p03g_v find vi(dif0) at=30000000"
+    },
+    {
+      "name": "ctle_c0_g0p1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g0p1g_db find vdb(dif0) at=100000000"
+    },
+    {
+      "name": "ctle_c0_re0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re0p1g_v find vr(dif0) at=100000000"
+    },
+    {
+      "name": "ctle_c0_im0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im0p1g_v find vi(dif0) at=100000000"
+    },
+    {
+      "name": "ctle_c0_g0p2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g0p2g_db find vdb(dif0) at=200000000"
+    },
+    {
+      "name": "ctle_c0_re0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re0p2g_v find vr(dif0) at=200000000"
+    },
+    {
+      "name": "ctle_c0_im0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im0p2g_v find vi(dif0) at=200000000"
+    },
+    {
+      "name": "ctle_c0_g0p3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g0p3g_db find vdb(dif0) at=300000000"
+    },
+    {
+      "name": "ctle_c0_re0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re0p3g_v find vr(dif0) at=300000000"
+    },
+    {
+      "name": "ctle_c0_im0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im0p3g_v find vi(dif0) at=300000000"
+    },
+    {
+      "name": "ctle_c0_g0p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g0p5g_db find vdb(dif0) at=500000000"
+    },
+    {
+      "name": "ctle_c0_re0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re0p5g_v find vr(dif0) at=500000000"
+    },
+    {
+      "name": "ctle_c0_im0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im0p5g_v find vi(dif0) at=500000000"
+    },
+    {
+      "name": "ctle_c0_g0p7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g0p7g_db find vdb(dif0) at=700000000"
+    },
+    {
+      "name": "ctle_c0_re0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re0p7g_v find vr(dif0) at=700000000"
+    },
+    {
+      "name": "ctle_c0_im0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im0p7g_v find vi(dif0) at=700000000"
+    },
+    {
+      "name": "ctle_c0_g1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g1g_db find vdb(dif0) at=1000000000"
+    },
+    {
+      "name": "ctle_c0_re1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re1g_v find vr(dif0) at=1000000000"
+    },
+    {
+      "name": "ctle_c0_im1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im1g_v find vi(dif0) at=1000000000"
+    },
+    {
+      "name": "ctle_c0_g1p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g1p5g_db find vdb(dif0) at=1500000000"
+    },
+    {
+      "name": "ctle_c0_re1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re1p5g_v find vr(dif0) at=1500000000"
+    },
+    {
+      "name": "ctle_c0_im1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im1p5g_v find vi(dif0) at=1500000000"
+    },
+    {
+      "name": "ctle_c0_g2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g2g_db find vdb(dif0) at=2000000000"
+    },
+    {
+      "name": "ctle_c0_re2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re2g_v find vr(dif0) at=2000000000"
+    },
+    {
+      "name": "ctle_c0_im2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im2g_v find vi(dif0) at=2000000000"
+    },
+    {
+      "name": "ctle_c0_g2p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g2p5g_db find vdb(dif0) at=2500000000"
+    },
+    {
+      "name": "ctle_c0_re2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re2p5g_v find vr(dif0) at=2500000000"
+    },
+    {
+      "name": "ctle_c0_im2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im2p5g_v find vi(dif0) at=2500000000"
+    },
+    {
+      "name": "ctle_c0_g3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g3g_db find vdb(dif0) at=3000000000"
+    },
+    {
+      "name": "ctle_c0_re3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re3g_v find vr(dif0) at=3000000000"
+    },
+    {
+      "name": "ctle_c0_im3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im3g_v find vi(dif0) at=3000000000"
+    },
+    {
+      "name": "ctle_c0_g3p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g3p5g_db find vdb(dif0) at=3500000000"
+    },
+    {
+      "name": "ctle_c0_re3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re3p5g_v find vr(dif0) at=3500000000"
+    },
+    {
+      "name": "ctle_c0_im3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im3p5g_v find vi(dif0) at=3500000000"
+    },
+    {
+      "name": "ctle_c0_g4g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g4g_db find vdb(dif0) at=4000000000"
+    },
+    {
+      "name": "ctle_c0_re4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re4g_v find vr(dif0) at=4000000000"
+    },
+    {
+      "name": "ctle_c0_im4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im4g_v find vi(dif0) at=4000000000"
+    },
+    {
+      "name": "ctle_c0_g4p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g4p5g_db find vdb(dif0) at=4500000000"
+    },
+    {
+      "name": "ctle_c0_re4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re4p5g_v find vr(dif0) at=4500000000"
+    },
+    {
+      "name": "ctle_c0_im4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im4p5g_v find vi(dif0) at=4500000000"
+    },
+    {
+      "name": "ctle_c0_g5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g5g_db find vdb(dif0) at=5000000000"
+    },
+    {
+      "name": "ctle_c0_re5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re5g_v find vr(dif0) at=5000000000"
+    },
+    {
+      "name": "ctle_c0_im5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im5g_v find vi(dif0) at=5000000000"
+    },
+    {
+      "name": "ctle_c0_g5p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g5p5g_db find vdb(dif0) at=5500000000"
+    },
+    {
+      "name": "ctle_c0_re5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re5p5g_v find vr(dif0) at=5500000000"
+    },
+    {
+      "name": "ctle_c0_im5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im5p5g_v find vi(dif0) at=5500000000"
+    },
+    {
+      "name": "ctle_c0_g6g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g6g_db find vdb(dif0) at=6000000000"
+    },
+    {
+      "name": "ctle_c0_re6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re6g_v find vr(dif0) at=6000000000"
+    },
+    {
+      "name": "ctle_c0_im6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im6g_v find vi(dif0) at=6000000000"
+    },
+    {
+      "name": "ctle_c0_g7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g7g_db find vdb(dif0) at=7000000000"
+    },
+    {
+      "name": "ctle_c0_re7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re7g_v find vr(dif0) at=7000000000"
+    },
+    {
+      "name": "ctle_c0_im7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im7g_v find vi(dif0) at=7000000000"
+    },
+    {
+      "name": "ctle_c0_g8g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g8g_db find vdb(dif0) at=8000000000"
+    },
+    {
+      "name": "ctle_c0_re8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re8g_v find vr(dif0) at=8000000000"
+    },
+    {
+      "name": "ctle_c0_im8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im8g_v find vi(dif0) at=8000000000"
+    },
+    {
+      "name": "ctle_c0_g10g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g10g_db find vdb(dif0) at=1e+10"
+    },
+    {
+      "name": "ctle_c0_re10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re10g_v find vr(dif0) at=1e+10"
+    },
+    {
+      "name": "ctle_c0_im10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im10g_v find vi(dif0) at=1e+10"
+    },
+    {
+      "name": "ctle_c0_g12g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g12g_db find vdb(dif0) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c0_re12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re12g_v find vr(dif0) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c0_im12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im12g_v find vi(dif0) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c0_g15g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c0_g15g_db find vdb(dif0) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c0_re15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_re15g_v find vr(dif0) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c0_im15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c0_im15g_v find vi(dif0) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c1_g0p01g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g0p01g_db find vdb(dif1) at=10000000"
+    },
+    {
+      "name": "ctle_c1_re0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re0p01g_v find vr(dif1) at=10000000"
+    },
+    {
+      "name": "ctle_c1_im0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im0p01g_v find vi(dif1) at=10000000"
+    },
+    {
+      "name": "ctle_c1_g0p03g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g0p03g_db find vdb(dif1) at=30000000"
+    },
+    {
+      "name": "ctle_c1_re0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re0p03g_v find vr(dif1) at=30000000"
+    },
+    {
+      "name": "ctle_c1_im0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im0p03g_v find vi(dif1) at=30000000"
+    },
+    {
+      "name": "ctle_c1_g0p1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g0p1g_db find vdb(dif1) at=100000000"
+    },
+    {
+      "name": "ctle_c1_re0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re0p1g_v find vr(dif1) at=100000000"
+    },
+    {
+      "name": "ctle_c1_im0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im0p1g_v find vi(dif1) at=100000000"
+    },
+    {
+      "name": "ctle_c1_g0p2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g0p2g_db find vdb(dif1) at=200000000"
+    },
+    {
+      "name": "ctle_c1_re0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re0p2g_v find vr(dif1) at=200000000"
+    },
+    {
+      "name": "ctle_c1_im0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im0p2g_v find vi(dif1) at=200000000"
+    },
+    {
+      "name": "ctle_c1_g0p3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g0p3g_db find vdb(dif1) at=300000000"
+    },
+    {
+      "name": "ctle_c1_re0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re0p3g_v find vr(dif1) at=300000000"
+    },
+    {
+      "name": "ctle_c1_im0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im0p3g_v find vi(dif1) at=300000000"
+    },
+    {
+      "name": "ctle_c1_g0p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g0p5g_db find vdb(dif1) at=500000000"
+    },
+    {
+      "name": "ctle_c1_re0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re0p5g_v find vr(dif1) at=500000000"
+    },
+    {
+      "name": "ctle_c1_im0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im0p5g_v find vi(dif1) at=500000000"
+    },
+    {
+      "name": "ctle_c1_g0p7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g0p7g_db find vdb(dif1) at=700000000"
+    },
+    {
+      "name": "ctle_c1_re0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re0p7g_v find vr(dif1) at=700000000"
+    },
+    {
+      "name": "ctle_c1_im0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im0p7g_v find vi(dif1) at=700000000"
+    },
+    {
+      "name": "ctle_c1_g1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g1g_db find vdb(dif1) at=1000000000"
+    },
+    {
+      "name": "ctle_c1_re1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re1g_v find vr(dif1) at=1000000000"
+    },
+    {
+      "name": "ctle_c1_im1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im1g_v find vi(dif1) at=1000000000"
+    },
+    {
+      "name": "ctle_c1_g1p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g1p5g_db find vdb(dif1) at=1500000000"
+    },
+    {
+      "name": "ctle_c1_re1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re1p5g_v find vr(dif1) at=1500000000"
+    },
+    {
+      "name": "ctle_c1_im1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im1p5g_v find vi(dif1) at=1500000000"
+    },
+    {
+      "name": "ctle_c1_g2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g2g_db find vdb(dif1) at=2000000000"
+    },
+    {
+      "name": "ctle_c1_re2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re2g_v find vr(dif1) at=2000000000"
+    },
+    {
+      "name": "ctle_c1_im2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im2g_v find vi(dif1) at=2000000000"
+    },
+    {
+      "name": "ctle_c1_g2p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g2p5g_db find vdb(dif1) at=2500000000"
+    },
+    {
+      "name": "ctle_c1_re2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re2p5g_v find vr(dif1) at=2500000000"
+    },
+    {
+      "name": "ctle_c1_im2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im2p5g_v find vi(dif1) at=2500000000"
+    },
+    {
+      "name": "ctle_c1_g3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g3g_db find vdb(dif1) at=3000000000"
+    },
+    {
+      "name": "ctle_c1_re3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re3g_v find vr(dif1) at=3000000000"
+    },
+    {
+      "name": "ctle_c1_im3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im3g_v find vi(dif1) at=3000000000"
+    },
+    {
+      "name": "ctle_c1_g3p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g3p5g_db find vdb(dif1) at=3500000000"
+    },
+    {
+      "name": "ctle_c1_re3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re3p5g_v find vr(dif1) at=3500000000"
+    },
+    {
+      "name": "ctle_c1_im3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im3p5g_v find vi(dif1) at=3500000000"
+    },
+    {
+      "name": "ctle_c1_g4g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g4g_db find vdb(dif1) at=4000000000"
+    },
+    {
+      "name": "ctle_c1_re4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re4g_v find vr(dif1) at=4000000000"
+    },
+    {
+      "name": "ctle_c1_im4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im4g_v find vi(dif1) at=4000000000"
+    },
+    {
+      "name": "ctle_c1_g4p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g4p5g_db find vdb(dif1) at=4500000000"
+    },
+    {
+      "name": "ctle_c1_re4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re4p5g_v find vr(dif1) at=4500000000"
+    },
+    {
+      "name": "ctle_c1_im4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im4p5g_v find vi(dif1) at=4500000000"
+    },
+    {
+      "name": "ctle_c1_g5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g5g_db find vdb(dif1) at=5000000000"
+    },
+    {
+      "name": "ctle_c1_re5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re5g_v find vr(dif1) at=5000000000"
+    },
+    {
+      "name": "ctle_c1_im5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im5g_v find vi(dif1) at=5000000000"
+    },
+    {
+      "name": "ctle_c1_g5p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g5p5g_db find vdb(dif1) at=5500000000"
+    },
+    {
+      "name": "ctle_c1_re5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re5p5g_v find vr(dif1) at=5500000000"
+    },
+    {
+      "name": "ctle_c1_im5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im5p5g_v find vi(dif1) at=5500000000"
+    },
+    {
+      "name": "ctle_c1_g6g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g6g_db find vdb(dif1) at=6000000000"
+    },
+    {
+      "name": "ctle_c1_re6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re6g_v find vr(dif1) at=6000000000"
+    },
+    {
+      "name": "ctle_c1_im6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im6g_v find vi(dif1) at=6000000000"
+    },
+    {
+      "name": "ctle_c1_g7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g7g_db find vdb(dif1) at=7000000000"
+    },
+    {
+      "name": "ctle_c1_re7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re7g_v find vr(dif1) at=7000000000"
+    },
+    {
+      "name": "ctle_c1_im7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im7g_v find vi(dif1) at=7000000000"
+    },
+    {
+      "name": "ctle_c1_g8g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g8g_db find vdb(dif1) at=8000000000"
+    },
+    {
+      "name": "ctle_c1_re8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re8g_v find vr(dif1) at=8000000000"
+    },
+    {
+      "name": "ctle_c1_im8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im8g_v find vi(dif1) at=8000000000"
+    },
+    {
+      "name": "ctle_c1_g10g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g10g_db find vdb(dif1) at=1e+10"
+    },
+    {
+      "name": "ctle_c1_re10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re10g_v find vr(dif1) at=1e+10"
+    },
+    {
+      "name": "ctle_c1_im10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im10g_v find vi(dif1) at=1e+10"
+    },
+    {
+      "name": "ctle_c1_g12g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g12g_db find vdb(dif1) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c1_re12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re12g_v find vr(dif1) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c1_im12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im12g_v find vi(dif1) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c1_g15g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c1_g15g_db find vdb(dif1) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c1_re15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_re15g_v find vr(dif1) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c1_im15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c1_im15g_v find vi(dif1) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c2_g0p01g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g0p01g_db find vdb(dif2) at=10000000"
+    },
+    {
+      "name": "ctle_c2_re0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re0p01g_v find vr(dif2) at=10000000"
+    },
+    {
+      "name": "ctle_c2_im0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im0p01g_v find vi(dif2) at=10000000"
+    },
+    {
+      "name": "ctle_c2_g0p03g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g0p03g_db find vdb(dif2) at=30000000"
+    },
+    {
+      "name": "ctle_c2_re0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re0p03g_v find vr(dif2) at=30000000"
+    },
+    {
+      "name": "ctle_c2_im0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im0p03g_v find vi(dif2) at=30000000"
+    },
+    {
+      "name": "ctle_c2_g0p1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g0p1g_db find vdb(dif2) at=100000000"
+    },
+    {
+      "name": "ctle_c2_re0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re0p1g_v find vr(dif2) at=100000000"
+    },
+    {
+      "name": "ctle_c2_im0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im0p1g_v find vi(dif2) at=100000000"
+    },
+    {
+      "name": "ctle_c2_g0p2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g0p2g_db find vdb(dif2) at=200000000"
+    },
+    {
+      "name": "ctle_c2_re0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re0p2g_v find vr(dif2) at=200000000"
+    },
+    {
+      "name": "ctle_c2_im0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im0p2g_v find vi(dif2) at=200000000"
+    },
+    {
+      "name": "ctle_c2_g0p3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g0p3g_db find vdb(dif2) at=300000000"
+    },
+    {
+      "name": "ctle_c2_re0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re0p3g_v find vr(dif2) at=300000000"
+    },
+    {
+      "name": "ctle_c2_im0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im0p3g_v find vi(dif2) at=300000000"
+    },
+    {
+      "name": "ctle_c2_g0p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g0p5g_db find vdb(dif2) at=500000000"
+    },
+    {
+      "name": "ctle_c2_re0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re0p5g_v find vr(dif2) at=500000000"
+    },
+    {
+      "name": "ctle_c2_im0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im0p5g_v find vi(dif2) at=500000000"
+    },
+    {
+      "name": "ctle_c2_g0p7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g0p7g_db find vdb(dif2) at=700000000"
+    },
+    {
+      "name": "ctle_c2_re0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re0p7g_v find vr(dif2) at=700000000"
+    },
+    {
+      "name": "ctle_c2_im0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im0p7g_v find vi(dif2) at=700000000"
+    },
+    {
+      "name": "ctle_c2_g1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g1g_db find vdb(dif2) at=1000000000"
+    },
+    {
+      "name": "ctle_c2_re1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re1g_v find vr(dif2) at=1000000000"
+    },
+    {
+      "name": "ctle_c2_im1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im1g_v find vi(dif2) at=1000000000"
+    },
+    {
+      "name": "ctle_c2_g1p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g1p5g_db find vdb(dif2) at=1500000000"
+    },
+    {
+      "name": "ctle_c2_re1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re1p5g_v find vr(dif2) at=1500000000"
+    },
+    {
+      "name": "ctle_c2_im1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im1p5g_v find vi(dif2) at=1500000000"
+    },
+    {
+      "name": "ctle_c2_g2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g2g_db find vdb(dif2) at=2000000000"
+    },
+    {
+      "name": "ctle_c2_re2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re2g_v find vr(dif2) at=2000000000"
+    },
+    {
+      "name": "ctle_c2_im2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im2g_v find vi(dif2) at=2000000000"
+    },
+    {
+      "name": "ctle_c2_g2p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g2p5g_db find vdb(dif2) at=2500000000"
+    },
+    {
+      "name": "ctle_c2_re2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re2p5g_v find vr(dif2) at=2500000000"
+    },
+    {
+      "name": "ctle_c2_im2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im2p5g_v find vi(dif2) at=2500000000"
+    },
+    {
+      "name": "ctle_c2_g3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g3g_db find vdb(dif2) at=3000000000"
+    },
+    {
+      "name": "ctle_c2_re3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re3g_v find vr(dif2) at=3000000000"
+    },
+    {
+      "name": "ctle_c2_im3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im3g_v find vi(dif2) at=3000000000"
+    },
+    {
+      "name": "ctle_c2_g3p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g3p5g_db find vdb(dif2) at=3500000000"
+    },
+    {
+      "name": "ctle_c2_re3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re3p5g_v find vr(dif2) at=3500000000"
+    },
+    {
+      "name": "ctle_c2_im3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im3p5g_v find vi(dif2) at=3500000000"
+    },
+    {
+      "name": "ctle_c2_g4g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g4g_db find vdb(dif2) at=4000000000"
+    },
+    {
+      "name": "ctle_c2_re4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re4g_v find vr(dif2) at=4000000000"
+    },
+    {
+      "name": "ctle_c2_im4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im4g_v find vi(dif2) at=4000000000"
+    },
+    {
+      "name": "ctle_c2_g4p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g4p5g_db find vdb(dif2) at=4500000000"
+    },
+    {
+      "name": "ctle_c2_re4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re4p5g_v find vr(dif2) at=4500000000"
+    },
+    {
+      "name": "ctle_c2_im4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im4p5g_v find vi(dif2) at=4500000000"
+    },
+    {
+      "name": "ctle_c2_g5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g5g_db find vdb(dif2) at=5000000000"
+    },
+    {
+      "name": "ctle_c2_re5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re5g_v find vr(dif2) at=5000000000"
+    },
+    {
+      "name": "ctle_c2_im5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im5g_v find vi(dif2) at=5000000000"
+    },
+    {
+      "name": "ctle_c2_g5p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g5p5g_db find vdb(dif2) at=5500000000"
+    },
+    {
+      "name": "ctle_c2_re5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re5p5g_v find vr(dif2) at=5500000000"
+    },
+    {
+      "name": "ctle_c2_im5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im5p5g_v find vi(dif2) at=5500000000"
+    },
+    {
+      "name": "ctle_c2_g6g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g6g_db find vdb(dif2) at=6000000000"
+    },
+    {
+      "name": "ctle_c2_re6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re6g_v find vr(dif2) at=6000000000"
+    },
+    {
+      "name": "ctle_c2_im6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im6g_v find vi(dif2) at=6000000000"
+    },
+    {
+      "name": "ctle_c2_g7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g7g_db find vdb(dif2) at=7000000000"
+    },
+    {
+      "name": "ctle_c2_re7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re7g_v find vr(dif2) at=7000000000"
+    },
+    {
+      "name": "ctle_c2_im7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im7g_v find vi(dif2) at=7000000000"
+    },
+    {
+      "name": "ctle_c2_g8g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g8g_db find vdb(dif2) at=8000000000"
+    },
+    {
+      "name": "ctle_c2_re8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re8g_v find vr(dif2) at=8000000000"
+    },
+    {
+      "name": "ctle_c2_im8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im8g_v find vi(dif2) at=8000000000"
+    },
+    {
+      "name": "ctle_c2_g10g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g10g_db find vdb(dif2) at=1e+10"
+    },
+    {
+      "name": "ctle_c2_re10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re10g_v find vr(dif2) at=1e+10"
+    },
+    {
+      "name": "ctle_c2_im10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im10g_v find vi(dif2) at=1e+10"
+    },
+    {
+      "name": "ctle_c2_g12g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g12g_db find vdb(dif2) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c2_re12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re12g_v find vr(dif2) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c2_im12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im12g_v find vi(dif2) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c2_g15g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c2_g15g_db find vdb(dif2) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c2_re15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_re15g_v find vr(dif2) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c2_im15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c2_im15g_v find vi(dif2) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c3_g0p01g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g0p01g_db find vdb(dif3) at=10000000"
+    },
+    {
+      "name": "ctle_c3_re0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re0p01g_v find vr(dif3) at=10000000"
+    },
+    {
+      "name": "ctle_c3_im0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im0p01g_v find vi(dif3) at=10000000"
+    },
+    {
+      "name": "ctle_c3_g0p03g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g0p03g_db find vdb(dif3) at=30000000"
+    },
+    {
+      "name": "ctle_c3_re0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re0p03g_v find vr(dif3) at=30000000"
+    },
+    {
+      "name": "ctle_c3_im0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im0p03g_v find vi(dif3) at=30000000"
+    },
+    {
+      "name": "ctle_c3_g0p1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g0p1g_db find vdb(dif3) at=100000000"
+    },
+    {
+      "name": "ctle_c3_re0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re0p1g_v find vr(dif3) at=100000000"
+    },
+    {
+      "name": "ctle_c3_im0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im0p1g_v find vi(dif3) at=100000000"
+    },
+    {
+      "name": "ctle_c3_g0p2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g0p2g_db find vdb(dif3) at=200000000"
+    },
+    {
+      "name": "ctle_c3_re0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re0p2g_v find vr(dif3) at=200000000"
+    },
+    {
+      "name": "ctle_c3_im0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im0p2g_v find vi(dif3) at=200000000"
+    },
+    {
+      "name": "ctle_c3_g0p3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g0p3g_db find vdb(dif3) at=300000000"
+    },
+    {
+      "name": "ctle_c3_re0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re0p3g_v find vr(dif3) at=300000000"
+    },
+    {
+      "name": "ctle_c3_im0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im0p3g_v find vi(dif3) at=300000000"
+    },
+    {
+      "name": "ctle_c3_g0p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g0p5g_db find vdb(dif3) at=500000000"
+    },
+    {
+      "name": "ctle_c3_re0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re0p5g_v find vr(dif3) at=500000000"
+    },
+    {
+      "name": "ctle_c3_im0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im0p5g_v find vi(dif3) at=500000000"
+    },
+    {
+      "name": "ctle_c3_g0p7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g0p7g_db find vdb(dif3) at=700000000"
+    },
+    {
+      "name": "ctle_c3_re0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re0p7g_v find vr(dif3) at=700000000"
+    },
+    {
+      "name": "ctle_c3_im0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im0p7g_v find vi(dif3) at=700000000"
+    },
+    {
+      "name": "ctle_c3_g1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g1g_db find vdb(dif3) at=1000000000"
+    },
+    {
+      "name": "ctle_c3_re1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re1g_v find vr(dif3) at=1000000000"
+    },
+    {
+      "name": "ctle_c3_im1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im1g_v find vi(dif3) at=1000000000"
+    },
+    {
+      "name": "ctle_c3_g1p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g1p5g_db find vdb(dif3) at=1500000000"
+    },
+    {
+      "name": "ctle_c3_re1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re1p5g_v find vr(dif3) at=1500000000"
+    },
+    {
+      "name": "ctle_c3_im1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im1p5g_v find vi(dif3) at=1500000000"
+    },
+    {
+      "name": "ctle_c3_g2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g2g_db find vdb(dif3) at=2000000000"
+    },
+    {
+      "name": "ctle_c3_re2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re2g_v find vr(dif3) at=2000000000"
+    },
+    {
+      "name": "ctle_c3_im2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im2g_v find vi(dif3) at=2000000000"
+    },
+    {
+      "name": "ctle_c3_g2p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g2p5g_db find vdb(dif3) at=2500000000"
+    },
+    {
+      "name": "ctle_c3_re2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re2p5g_v find vr(dif3) at=2500000000"
+    },
+    {
+      "name": "ctle_c3_im2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im2p5g_v find vi(dif3) at=2500000000"
+    },
+    {
+      "name": "ctle_c3_g3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g3g_db find vdb(dif3) at=3000000000"
+    },
+    {
+      "name": "ctle_c3_re3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re3g_v find vr(dif3) at=3000000000"
+    },
+    {
+      "name": "ctle_c3_im3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im3g_v find vi(dif3) at=3000000000"
+    },
+    {
+      "name": "ctle_c3_g3p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g3p5g_db find vdb(dif3) at=3500000000"
+    },
+    {
+      "name": "ctle_c3_re3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re3p5g_v find vr(dif3) at=3500000000"
+    },
+    {
+      "name": "ctle_c3_im3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im3p5g_v find vi(dif3) at=3500000000"
+    },
+    {
+      "name": "ctle_c3_g4g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g4g_db find vdb(dif3) at=4000000000"
+    },
+    {
+      "name": "ctle_c3_re4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re4g_v find vr(dif3) at=4000000000"
+    },
+    {
+      "name": "ctle_c3_im4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im4g_v find vi(dif3) at=4000000000"
+    },
+    {
+      "name": "ctle_c3_g4p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g4p5g_db find vdb(dif3) at=4500000000"
+    },
+    {
+      "name": "ctle_c3_re4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re4p5g_v find vr(dif3) at=4500000000"
+    },
+    {
+      "name": "ctle_c3_im4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im4p5g_v find vi(dif3) at=4500000000"
+    },
+    {
+      "name": "ctle_c3_g5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g5g_db find vdb(dif3) at=5000000000"
+    },
+    {
+      "name": "ctle_c3_re5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re5g_v find vr(dif3) at=5000000000"
+    },
+    {
+      "name": "ctle_c3_im5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im5g_v find vi(dif3) at=5000000000"
+    },
+    {
+      "name": "ctle_c3_g5p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g5p5g_db find vdb(dif3) at=5500000000"
+    },
+    {
+      "name": "ctle_c3_re5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re5p5g_v find vr(dif3) at=5500000000"
+    },
+    {
+      "name": "ctle_c3_im5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im5p5g_v find vi(dif3) at=5500000000"
+    },
+    {
+      "name": "ctle_c3_g6g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g6g_db find vdb(dif3) at=6000000000"
+    },
+    {
+      "name": "ctle_c3_re6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re6g_v find vr(dif3) at=6000000000"
+    },
+    {
+      "name": "ctle_c3_im6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im6g_v find vi(dif3) at=6000000000"
+    },
+    {
+      "name": "ctle_c3_g7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g7g_db find vdb(dif3) at=7000000000"
+    },
+    {
+      "name": "ctle_c3_re7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re7g_v find vr(dif3) at=7000000000"
+    },
+    {
+      "name": "ctle_c3_im7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im7g_v find vi(dif3) at=7000000000"
+    },
+    {
+      "name": "ctle_c3_g8g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g8g_db find vdb(dif3) at=8000000000"
+    },
+    {
+      "name": "ctle_c3_re8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re8g_v find vr(dif3) at=8000000000"
+    },
+    {
+      "name": "ctle_c3_im8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im8g_v find vi(dif3) at=8000000000"
+    },
+    {
+      "name": "ctle_c3_g10g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g10g_db find vdb(dif3) at=1e+10"
+    },
+    {
+      "name": "ctle_c3_re10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re10g_v find vr(dif3) at=1e+10"
+    },
+    {
+      "name": "ctle_c3_im10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im10g_v find vi(dif3) at=1e+10"
+    },
+    {
+      "name": "ctle_c3_g12g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g12g_db find vdb(dif3) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c3_re12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re12g_v find vr(dif3) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c3_im12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im12g_v find vi(dif3) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c3_g15g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c3_g15g_db find vdb(dif3) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c3_re15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_re15g_v find vr(dif3) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c3_im15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c3_im15g_v find vi(dif3) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c4_g0p01g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g0p01g_db find vdb(dif4) at=10000000"
+    },
+    {
+      "name": "ctle_c4_re0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re0p01g_v find vr(dif4) at=10000000"
+    },
+    {
+      "name": "ctle_c4_im0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im0p01g_v find vi(dif4) at=10000000"
+    },
+    {
+      "name": "ctle_c4_g0p03g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g0p03g_db find vdb(dif4) at=30000000"
+    },
+    {
+      "name": "ctle_c4_re0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re0p03g_v find vr(dif4) at=30000000"
+    },
+    {
+      "name": "ctle_c4_im0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im0p03g_v find vi(dif4) at=30000000"
+    },
+    {
+      "name": "ctle_c4_g0p1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g0p1g_db find vdb(dif4) at=100000000"
+    },
+    {
+      "name": "ctle_c4_re0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re0p1g_v find vr(dif4) at=100000000"
+    },
+    {
+      "name": "ctle_c4_im0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im0p1g_v find vi(dif4) at=100000000"
+    },
+    {
+      "name": "ctle_c4_g0p2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g0p2g_db find vdb(dif4) at=200000000"
+    },
+    {
+      "name": "ctle_c4_re0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re0p2g_v find vr(dif4) at=200000000"
+    },
+    {
+      "name": "ctle_c4_im0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im0p2g_v find vi(dif4) at=200000000"
+    },
+    {
+      "name": "ctle_c4_g0p3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g0p3g_db find vdb(dif4) at=300000000"
+    },
+    {
+      "name": "ctle_c4_re0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re0p3g_v find vr(dif4) at=300000000"
+    },
+    {
+      "name": "ctle_c4_im0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im0p3g_v find vi(dif4) at=300000000"
+    },
+    {
+      "name": "ctle_c4_g0p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g0p5g_db find vdb(dif4) at=500000000"
+    },
+    {
+      "name": "ctle_c4_re0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re0p5g_v find vr(dif4) at=500000000"
+    },
+    {
+      "name": "ctle_c4_im0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im0p5g_v find vi(dif4) at=500000000"
+    },
+    {
+      "name": "ctle_c4_g0p7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g0p7g_db find vdb(dif4) at=700000000"
+    },
+    {
+      "name": "ctle_c4_re0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re0p7g_v find vr(dif4) at=700000000"
+    },
+    {
+      "name": "ctle_c4_im0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im0p7g_v find vi(dif4) at=700000000"
+    },
+    {
+      "name": "ctle_c4_g1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g1g_db find vdb(dif4) at=1000000000"
+    },
+    {
+      "name": "ctle_c4_re1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re1g_v find vr(dif4) at=1000000000"
+    },
+    {
+      "name": "ctle_c4_im1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im1g_v find vi(dif4) at=1000000000"
+    },
+    {
+      "name": "ctle_c4_g1p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g1p5g_db find vdb(dif4) at=1500000000"
+    },
+    {
+      "name": "ctle_c4_re1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re1p5g_v find vr(dif4) at=1500000000"
+    },
+    {
+      "name": "ctle_c4_im1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im1p5g_v find vi(dif4) at=1500000000"
+    },
+    {
+      "name": "ctle_c4_g2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g2g_db find vdb(dif4) at=2000000000"
+    },
+    {
+      "name": "ctle_c4_re2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re2g_v find vr(dif4) at=2000000000"
+    },
+    {
+      "name": "ctle_c4_im2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im2g_v find vi(dif4) at=2000000000"
+    },
+    {
+      "name": "ctle_c4_g2p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g2p5g_db find vdb(dif4) at=2500000000"
+    },
+    {
+      "name": "ctle_c4_re2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re2p5g_v find vr(dif4) at=2500000000"
+    },
+    {
+      "name": "ctle_c4_im2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im2p5g_v find vi(dif4) at=2500000000"
+    },
+    {
+      "name": "ctle_c4_g3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g3g_db find vdb(dif4) at=3000000000"
+    },
+    {
+      "name": "ctle_c4_re3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re3g_v find vr(dif4) at=3000000000"
+    },
+    {
+      "name": "ctle_c4_im3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im3g_v find vi(dif4) at=3000000000"
+    },
+    {
+      "name": "ctle_c4_g3p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g3p5g_db find vdb(dif4) at=3500000000"
+    },
+    {
+      "name": "ctle_c4_re3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re3p5g_v find vr(dif4) at=3500000000"
+    },
+    {
+      "name": "ctle_c4_im3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im3p5g_v find vi(dif4) at=3500000000"
+    },
+    {
+      "name": "ctle_c4_g4g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g4g_db find vdb(dif4) at=4000000000"
+    },
+    {
+      "name": "ctle_c4_re4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re4g_v find vr(dif4) at=4000000000"
+    },
+    {
+      "name": "ctle_c4_im4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im4g_v find vi(dif4) at=4000000000"
+    },
+    {
+      "name": "ctle_c4_g4p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g4p5g_db find vdb(dif4) at=4500000000"
+    },
+    {
+      "name": "ctle_c4_re4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re4p5g_v find vr(dif4) at=4500000000"
+    },
+    {
+      "name": "ctle_c4_im4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im4p5g_v find vi(dif4) at=4500000000"
+    },
+    {
+      "name": "ctle_c4_g5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g5g_db find vdb(dif4) at=5000000000"
+    },
+    {
+      "name": "ctle_c4_re5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re5g_v find vr(dif4) at=5000000000"
+    },
+    {
+      "name": "ctle_c4_im5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im5g_v find vi(dif4) at=5000000000"
+    },
+    {
+      "name": "ctle_c4_g5p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g5p5g_db find vdb(dif4) at=5500000000"
+    },
+    {
+      "name": "ctle_c4_re5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re5p5g_v find vr(dif4) at=5500000000"
+    },
+    {
+      "name": "ctle_c4_im5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im5p5g_v find vi(dif4) at=5500000000"
+    },
+    {
+      "name": "ctle_c4_g6g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g6g_db find vdb(dif4) at=6000000000"
+    },
+    {
+      "name": "ctle_c4_re6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re6g_v find vr(dif4) at=6000000000"
+    },
+    {
+      "name": "ctle_c4_im6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im6g_v find vi(dif4) at=6000000000"
+    },
+    {
+      "name": "ctle_c4_g7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g7g_db find vdb(dif4) at=7000000000"
+    },
+    {
+      "name": "ctle_c4_re7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re7g_v find vr(dif4) at=7000000000"
+    },
+    {
+      "name": "ctle_c4_im7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im7g_v find vi(dif4) at=7000000000"
+    },
+    {
+      "name": "ctle_c4_g8g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g8g_db find vdb(dif4) at=8000000000"
+    },
+    {
+      "name": "ctle_c4_re8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re8g_v find vr(dif4) at=8000000000"
+    },
+    {
+      "name": "ctle_c4_im8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im8g_v find vi(dif4) at=8000000000"
+    },
+    {
+      "name": "ctle_c4_g10g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g10g_db find vdb(dif4) at=1e+10"
+    },
+    {
+      "name": "ctle_c4_re10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re10g_v find vr(dif4) at=1e+10"
+    },
+    {
+      "name": "ctle_c4_im10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im10g_v find vi(dif4) at=1e+10"
+    },
+    {
+      "name": "ctle_c4_g12g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g12g_db find vdb(dif4) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c4_re12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re12g_v find vr(dif4) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c4_im12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im12g_v find vi(dif4) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c4_g15g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c4_g15g_db find vdb(dif4) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c4_re15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_re15g_v find vr(dif4) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c4_im15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c4_im15g_v find vi(dif4) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c5_g0p01g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g0p01g_db find vdb(dif5) at=10000000"
+    },
+    {
+      "name": "ctle_c5_re0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re0p01g_v find vr(dif5) at=10000000"
+    },
+    {
+      "name": "ctle_c5_im0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im0p01g_v find vi(dif5) at=10000000"
+    },
+    {
+      "name": "ctle_c5_g0p03g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g0p03g_db find vdb(dif5) at=30000000"
+    },
+    {
+      "name": "ctle_c5_re0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re0p03g_v find vr(dif5) at=30000000"
+    },
+    {
+      "name": "ctle_c5_im0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im0p03g_v find vi(dif5) at=30000000"
+    },
+    {
+      "name": "ctle_c5_g0p1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g0p1g_db find vdb(dif5) at=100000000"
+    },
+    {
+      "name": "ctle_c5_re0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re0p1g_v find vr(dif5) at=100000000"
+    },
+    {
+      "name": "ctle_c5_im0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im0p1g_v find vi(dif5) at=100000000"
+    },
+    {
+      "name": "ctle_c5_g0p2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g0p2g_db find vdb(dif5) at=200000000"
+    },
+    {
+      "name": "ctle_c5_re0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re0p2g_v find vr(dif5) at=200000000"
+    },
+    {
+      "name": "ctle_c5_im0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im0p2g_v find vi(dif5) at=200000000"
+    },
+    {
+      "name": "ctle_c5_g0p3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g0p3g_db find vdb(dif5) at=300000000"
+    },
+    {
+      "name": "ctle_c5_re0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re0p3g_v find vr(dif5) at=300000000"
+    },
+    {
+      "name": "ctle_c5_im0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im0p3g_v find vi(dif5) at=300000000"
+    },
+    {
+      "name": "ctle_c5_g0p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g0p5g_db find vdb(dif5) at=500000000"
+    },
+    {
+      "name": "ctle_c5_re0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re0p5g_v find vr(dif5) at=500000000"
+    },
+    {
+      "name": "ctle_c5_im0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im0p5g_v find vi(dif5) at=500000000"
+    },
+    {
+      "name": "ctle_c5_g0p7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g0p7g_db find vdb(dif5) at=700000000"
+    },
+    {
+      "name": "ctle_c5_re0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re0p7g_v find vr(dif5) at=700000000"
+    },
+    {
+      "name": "ctle_c5_im0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im0p7g_v find vi(dif5) at=700000000"
+    },
+    {
+      "name": "ctle_c5_g1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g1g_db find vdb(dif5) at=1000000000"
+    },
+    {
+      "name": "ctle_c5_re1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re1g_v find vr(dif5) at=1000000000"
+    },
+    {
+      "name": "ctle_c5_im1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im1g_v find vi(dif5) at=1000000000"
+    },
+    {
+      "name": "ctle_c5_g1p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g1p5g_db find vdb(dif5) at=1500000000"
+    },
+    {
+      "name": "ctle_c5_re1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re1p5g_v find vr(dif5) at=1500000000"
+    },
+    {
+      "name": "ctle_c5_im1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im1p5g_v find vi(dif5) at=1500000000"
+    },
+    {
+      "name": "ctle_c5_g2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g2g_db find vdb(dif5) at=2000000000"
+    },
+    {
+      "name": "ctle_c5_re2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re2g_v find vr(dif5) at=2000000000"
+    },
+    {
+      "name": "ctle_c5_im2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im2g_v find vi(dif5) at=2000000000"
+    },
+    {
+      "name": "ctle_c5_g2p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g2p5g_db find vdb(dif5) at=2500000000"
+    },
+    {
+      "name": "ctle_c5_re2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re2p5g_v find vr(dif5) at=2500000000"
+    },
+    {
+      "name": "ctle_c5_im2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im2p5g_v find vi(dif5) at=2500000000"
+    },
+    {
+      "name": "ctle_c5_g3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g3g_db find vdb(dif5) at=3000000000"
+    },
+    {
+      "name": "ctle_c5_re3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re3g_v find vr(dif5) at=3000000000"
+    },
+    {
+      "name": "ctle_c5_im3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im3g_v find vi(dif5) at=3000000000"
+    },
+    {
+      "name": "ctle_c5_g3p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g3p5g_db find vdb(dif5) at=3500000000"
+    },
+    {
+      "name": "ctle_c5_re3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re3p5g_v find vr(dif5) at=3500000000"
+    },
+    {
+      "name": "ctle_c5_im3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im3p5g_v find vi(dif5) at=3500000000"
+    },
+    {
+      "name": "ctle_c5_g4g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g4g_db find vdb(dif5) at=4000000000"
+    },
+    {
+      "name": "ctle_c5_re4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re4g_v find vr(dif5) at=4000000000"
+    },
+    {
+      "name": "ctle_c5_im4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im4g_v find vi(dif5) at=4000000000"
+    },
+    {
+      "name": "ctle_c5_g4p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g4p5g_db find vdb(dif5) at=4500000000"
+    },
+    {
+      "name": "ctle_c5_re4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re4p5g_v find vr(dif5) at=4500000000"
+    },
+    {
+      "name": "ctle_c5_im4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im4p5g_v find vi(dif5) at=4500000000"
+    },
+    {
+      "name": "ctle_c5_g5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g5g_db find vdb(dif5) at=5000000000"
+    },
+    {
+      "name": "ctle_c5_re5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re5g_v find vr(dif5) at=5000000000"
+    },
+    {
+      "name": "ctle_c5_im5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im5g_v find vi(dif5) at=5000000000"
+    },
+    {
+      "name": "ctle_c5_g5p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g5p5g_db find vdb(dif5) at=5500000000"
+    },
+    {
+      "name": "ctle_c5_re5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re5p5g_v find vr(dif5) at=5500000000"
+    },
+    {
+      "name": "ctle_c5_im5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im5p5g_v find vi(dif5) at=5500000000"
+    },
+    {
+      "name": "ctle_c5_g6g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g6g_db find vdb(dif5) at=6000000000"
+    },
+    {
+      "name": "ctle_c5_re6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re6g_v find vr(dif5) at=6000000000"
+    },
+    {
+      "name": "ctle_c5_im6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im6g_v find vi(dif5) at=6000000000"
+    },
+    {
+      "name": "ctle_c5_g7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g7g_db find vdb(dif5) at=7000000000"
+    },
+    {
+      "name": "ctle_c5_re7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re7g_v find vr(dif5) at=7000000000"
+    },
+    {
+      "name": "ctle_c5_im7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im7g_v find vi(dif5) at=7000000000"
+    },
+    {
+      "name": "ctle_c5_g8g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g8g_db find vdb(dif5) at=8000000000"
+    },
+    {
+      "name": "ctle_c5_re8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re8g_v find vr(dif5) at=8000000000"
+    },
+    {
+      "name": "ctle_c5_im8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im8g_v find vi(dif5) at=8000000000"
+    },
+    {
+      "name": "ctle_c5_g10g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g10g_db find vdb(dif5) at=1e+10"
+    },
+    {
+      "name": "ctle_c5_re10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re10g_v find vr(dif5) at=1e+10"
+    },
+    {
+      "name": "ctle_c5_im10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im10g_v find vi(dif5) at=1e+10"
+    },
+    {
+      "name": "ctle_c5_g12g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g12g_db find vdb(dif5) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c5_re12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re12g_v find vr(dif5) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c5_im12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im12g_v find vi(dif5) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c5_g15g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c5_g15g_db find vdb(dif5) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c5_re15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_re15g_v find vr(dif5) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c5_im15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c5_im15g_v find vi(dif5) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c6_g0p01g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g0p01g_db find vdb(dif6) at=10000000"
+    },
+    {
+      "name": "ctle_c6_re0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re0p01g_v find vr(dif6) at=10000000"
+    },
+    {
+      "name": "ctle_c6_im0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im0p01g_v find vi(dif6) at=10000000"
+    },
+    {
+      "name": "ctle_c6_g0p03g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g0p03g_db find vdb(dif6) at=30000000"
+    },
+    {
+      "name": "ctle_c6_re0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re0p03g_v find vr(dif6) at=30000000"
+    },
+    {
+      "name": "ctle_c6_im0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im0p03g_v find vi(dif6) at=30000000"
+    },
+    {
+      "name": "ctle_c6_g0p1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g0p1g_db find vdb(dif6) at=100000000"
+    },
+    {
+      "name": "ctle_c6_re0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re0p1g_v find vr(dif6) at=100000000"
+    },
+    {
+      "name": "ctle_c6_im0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im0p1g_v find vi(dif6) at=100000000"
+    },
+    {
+      "name": "ctle_c6_g0p2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g0p2g_db find vdb(dif6) at=200000000"
+    },
+    {
+      "name": "ctle_c6_re0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re0p2g_v find vr(dif6) at=200000000"
+    },
+    {
+      "name": "ctle_c6_im0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im0p2g_v find vi(dif6) at=200000000"
+    },
+    {
+      "name": "ctle_c6_g0p3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g0p3g_db find vdb(dif6) at=300000000"
+    },
+    {
+      "name": "ctle_c6_re0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re0p3g_v find vr(dif6) at=300000000"
+    },
+    {
+      "name": "ctle_c6_im0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im0p3g_v find vi(dif6) at=300000000"
+    },
+    {
+      "name": "ctle_c6_g0p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g0p5g_db find vdb(dif6) at=500000000"
+    },
+    {
+      "name": "ctle_c6_re0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re0p5g_v find vr(dif6) at=500000000"
+    },
+    {
+      "name": "ctle_c6_im0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im0p5g_v find vi(dif6) at=500000000"
+    },
+    {
+      "name": "ctle_c6_g0p7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g0p7g_db find vdb(dif6) at=700000000"
+    },
+    {
+      "name": "ctle_c6_re0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re0p7g_v find vr(dif6) at=700000000"
+    },
+    {
+      "name": "ctle_c6_im0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im0p7g_v find vi(dif6) at=700000000"
+    },
+    {
+      "name": "ctle_c6_g1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g1g_db find vdb(dif6) at=1000000000"
+    },
+    {
+      "name": "ctle_c6_re1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re1g_v find vr(dif6) at=1000000000"
+    },
+    {
+      "name": "ctle_c6_im1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im1g_v find vi(dif6) at=1000000000"
+    },
+    {
+      "name": "ctle_c6_g1p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g1p5g_db find vdb(dif6) at=1500000000"
+    },
+    {
+      "name": "ctle_c6_re1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re1p5g_v find vr(dif6) at=1500000000"
+    },
+    {
+      "name": "ctle_c6_im1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im1p5g_v find vi(dif6) at=1500000000"
+    },
+    {
+      "name": "ctle_c6_g2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g2g_db find vdb(dif6) at=2000000000"
+    },
+    {
+      "name": "ctle_c6_re2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re2g_v find vr(dif6) at=2000000000"
+    },
+    {
+      "name": "ctle_c6_im2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im2g_v find vi(dif6) at=2000000000"
+    },
+    {
+      "name": "ctle_c6_g2p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g2p5g_db find vdb(dif6) at=2500000000"
+    },
+    {
+      "name": "ctle_c6_re2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re2p5g_v find vr(dif6) at=2500000000"
+    },
+    {
+      "name": "ctle_c6_im2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im2p5g_v find vi(dif6) at=2500000000"
+    },
+    {
+      "name": "ctle_c6_g3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g3g_db find vdb(dif6) at=3000000000"
+    },
+    {
+      "name": "ctle_c6_re3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re3g_v find vr(dif6) at=3000000000"
+    },
+    {
+      "name": "ctle_c6_im3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im3g_v find vi(dif6) at=3000000000"
+    },
+    {
+      "name": "ctle_c6_g3p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g3p5g_db find vdb(dif6) at=3500000000"
+    },
+    {
+      "name": "ctle_c6_re3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re3p5g_v find vr(dif6) at=3500000000"
+    },
+    {
+      "name": "ctle_c6_im3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im3p5g_v find vi(dif6) at=3500000000"
+    },
+    {
+      "name": "ctle_c6_g4g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g4g_db find vdb(dif6) at=4000000000"
+    },
+    {
+      "name": "ctle_c6_re4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re4g_v find vr(dif6) at=4000000000"
+    },
+    {
+      "name": "ctle_c6_im4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im4g_v find vi(dif6) at=4000000000"
+    },
+    {
+      "name": "ctle_c6_g4p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g4p5g_db find vdb(dif6) at=4500000000"
+    },
+    {
+      "name": "ctle_c6_re4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re4p5g_v find vr(dif6) at=4500000000"
+    },
+    {
+      "name": "ctle_c6_im4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im4p5g_v find vi(dif6) at=4500000000"
+    },
+    {
+      "name": "ctle_c6_g5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g5g_db find vdb(dif6) at=5000000000"
+    },
+    {
+      "name": "ctle_c6_re5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re5g_v find vr(dif6) at=5000000000"
+    },
+    {
+      "name": "ctle_c6_im5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im5g_v find vi(dif6) at=5000000000"
+    },
+    {
+      "name": "ctle_c6_g5p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g5p5g_db find vdb(dif6) at=5500000000"
+    },
+    {
+      "name": "ctle_c6_re5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re5p5g_v find vr(dif6) at=5500000000"
+    },
+    {
+      "name": "ctle_c6_im5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im5p5g_v find vi(dif6) at=5500000000"
+    },
+    {
+      "name": "ctle_c6_g6g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g6g_db find vdb(dif6) at=6000000000"
+    },
+    {
+      "name": "ctle_c6_re6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re6g_v find vr(dif6) at=6000000000"
+    },
+    {
+      "name": "ctle_c6_im6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im6g_v find vi(dif6) at=6000000000"
+    },
+    {
+      "name": "ctle_c6_g7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g7g_db find vdb(dif6) at=7000000000"
+    },
+    {
+      "name": "ctle_c6_re7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re7g_v find vr(dif6) at=7000000000"
+    },
+    {
+      "name": "ctle_c6_im7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im7g_v find vi(dif6) at=7000000000"
+    },
+    {
+      "name": "ctle_c6_g8g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g8g_db find vdb(dif6) at=8000000000"
+    },
+    {
+      "name": "ctle_c6_re8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re8g_v find vr(dif6) at=8000000000"
+    },
+    {
+      "name": "ctle_c6_im8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im8g_v find vi(dif6) at=8000000000"
+    },
+    {
+      "name": "ctle_c6_g10g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g10g_db find vdb(dif6) at=1e+10"
+    },
+    {
+      "name": "ctle_c6_re10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re10g_v find vr(dif6) at=1e+10"
+    },
+    {
+      "name": "ctle_c6_im10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im10g_v find vi(dif6) at=1e+10"
+    },
+    {
+      "name": "ctle_c6_g12g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g12g_db find vdb(dif6) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c6_re12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re12g_v find vr(dif6) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c6_im12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im12g_v find vi(dif6) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c6_g15g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c6_g15g_db find vdb(dif6) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c6_re15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_re15g_v find vr(dif6) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c6_im15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c6_im15g_v find vi(dif6) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c7_g0p01g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g0p01g_db find vdb(dif7) at=10000000"
+    },
+    {
+      "name": "ctle_c7_re0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re0p01g_v find vr(dif7) at=10000000"
+    },
+    {
+      "name": "ctle_c7_im0p01g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im0p01g_v find vi(dif7) at=10000000"
+    },
+    {
+      "name": "ctle_c7_g0p03g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g0p03g_db find vdb(dif7) at=30000000"
+    },
+    {
+      "name": "ctle_c7_re0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re0p03g_v find vr(dif7) at=30000000"
+    },
+    {
+      "name": "ctle_c7_im0p03g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im0p03g_v find vi(dif7) at=30000000"
+    },
+    {
+      "name": "ctle_c7_g0p1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g0p1g_db find vdb(dif7) at=100000000"
+    },
+    {
+      "name": "ctle_c7_re0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re0p1g_v find vr(dif7) at=100000000"
+    },
+    {
+      "name": "ctle_c7_im0p1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im0p1g_v find vi(dif7) at=100000000"
+    },
+    {
+      "name": "ctle_c7_g0p2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g0p2g_db find vdb(dif7) at=200000000"
+    },
+    {
+      "name": "ctle_c7_re0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re0p2g_v find vr(dif7) at=200000000"
+    },
+    {
+      "name": "ctle_c7_im0p2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im0p2g_v find vi(dif7) at=200000000"
+    },
+    {
+      "name": "ctle_c7_g0p3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g0p3g_db find vdb(dif7) at=300000000"
+    },
+    {
+      "name": "ctle_c7_re0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re0p3g_v find vr(dif7) at=300000000"
+    },
+    {
+      "name": "ctle_c7_im0p3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im0p3g_v find vi(dif7) at=300000000"
+    },
+    {
+      "name": "ctle_c7_g0p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g0p5g_db find vdb(dif7) at=500000000"
+    },
+    {
+      "name": "ctle_c7_re0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re0p5g_v find vr(dif7) at=500000000"
+    },
+    {
+      "name": "ctle_c7_im0p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im0p5g_v find vi(dif7) at=500000000"
+    },
+    {
+      "name": "ctle_c7_g0p7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g0p7g_db find vdb(dif7) at=700000000"
+    },
+    {
+      "name": "ctle_c7_re0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re0p7g_v find vr(dif7) at=700000000"
+    },
+    {
+      "name": "ctle_c7_im0p7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im0p7g_v find vi(dif7) at=700000000"
+    },
+    {
+      "name": "ctle_c7_g1g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g1g_db find vdb(dif7) at=1000000000"
+    },
+    {
+      "name": "ctle_c7_re1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re1g_v find vr(dif7) at=1000000000"
+    },
+    {
+      "name": "ctle_c7_im1g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im1g_v find vi(dif7) at=1000000000"
+    },
+    {
+      "name": "ctle_c7_g1p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g1p5g_db find vdb(dif7) at=1500000000"
+    },
+    {
+      "name": "ctle_c7_re1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re1p5g_v find vr(dif7) at=1500000000"
+    },
+    {
+      "name": "ctle_c7_im1p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im1p5g_v find vi(dif7) at=1500000000"
+    },
+    {
+      "name": "ctle_c7_g2g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g2g_db find vdb(dif7) at=2000000000"
+    },
+    {
+      "name": "ctle_c7_re2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re2g_v find vr(dif7) at=2000000000"
+    },
+    {
+      "name": "ctle_c7_im2g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im2g_v find vi(dif7) at=2000000000"
+    },
+    {
+      "name": "ctle_c7_g2p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g2p5g_db find vdb(dif7) at=2500000000"
+    },
+    {
+      "name": "ctle_c7_re2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re2p5g_v find vr(dif7) at=2500000000"
+    },
+    {
+      "name": "ctle_c7_im2p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im2p5g_v find vi(dif7) at=2500000000"
+    },
+    {
+      "name": "ctle_c7_g3g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g3g_db find vdb(dif7) at=3000000000"
+    },
+    {
+      "name": "ctle_c7_re3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re3g_v find vr(dif7) at=3000000000"
+    },
+    {
+      "name": "ctle_c7_im3g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im3g_v find vi(dif7) at=3000000000"
+    },
+    {
+      "name": "ctle_c7_g3p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g3p5g_db find vdb(dif7) at=3500000000"
+    },
+    {
+      "name": "ctle_c7_re3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re3p5g_v find vr(dif7) at=3500000000"
+    },
+    {
+      "name": "ctle_c7_im3p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im3p5g_v find vi(dif7) at=3500000000"
+    },
+    {
+      "name": "ctle_c7_g4g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g4g_db find vdb(dif7) at=4000000000"
+    },
+    {
+      "name": "ctle_c7_re4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re4g_v find vr(dif7) at=4000000000"
+    },
+    {
+      "name": "ctle_c7_im4g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im4g_v find vi(dif7) at=4000000000"
+    },
+    {
+      "name": "ctle_c7_g4p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g4p5g_db find vdb(dif7) at=4500000000"
+    },
+    {
+      "name": "ctle_c7_re4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re4p5g_v find vr(dif7) at=4500000000"
+    },
+    {
+      "name": "ctle_c7_im4p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im4p5g_v find vi(dif7) at=4500000000"
+    },
+    {
+      "name": "ctle_c7_g5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g5g_db find vdb(dif7) at=5000000000"
+    },
+    {
+      "name": "ctle_c7_re5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re5g_v find vr(dif7) at=5000000000"
+    },
+    {
+      "name": "ctle_c7_im5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im5g_v find vi(dif7) at=5000000000"
+    },
+    {
+      "name": "ctle_c7_g5p5g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g5p5g_db find vdb(dif7) at=5500000000"
+    },
+    {
+      "name": "ctle_c7_re5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re5p5g_v find vr(dif7) at=5500000000"
+    },
+    {
+      "name": "ctle_c7_im5p5g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im5p5g_v find vi(dif7) at=5500000000"
+    },
+    {
+      "name": "ctle_c7_g6g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g6g_db find vdb(dif7) at=6000000000"
+    },
+    {
+      "name": "ctle_c7_re6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re6g_v find vr(dif7) at=6000000000"
+    },
+    {
+      "name": "ctle_c7_im6g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im6g_v find vi(dif7) at=6000000000"
+    },
+    {
+      "name": "ctle_c7_g7g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g7g_db find vdb(dif7) at=7000000000"
+    },
+    {
+      "name": "ctle_c7_re7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re7g_v find vr(dif7) at=7000000000"
+    },
+    {
+      "name": "ctle_c7_im7g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im7g_v find vi(dif7) at=7000000000"
+    },
+    {
+      "name": "ctle_c7_g8g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g8g_db find vdb(dif7) at=8000000000"
+    },
+    {
+      "name": "ctle_c7_re8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re8g_v find vr(dif7) at=8000000000"
+    },
+    {
+      "name": "ctle_c7_im8g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im8g_v find vi(dif7) at=8000000000"
+    },
+    {
+      "name": "ctle_c7_g10g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g10g_db find vdb(dif7) at=1e+10"
+    },
+    {
+      "name": "ctle_c7_re10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re10g_v find vr(dif7) at=1e+10"
+    },
+    {
+      "name": "ctle_c7_im10g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im10g_v find vi(dif7) at=1e+10"
+    },
+    {
+      "name": "ctle_c7_g12g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g12g_db find vdb(dif7) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c7_re12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re12g_v find vr(dif7) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c7_im12g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im12g_v find vi(dif7) at=1.2e+10"
+    },
+    {
+      "name": "ctle_c7_g15g_db",
+      "unit": "dB",
+      "spice": ".meas ac ctle_c7_g15g_db find vdb(dif7) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c7_re15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_re15g_v find vr(dif7) at=1.5e+10"
+    },
+    {
+      "name": "ctle_c7_im15g_v",
+      "unit": "V",
+      "spice": ".meas ac ctle_c7_im15g_v find vi(dif7) at=1.5e+10"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "timeout_s": 120,
+    "keep_artifacts": false
+  }
+}

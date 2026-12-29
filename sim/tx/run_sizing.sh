@@ -22,8 +22,7 @@
 # and mux2to1_cml.spice at the pre-correction commit (copied into the record beside
 # the requests). The 42 one-unit requests go to the batch fleet as one --batch-set
 # (always batch, at most MAX_IN_FLIGHT in flight), so the pair is read on one
-# engine build; the baseline units are expected to fail R3 and the corrected to
-# pass. The aggregate envelope is batch-set.json; every member report is copied to
+# engine build; the measured peaks determine each status. The aggregate envelope is batch-set.json; every member report is copied to
 # <set>/<case>.report.json beside its request, and exit-codes.txt carries one line
 # per member. Record id suffixed -mux-r3-fix.
 #
@@ -49,6 +48,7 @@ SET="${1:-hbt}"
 CAPACITY_WAIT=900
 MAX_IN_FLIGHT=4
 KLT_ARGS=()
+REQUEST_DIR="${HERE}"
 case "${SET}" in
   hbt) REQS=("${SIZING[@]}"); SUFFIX=""; RECORD=make_record.py ;;
   mos) REQS=(tx_mos_mux2to1_cml tx_mos_tx_lvl_cml2cmos tx_mos_ffe_en); SUFFIX="-mos"; RECORD=make_record_mos.py ;;
@@ -57,6 +57,8 @@ case "${SET}" in
     REQS=(tx_mosvc_mux2to1_cml_{base,tmax2p,rt,tmax0p5,tmax0p1})
     SUFFIX="-mux-vc-bound"
     RECORD=make_record_vcbound.py
+    REQUEST_DIR="${HERE}/vcbound"
+    python3 -I "${HERE}/${RECORD}" --check-inputs || exit 3
     CAPACITY_WAIT=600
     KLT_ARGS=(--backend batch)
     ;;
@@ -104,13 +106,10 @@ if [[ "${SET}" == r3fix ]]; then
 else
   : > "${OUT}/exit-codes.txt"
   for tag in "${REQS[@]}"; do
-    ( cd "${HERE}" && "${KLT[@]}" sim --format json ${KLT_ARGS[@]+"${KLT_ARGS[@]}"} --wait-for-capacity "${CAPACITY_WAIT}" \
-        --report-out "${OUT}/${tag}.report.json" "${tag}.request.json" \
-        >/dev/null 2>"${OUT}/${tag}.stderr.txt" )
+    run_sim_request "${REQUEST_DIR}" "${OUT}" "${tag}" \
+      "${KLT[@]}" sim --format json ${KLT_ARGS[@]+"${KLT_ARGS[@]}"} --wait-for-capacity "${CAPACITY_WAIT}"
     e=$?
-    # the client's diagnostic log names the checkout root; records carry it as <repo>
     sed -i "s#${REPO_DIR}#<repo>#g" "${OUT}/${tag}.stderr.txt"
-    echo "${tag} exit=${e}" | tee -a "${OUT}/exit-codes.txt"
     # exit 3 = a declared limit failed: the report is still complete evidence
     [[ ${e} -eq 0 || ${e} -eq 3 ]] || r=1
   done

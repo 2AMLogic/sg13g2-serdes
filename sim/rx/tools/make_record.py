@@ -110,6 +110,7 @@ if ac:
           "Code = c2c1c0. First-look comparison with R10: 0-10 dB peaking at 5 GHz in >= 8 steps (code 0 <= 1 dB, code 7 >= 10 dB, monotonic in between); the `check` column applies that.", "",
           "| corner | " + " | ".join(f"c{k}" for k in range(8)) + " | gain@0.1G c0 / c7 | gain@5G c7 | check |",
           "|---|" + "---|" * 11]
+    r10_met = 0
     for c in ac["corners"]:
         pk = [peak(c, k) for k in range(8)]
         row = [f(x) for x in pk]
@@ -122,13 +123,9 @@ if ac:
                 why.append("c7 < 10 dB")
             if any(b < a for a, b in zip(pk, pk[1:])):
                 why.append("not monotonic")
+            r10_met += not why
         L.append(f"| {c['corner_id']} | " + " | ".join(row) + f" | {f(val(c,'ctle_c0_g0p1g_db'))} / {f(val(c,'ctle_c7_g0p1g_db'))} | {f(val(c,'ctle_c7_g5g_db'))} | {'no data' if not ok else ('ok' if not why else '; '.join(why))} |")
-    bad = []
-    for c in ac["corners"]:
-        pk = [peak(c, k) for k in range(8)]
-        if any(x is None for x in pk) or pk[0] > 1.0 or pk[7] < 10.0 or any(b < a for a, b in zip(pk, pk[1:])):
-            bad.append(c["corner_id"])
-    L += ["", f"- Corners meeting the first-look R10 check (c0 <= 1 dB, c7 >= 10 dB, monotonic): {len(ac['corners']) - len(bad)} of {len(ac['corners'])}."]
+    L += ["", f"- Corners meeting the first-look R10 check (c0 <= 1 dB, c7 >= 10 dB, monotonic): {r10_met} of {len(ac['corners'])}."]
 op = reports["ctle_op"]
 viol = []
 if op:
@@ -370,7 +367,7 @@ L += ["", "## Not simulated",
       *([] if reports.get("ctle_tran") else [
           "- CTLE large-signal/transient node stress: not simulated -- `ctle_op` is a zero-input DC "
           "operating point, so the `ctle.*` R3 rows above are quiescent-only. Tracked in #256."]),
-      "- PDK resistors `rsil`/`rppd` (`r3_cmc` OSDI): not simulated; every resistor in design/rx is an ideal `res` for that reason, so resistor corners (`res_*`) are not exercised.",
+      "- PDK resistors `rsil`/`rppd` (`r3_cmc` OSDI): not simulated in the sizing benches; every resistor in design/rx is an ideal `res`, so resistor corners (`res_*`) are not exercised here. The RX termination has its own `rppd` resistor-corner bench and record family (`run_rppd_corners.sh`, issue #240); the CTLE-internal and latch resistors stay ideal in both.",
       "- The pad bench reports |Zdiff| at two frequencies. SDD11 (R9) and the core-to-pad seam remain open.",
       "- Sampler offset and noise (Monte Carlo, DR-002), CDR, link behaviour, clock duty/quadrature error (R20 +-1 %, +-2 deg) and mismatch: not simulated.",
       "- Full PVT-full grid (135 points): not run; only the 27-point HBT-family grid (MOS corners absent), `hbt_*` sections ganged with `cap_*` and `dio_*`. The spec's 7-point PVT-edge set is a subset of it.",

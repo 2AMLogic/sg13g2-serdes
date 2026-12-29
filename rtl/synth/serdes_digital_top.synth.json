@@ -5,46 +5,46 @@
   "hdl_toplevel": "serdes_digital_top",
   "parameters": {},
   "defines": {},
-  "run_id": "run-f69a4f97916d4c029b158f6f3460641f",
+  "run_id": "run-7a792a6b3edb4cabb8e610763f0ef9b3",
   "status": "ok",
-  "instance_count": 4856,
-  "area_um2": 73532.2644,
-  "sequential_area_um2": 36839.5776,
+  "instance_count": 4934,
+  "area_um2": 74622.1518,
+  "sequential_area_um2": 37329.4656,
   "instance_counts_by_type": {
     "sg13g2_a21o_1": 51,
-    "sg13g2_a21oi_1": 615,
-    "sg13g2_a221oi_1": 16,
-    "sg13g2_a22oi_1": 142,
-    "sg13g2_and2_1": 143,
-    "sg13g2_and3_1": 22,
-    "sg13g2_and4_1": 10,
-    "sg13g2_buf_1": 191,
-    "sg13g2_dfrbpq_1": 752,
-    "sg13g2_inv_1": 149,
-    "sg13g2_mux2_1": 6,
-    "sg13g2_nand2_1": 369,
-    "sg13g2_nand2b_1": 168,
-    "sg13g2_nand3_1": 108,
-    "sg13g2_nand3b_1": 20,
-    "sg13g2_nand4_1": 51,
-    "sg13g2_nor2_1": 228,
-    "sg13g2_nor2b_1": 72,
-    "sg13g2_nor3_1": 73,
-    "sg13g2_nor4_1": 41,
-    "sg13g2_o21ai_1": 444,
-    "sg13g2_or2_1": 39,
-    "sg13g2_or3_1": 6,
-    "sg13g2_or4_1": 9,
-    "sg13g2_tiehi": 763,
-    "sg13g2_tielo": 29,
+    "sg13g2_a21oi_1": 641,
+    "sg13g2_a221oi_1": 6,
+    "sg13g2_a22oi_1": 157,
+    "sg13g2_and2_1": 135,
+    "sg13g2_and3_1": 21,
+    "sg13g2_and4_1": 17,
+    "sg13g2_buf_1": 199,
+    "sg13g2_dfrbpq_1": 762,
+    "sg13g2_inv_1": 148,
+    "sg13g2_mux2_1": 5,
+    "sg13g2_nand2_1": 365,
+    "sg13g2_nand2b_1": 161,
+    "sg13g2_nand3_1": 101,
+    "sg13g2_nand3b_1": 22,
+    "sg13g2_nand4_1": 70,
+    "sg13g2_nor2_1": 226,
+    "sg13g2_nor2b_1": 62,
+    "sg13g2_nor3_1": 67,
+    "sg13g2_nor4_1": 36,
+    "sg13g2_o21ai_1": 425,
+    "sg13g2_or2_1": 36,
+    "sg13g2_or3_1": 9,
+    "sg13g2_or4_1": 11,
+    "sg13g2_tiehi": 773,
+    "sg13g2_tielo": 81,
     "sg13g2_xnor2_1": 211,
-    "sg13g2_xor2_1": 128
+    "sg13g2_xor2_1": 136
   },
   "macros": [],
   "macro_instance_counts_by_type": {},
   "macro_instance_count": 0,
   "cells_without_area": [],
-  "leakage_power_nw": 821.9686757999999,
+  "leakage_power_nw": 831.5098302,
   "leakage_by_type_nw": {
     "sg13g2_a21o_1": 0.158296,
     "sg13g2_a21oi_1": 0.11447700000000001,
@@ -78,7 +78,7 @@
   "timing": {
     "source": "abc_stime",
     "wire_load": null,
-    "critical_path_ps": 1252.14,
+    "critical_path_ps": 1125.28,
     "delay_target_ps": 1600,
     "regions": [
       {
@@ -87,7 +87,7 @@
       },
       {
         "module": "serdes_ctrl",
-        "critical_path_ps": 1252.14
+        "critical_path_ps": 1089.59
       },
       {
         "module": "serdes_eye_mon",
@@ -107,7 +107,7 @@
       },
       {
         "module": "serdes_prbs_chk",
-        "critical_path_ps": 1112.17
+        "critical_path_ps": 1090.27
       },
       {
         "module": "serdes_prbs_gen",
@@ -166,23 +166,23 @@
     "reason": null,
     "modules": [],
     "script_path": {
-      "path": "rtl/synth/.klt/synthesize/run-f69a4f97916d4c029b158f6f3460641f/serdes_digital_top_memory_evidence.ys",
+      "path": "rtl/synth/.klt/synthesize/run-7a792a6b3edb4cabb8e610763f0ef9b3/serdes_digital_top_memory_evidence.ys",
       "scope": "repo"
     }
   },
   "blackbox_modules": [],
   "netlist_path": {
-    "path": "rtl/synth/.klt/synthesize/run-f69a4f97916d4c029b158f6f3460641f/serdes_digital_top_synth.v",
+    "path": "rtl/synth/.klt/synthesize/run-7a792a6b3edb4cabb8e610763f0ef9b3/serdes_digital_top_synth.v",
     "scope": "repo"
   },
-  "netlist_sha256": "62ea221534023037424ab74947303be40cc687e4dde40464533795cae78a752d",
-  "netlist_sha256_banner_normalised": "863a799b3e4707ff7b773bd76c63f5dc32042da3d0efafb94a36f53331fbf4e0",
+  "netlist_sha256": "42e1dc83d33902ab31e8ed9ee434dfa3583df5a02cfb1f72573de0ca8ae52bcd",
+  "netlist_sha256_banner_normalised": "fd1f6963624ac41c7e34149de0694ce3db73615854dadf0c412501ba3d74cbd7",
   "script_path": {
-    "path": "rtl/synth/.klt/synthesize/run-f69a4f97916d4c029b158f6f3460641f/synth_serdes_digital_top.ys",
+    "path": "rtl/synth/.klt/synthesize/run-7a792a6b3edb4cabb8e610763f0ef9b3/synth_serdes_digital_top.ys",
     "scope": "repo"
   },
   "run_script_path": {
-    "path": "rtl/synth/.klt/synthesize/run-f69a4f97916d4c029b158f6f3460641f/synth_serdes_digital_top.run.ys",
+    "path": "rtl/synth/.klt/synthesize/run-7a792a6b3edb4cabb8e610763f0ef9b3/synth_serdes_digital_top.run.ys",
     "scope": "repo"
   },
   "provenance": {
@@ -206,7 +206,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:fcd891d268601bf7ce5b2a08fe647133b321340a4ef8d1a9cbeb369355fd9e9d",
+      "content_hash": "sha256:95d6128eadc9c541c66724e7819462ecdda7957782992f287269974d4520e27f",
       "role": "source"
     },
     "parameters": {},

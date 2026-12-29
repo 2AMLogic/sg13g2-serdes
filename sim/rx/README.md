@@ -1,8 +1,8 @@
 # sim/rx
 
 Sizing benches for the RX path in `design/rx/` (issue #22). **Sizing evidence,
-not spec results**: `spec/target-spec.md` is PROPOSED, resistors are ideal, the
-pad shunts use extracted RX metal capacitance, the CTLE load is a placeholder,
+not spec results**: `spec/target-spec.md` is PROPOSED, the five HBT sizing benches use ideal resistors. Their pad bench uses the extracted RX metal capacitance. The dedicated R9 resistor benches
+use PDK `rppd` termination legs and schematic 50 fF pad shunts. In both sets the CTLE load is a placeholder,
 and the clock source is ideal.
 The MOS level converter has its own set and record (issue #241, below).
 
@@ -13,15 +13,34 @@ The MOS level converter has its own set and record (issue #241, below).
 | `ctle_tran.sp` | 16 copies of `ctle` (8 codes x 2 input levels): transient max Vc, Vce and reverse Vbe per HBT over a driven run (both polarities of a settled long run, each followed by 5 GHz alternation) |
 | `latch_regen.sp` | clock buffer + latch at 5 GHz with a code-7 CTLE common-mode reference: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
+| `pad_ac_rppd.sp` | Schematic 50 fF pad shunts with the two ideal 50 Ω termination legs replaced by PDK `rppd` instances (`r3_cmc` OSDI, w=2 µm as p.11 recommends), over the RES library corners ganged with the same-index HBT/CAP/DIO sections (issue #240, R9 gate G1) |
+| `pad_ac_rppd_p11win.sp` | same circuit with both 2 µm channel-envelope edges crossed with −40, 27 and 125 °C at nominal supply ([derivation](../../spec/sources/rppd-tolerance-window.md)) |
+| `pad_ac_rppd_mm.sp`, `pad_ac_rppd_stat.sp` | Differential-current Monte Carlo benches for local mismatch at both p.11 edges and global sheet variation on the nominal deck at 125 °C |
+| `pad_ac_rppd_control.sp` | One strip open on the negative leg at hot nominal. Both campaigns use its differential grade and expect a result above 110 Ω. |
 | `r9_sdd11.sp` | the same network from a 100 ohm differential port: SDD11 to 5 GHz (R9 target, the request's one limit) and 7.5 GHz, plus \|Zdiff\| at 1 MHz, 0.1 and 5 GHz; the four ideal resistors scaled together by a `corners.params` row |
+| `latch_offset.sp` | the latch with its five resistors as `rsil` devices under the HBT and RES `_mismatch` sections, the clock buffer and common mode of `latch_regen.sp` at nominal devices; per Monte Carlo draw two `klt sim` threshold searches find the differential input that flips the decision from prior state 0 and from prior state 1 (issue #457). `latch_offset_ka.sp` adds a +5 mV ideal source in series with the input (known-answer control) |
 | `lvl_cml2cmos.sp` | the `latch_regen` deck with one `lvl_cml2cmos` on `qp`/`qn`: output levels, delays, edges, pulse widths and the converter's own supply current (PSP103 via `osdi_preload`) |
 | `*.request.json` | `klt sim` requests: the five HBT benches on HBT corners (ganged with CAP and DIO sections) x 1.08/1.2/1.32 V x -40/27/125 C; `lvl_cml2cmos` on 5 MOS corners (ganged with HBT/CAP/RES; the pairings in `sim/tools/mos_corners.py`, shared with the TX MOS benches) x the same supplies and temperatures; `r9_sdd11` on the HBT set x three resistor rows (0.9, 1.0, 1.1), 81 corners |
-| `run_sizing.sh` | submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/` |
+| `tools/make_record_offset.py` | renders the latch offset record: `record.md` and `offset-summary.json`, the sampler offset input `sim/bench/link_bench.py` reads |
+| `run_sizing.sh` | `offset` submits the latch offset population and its controls into `records/<id>-latch-offset/` (issue #457); submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/` |
 | `tools/gen_requests.py` | generates the `.sp` bodies and requests; the node-stress `.meas` cards follow the exported netlists |
 | `tools/make_record.py` / `tools/make_record_mos.py` / `tools/make_record_r9.py` | render `record.md` from the reports: HBT set / MOS set / R9 return loss grid |
+| `run_rppd_corners.sh` | submits the RES grid (27), p.11 edges (6), deterministic control (1) and the two Monte Carlo requests (200 local-mismatch units and 100 global-process units) on the batch fleet and writes `records/<id>-rppd-corners/` (issue #240) |
+| `tools/make_record_rppd.py` | renders `record.md` for the rppd-corner record family |
 
 Requests and bodies are generated: edit `tools/gen_requests.py`, rerun it,
-commit the output.
+commit the output. From the repository root, run `source scripts/env.sh`.
+Use `sim/rx/run_sizing.sh mos` for the converter or `sim/rx/run_rppd_corners.sh`
+for the resistor suite. To verify their size without submitting to the fleet,
+run `sim/rx/tools/check_debug_units.sh`.
+
+The resistor runner submits the requests from the new record directory. Each
+request points back to its deck in `sim/rx/`. The renderer checks the entire
+request, including the selected PDK sections, against the production request
+and klt's job receipt. It checks the job ID, deck, CTLE and every requested
+corner before reporting results. A completed sweep can have limit misses
+(klt exit 3). The record lists each missed draw and impedance. To rerun,
+start a new record directory. The renderer creates `record.md` exclusively.
 
 Every HBT now carries three stress cards per bench: `*_vc_max` (collector to
 ground, <= 1.32 V), `*_vce_max` (collector to emitter through a B source,
@@ -39,11 +58,85 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
+**R9 at 100 MHz.** On the revised CTLE (SHA-256 `9fea193a…`), the December 29
+local replay put all 27 library cases and all six p.11 cases inside 90–110 Ω.
+The hot, low-sheet edge gave **90.041 Ω** at 125 °C and 1.2 V. With mismatch,
+**9 of 100 low-sheet draws fell below 90 Ω**, down to 89.082 Ω. All 100
+high-sheet draws and all 100 nominal global-sheet draws were inside the
+window. The negative control gave 130.428 Ω differential and both single-leg
+moment checks passed. The five fleet jobs and their loaded model digest
+remain outstanding. [Local replay and individual misses](records/20261229-080832-1e332fba-rppd-local/record.md)
+
+The [December 7 record](records/20261207-070856-adfe6f6-rppd-corners/record.md)
+used CTLE `38acd492…`. It had 27/27 RES library corners and 5/6 p.11
+cases inside 90–110 Ω. Its hot, low-sheet simulation gave **89.975 Ω**.
+The two consistent width conventions gave 90.06–90.15 Ω to first order (#345).
+Contacts contribute 31.18 Ω of the 90.08 Ω first-order pair at that edge.
+Each +1% in RCRPPD adds 0.312 Ω. Each +1% in the magnitude of TC3NRPPD
+subtracts 0.032 Ω at 125 °C. A ±10% RCRPPD change would move the pair by
+±3.12 Ω. Page 11 gives only targets for both terms, so the edge uncertainty
+and the governing production temperature are unbounded by these data.
+The length sensitivity is ≈1.2 Ω per 10 nm. The independent-strip MATRPPD
+estimate is 0.53 Ω at one sigma. MOS process variation remains unswept.
+[Source and derivation](../../spec/sources/rppd-tolerance-window.md)
+
+The December 7 statistical runs had no deterministic negative control.
+Both used typical process sections at 125 °C and 1.2 V, without BCS/WCS.
+The 100 global-sheet samples spanned 92.88–103.26 Ω at hot nominal. The
+old mismatch table used the positive pad alone and its differential statistics
+were withdrawn. The December 29 single-case checks preceded the local replay.
+The batch submissions stopped during staging on a worker without the
+submission profile.
+[December 29 control and submission record](records/20261229-030918-3f89b4b5-rppd-mc-check/record.md)
+
+*History, superseded.* The [December 4 R9 rerun](records/20261204-041527-b8be5f4-rppd-corners/record.md)
+reported a `pass` with 90.53 Ω at 125 °C. It folded the width limit into the body term
+only; its figures are superseded by the December 7 record above and its Erratum
+(2026-12-07) says so.
+
+**Erratum (2026-12-04) for the November 23 and December 3 rppd records.** Their
+run statuses count completed cases. The sheet/width calculation holds
+strip length fixed, and p.11 gives no length-delta limits. The PDK's
+`res_typ_stat` section varies global sheet resistance (3.3 % sigma).
+`res_typ_mismatch` enables local mismatch (MATRPPD 15 nm). Those runs
+used deterministic sections. [PR #247](https://github.com/2AMLogic/sg13g2-serdes/pull/247).
+
+The [R9 temperature sweep](records/20261203-201908-a2a1bd9-rppd-corners/record.md)
+(superseded for the channel-edge figures by the December 7 record above)
+crosses both channel edges with −40, 27 and 125 °C. At 100 MHz it reported
+90.53 Ω at the hot, low-sheet edge and 108.54 Ω at the cold, high-sheet edge;
+both used the body-only width fold and are not the current edge values. The 27 library cases
+and the two 27 °C edges reproduce the earlier currents at both frequencies.
+The local ngspice 47 run used workspace storage for anonymous temporary files.
+
+The [R9 termination rerun](records/20261203-195028-6589ae1-rppd-corners/record.md)
+reproduces the 27 library corners and two channel-envelope points with hashes
+for the SPICE libraries and compiled models.
+
 The R9 pad record compares the 50 fF shunts with the routed RX capacitances
 at both frequencies over all 27 corners. [R9 comparison](records/20261211-053744-d08c0c7-r9-extracted-pad/record.md).
+On the revised CTLE the same two benches are in `records/20261227-021607-0f02c15-ctle` (|Zdiff| at 5 GHz
+93.906-94.742 ohm over 27 corners, 81 of 81 SDD11 cases inside -10 dB to 5 GHz); the
+[before/after table](../bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners/r9-comparison.md)
+against those two records is written by `tools/compare_r9.py` (issue #485).
 
-`records/20261123-102613-14d2158` is the newest HBT-set record and the one the
-behavioural link benches should fit to: it re-runs the four benches of
+`records/20261227-021607-0f02c15-ctle` is the newest record and the one the
+behavioural link benches fit to (its `ctle_ac` is the newest by name, and `linkcore.ctle_fits`
+refuses a record measured on another CTLE). It is the CTLE of PR #486 (issue #475: 300 ohm `Rt1a`,
+8 um `XCca`, include sha256 `9fea193a9c02`), run with the local backend at `0f02c15`: `ctle_ac`,
+`ctle_op`, `ctle_tran`, `latch_regen`, `pad_ac`, `r9_sdd11` and the dense AC report, 27 corners each.
+All 27 `latch_regen` corners completed: 9 are `not_reached` at the 0.25 V level, no stress reading is
+over a DR-003 limit and the highest collector is 1.31369 V (hbt_bcs/1.320V/125C); `ctle_tran` peaks at
+1.26630 V Vc and 1.25025 V Vce (hbt_wcs/1.320V/-40C, 800 mVppd, code 7). The 27-corner link-bench
+grading against it is [`bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners`](../bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners/record.md)
+(issue #485): R8 363.2 mVppd worst (NOT MET), R12 below the mask at one corner, R15 eye +0.137 UI worst.
+`records/20261227-003105-0cc209d-vce`, `records/20261227-010155-eaaf9d6-vce` and
+`records/20261227-021119-d6822ac-r9` are the partial records of that review, kept as found: the first two
+on the 26 um coupling MIM (members refused for fleet capacity are missing), the last the reviewed head
+of PR #486 where the pad impedance fell to 53.984 ohm and 0 of 81 SDD11 cases met -10 dB.
+
+`records/20261123-102613-14d2158` is the last record on the pre-#475 CTLE (220 ohm `Rt1a`, 10 um
+`XCca`), kept because earlier records cite it by hash. It re-runs the four benches of
 `records/20261114-050716-eb34d10` (identical latch verdicts: 0 `error`
 corners, 12 `not_reached`, the nine 1.32 V collector findings unchanged) and
 adds the CTLE transient node-stress bench of issue #256 — see "CTLE transient
@@ -70,7 +163,54 @@ and so no reflection coefficient. The SDD11 bench is a new deck with the same ne
 found: every corner errored because the pinned klt 0.9.0 client met a 0.10.0 fleet runner
 (`batch_runner_version_mismatch`). The run record was submitted from klt 0.10.0.
 
+The [first latch input-offset record](records/20261226-091720-8745444-latch-offset/record.md)
+is retained as submitted. Its erratum withdraws the fit because the two write histories gave an
+order-dependent midpoint. The corrected population on the revised CTLE is
+[`records/20261227-074741-9cc6ccd-latch-offset`](records/20261227-074741-9cc6ccd-latch-offset/record.md)
+(issue #485): 32 valid dies at each of the four PVT points, both trip points, all five controls holding
+(reversed-order threshold change 0 mV over 6 + 8 seed-matched pairs), pooled sigma 5.27-6.51 mV, qualified
+for R8; its erratum records how the fleet run was composed. R8 fitted to it reads 363.2 mVppd worst against
+the 50 mVppd target (`bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners/record.md`).
+
 `records/20261123-025944-cd608e7-mos` is the MOS-set record (`run_sizing.sh mos`, issue #241), the first that simulates `lvl_cml2cmos`. The HBT records above say the converter is "not simulated"; that statement is superseded for that cell only.
+
+## Latch input offset (issue #457)
+
+The bench estimates the input-referred decision offset of `latch_cml` under mismatch. `run_sizing.sh offset` archives the submitted requests, decks and latch in the record's `inputs/` directory.
+`latch_offset.sp` keeps the `latch_regen.sp` clock buffer and common mode
+(a quiescent code-7 CTLE with ideal resistors) and gives the latch physical `rsil` resistors; the HBT `_mismatch`
+section is global, so the two environment cells sit behind `npn13G2_nom` (`mm_ok=0`) and only the latch's six HBTs
+and five resistors draw. In each Monte Carlo unit, two `klt sim` threshold searches bisect the differential input
+in a ±60 mV bracket to 0.2 mV. Each probe starts a fresh transient on the same devices from
+zero differential drive. The prior-state write ramps to ±0.3 V at 20 ps and tapers to zero
+from 250 to 270 ps while the test voltage turns on. Both directions use the sign of q at
+495 ps, at the end of hold. HBT self-heating is enabled.
+
+For a schema 5 fit, the renderer checks each archived search's transient analysis and decision
+predicate against the corresponding checked-in production measurement. A retimed run preserves
+its submitted stop times in the diagnostic record and supplies no fit to R8.
+
+Four PVT points: the typical corner and the three worst regeneration corners of
+`records/20261114-050716-eb34d10` (`hbt_wcs/1.200V/-40C`, `hbt_bcs/1.080V/27C`, `hbt_wcs/1.080V/-40C`), 32 draws
+each (seed 20261226, scope `point`). The controls check for a constant trip point at plain sections, a −5 mV
+shift for each paired draw with a +5 mV series source, and independent currents in four `npn13G2` at one bias.
+Before either search, the population uses `Vd = 0` and the known-answer control uses `Vd = −5 mV` to
+cancel its series source. Both sample the latch fingerprint on that initial transient and check that
+the differential voltage at the latch follows the same prior-state waveform to within 1 µV.
+The first search varies `Vd`. The second varies `Vd2`, whose initial 1 V value lies outside
+the bracket. Entering the bracket selects the opposite write and the second test voltage.
+The reversed-order control repeats the nominal draws and the first two mismatch draws at every
+PVT point with the positive write first. At the same PVT, sample index and seeds, the first-write
+q signs must be opposite and each threshold (rising and falling) must reproduce within 0.2 mV.
+Both thresholds enter the pooled sigma. A shortened population produces a diagnostic record
+listing the missing coverage. R8 qualification requires all 32 draws at each of the four PVT points.
+The PDK's only HBT variation is a per-instance area factor `agauss(1, 0.1, 1)`.
+The renderer writes each record once. For the first run, the appended `withdrawal` in
+`offset-summary.json` supersedes the original qualification and R8 input. R8 reports the
+reason and uses the UNFITTED 5 mV offset sigma until a qualified replacement arrives.
+With a qualified record, `link_bench.py r8` draws the offset of a simulated corner from N(pooled mean, pooled sigma) of both trip points, gives
+every other R8 corner the simulated corner with the largest sigma, and refuses a record whose `latch_cml.spice` hash
+is not the committed latch. Sampler noise stays an assumption.
 
 ## Regeneration at low supply: swing, not speed
 
@@ -224,8 +364,13 @@ swing does not, and its worst Vc is 1.067 V. Worst Vce
 earlier record (`records/20261123-050201-5214c04`) drove one polarity only and is superseded
 by an Erratum in that record. The 5 mV collector margin is a sizing finding for #22, not a spec relaxation.
 
+On the revised CTLE of PR #486 the same bench is `records/20261227-021607-0f02c15-ctle/ctle_tran`
+(27 of 27 corners): again no DR-003 violation, with a wider margin — worst Vc 1.26630 V and worst Vce
+1.25025 V (`ctle_hi_c7_xdh7_q1`, hbt_wcs/1.320V/-40C) and worst reverse Vbe -0.394 V
+(`ctle_hi_c0_xdh0_spb2`, hbt_bcs/1.080V/125C). The 1.315 V figure above describes the pre-#475 circuit.
+
 ## Constraints that shaped the benches
 
 - `.meas` cards only (see above). Operating-point values use a two-point dummy dc sweep (`Vdmy`), differences go through `B` sources (ngspice caps `par()` at 99 calls per deck, klayout-tools#4218).
 - **No swing-relative threshold.** A `.meas` card cannot reference an earlier `.meas` result: `.meas tran vpk max v(q)` followed by `.meas tran t when v(q)='0.5*vpk'` fails with `Undefined parameter [vpk]` and aborts the whole deck (verified on ngspice 47), and `measurements[].expr` is refused by the fleet runner (klayout-tools#4217). Regeneration levels are therefore fixed absolute volts, with a floor level low enough that every corner crosses it.
-- The PDK resistors (`rsil`, `rppd`) are `r3_cmc` OSDI models and simulate with `osdi_preload` (klayout-tools#3818 is fixed, see `sim/README.md`). The `design/rx` sizing benches still instantiate ideal resistors, so `res_*` corners do not affect them. The [RX layout sizing rule](../../layout/analog/rx/resistor-sizing.md) assigns drawn geometries from the schematic values. Device-stress simulations with those PDK models and resistor variation are separate work.
+- The PDK resistors (`rsil`, `rppd`) are `r3_cmc` OSDI models and simulate with `osdi_preload` (klayout-tools#3818 is fixed, see `sim/README.md`). The `design/rx` sizing benches still instantiate ideal resistors, so `res_*` corners do not affect them. The [RX layout sizing rule](../../layout/analog/rx/resistor-sizing.md) assigns drawn geometries from the schematic values. The dedicated `rppd` bench exercises RES corners on the two termination legs (#240).

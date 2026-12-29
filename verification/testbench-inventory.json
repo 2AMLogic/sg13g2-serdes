@@ -135,6 +135,19 @@
       }
     },
     {
+      "path": "sim/bench/f4_ctle_ac_dense.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-ctle-ac-dense",
+          "--request",
+          "sim/bench/f4_ctle_ac_dense.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
       "path": "sim/rx/ctle_op.request.json",
       "cold_start": {
         "argv": [
@@ -155,6 +168,84 @@
           "rx-latch-regen",
           "--request",
           "sim/rx/latch_regen.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/rx/latch_offset.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset",
+          "--request",
+          "sim/rx/latch_offset.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/rx/latch_offset_nom.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-nom",
+          "--request",
+          "sim/rx/latch_offset_nom.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/rx/latch_offset_nom_rev.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-nom",
+          "--request",
+          "sim/rx/latch_offset_nom_rev.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/rx/latch_offset_rev.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-rev",
+          "--request",
+          "sim/rx/latch_offset_rev.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/rx/latch_offset_ka.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-ka",
+          "--request",
+          "sim/rx/latch_offset_ka.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/rx/hbt_mismatch_indep.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-hbt-mismatch-indep",
+          "--request",
+          "sim/rx/hbt_mismatch_indep.request.json"
         ],
         "timeout_s": 300,
         "local_only": true
@@ -246,6 +337,45 @@
           "tx-return-loss",
           "--request",
           "sim/bench/r6_tx_return_loss_off.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/bench/f4_ffe_pulse_typ.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "tx-ffe-pulse",
+          "--request",
+          "sim/bench/f4_ffe_pulse_typ.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/bench/f4_ffe_pulse_bcs.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "tx-ffe-pulse",
+          "--request",
+          "sim/bench/f4_ffe_pulse_bcs.request.json"
+        ],
+        "timeout_s": 300,
+        "local_only": true
+      }
+    },
+    {
+      "path": "sim/bench/f4_ffe_pulse_wcs.request.json",
+      "cold_start": {
+        "argv": [
+          "scripts/run-bench.sh",
+          "tx-ffe-pulse",
+          "--request",
+          "sim/bench/f4_ffe_pulse_wcs.request.json"
         ],
         "timeout_s": 300,
         "local_only": true

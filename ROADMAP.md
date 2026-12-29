@@ -24,13 +24,13 @@ into one top-level block ([README](README.md)).
 
 Position on the T1 checklist (`manifests/design-evidence-tiers.md`, tracker #5),
 read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
-(klt 0.10.9, kept current by CI): **13 of 22 items met**.
+(klt 0.10.9, kept current by CI): **14 of 22 items met**.
 
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
 | 1 Design sources | met | met | `manifests/evidence/item1.json` |
-| 2 Layout | met | met | `layout/analog/top/records/2026-12-11-t120604-6820176/`, `layout/digital/records/2026-12-24-t060842-d30eb10/` |
-| 3 DRC clean | unmet | met | The [routed analog DRC report](layout/analog/top/records/2026-12-11-t120604-6820176/drc.json) records 13 markers. The digital report is clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
+| 2 Layout | met | met | `layout/analog/top/records/2026-12-27-t193109-5689840b/`, `layout/digital/records/2026-12-25-t233012-b990901/` |
+| 3 DRC clean | met | met | The [routed analog DRC report](layout/analog/top/records/2026-12-27-t193109-5689840b/drc.json) and the digital report are clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
 | 4 LVS clean | met | met | `manifests/evidence/item4.json` (digital), `manifests/evidence/item4.analog.json` (analog, #128) |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
@@ -38,15 +38,15 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins `verification/testbench-inventory.json` |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
-| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-24-t062028-3cfd6e5/`; analog: `layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/` (#29) |
+| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-25-t234323-05e1e11/`; analog: `layout/analog/top/erc-records/2026-12-27-t193303-5689840/` (#29) |
 
 Qualifications the table does not show:
 
-- **Analog DRC follows the routed top.** The analog cells are routed (#127
-  closed 2026-12-11); the routed top has eight TopMetal1 width, four Metal2
-  spacing and one Metal3 spacing marker, and gains eight more under the 0.10.0
-  deck ([layout/README.md](layout/README.md#drc-t1-item-3-26)). No open issue
-  owns clearing them.
+- **Analog DRC is clean within the curated deck's scope.** The routed top of
+  `2026-12-27-t193109-5689840b` has 0 markers and no waiver under the 0.10.0
+  deck (#456). The deck does not model the `LU.*`/`Pad.*` rules or check
+  `NW.b1` and four pSD rules, and the foundry DRC deck was not run on the top
+  ([layout/README.md](layout/README.md#drc-t1-item-3-26)).
 - **Analog LVS `met` rests on the foundry runset.** The strict comparison
   pairs 259/259 devices, 177/177 nets and 37/37 pins
   (`manifests/evidence/item4.analog.json`) and is graded `met` at klt 0.10.9
@@ -54,15 +54,15 @@ Qualifications the table does not show:
   and the report's `power_connectivity` is `unchecked`: that half of item 4
   was not asked on this engine.
 - **Analog item 11 is the structural half on one layout.** The ERC supply
-  record (`layout/analog/top/erc-records/2026-12-22-t060436-d0f4e3b/`) grades
+  record (`layout/analog/top/erc-records/2026-12-27-t193303-5689840/`) grades
   the GDS the analog LVS request names, with `vdd` and `vss` resolved through
   the child cells' supply labels as well as the top's ports. It declares no
   `nets[].roles`, so a severed unlabelled rail is not measured, and no
   IR-drop or EM analysis exists (not yet a T1 item).
-- **Post-route timing is open at one corner.** The 2026-12-24 record meets
+- **Post-route timing is open at one corner.** The 2026-12-25 record meets
   setup in five of six corners at the 1.6 ns word clock and misses at slow
-  1.08 V, 125 C by 0.696 ns (445 endpoints); hold is met in all six
-  ([record](layout/digital/records/2026-12-24-t060842-d30eb10/record.md)).
+  1.08 V, 125 C by 0.652 ns (399 endpoints); hold is met in all six
+  ([record](layout/digital/records/2026-12-25-t233012-b990901/record.md)).
 - **R3 (no collector above 1.32 V) is not held everywhere.** The operator kept
   R3 as written and ruled the over-limit nodes are redesign work (#249). The TX
   and RX fixes landed (#265, #266); the TX mux at 0.300 Vpp drive (#338) and
@@ -107,9 +107,20 @@ checked instead of trusted.
 ## Next
 
 - **Make the mux switch at the 0.4 Vpp bound** at slow, 1.08 V, -40 C (#336).
-  The operator kept the bound (DR-015). Run the two archived 45-corner sweeps
-  and compare the 6 µm candidate with the 8 µm control before deciding
-  whether to adopt it.
+  The operator kept the bound (DR-015). The two archived 45-corner sweeps
+  ran: the 6 µm second-inverter NMOS passes the ±33 mV cycle screen at every
+  corner with no collector, reverse-Vbe or Vce limit exceeded, for up to
+  1.43 mW more loaded-bench power; the 8 µm control fails two
+  `ss_wcs` 1.08 V corners
+  ([record](sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)).
+  The 6 µm cell is adopted (`5689840b`): generator, schematic, both exported
+  netlists and the committed decks; the deck the bench now emits for the
+  production cell is byte-identical to that record's `w6.sp`. The TX layout
+  record `layout/analog/tx/records/2026-12-27-t192607-5689840b/` reads both
+  devices back at 6 µm with DRC clean; the routed top, its LVS match and the
+  analog ERC are regenerated on it. Next: bring DR-015's "not switched" note
+  to ratification (operator step); extracted parasitics, mismatch Monte Carlo
+  and the loaded-pad R4 check stay open.
 - **Implement the B1 stages** once PR #346 lands: the CML divider chain and
   serializer/deserializer stages S1 to S3, the TX word-data converter, and the
   RX rework to convert at the word boundary
@@ -126,8 +137,9 @@ checked instead of trusted.
 - **Behavioural-model fit validation** (DR-002, validation-plan G4). The latch
   records are fit inputs only; no model is validated on held-out corners
   ([evidence map](verification/evidence-map.md)).
-- **Sampler offset and noise statistics.** The link benches print these as
-  unfitted assumptions ([sim/README.md](sim/README.md)).
+- **Sampler offset and noise statistics.** The first latch-offset population used unequal
+  thermal histories for its two writes. R8 awaits the corrected fleet population and
+  reversed-order controls (#457). Sampler noise remains an unfitted assumption.
 - **Clock provider and R20 random jitter** (validation-plan G6,
   [`spec/clock-requirement.md`](spec/clock-requirement.md)). No sibling is a
   complete provider today.
@@ -146,7 +158,7 @@ checked instead of trusted.
 | Operator | Post or authorize the correction to **0.400 Vpp per loaded 5 GHz clock input** on VCO #319, PLL #312 and LC PLL #206. Link the replies on #315. The EE review still requests changes on the nominal-resistor R3 violation, minimum loaded-pin slew, and how increasing mux swing reduces R3 headroom. | PR #315 ([operator handoff](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7497956734), [EE review](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7513036793)), then #320 |
 | Operator | Manual acceptance check on a provisioned host | #180 |
 | Fleet worker with `batch-runner-submit` | Run the corrected R4 sweep on the existing, blocked PR | #286, PR #288 |
-| Fleet worker with `batch-runner-submit` | Run the mux control and candidate across 45 corners each | #336 |
+| Operator | Remove the "not switched" note from DR-015 by ratified PR: the 6 µm mux cell is adopted with its layout evidence on `main` (commit `5689840b` and the record that follows it), and the 45-corner comparison supports it | #336 |
 | 45-corner fleet verification | Adopt or drop the HBT RX converter candidate | #374, PR #372, #251 |
 | Next item-9 re-attestation | Migrate the six-deck TX corner workaround | #263 |
 | PR #247 | `rppd` bench corrections | #301, #302, #345 |
@@ -169,14 +181,11 @@ build; a snapshot of a moving tracker decays in hours. The live queues are
    DR-015 design failures to be fixed, or can the rows be ratified as targets
    now so that T1 items 5 to 8 can be filed?
 2. The validation plan's G3 stop condition is "negative slack after one
-   restructure round → B3", and the slow 1.08 V corner still misses by 0.696 ns
+   restructure round → B3", and the slow 1.08 V corner still misses by 0.652 ns
    after the closure round. Does that trigger the 312.5 MHz fallback, or is the
    corner to be closed (or re-scoped) under the B1 ruling on #253?
 3. Under B1 the RX converter moves to the 625 MHz word boundary. Is the 5 Gb/s
    converter work (#251, PR #372, #374) still wanted, or superseded?
-4. Who owns clearing the 21 DRC markers on the routed analog top under the
-   pinned 0.10.0 deck (item 3 analog)? The archived 0.9.0 report counts 13
-   on the same layout. [Deck comparison](layout/README.md#drc-t1-item-3-26)
-5. When should we file the drafted four-phase and jitter requirements with
+4. When should we file the drafted four-phase and jitter requirements with
    `sg13g2-lc-pll` for validation-plan G6? Swing and load are already tracked
    in VCO #319, PLL #312 and LC PLL #206. [Draft clock request](spec/clock-requirement.md#requirement-to-file-on-the-closest-sibling-sg13g2-lc-pll) · [Sibling issues in DR-015](spec/decisions/DR-015-mux-clock-swing.md)

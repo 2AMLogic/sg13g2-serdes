@@ -133,3 +133,20 @@ residual R3 exposure this record left to #249 was at lower clock drives, where
 `tx_mosvc_*` requests were not regenerated for this erratum. Nothing was
 re-simulated and no number in this record changes. The original text above is
 unchanged.
+
+## Erratum (2026-12-27, issue #336, PR #491, commit 5689840b)
+
+The `sim/tx/tx_mos_mux2to1_cml.sp` sha256 `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
+
+    -XMN2a sqa mida vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2a sqa mida vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+    -XMN2b sqb midb vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2b sqb midb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+
+Cited -> committed (`5689840b`):
+
+- `sim/tx/tx_mos_mux2to1_cml.sp`: `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` -> `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de`
+
+This record bounds the numerical uncertainty of the 8 µm cell's collector peak on the deck at the cited hash. For replay, [vcbound/](../../vcbound/) now holds that exact deck and the five requests listed under Pins and inputs. Each file retains its recorded SHA-256. The bound was not repeated on the 6 µm deck `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de`; the 6 µm cell's collector peaks are the single runs of `records/20261227-162959-0ad7e272-mux-w6-pvt/`.
+
+Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.

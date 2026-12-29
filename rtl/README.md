@@ -10,7 +10,7 @@ as the draft. **Nothing here is a measurement**, and nothing here is a PLL or VC
 | File | Function |
 |---|---|
 | `serdes_prbs_gen.v` | PRBS-7 / PRBS-31 generator, 16 bits per clock |
-| `serdes_prbs_chk.v` | self-synchronising PRBS-7 / PRBS-31 checker, lock, error and bit counters |
+| `serdes_prbs_chk.v` | self-synchronising PRBS-7 / PRBS-31 checker, lock, error and bit counters, sticky lost-lock flag |
 | `serdes_cdr_pd.v` | word-level Alexander (bang-bang) phase-detector reduction |
 | `serdes_cdr_filter.v` | CDR digital loop filter: second-order (proportional + fractional integral, DR-011) |
 | `serdes_loopback.v` | TX source mux, registered TX word, parallel-loopback mux |
@@ -48,7 +48,10 @@ votes, loop-filter fixed-point arithmetic. Beyond the reference:
 
 - PRBS-7 period 127 and balance; lock from arbitrary seed and bit alignment; each injected
   line error counted exactly once; stuck-at-0 never locks; loss of lock and re-lock;
-  counter saturation. `serdes_ref.PrbsChk` is a register-level model of the pipelined checker
+  counter saturation; the sticky lost-lock flag (issue #462): set on the clock lock falls,
+  held through an idle gap and the relock, cleared by `clear` only, while the hunt before
+  the first lock and isolated errors below the loss threshold leave it clear.
+  `serdes_ref.PrbsChk` is a register-level model of the pipelined checker
   (`clock(word)` per edge), compared after every clock.
 - Loop filter (the DR-011 second-order loop, #134): bit-exact over 20 000 random votes with
   held and invalid words, saturation at +-FMAX and recovery, hold, clear and clear-flush of the
@@ -72,7 +75,19 @@ votes, loop-filter fixed-point arithmetic. Beyond the reference:
   reaches the monitor in its closing cycle only; the monitor reads `chk_locked` there
   too (issue #451). The sweep moves the inverted word one clock per row: every counted
   word that loses lock flags the point, the word after the dwell does not.
-- SPI: reset values, round trips, field masking, write-1 pulses, snapshot, aborted frames.
+- SPI: reset values, round trips, field masking, write-1 pulses, snapshot, aborted frames;
+  STATUS[5] reads back the checker's lost-lock flag with or without `chk_locked` and ignores
+  writes.
+- Lost-lock flag over SPI (`test_top`, issue #462). A checker that drops lock hunts and
+  relocks by itself, and STATUS[0] shows only the live level, so a host could read a locked
+  checker and a small ERR count after a dropout, with the hunting words in neither ERR nor
+  BIT. `dropout_between_reads_leaves_lost_flag_set` puts two inverted words on the serial
+  path between two SPI reads (PRBS-7 and PRBS-31): the status pin is low for 4 clocks, and
+  the second read, after a snapshot, is locked with STATUS[5] set and ERR 32. `chk_clear`
+  clears it. Against the RTL before the fix the same bench fails (STATUS 0x1 for 0x21).
+  `clean_window_leaves_lost_flag_clear` runs the host's clean window (clear, lock, dwell
+  with three isolated line errors, snapshot, read) and reads STATUS 0x0001 and ERR 3; the
+  serial-path and parallel-loopback benches check the same bit.
 - `top_gl` runs the top bench against the committed gate-level netlist (functional
   `sg13g2_stdcell` models from the repo-local PDK fetch, `scripts/setup-env.sh`). It passes
   with the same closed-loop numbers as the RTL.
@@ -91,25 +106,34 @@ scripts/check-synth-fresh.sh   # exit 0 fresh, 3 stale (klt synthesize --check);
 Both run the klt pinned in `layout/toolchain.json` through `uvx`, never the host install.
 The check hashes the RTL files byte for byte, so even a comment edit needs a regenerate.
 
-Last regeneration (klt `0.10.0` = `9152898a`, Yosys 0.67; RTL at `1daf0af`): 4856 cells,
-73 532 um2 (36 840 um2 sequential), no latches, loops or multiple drivers. Gate-level STA (OpenSTA via `klt sta`,
-`scripts/sta-paths.sh`; typ_1p20V_25C, ideal clock, no wires or placement, so a pre-layout
-*estimate* at **one corner**, not a post-route or PVT number) puts the worst setup slack at
-**+0.014 ns** against the 1.6 ns period (fmax 630.5 MHz, 0 violating endpoints, hold +0.20 ns).
-That is a margin of about 1 %: layout parasitics and clock skew will consume it, so this
-shows the RTL *can* be structured for 625 MHz, not that the placed design meets it.
+Last regeneration (klt `0.10.0` = `9152898a`, Yosys 0.67; RTL at `18654b5`, issue #462): 4934
+cells, 74 622 um2 (37 329 um2 sequential), no latches, loops or multiple drivers. Gate-level STA
+(OpenSTA via `klt sta`, `scripts/sta-paths.sh`; typ_1p20V_25C, ideal clock, no wires or placement,
+so a pre-layout *estimate* at **one corner**, not a post-route or PVT number) puts the worst setup
+slack at **+0.070 ns** against the 1.6 ns period (fmax 653.7 MHz, 0 violating endpoints, hold
++0.20 ns). That is a margin of about 4 %: layout parasitics and clock skew will consume it, so
+this shows the RTL *can* be structured for 625 MHz, not that the placed design meets it.
 Before issue #36 the worst slack was -2.09 ns (DR-005). Record: `synth/sta/`; the change and
 what it cost: `spec/decisions/DR-006-digital-timing-restructure.md`.
-Worst setup slack by endpoint module: checker +0.08 ns, phase detector +0.19 ns, eye monitor
-+0.07 ns, loop filter +0.16 ns, loopback +0.42 ns, control +0.01 ns, PRBS generator +0.27 ns.
-The previous regeneration (klt 0.9.0, RTL at `e582a86`, 4840 cells, 73 474 um2) read checker
+Worst setup slack by endpoint module: checker +0.19 ns, phase detector +0.19 ns, eye monitor
++0.07 ns, loop filter +0.16 ns, loopback +0.52 ns, control +0.13 ns, PRBS generator +0.27 ns.
+The global worst path is now the eye monitor's: the checker's `word_valid` register through the
+bit-count carry chain to `bit_cnt[31]` (`u_chk/_2099_` -> `u_eye/_1048_` in this netlist).
+
+Issue #462 (the sticky lost-lock flag) cost 78 cells and 1 090 um2 (+1.5 %) and bought that
+slack. Its first netlist, the flag added to the `case` readback mux and nothing else, read
+**-0.021 ns** with 3 violating endpoints, all in the control block: the address register through
+the address decode and the mux to the shifter, the path that was the worst at +0.014 ns in the
+regeneration before (RTL at `1daf0af`, 4856 cells, 73 532 um2: checker +0.08, phase detector
++0.19, eye monitor +0.07, loop filter +0.16, loopback +0.42, control +0.01, PRBS generator
++0.27 ns) and the one before that (klt 0.9.0, RTL at `e582a86`, 4840 cells, 73 474 um2: checker
 +0.07, phase detector +0.20, eye monitor +0.09, loop filter +0.16, loopback +0.43, control
-+0.01, PRBS generator +0.27 ns with the same global +0.014 ns. Since then only
-`serdes_eye_mon.v` changed (issue #451: `chk_locked` is read in the closing cycle as well) and
-the pin moved from klt 0.9.0 to 0.10.0. The eye monitor's worst path is the same one as before,
-the checker's `word_valid` register through the bit-count carry chain to `bit_cnt[31]`
-(`u_chk/_2105_` -> `u_eye/_1115_` in this netlist). That counter did not change, so its 20 ps
-are abc re-mapping the whole design; the `invalid` register the fix feeds is not on that path.
++0.01, PRBS generator +0.27 ns, same global +0.014 ns). A +0.014 ns path does not survive abc
+re-mapping the design around a new mux input. `serdes_ctrl` now keeps the read address as a
+one-hot `sel` and the readback mux is an AND-OR over it, so the decode lies on the load path of
+`sel` (7 -> 18 flip-flops), not between an address register and the shifter. `sel` loads on the
+clock `a` did, so the read timing is unchanged. The control block's worst path is now its frame
+counter through the `nrise == 8` decode to the shifter (+0.13 ns).
 
 Pipeline latency added by the restructure (all in clocks of the 625 MHz word clock):
 RX words registered in `serdes_loopback` (+1), phase detector 1 -> 3 stages, filter `pi_code`
@@ -117,5 +141,6 @@ at +3 from `corr` (was +1), checker `word_valid` at +4 (was +1) and `locked` at 
 SPI control writes take effect one clock later (registered in the top). CDR loop delay from
 the RX word to `pi_code`: 2 -> 7 clocks. The loop filter's integral path (#134) adds its own
 pipeline on top: `freq_o` shows an integral step three clocks after the group-closing word,
-and the phase accumulator adds it from the fourth clock on.
+and the phase accumulator adds it from the fourth clock on. SPI reads add no stage (issue
+#462 moved the address decode, not the read).
 (`klt synthesize`'s own integrated `sta` stays null: it cannot analyse a hierarchical netlist.)

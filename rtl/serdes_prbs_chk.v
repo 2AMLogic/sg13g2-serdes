@@ -19,6 +19,12 @@
 // Counters saturate at 32'hFFFF_FFFF and are cleared by `clear` (which also
 // drops lock). Changing `sel31` needs a `clear`.
 //
+// `lock_lost` (issue #462) is a sticky trace of a loss of lock. It is set on
+// the clock `lost` drops `locked`, the only way `locked` falls other than
+// `clear` or reset, and is cleared by `clear` and reset only: it stays set
+// through the relock and while `en` is low. A host that finds it set knows the
+// ERR / BIT window contained a dropout, whose hunting words are in neither.
+//
 // Pipelined for the 1.6 ns word clock (DR-005 option 1, issue #36). Stages
 // advance every clock; `v*` flags mark real words:
 //   A  hunt-side compare: `hc` (clean word) from rr + the word        rx -> +1
@@ -50,6 +56,7 @@ module serdes_prbs_chk #(
     output reg         locked,
     output wire [31:0] err_cnt,
     output reg  [31:0] bit_cnt,
+    output reg         lock_lost,   // sticky: lock was lost; cleared by `clear` / reset only
     output reg   [4:0] word_err,    // mismatches in the last enabled word (0 unless it started locked)
     output reg         word_valid   // pulses when word_err holds a new word
 );
@@ -190,6 +197,7 @@ module serdes_prbs_chk #(
             vC <= 1'b0; wlC <= 1'b0; gC <= 12'd0;
             word_valid <= 1'b0; inc_b <= 1'b0; word_err <= 5'd0;
             el <= 5'd0; eh <= 27'd0; pend <= 1'b0; pe <= 3'd0; pb <= 3'd0; bit_cnt <= 32'd0;
+            lock_lost <= 1'b0;
         end else begin
             // A
             vA <= en;
@@ -198,7 +206,7 @@ module serdes_prbs_chk #(
             end
             // B: lock state machine, reference, locked-side mismatch vector
             if (lost) begin
-                locked <= 1'b0; good <= 4'd0;
+                locked <= 1'b0; good <= 4'd0; lock_lost <= 1'b1;
             end else if (vA && !locked) begin
                 if (hcA) begin
                     if (gain) locked <= 1'b1;

@@ -1,0 +1,439 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/rx/pad_ac_rppd_p11win.sp",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 6,
+  "passed": 6,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 6,
+    "sim__corner__passed_count": 6,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "0418142b573f3cd881c01c0589a2f4f1bd4aeca80211f8e5e8608a083c405be2",
+      "probe": "ok",
+      "reason": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "absent"
+    },
+    "models_lib_sha256": null,
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "9db9c5b007a3f5b6e31dc4f61ea2ccdd250eae61a440f5f0e0caad725c08d8b9",
+    "netlist_closure": [
+      {
+        "path": "sim/rx/pad_ac_rppd_p11win.sp",
+        "scope": "repo",
+        "sha256": "9db9c5b007a3f5b6e31dc4f61ea2ccdd250eae61a440f5f0e0caad725c08d8b9"
+      },
+      {
+        "path": "design/rx/netlists/ctle.spice",
+        "scope": "repo",
+        "sha256": "38acd49237c792f3a1df857546548cca05d4ff487048d9a4c2515dd5fa4dcaa8"
+      }
+    ],
+    "netlist_identity": "sha256:c86379ef6934f8dfdfcb19a344830707a1ef25e0671d10691e3bef5982522569",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+        "scope": "repo",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "scope": "repo",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "scope": "repo",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi",
+        "scope": "repo",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerRES.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib",
+        "scope": "repo",
+        "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+      },
+      {
+        "name": "cornerHBT.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib",
+        "scope": "repo",
+        "sha256": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462"
+      },
+      {
+        "name": "cornerCAP.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib",
+        "scope": "repo",
+        "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+      },
+      {
+        "name": "cornerDIO.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib",
+        "scope": "repo",
+        "sha256": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b"
+      }
+    ],
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 6,
+    "measurements_declared": 2,
+    "measurements_with_limits": 1,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"res_typ_p11win/novdd/-40C/params:rsh_rppd=231.537\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[0,\"res_typ_p11win/novdd/-40C/params:rsh_rppd=231.537\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[1,\"res_typ_p11win/novdd/-40C/params:rsh_rppd=289.327\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[1,\"res_typ_p11win/novdd/-40C/params:rsh_rppd=289.327\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[2,\"res_typ_p11win/novdd/27C/params:rsh_rppd=231.537\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[2,\"res_typ_p11win/novdd/27C/params:rsh_rppd=231.537\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[3,\"res_typ_p11win/novdd/27C/params:rsh_rppd=289.327\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[3,\"res_typ_p11win/novdd/27C/params:rsh_rppd=289.327\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[4,\"res_typ_p11win/novdd/125C/params:rsh_rppd=231.537\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[4,\"res_typ_p11win/novdd/125C/params:rsh_rppd=231.537\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[5,\"res_typ_p11win/novdd/125C/params:rsh_rppd=289.327\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[5,\"res_typ_p11win/novdd/125C/params:rsh_rppd=289.327\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "measurement:[0,\"res_typ_p11win/novdd/-40C/params:rsh_rppd=231.537\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[1,\"res_typ_p11win/novdd/-40C/params:rsh_rppd=289.327\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[2,\"res_typ_p11win/novdd/27C/params:rsh_rppd=231.537\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[3,\"res_typ_p11win/novdd/27C/params:rsh_rppd=289.327\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[4,\"res_typ_p11win/novdd/125C/params:rsh_rppd=231.537\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[5,\"res_typ_p11win/novdd/125C/params:rsh_rppd=289.327\",\"pad_idiff_5g_a\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"res_typ_p11win/novdd/-40C/params:rsh_rppd=231.537\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"res_typ_p11win/novdd/-40C/params:rsh_rppd=289.327\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"res_typ_p11win/novdd/27C/params:rsh_rppd=231.537\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"res_typ_p11win/novdd/27C/params:rsh_rppd=289.327\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"res_typ_p11win/novdd/125C/params:rsh_rppd=231.537\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"res_typ_p11win/novdd/125C/params:rsh_rppd=289.327\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.9.0",
+    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "--pdk-root flag",
+      "version": null
+    },
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:9db9c5b007a3f5b6e31dc4f61ea2ccdd250eae61a440f5f0e0caad725c08d8b9",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "pad_idiff_0p1g_a",
+      "unit": "A",
+      "limits": {
+        "min": 0.00909090909090909,
+        "max": 0.011111111111111112
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "res_typ_p11win/novdd/125C/params:rsh_rppd=231.537",
+        "value": 0.0110455,
+        "margin": 0.00006561111111111177
+      }
+    },
+    {
+      "name": "pad_idiff_5g_a",
+      "unit": "A",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "res_typ_p11win/novdd/-40C/params:rsh_rppd=231.537",
+        "value": 0.0110046,
+        "margin": null
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "res_typ_p11win/novdd/-40C/params:rsh_rppd=231.537",
+      "process": "res_typ_p11win",
+      "supply_v": {},
+      "temperature_c": -40,
+      "params": {
+        "rsh_rppd": 231.537
+      },
+      "status": "pass",
+      "runtime_s": 0.068,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0106044,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0005067111111111116
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0110046,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ_p11win/novdd/-40C/params:rsh_rppd=289.327",
+      "process": "res_typ_p11win",
+      "supply_v": {},
+      "temperature_c": -40,
+      "params": {
+        "rsh_rppd": 289.327
+      },
+      "status": "pass",
+      "runtime_s": 0.035,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00921337,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00012246090909090977
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.00964792,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ_p11win/novdd/27C/params:rsh_rppd=231.537",
+      "process": "res_typ_p11win",
+      "supply_v": {},
+      "temperature_c": 27,
+      "params": {
+        "rsh_rppd": 231.537
+      },
+      "status": "pass",
+      "runtime_s": 0.034,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0107967,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0003144111111111122
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0112098,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ_p11win/novdd/27C/params:rsh_rppd=289.327",
+      "process": "res_typ_p11win",
+      "supply_v": {},
+      "temperature_c": 27,
+      "params": {
+        "rsh_rppd": 289.327
+      },
+      "status": "pass",
+      "runtime_s": 0.034,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00934632,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0002554109090909095
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.00979614,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ_p11win/novdd/125C/params:rsh_rppd=231.537",
+      "process": "res_typ_p11win",
+      "supply_v": {},
+      "temperature_c": 125,
+      "params": {
+        "rsh_rppd": 231.537
+      },
+      "status": "pass",
+      "runtime_s": 0.117,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0110455,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00006561111111111177
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0114806,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ_p11win/novdd/125C/params:rsh_rppd=289.327",
+      "process": "res_typ_p11win",
+      "supply_v": {},
+      "temperature_c": 125,
+      "params": {
+        "rsh_rppd": 289.327
+      },
+      "status": "pass",
+      "runtime_s": 0.118,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00950588,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00041497090909090907
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.00998235,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ]
+}

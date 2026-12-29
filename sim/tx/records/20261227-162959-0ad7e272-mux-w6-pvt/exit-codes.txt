@@ -1,0 +1,4 @@
+w6 exit=1
+control exit=4
+w6 exit=1
+w6 exit=0
