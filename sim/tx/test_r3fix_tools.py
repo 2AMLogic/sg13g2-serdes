@@ -75,6 +75,32 @@ def set_peak(rec, value):
     set_measure(f, "vc_max_mux_outn", value)
 
 
+class LoopModel(unittest.TestCase):
+    def test_only_the_bypass_branch_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for folder, flag in (("ideal", []), ("wired", ["--loop"])):
+                result = run(TX / "mux_r3_swing.py", root / folder, "ss_wcs", "-40", "290", "fine", *flag)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            stem = "ss_wcs_-40C_290mV_fine"
+            ideal, wired = root / "ideal", root / "wired"
+            self.assertEqual((ideal / f"{stem}.request.json").read_bytes(),
+                             (wired / f"{stem}.request.json").read_bytes())
+            deck = (wired / f"{stem}.sp").read_text()
+            self.assertIn("Rloop vlm nloop 155\nLloop nloop vcap 0.4n", deck)
+            self.assertEqual(deck.replace("XCvlm vcap vss cap_cmim w=58u l=58u m=1\n"
+                                          "Rloop vlm nloop 155\nLloop nloop vcap 0.4n",
+                                          "XCvlm vlm vss cap_cmim w=58u l=58u m=1"),
+                             (ideal / f"{stem}.sp").read_text())
+
+    def test_missing_plate_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = run(TX / "mux_r3_swing.py", tmp, "ss_wcs", "-40", "290", "base", "--loop",
+                         "--netlists", TX / "records/20261215-172703-9138a97-mux-r3-fix/baseline-netlists")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("expected exactly one production Cvlm", result.stderr)
+
+
 class Renderer(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

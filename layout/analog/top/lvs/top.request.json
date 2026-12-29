@@ -4,7 +4,7 @@
   "deck_vars": {"ignore_top_ports_mismatch": false},
   "portable_paths": true,
   "layout": {
-    "file": "../records/2026-12-27-t193109-5689840b/serdes_analog_top.gds",
+    "file": "../records/2026-12-29-t234107-b3c69323/serdes_analog_top.gds",
     "top": "serdes_analog_top"
   },
   "reference": {"netlist": "serdes_analog_top.cir", "top": "serdes_analog_top"},

@@ -522,3 +522,11 @@ The [routed top with the 6 µm mux second-inverter NMOS](../records/2026-12-27-t
 | Foundry runset | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
 
 [Production report](../../../../manifests/evidence/item4.analog.json)
+
+## Merged 6 µm mux and bypass, 2026-12-29 (#426)
+
+The [new top](../records/2026-12-29-t234107-b3c69323/record.md) supersedes the two
+December 25 assemblies and the December 27 top. The regenerated reference
+includes `CCvlm` in each mux. The [strict request](top.request.json)
+at klt 0.10.9 matches 261 devices, 177 nets and 37 pins, including nine
+MiM capacitors on each side. [Production report](../../../../manifests/evidence/item4.analog.json)
