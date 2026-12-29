@@ -149,3 +149,12 @@ In “Not simulated,” the PDK section for local resistor mismatch is
 This run used deterministic resistor corners.
 The two 0.1 GHz impedance ratios labelled “measured” above come from
 simulated pad currents.
+
+## Erratum: series-resistor attribution (2026-12-29, issue #240, PR #247)
+
+The statement that the 4 ohm series elements are metal stand-ins, for
+which poly would be the wrong physics, is incorrect. The implemented pad
+draws `Rsp/Rsn` (3.295 x 8 um, 4.000935 ohm) and `Rtp/Rtn` in `rsil`
+([assembled-pad extraction](../../../../layout/analog/top/records/2026-12-27-t021727-0f02c15/rx-pad-resistors.csv)). This record's `rppd` results describe a candidate termination with
+ideal 4 ohm series elements, not the implemented pad. The 0.5015 um strip
+length is simulation-only: it is off the 0.005 um drawing grid.

@@ -343,8 +343,9 @@ def pad_meas(grade_rppd=False, probe="iz"):
 # the ideal 50 ohm legs of design/rx/netlists/rx_term_pad.spice, run over the
 # resistor corners (R9 gate G1 of #238). The tolerance figures and the p.11
 # window members trace to spec/sources/rppd-tolerance-window.md. design/rx
-# itself is unchanged (the termination re-point is #143): the series 4 ohm
-# legs are metal stand-ins and stay ideal, as do the CTLE-internal resistors.
+# itself is unchanged (the termination re-point is #143). The rppd legs are a
+# candidate: the assembled pad draws Rtp/Rtn and Rsp/Rsn in rsil. The series
+# 4 ohm elements stay ideal here, as do the CTLE-internal resistors.
 # Geometry: p.11 recommends w >= 2 um for precision resistors, and the layout
 # minimums (SG13G2_os_layout_rules.pdf 6.3: 0.50 um GatPoly width and SalBlock
 # length) rule out short single strips. Each r3_cmc strip has TWO metal-to-body
@@ -381,8 +382,10 @@ def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
          "* w=%s, l=%s, m=%d parallel strips, two contacts per strip." % (RPPD_W, RPPD_L, RPPD_M),
          "* Pinned model: R_side = (2*rz + rsh*l/(w + 0.012 um))/m, rz = 35 ohm*um/w.",
          "* At rsh = 260, first-order nominal is 49.903 ohm per side, 99.806 differential.",
-         "* As in pad_ac: PLACEHOLDER pad capacitance, ideal 4 ohm metal series",
-         "* stand-ins, ideal CTLE-internal resistors, code-0 CTLE hanging on the pad.",
+         "* As in pad_ac: PLACEHOLDER pad capacitance, ideal 4 ohm series elements,",
+         "* ideal CTLE-internal resistors, code-0 CTLE hanging on the pad.",
+         "* Candidate termination: the assembled pad draws all four resistors in rsil.",
+         "* l=%s is simulation-only (off the 0.005 um drawing grid)." % RPPD_L,
          "* NOT a return-loss result: R9 SDD11 is graded on extracted layout (#24/#28).",
          "* Tolerance figures trace to spec/sources/rppd-tolerance-window.md (PDK",
          "* process spec Rev. 1.2 p.11 vs cornerRES.lib; discrepancy reported, not",

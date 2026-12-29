@@ -7,6 +7,13 @@ quotation plus labelled arithmetic; nothing here is a measurement, and no
 number in `spec/target-spec.md` is changed by it (agents do not relax the
 ratified spec; a mismatch is reported, not edited in).
 
+**What the bench models.** The `rppd` legs are a candidate termination. The
+implemented pad draws all four resistors (`Rtp/Rtn` and `Rsp/Rsn`) in `rsil`
+([assembled-pad extraction](../../layout/analog/top/records/2026-12-27-t021727-0f02c15/rx-pad-resistors.csv),
+[sizing rule](../../layout/analog/rx/resistor-sizing.md)). The bench replaces
+the 50 Ω legs with `rppd` and keeps the 4 Ω series elements ideal. Its results
+do not describe the implemented pad's resistor corners.
+
 ## Source
 
 `SG13G2_os_process_spec.pdf` as shipped inside the pinned PDK tarball of
@@ -73,7 +80,9 @@ marked **PDK**.
    edge and `35 / 1.976 = 17.713 Ω` at the high edge (rather than 17.5 Ω at
    both). A single axis value selects the edge and the bench derives both terms
    from it. A window run that moved only the body term, as in the 20261204
-   record, understated the low edge by about 0.56 Ω.
+   record, overstated the low-edge impedance, and so its margin above the 90 Ω
+   floor, by about 0.56 Ω (90.535 Ω there against 89.975 Ω in the December 7
+   record): the wider contacts lower the pair.
 
    The percentages exclude three effects. (1) The metal-to-body resistance
    RCRPPD (35 Ω·µm) enters as the model's `rc = rz = rzspec/w` at **each of a
@@ -87,7 +96,11 @@ marked **PDK**.
    `res_rppd` card leaves the model's length offset `xl` at zero. At a
    drawn length of 0.5015 µm, just above the 0.50 µm SalBlock minimum, a
    10 nm change in effective length alone would change channel resistance
-   by 2.0 %. The window holds length fixed. (Pinned
+   by 2.0 %. The window holds length fixed. **0.5015 µm is a simulation-only
+   length:** it is off the 0.005 µm drawing grid. To first order, drawing
+   0.500 µm lowers the hot, low-sheet pair by about 0.18 Ω, more than that
+   corner's 0.041 Ω simulated margin over 90 Ω; 0.505 µm raises it by about
+   0.41 Ω. Neither grid length has been simulated. (Pinned
    [wrapper](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod.lib),
    [r3_cmc equations](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/verilog-a/r3_cmc/r3_cmc.va).)
 
@@ -108,6 +121,9 @@ marked **PDK**.
    strips and solve the pinned model above for a 50 Ω leg at 27 °C. At
    widths of 2, 4 and 10 µm, the strip lengths are 0.503, 1.273 and
    3.581 µm and contacts contribute 35 %, 17.5 % and 7 % respectively.
+   These are solved values, off the drawing grid. The planned geometry
+   comparison must use grid-aligned dimensions (for example 0.505, 1.275
+   and 3.580 µm) and simulate them.
    The deterministic runs omit the statistical card's 3.3 % global
    sheet-resistance sigma and local sheet and length mismatch. With the
    contact term moved with the width limit, the December 7 hot, low-sheet

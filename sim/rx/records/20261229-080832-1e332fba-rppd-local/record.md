@@ -223,3 +223,26 @@ Both requests specify the typical process sections at 125 °C and nominal supply
 - A trim ladder or impedance servo. The source note links the GF180 pull-up precedent
   for evaluating these options if the untrimmed termination misses R9 (#143).
 - A measured (silicon) termination resistance: does not exist; nothing here is measured.
+
+## Erratum: series-resistor attribution and strip length (2026-12-29, issue #240, PR #247)
+
+The statement that the 4 ohm series elements are metal stand-ins, for
+which poly would be the wrong physics, is incorrect. The implemented pad
+draws `Rsp/Rsn` (3.295 x 8 um, 4.000935 ohm) and `Rtp/Rtn` in `rsil`
+([assembled-pad extraction](../../../../layout/analog/top/records/2026-12-27-t021727-0f02c15/rx-pad-resistors.csv)). This record's `rppd` results describe a candidate termination with
+ideal 4 ohm series elements, not the implemented pad. The 0.5015 um strip
+length is simulation-only: it is off the 0.005 um drawing grid.
+
+To first order, drawing 0.500 um would lower the hot, low-sheet pair by
+about 0.18 ohm, more than its 0.041 ohm simulated margin over 90 ohm.
+Neither grid-aligned length has been simulated.
+
+The same PR corrects comment lines in the five `sim/rx/pad_ac_rppd*.sp`
+decks. Circuit cards and requests are unchanged; no simulation was rerun.
+This record's reports pin the earlier deck bytes. SHA-256 before and after:
+
+- `sim/rx/pad_ac_rppd.sp`: `f117df960978204ed4387bf6b717f0f60792d8832afe9ac425a5e6d8a4f2234b` to `dc5a2bad2f8f235ef433b0b22d59477fa247b71f22d40f532b290ba8ed9bb5a4`
+- `sim/rx/pad_ac_rppd_control.sp`: `1ffc5846d74eedaa09090b37a7af3ac63dadc912408d0d0358d9f0a524deff64` to `c623c5d6f34c3f0fd03794fea94ad3efcd00739f2b221f952de31c2e98661048`
+- `sim/rx/pad_ac_rppd_mm.sp`: `8fef9521157cc4a1c5dad68c4a7329be03a45f8320014f3b26ed3a843d4702d5` to `b6bebc83542426c1631668db1b21ac9977bde1c1dad625521110c06541e57c43`
+- `sim/rx/pad_ac_rppd_p11win.sp`: `cb100c81121870840e03e653bda7b3c0a7206c4a57189eaa06750ad4835083ff` to `419f740dea775e38ff19846cca2f1f9cd1cf2a14b7a7258945f5670bb4b4a550`
+- `sim/rx/pad_ac_rppd_stat.sp`: `f7c6ad7a4c6c7546059330c5690eec0a1c857852302b55c88ff51c352547a05c` to `67591c76d24a4cedeed7f9d99a4951427e6267bbe2544b089a7899275b61a6f6`

@@ -290,3 +290,12 @@ one-case reports pin the corrected decks and loaded model. The full
 batch submissions returned no samples. The December 7 data describe the
 earlier circuit and provide no differential edge distribution.
 [Control and rerun evidence](../20261229-030918-3f89b4b5-rppd-mc-check/record.md)
+
+## Erratum 6: series-resistor attribution (2026-12-29, issue #240, PR #247)
+
+The statement that the 4 ohm series elements are metal stand-ins, for
+which poly would be the wrong physics, is incorrect. The implemented pad
+draws `Rsp/Rsn` (3.295 x 8 um, 4.000935 ohm) and `Rtp/Rtn` in `rsil`
+([assembled-pad extraction](../../../../layout/analog/top/records/2026-12-27-t021727-0f02c15/rx-pad-resistors.csv)). This record's `rppd` results describe a candidate termination with
+ideal 4 ohm series elements, not the implemented pad. The 0.5015 um strip
+length is simulation-only: it is off the 0.005 um drawing grid.
