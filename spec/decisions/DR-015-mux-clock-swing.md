@@ -370,3 +370,16 @@ all 20 settled cycles at all 45 corners. The worst passing margin is
 findings remain evidence for the 8 µm cell. The clock interface stays
 proposed and the 6 µm cell still needs lower-drive coverage.
 [45-corner switching record](../../sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)
+
+## Erratum 2026-12-29 (PR #315, EE-key finding F1 at `e173a537`)
+
+Appended per the append-only rule; nothing above is edited. No new simulation
+was run. This corrects the F2 paragraph of the 2026-12-25 note, which says the
+clock requirement states 20 mV/ps as the minimum slew at each loaded pin. No
+run at another edge rate supports a minimum, so that requirement is withdrawn.
+The [clock interface](../clock-requirement.md#required-clock) now leaves edge
+rate as an open row and states 20 ps linear ramps (20 mV/ps) as the measured
+condition of the switching screen. Neither slower edges nor the 6.28 mV/ps
+sinusoid are qualified or ruled out. The 0.400 Vpp per input bound is
+unchanged, and the status stays `proposed`. The correction is made in
+[PR #315](https://github.com/2AMLogic/sg13g2-serdes/pull/315).
