@@ -156,7 +156,7 @@ earliest directories are failed submissions, kept as found:
 
 The [December collector-ceiling study](records/20261207-rx-collector-ceiling/record.md) compares both latch edges and clock pairs on the corrected benches.
 
-The [December per-resistor Monte Carlo record](records/20261215-165326-365d48c-mc/record.md) describes the CTLE at `365d48c`. Its [archived inputs](records/20261215-165326-365d48c-mc/inputs.tar.gz) preserve both decks and requests. The live MC decks use the same physical resistor sizing rule as the current RX layout.
+The [December per-resistor Monte Carlo campaign](records/20261215-165326-365d48c-mc/record.md) used the CTLE at `365d48c`. At hbt_bcs/1.320 V/125 °C, 3 of 100 latch draws crossed 1.320 V on the whole-run card. The largest reading was 1.32030 V at about 130 ps during start-up. The clock-buffer binding corners at −40 °C have incomplete coverage. The archived CTLE had 3.15 mV of estimated 3-sigma margin at its campaign timestep. The [paired-window probes](records/20261229-232900-r3-timestep/record.md) give separate operating readings and timestep sensitivity. The current CTLE uses different component values. Both archived requests report `status: error` for aborted units.
 
 The R9 return loss record grades the termination + routed pad + CTLE input against R9
 (evidence gate G4, issue #243): SDD11 from a 100 ohm differential port, 27 PVT corners x three

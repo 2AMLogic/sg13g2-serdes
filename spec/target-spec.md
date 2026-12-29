@@ -60,6 +60,12 @@ HBT breakdown limits on every node that sees the CML rail (PDK process spec
 Rev. 1.2 §3, min column; open-base BVCEO; **not simulated**, see DR-003):
 `npn13G2` BVCEO 1.4 V, BVCBO 3.8 V, BVEBO 1.0 V. R3 uses these as hard limits.
 
+R3’s 1.08–1.32 V CML range is the proposed target. No continuous RX operating
+range has been demonstrated. The latch missed its decision level in simulations
+at 1.08 V. At 1.32 V the archived bench recorded start-up excursions, and
+two −40 °C process corners produced no converged latch or clock-buffer sample.
+These are block simulations. [DR-018, eighth erratum](decisions/DR-018-rx-collector-ceiling-at-plus-10pct-supply.md#erratum-2026-12-15-eighth-per-resistor-monte-carlo-on-the-implemented-resistors)
+
 ### Pads and ESD (R18, R19)
 
 What the PDK offers (`libs.ref/sg13g2_io`, `libs.tech/ngspice/models`): a CMOS

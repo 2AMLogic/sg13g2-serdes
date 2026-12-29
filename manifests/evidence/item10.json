@@ -318,7 +318,7 @@
         "role": "hygiene",
         "path": "sim/rx/tools/test_make_record_mc.py",
         "passed": true,
-        "content_hash": "sha256:94bea40f54a6d1f4e506b56f6ef21a6e728ced74a12f25b557a3173de84b4c02"
+        "content_hash": "sha256:eb8d33117bed2b4010733b11c5c87b7918c3db6411f23200a99427d036c96f24"
       },
       {
         "check": "present",

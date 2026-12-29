@@ -49,3 +49,11 @@ jq '
 
 The [raw report](latch_regen_control.report.json.gz) records one completed corner
 and a DC operating point recovered by dynamic gmin stepping.
+
+## Erratum (2026-12-29, issue #349, PR #424)
+
+The command above uses the archived latch deck. Its SHA-256 is
+`6d4b1f346797f970a4826a3d93c9c6c35862f910ef774dd47de2f180e27d94de`, as in the raw control report.
+At `a4743560` the live `sim/rx/latch_regen_mc.sp` has SHA-256
+`d6df130362d489c31346972f139e280b479ab3cde5ed677dc9b4ffbed84130a2` and a revised CTLE input network.
+The +7.65 mV comparison describes the original decks’ whole-run maxima.

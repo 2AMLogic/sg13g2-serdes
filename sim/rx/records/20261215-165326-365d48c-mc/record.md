@@ -4,21 +4,32 @@ Simulated, never measured. Two `klt sim` Monte Carlo campaigns re-run the `latch
 
 ## Verdict
 
-- **Latch: R3 is not met on the implemented resistors at hbt_bcs/1.320V/125C.** **3 of 100 samples exceed 1.320 V** at hbt_bcs/1.320V/125C. The highest observed collector reading is 1.32030 V (`latch_xl_qs1_vc_max`, hbt_bcs/1.320V/125C/mc48). The largest mean + 3 sigma is **1.32128 V** (hbt_bcs/1.320V/125C, `latch_xl_qs1_vc_max`, 100 samples, -1.28 mV margin). No complete 3-sigma window at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C. Each collector needs at least two readings.
+The R3 collector cards take the maximum over the whole transient, including start-up. They have no `from=` or `to=` bound, as in the ideal-resistor study. The 2–3 ns latch functional window applies to separate cards.
+
+**The largest latch reading, 1.32030 V on mc48, occurred about 130 ps into start-up.**
+On mc48 the same collector peaked at 1.31882 V during 2–3 ns. At the binding
+corner, no operating reading exceeded 1.320 V in 100 draws at either 0.1 or
+0.08 ps. The operating mean + 3 sigma was 1.32002 V and 1.31979 V respectively.
+The whole-run start-up excursions remain part of the R3 grade.
+The [mc48 refinement](../20261225-152400-mc48-numerics/record.md) moved the whole-run peak
+by 1.01 mV between 0.2 and 0.1 ps. It was still falling at 0.08 ps, and 0.05 ps aborted.
+The 0.30 mV overage has no converged numerical bound.
+
+The latch used a 0.1 ps maximum step. The driven CTLE used ngspice’s default 2 ps maximum
+step (`tran 2p 7.1n`). The archived 2.08 mV hot-typical latch and 3.15 mV cold-weak CTLE
+3-sigma margins apply at those settings. See the [paired-window and timestep probes](../20261229-232900-r3-timestep/record.md)
+for the selected draws. The tables below describe the archived CTLE revision.
+
+- **Latch: R3 is not met by the whole-run readings at hbt_bcs/1.320V/125C.** **3 of 100 samples exceed 1.320 V** at hbt_bcs/1.320V/125C. The highest observed collector reading is 1.32030 V (`latch_xl_qs1_vc_max`, hbt_bcs/1.320V/125C/mc48). The largest mean + 3 sigma is **1.32128 V** (hbt_bcs/1.320V/125C, `latch_xl_qs1_vc_max`, 100 samples, -1.28 mV margin). No complete 3-sigma window at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C. Each collector needs at least two readings.
 - **Latch coverage is incomplete**: no converged collector reading at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C.
 - **Clock buffer: R3 coverage is incomplete.** The highest observed collector reading is 1.30861 V (`clk_xclk_qq2a_vc_max`, hbt_wcs/1.320V/-40C/mc54). The largest mean + 3 sigma is 1.30873 V (stage 2, hbt_wcs/1.320V/-40C, 21 samples). No complete 3-sigma window at hbt_typ/1.320V/-40C, hbt_bcs/1.320V/-40C. Each collector needs at least two readings. Converged samples at the ideal study's binding corners (stage 1 hbt_wcs/1.320V/-40C: 21 of 100, stage 2 hbt_bcs/1.320V/-40C: 0 of 100). The binding-corner margins with incomplete coverage are **still unbounded**.
 - **Latch regeneration missed the 100 ps decision-level limit in 4 samples.** 4 at hbt_wcs/1.080V/125C (up to 100.880 ps). [Sample timings](#regeneration)
 - **Decision level (0.25 V): 970 of 2421 converged samples do not reach it on at least one edge within one data period**, 908 of them on neither edge. [Census](#regeneration)
-- **Driven CTLE at +10 % supply: R3 holds on the resistor axis at the sampled corners.** 898 of 898 converged samples keep every collector at or under 1.320 V. The highest observed collector reading is 1.31673 V (`ctle_hi_c7_xdh7_q1_vc_max`, hbt_wcs/1.320V/-40C/mc57). The largest mean + 3 sigma is 1.31685 V (hbt_wcs/1.320V/-40C, `ctle_hi_c7_xdh7_spa2_vc_max`, 3.15 mV margin). The ideal-resistor study recorded 1.31451 V (5.49 mV margin). 2 of 900 samples aborted.
+- **Driven CTLE at +10 % supply: Whole-run readings and 3-sigma estimates are within R3 at the campaign timestep.** 898 of 898 converged samples keep every collector at or under 1.320 V. The highest observed collector reading is 1.31673 V (`ctle_hi_c7_xdh7_q1_vc_max`, hbt_wcs/1.320V/-40C/mc57). The largest mean + 3 sigma is 1.31685 V (hbt_wcs/1.320V/-40C, `ctle_hi_c7_xdh7_spa2_vc_max`, 3.15 mV margin). The ideal-resistor study recorded 1.31451 V (5.49 mV margin). 2 of 900 samples aborted.
 - **Vce and reverse Vbe**: highest observed Vce 1.31163 V (limit 1.4 V), highest observed reverse Vbe -0.26038 V (limit 1.0 V). No observed sample exceeds either limit.
-- **Statistical claim: the per-corner 3-sigma window of the converged draws, and nothing beyond it.** "Holds" above refers to that window and the drawn samples. The campaign has no seeded degradation control and supports no tail probability, yield or defect rate.
+- **Statistical claim: the per-corner 3-sigma window of the converged draws, and nothing beyond it.** The campaign has no seeded degradation control and supports no tail probability, yield or defect rate.
 
 **Partially closed.** The latch and clock-buffer bound is still owed at: hbt_typ/1.320V/-40C (100 of 100 samples aborted); hbt_bcs/1.320V/-40C (100 of 100 samples aborted); hbt_wcs/1.320V/-40C (79 of 100 samples aborted).
-
-**Numerical repeatability of the latch overage is not established.** A
-[one-draw probe](../20261225-152400-mc48-numerics/record.md) of mc48 keeps the overage under tighter `reltol`
-(1.32029 V), but the peak falls with the timestep (1.32030 V at 0.1 ps, 1.32008 V at 0.08 ps) without converging,
-and steps of 0.05 ps and below abort. The R3 FAIL above is the reading at the campaign settings.
 
 ## Provenance
 
@@ -41,7 +52,7 @@ and steps of 0.05 ps and below abort. The R3 FAIL above is the reading at the ca
 | seed scope | point | point |
 | quantiles | [1.0, 5.0, 50.0, 95.0, 99.0] | [1.0, 5.0, 50.0, 95.0, 99.0] |
 
-The decks and requests for both benches come from `sim/rx/tools/gen_requests.py`. Model library hashes are in the per-run provenance in `r3-mc-summary.json`.
+The decks and requests for both benches come from `sim/rx/tools/gen_requests.py`. The raw reports list the staged model input hashes in `environment.staged_model_inputs`.
 
 ## Latch and clock buffer: `latch_regen_mc`, 27 corners x 100 samples
 
@@ -158,7 +169,7 @@ Worst Reverse Vbe (signed) over all devices and valid samples is -0.43285 V (`ct
 
 ## Reproduction
 
-Start in the root of a checkout provisioned with `scripts/setup-env.sh`.
+To run a new campaign on the design in your checkout, start at the root and provision it with `scripts/setup-env.sh`.
 
 ```bash
 source scripts/env.sh && sim/rx/run_sizing.sh mc
@@ -169,3 +180,18 @@ The netlist check uses the project's klt. For both Monte Carlo submissions, the 
 `run_sizing.sh mc` creates a new `sim/rx/records/<id>-mc/` directory for both raw `klt` reports (`latch_regen_mc.report.json`, `ctle_tran_mc.report.json`: every sample's measurements), each client's stderr and `exit-codes.txt`; `r3-mc-summary.json` is the per-corner statistics rendered above. Report status: latch `error`, CTLE `error` (`status: error` when units errored, which `run_sizing.sh` records as found).
 
 Campaign history of this record (resume, archive, probes): [campaign-notes.md](campaign-notes.md).
+
+## Erratum (2026-12-29, issue #349, PR #424)
+
+Commit `a4743560` integrates the CTLE changes from `main` into both live physical-resistor decks.
+The archived CTLE used 220 Ω tail resistors, 2 kΩ high-pass returns and 10 × 10 µm capacitors.
+The new decks use 300 Ω, 450 Ω and 8 × 8 µm respectively. The latch bench also uses the CTLE to
+set its input common mode. The figures in this record describe the archived circuit only.
+
+| File under `sim/rx/` | Campaign SHA-256 at `365d48c` | SHA-256 at `a4743560` |
+|---|---|---|
+| `latch_regen_mc.sp` | `6d4b1f346797f970a4826a3d93c9c6c35862f910ef774dd47de2f180e27d94de` | `d6df130362d489c31346972f139e280b479ab3cde5ed677dc9b4ffbed84130a2` |
+| `ctle_tran_mc.sp` | `c76ce9d3a3f66524273a2a2ecde3a761f2a6b7bfc5eea6e317bb2a308018b2ac` | `b1eae8d394e9755ffdba53382d3fc34551153470a1ed5153124ed66c63d1da32` |
+
+Both as-run decks and their requests are in the [campaign input archive](inputs.tar.gz).
+The [paired-window probes](../20261229-232900-r3-timestep/record.md) replay those bytes.

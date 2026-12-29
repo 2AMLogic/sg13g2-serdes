@@ -660,17 +660,30 @@ R3_MC_KSIGMA = 3        # mean + 3 sigma of every stress card gated against its 
 R3_MC_QUANTILES = [1, 5, 50, 95, 99]
 
 
+# Each of these schematic instances must contribute a physical device to the draw.
+R3_RESISTORS = {
+    "ctle": "Rt1a Rt1b RLa RLb Rca Rcb Rfa Rfb Ra0 Rb0 Ra1 Rb1 Ra2 Rb2".split(),
+    "latch_cml": "Rts Rth Rsl RLp RLn".split(),
+    "clk_buf_quad": ("Rti1 Rsi1 RLi1a RLi1b Rti2 Rsi2 RLi2a RLi2b "
+                     "Rtq1 Rsq1 RLq1a RLq1b Rtq2 Rsq2 RLq2a RLq2b").split(),
+}
+
+
 def physical_cell(cell):
     """Replace the ideal resistors with the PDK stripes used by the RX layout."""
     out = []
+    devices = []
     for line in inline(NET, cell).splitlines():
         t = line.split()
         if t and t[0].startswith("R"):
             r = physical_resistor(t)
+            devices.append(r["name"])
             out.append("X%s %s %s %s %s l=%s w=%s b=0 m=1" % (
                 r["name"], r["nodes"][0], r["nodes"][1], r["nodes"][2], r["model"], r["kv"]["l"], r["kv"]["w"]))
         else:
             out.append(line)
+    if sorted(devices) != sorted(R3_RESISTORS[cell]):
+        raise ValueError(f"{cell}: physical resistor instances differ from the expected census: {devices}")
     return "\n".join(out) + "\n"
 
 

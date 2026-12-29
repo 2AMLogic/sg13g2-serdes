@@ -247,7 +247,14 @@ def main(argv):
          "1/sqrt(L*W)), independent per device. The models also carry the sheet corner and the temperature "
          "coefficient the ideal `res` lines of the 27-corner study had none of. HBT, CAP and DIO sections "
          "stay plain: HBT mismatch is **not** in this campaign. [Design decision](../../../../spec/decisions/DR-018-rx-collector-ceiling-at-plus-10pct-supply.md)", "",
-         "## Verdict", ""]
+         "## Verdict", "",
+         "The R3 collector cards take the maximum over the whole transient, including start-up. "
+         "They have no `from=` or `to=` bound, as in the ideal-resistor study. The 2–3 ns latch "
+         "functional window applies to separate cards.", ""]
+    note = os.path.join(d, "numerics-note.md")
+    if os.path.exists(note):
+        with open(note) as fh:
+            L += [fh.read().strip(), ""]
     # ---- driven CTLE: every verdict below is derived from the samples
     ccorners = [x["corner_id"] for x in ms_c["ctle_hi_c7_xdh7_q1_vc_max"]["monte_carlo"]["by_corner"]]
     ctle_names = [name for name in ms_c if name.endswith("_vc_max")]
@@ -292,11 +299,11 @@ def main(argv):
                            "latch_violating_corners": violating, "ctle_samples_over_1p32": c_over,
                            "ctle_converged_samples": c_valid}
     if violating:
-        latch_verdict = "R3 is not met on the implemented resistors at %s" % ", ".join(violating)
+        latch_verdict = "R3 is not met by the whole-run readings at %s" % ", ".join(violating)
     elif lat_no_window:
         latch_verdict = "R3 coverage is incomplete"
     else:
-        latch_verdict = "R3 holds at the sampled corners"
+        latch_verdict = "Whole-run readings and 3-sigma estimates are within R3 at the campaign timestep"
     latch_line = "- **Latch: %s.** " % latch_verdict
     if lat_over:
         latch_line += " ".join("**%d of %d samples exceed 1.320 V** at %s." % (count, mc["n"], cid)
@@ -317,7 +324,7 @@ def main(argv):
     elif clk_no_window or errs:
         clk_verdict = "R3 coverage is incomplete"
     else:
-        clk_verdict = "R3 holds at the sampled corners"
+        clk_verdict = "Whole-run readings and 3-sigma estimates are within R3 at the campaign timestep"
     clock_line = "- **Clock buffer: %s.** " % clk_verdict
     if clk_over:
         clock_line += "%d samples exceed 1.320 V across %s. " % (sum(clk_over.values()), ", ".join(clk_over))
@@ -354,7 +361,7 @@ def main(argv):
     elif c_no_window:
         ctle_verdict = "R3 coverage is incomplete on the resistor axis"
     else:
-        ctle_verdict = "R3 holds on the resistor axis at the sampled corners"
+        ctle_verdict = "Whole-run readings and 3-sigma estimates are within R3 at the campaign timestep"
     ctle_line = ("- **Driven CTLE at +10 %% supply: %s.** %d of %d converged samples keep every collector "
                  "at or under 1.320 V." % (ctle_verdict, c_passed, c_valid))
     if c_over:
@@ -382,15 +389,10 @@ def main(argv):
         stress_line += " No observed sample exceeds either limit."
     L += [stress_line,
           "- **Statistical claim: the per-corner 3-sigma window of the converged draws, and nothing beyond it.** "
-          "\"Holds\" above refers to that window and the drawn samples. The campaign has no seeded degradation "
-          "control and supports no tail probability, yield or defect rate.", ""]
+          "The campaign has no seeded degradation control and supports no tail probability, yield or defect rate.", ""]
     owed = ["%s (%d of %d samples aborted)" % (cid, n, mc["n"]) for cid, n in errs.items() if cid.split("/")[2] == "-40C"]
     if owed:
         L += ["**Partially closed.** The latch and clock-buffer bound is still owed at: %s." % "; ".join(owed), ""]
-    note = os.path.join(d, "numerics-note.md")
-    if os.path.exists(note):
-        with open(note) as fh:
-            L += [fh.read().strip(), ""]
     L += ["## Provenance", "",
           "| | `latch_regen_mc` | `ctle_tran_mc` |", "|---|---|---|"]
     pl, pc = summary["provenance"]["latch_regen_mc"], summary["provenance"]["ctle_tran_mc"]
@@ -403,7 +405,7 @@ def main(argv):
                        ("seed_scope", "seed scope"), ("quantiles", "quantiles")):
         L.append("| %s | %s | %s |" % (label, mc.get(key), ctle_mc.get(key)))
     L += ["", "The decks and requests for both benches come from `sim/rx/tools/gen_requests.py`. "
-          "Model library hashes are in the per-run provenance in `r3-mc-summary.json`.", "",
+          "The raw reports list the staged model input hashes in `environment.staged_model_inputs`.", "",
           "## Latch and clock buffer: `latch_regen_mc`, %d corners x %d samples" % (len(corners), mc["n"]), "",
           "Status `%s`: %d units, %d pass, %d fail, %d errored. Mean, sigma, mean + 3 sigma and max are over the "
           "valid samples of each corner. The latch mean and sigma are for `latch_xl_qs1_vc_max`. "
@@ -513,7 +515,7 @@ def main(argv):
           "mode, 20 fF per clock output, unloaded latch outputs. R3 is unchanged and not relaxed.",
           "- The driven CTLE windows cover resistor mismatch. HBT mismatch remains outside this campaign.", "",
           "## Reproduction", "",
-          "Start in the root of a checkout provisioned with `scripts/setup-env.sh`.", "",
+          "To run a new campaign on the design in your checkout, start at the root and provision it with `scripts/setup-env.sh`.", "",
           "```bash", "source scripts/env.sh && sim/rx/run_sizing.sh mc", "```", "",
           "The netlist check uses the project's klt. For both Monte Carlo submissions, the script runs "
           "`uvx --isolated --from klayout-tools==0.10.0 klt sim` with the same PDK environment.", "",
@@ -523,6 +525,10 @@ def main(argv):
           "(`status: error` when units errored, which `run_sizing.sh` records as found)." % (lat["status"], ctl["status"]), ""]
     if os.path.exists(os.path.join(d, "campaign-notes.md")):
         L += ["Campaign history of this record (resume, archive, probes): [campaign-notes.md](campaign-notes.md).", ""]
+    erratum = os.path.join(d, "erratum.md")
+    if os.path.exists(erratum):
+        with open(erratum) as fh:
+            L += [fh.read().strip(), ""]
     with open(os.path.join(d, "record.md"), "w") as fh:
         fh.write("\n".join(L))
     with open(os.path.join(d, "r3-mc-summary.json"), "w") as fh:

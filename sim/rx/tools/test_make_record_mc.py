@@ -81,12 +81,14 @@ LATCH_NAMES = sum(LATCH_VC.values(), []) + ["latch_input_cm_v", "latch_t_regen_u
 CTLE_NAMES = CTLE_VC + ["ctle_hi_c7_xdh7_q1_vce_max", "ctle_hi_c7_xdh7_q1_vbe_rev_max"]
 
 
-def render(lat, ctl):
+def render(lat, ctl, numerics_note=None):
     """Run the renderer on two reports; return (record text, summary)."""
     with tempfile.TemporaryDirectory() as scratch:
         d = Path(scratch)
         (d / "latch_regen_mc.report.json").write_text(json.dumps(lat))
         (d / "ctle_tran_mc.report.json").write_text(json.dumps(ctl))
+        if numerics_note is not None:
+            (d / "numerics-note.md").write_text(numerics_note)
         subprocess.run([sys.executable, "-I", str(TOOLS / "make_record_mc.py"), str(d)],
                        check=True, stdout=subprocess.DEVNULL)
         return (d / "record.md").read_text(), json.loads((d / "r3-mc-summary.json").read_text())
@@ -106,7 +108,7 @@ class RecordTest(unittest.TestCase):
         text, summary = render(lat, ctl)
         line = bullet(text, "- **Driven CTLE")
         self.assertIn("R3 is not met", line)
-        self.assertNotIn("holds", line)
+        self.assertNotIn("within R3", line)
         self.assertIn("10 of 12 converged samples", line)     # 2 of 12: one per corner
         self.assertNotIn("12 of 12", line)
         self.assertEqual(summary["coverage"]["ctle_samples_over_1p32"], 2)
@@ -115,13 +117,25 @@ class RecordTest(unittest.TestCase):
         lat = report(LATCH_NAMES, LATCH_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.2)
         ctl = report(CTLE_NAMES, CTLE_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.3167)
         text, summary = render(lat, ctl)
-        self.assertIn("- **Latch: R3 holds at the sampled corners.**", text)
+        self.assertIn("within R3 at the campaign timestep", bullet(text, "- **Latch:"))
         self.assertNotIn("Latch: R3 is not met", text)
-        self.assertIn("R3 holds on the resistor axis", bullet(text, "- **Driven CTLE"))
+        self.assertIn("within R3 at the campaign timestep", bullet(text, "- **Driven CTLE"))
         self.assertEqual(summary["coverage"]["latch_violating_corners"], [])
         self.assertNotIn("non-zero", text)
         self.assertNotIn("singular_matrix", text)
         self.assertNotIn("Aborted samples in this run", text)
+
+    def test_collector_verdict_discloses_time_basis_and_only_its_own_probe(self):
+        lat = report(LATCH_NAMES, LATCH_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.325)
+        ctl = report(CTLE_NAMES, CTLE_CORNERS, 3, lambda c, k: "pass", lambda n, c, k: 1.2)
+        note = "This draw peaked at 130 ps during start-up."
+        with_note, _ = render(lat, ctl, numerics_note=note)
+        verdict = with_note.split("## Verdict")[1].split("## Provenance")[0]
+        self.assertIn("whole transient, including start-up", verdict)
+        self.assertIn(note, verdict)
+        self.assertIn("R3 is not met by the whole-run readings", verdict)
+        without_note, _ = render(lat, ctl)
+        self.assertNotIn("130 ps", without_note)
 
     def test_single_survivor_preserves_observed_violations(self):
         cold = "hbt_wcs/1.320V/-40C"
@@ -160,7 +174,7 @@ class RecordTest(unittest.TestCase):
         line = bullet(text, "- **Driven CTLE")
         self.assertIn("R3 coverage is incomplete", line)
         self.assertIn(f"No complete 3-sigma window at {cold}", line)
-        self.assertNotIn("R3 holds", line)
+        self.assertNotIn("within R3", line)
         self.assertIsNone(summary["ctle"][cold]["max"])
         self.assertAlmostEqual(summary["ctle"][hot]["mean_plus_3sigma"], 1.3167)
 

@@ -36,3 +36,7 @@ files show. Simulated, never measured.
   were retained for this design increment on the resistor-mismatch evidence recorded in DR-018.
 
 2026-12-25: `record.md` and `r3-mc-summary.json` re-rendered from the same archived reports. No campaign was re-run. The reports came from unbounded `.meas` cards; the renderer now counts a regeneration crossing later than 400 ps as unreached, and `latch_regen_mc.request.json` bounds the target with `to=` for future runs.
+
+To reproduce both rendered files, unpack `reports.tar.gz` in a fresh directory and copy
+`numerics-note.md`, `erratum.md` and `campaign-notes.md` alongside the reports. Run
+`python3 -I sim/rx/tools/make_record_mc.py <directory>` from the repository root.
