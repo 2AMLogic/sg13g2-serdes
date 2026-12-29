@@ -2,6 +2,7 @@
 """Generate the sim/rx bench bodies and `klt sim` request files.
 
     python3 -I sim/rx/tools/gen_requests.py            # write sim/rx/*.sp, *.request.json
+    python3 -I sim/rx/tools/gen_requests.py --stage-offset OUTDIR   # snapshot verified fleet inputs
     python3 -I sim/rx/tools/gen_requests.py --debug OUTDIR
         # one-unit (typ, 27 C, 1.2 V) variants of every request for a quick
         # local check; never the grid, never a recorded result
@@ -11,8 +12,12 @@ design/rx/netlists/, so they follow the schematics: max collector voltage,
 max Vce (against BVCEO 1.4 V, issue #242) and max reverse Vbe of every HBT.
 Everything measured here is sizing evidence, not a spec result.
 """
+import hashlib
+import json
 import os
+from pathlib import Path
 import re
+from shutil import copyfile
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,20 +25,15 @@ SIM = os.path.join(HERE, "..")
 NET = os.path.join(SIM, "..", "..", "design", "rx", "netlists")
 
 sys.path.insert(0, os.path.join(SIM, "..", "tools"))
-from gen_common import inline, ngspice_request, write_pair  # noqa: E402
-from hbt_corners import CAP_LIB, HBT_LIB, SUPPLY_V, corner_axes  # noqa: E402
+sys.path.insert(0, os.path.join(SIM, "..", "..", "layout", "analog"))
+from gen_common import inline, ngspice_request, write_pair, write_request  # noqa: E402
+from hbt_corners import CAP_LIB, DIO_LIB, HBT_LIB, SUPPLY_V, TEMPERATURE_C, corner_axes  # noqa: E402
+from mos_corners import MOS_LIB, OSDI, RES_LIB, mos_processes  # noqa: E402
+from rx_resistors import physical_resistor  # noqa: E402
 
 VC_MAX = 1.32   # DR-003: no HBT collector node above this
 VCE_MAX = 1.4   # DR-003: npn13G2 open-base BVCEO (target-spec HBT breakdown table), hard limit (issues #242, #256)
 VBE_REV = 1.0   # DR-003: no reverse Vbe above this
-
-MOS_LIB = "libs.tech/ngspice/models/cornerMOSlv.lib"
-RES_LIB = "libs.tech/ngspice/models/cornerRES.lib"
-OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/" + f
-        for f in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")]
-# (corner name, MOS section, HBT / CAP / RES section), the sim/tx/make_tb.py pairing
-MOS_PAIRING = (("tt_typ", "tt", "typ"), ("ff_bcs", "ff", "bcs"), ("ss_wcs", "ss", "wcs"),
-               ("fs_typ", "fs", "typ"), ("sf_typ", "sf", "typ"))
 
 # Differential input amplitudes of the ctle_tran bench (issue #256), as the
 # single-ended half-swing A of each source about vcm: each side swings +-A, so
@@ -326,12 +326,228 @@ def pad_body():
     return "\n".join(L) + "\n"
 
 
-def pad_meas():
-    """For 1 V differential drive, vm(iz) is |Idiff| in A and |Zdiff| = 1/|Idiff|."""
+def pad_meas(grade_rppd=False, probe="iz"):
+    """For 1 V differential drive the probe magnitude is |Idiff| in A."""
+    low_freq = {"name": "pad_idiff_0p1g_a", "unit": "A", "spice": ".meas ac pad_idiff_0p1g_a find vm(%s) at=1e8" % probe}
+    if grade_rppd:
+        # 90 <= |Zdiff| <= 110 ohm under a 1 V differential AC drive.
+        low_freq["limits"] = {"min": 1 / 110, "max": 1 / 90}
     return [
-        {"name": "pad_idiff_0p1g_a", "unit": "A", "spice": ".meas ac pad_idiff_0p1g_a find vm(iz) at=1e8"},
-        {"name": "pad_idiff_5g_a", "unit": "A", "spice": ".meas ac pad_idiff_5g_a find vm(iz) at=5e9"},
+        low_freq,
+        {"name": "pad_idiff_5g_a", "unit": "A", "spice": ".meas ac pad_idiff_5g_a find vm(%s) at=5e9" % probe},
     ]
+
+
+# ---------------------------------------------- rppd termination bench (#240)
+# RX termination bench with the PDK's own rppd model (r3_cmc OSDI) in place of
+# the ideal 50 ohm legs of design/rx/netlists/rx_term_pad.spice, run over the
+# resistor corners (R9 gate G1 of #238). The tolerance figures and the p.11
+# window members trace to spec/sources/rppd-tolerance-window.md. design/rx
+# itself is unchanged (the termination re-point is #143). The rppd legs are a
+# candidate: the assembled pad draws Rtp/Rtn and Rsp/Rsn in rsil. The series
+# 4 ohm elements stay ideal here, as do the CTLE-internal resistors.
+# Geometry: p.11 recommends w >= 2 um for precision resistors, and the layout
+# minimums (SG13G2_os_layout_rules.pdf 6.3: 0.50 um GatPoly width and SalBlock
+# length) rule out short single strips. Each r3_cmc strip has TWO metal-to-body
+# contacts, each rz = rzspec/w = 35 R·um / w = 17.5 ohm (RCRPPD p.11, model
+# rzspec = 35e-6), and the IHP wrapper adds 6 nm to w before the compact model
+# applies its own xw = 6 nm, so the effective width is w + 0.012 um:
+#   R_strip = 2*rz + rsh*l/(w + 0.012 um);  R_side = R_strip/m  (m strips in parallel).
+# The contact term per side is therefore 2*rz/m (= 17.5 ohm at m=2 only; it is
+# not a fixed unscaled-by-m term). First-order nominal at rsh = 260:
+#   (35 + 260*0.5015/2.012)/2 = 49.90 ohm per side (not 50.000). The geometry is
+# unchanged (l = 0.5015 um, m = 2 strips, l >= the 0.50 um minimum); the recorded
+# AC values are the independent circuit result and stay as recorded.
+RPPD_W, RPPD_L, RPPD_M = "2u", "0.5015u", 2
+# Channel-only envelope at w = 2 um, pairing opposite p.11 sheet and width limits.
+# The library corners leave the model's xw at 6 nm. The two sheet overrides
+# emulate the resulting channel ratios with the bench width held fixed.
+#   235 * 2.006/2.036 = 231.537,  285 * 2.006/1.976 = 289.327.
+RSH_RPPD_P11_LO = 231.537
+RSH_RPPD_P11_HI = 289.327
+# The same width limit moves the contact term. RCRPPD is Ohm*um of width, so
+# the model's rz = rzspec/w follows the strip width: the instance rzspec is
+# overridden so each edge sees rz = 35 ohm*um/(2.036 um) (low sheet, widest) and
+# 35/1.976 (high sheet, narrowest). One axis value p11x in {0, 1} selects the
+# edge and the deck derives sheet AND contact from it, so the two terms cannot
+# be paired inconsistently:  rsh_eff = sheet*2.006/width, rz = 35e-6*2/width.
+P11_W_LO, P11_W_HI = 2.036, 1.976          # um, drawn 2 um + DWRPPD +36 / -24 nm (p.11)
+P11_SHEET_LO, P11_SHEET_HI = 235.0, 285.0  # ohm/sq, RSRPPD min / max (p.11)
+P11_X = [0, 1]
+
+
+def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
+    L = ["* RX termination rppd corner bench (issue #240, R9 gate G1): the two ideal",
+         "* 50 ohm legs of design/rx/rx_term_pad are replaced by PDK rppd instances",
+         "* w=%s, l=%s, m=%d parallel strips, two contacts per strip." % (RPPD_W, RPPD_L, RPPD_M),
+         "* Pinned model: R_side = (2*rz + rsh*l/(w + 0.012 um))/m, rz = 35 ohm*um/w.",
+         "* At rsh = 260, first-order nominal is 49.903 ohm per side, 99.806 differential.",
+         "* As in pad_ac: PLACEHOLDER pad capacitance, ideal 4 ohm series elements,",
+         "* ideal CTLE-internal resistors, code-0 CTLE hanging on the pad.",
+         "* Candidate termination: the assembled pad draws all four resistors in rsil.",
+         "* l=%s is simulation-only (off the 0.005 um drawing grid)." % RPPD_L,
+         "* NOT a return-loss result: R9 SDD11 is graded on extracted layout (#24/#28).",
+         "* Tolerance figures trace to spec/sources/rppd-tolerance-window.md (PDK",
+         "* process spec Rev. 1.2 p.11 vs cornerRES.lib; discrepancy reported, not",
+         "* reconciled). Sizing evidence from a simulation, never a measurement."]
+    if negative_control:
+        L += ["* Deterministic fault: one of the two parallel strips on the negative leg is open.",
+              "* The positive pad alone looks nominal; the differential impedance must exceed 110 ohm."]
+    if win:
+        L += ["* p.11 window member: the corners.params axis p11x (0 = low-sheet/wide edge,",
+              "* 1 = high-sheet/narrow edge) selects the strip width, and from it BOTH the",
+              "* body (rsh_rppd, width-delta folded as in the source note) and the contact",
+              "* term (rzspec, RCRPPD in ohm*um of width) -- the deck-level params below."]
+    L.append(".include ../../design/rx/netlists/ctle.spice")
+    if win:
+        L += [".param p11x = 0",
+              ".param p11w = %g-%g*p11x" % (P11_W_LO, P11_W_LO - P11_W_HI),
+              ".param p11sheet = %g+%g*p11x" % (P11_SHEET_LO, P11_SHEET_HI - P11_SHEET_LO),
+              ".param rsh_rppd = p11sheet*2.006/p11w",
+              ".param p11rzspec = 35e-6*2/p11w"]
+    # rx_term_pad inlined: its ideal termination legs become rppd instances
+    # (r3_cmc needs the body node bn, tied to ground), the cell's vss port maps
+    # to ground exactly as the Xpad call in pad_ac does, and the subckt wrapper
+    # is dropped. A changed netlist fails generation instead of substituting
+    # silently.
+    nsub = 0
+    for line in (Path(NET) / "rx_term_pad.spice").read_text().splitlines():
+        if line.startswith("**") or line.startswith(".subckt") or line.startswith(".ends"):
+            continue
+        t = line.split()
+        if not t or line.startswith("*"):
+            continue
+        if t[0] in ("Rtp", "Rtn") and len(t) >= 4 and t[3] == "50":
+            strips = 1 if negative_control and t[0] == "Rtn" else RPPD_M
+            if win and diff_probe and t[0] == "Rtp":
+                # A zero-volt ammeter in XRtp excludes the parallel pad, ESD and CTLE currents.
+                L += [f"Vleg {t[1]} rtp_sense 0", "Hleg ileg 0 Vleg 1"]
+                t[1] = "rtp_sense"
+            L.append("X%s %s %s 0 rppd w=%s l=%s m=%d b=0%s"
+                     % (t[0], t[1], t[2], RPPD_W, RPPD_L, strips, " rzspec=p11rzspec" if win else ""))
+            nsub += 1
+            continue
+        L.append(" ".join("0" if x == "vss" else x for x in t))
+    if nsub != 2:
+        raise SystemExit("gen_requests.py: expected exactly 2 ideal termination legs in "
+                         "rx_term_pad.spice, found %d -- the netlist changed, revisit the "
+                         "rppd substitution" % nsub)
+    L += ["Vdd vdd 0 1.2",
+          "Bvcm vcm 0 V=0.7917*v(vdd)",
+          "Vip padp vcm dc 0 ac 0.5",
+          "Vin padn vcm dc 0 ac -0.5",
+          "Xc inp inn vcm vdd 0 kl klb kl klb kl klb op on ctle",
+          "Bkl kl 0 V=v(vdd)-0.25",
+          "Bklb klb 0 V=v(vdd)",
+          "Clp op 0 80f", "Cln on 0 80f",
+          "Hip iz 0 Vip 1"]
+    if diff_probe:
+        # Independent leg mismatch breaks the symmetry that lets I(Vip) stand in
+        # for the differential current (PR #247 review). Sense the negative pad
+        # current with the same orientation and form (I(Vip) - I(Vin))/2 as a
+        # complex quantity before taking the magnitude.
+        L += ["* Differential probe: Hin senses I(Vin) with the same orientation as Hip;",
+              "* Eid forms (iz - izn)/2 on the complex phasors, so vm(idf) = |I_diff|.",
+              "Hin izn 0 Vin 1",
+              "Eid idf 0 iz izn 0.5"]
+    return "\n".join(L) + "\n"
+
+
+# RES corner -> the HBT/CAP/DIO corner it is ganged with (same typ/bcs/wcs
+# index, mirroring the TX MOS benches and the spec's ganging proposal).
+RES_GANG = (("res_typ", "hbt_typ", "cap_typ", "dio_tt"),
+            ("res_bcs", "hbt_bcs", "cap_bcs", "dio_ff"),
+            ("res_wcs", "hbt_wcs", "cap_wcs", "dio_ss"))
+
+
+def res_axes(debug=False):
+    """The 27-point grid with the RES corner as the named process axis."""
+    gang = RES_GANG[:1] if debug else RES_GANG
+    return {
+        "process": [
+            {"name": res, "sections": [
+                {"lib": RES_LIB, "section": res},
+                {"lib": HBT_LIB, "section": hbt},
+                {"lib": CAP_LIB, "section": cap},
+                {"lib": DIO_LIB, "section": dio},
+            ]}
+            for res, hbt, cap, dio in gang
+        ],
+        "temperature_c": [27] if debug else [-40, 27, 125],
+        "supply_v": {"vdd": [1.2] if debug else [1.08, 1.2, 1.32]},
+    }
+
+
+def p11win_axes(debug=False):
+    """Cross the two p.11 channel edges with temperature at nominal supply.
+
+    Debug: one edge (p11x=0) at 27 C."""
+    res, hbt, cap, dio = RES_GANG[0]
+    return {
+        "process": [
+            {"name": "res_typ_p11win", "sections": [
+                {"lib": RES_LIB, "section": res},
+                {"lib": HBT_LIB, "section": hbt},
+                {"lib": CAP_LIB, "section": cap},
+                {"lib": DIO_LIB, "section": dio},
+            ]}
+        ],
+        "temperature_c": [27] if debug else [-40, 27, 125],
+        "params": {"p11x": P11_X[:1] if debug else P11_X},
+    }
+
+
+def mc_axes(section, temps, extra=None):
+    """Typical-ganged process axis with a statistical/mismatch RES section."""
+    res, hbt, cap, dio = RES_GANG[0]
+    d = {"process": [{"name": section, "sections": [
+            {"lib": RES_LIB, "section": section},
+            {"lib": HBT_LIB, "section": hbt},
+            {"lib": CAP_LIB, "section": cap},
+            {"lib": DIO_LIB, "section": dio}]}],
+         "temperature_c": temps}
+    d.update(extra or {})
+    return d
+
+
+# Monte Carlo sample count and seed for the statistical terms of the 90-110
+# ohm grading (record Run section): local mismatch on each p.11 window edge, and
+# the global res_typ_stat sheet-resistance sigma on the nominal deck. 125 C is
+# the temperature at which the deterministic window edge is lowest. --debug
+# collapses each request to one unit: 27 C, one edge, one sample.
+MC_N, MC_SEED = 100, 20261207
+
+
+def rppd_requests(debug=False):
+    """RES corners and the two MC populations with a common deterministic fault control."""
+    hot = [27] if debug else [125]
+    edges = {"params": {"p11x": P11_X[:1] if debug else P11_X}}
+    cases = [
+        ("pad_ac_rppd", pad_rppd_body(), res_axes(debug), "iz", None),
+        ("pad_ac_rppd_p11win", pad_rppd_body(win=True), p11win_axes(debug), "iz", None),
+        ("pad_ac_rppd_mm", pad_rppd_body(win=True, diff_probe=True),
+         mc_axes("res_typ_mismatch", hot, edges), "idf", "mismatch"),
+        ("pad_ac_rppd_stat", pad_rppd_body(diff_probe=True),
+         mc_axes("res_typ_stat", hot), "idf", "process"),
+        ("pad_ac_rppd_control", pad_rppd_body(diff_probe=True, negative_control=True),
+         mc_axes("res_typ", hot), "idf", None),
+    ]
+    requests = {}
+    for name, body, corners, probe, vary in cases:
+        meas = pad_meas(grade_rppd=True, probe=probe)
+        if vary == "mismatch":
+            meas.append({"name": "positive_rppd_current_a", "unit": "A",
+                         "spice": ".meas ac positive_rppd_current_a find vm(ileg) at=1e8"})
+        if name == "pad_ac_rppd_control":
+            # Document that the original positive-only probe would miss this fault.
+            meas.append({"name": "positive_pad_current_a", "unit": "A",
+                         "spice": ".meas ac positive_pad_current_a find vm(iz) at=1e8"})
+        req = request(name + ".sp", {"kind": "ac", "args": "lin 300 1e8 3e10"}, meas,
+                      corners, {"osdi_preload": OSDI}, lib=RES_LIB)
+        if vary:
+            req["monte_carlo"] = {"n": 1 if debug else MC_N, "seed": MC_SEED, "vary": vary}
+        requests[name] = body, req
+    return requests
 
 
 # ---------------------------------------------------------- R9 return loss
@@ -429,77 +645,32 @@ def r9_corners(debug):
 # 17.77 mV, driven CTLE 5.49 mV) are ideal-resistor results with no resistor axis. The
 # latch_regen_mc and ctle_tran_mc benches run the same stimuli with every plain `R` of the
 # exported latch_cml, clk_buf_quad and ctle cells replaced by the implemented PDK resistor
-# at its drawn single-stripe dimension (layout/analog/rx/resistor-sizing.md; the table is
-# the committed resistor check of 437fd65), under the cornerRES.lib `res_<idx>_mismatch`
+# at the single-stripe dimensions given by the shared RX layout sizing rule, under the cornerRES.lib `res_<idx>_mismatch`
 # sections ganged to the HBT / CAP / DIO index (target-spec PVT-full). Each instance then
 # draws its own r3_cmc local mismatch through nsmm_rsh / nsmm_w / nsmm_l (Pelgrom, scaled by
 # 1/sqrt(L*W): rsil smm_rsh 1.2 %, rppd 1.5 %, smm_w = smm_l = 0.01 um), independent per
 # device -- not the ganged sheet skew. The models also carry the sheet corner and the
 # temperature coefficient the ideal `res` lines have none of. HBT, CAP and DIO sections stay
 # plain: the resistor axis is the one varied, so HBT mismatch is not in this campaign.
-# (model, l, w) in um, transcribed from layout/analog/rx/records/2026-12-11-t073802-437fd65/resistors.csv.
-# The CI freshness check regenerates the decks from the generator alone, so
-# the generator embeds the dimensions it needs.
-RES_GEOM = {
-    ("ctle", "Rt1a"): ("rppd", "0.585", "1.0"),
-    ("ctle", "Rt1b"): ("rppd", "0.585", "1.0"),
-    ("ctle", "RLa"): ("rsil", "3.12", "0.5"),
-    ("ctle", "RLb"): ("rsil", "3.12", "0.5"),
-    ("ctle", "Rca"): ("rppd", "7.51", "1.0"),
-    ("ctle", "Rcb"): ("rppd", "7.51", "1.0"),
-    ("ctle", "Rfa"): ("rsil", "3.33", "0.5"),
-    ("ctle", "Rfb"): ("rsil", "3.33", "0.5"),
-    ("ctle", "Ra0"): ("rppd", "1.44", "1.0"),
-    ("ctle", "Rb0"): ("rppd", "1.44", "1.0"),
-    ("ctle", "Ra1"): ("rppd", "0.585", "1.0"),
-    ("ctle", "Rb1"): ("rppd", "0.585", "1.0"),
-    ("ctle", "Ra2"): ("rsil", "6.835", "0.5"),
-    ("ctle", "Rb2"): ("rsil", "6.835", "0.5"),
-    ("latch_cml", "Rts"): ("rsil", "1.635", "0.5"),
-    ("latch_cml", "Rth"): ("rsil", "1.635", "0.5"),
-    ("latch_cml", "Rsl"): ("rsil", "5.72", "0.5"),
-    ("latch_cml", "RLp"): ("rsil", "12.035", "0.5"),
-    ("latch_cml", "RLn"): ("rsil", "12.035", "0.5"),
-    ("clk_buf_quad", "Rti1"): ("rsil", "4.975", "0.5"),
-    ("clk_buf_quad", "Rsi1"): ("rsil", "0.865", "3.0"),
-    ("clk_buf_quad", "RLi1a"): ("rsil", "6.09", "0.5"),
-    ("clk_buf_quad", "RLi1b"): ("rsil", "6.09", "0.5"),
-    ("clk_buf_quad", "Rti2"): ("rsil", "4.975", "0.5"),
-    ("clk_buf_quad", "Rsi2"): ("rsil", "0.865", "3.0"),
-    ("clk_buf_quad", "RLi2a"): ("rppd", "0.605", "1.0"),
-    ("clk_buf_quad", "RLi2b"): ("rppd", "0.605", "1.0"),
-    ("clk_buf_quad", "Rtq1"): ("rsil", "4.975", "0.5"),
-    ("clk_buf_quad", "Rsq1"): ("rsil", "0.865", "3.0"),
-    ("clk_buf_quad", "RLq1a"): ("rsil", "6.09", "0.5"),
-    ("clk_buf_quad", "RLq1b"): ("rsil", "6.09", "0.5"),
-    ("clk_buf_quad", "Rtq2"): ("rsil", "4.975", "0.5"),
-    ("clk_buf_quad", "Rsq2"): ("rsil", "0.865", "3.0"),
-    ("clk_buf_quad", "RLq2a"): ("rppd", "0.605", "1.0"),
-    ("clk_buf_quad", "RLq2b"): ("rppd", "0.605", "1.0"),
-}
 RES_OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"]
 RES_INDEX = {"hbt_typ": "typ", "hbt_bcs": "bcs", "hbt_wcs": "wcs"}
-MC_N = 100           # samples per corner
-MC_SEED = 20261215
-MC_KSIGMA = 3        # mean + 3 sigma of every stress card gated against its R3 limit
-MC_QUANTILES = [1, 5, 50, 95, 99]
+R3_MC_N = 100           # samples per corner
+R3_MC_SEED = 20261215
+R3_MC_KSIGMA = 3        # mean + 3 sigma of every stress card gated against its R3 limit
+R3_MC_QUANTILES = [1, 5, 50, 95, 99]
 
 
 def physical_cell(cell):
-    """The exported cell with every plain `R<name> <a> <b> <ohms> m=1` replaced by its drawn
-    PDK resistor `X<name> <a> <b> vss <model> l=<l>u w=<w>u b=0 m=1`: the first two schematic
-    nodes, then the common substrate through the leaf's vss strap (resistor-sizing.md)."""
-    out, n = [], 0
+    """Replace the ideal resistors with the PDK stripes used by the RX layout."""
+    out = []
     for line in inline(NET, cell).splitlines():
         t = line.split()
-        if t and t[0].startswith("R") and len(t) == 5 and t[4] == "m=1":
-            model, length, width = RES_GEOM[(cell, t[0])]
-            out.append("X%s %s %s vss %s l=%su w=%su b=0 m=1" % (t[0], t[1], t[2], model, length, width))
-            n += 1
+        if t and t[0].startswith("R"):
+            r = physical_resistor(t)
+            out.append("X%s %s %s %s %s l=%s w=%s b=0 m=1" % (
+                r["name"], r["nodes"][0], r["nodes"][1], r["nodes"][2], r["model"], r["kv"]["l"], r["kv"]["w"]))
         else:
             out.append(line)
-    if n != sum(1 for k in RES_GEOM if k[0] == cell):
-        raise ValueError("%s: replaced %d resistors, the table lists %d" % (cell, n, sum(1 for k in RES_GEOM if k[0] == cell)))
     return "\n".join(out) + "\n"
 
 
@@ -517,15 +688,15 @@ def mc_corner_axes(debug, plus10_only=False):
 def mc_stress(meas):
     """`k_sigma` on every per-HBT stress card (the R3 rows), so each corner's mean + 3 sigma
     is gated against the card's limit; the regeneration cards keep their per-sample limits."""
-    return [dict(m, k_sigma=MC_KSIGMA) if m["name"].endswith(("_vc_max", "_vce_max", "_vbe_rev_max")) else m
+    return [dict(m, k_sigma=R3_MC_KSIGMA) if m["name"].endswith(("_vc_max", "_vce_max", "_vbe_rev_max")) else m
             for m in meas]
 
 
 def mc_request(name, ana, meas, axes, timeout_s, debug):
     req = request(name + ".sp", ana, mc_stress(meas), axes,
                   {"timeout_s": timeout_s, "osdi_preload": RES_OSDI})
-    req["monte_carlo"] = {"n": 2 if debug else MC_N, "seed": MC_SEED, "vary": "mismatch",
-                          "seed_scope": "point", "quantiles": MC_QUANTILES}
+    req["monte_carlo"] = {"n": 2 if debug else R3_MC_N, "seed": R3_MC_SEED, "vary": "mismatch",
+                          "seed_scope": "point", "quantiles": R3_MC_QUANTILES}
     # The ceiling bound is the serial `timeout_s x units` sum, so cap the units per job.
     req["batch"] = {"max_units_per_job": 3480 // timeout_s}
     return req
@@ -648,20 +819,13 @@ def latch_meas():
 
 # ----------------------------------------------------- level-converter bench
 # lvl_cml2cmos is thin-oxide MOS (PSP103 via OSDI), so it runs on the MOS set
-# of sim/tx/make_tb.py (issue #241, evidence gate G3): each MOS corner ganged
-# with an HBT / CAP / RES section, x 3 supplies x 3 temperatures, 45 corners.
+# of sim/tools/mos_corners.py (issue #241, evidence gate G3): each MOS corner
+# ganged with an HBT / CAP / RES section, x 3 supplies x 3 temperatures, 45 corners.
 def mos_corner_axes(debug=False):
-    procs = []
-    for name, mos, other in MOS_PAIRING[:1] if debug else MOS_PAIRING:
-        procs.append({"name": name, "sections": [
-            {"lib": MOS_LIB, "section": "mos_" + mos},
-            {"lib": HBT_LIB, "section": "hbt_" + other},
-            {"lib": CAP_LIB, "section": "cap_" + other},
-            {"lib": RES_LIB, "section": "res_" + other}]})
     return {
-        "process": procs,
-        "temperature_c": [27] if debug else [-40, 27, 125],
-        "supply_v": {"vdd": [1.2] if debug else [1.08, 1.2, 1.32]},
+        "process": mos_processes(debug),
+        "temperature_c": [27] if debug else TEMPERATURE_C,
+        "supply_v": {"vdd": [1.2] if debug else SUPPLY_V},
     }
 
 
@@ -759,7 +923,218 @@ def bound_to_data_period(meas):
     return out
 
 
+# ---------------------------------------------------------- latch offset bench (issue #457)
+# The input-referred decision offset of latch_cml under per-device mismatch: the
+# model input sim/bench/link_bench.py r8 had no transistor-level record for
+# (DR-002). One Monte Carlo unit is one mismatch draw at one PVT point. Inside
+# that unit's single ngspice process, two klt sim threshold searches
+# (measurements[].search) bisect the test voltage, the differential input
+# v(dp)-v(dn) at the latch port, so every probe of a unit sees the same devices:
+#   latch_offset_up_v  prior state 0: the Vd above which the latch decides 1
+#   latch_offset_dn_v  prior state 1: the Vd below which the latch decides 0
+# The prior state is written by a +-OFFSET_SET_V input during the previous
+# sample phase. A decision is the sign of q at the end of the hold phase: no
+# absolute |q| level, because the six 1.080 V corners of the regeneration
+# record never reach 0.25 V. The clock buffer and the quiescent code-7 CTLE
+# that sets the data common mode are those of latch_regen.sp, at nominal
+# devices: under an HBT `_mismatch` section every npn13G2 draws, so the two
+# environment cells are inlined with their HBTs behind npn13G2_nom, which sets
+# the PDK's own mm_ok=0 (0 spread). Only the latch's six HBTs and its five
+# resistors (rsil devices under a RES `_mismatch` section) draw.
+OFFSET_SET_V = 0.3                # prior-state input, differential V
+OFFSET_LO_V, OFFSET_HI_V = -0.06, 0.06   # search bracket, differential V
+OFFSET_TOL_V = 2e-4               # search resolution: final bracket width, V
+OFFSET_TMAX = "0.5p"              # transient max step (regen bench: 0.1p for ps timing)
+OFFSET_READ = "0.495n"            # same clock phase and elapsed time in both transients
+OFFSET_KNOWN_ANSWER_V = 0.005     # series input source of the known-answer control
+OFFSET_MC_N = 32
+OFFSET_TIMEOUT_S = 240          # per unit: ~40k integration steps over 25 transients; 14 units per fleet job
+OFFSET_MC_SEED = 20261226
+# The typical point and the three worst regeneration corners of
+# sim/rx/records/20261114-050716-eb34d10/latch_regen.report.json: slowest to the
+# 0.25 V decision level (hbt_wcs/1.200V/-40C, 93.9 ps), next (hbt_bcs/1.080V/27C,
+# 92.5 ps, 11 mV of swing margin) and the lowest swing, never reaching the
+# decision level (hbt_wcs/1.080V/-40C, peak |q| 0.148 V).
+OFFSET_CORNERS = (("hbt_typ", 1.2, 27), ("hbt_wcs", 1.2, -40), ("hbt_bcs", 1.08, 27), ("hbt_wcs", 1.08, -40))
+OFFSET_OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"]
+
+
+def _offset_search(name, source):
+    return {"name": name, "unit": "V",
+            "search": {"source": source, "lo": OFFSET_LO_V, "hi": OFFSET_HI_V, "tol": OFFSET_TOL_V, "max_iter": 20,
+                       "analysis": {"kind": "tran", "args": "2p %s 0 %s" % (OFFSET_READ, OFFSET_TMAX)},
+                       "predicate": {"expr": "v(q) > 0", "at": "end"}}}
+
+
+def latch_offset_body(known_answer=False, reverse=False):
+    """The latch offset deck; known_answer=True adds the series input source Vos."""
+    latch_sha = hashlib.sha256((Path(NET) / "latch_cml.spice").read_bytes()).hexdigest()
+    head = [
+        "* Latch input-offset bench (issue #457). Sizing evidence, not a spec result.",
+        f"* latch_cml.spice sha256 {latch_sha}",
+        "* Clock buffer and common mode as latch_regen.sp: ideal 5 GHz clock source,",
+        "* common mode 0.8333 vdd, +-150 mV per phase, ideal quadrature and 50 % duty;",
+        "* a quiescent code-7 CTLE supplies the corner-specific data common mode.",
+        "* Both cells are at nominal devices: their HBTs sit behind npn13G2_nom, which",
+        "* sets the PDK's mm_ok=0, so under an HBT _mismatch section only the six",
+        "* latch HBTs and its five rsil resistors draw.",
+        "* Each search starts a fresh transient on this die from zero differential drive.",
+        "* Apply opposite writes over the same 0-270 ps window, then probe at 495 ps.",
+        "* Vd2 starts outside the search bracket. Altering it selects the second prior",
+        "* state and its own test voltage, independent of the last Vd probe.",
+        ".subckt npn13G2_nom c b e bn params: Nx=1",
+        "Xq c b e bn npn13G2 Nx={Nx} mm_ok=0",
+        ".ends",
+    ]
+    drive = "0.5*(v(setl)+v(probe)*(v(ctl)%s))" % ("+v(os)" if known_answer else "")
+    tail = [
+        "Vdd vdd 0 1.2",
+    ]
+    for n, ph in (("ck0", 0), ("ck180", 180), ("ck90", 90), ("ck270", 270)):
+        tail.append("B%s %s 0 V=0.8333*v(vdd)+0.15*sin(2*3.14159265*5e9*time+%g*3.14159265/180)" % (n, n, ph))
+    tail += [
+        "Xclk ck0 ck180 ck90 ck270 vdd 0 b0 b180 b90 b270 clk_buf_quad",
+        "Cb0 b0 0 20f", "Cb1 b180 0 20f", "Cb2 b90 0 20f", "Cb3 b270 0 20f",
+        "Bin_cm in_cm 0 V=0.7917*v(vdd)", "Bkl kl 0 V=v(vdd)-0.25",
+        "Xref in_cm in_cm in_cm vdd 0 vdd kl vdd kl vdd kl op on ctle",
+        "Bdcm dcm 0 V=(v(op)+v(on))/2",
+        f"Vwrite wr 0 PWL(0 0 0.02n {OFFSET_SET_V:g} 0.25n {OFFSET_SET_V:g} 0.27n 0)",
+        "Vprobe probe 0 PWL(0 0 0.25n 0 0.27n 1)",
+        f"Vd first 0 {-OFFSET_KNOWN_ANSWER_V if known_answer else 0:g}",
+        "Vd2 second 0 1",
+        "Bctl ctl 0 V=(v(second)>0.5) ? v(first) : v(second)",
+        "Bset setl 0 V=v(wr)*((v(second)>0.5) ? %d : %d)" % ((1, -1) if reverse else (-1, 1)),
+    ] + (["Vos os 0 %g" % OFFSET_KNOWN_ANSWER_V] if known_answer else []) + [
+        "Bdp dp dcm V=" + drive,
+        "Bdn dn dcm V=-" + drive,
+        "Xl dp dn b0 b180 vdd 0 qp qn latch_cml",
+        "Bq q 0 V=v(qp)-v(qn)",
+        "Bqcm qcm 0 V=(v(qp)+v(qn))/2",
+        "Bckcm ckcm 0 V=(v(b0)+v(b180))/2",
+        "Bdin din 0 V=v(dp)-v(dn)",
+    ]
+    env = lambda cell: inline(NET, cell).replace(" npn13G2 ", " npn13G2_nom ").rstrip("\n").split("\n")  # noqa: E731
+    return "\n".join(head + env("ctle") + physical_cell("latch_cml").splitlines() + env("clk_buf_quad") + tail) + "\n"
+
+
+def latch_offset_measurements(reverse=False):
+    # klt evaluates expr once on the initial transient, before altering Vd.
+    # Its linearized grid starts at zero with a 1 ps step, so indices are ps.
+    # File-scope .meas cards would also run on every bisection probe.
+    return [
+        _offset_search("latch_offset_dn_v" if reverse else "latch_offset_up_v", "Vd"),
+        _offset_search("latch_offset_up_v" if reverse else "latch_offset_dn_v", "Vd2"),
+        {"name": "latch_qcm_v", "unit": "V", "expr": "mean(v(qcm)[110,190])"},
+        {"name": "latch_ckcm_v", "unit": "V", "expr": "mean(v(ckcm)[110,190])"},
+        {"name": "latch_q_set_v", "unit": "V", "expr": "v(q)[190]"},
+        {"name": "latch_q_vd0_v", "unit": "V", "expr": "v(q)[490]"},
+        {"name": "latch_input_cm_v", "unit": "V", "expr": "v(dcm)[300]"},
+        {"name": "latch_diag_drive_error_v", "unit": "V", "limits": {"max": 1e-6},
+         "expr": "vecmax(abs(v(din)-v(setl)))"},
+    ]
+
+
+def _offset_sections(hbt, mismatch):
+    return [{"lib": HBT_LIB, "section": hbt + ("_mismatch" if mismatch else "")},
+            {"lib": CAP_LIB, "section": "cap_" + hbt[4:]},
+            {"lib": DIO_LIB, "section": {"typ": "dio_tt", "bcs": "dio_ff", "wcs": "dio_ss"}[hbt[4:]]},
+            {"lib": RES_LIB, "section": "res_" + hbt[4:] + ("_mismatch" if mismatch else "")}]
+
+
+def latch_offset_requests(debug=False):
+    """Population, nominal, known-answer, reversed-order and device-independence runs."""
+    ana = {"kind": "tran", "args": "1p 0.5n 0 %s" % OFFSET_TMAX, "linearize": True}
+    typ = OFFSET_CORNERS[:1]
+
+    def req(netlist, points, n, mismatch=True, reverse=False):
+        r = ngspice_request(
+            netlist, HBT_LIB,
+            {"units": [{"process": {"name": hbt, "sections": _offset_sections(hbt, mismatch)},
+                        "temperature_c": temp, "supply_v": {"vdd": vdd}} for hbt, vdd, temp in points]},
+            ana, latch_offset_measurements(reverse), OFFSET_TIMEOUT_S, osdi_preload=OFFSET_OSDI)
+        r["monte_carlo"] = {"n": n, "seed": OFFSET_MC_SEED, "vary": "mismatch", "seed_scope": "point"}
+        r["batch"] = {"job_ceiling_check": "split"}
+        return r
+
+    indep = ngspice_request(
+        "hbt_mismatch_indep.sp", HBT_LIB,
+        {"process": [{"name": "hbt_typ", "sections": [_offset_sections("hbt_typ", True)[0]]}],
+         "temperature_c": [27]},
+        {"kind": "dc", "args": "Vdmy 0 1m 1m"},
+        [{"name": "hbt_indep_ic%d" % k, "unit": "A", "spice": ".meas dc hbt_indep_ic%d find i(Vc%d) at=0" % (k, k)}
+         for k in range(1, 5)], 60)
+    indep["monte_carlo"] = {"n": 24, "seed": OFFSET_MC_SEED, "vary": "mismatch", "seed_scope": "point"}
+    requests = {
+        "latch_offset": (latch_offset_body(),
+                         req("latch_offset.sp", typ if debug else OFFSET_CORNERS, OFFSET_MC_N)),
+        "latch_offset_ka": (latch_offset_body(known_answer=True),
+                            req("latch_offset_ka.sp", typ, 8)),
+        "latch_offset_nom": (None, req("latch_offset.sp", typ, 6, mismatch=False)),
+        "latch_offset_rev": (latch_offset_body(reverse=True),
+                             req("latch_offset_rev.sp", typ if debug else OFFSET_CORNERS, 2, reverse=True)),
+        "latch_offset_nom_rev": (None, req("latch_offset_rev.sp", typ, 6, mismatch=False, reverse=True)),
+        "hbt_mismatch_indep": (hbt_mismatch_indep_body(), indep),
+    }
+    if debug:
+        for _, request in requests.values():
+            request["monte_carlo"]["n"] = 1
+            request["options"]["threads_per_worker"] = 1
+    return requests
+
+
+def hbt_mismatch_indep_body():
+    """Four npn13G2 at one bias point, each with its own collector source: the
+    per-instance independence check of the HBT mismatch draw (issue #457)."""
+    L = ["* HBT mismatch independence probe (issue #457): four npn13G2 Nx=2 at one bias, each",
+         "* with its own base and collector source, so the ratio of any two collector currents",
+         "* moves from draw to draw only if every instance draws its own area factor.",
+         "* Simulated, never measured."]
+    for k in range(1, 5):
+        L += ["Vb%d b%d 0 0.78" % (k, k), "Vc%d c%d 0 1.0" % (k, k),
+              "XQ%d c%d b%d 0 0 npn13G2 Nx=2" % (k, k, k)]
+    L.append("Vdmy dmy 0 0")
+    return "\n".join(L) + "\n"
+
+
+def stage_offset_inputs(dest):
+    """Freeze the exact submitted requests and verify each deck against its sources before dispatch."""
+    dest.mkdir()
+    rx = Path(SIM).resolve()
+    copyfile(Path(NET) / "latch_cml.spice", dest / "latch_cml.spice")
+    copyfile(rx.parent / "pdk.json", dest / "pdk.json")
+    for stem, (body, request) in latch_offset_requests().items():
+        path = dest / f"{stem}.request.json"
+        copyfile(rx / path.name, path)
+        if json.loads(path.read_bytes()) != request:
+            raise ValueError(f"{path.name} is stale. Regenerate it with gen_requests.py")
+        if body is not None:
+            deck = dest / request["netlist"]
+            copyfile(rx / deck.name, deck)
+            if deck.read_bytes() != body.encode():
+                raise ValueError(f"{deck.name} is stale. Regenerate it with gen_requests.py")
+
+
+def stage_rppd_inputs(dest):
+    """Submit the archived request itself, with the deck path relative to the record."""
+    rx = Path(SIM).resolve()
+    for name, (body, request) in rppd_requests().items():
+        path = rx / f"{name}.request.json"
+        if json.loads(path.read_bytes()) != request or (rx / request["netlist"]).read_bytes() != body.encode():
+            raise ValueError(f"{name} is stale. Regenerate it with gen_requests.py")
+        request["netlist"] = "../../" + request["netlist"]
+        write_request(dest, name, request)
+
+
 def main(argv):
+    if argv[1:2] in (["--stage-offset"], ["--stage-rppd"]):
+        if len(argv) != 3:
+            sys.exit(f"usage: gen_requests.py {argv[1]} OUTDIR")
+        stage = stage_offset_inputs if argv[1] == "--stage-offset" else stage_rppd_inputs
+        try:
+            stage(Path(argv[2]))
+        except (OSError, ValueError) as exc:
+            sys.exit(f"gen_requests.py: {exc}")
+        return 0
     debug = len(argv) > 1 and argv[1] == "--debug"
     out = argv[2] if debug else SIM
     os.makedirs(out, exist_ok=True)
@@ -783,8 +1158,8 @@ def main(argv):
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than
     # latch_regen; give it a longer per-unit timeout than the default 120 s.
     timeouts = {"ctle_tran": {"timeout_s": 1800}}
+    rel = os.path.relpath(NET, out)
     for name, (body, ana, meas) in files.items():
-        rel = os.path.relpath(NET, out)
         if name == "lvl_cml2cmos":
             req = request(name + ".sp", ana, meas, mos_units,
                           {"timeout_s": 75, "osdi_preload": OSDI}, lib=MOS_LIB)
@@ -794,13 +1169,20 @@ def main(argv):
             req = request(name + ".sp", ana, meas, r9_corners(debug), {"timeout_s": 60})
             req["batch"] = {"max_units_per_job": 27}
         elif name == "latch_regen_mc":
-            # 27 corners x MC_N samples; a unit runs 15 s on the fleet (latch_regen record).
+            # 27 corners x R3_MC_N samples; a unit runs 15 s on the fleet (latch_regen record).
             req = mc_request(name, ana, meas, mc_corner_axes(debug), 60, debug)
         elif name == "ctle_tran_mc":
-            # the +10 % supply row x MC_N samples; a unit runs 12-25 s on the fleet.
+            # the +10 % supply row x R3_MC_N samples; a unit runs 12-25 s on the fleet.
             req = mc_request(name, ana, meas, mc_corner_axes(debug, plus10_only=True), 120, debug)
         else:
             req = request(name + ".sp", ana, meas, units, timeouts.get(name))
+        write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
+    for name, (body, req) in latch_offset_requests(debug=debug).items():
+        if body is None:
+            write_request(out, name, req)       # nominal controls reuse the corresponding mismatch deck
+        else:
+            write_pair(out, name, body, req)
+    for name, (body, req) in rppd_requests(debug).items():
         write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
     return 0
 

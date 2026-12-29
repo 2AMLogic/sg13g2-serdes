@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 11,
+  "max_in_flight": 2,
+  "submitted": 9,
+  "refused": 8,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "r4sweep_ctl_wcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-fc9b5bd82d8d",
+      "job_ids": [
+        "klt-sim-fc9b5bd82d8d"
+      ],
+      "report": "sim/tx/records/20261228-051423-5181f54c-r4sweep-wcs-fleet/batch/r4sweep_ctl_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-fc9b5bd82d8d",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "r4sweep_dvb_m40_wcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-afc5a07372f6",
+      "job_ids": [
+        "klt-sim-afc5a07372f6"
+      ],
+      "report": "sim/tx/records/20261228-051423-5181f54c-r4sweep-wcs-fleet/batch/r4sweep_dvb_m40_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-afc5a07372f6",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "r4sweep_dvb_p40_wcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-8a224d174528",
+      "job_ids": [
+        "klt-sim-8a224d174528"
+      ],
+      "report": "sim/tx/records/20261228-051423-5181f54c-r4sweep-wcs-fleet/batch/r4sweep_dvb_p40_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-8a224d174528",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "r4sweep_dvb_p120_wcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-fee590b2e310",
+      "job_ids": [
+        "klt-sim-fee590b2e310"
+      ],
+      "report": "sim/tx/records/20261228-051423-5181f54c-r4sweep-wcs-fleet/batch/r4sweep_dvb_p120_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-fee590b2e310",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "request": "r4sweep_rtk_125_wcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-18302c15b8d3",
+      "job_ids": [
+        "klt-sim-18302c15b8d3"
+      ],
+      "report": "sim/tx/records/20261228-051423-5181f54c-r4sweep-wcs-fleet/batch/r4sweep_rtk_125_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-18302c15b8d3",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "request": "r4sweep_rtk_200_wcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-3841bf39df73",
+      "job_ids": [
+        "klt-sim-3841bf39df73"
+      ],
+      "report": "sim/tx/records/20261228-051423-5181f54c-r4sweep-wcs-fleet/batch/r4sweep_rtk_200_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-3841bf39df73",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "request": "r4sweep_c_p80_r200_wcs.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-16de2acabc76",
+      "job_ids": [
+        "klt-sim-16de2acabc76"
+      ],
+      "report": "sim/tx/records/20261228-051423-5181f54c-r4sweep-wcs-fleet/batch/r4sweep_c_p80_r200_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-16de2acabc76",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "request": "r4sweep_c_p80_r300_wcs.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 1): WARNING: stale image for profile=sim: resolved AMI ami-001472b34c8e75632 (created 2026-12-15T03:28:50.000Z) has PinDigest=e100670f5f37837a7df69b15422b6c8ef5a9852a32fdc17c668011f97677d898, expected 9ac71303300c7796bc6d5e5141f8bb56a0549b7a79c8c355fef598fb47cd4aa6 from this checkout's infra/aws (batch-image-pins.env) \u2014 pass --require-current-image to refuse instead\nerror: create-fleet failed:  aws: [ERROR]: Error when retrieving credentials from Ec2InstanceMetadata: No credentials found in credential_source referenced in profile batch-runner-submit",
+        "code": null
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-5e6d60554f96",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "request": "r4sweep_c_p120_r300_wcs.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-93dde0802660",
+      "job_ids": [
+        "klt-sim-93dde0802660"
+      ],
+      "report": "sim/tx/records/20261228-051423-5181f54c-r4sweep-wcs-fleet/batch/r4sweep_c_p120_r300_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-93dde0802660",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "request": "r4sweep_c_p80_r400_wcs.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-e77e84ddbb7e",
+      "job_ids": [
+        "klt-sim-e77e84ddbb7e"
+      ],
+      "report": "sim/tx/records/20261228-051423-5181f54c-r4sweep-wcs-fleet/batch/r4sweep_c_p80_r400_wcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-e77e84ddbb7e",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "request": "r4sweep_c_p80_r600_wcs.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: aws s3 cp (job.json) failed (exit 255): aws: [ERROR]: Error when retrieving credentials from Ec2InstanceMetadata: No credentials found in credential_source referenced in profile batch-runner-submit",
+        "code": null
+      },
+      "shards": []
+    }
+  ]
+}

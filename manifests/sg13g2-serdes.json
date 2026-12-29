@@ -4,52 +4,62 @@
   "evidence": {
     "1": {
       "file": "manifests/evidence/item1.json",
-      "content_hash": "sha256:dde0a8a0ecc0900064e6e46b26814e0654ae5734f1100fd3854604c9487cd8d6"
+      "content_hash": "sha256:27d4baf43d8ad37e65a290fe7a21cdd1115eb7c9dc284ad9de75cf2a630ae9e6"
     },
     "9": {
       "file": "manifests/evidence/item9.json",
-      "content_hash": "sha256:3206ce553ba65325fc41fadccbb0499af4eb331d4739bfc4e1ed35c5de305f38"
+      "content_hash": "sha256:d7b7b8a5fa964607a600490236ba19fb479cc71baa22c7547a2e463e19ac2d94"
     },
     "10": {
       "file": "manifests/evidence/item10.json",
-      "content_hash": "sha256:5c64374a520cf82f5cad1dfad6395153fce77dbba1257ccd407cfa6079e2962f"
+      "content_hash": "sha256:5a877abbf122e3d31008478b432f393a9e318d2d7ce935a9e4a9226bd2dca108"
     },
     "2.digital": {
       "file": "manifests/evidence/item2.json",
-      "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
+      "content_hash": "sha256:c3ab6769365b5974efbcd566f4a36ec5a52d712f67ef642a53b1ed80cc0c051c"
     },
     "2.analog": {
       "file": "manifests/evidence/item2.analog-top.json",
-      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+      "content_hash": "sha256:2db045afaa3d354b1f6ffacc837cf3a3fdcf5389f0abf685aefe40da81a0217a"
     },
     "3.digital": {
-      "file": "layout/digital/records/2026-12-07-be57ca9/drc.json",
-      "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
+      "file": "layout/digital/records/2026-12-25-t233012-b990901/drc.json",
+      "content_hash": "sha256:c3ab6769365b5974efbcd566f4a36ec5a52d712f67ef642a53b1ed80cc0c051c"
     },
     "3.analog": {
-      "file": "layout/analog/top/records/2026-12-11-t120604-6820176/drc.json",
-      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+      "file": "layout/analog/top/records/2026-12-27-t193109-5689840b/drc.json",
+      "content_hash": "sha256:2db045afaa3d354b1f6ffacc837cf3a3fdcf5389f0abf685aefe40da81a0217a"
     },
     "4.digital": {
       "file": "manifests/evidence/item4.json",
-      "content_hash": "sha256:bc0a6b1196bd04928f311065d97ce7a9e0839de9aa07b13430414a24a323dda8"
+      "content_hash": "sha256:03ca09240240e58c1b55c07983f59ef2a33d4663a38b83b939a275ec6595d7b8"
     },
     "4.analog": {
       "file": "manifests/evidence/item4.analog.json",
-      "content_hash": "sha256:fa16e0fb87797f743fd50c58593a928d2b84f07edcf1795b96f94cf55d43445d"
+      "content_hash": "sha256:2db045afaa3d354b1f6ffacc837cf3a3fdcf5389f0abf685aefe40da81a0217a"
     },
     "11.digital": [
       {
-        "file": "layout/digital/erc-records/2026-12-15-t190534-4d8b847/erc.report.json",
-        "content_hash": "sha256:b7073cf126436552455ff38e6c221982c6c3fe042624e04d4819198af7669a59"
+        "file": "layout/digital/erc-records/2026-12-25-t234323-05e1e11/erc.report.json",
+        "content_hash": "sha256:c3ab6769365b5974efbcd566f4a36ec5a52d712f67ef642a53b1ed80cc0c051c"
       },
       {
-        "file": "layout/digital/records/2026-12-07-be57ca9/report.json",
-        "content_hash": "sha256:9003563840e4ab025f8edf577762173ae4079ddd6c362544e10cc28381655040"
+        "file": "layout/digital/records/2026-12-25-t233012-b990901/report.json",
+        "content_hash": "sha256:42e1dc83d33902ab31e8ed9ee434dfa3583df5a02cfb1f72573de0ca8ae52bcd"
       },
       {
         "file": "manifests/evidence/item4.json",
-        "content_hash": "sha256:bc0a6b1196bd04928f311065d97ce7a9e0839de9aa07b13430414a24a323dda8"
+        "content_hash": "sha256:03ca09240240e58c1b55c07983f59ef2a33d4663a38b83b939a275ec6595d7b8"
+      }
+    ],
+    "11.analog": [
+      {
+        "file": "layout/analog/top/erc-records/2026-12-27-t193303-5689840/erc.report.json",
+        "content_hash": "sha256:2db045afaa3d354b1f6ffacc837cf3a3fdcf5389f0abf685aefe40da81a0217a"
+      },
+      {
+        "file": "manifests/evidence/item4.analog.json",
+        "content_hash": "sha256:2db045afaa3d354b1f6ffacc837cf3a3fdcf5389f0abf685aefe40da81a0217a"
       }
     ]
   },

@@ -53,7 +53,7 @@ module serdes_digital_top (
     end
     wire [15:0] eye_dwell;
     wire [15:0] prbs_word, rx_d, rx_e;
-    wire        chk_locked, word_valid, freq_sat;
+    wire        chk_locked, chk_lost, word_valid, freq_sat;
     wire [31:0] chk_err, chk_bits, eye_err, eye_bits;
     wire  [4:0] word_err;
     wire        eye_busy, eye_done, eye_invalid;
@@ -73,7 +73,8 @@ module serdes_digital_top (
 
     serdes_prbs_chk u_chk (
         .clk(clk), .rst_n(rst_n), .en(chk_en), .sel31(sel31), .clear(chk_clear),
-        .rx_word(rx_d), .locked(chk_locked), .err_cnt(chk_err), .bit_cnt(chk_bits),
+        .rx_word(rx_d), .locked(chk_locked), .lock_lost(chk_lost),
+        .err_cnt(chk_err), .bit_cnt(chk_bits),
         .word_err(word_err), .word_valid(word_valid));
 
     serdes_cdr_pd u_pd (
@@ -100,7 +101,7 @@ module serdes_digital_top (
         .chk_clear(chk_clear_c), .gen_restart(gen_restart_c), .cdr_clear(cdr_clear_c),
         .eye_ph_off(eye_ph_off), .eye_smp_off(eye_smp_off), .eye_dwell(eye_dwell),
         .eye_start(eye_start_c),
-        .chk_locked(chk_locked), .chk_err(chk_err), .chk_bits(chk_bits),
+        .chk_locked(chk_locked), .chk_lost(chk_lost), .chk_err(chk_err), .chk_bits(chk_bits),
         .freq_sat(freq_sat), .eye_busy(eye_busy), .eye_done(eye_done),
         .eye_invalid(eye_invalid), .eye_err(eye_err), .eye_bits(eye_bits),
         .pi_code(pi_code), .freq(freq));

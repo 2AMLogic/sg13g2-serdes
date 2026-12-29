@@ -13,6 +13,7 @@
   "wire_load_model": null,
   "wire_load_mode": null,
   "macros": [],
+  "blackboxed_cells": [],
   "clock_mode": "ideal",
   "clock_targets": {
     "clocks": [
@@ -26,12 +27,18 @@
   "clock_uncertainty": {
     "applied": false
   },
+  "clock_transition": {
+    "applied": false
+  },
+  "timing_derate": {
+    "applied": false
+  },
   "spef_path": null,
-  "worst_slack_ns": 0.01392,
+  "worst_slack_ns": 0.07025,
   "total_negative_slack_ns": 0,
-  "worst_hold_slack_ns": 0.19991,
+  "worst_hold_slack_ns": 0.20048,
   "total_negative_hold_slack_ns": 0,
-  "fmax_mhz": 630.485,
+  "fmax_mhz": 653.702,
   "timing_status": "constrained",
   "constraint_completeness": {
     "status": "incomplete",
@@ -72,15 +79,25 @@
     },
     "sample_limit": 20
   },
+  "liberty_warnings": {
+    "count": 0,
+    "by_code": {
+      "STA-1253": 0,
+      "STA-1311": 0
+    },
+    "sample": [],
+    "sample_limit": 5,
+    "truncated": false
+  },
   "setup_violation_count": 0,
   "hold_violation_count": 0,
   "worst_setup_path": {
     "status": "ok",
     "check_type": "setup",
     "engine_check_role": "setup",
-    "startpoint": "u_ctrl/_1837_/Q",
-    "endpoint": "u_ctrl/_1714_/D",
-    "slack_ns": 0.01392,
+    "startpoint": "u_chk/_2099_/Q",
+    "endpoint": "u_eye/_1048_/D",
+    "slack_ns": 0.07025,
     "consistent_with_aggregate": true,
     "reason": null
   },
@@ -88,14 +105,36 @@
     "status": "ok",
     "check_type": "hold",
     "engine_check_role": "hold",
-    "startpoint": "u_chk/_2072_/Q",
-    "endpoint": "u_ctrl/_1911_/D",
-    "slack_ns": 0.19991,
+    "startpoint": "u_chk/_2068_/Q",
+    "endpoint": "u_ctrl/_2002_/D",
+    "slack_ns": 0.20048,
     "consistent_with_aggregate": true,
     "reason": null
   },
+  "worst_paths_by_group": {
+    "status": "ok",
+    "reason": null,
+    "setup": [
+      {
+        "check_type": "setup",
+        "engine_check_role": "setup",
+        "startpoint": "u_chk/_2099_/Q",
+        "endpoint": "u_eye/_1048_/D",
+        "slack_ns": 0.07025
+      }
+    ],
+    "hold": [
+      {
+        "check_type": "hold",
+        "engine_check_role": "hold",
+        "startpoint": "u_chk/_2068_/Q",
+        "endpoint": "u_ctrl/_2002_/D",
+        "slack_ns": 0.20048
+      }
+    ]
+  },
   "clock_skew_ns": 0,
-  "estimated_power_mw": 26.4388,
+  "estimated_power_mw": 26.7918,
   "power_basis": {
     "activity_source": "engine_default",
     "activity": null,
@@ -103,9 +142,9 @@
     "parasitics": "estimate_only"
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
-    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
     "klayout_version": "0.30.14",
     "pdk": {
       "name": "ihp-sg13g2",
@@ -113,7 +152,9 @@
       "version": null,
       "ambiguous_sources": [
         "search root: ~/share/pdk"
-      ]
+      ],
+      "install": null,
+      "store_layout": "flat"
     },
     "deck": {
       "name": "sg13g2_stdcell__typ_1p20V_25C",
@@ -125,42 +166,49 @@
       }
     },
     "input": {
-      "content_hash": "sha256:9003563840e4ab025f8edf577762173ae4079ddd6c362544e10cc28381655040",
+      "content_hash": "sha256:42e1dc83d33902ab31e8ed9ee434dfa3583df5a02cfb1f72573de0ca8ae52bcd",
       "role": "netlist"
     }
+  },
+  "wire_load": {
+    "model": null,
+    "model_source": "none",
+    "mode": null,
+    "mode_source": "none"
   },
   "spef_annotation": null,
   "clock_propagation": null,
   "sdf": null,
   "electrical_checks": null,
   "engine_log": {
-    "invocation_id": "44a34ee6c7d940d0ad774d925bf9ea1a",
+    "invocation_id": "fa00e5f933ce48979c316ac0d5915437",
     "script_name": "sta_serdes_digital_top_synth.tcl",
     "script_path": {
       "path": ".cache/sta/.klt/sta/sta_serdes_digital_top_synth.tcl",
       "scope": "repo"
     },
-    "script_sha256": "b698ad15327079d7fcf486942c9f9a7cadfe5ea3a2dc838bc1102b22ea73d1c0",
+    "script_sha256": "01fc5f1ead83910509bcb34f33eef65b2dc6197bc702aed4a63353d15a490f20",
     "metrics_path": {
       "path": ".cache/sta/.klt/sta/serdes_digital_top_synth_metrics.json",
       "scope": "repo"
     },
     "outcome": "exited",
     "returncode": 0,
+    "container_id": null,
     "directory": {
-      "path": ".cache/sta/.klt/sta/openroad-logs/44a34ee6c7d940d0ad774d925bf9ea1a",
+      "path": ".cache/sta/.klt/sta/openroad-logs/fa00e5f933ce48979c316ac0d5915437",
       "scope": "repo"
     },
     "stdout_path": {
-      "path": ".cache/sta/.klt/sta/openroad-logs/44a34ee6c7d940d0ad774d925bf9ea1a/stdout.log",
+      "path": ".cache/sta/.klt/sta/openroad-logs/fa00e5f933ce48979c316ac0d5915437/stdout.log",
       "scope": "repo"
     },
     "stderr_path": {
-      "path": ".cache/sta/.klt/sta/openroad-logs/44a34ee6c7d940d0ad774d925bf9ea1a/stderr.log",
+      "path": ".cache/sta/.klt/sta/openroad-logs/fa00e5f933ce48979c316ac0d5915437/stderr.log",
       "scope": "repo"
     },
     "metadata_path": {
-      "path": ".cache/sta/.klt/sta/openroad-logs/44a34ee6c7d940d0ad774d925bf9ea1a/invocation.json",
+      "path": ".cache/sta/.klt/sta/openroad-logs/fa00e5f933ce48979c316ac0d5915437/invocation.json",
       "scope": "repo"
     },
     "retention_errors": []

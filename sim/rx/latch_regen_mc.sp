@@ -22,14 +22,14 @@
 *.iopin outn
 XQ1 outn inp e1 vss npn13G2 Nx=2
 XQ2 outp inn e2 vss npn13G2 Nx=2
-XRt1a e1 vss vss rppd l=0.585u w=1.0u b=0 m=1
-XRt1b e2 vss vss rppd l=0.585u w=1.0u b=0 m=1
+XRt1a e1 vss vss rppd l=0.895u w=1.0u b=0 m=1
+XRt1b e2 vss vss rppd l=0.895u w=1.0u b=0 m=1
 XRLa vdd outn vss rsil l=3.12u w=0.5u b=0 m=1
 XRLb vdd outp vss rsil l=3.12u w=0.5u b=0 m=1
-XCca inp hpp cap_cmim w=10u l=10u m=1
-XCcb inn hpn cap_cmim w=10u l=10u m=1
-XRca hpp vcm vss rppd l=7.51u w=1.0u b=0 m=1
-XRcb hpn vcm vss rppd l=7.51u w=1.0u b=0 m=1
+XCca inp hpp cap_cmim w=8u l=8u m=1
+XCcb inn hpn cap_cmim w=8u l=8u m=1
+XRca hpp vcm vss rppd l=1.48u w=1.0u b=0 m=1
+XRcb hpn vcm vss rppd l=1.48u w=1.0u b=0 m=1
 XQfa outn hpp efa vss npn13G2 Nx=7
 XQfb outp hpn efb vss npn13G2 Nx=7
 XRfa efa vss vss rsil l=3.33u w=0.5u b=0 m=1

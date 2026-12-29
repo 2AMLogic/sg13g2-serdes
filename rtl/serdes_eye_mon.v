@@ -99,6 +99,9 @@ module serdes_eye_mon #(
             end
             if (fin) begin
                 fin <= 1'b0; busy <= 1'b0; done <= 1'b1; counting <= 1'b0;
+                // the checker drops `locked` one clock after the word that loses
+                // it, so a loss on the last counted word is only visible here
+                if (!chk_locked) invalid <= 1'b1;
             end else if (start && !busy) begin
                 busy <= 1'b1; done <= 1'b0; invalid <= 1'b0;
                 settle_left <= SETTLE; dwell_left <= dwell_load; counting <= 1'b0;

@@ -22,8 +22,8 @@ blocker #3 was cleared by PR #76):
                                             (MOS tt/ff/ss/fs/sf) x 3 supplies x 3 temps
 
 Issue #272, the collector-peak numerical bound on that mux bench (prefix tx_mosvc_):
-  sim/tx/tx_mosvc_mux2to1_cml_<part>.request.json   five single-corner requests at
-                                             ss_wcs/1.32 V/-40 C on the default deck:
+  sim/tx/vcbound/tx_mosvc_mux2to1_cml_<part>.request.json   five single-corner requests at
+                                             ss_wcs/1.32 V/-40 C on the frozen 8 µm deck:
                                              base (verbatim), tmax2p (4-token .tran
                                              control), rt / tmax0p5 / tmax0p1 (the
                                              reltol ladder as three corners.options
@@ -41,6 +41,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 from gen_common import inline, ngspice_request, write_pair, write_request  # noqa: E402
 from hbt_corners import (HBT_LIB, CAP_LIB, DIO_LIB, PROCESS_SECTIONS,  # noqa: E402
                          SUPPLY_V, TEMPERATURE_C)
+from mos_corners import MOS_LIB, OSDI, mos_processes  # noqa: E402
+# PAIRING is re-exported for sim/tx/mux_r3_swing.py (tb.PAIRING).
+from mos_corners import PAIRING  # noqa: E402,F401
 
 UI = 100e-12
 TR = 20e-12  # input edge time
@@ -233,14 +236,6 @@ TAGS = [("ffe%d_%s" % (f, t), f, t) for f in (0, 1) for t in ("typ", "bcs", "wcs
 # Issue #80. Sizing evidence, not a spec result. Cells are inlined from
 # design/tx/netlists/ with the PDK's own rsil / rppd / cap_cmim / sg13_lv_* subckts
 # (OSDI r3_cmc and PSP103), so no behavioural resistor stand-in.
-MOS_LIB = "libs.tech/ngspice/models/cornerMOSlv.lib"
-RES_LIB = "libs.tech/ngspice/models/cornerRES.lib"
-OSDI = ["$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/" + f
-        for f in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")]
-# MOS corner -> (HBT, CAP, RES) corner it is ganged with. fs / sf have no HBT skew,
-# so they ride the typical HBT/CAP/RES.
-PAIRING = [("tt_typ", "tt", "typ"), ("ff_bcs", "ff", "bcs"), ("ss_wcs", "ss", "wcs"),
-           ("fs_typ", "fs", "typ"), ("sf_typ", "sf", "typ")]
 CK_T = 200e-12     # 5 GHz clock period (DR-001)
 LV_T = 1.6e-9      # word-boundary divided clock, 625 MHz (DR-014, conditional on DR-008 B1)
 MOS_T_END = 10e-9
@@ -418,8 +413,8 @@ def ck_tag(sw):
 # Issue #272: numerical bound on the mux collector peak at the worst corner of
 # records/20261123-211956-ee22e3c-vce (ss_wcs/1.320V/-40C, vc_max_mux_outn
 # 1.31848 V against the 1.32 V R3 ceiling). Separate prefix tx_mosvc_ so the
-# tx_mos_* set and its records are untouched. The deck is the default
-# tx_mos_mux2to1_cml.sp (clock swing unchanged at 0.4 V per side); only the
+# tx_mos_* set and its records are untouched. vcbound/ holds the baseline's
+# 8 µm tx_mos_mux2to1_cml.sp (0.4 V per side) beside the five requests. Only the
 # request changes: one corner, a .tran tmax per request (analysis.args is
 # request-wide) and the tolerance ladder as corners.options units.
 VC_CORNER = ("ss_wcs", 1.32, -40)
@@ -449,14 +444,7 @@ def vc_meas():
 
 def mos_request(cell, netlist=None):
     _, meas_fn, t_end, step = MOS_CELLS[cell]
-    procs = []
-    for name, mos, other in PAIRING:
-        procs.append({"name": name, "sections": [
-            {"lib": MOS_LIB, "section": "mos_" + mos},
-            {"lib": HBT_LIB, "section": "hbt_" + other},
-            {"lib": CAP_LIB, "section": "cap_" + other},
-            {"lib": RES_LIB, "section": "res_" + other}]})
-    corners = {"process": procs, "supply_v": {"vdd": SUPPLY_V},
+    corners = {"process": mos_processes(), "supply_v": {"vdd": SUPPLY_V},
                "temperature_c": TEMPERATURE_C}
     return ngspice_request(netlist or "tx_mos_%s.sp" % cell, MOS_LIB, corners,
                            {"kind": "tran", "args": "%s %s" % (step, t_end)}, meas_fn(), 75,
@@ -489,8 +477,10 @@ if __name__ == "__main__":
             tag = ck_tag(sw)
             write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
                        mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
+    vc_dir = os.path.join(HERE, "vcbound")
+    os.makedirs(vc_dir, exist_ok=True)
     for part in VC_REQUESTS:
-        write_request(HERE, "tx_mosvc_%s" % vc_tag(part), vc_request(part))
+        write_request(vc_dir, "tx_mosvc_%s" % vc_tag(part), vc_request(part))
     # HBT, capacitor and resistor corners move together; the resistor sheet scale and
     # the FFE setting are baked into each deck (the batch worker does not honour
     # corners.params, see sim/tx/README.md).

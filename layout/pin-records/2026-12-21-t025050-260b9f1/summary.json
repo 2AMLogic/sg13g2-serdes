@@ -1,0 +1,80 @@
+{
+ "probe": "npn13G2 via crowding, 1x2 bjt_array, net N Q1_E-Q2_E on metal2 (klayout-tools#5399 reproduction)",
+ "runs": {
+  "klt-0.10.0": {
+   "klt_version": "klt 0.10.0",
+   "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+   "klayout_version": "0.30.14",
+   "gen_exitcode": 0,
+   "compose_exitcode": 3,
+   "unrouted_nets": [
+    "N"
+   ],
+   "net_N_routed": false,
+   "legs": [
+    {
+     "net": "N",
+     "routed": false,
+     "reason": "draws a via cut on layer (19, 0) at (3.35, 3.325) that comes within 0.018um of block 'a''s own via cuts on that layer -- closer than the resolved deck's own 'via1.space.1' minimum same-layer spacing rule (no overlap, but a real `klt drc` violation on the composed layout, issue #5398: the pin sits inside a cell that already draws its own via array). Reach the net at a port outside that array, or route this net on the block's own metal plane (routing.layer_role) so no via is needed"
+    }
+   ],
+   "composed_gds_written": true,
+   "drc_status": "clean",
+   "drc_violation_count": 0,
+   "drc_by_rule": {},
+   "drc_by_rule_and_source_cell": {},
+   "deck_content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
+   "layout_content_hash": "sha256:f549324e4b7536aa47e2a603dea4e0e1a065e08671e8173c8f3df0472d0c911e",
+   "via1_readback": {
+    "block_via1_cuts": 16,
+    "composed_via1_cuts": 16,
+    "composed_cuts_outside_block_nm": []
+   }
+  },
+  "klt-0.9.0": {
+   "klt_version": "klt 0.9.0",
+   "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+   "klayout_version": "0.30.14",
+   "gen_exitcode": 0,
+   "compose_exitcode": 0,
+   "unrouted_nets": [],
+   "net_N_routed": true,
+   "legs": [
+    {
+     "net": "N",
+     "routed": true,
+     "reason": null
+    }
+   ],
+   "composed_gds_written": true,
+   "drc_status": "violations",
+   "drc_violation_count": 16,
+   "drc_by_rule": {
+    "via1.space.1": 16
+   },
+   "drc_by_rule_and_source_cell": {
+    "via1.space.1 [npn13G2_base_CDNS_675179387640]": 16
+   },
+   "deck_content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+   "layout_content_hash": "sha256:37e580cae301e9600f420e3dba219b9bede39c5148ecb9ea5bc35c99518d4e21",
+   "via1_readback": {
+    "block_via1_cuts": 16,
+    "composed_via1_cuts": 18,
+    "composed_cuts_outside_block_nm": [
+     [
+      3255,
+      3230,
+      3445,
+      3420
+     ],
+     [
+      11955,
+      3230,
+      12145,
+      3420
+     ]
+    ]
+   }
+  }
+ }
+}

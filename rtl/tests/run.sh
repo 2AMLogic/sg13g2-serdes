@@ -2,7 +2,7 @@
 # Per-module cocotb benches for the digital partition.
 #
 #   rtl/tests/run.sh            all benches, one after another
-#   rtl/tests/run.sh prbs_gen   one bench (prbs_gen prbs_chk cdr_pd cdr cdr_guard loopback eye ctrl top)
+#   rtl/tests/run.sh prbs_gen   one bench (prbs_gen prbs_chk cdr_pd cdr cdr_guard loopback eye eye_lock ctrl top)
 #   rtl/tests/run.sh top_gl     the top bench against the committed gate-level netlist
 #                               (rtl/synth/, sg13g2_stdcell functional models from the
 #                               repo-local PDK fetch); also part of the default run
@@ -58,6 +58,7 @@ bench() {
     cdr_pd)   run_one "$1" test_cdr_pd serdes_cdr_pd serdes_cdr_pd.v ;;
     loopback) run_one "$1" test_loopback serdes_loopback serdes_loopback.v ;;
     eye)      run_one "$1" test_eye serdes_eye_mon serdes_eye_mon.v ;;
+    eye_lock) run_one "$1" test_eye_lock eye_lock_top serdes_prbs_gen.v,serdes_prbs_chk.v,serdes_eye_mon.v,tests/eye_lock_top.v ;;
     ctrl)     run_one "$1" test_ctrl serdes_ctrl serdes_ctrl.v ;;
     top)      run_one "$1" test_top serdes_digital_top serdes_prbs_gen.v,serdes_prbs_chk.v,serdes_cdr_pd.v,serdes_cdr_filter.v,serdes_loopback.v,serdes_eye_mon.v,serdes_ctrl.v,serdes_digital_top.v ;;
     top_gl)
@@ -70,7 +71,7 @@ bench() {
 }
 if [ $# -gt 0 ]; then bench "$1"; exit $?; fi
 rc=0
-benches="prbs_gen prbs_chk cdr_pd cdr cdr_guard loopback eye ctrl top"
+benches="prbs_gen prbs_chk cdr_pd cdr cdr_guard loopback eye eye_lock ctrl top"
 [ -f "$(pdk_verilog)/sg13g2_stdcell.v" ] && benches="$benches top_gl"
 for b in $benches; do bench "$b" || rc=1; done
 exit $rc

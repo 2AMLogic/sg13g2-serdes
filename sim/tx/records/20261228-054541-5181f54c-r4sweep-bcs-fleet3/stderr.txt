@@ -1,0 +1,5 @@
+klt: batch job klt-sim-ea83a5efed95 submitting to s3://<bucket>/jobs/klt-sim-ea83a5efed95
+klt sim: batch job klt-sim-ea83a5efed95 (sim/tx/r4sweep_c_p80_r300_bcs.request.json): submitted
+klt sim: batch job klt-sim-ea83a5efed95 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-ea83a5efed95`
+klt sim: batch job klt-sim-ea83a5efed95 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-ea83a5efed95 (sim/tx/r4sweep_c_p80_r300_bcs.request.json): failed

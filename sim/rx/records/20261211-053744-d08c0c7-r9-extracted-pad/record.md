@@ -58,3 +58,7 @@ The comparison baseline pins `pad_ac.sp` SHA-256
 Earlier records retain their as-run deck hashes and describe the 50 fF
 model. The new report pins the deck at `d08c0c7` to
 `220faa1079fa06e0425d5ad78bb216370217a8a9120552826a7f2a44cb2544eb`.
+
+## Erratum (2026-12-27, PR #486)
+
+This record describes CTLE SHA-256 `38acd49237c792f3a1df857546548cca05d4ff487048d9a4c2515dd5fa4dcaa8`. The [revised sizing and replay](../20261227-021607-0f02c15-ctle/record.md) cover CTLE `9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a`, including the R9 impedance and return-loss grids, R10 and the combined CH-A response. The results above apply to the earlier circuit.

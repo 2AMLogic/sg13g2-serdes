@@ -8,6 +8,79 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-28
+
+- **PR #496**: Collect the corrected R4 fleet grid and publish the 1.08 V assessment
+- **PR #288**: Add R4 swing sweep bench, records and verdict for the TX pad swing shortfall
+- **Issue #286** (closed): Characterize the TX pad swing shortfall against R4 at 1.08 V
+
+### 2026-12-27
+
+- **PR #494**: refactor(tx): read the collector-bound run summary from request-keyed reports
+- **PR #493**: refactor(verification): reuse the validated trace index for the evidence map (#490)
+- **PR #491**: fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell (#336)
+- **PR #489**: feat(sim): record the 45-corner mux comparison of the 6 µm second-inverter NMOS (#336)
+- **PR #487**: feat(rx): compare the extracted CTLE AC response with the schematic record
+- **PR #488**: sim: re-run the link benches and latch offset on the revised CTLE; re-pin the latch evidence (#485)
+- **PR #486**: fix(rx): move the CTLE boost band to Nyquist so its codes meet R10 and lower residual ISI (#475)
+- **Issue #492** (closed): Use request-level reports for the TX mux collector-bound run summary
+- **Issue #490** (closed): Reuse the validated trace index for evidence-map group checks and rendering
+- **Issue #484** (closed): Compare extracted and schematic F4 AC response for the merged CTLE layout
+- **Issue #485** (closed): sim: re-run the records that still cite the pre-#475 CTLE (behavioural link benches, production latch offset, evidence map)
+- **Issue #475** (closed): rx: the CTLE does not equalize CH-A: code 7 below 10 dB at 14 of 27 corners and no code lowers residual ISI (R10, F4 records)
+
+### 2026-12-26
+
+- **PR #482**: refactor(sim): count R10 passes while rendering the RX sizing table (issue #481)
+- **PR #476**: sim(bench): F4 fleet records -- R10 and R5 at all 27 HBT corners, combined CH-A response (issue #460)
+- **PR #480**: refactor(sim): take the R14 insertion loss from the channel model in both benches (issue #472)
+- **PR #473**: fix(sim): withdraw the write-order-biased RX latch fit and restore R8 grading (#457)
+- **PR #479**: refactor(sim): derive the F4 requests from the shared HBT corner grid
+- **PR #471**: refactor(sim): share the per-request report capture across the sim runners
+- **PR #465**: sim(bench): F4 benches -- loaded TX FFE pulse response, dense CTLE AC, grade and combined CH-A response (fleet run refused)
+- **PR #467**: feat(sim): latch input-offset mismatch Monte Carlo bench and R8 sampler-offset record input (#457, bench half)
+- **PR #466**: rtl: sticky lost-lock flag in STATUS for a lock lost between reads
+- **Issue #481** (closed): Count R10 passes while rendering the RX sizing table
+- **Issue #460** (closed): Grade all CTLE and FFE settings across PVT and their combined CH-A pulse response (EE finding F4 on #47)
+- **Issue #472** (closed): Use the R14 channel model for insertion loss in both simulation benches
+- **Issue #457** (closed): Measure RX latch input-offset statistics by mismatch Monte Carlo and use them in the link bench
+- **Issue #474** (closed): Reuse the shared HBT corner grid in the F4 request generator
+- **Issue #468** (closed): Share per-request report capture across the simulation runners
+- **Issue #462** (closed): rtl: a lock lost and recovered between two reads leaves no trace (no sticky lost-lock flag)
+
+### 2026-12-25
+
+- **PR #464**: Remove seven unused imports from the TX core layout generator
+- **Issue #461** (closed): Remove seven unused imports from the TX core layout generator
+- **PR #459**: layout: clear the routed analog top DRC markers (T1 item 3 analog)
+- **Issue #180** (closed): Remove scripts/klt-pin.env: derive the klt version from layout/toolchain.json in check-ci.sh
+- **Issue #456** (closed): Clear the remaining DRC markers on the routed analog top (T1 item 3 analog)
+
+### 2026-12-24
+
+- **PR #453**: fix(rtl): flag eye-monitor points invalid on a last-word lock loss
+- **Issue #451** (closed): rtl: serdes_eye_mon reports a valid point when the checker loses lock on the last counted word
+
+### 2026-12-22
+
+- **PR #447**: feat(layout): add analog ERC supply evidence for T1 item 11
+- **Issue #29** (closed): T1 item 11 (power delivery, analog): ERC evidence for the CML supplies
+- **PR #444**: chore: bump klt_signoff_install to 0.10.9 so analog LVS grades met
+- **Issue #128** (closed): T1 item 4 (LVS clean), analog partition: klt lvs on serdes_analog_top with npn13G2 recognition
+
+### 2026-12-21
+
+- **PR #442**: docs: refresh the roadmap to 2026-12-21
+- **PR #441**: refactor(sim): share the RX and TX MOS corner grid in mos_corners
+- **PR #437**: test(layout): verify gen-compose via-crowding rejection at klt 0.10.0
+- **PR #439**: fix(layout): clear the mux metal2 notch and re-record TX at klt 0.10.0
+- **Issue #440** (closed): Share the RX and TX MOS PVT process grid and model preload definitions
+- **Issue #194** (closed): Verify gen-compose via-crowding rejection at the fleet-compatible klt pin
+- **Issue #427** (closed): layout: gen_tx_core.py at klt 0.10.0 composes mux2to1_cml with 2 metal2.space.1 markers
+- **Issue #425** (closed): klt_install 0.9.0 is refused by the batch fleet runner (now 0.10.0): every batch submit fails batch_runner_version_mismatch
+- **Issue #220** (closed): Root-cause the double record reservation seen on the 2-core CI runner (PR #216 hardened it without reproducing it)
+- **Issue #411** (closed): RX resistor checker fails on assembled GDS at the first CTLE resistor
+
 ### 2026-12-17
 
 - **PR #435**: Bump Repo Skills 0.26.1 -> 0.29.20
@@ -449,17 +522,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #30**: feat: add CMOS digital-partition RTL, benches and committed gate-level netlist
 - **Issue #22** (closed): T1 item 1 (design sources, analog): RX termination, CTLE, four CML sampling latches and 5 GHz clock path
 
-### 2026-10-22
-
-- **Issue #14** (closed): Remove unused sim harness import from reuse.lock.json and setup-env.sh
-
-### 2026-10-21
-
-- **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-18
-
-- **PR #12**: chore(config): remove unread toolchain.json keys, derive PDK_ROOT from sim/pdk.json
-- **PR #10**: refactor(sim): read OpenVAF pin from build-osdi.sh, drop duplicate pdk.json block
-- **Issue #11** (closed): Remove unread keys from toolchain.json files: floors that setup-env.sh never checks
-- **Issue #9** (closed): Remove duplicated OSDI pin block from sim/pdk.json: second source of truth for evidence records

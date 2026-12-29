@@ -5,6 +5,7 @@
 #   source scripts/env.sh && sim/rx/run_sizing.sh mos      # lvl_cml2cmos (MOS set)
 #   source scripts/env.sh && sim/rx/run_sizing.sh r9       # the R9 return loss grid (issue #243)
 #   source scripts/env.sh && sim/rx/run_sizing.sh mc       # resistor Monte Carlo pair (uvx, klt 0.10.0)
+#   source scripts/env.sh && sim/rx/run_sizing.sh offset   # the latch input-offset population (issue #457)
 #
 # Each request runs on the batch fleet via `klt sim --backend batch`.
 # A failed submission is recorded as-is. Records under sim/rx/records/<id>/ are
@@ -26,7 +27,10 @@ command -v klt >/dev/null 2>&1 || { echo "run_sizing.sh: klt not on PATH" >&2; e
 # x 3 resistor rows, record id suffixed -r9-sdd11), issue #243. `mc`: the
 # physical-resistor Monte Carlo pair latch_regen_mc (27 points x 100 samples) and
 # ctle_tran_mc (the 1.320 V row x 100 samples), record id suffixed -mc, issue #349.
-# No argument: the five HBT grids.
+# `offset`: the latch input-offset population `latch_offset` (4 corners x 32 mismatch draws,
+# two threshold searches per draw), its nominal, known-answer and reversed-order controls and
+# the HBT mismatch independence probe (record id suffixed -latch-offset), issue
+# #457. No argument: the five HBT grids.
 SET="${1:-hbt}"
 SIM_CLIENT=(klt)
 case "${SET}" in
@@ -41,20 +45,26 @@ case "${SET}" in
     command -v uvx >/dev/null || { echo "run_sizing.sh: mc requires uvx to run the pinned batch client" >&2; exit 3; }
     SIM_CLIENT=(uvx --isolated --from klayout-tools==0.10.0 klt)
     REQS=(latch_regen_mc ctle_tran_mc); SUFFIX="-mc"; RECORD=make_record_mc.py ;;
-  *) echo "run_sizing.sh: unknown set '${SET}' (hbt|vce|mos|r9|mc)" >&2; exit 2 ;;
+  offset) REQS=(latch_offset latch_offset_nom latch_offset_ka latch_offset_rev latch_offset_nom_rev hbt_mismatch_indep); SUFFIX="-latch-offset"; RECORD=make_record_offset.py ;;
+  *) echo "run_sizing.sh: unknown set '${SET}' (hbt|vce|mos|r9|mc|offset)" >&2; exit 2 ;;
 esac
 
 # Exclusive reservation: a same-second relaunch refuses instead of overwriting
 # the saved record (issue #202).
 OUT="$(reserve_sim_record_dir "${HERE}/records" "${SUFFIX}")" || exit 3
+# Submit the archived inputs. A later render must describe the same latch,
+# decks and search requests even when the checkout has moved on.
+request_dir="${HERE}"
+if [[ "${SET}" == offset ]]; then
+  request_dir="${OUT}/inputs"
+  python3 -I "${HERE}/tools/gen_requests.py" --stage-offset "${request_dir}" || exit 3
+fi
 rc=0
 for req in "${REQS[@]}"; do
   echo "run_sizing.sh: ${SIM_CLIENT[*]} sim ${req}.request.json"
-  ( cd "${HERE}" && "${SIM_CLIENT[@]}" sim --backend batch --format json --wait-for-capacity 900 \
-      --report-out "${OUT}/${req}.report.json" "${req}.request.json" \
-      >/dev/null 2>"${OUT}/${req}.stderr.txt" )
+  run_sim_request "${request_dir}" "${OUT}" "${req}" \
+    "${SIM_CLIENT[@]}" sim --backend batch --format json --wait-for-capacity 900
   r=$?
-  echo "${req} exit=${r}" | tee -a "${OUT}/exit-codes.txt"
   [[ ${r} -eq 0 ]] || rc=1
 done
 python3 -I "${HERE}/tools/${RECORD}" "${OUT}" || rc=1

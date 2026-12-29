@@ -1,56 +1,69 @@
 #!/usr/bin/env bash
-# erc-regen.sh -- klt erc supply-spec run on the routed digital GDS and a NEW
-# dated, append-only record under layout/digital/erc-records/ (T1 item 11,
-# Digital, cited as 11.digital). Earlier records are never edited or removed.
+# erc-regen.sh -- klt erc supply-spec run and a NEW dated, append-only record
+# (T1 item 11). Earlier records are never edited or removed.
 #
-#   scripts/erc-regen.sh
+#   scripts/erc-regen.sh [digital|analog]      (default: digital)
 #
-# Input:  the newest layout/digital/records/*/ place-and-route record (routed
-#         GDS) and layout/erc/digital.erc.json (the supply spec).
+# Input:  digital -- the newest layout/digital/records/*/ place-and-route
+#           record (routed GDS) and layout/erc/digital.erc.json (the supply
+#           spec); records go to layout/digital/erc-records/ (11.digital).
+#         analog -- the GDS and top cell that layout/analog/top/lvs/
+#           top.request.json names, so the ERC run grades the same layout as
+#           the analog LVS comparison, and layout/erc/analog.erc.json; records
+#           go to layout/analog/top/erc-records/ (11.analog).
+#         The selection is scripts/erc-fresh-lib.sh (erc_partition), shared
+#         with the freshness gates.
 # Steps:  klt erc --validate-spec on the spec, then klt erc --findings-only
 #         --omit-antenna-tables --deck sg13g2 run from the new record dir, so
 #         the spec copy committed beside the report is the document klt
 #         signoff re-reads (the report records "erc.spec.json", resolved
 #         relative to the report, per docs/cli/signoff.md item 11).
-# Output: layout/digital/erc-records/<date>-t<HHMMSS>-<sha>/{erc.report.json,
-#         erc.spec.json}; write record.md alongside. The antenna half is
-#         skipped on purpose (findings-only): item 11 grades the connectivity
-#         rules, not the antenna ratios, and the per-gate accumulation
-#         dominates runtime on a dense layout (docs/cli/erc.md, #2219);
-#         --omit-antenna-tables keeps the committed report small. Exit 1 if
-#         erc_status is not clean; the report is still written so a first
-#         failure is kept. Single-unit local run: about one minute measured
-#         (one process, never fanned out as a grid). No PDK install and no
-#         openroad are needed: like every klt-lib.sh caller this checks only
-#         the tools it actually runs, and `klt erc` runs neither.
+# Output: <records>/<date>-t<HHMMSS>-<sha>/{erc.report.json,erc.spec.json};
+#         write record.md alongside. The antenna half is skipped on purpose
+#         (findings-only): item 11 grades the connectivity rules, not the
+#         antenna ratios, and the per-gate accumulation dominates runtime on a
+#         dense layout (docs/cli/erc.md, #2219); --omit-antenna-tables keeps
+#         the committed report small. Exit 1 if erc_status is not clean; the
+#         report is still written so a first failure is kept. Single-unit
+#         local run: about one minute measured on the digital partition, a
+#         few seconds on the analog top (one process, never fanned out as a
+#         grid). No PDK install and no openroad are needed: like every
+#         klt-lib.sh caller this checks only the tools it actually runs, and
+#         `klt erc` runs neither.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/klt-lib.sh
 . "$ROOT/scripts/klt-lib.sh"
 klt_env
+# shellcheck source=scripts/erc-fresh-lib.sh
+. "$ROOT/scripts/erc-fresh-lib.sh"
 
-ERC_RECORDS="$ROOT/layout/digital/erc-records"
-SPEC="$ROOT/layout/erc/digital.erc.json"
-TOP="$(jq -r .hdl_toplevel "$ROOT/layout/digital/place-and-route.request.json")"
-REC="$(latest_record_dir "$ROOT/layout/digital/records")"
-[ -n "$REC" ] || { echo "erc-regen: no place-and-route record (run scripts/pnr-regen.sh)" >&2; exit 1; }
-GDS="$REC/$TOP.gds"
-[ -f "$GDS" ] || { echo "erc-regen: $GDS missing" >&2; exit 1; }
-[ -f "$SPEC" ] || { echo "erc-regen: $SPEC missing" >&2; exit 1; }
+PART="${1:-digital}"
+case "$PART" in
+  digital) MISSING="no place-and-route record (run scripts/pnr-regen.sh)" ;;
+  analog) MISSING="cannot read layout/analog/top/lvs/top.request.json" ;;
+  *) echo "usage: $0 [digital|analog]" >&2; exit 2 ;;
+esac
+erc_partition "$ROOT" "$PART" || { echo "erc-regen: $MISSING" >&2; exit 1; }
+[ -f "$ROOT/$ERC_GDS" ] || { echo "erc-regen: $ERC_GDS missing" >&2; exit 1; }
+[ -f "$ROOT/$ERC_SPEC" ] || { echo "erc-regen: $ERC_SPEC missing" >&2; exit 1; }
 
-"${KLT[@]}" erc --validate-spec "$SPEC" --format json >/dev/null
+"${KLT[@]}" erc --validate-spec "$ROOT/$ERC_SPEC" --format json >/dev/null
 
 SHA="$(git -C "$ROOT" rev-parse --short=7 HEAD)"
-DEST="$ERC_RECORDS/$(date -u +%Y-%m-%d-t%H%M%S)-$SHA"
+DEST="$ROOT/$ERC_RECORDS/$(date -u +%Y-%m-%d-t%H%M%S)-$SHA"
 reserve_record_dir "$DEST" "erc-regen" || exit 1
-cp -p "$SPEC" "$DEST/erc.spec.json"
+cp -p "$ROOT/$ERC_SPEC" "$DEST/erc.spec.json"
 
 rc=0
-(cd "$DEST" && "${KLT[@]}" erc "$GDS" erc.spec.json --top "$TOP" \
+(cd "$DEST" && "${KLT[@]}" erc "$ROOT/$ERC_GDS" erc.spec.json --top "$ERC_TOP" \
     --deck sg13g2 --findings-only --omit-antenna-tables --format json \
     > erc.report.json) || rc=$?
 jq . "$DEST/erc.report.json" >"$DEST/erc.report.json.tmp" && mv "$DEST/erc.report.json.tmp" "$DEST/erc.report.json"
 echo "wrote ${DEST#"$ROOT"/} (klt erc exit $rc)"
-jq -r '"  erc_status \(.erc_status)  findings \(.erc_findings | length)  islands VDD=\(.nets[] | select(.name == "VDD") | .matched_islands) VSS=\(.nets[] | select(.name == "VSS") | .matched_islands)  ties checked \(.erc_coverage.checked | map(select(startswith("erc.missing_tie"))) | length) skipped \(.erc_coverage.skipped | length)  undeclared_layers \(.erc_coverage.layers_in_stream_without_declaration | length)"' "$DEST/erc.report.json"
+jq -r '"  erc_status \(.erc_status)  findings \(.erc_findings | length)  islands \([.nets[] | "\(.name)=\(.matched_islands)"] | join(" "))  ties checked \(.erc_coverage.checked | map(select(startswith("erc.missing_tie"))) | length) skipped \(.erc_coverage.skipped | length) inapplicable \(.erc_coverage.inapplicable | length)  undeclared_layers \(.erc_coverage.layers_in_stream_without_declaration | length)"' "$DEST/erc.report.json"
 [ "$(jq -r .erc_status "$DEST/erc.report.json")" = clean ] || exit 1
-echo "next: write record.md, then scripts/check-erc-fresh.sh"
+case "$PART" in
+  digital) echo "next: write record.md, then scripts/check-erc-fresh.sh" ;;
+  analog) echo "next: write record.md, then scripts/check-erc-fresh.sh analog" ;;
+esac

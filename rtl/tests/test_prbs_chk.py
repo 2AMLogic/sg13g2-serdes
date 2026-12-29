@@ -1,6 +1,7 @@
 """serdes_prbs_chk vs serdes_ref.PrbsChk, bit-exact on every word, plus the
 behavioural properties the reference alone does not prove (exact error counts,
-lock from an arbitrary seed, no lock on stuck-at-0, loss of lock)."""
+lock from an arbitrary seed, no lock on stuck-at-0, loss of lock, the sticky
+lost-lock flag)."""
 import random
 
 import cocotb
@@ -23,20 +24,20 @@ DRAIN = 8      # clocks for a word to leave the pipeline and be counted
 
 class Drv:
     """One word per clock into the DUT and the register-level model
-    (serdes_ref.PrbsChk), compared after every clock edge: lock flag, word_err,
-    word_valid and the resolved counters. flush() clocks idle cycles (en = 0) until
-    the last word has been counted."""
+    (serdes_ref.PrbsChk), compared after every clock edge: lock flag, the sticky
+    lost-lock flag, word_err, word_valid and the resolved counters. flush() clocks
+    idle cycles (en = 0) until the last word has been counted."""
 
     def __init__(self, dut, order):
         self.d, self.m = dut, ref.PrbsChk(order)
 
     def check(self):
         d, m = self.d, self.m
-        got = (int(d.locked.value), int(d.word_valid.value), int(d.word_err.value),
-               int(d.err_cnt.value), int(d.bit_cnt.value))
-        want = (int(m.locked), int(m.word_valid), m.word_err, m.err, m.bits)
+        got = (int(d.locked.value), int(d.lock_lost.value), int(d.word_valid.value),
+               int(d.word_err.value), int(d.err_cnt.value), int(d.bit_cnt.value))
+        want = (int(m.locked), int(m.lock_lost), int(m.word_valid), m.word_err, m.err, m.bits)
         if got != want:
-            bu.fail("model", f"locked/word_valid/word_err/err/bits got {got}, want {want}")
+            bu.fail("model", f"locked/lock_lost/word_valid/word_err/err/bits got {got}, want {want}")
 
     async def word(self, w):
         """Feed one word; compare all DUT outputs to the model after the edge."""
@@ -75,8 +76,9 @@ async def clean_prbs7_locks(dut):
     for w in stream(7, 40):
         m = await c.word(w)
     await c.flush()
-    if not m.locked or m.err != 0 or m.bits == 0:
-        bu.fail("lock", f"PRBS-7 clean stream: locked={m.locked} err={m.err} bits={m.bits}")
+    if not m.locked or m.lock_lost or m.err != 0 or m.bits == 0:
+        bu.fail("lock", f"PRBS-7 clean stream: locked={m.locked} lock_lost={m.lock_lost} "
+                        f"err={m.err} bits={m.bits}")
 
 
 @cocotb.test()
@@ -119,8 +121,9 @@ async def injected_errors_counted_once(dut):
         for w in stream(order, nwords, errors=pos):
             m = await c.word(w)
         await c.flush()
-        if m.err != len(pos) or not m.locked:
-            bu.fail("count", f"PRBS-{order}: injected {len(pos)}, counted {m.err}, locked={m.locked}")
+        if m.err != len(pos) or not m.locked or m.lock_lost:
+            bu.fail("count", f"PRBS-{order}: injected {len(pos)}, counted {m.err}, "
+                             f"locked={m.locked} lock_lost={m.lock_lost}")
 
 
 @cocotb.test()
@@ -168,6 +171,59 @@ async def loss_of_lock_and_relock(dut):
 
 
 @cocotb.test()
+async def lock_loss_leaves_a_sticky_flag(dut):
+    """`lock_lost` (issue #462) rises on the clock `locked` falls to a loss and
+    stays set through an idle gap and the relock; `clear` is the only thing
+    besides reset that clears it. The hunt before the first lock and line errors
+    below the loss threshold leave it clear."""
+    for order, s31 in ((7, 0), (31, 1)):
+        await setup(dut, s31)
+        c = Drv(dut, order)
+        ws = stream(order, 400, errors=[16 * 50 + 3, 16 * 130 + 9, 16 * 131 + 1])
+        m = None
+        for w in ws[:140]:
+            m = await c.word(w)
+        if (m.locked, m.lock_lost, m.err) != (True, False, 3):
+            bu.fail("lost-clean", f"PRBS-{order}: clean window with 3 isolated errors: "
+                                  f"locked={m.locked} lock_lost={m.lock_lost} err={m.err}")
+        # one inverted word on the line: 16 mismatches >= LOSS_THR (8)
+        m = await c.word(ws[140] ^ 0xFFFF)
+        k = 141
+        while m.locked:
+            m = await c.word(ws[k])
+            k += 1
+        if not m.lock_lost:
+            bu.fail("lost-set", f"PRBS-{order}: lock dropped, lock_lost not set on the same clock")
+        if m.err != 19:
+            bu.fail("lost-count", f"PRBS-{order}: err {m.err} at the drop, want 19 (3 + 16)")
+        await c.flush()
+        if not m.lock_lost:
+            bu.fail("lost-idle", f"PRBS-{order}: lock_lost cleared by an idle gap")
+        err_drop = m.err
+        for w in ws[k:]:
+            m = await c.word(w)
+        await c.flush()
+        if (m.locked, m.lock_lost) != (True, True):
+            bu.fail("lost-sticky", f"PRBS-{order}: after the relock locked={m.locked} "
+                                   f"lock_lost={m.lock_lost}")
+        cocotb.log.info("PRBS-%d: lock dropped at word %d, err %d at the drop, %d after the relock",
+                        order, k, err_drop, m.err)
+        dut.clear.value = 1
+        await FallingEdge(dut.clk)
+        dut.clear.value = 0
+        c.m.clear()
+        got = (int(dut.lock_lost.value), int(dut.locked.value))
+        if got != (0, 0):
+            bu.fail("lost-clear", f"PRBS-{order}: clear left lock_lost/locked = {got}")
+        for w in ws[:80]:
+            m = await c.word(w)
+        await c.flush()
+        if (m.locked, m.lock_lost) != (True, False):
+            bu.fail("lost-reclear", f"PRBS-{order}: after clear and relock locked={m.locked} "
+                                    f"lock_lost={m.lock_lost}")
+
+
+@cocotb.test()
 async def clear_and_saturation(dut):
     await setup(dut, 0)
     c = Drv(dut, 7)
@@ -190,6 +246,7 @@ async def clear_and_saturation(dut):
     await FallingEdge(dut.clk)
     dut.clear.value = 0
     c.m.clear()
-    got = (int(dut.err_cnt.value), int(dut.bit_cnt.value), int(dut.locked.value))
-    if got != (0, 0, 0):
-        bu.fail("clear", f"clear left err/bits/locked = {got}")
+    got = (int(dut.err_cnt.value), int(dut.bit_cnt.value), int(dut.locked.value),
+           int(dut.lock_lost.value))
+    if got != (0, 0, 0, 0):
+        bu.fail("clear", f"clear left err/bits/locked/lock_lost = {got}")

@@ -62,7 +62,9 @@ class PrbsChk:
     The checker is a pipeline (issue #36): call `clock(word)` once per clock edge
     (word=None for an idle clock, en = 0); the attributes then hold what the DUT
     outputs show after that edge. `err` / `bits` are the resolved counter values
-    (the RTL err_cnt port includes its pending carry)."""
+    (the RTL err_cnt port includes its pending carry). `lock_lost` is the sticky
+    flag of issue #462: set on the clock `locked` falls to a loss (never to
+    `clear`), held through the relock, cleared by `clear`."""
 
     def __init__(self, order, lock_words=4, loss_thr=8):
         self.order, self.lock_words, self.loss_thr = order, lock_words, loss_thr
@@ -71,6 +73,7 @@ class PrbsChk:
     def clear(self):
         self.rr = self.f = 0
         self.good, self.locked, self.was_locked = 0, False, False
+        self.lock_lost = False
         self.vA = self.hcA = False
         self.rxA = 0
         self.vB = self.wlB = False
@@ -138,6 +141,7 @@ class PrbsChk:
             else:
                 good = 0
         nxt["locked"], nxt["good"] = locked, good
+        nxt["lock_lost"] = self.lock_lost or lost
         nxt["vA"] = word is not None
         if word is not None:
             nxt["hcA"], nxt["rxA"], nxt["rr"] = hc_now, word, rr_new

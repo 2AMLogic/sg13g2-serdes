@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 4,
+  "max_in_flight": 2,
+  "submitted": 4,
+  "refused": 1,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "r4sweep_ctl_typ.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-ff74141a74c1",
+      "job_ids": [
+        "klt-sim-ff74141a74c1"
+      ],
+      "report": "sim/tx/records/20261228-053451-5181f54c-r4sweep-typ-fleet/batch/r4sweep_ctl_typ/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ff74141a74c1",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "r4sweep_c_p80_r300_typ.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-efdd7d0cb2db",
+      "job_ids": [
+        "klt-sim-efdd7d0cb2db"
+      ],
+      "report": "sim/tx/records/20261228-053451-5181f54c-r4sweep-typ-fleet/batch/r4sweep_c_p80_r300_typ/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-efdd7d0cb2db",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "r4sweep_c_p80_r400_typ.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-57a35f4a3ab8",
+      "job_ids": [
+        "klt-sim-57a35f4a3ab8"
+      ],
+      "report": "sim/tx/records/20261228-053451-5181f54c-r4sweep-typ-fleet/batch/r4sweep_c_p80_r400_typ/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-57a35f4a3ab8",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "r4sweep_c_p80_r600_typ.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-3b7e2498f622",
+      "job_ids": [
+        "klt-sim-3b7e2498f622"
+      ],
+      "report": "sim/tx/records/20261228-053451-5181f54c-r4sweep-typ-fleet/batch/r4sweep_c_p80_r600_typ/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-3b7e2498f622",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

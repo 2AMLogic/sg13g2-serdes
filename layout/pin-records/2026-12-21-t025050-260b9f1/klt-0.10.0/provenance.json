@@ -1,0 +1,39 @@
+{
+ "probe": "npn13G2 via crowding: one 1x2 bjt_array block, net N Q1_E-Q2_E on metal2 (klayout-tools#5399 reproduction)",
+ "klt_command": [
+  "klt"
+ ],
+ "klt_resolved_path": "<repo>/.venv/bin/klt",
+ "klt_version": "klt 0.10.0",
+ "gen_exitcode": 0,
+ "compose_exitcode": 3,
+ "composed_gds_written": true,
+ "drc_exitcode": 0,
+ "block": {
+  "bbox_um": {
+   "x0": 0.0,
+   "y0": 0.0,
+   "x1": 15.4,
+   "y1": 7.11
+  },
+  "device_count": 2,
+  "ports": [
+   "Q1_E",
+   "Q1_B",
+   "Q1_C",
+   "Q2_E",
+   "Q2_B",
+   "Q2_C"
+  ]
+ },
+ "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+ "klayout_version": "0.30.14",
+ "klayout_version_mismatch": true,
+ "deck_content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
+ "files": {
+  "c.gds": "sha256:f549324e4b7536aa47e2a603dea4e0e1a065e08671e8173c8f3df0472d0c911e",
+  "compose.request.json": "sha256:7a76b69056c62bbc8721162e955fbf53fc8abc99a44a5e150482f7567188306d",
+  "compose.response.json": "sha256:59e7575cf1faad32d921f9a74d0c7ed4e545c882830baae483ac44ca4fd0b959",
+  "q.gds": "sha256:aa6b031202e34d5f7e778e683bdc12e5c8a65489ea38147c7f1962513550a0e8"
+ }
+}

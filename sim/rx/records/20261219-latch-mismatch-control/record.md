@@ -31,14 +31,15 @@ From the repository root with `PDK_ROOT` set, run:
 
 ```bash
 control_dir=$(mktemp -d)
-cp sim/rx/latch_regen_mc.sp "$control_dir/"
+tar xzf sim/rx/records/20261215-165326-365d48c-mc/inputs.tar.gz \
+  -C "$control_dir" --strip-components=2 sim/rx/latch_regen_mc.{sp,request.json}
 jq '
   del(.monte_carlo, .batch)
   | .corners.process |= map(select(.name == "hbt_bcs"))
   | (.corners.process[].sections[] | select(.section == "res_bcs_mismatch") | .section) = "res_bcs"
   | .corners.temperature_c = [125]
   | .corners.supply_v.vdd = [1.32]
-' sim/rx/latch_regen_mc.request.json >"$control_dir/latch_regen_control.request.json"
+' "$control_dir/latch_regen_mc.request.json" >"$control_dir/latch_regen_control.request.json"
 (
   cd "$control_dir"
   PDK=ihp-sg13g2 uvx --from klayout-tools==0.10.0 klt sim --backend local --format json \
