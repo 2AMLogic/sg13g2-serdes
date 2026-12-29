@@ -46,6 +46,7 @@
     "sim/rx/tools/test_make_record_mos.py",
     "sim/rx/tools/test_make_record_offset.py",
     "sim/rx/tools/test_make_record_r9.py",
+    "sim/rx/tools/test_make_record_mc.py",
     "sim/rx/tools/test_rppd_checks.py",
     "sim/tx/test_make_record_muxpvt.py",
     "sim/tx/test_make_record_vcbound.py",

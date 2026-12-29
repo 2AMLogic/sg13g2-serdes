@@ -1,0 +1,3 @@
+latch_regen_mc exit=1   (first submit refused: outdir_locked, the concurrent ctle_tran_mc client held sim/rx/.klt/sim; no unit ran)
+ctle_tran_mc exit=4     (status error: 2 errored units of 900)
+latch_regen_mc exit=4   (--resume run: 2700/2700 units collected, status error: 279 errored, 9 fail)
