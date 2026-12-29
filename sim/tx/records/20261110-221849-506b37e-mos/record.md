@@ -404,3 +404,21 @@ the netlist at the cited hash). Per figure:
 
 Nothing was re-simulated and no number in this record changes. The original
 text above is unchanged.
+
+## Erratum (2026-12-27, issue #336, PR #491, commit 5689840b)
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` and the `sim/tx/tx_mos_mux2to1_cml.sp` sha256 `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
+
+    -XMN2a sqa mida vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2a sqa mida vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+    -XMN2b sqb midb vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2b sqb midb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+
+Cited -> committed (`5689840b`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` -> `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e`
+- `sim/tx/tx_mos_mux2to1_cml.sp`: `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` -> `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de`
+
+This record's `mux2to1_cml` figures (output swing, rise and fall, `Idd`, `sq_a`, the collector and per-HBT stress cards) were taken on the 8 µm cell, on the pre-`bad094e` load the Erratum above records. They are not re-pointed. The 6 µm cell's switching, output swing and R3 stress at 0.400 Vpp per clock input are recorded in `records/20261227-162959-0ad7e272-mux-w6-pvt/` (`w6`): 20 of 20 settled cycles at ±33 mV at all 45 corners, no collector above 1.32 V, no reverse Vbe above 1.0 V and no Vce above 1.4 V. Its `w6.sp` mux subcircuit and load are byte-identical to the committed netlist: `python3 -I sim/tx/mux_cold.py <dir> control` at `5689840b` emits that deck. That record is the run of the adopted cell at the new bytes. The `tx_lvl_cml2cmos` and `ffe_en` figures are unaffected; those cells did not change.
+
+Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.

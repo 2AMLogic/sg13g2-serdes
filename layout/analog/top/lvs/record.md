@@ -449,3 +449,31 @@ reference gives `mismatch` (exit 3), 81 layout against 80 reference HBTs.
 
 [Production report](../../../../manifests/evidence/item4.analog.json) ·
 [Assembly record](../records/2026-12-25-t101217-edb8d3a/record.md)
+
+## Re-run on the re-sized CTLE, 2026-12-27 (#475)
+
+`top.request.json` now names
+`../records/2026-12-27-t013529-4715a07/serdes_analog_top.gds` (SHA-256
+`17d8fba41d4d20a8a942ba014b0c5973374cf37509509d92c2cf47649e4c60f9`).
+`serdes_analog_top.cir` is the `gen_reference.py` output for the #475 netlists.
+Strict foundry LVS at klt 0.10.9: `match`, 259/259 devices, 177/177 nets,
+37/37 pins (`manifests/evidence/item4.analog.json`). The removed-device control
+was not repeated on this GDS.
+[Assembly record](../records/2026-12-27-t013529-4715a07/record.md)
+
+## Erratum (2026-12-27, issue #475, PR #486)
+
+The [revised assembly](../records/2026-12-27-t021727-0f02c15/record.md) supersedes the 26 µm CTLE layout. The [strict LVS request](top.request.json) now compares its GDS to the reference generated at `0f02c15`. The [foundry-runset report](../../../../manifests/evidence/item4.analog.json) returns `match`.
+
+## Erratum (2026-12-27, issue #336, PR #491, commit 5689840b)
+
+The [routed top with the 6 µm mux second-inverter NMOS](../records/2026-12-27-t193109-5689840b/record.md) supersedes `2026-12-27-t021727-0f02c15`; the preceding section's GDS and request hashes stand as written. `serdes_analog_top.cir` is the `gen_reference.py` output for the netlists at `5689840b`: against the preceding reference it differs only in `MMN2a` and `MMN2b` (`w=8u` to `w=6u`), the [TX schematic netlist](../../../../design/tx/netlists/tx_top.spice) having changed in those two devices (issue #336). The [strict LVS request](top.request.json) now names the new GDS. At klt 0.10.9 the strict comparison returns `match`, 259/259 devices, 177/177 nets, 37/37 pins; `klt lvs --check` and `--check --rerun` return 0, and the removed-device control (`QQref`) gives `mismatch` (exit 3), 81 layout against 80 reference HBTs. The runset is unchanged (`sha256:e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7`).
+
+| Input | SHA-256 |
+| --- | --- |
+| Routed GDS | `2db045afaa3d354b1f6ffacc837cf3a3fdcf5389f0abf685aefe40da81a0217a` |
+| Generated reference | `de3ca60533af7893c96f259889cc57d3acba3ace0e37e5472bdbb43046e2ba89` |
+| Strict request | `f0acc171975d2856d610af62e7afe05507621dccfe91eb8668b400f7950dc22d` |
+| Foundry runset | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
+
+[Production report](../../../../manifests/evidence/item4.analog.json)

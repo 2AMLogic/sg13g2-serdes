@@ -1,0 +1,1440 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/rx/pad_ac_rppd.sp",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 27,
+  "passed": 27,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 9,
+      "nonconvergence": 1
+    },
+    "by_severity": {
+      "info": 9,
+      "warning": 1
+    },
+    "corners_with_diagnostics": 9
+  },
+  "metrics": {
+    "sim__corner__count": 27,
+    "sim__corner__passed_count": 27,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "none",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "absent"
+    },
+    "models_lib_sha256": null,
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "f117df960978204ed4387bf6b717f0f60792d8832afe9ac425a5e6d8a4f2234b",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/rx/pad_ac_rppd.sp",
+        "scope": "repo",
+        "sha256": "f117df960978204ed4387bf6b717f0f60792d8832afe9ac425a5e6d8a4f2234b"
+      },
+      {
+        "path": "design/rx/netlists/ctle.spice",
+        "scope": "repo",
+        "sha256": "9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a"
+      }
+    ],
+    "max_workers": 1,
+    "netlist_identity": "sha256:dbff0b3c1f21ede0482d86cdf1b0162e6c5801cc792bbea1194b1750d78426fc",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+        "scope": "repo",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "scope": "repo",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "scope": "repo",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi",
+        "scope": "repo",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerRES.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib",
+        "scope": "repo",
+        "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+      },
+      {
+        "name": "cornerHBT.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib",
+        "scope": "repo",
+        "sha256": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462"
+      },
+      {
+        "name": "cornerCAP.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib",
+        "scope": "repo",
+        "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+      },
+      {
+        "name": "cornerDIO.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib",
+        "scope": "repo",
+        "sha256": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b"
+      }
+    ],
+    "device_multiplier": {
+      "findings": [],
+      "note": "2 instance(s) pass m=/mult= to a subcircuit whose text is not in the scanned include closure (models supplied outside it): XRtp (rppd), XRtn (rppd). Their vendor-mult/m= pair was not cross-checked."
+    },
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 27,
+    "measurements_declared": 2,
+    "measurements_with_limits": 1,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"res_typ/1.080V/-40C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[0,\"res_typ/1.080V/-40C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[1,\"res_typ/1.080V/27C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[1,\"res_typ/1.080V/27C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[10,\"res_bcs/1.080V/27C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[10,\"res_bcs/1.080V/27C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[11,\"res_bcs/1.080V/125C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[11,\"res_bcs/1.080V/125C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[12,\"res_bcs/1.200V/-40C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[12,\"res_bcs/1.200V/-40C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[13,\"res_bcs/1.200V/27C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[13,\"res_bcs/1.200V/27C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[14,\"res_bcs/1.200V/125C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[14,\"res_bcs/1.200V/125C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[15,\"res_bcs/1.320V/-40C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[15,\"res_bcs/1.320V/-40C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[16,\"res_bcs/1.320V/27C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[16,\"res_bcs/1.320V/27C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[17,\"res_bcs/1.320V/125C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[17,\"res_bcs/1.320V/125C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[18,\"res_wcs/1.080V/-40C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[18,\"res_wcs/1.080V/-40C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[19,\"res_wcs/1.080V/27C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[19,\"res_wcs/1.080V/27C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[2,\"res_typ/1.080V/125C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[2,\"res_typ/1.080V/125C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[20,\"res_wcs/1.080V/125C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[20,\"res_wcs/1.080V/125C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[21,\"res_wcs/1.200V/-40C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[21,\"res_wcs/1.200V/-40C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[22,\"res_wcs/1.200V/27C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[22,\"res_wcs/1.200V/27C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[23,\"res_wcs/1.200V/125C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[23,\"res_wcs/1.200V/125C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[24,\"res_wcs/1.320V/-40C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[24,\"res_wcs/1.320V/-40C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[25,\"res_wcs/1.320V/27C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[25,\"res_wcs/1.320V/27C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[26,\"res_wcs/1.320V/125C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[26,\"res_wcs/1.320V/125C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[3,\"res_typ/1.200V/-40C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[3,\"res_typ/1.200V/-40C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[4,\"res_typ/1.200V/27C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[4,\"res_typ/1.200V/27C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[5,\"res_typ/1.200V/125C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[5,\"res_typ/1.200V/125C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[6,\"res_typ/1.320V/-40C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[6,\"res_typ/1.320V/-40C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[7,\"res_typ/1.320V/27C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[7,\"res_typ/1.320V/27C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[8,\"res_typ/1.320V/125C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[8,\"res_typ/1.320V/125C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "limit:[9,\"res_bcs/1.080V/-40C\",\"pad_idiff_0p1g_a\",\"max\"]",
+      "limit:[9,\"res_bcs/1.080V/-40C\",\"pad_idiff_0p1g_a\",\"min\"]",
+      "measurement:[0,\"res_typ/1.080V/-40C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[1,\"res_typ/1.080V/27C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[10,\"res_bcs/1.080V/27C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[11,\"res_bcs/1.080V/125C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[12,\"res_bcs/1.200V/-40C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[13,\"res_bcs/1.200V/27C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[14,\"res_bcs/1.200V/125C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[15,\"res_bcs/1.320V/-40C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[16,\"res_bcs/1.320V/27C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[17,\"res_bcs/1.320V/125C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[18,\"res_wcs/1.080V/-40C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[19,\"res_wcs/1.080V/27C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[2,\"res_typ/1.080V/125C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[20,\"res_wcs/1.080V/125C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[21,\"res_wcs/1.200V/-40C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[22,\"res_wcs/1.200V/27C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[23,\"res_wcs/1.200V/125C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[24,\"res_wcs/1.320V/-40C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[25,\"res_wcs/1.320V/27C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[26,\"res_wcs/1.320V/125C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[3,\"res_typ/1.200V/-40C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[4,\"res_typ/1.200V/27C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[5,\"res_typ/1.200V/125C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[6,\"res_typ/1.320V/-40C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[7,\"res_typ/1.320V/27C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[8,\"res_typ/1.320V/125C\",\"pad_idiff_5g_a\"]/observation",
+      "measurement:[9,\"res_bcs/1.080V/-40C\",\"pad_idiff_5g_a\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"res_typ/1.080V/-40C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"res_typ/1.080V/27C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"res_bcs/1.080V/27C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"res_bcs/1.080V/125C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"res_bcs/1.200V/-40C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"res_bcs/1.200V/27C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"res_bcs/1.200V/125C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[15,\"res_bcs/1.320V/-40C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[16,\"res_bcs/1.320V/27C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[17,\"res_bcs/1.320V/125C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[18,\"res_wcs/1.080V/-40C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[19,\"res_wcs/1.080V/27C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"res_typ/1.080V/125C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[20,\"res_wcs/1.080V/125C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[21,\"res_wcs/1.200V/-40C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[22,\"res_wcs/1.200V/27C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[23,\"res_wcs/1.200V/125C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[24,\"res_wcs/1.320V/-40C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[25,\"res_wcs/1.320V/27C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[26,\"res_wcs/1.320V/125C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"res_typ/1.200V/-40C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"res_typ/1.200V/27C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"res_typ/1.200V/125C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"res_typ/1.320V/-40C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"res_typ/1.320V/27C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"res_typ/1.320V/125C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"res_bcs/1.080V/-40C\",\"pad_idiff_5g_a\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "install": null,
+      "store_layout": "flat"
+    },
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:f117df960978204ed4387bf6b717f0f60792d8832afe9ac425a5e6d8a4f2234b",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "pad_idiff_0p1g_a",
+      "unit": "A",
+      "limits": {
+        "min": 0.00909090909090909,
+        "max": 0.011111111111111112
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "res_bcs/1.320V/125C",
+        "value": 0.0109602,
+        "margin": 0.00015091111111111173
+      },
+      "min": {
+        "corner_id": "res_wcs/1.080V/-40C",
+        "value": 0.00927597
+      },
+      "max": {
+        "corner_id": "res_bcs/1.320V/125C",
+        "value": 0.0109602
+      }
+    },
+    {
+      "name": "pad_idiff_5g_a",
+      "unit": "A",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "res_typ/1.080V/-40C",
+        "value": 0.0105236,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "res_wcs/1.080V/-40C",
+        "value": 0.00998081
+      },
+      "max": {
+        "corner_id": "res_bcs/1.200V/125C",
+        "value": 0.0115932
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "res_typ/1.080V/-40C",
+      "process": "res_typ",
+      "supply_v": {
+        "vdd": 1.08
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.122,
+      "peak_rss_bytes": 126509056,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00986234,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0007714309090909102
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0105236,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ/1.080V/27C",
+      "process": "res_typ",
+      "supply_v": {
+        "vdd": 1.08
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.119,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0100218,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0009308909090909104
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0107005,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ/1.080V/125C",
+      "process": "res_typ",
+      "supply_v": {
+        "vdd": 1.08
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.223,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0102208,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0008903111111111112
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0108974,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ/1.200V/-40C",
+      "process": "res_typ",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.17,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00986263,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0007717209090909102
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0105536,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ/1.200V/27C",
+      "process": "res_typ",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.069,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0100222,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0009312909090909097
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0107145,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ/1.200V/125C",
+      "process": "res_typ",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.322,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0102213,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0008898111111111124
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0109013,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ/1.320V/-40C",
+      "process": "res_typ",
+      "supply_v": {
+        "vdd": 1.32
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.124,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00986276,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0007718509090909095
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0105633,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ/1.320V/27C",
+      "process": "res_typ",
+      "supply_v": {
+        "vdd": 1.32
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.076,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0100224,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0009314909090909103
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0107197,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_typ/1.320V/125C",
+      "process": "res_typ",
+      "supply_v": {
+        "vdd": 1.32
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.376,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0102216,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0008895111111111107
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0109005,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_bcs/1.080V/-40C",
+      "process": "res_bcs",
+      "supply_v": {
+        "vdd": 1.08
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.119,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0105282,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0005829111111111118
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0111476,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_bcs/1.080V/27C",
+      "process": "res_bcs",
+      "supply_v": {
+        "vdd": 1.08
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.12,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0107168,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00039431111111111125
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0113525,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_bcs/1.080V/125C",
+      "process": "res_bcs",
+      "supply_v": {
+        "vdd": 1.08
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.183,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0109598,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0001513111111111111
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0115905,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_bcs/1.200V/-40C",
+      "process": "res_bcs",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.124,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0105283,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0005828111111111107
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0111771,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_bcs/1.200V/27C",
+      "process": "res_bcs",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.069,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.010717,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0003941111111111107
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0113654,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_bcs/1.200V/125C",
+      "process": "res_bcs",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.219,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.01096,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00015111111111111228
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0115932,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_bcs/1.320V/-40C",
+      "process": "res_bcs",
+      "supply_v": {
+        "vdd": 1.32
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.121,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0105284,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0005827111111111113
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0111858,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_bcs/1.320V/27C",
+      "process": "res_bcs",
+      "supply_v": {
+        "vdd": 1.32
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.121,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0107171,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0003940111111111113
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0113697,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_bcs/1.320V/125C",
+      "process": "res_bcs",
+      "supply_v": {
+        "vdd": 1.32
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.27,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0109602,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00015091111111111173
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0115904,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_wcs/1.080V/-40C",
+      "process": "res_wcs",
+      "supply_v": {
+        "vdd": 1.08
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.124,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00927597,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00018506090909090923
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.00998081,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_wcs/1.080V/27C",
+      "process": "res_wcs",
+      "supply_v": {
+        "vdd": 1.08
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.132,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00941211,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.0003212009090909091
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0101344,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_wcs/1.080V/125C",
+      "process": "res_wcs",
+      "supply_v": {
+        "vdd": 1.08
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.222,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0095764,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00048549090909091007
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0103013,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_wcs/1.200V/-40C",
+      "process": "res_wcs",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.145,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.0092765,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00018559090909090956
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0100086,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_wcs/1.200V/27C",
+      "process": "res_wcs",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.124,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00941272,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00032181090909090895
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0101492,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_wcs/1.200V/125C",
+      "process": "res_wcs",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.283,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00957719,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00048628090909090885
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0103067,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_wcs/1.320V/-40C",
+      "process": "res_wcs",
+      "supply_v": {
+        "vdd": 1.32
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 0.119,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00927674,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00018583090909090987
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0100191,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_wcs/1.320V/27C",
+      "process": "res_wcs",
+      "supply_v": {
+        "vdd": 1.32
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 0.124,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00941313,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00032222090909091
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0101553,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "res_wcs/1.320V/125C",
+      "process": "res_wcs",
+      "supply_v": {
+        "vdd": 1.32
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.683,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pad_idiff_0p1g_a",
+          "value": 0.00957785,
+          "unit": "A",
+          "status": "pass",
+          "margin": 0.00048694090909091013
+        },
+        {
+          "name": "pad_idiff_5g_a",
+          "value": 0.0103087,
+          "unit": "A",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        },
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "true_gmin_stepping",
+          "message": "DC operating point recovered via true gmin stepping after dynamic gmin stepping failed"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ]
+}

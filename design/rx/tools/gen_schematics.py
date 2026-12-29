@@ -142,8 +142,10 @@ def render_sym(block):
 # the record under sim/rx/records/ says what each was checked against.
 # --------------------------------------------------------------------------
 RL_CTLE = 60
-RT1 = 220
+RT1 = 300
 RU = 440
+RCA = 450       # ohms from each boost-path input to vcm
+CC_SIDE_UM = 8  # square MIM coupling capacitor per input
 RL_LATCH = 180
 RS_LATCH = 95   # shared load-return series R, issue #266
 RS_CLK = 5      # per-chain load-return series R for both stages, issue #266
@@ -187,6 +189,11 @@ is 1 + 2*code*gu/g1 with code = c2c1c0 in 0..7, so 8 steps from 0 dB; total
 current, and so the output common mode, is the same for every code. HBT only
 (spec R3). Control inputs are differential levels (cK high = positive).
 Sizing choice, not a result.
+
+Issue #475: each input drives the boost cells through an 8 um square MIM
+with a 450 ohm bias return. The smaller coupling capacitance and higher
+return impedance reduce pad loading at 5 GHz. The 300 ohm flat-pair
+emitter resistors set the ratio of the broadband and steered currents.
 """)
     s.npn("Q1", "outn", "inp", "e1", 2, 0, 0)
     s.npn("Q2", "outp", "inn", "e2", 2, 1, 0)
@@ -194,10 +201,10 @@ Sizing choice, not a result.
     s.res("Rt1b", "e2", "vss", RT1, 3, 0)
     s.res("RLa", "vdd", "outn", RL_CTLE, 4, 0)
     s.res("RLb", "vdd", "outp", RL_CTLE, 5, 0)
-    s.mim("Cca", "inp", "hpp", 10, 0, 1)
-    s.mim("Ccb", "inn", "hpn", 10, 1, 1)
-    s.res("Rca", "hpp", "vcm", 2000, 2, 1)
-    s.res("Rcb", "hpn", "vcm", 2000, 3, 1)
+    s.mim("Cca", "inp", "hpp", CC_SIDE_UM, 0, 1)
+    s.mim("Ccb", "inn", "hpn", CC_SIDE_UM, 1, 1)
+    s.res("Rca", "hpp", "vcm", RCA, 2, 1)
+    s.res("Rcb", "hpn", "vcm", RCA, 3, 1)
     # fixed cell, weight 7, positive polarity
     s.npn("Qfa", "outn", "hpp", "efa", 7, 0, 2)
     s.npn("Qfb", "outp", "hpn", "efb", 7, 1, 2)

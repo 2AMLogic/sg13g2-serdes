@@ -57,7 +57,7 @@
   equal to name order, the TX convention; `rx_core.gds` holds all four cells;
   per-cell GDS and compose requests/reports alongside). `lvl_cml2cmos`
   composes from an explicit per-net route plan (issue #199, see "Per-cell
-  analog route plans" below) and is DRC clean + LVS match per record. The newest RX record, `analog/rx/records/2026-12-15-t193038-99310ff/`,
+  analog route plans" below) and is DRC clean + LVS match per record. The newest RX record, `analog/rx/records/2026-12-27-t021607-0f02c15/`,
   regenerates the cells at the 0.10.0 pin so that evidence passes `klt lvs --check`.
   The three HBT cells (`ctle`, `latch_cml`, and `clk_buf_quad`) also use
   explicit route plans. Each plan is checked against the SPICE terminals and
@@ -141,7 +141,11 @@
   re-routes the shifted legs into a notch. The committed record is `clean`
   under the same deck and stays the evidence until that plan is fixed (#427);
   the other five cells regenerate `clean`. Geometry delta per cell:
-  [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
+  [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md). The newest TX
+  record, [`2026-12-27-t192607-5689840b`](analog/tx/records/2026-12-27-t192607-5689840b/record.md),
+  carries the #427 repair and the 6 µm `XMN2a` / `XMN2b` of `mux2to1_cml`
+  (#336): all six cells `clean`, the mux 1.0 µm shorter, the other five
+  geometrically identical to `2026-12-21-t030804-7e16089`.
 - `analog/hbt-recognition/` — routing-independent `npn13G2` recognition
   probe (#196): `klt lvs` (curated deck and the pinned `klayout-runset`)
   and `klt extract` (curated) on the bare PDK cell and the smallest placed
@@ -366,19 +370,19 @@ The recipe for the next cell (what worked, in order):
 
 `klt drc --deck sg13g2` (klayout-tools 0.9.0 via `uvx`) checked each partition's committed GDS using the curated deck with content hash `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`. Reports sit beside the GDS they checked (`drc.json`); `provenance.input.content_hash` equals the GDS sha256. A GDS-changing fix must go into a new dated record with a regenerated report, never an edit of an old record. Spec is PROPOSED (#2): nothing here is a measurement. The deck's coverage has known gaps: it transcribes no pSD-enclosure rule (`pSD.c1`, `Cnt.g2`; 2AMLogic/klayout-tools#7640), which let every routed cell's body-tie strap fail the PDK's own deck while its per-cell report read `clean` (issue #359, "The foundry rule deck" above).
 
-Since #425 the pin is klayout-tools 0.10.0, whose curated deck is a third revision (`sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1`). Every report in this section and every committed per-cell `drc.json`/`drc.report.json` stays the 0.9.0-deck reading it records; none was re-graded in place. The exceptions are the current analog top report (#456) and the digital report of `2026-12-24-t060842-d30eb10`: issue #451 re-routed the partition, and its `drc.json` was run at the 0.10.0 pin, where the stream is `clean` under the six added rules as well. The 0.10.0 deck newly checks `cont.ongrid.1` and the `metal*.enclosing.{cont,via*}.1` upper-landing enclosures, and declares `pSD.c`, `pSD.c1`, `pSD.d`, `pSD.d1` as unchecked instead of omitting them (`Cnt.g2` is still not mentioned). Re-read under it, the committed TX and RX routed cells are `clean`; the historical `2026-12-11-t024451-9d0c761` `pad_esd` and `rx_term_pad` carry their #369 `cont.ongrid.1` markers (8 and 16), while the current `2026-12-11-t114105-f595801` `rx_term_pad` is `clean` (0) and its `pad_esd` still has 8; the routed analog top of `2026-12-11-t120604-6820176` keeps its 13 markers and gains the same 8 `pad_esd` `cont.ongrid.1` markers (21, 62 -> 68 rules checked), so item 3 analog stayed `violations` on that top either way; #456 replaced it (table below). Readings, rule counts and the generator delta: [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
+Since #425 the pin is klayout-tools 0.10.0, whose curated deck is a third revision (`sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1`). Every report in this section and every committed per-cell `drc.json`/`drc.report.json` stays the 0.9.0-deck reading it records; none was re-graded in place. The exceptions are the current analog top report (#456) and the digital reports of `2026-12-24-t060842-d30eb10` and `2026-12-25-t233012-b990901`: issues #451 and #462 re-routed the partition, and each `drc.json` was run at the 0.10.0 pin, where the stream is `clean` under the six added rules as well. The 0.10.0 deck newly checks `cont.ongrid.1` and the `metal*.enclosing.{cont,via*}.1` upper-landing enclosures, and declares `pSD.c`, `pSD.c1`, `pSD.d`, `pSD.d1` as unchecked instead of omitting them (`Cnt.g2` is still not mentioned). Re-read under it, the committed TX and RX routed cells are `clean`; the historical `2026-12-11-t024451-9d0c761` `pad_esd` and `rx_term_pad` carry their #369 `cont.ongrid.1` markers (8 and 16), while the current `2026-12-11-t114105-f595801` `rx_term_pad` is `clean` (0) and its `pad_esd` still has 8; the routed analog top of `2026-12-11-t120604-6820176` keeps its 13 markers and gains the same 8 `pad_esd` `cont.ongrid.1` markers (21, 62 -> 68 rules checked), so item 3 analog stayed `violations` on that top either way; #456 replaced it (table below). Readings, rule counts and the generator delta: [pin record](pin-records/2026-12-15-t184800-4d8b847/record.md).
 
 | Partition | Report | status | violations |
 |---|---|---|---|
-| digital | `layout/digital/records/2026-12-24-t060842-d30eb10/drc.json` (0.10.0 deck) | `clean` | 0 |
-| analog | [2026-12-25-t101217-edb8d3a/drc.json](analog/top/records/2026-12-25-t101217-edb8d3a/drc.json) (0.10.0 deck) | `clean` | 0 |
+| digital | `layout/digital/records/2026-12-25-t233012-b990901/drc.json` (0.10.0 deck) | `clean` | 0 |
+| analog | [2026-12-27-t193109-5689840b/drc.json](analog/top/records/2026-12-27-t193109-5689840b/drc.json) (0.10.0 deck) | `clean` | 0 |
 | analog (superseded, placed-only top) | `layout/analog/top/records/2026-11-12-0193777/drc.json` | `clean` | 0 |
 
 The table is partition-level only (the digital and analog-top GDS): per-cell reports sit in their own records, e.g. the `pad_esd` and `rx_term_pad` DRC reports in `layout/analog/pads/records/2026-11-12-fc8a7fa/`, summarised in the `analog/pads/` entry above.
 
 **Digital** is routed by `klt place-and-route`; `clean` means no violations under this deck's scope and coverage below, graded `met` by `klt signoff`.
 
-**Analog.** The manifest pins `3.analog` to the routed assembly [`2026-12-25-t101217-edb8d3a`](analog/top/records/2026-12-25-t101217-edb8d3a/record.md) (#456): `clean`, 0 markers, no waiver, under the pinned deck. The record names the cause of each of the 21 markers the superseded `2026-12-11-t120604-6820176` top carried under this deck, and its negative controls. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
+**Analog.** The manifest pins `3.analog` to the routed assembly [`2026-12-27-t193109-5689840b`](analog/top/records/2026-12-27-t193109-5689840b/record.md) (#336; before it #475, markers cleared in #456): `clean`, 0 markers, no waiver, under the pinned deck. The record names the cause of each of the 21 markers the superseded `2026-12-11-t120604-6820176` top carried under this deck, and its negative controls. The November clean result covers the placed-only top, before per-cell RX routing and the new top interconnect.
 
 The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) was not a deck false positive. Two layout defects caused it, fixed in `analog/rx/gen_rx_cells.py` and a new RX record plus a new top record (old records untouched):
 1. `clk_buf_quad`'s mirrored `b` devices overlapped their `a` partners: `gen-compose` `mirror_x` flips x (GDS `m90`), so a block placed at origin `x` occupied `[x - w, x]` (4 `gatpoly.space.1` and 4 `metal1.space.1` markers).
@@ -391,7 +395,7 @@ The previous analog record (`2026-11-11-6b21302`, 830 violations, report kept) w
 ### Coverage, quoted verbatim from each report
 
 **digital**
-- `coverage.layers_in_stream_without_rules`: `["8/2", "8/25", "30/2", "30/25", "99/31", "134/2", "134/25", "189/4"]`
+- `coverage.layers_in_stream_without_rules`: `["8/2", "8/25", "30/2", "30/25", "134/2", "134/25", "189/4"]`
 - `coverage.rules_skipped`: `["metal5.enclosing.mim.1", "mim.enclosing.topvia1.1", "nwell.enclosing.nactiv.1", "nwell.enclosing.nactiv.dig.1", "nwell.enclosing.nactiv.hv.1", "nwell.space.nactiv.1", "nwell.space.nactiv.dig.1", "nwell.space.nactiv.hv.1"]`
 - `coverage.deck_scope`: `["Act", "Cnt", "Cont upper-landing containment (curated)", "Gat", "M1", "M2", "M3", "M4", "M5", "MIM", "NW", "Offgrid", "TM1", "TM2", "TV1", "TV2", "V1", "V2", "V3", "V4", "Via1 upper-landing containment (curated)", "Via2 upper-landing containment (curated)", "Via3 upper-landing containment (curated)", "Via4 upper-landing containment (curated)", "pSD"]`
 

@@ -49,13 +49,13 @@ XRfa mida nca vss rppd w=0.5u l=38.46u m=1 b=0
 XMP1a mida nca vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2 m=1
 XMN1a mida nca vss vss sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMP2a sqa mida vdd vdd sg13_lv_pmos w=16u l=0.13u ng=4 m=1
-XMN2a sqa mida vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+XMN2a sqa mida vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
 XCcb ckn ncb cap_cmim w=7u l=7u m=1
 XRfb midb ncb vss rppd w=0.5u l=38.46u m=1 b=0
 XMP1b midb ncb vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2 m=1
 XMN1b midb ncb vss vss sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMP2b sqb midb vdd vdd sg13_lv_pmos w=16u l=0.13u ng=4 m=1
-XMN2b sqb midb vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+XMN2b sqb midb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
 XQa1 outn dap ea vss npn13G2 Nx=2
 XQa2 outp dan ea vss npn13G2 Nx=2
 XMTa ea sqa sa vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1

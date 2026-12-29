@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "r4sweep_c_p80_r300_bcs.request.json",
+      "dir": "sim/tx/records/20261228-054541-5181f54c-r4sweep-bcs-fleet3/batch/r4sweep_c_p80_r300_bcs",
+      "status": "error",
+      "job_id": "klt-sim-ea83a5efed95",
+      "job_ids": [
+        "klt-sim-ea83a5efed95"
+      ],
+      "attempts": 1
+    }
+  ]
+}

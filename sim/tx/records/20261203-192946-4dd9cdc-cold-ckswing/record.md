@@ -68,3 +68,20 @@ done
 ```
 
 Compare all 45 identities for switching, collector voltage, reverse Vbe and Vce, retain errors and compare the loaded-bench current and output swings against control. The full-PVT result and a separate ratified decision on DR-015 are pending.
+
+## Erratum (2026-12-27, issue #336, PR #491, commit 5689840b)
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
+
+    -XMN2a sqa mida vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2a sqa mida vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+    -XMN2b sqb midb vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2b sqb midb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+
+Cited -> committed (`5689840b`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` -> `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e`
+
+This record's `control` is the 8 µm production cell at generator commit `4dd9cdc` (its 0.640 and 0.641 Vpp brackets, the 7 µA tail currents and the gain table); its `w6` deck is the cell now adopted. The 45-corner regression the last section lists as outstanding is `records/20261227-162959-0ad7e272-mux-w6-pvt/`, paired corner by corner. The archived decks reproduce from `inputs-and-reports.zip` in this directory, not from the current netlist; `sim/tx/mux_cold.py` at `5689840b` emits `control` as the 6 µm cell.
+
+Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.

@@ -128,7 +128,7 @@ for ph, (ckin, sq) in {"a": ("ckp", "sqa"), "b": ("ckn", "sqb")}.items():
         pmos("MP1" + ph, "mid" + ph, "nc" + ph, "vdd", "8u", ng=2),
         nmos("MN1" + ph, "mid" + ph, "nc" + ph, "vss", "4u", ng=2),
         pmos("MP2" + ph, sq, "mid" + ph, "vdd", "16u", ng=4),
-        nmos("MN2" + ph, sq, "mid" + ph, "vss", "8u", ng=2),
+        nmos("MN2" + ph, sq, "mid" + ph, "vss", "6u", ng=2),
     ]
 for ph, (dp, dn, sq) in {"a": ("dap", "dan", "sqa"), "b": ("dbp", "dbn", "sqb")}.items():
     _mux += [
