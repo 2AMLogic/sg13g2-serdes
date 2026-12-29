@@ -34,6 +34,14 @@ Use `sim/rx/run_sizing.sh mos` for the converter or `sim/rx/run_rppd_corners.sh`
 for the resistor suite. To verify their size without submitting to the fleet,
 run `sim/rx/tools/check_debug_units.sh`.
 
+The resistor runner submits the requests from the new record directory. Each
+request points back to its deck in `sim/rx/`. The renderer checks the entire
+request, including the selected PDK sections, against the production request
+and klt's job receipt. It checks the job ID, deck, CTLE and every requested
+corner before reporting results. A completed sweep can have limit misses
+(klt exit 3). The record lists each missed draw and impedance. To rerun,
+start a new record directory. The renderer creates `record.md` exclusively.
+
 Every HBT now carries three stress cards per bench: `*_vc_max` (collector to
 ground, <= 1.32 V), `*_vce_max` (collector to emitter through a B source,
 <= 1.4 V open-base BVCEO) and `*_vbe_rev_max` (<= 1.0 V). The renderer's
@@ -50,10 +58,14 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
-**R9 at 100 MHz.** With the revised CTLE (SHA-256 `9fea193a…`), the hot,
-low-sheet p.11 case gives **90.041 Ω** at 125 °C and 1.2 V. This single
-case clears the proposed floor by 0.041 Ω. The 27 library and six window
-cases await a fleet run on this circuit. [Hot-edge record](records/20261229-071206-29ca5bab-rppd-probes/record.md)
+**R9 at 100 MHz.** On the revised CTLE (SHA-256 `9fea193a…`), the December 29
+local replay put all 27 library cases and all six p.11 cases inside 90–110 Ω.
+The hot, low-sheet edge gave **90.041 Ω** at 125 °C and 1.2 V. With mismatch,
+**9 of 100 low-sheet draws fell below 90 Ω**, down to 89.082 Ω. All 100
+high-sheet draws and all 100 nominal global-sheet draws were inside the
+window. The negative control gave 130.428 Ω differential and both single-leg
+moment checks passed. The five fleet jobs and their loaded model digest
+remain outstanding. [Local replay and individual misses](records/20261229-080832-1e332fba-rppd-local/record.md)
 
 The [December 7 record](records/20261207-070856-adfe6f6-rppd-corners/record.md)
 used CTLE `38acd492…`. It had 27/27 RES library corners and 5/6 p.11
@@ -72,9 +84,9 @@ The December 7 statistical runs had no deterministic negative control.
 Both used typical process sections at 125 °C and 1.2 V, without BCS/WCS.
 The 100 global-sheet samples spanned 92.88–103.26 Ω at hot nominal. The
 old mismatch table used the positive pad alone and its differential statistics
-were withdrawn. On December 29 the new deterministic fault tripped the
-differential grade. One case of each corrected deck records the loaded model
-hash. Both full campaigns await a worker with the batch submission profile.
+were withdrawn. The December 29 single-case checks preceded the local replay.
+The batch submissions stopped during staging on a worker without the
+submission profile.
 [December 29 control and submission record](records/20261229-030918-3f89b4b5-rppd-mc-check/record.md)
 
 *History, superseded.* The [December 4 R9 rerun](records/20261204-041527-b8be5f4-rppd-corners/record.md)

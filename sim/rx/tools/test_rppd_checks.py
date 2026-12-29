@@ -1,17 +1,56 @@
 """Regression tests for the differential probe and the R9 control verdict."""
+from copy import deepcopy
 import json
 import math
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_requests import rppd_requests
 from rppd_checks import (complete_population, control_detected, loaded_r3_digest, matches_circuit,
-                         single_leg_check, single_leg_expectation)
+                         matches_submission, request_digest, single_leg_check, single_leg_expectation)
 
 
 class RppdChecks(unittest.TestCase):
+    def test_receipt_binds_sections_even_when_process_name_is_unchanged(self):
+        cases = rppd_requests()
+        for name, index, changed in (("pad_ac_rppd_stat", 0, "res_typ"),
+                                     ("pad_ac_rppd_p11win", 1, "hbt_wcs")):
+            with self.subTest(name=name):
+                expected = cases[name][1]
+                expected["netlist"] = "../../" + expected["netlist"]
+                submitted = deepcopy(expected)
+                deck, ctle = "a" * 64, "b" * 64
+                env = {"backend": {"resolved": "batch"}, "remote": {"job_id": "one", "state": "done"},
+                       "netlist_sha256": deck, "netlist_closure": [{"sha256": deck}, {"sha256": ctle}]}
+                report = {"environment": env, "corner_count": 1, "corners": [{}]}
+                receipt = {"job_id": "one", "state": "done", "unit_count": 1, "netlist_sha256": deck,
+                           "netlist_closure": [{"sha256": ctle}], "request_sha256": request_digest(submitted)}
+                self.assertTrue(matches_submission(report, submitted, expected, receipt))
+                self.assertFalse(matches_submission(report, submitted, expected, receipt | {"job_id": "two"}))
+                self.assertFalse(matches_submission(report, submitted, expected, receipt | {"unit_count": 2}))
+                self.assertFalse(matches_submission(report, submitted, expected, receipt | {"netlist_closure": []}))
+                submitted["corners"]["process"][0]["sections"][index]["section"] = changed
+                self.assertFalse(matches_submission(report, submitted, expected, receipt))
+                # A matching receipt for the changed job still fails the production request check.
+                receipt["request_sha256"] = request_digest(submitted)
+                self.assertFalse(matches_submission(report, submitted, expected, receipt))
+                self.assertFalse(matches_submission(report, expected, expected, receipt))
+
+    def test_renderer_preserves_published_record_with_or_without_errata(self):
+        renderer = Path(__file__).with_name("make_record_rppd.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            record = Path(tmp) / "record.md"
+            for original in (b"# Published grid\n90.041 ohm\n", b"# Published grid\n## Erratum\n"):
+                record.write_bytes(original)
+                result = subprocess.run([sys.executable, "-I", renderer, tmp], capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b"refusing to overwrite", result.stderr)
+                self.assertEqual(record.read_bytes(), original)
+
     def test_control_shares_the_population_probe_and_only_faults_negative_leg(self):
         cases = rppd_requests()
         body, req = cases["pad_ac_rppd_control"]

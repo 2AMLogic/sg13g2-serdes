@@ -1032,12 +1032,24 @@ def stage_offset_inputs(dest):
                 raise ValueError(f"{deck.name} is stale. Regenerate it with gen_requests.py")
 
 
+def stage_rppd_inputs(dest):
+    """Submit the archived request itself, with the deck path relative to the record."""
+    rx = Path(SIM).resolve()
+    for name, (body, request) in rppd_requests().items():
+        path = rx / f"{name}.request.json"
+        if json.loads(path.read_bytes()) != request or (rx / request["netlist"]).read_bytes() != body.encode():
+            raise ValueError(f"{name} is stale. Regenerate it with gen_requests.py")
+        request["netlist"] = "../../" + request["netlist"]
+        write_request(dest, name, request)
+
+
 def main(argv):
-    if argv[1:2] == ["--stage-offset"]:
+    if argv[1:2] in (["--stage-offset"], ["--stage-rppd"]):
         if len(argv) != 3:
-            sys.exit("usage: gen_requests.py --stage-offset OUTDIR")
+            sys.exit(f"usage: gen_requests.py {argv[1]} OUTDIR")
+        stage = stage_offset_inputs if argv[1] == "--stage-offset" else stage_rppd_inputs
         try:
-            stage_offset_inputs(Path(argv[2]))
+            stage(Path(argv[2]))
         except (OSError, ValueError) as exc:
             sys.exit(f"gen_requests.py: {exc}")
         return 0

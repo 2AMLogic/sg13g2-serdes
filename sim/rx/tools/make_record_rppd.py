@@ -1,13 +1,11 @@
 """Render record.md for a sim/rx/records/<id>-rppd-corners/ directory (issue #240).
 
-Reads only that directory, the request files, sim/pdk.json and
-layout/toolchain.json. Every number is sizing evidence from a simulation,
-never a measurement. The tolerance figures cite
-spec/sources/rppd-tolerance-window.md; this renderer never restates them from
-memory -- the window rsh values are read out of the request's corners.params
-and the geometry out of the bench deck, so the record cannot disagree with
-the run that produced it.
+The fleet record requires the submitted requests and klt job receipts.
+An explicit --local diagnostic requires a checksum of each request and report.
+The geometry and window parameters come from the verified decks. All values
+are simulated sizing evidence.
 """
+import argparse
 import json
 import math
 import pathlib
@@ -15,22 +13,22 @@ import re
 import sys
 from statistics import mean, stdev
 
-out = pathlib.Path(sys.argv[1])
-# Recorded results are append-only evidence: a published record carries dated
-# `## Erratum` paragraphs this renderer cannot regenerate, so re-rendering over
-# one would silently drop them (and restore withdrawn figures). Refuse before
-# any output is touched; render a new record directory for a rerun instead.
-_existing = out / "record.md"
-if _existing.exists() and re.search(r"^## Erratum", _existing.read_text(), re.M):
-    sys.exit(f"make_record_rppd.py: refusing to overwrite {_existing}: it carries Erratum "
-             "section(s). Records are append-only; render a rerun into a new directory.")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("directory", type=pathlib.Path)
+parser.add_argument("--local", action="store_true", help="render a local diagnostic only")
+args = parser.parse_args()
+out = args.directory
+record = out / "record.md"
+refusal = f"make_record_rppd.py: refusing to overwrite {record}. Records are append-only."
+if record.exists():
+    sys.exit(refusal)
 rx = out.parent.parent
 repo = rx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
 sys.path.insert(0, str(rx / "tools"))
 from rppd_checks import (complete_population, control_detected, loaded_r3_digest,
-                         matches_circuit, single_leg_check, single_leg_expectation)
+                         matches_circuit, matches_submission, single_leg_check, single_leg_expectation)
 pdk, tool = rc.load_pins(repo)
 codes = rc.exit_codes(out)
 
@@ -51,8 +49,33 @@ def current_circuit(env, name):
 
 
 def verified_run(report, name):
-    request = json.loads((rx / f"{name}.request.json").read_text())
-    return current_circuit(report["environment"], name) and complete_population(report, request)
+    """Check the submitted document before using its corner labels or measurements."""
+    filename = f"{name}.request.json"
+    try:
+        expected = json.loads((rx / filename).read_bytes())
+        expected["netlist"] = "../../" + expected["netlist"]
+        submitted = json.loads((out / filename).read_bytes())
+        env = report["environment"]
+        if args.local:
+            checksums = (out / "inputs-and-reports.sha256").read_text().splitlines()
+            files = (filename, f"{name}.report.json")
+            bound = (env["backend"]["resolved"] == "local" and submitted == expected
+                     and all(f"{rc.sha(out / file)}  {file}" in checksums for file in files))
+        else:
+            receipt = json.loads((out / name / "batch-receipt.json").read_bytes())
+            bound = matches_submission(report, submitted, expected, receipt)
+        return (bound and report["status"] in ("pass", "fail") and current_circuit(env, name)
+                and complete_population(report, submitted)
+                and bool(loaded_r3_digest(env)))
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def submission_link(name):
+    request = f"{name}.request.json"
+    evidence = "[Local checksums](inputs-and-reports.sha256)" if args.local else (
+        f"[Job receipt]({name}/batch-receipt.json)")
+    return f"[Submitted request]({request}) · {evidence}"
 
 
 def z(c, n):
@@ -108,6 +131,9 @@ K = float(L_U.rstrip("u")) / (MI * (W_UM + 0.012))   # ohm per (ohm/sq)
 R_SIDE_TYP = RZ_SIDE + RSH_TYP * K
 
 L = [f"# RX termination rppd corner record {out.name}", "",
+     ("**Local diagnostic.** The fleet campaign and its loaded model digest remain open."
+      if args.local else "**Batch fleet.** Results require a matching request and job receipt."),
+     "",
      "**Simulated sizing evidence.** The tables report the loaded pad impedance magnitude",
      "at 0.1 and 5 GHz. Each window edge combines a p.11 sheet limit with the opposite width limit, applied to body and contact terms, at a",
      "fixed strip length. Page 11 gives no length-delta limits and the model uses `xl = 0`.",
@@ -123,9 +149,17 @@ L = [f"# RX termination rppd corner record {out.name}", "",
      "## Repository pins", "",
      f"- Intended PDK {pdk['source']} {pdk['release_tag']}, tarball SHA-256 `{pdk['tarball_sha256']}` (sim/pdk.json)",
      f"- Reference klt commit `{tool['klt_last_verified_commit']}` (layout/toolchain.json)",
-     "- Schematics/netlists: design/rx/ at the commit named in the record id (inlined by the",
-     "  generated bench; netlist staleness gate `design/check-netlists.sh`); the bench bodies",
-     "  and requests are generated by sim/rx/tools/gen_requests.py"]
+     "- Bench bodies and requests come from `sim/rx/tools/gen_requests.py`.",
+     "  The decks inline the termination and include the CTLE from `design/rx/netlists/`.",
+     "  Each archived request resolves its deck relative to this directory."]
+if args.local:
+    L += ["", "To reproduce from this directory after sourcing `scripts/env.sh` at the repository root,",
+          "run `OMP_NUM_THREADS=1 OMP_WAIT_POLICY=PASSIVE klt sim --backend local --portable-paths",
+          "--format json <name>.request.json` for each archived request. Exit 3 records a limit miss.",
+          "Verify the archived inputs and reports with `sha256sum -c inputs-and-reports.sha256`."]
+else:
+    L += ["", "To submit a new fleet run from the repository root, use",
+          "`source scripts/env.sh && sim/rx/run_rppd_corners.sh`."]
 if (out / "pdk-inputs.sha256").is_file():
     L += ["", "The [run inventory](pdk-inputs.sha256) records SHA-256 hashes for the PDK archive,",
           "SPICE model libraries and compiled OSDI modules. Verify from the repository root",
@@ -142,16 +176,13 @@ for name in (MAIN, WIN):
         continue
     env = r["environment"]
     if not verified_run(r, name):
-        L.append(f"- [Run report]({name}.report.json). Grid unverified against the current "
-                 "deck, CTLE and requested corners. Impedance table withheld.")
+        L.append(f"- [Run report]({name}.report.json). Grid unverified against the submitted "
+                 "request, execution evidence, current deck, CTLE and requested corners. Impedance table withheld.")
         reports[name] = None
         continue
-    L.append(f"- Verified CTLE SHA-256 `{rc.sha(repo / 'design/rx/netlists/ctle.spice')}`.")
+    L.append(f"- {submission_link(name)}. Verified CTLE SHA-256 `{rc.sha(repo / 'design/rx/netlists/ctle.spice')}`.")
     rem = env.get("remote") or {}
     backend = (env.get("backend") or {}).get("resolved")
-    if backend in ("batch", "local"):
-        options = '--backend local --pdk-root "$PDK_ROOT"' if backend == "local" else "--backend batch --wait-for-capacity 900"
-        L.append(f"- Reproduce with `cd sim/rx && klt sim {options} --format json {name}.request.json`.")
     job = f", job `{rem['job_id']}`" if rem.get("job_id") else ""
     provenance = r.get("provenance") or {}
     version = (provenance.get("pdk") or {}).get("version") or "unreported"
@@ -236,7 +267,7 @@ if win_r:
         rsh = sheet_resistance(c)
         z0, z5 = z(c, "pad_idiff_0p1g_a"), z(c, "pad_idiff_5g_a")
         rzc = 35.0 / P11_W[edge(c)]
-        L.append(f"| {c['corner_id']} | {rsh:.3f} | {rzc:.3f} | {f(z0, '{:.2f}')} | {f(z5, '{:.1f}')} |")
+        L.append(f"| {c['corner_id']} | {rsh:.3f} | {rzc:.3f} | {f(z0, '{:.3f}')} | {f(z5, '{:.1f}')} |")
         if edge(c) == 0 and c["temperature_c"] == 125:
             hot_low_z = z0
     if hot_low_z is not None:
@@ -244,8 +275,8 @@ if win_r:
         tc3 = -950e-6
         contact_hot = 2 * RZ_SIDE * (2.0 / P11_W[0]) * (1 + dt * tc3)
         contact_27 = 2 * RZ_SIDE * 2.0 / P11_W[0]
-        L += ["", f"The hot, low-sheet edge simulates at {hot_low_z:.2f} Ω at 0.1 GHz "
-              f"({hot_low_z - 90:+.2f} Ω relative to the 90 Ω floor). At 125 °C the two legs "
+        L += ["", f"The hot, low-sheet edge simulates at {hot_low_z:.3f} Ω at 0.1 GHz "
+              f"({hot_low_z - 90:+.3f} Ω relative to the 90 Ω floor). At 125 °C the two legs "
               f"contribute {contact_hot:.2f} Ω of contact resistance at the target coefficients.",
               f"To first order, +1% in RCRPPD moves the pair by +{contact_hot/100:.3f} Ω. "
               f"+1% in |TC3NRPPD| moves it by {contact_27 * dt * tc3 / 100:.3f} Ω. "
@@ -303,10 +334,15 @@ if control:
     control_ok = (control_name + " exit=3" in codes and control_detected(control)
                   and verified_run(control, control_name)
                   and bool(control_r3))
+    job = (env.get("remote") or {}).get("job_id")
     L += ["", f"[Control report]({control_name}.report.json). "
           f"Seeded fault **{'detected' if control_ok else 'unverified'}**. "
           f"Loaded r3_cmc.osdi SHA-256: `{control_r3 or 'unreported'}`."]
-    for corner in control.get("corners", []):
+    if control_ok:
+        L.append(submission_link(control_name) + ".")
+        if job:
+            L.append(f"Job `{job}`.")
+        corner = control["corners"][0]
         L.append(f"At 0.1 GHz the differential probe reads {f(z(corner, 'pad_idiff_0p1g_a'))} Ω "
                  f"and the positive-only probe reads {f(z(corner, 'positive_pad_current_a'))} Ω.")
 else:
@@ -327,16 +363,15 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
     job = f", job `{rem['job_id']}`" if rem.get("job_id") else ""
     L += [f"- [Run report]({name}.report.json) · ngspice {env.get('engine_version')}{job}, "
           f"klt {(r.get('provenance') or {}).get('klt_version', 'unreported')}.",
-          f"- Reproduce with `cd sim/rx && klt sim --backend batch --wait-for-capacity 900 --format json {name}.request.json`.",
           f"- Reported deck SHA-256 `{env.get('netlist_sha256')}`, "
           f"loaded r3_cmc.osdi SHA-256 `{loaded_r3_digest(env) or 'unreported'}`."]
-    if (not control_ok or loaded_r3_digest(env) != control_r3 or not verified_run(r, name)
-            or control["environment"]["backend"]["resolved"] != "batch"
-            or env["backend"]["resolved"] != "batch"):
+    if not control_ok or loaded_r3_digest(env) != control_r3 or not verified_run(r, name):
         populations_verified = False
         L.append("Population unverified. Reporting a distribution requires all requested draws, the "
-                 "verified negative control, the current deck and CTLE, and the same fleet-loaded model.")
+                 "verified negative control, the submitted request and execution evidence, "
+                 "the current deck and CTLE, and the same loaded model.")
         continue
+    L.append(f"- {submission_link(name)}. Verified CTLE SHA-256 `{rc.sha(repo / 'design/rx/netlists/ctle.spice')}`.")
     groups = {}
     for c in r["corners"]:
         group = edge(c) if name == MM else "nominal"
@@ -370,11 +405,18 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
              f"{r['passed']}/{r['corner_count']} samples pass the 90–110 Ω grade.")
     L += ["", "| group | n | mean (Ω) | sigma (Ω) | min (Ω) | max (Ω) | below 90 | above 110 |",
           "|---|---|---|---|---|---|---|---|"]
+    misses = []
     for key, corners in sorted(groups.items()):
         v = [z(c, "pad_idiff_0p1g_a") for c in corners]
         label = f"p11x={key}" if name == MM else key
-        L.append(f"| {label} | {len(v)} | {mean(v):.2f} | {stdev(v):.3f} | {min(v):.2f} | {max(v):.2f} | "
+        L.append(f"| {label} | {len(v)} | {mean(v):.3f} | {stdev(v):.3f} | {min(v):.3f} | {max(v):.3f} | "
                  f"{sum(1 for x in v if x < 90.0)} | {sum(1 for x in v if x > 110.0)} |")
+        for corner, value in zip(corners, v):
+            if not 90 <= value <= 110:
+                misses.append(f"| {label} | {corner['monte_carlo']['sample_index']} | {value:.5f} |")
+    if misses:
+        L += ["", "Draws outside 90–110 Ω at 100 MHz (zero-based sample index).", "",
+              "| group | draw | differential impedance (Ω) |", "|---|---|---|", *misses]
 L += ["", "Both requests specify the typical process sections at 125 °C and nominal "
       "supply. Neither is crossed with BCS/WCS. The local and global draws are separate "
       "campaigns. Production yield and evidence-tier item 6 remain open."]
@@ -392,8 +434,12 @@ L += ["", "## Not simulated",
       "- A trim ladder or impedance servo. The source note links the GF180 pull-up precedent",
       "  for evaluating these options if the untrimmed termination misses R9 (#143).",
       "- A measured (silicon) termination resistance: does not exist; nothing here is measured."]
-(out / "record.md").write_text("\n".join(L) + "\n")
-print(f"make_record_rppd.py: wrote {out / 'record.md'}")
+try:
+    with record.open("x", encoding="utf-8") as stream:
+        stream.write("\n".join(L) + "\n")
+except FileExistsError:
+    sys.exit(refusal)
+print(f"make_record_rppd.py: wrote {record}")
 if not all(reports.values()):
     sys.exit("make_record_rppd.py: deterministic grids unverified")
 if not control_ok:

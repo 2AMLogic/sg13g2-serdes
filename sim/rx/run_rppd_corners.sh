@@ -26,11 +26,14 @@ command -v klt >/dev/null 2>&1 || { echo "run_rppd_corners.sh: klt not on PATH" 
 # Exclusive reservation: a same-second relaunch refuses instead of overwriting
 # the saved record (issue #202). The -rppd-corners suffix names this run family.
 OUT="$(reserve_sim_record_dir "${HERE}/records" -rppd-corners)" || exit 3
+python3 -I "${HERE}/tools/gen_requests.py" --stage-rppd "${OUT}" || exit 3
 rc=0
 for req in pad_ac_rppd pad_ac_rppd_p11win pad_ac_rppd_control pad_ac_rppd_mm pad_ac_rppd_stat; do
   echo "run_rppd_corners.sh: klt sim ${req}.request.json"
-  run_sim_request "${HERE}" "${OUT}" "${req}" \
-    klt sim --backend batch --portable-paths --format json --wait-for-capacity 900
+  # Each job needs its own klt receipt, even when the grade fails (exit 3).
+  run_sim_request "${OUT}" "${OUT}" "${req}" \
+    klt sim --backend batch --hosts 1 --outdir "${OUT}/${req}" \
+    --portable-paths --format json --wait-for-capacity 900
   r=$?
   report="${OUT}/${req}.report.json"
   if [[ -f "${report}" ]]; then
@@ -41,7 +44,9 @@ for req in pad_ac_rppd pad_ac_rppd_p11win pad_ac_rppd_control pad_ac_rppd_mm pad
     # The renderer checks that exit 3 was the seeded 100 MHz failure.
     [[ ${r} -eq 3 ]] || rc=1
   else
-    [[ ${r} -eq 0 ]] || rc=1
+    # A completed sweep may contain real out-of-window cases. Keep the grade
+    # in the exit log and let the renderer verify and enumerate those cases.
+    [[ ${r} -eq 0 || ${r} -eq 3 ]] || rc=1
   fi
 done
 python3 -I "${HERE}/tools/make_record_rppd.py" "${OUT}" || rc=1

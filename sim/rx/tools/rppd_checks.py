@@ -1,5 +1,7 @@
-"""Checks used before reporting R9 Monte Carlo results."""
+"""Checks used before reporting R9 termination results."""
 from itertools import product
+import hashlib
+import json
 import math
 from pathlib import PurePosixPath
 import re
@@ -26,6 +28,27 @@ def matches_circuit(environment, expected_files):
     closure = {item.get("path"): item.get("sha256")
                for item in environment.get("netlist_closure") or [] if item.get("scope") == "repo"}
     return closure == expected_files
+
+
+def request_digest(request):
+    """klt 0.10.0 single-job receipt digest. The CLI capacity wait is submission-only."""
+    canonical = json.dumps(request, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def matches_submission(report, submitted, expected, receipt):
+    """Bind the full request, including section selections, to the reported fleet job."""
+    env = report["environment"]
+    remote = env.get("remote") or {}
+    job = remote.get("job_id")
+    return ((env.get("backend") or {}).get("resolved") == "batch"
+            and bool(job) and receipt.get("job_id") == job
+            and receipt.get("request_sha256") == request_digest(submitted) == request_digest(expected)
+            and receipt.get("unit_count") == report["corner_count"] == len(report["corners"])
+            and receipt.get("netlist_sha256") == env["netlist_sha256"]
+            and receipt.get("netlist_closure") == [{"sha256": item["sha256"]}
+                                                   for item in env["netlist_closure"][1:]]
+            and receipt.get("state") == remote.get("state") in ("done", "failed"))
 
 
 def _axis_rows(columns):
