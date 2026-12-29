@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "r4sweep_ctl_bcs.request.json",
+      "dir": "sim/tx/records/20261228-054235-5181f54c-r4sweep-bcs-fleet2/batch/r4sweep_ctl_bcs",
+      "status": "error",
+      "job_id": "klt-sim-e8fec390b5eb",
+      "job_ids": [
+        "klt-sim-e8fec390b5eb"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 1,
+      "request": "r4sweep_c_p80_r300_bcs.request.json",
+      "dir": "sim/tx/records/20261228-054235-5181f54c-r4sweep-bcs-fleet2/batch/r4sweep_c_p80_r300_bcs",
+      "status": "error",
+      "job_id": "klt-sim-56216f14646e",
+      "job_ids": [
+        "klt-sim-56216f14646e"
+      ],
+      "attempts": 1
+    }
+  ]
+}

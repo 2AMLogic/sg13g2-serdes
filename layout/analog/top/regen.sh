@@ -9,7 +9,7 @@ repo="$(cd "$here/../../.." && pwd)"
 py="${GEN_PYTHON:-$repo/.venv/bin/python}"
 [ -x "$py" ] || { echo "regen.sh: $py missing; run scripts/setup-env.sh first" >&2; exit 3; }
 sha="${1:-$(git -C "$here" rev-parse --short HEAD)}"
-out="$here/records/$(date -u +%F)-$sha"
+out="$here/records/$(date -u +%F-t%H%M%S)-$sha"
 # shellcheck source=scripts/klt-lib.sh
 . "$repo/scripts/klt-lib.sh"
 reserve_record_dir "$out" "regen.sh" 2

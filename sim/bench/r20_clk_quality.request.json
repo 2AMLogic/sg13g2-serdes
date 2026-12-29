@@ -74,58 +74,58 @@
   },
   "analysis": {
     "kind": "tran",
-    "args": "2p 4n"
+    "args": "2p 52n 50n 0.1p"
   },
   "measurements": [
     {
       "name": "r20_period_a_s",
       "unit": "s",
-      "spice": ".meas tran r20_period_a_s trig v(da) val=0 rise=3 td=1n targ v(da) val=0 rise=4 td=1n"
+      "spice": ".meas tran r20_period_a_s trig v(da) val=0 rise=3 td=50.04n targ v(da) val=0 rise=4 td=50.04n"
     },
     {
       "name": "r20_high_a_s",
       "unit": "s",
-      "spice": ".meas tran r20_high_a_s trig v(da) val=0 rise=3 td=1n targ v(da) val=0 fall=3 td=1n"
+      "spice": ".meas tran r20_high_a_s trig v(da) val=0 rise=3 td=50.04n targ v(da) val=0 fall=3 td=50.04n"
     },
     {
       "name": "r20_period_b_s",
       "unit": "s",
-      "spice": ".meas tran r20_period_b_s trig v(db) val=0 rise=3 td=1n targ v(db) val=0 rise=4 td=1n"
+      "spice": ".meas tran r20_period_b_s trig v(db) val=0 rise=3 td=50.04n targ v(db) val=0 rise=4 td=50.04n"
     },
     {
       "name": "r20_high_b_s",
       "unit": "s",
-      "spice": ".meas tran r20_high_b_s trig v(db) val=0 rise=3 td=1n targ v(db) val=0 fall=3 td=1n"
+      "spice": ".meas tran r20_high_b_s trig v(db) val=0 rise=3 td=50.04n targ v(db) val=0 fall=3 td=50.04n"
     },
     {
       "name": "r20_quad_90_s",
       "unit": "s",
-      "spice": ".meas tran r20_quad_90_s trig v(da) val=0 rise=3 td=1n targ v(db) val=0 rise=3 td=1n"
+      "spice": ".meas tran r20_quad_90_s trig v(db) val=0 rise=3 td=50.04n targ v(da) val=0 rise=3 td=50.04n"
     },
     {
       "name": "r20_quad_270_s",
       "unit": "s",
-      "spice": ".meas tran r20_quad_270_s trig v(da) val=0 rise=3 td=1n targ v(db) val=0 fall=3 td=1n"
+      "spice": ".meas tran r20_quad_270_s trig v(db) val=0 fall=2 td=50.04n targ v(da) val=0 rise=3 td=50.04n"
     },
     {
       "name": "r20_slew_rise_a_s",
       "unit": "s",
-      "spice": ".meas tran r20_slew_rise_a_s trig v(da) val=-0.05 rise=3 td=1n targ v(da) val=0.05 rise=3 td=1n"
+      "spice": ".meas tran r20_slew_rise_a_s trig v(da) val=-0.05 rise=3 td=50.04n targ v(da) val=0.05 rise=3 td=50.04n"
     },
     {
       "name": "r20_slew_rise_b_s",
       "unit": "s",
-      "spice": ".meas tran r20_slew_rise_b_s trig v(db) val=-0.05 rise=3 td=1n targ v(db) val=0.05 rise=3 td=1n"
+      "spice": ".meas tran r20_slew_rise_b_s trig v(db) val=-0.05 rise=3 td=50.04n targ v(db) val=0.05 rise=3 td=50.04n"
     },
     {
       "name": "r20_swing_a_v",
       "unit": "V",
-      "spice": ".meas tran r20_swing_a_v pp v(da) from=1n to=3n"
+      "spice": ".meas tran r20_swing_a_v pp v(da) from=50n to=52n"
     },
     {
       "name": "r20_swing_b_v",
       "unit": "V",
-      "spice": ".meas tran r20_swing_b_v pp v(db) from=1n to=3n"
+      "spice": ".meas tran r20_swing_b_v pp v(db) from=50n to=52n"
     }
   ],
   "options": {

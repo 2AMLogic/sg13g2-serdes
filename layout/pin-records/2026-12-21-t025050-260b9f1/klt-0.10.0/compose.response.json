@@ -1,0 +1,113 @@
+{
+ "schema_version": 1,
+ "generator": "gen-compose",
+ "cell_name": "hbt_top",
+ "gds_path": "c.gds",
+ "pdk": {
+  "name": "ihp-sg13g2",
+  "variant": "ihp-sg13g2",
+  "version": null
+ },
+ "dbu_um": 0.001,
+ "bbox_um": {
+  "x0": 0.0,
+  "y0": 0.0,
+  "x1": 15.4,
+  "y1": 7.11
+ },
+ "ports": [],
+ "blocks": [
+  {
+   "id": "a",
+   "source": "generator_report",
+   "generator": "bjt_array",
+   "cell_name": "probe_Q",
+   "source_path": "q.gds",
+   "source_digest": "sha256:189590a658697072f54c3ddd959163cb55e5215df5967d2a9ec5117dd7f0ecb3",
+   "offset_um": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "bbox_um": {
+    "x0": 0.0,
+    "y0": 0.0,
+    "x1": 15.4,
+    "y1": 7.11
+   },
+   "orientation": "none",
+   "placed_cell_name": "a__probe_Q",
+   "abuts": []
+  }
+ ],
+ "nets": [
+  {
+   "net": "N",
+   "pins": [
+    {
+     "block": "a",
+     "port": "Q1_E"
+    },
+    {
+     "block": "a",
+     "port": "Q2_E"
+    }
+   ],
+   "routed": false,
+   "route_length_um": null,
+   "status": "unrouted",
+   "landed_on_block": null,
+   "legs": [
+    {
+     "pins": [
+      {
+       "block": "a",
+       "port": "Q1_E"
+      },
+      {
+       "block": "a",
+       "port": "Q2_E"
+      }
+     ],
+     "routed": false,
+     "route_length_um": null,
+     "reason": "draws a via cut on layer (19, 0) at (3.35, 3.325) that comes within 0.018um of block 'a''s own via cuts on that layer -- closer than the resolved deck's own 'via1.space.1' minimum same-layer spacing rule (no overlap, but a real `klt drc` violation on the composed layout, issue #5398: the pin sits inside a cell that already draws its own via array). Reach the net at a port outside that array, or route this net on the block's own metal plane (routing.layer_role) so no via is needed"
+    }
+   ]
+  }
+ ],
+ "pins": [],
+ "unrouted_nets": [
+  "N"
+ ],
+ "drc_hints": {
+  "min_spacing_um": null,
+  "matched_groups": [
+   {
+    "matched_group_id": "bjt_array:1x2:npn13G2",
+    "blocks": [
+     "a"
+    ],
+    "placement_symmetric": null
+   }
+  ],
+  "notes": [
+   "net 'N' could not be routed: draws a via cut on layer (19, 0) at (3.35, 3.325) that comes within 0.018um of block 'a''s own via cuts on that layer -- closer than the resolved deck's own 'via1.space.1' minimum same-layer spacing rule (no overlap, but a real `klt drc` violation on the composed layout, issue #5398: the pin sits inside a cell that already draws its own via array). Reach the net at a port outside that array, or route this net on the block's own metal plane (routing.layer_role) so no via is needed"
+  ]
+ },
+ "warnings": [],
+ "provenance": {
+  "klt_version": "0.10.0",
+  "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+  "klt_reinstall_spec": "klayout-tools==0.10.0",
+  "klayout_version": "0.30.14",
+  "pdk": {
+   "name": "ihp-sg13g2",
+   "source": "PDK_ROOT environment variable",
+   "version": null,
+   "install": null,
+   "store_layout": "flat"
+  },
+  "deck": null,
+  "input": null
+ }
+}

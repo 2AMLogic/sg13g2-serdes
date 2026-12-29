@@ -11,7 +11,7 @@
 #         black box, LEF pins, DEF net names) -> klt lvs against the post-route
 #         gate-level Verilog (reference.form gate-level-verilog), with
 #         power_connectivity.expected_nets declared.
-# Output: layout/digital/lvs-records/<date>-<sha>/{lvs.report.json,
+# Output: layout/digital/lvs-records/<date>-t<HHMMSS>-<sha>/{lvs.report.json,
 #         lvs.request.json, <top>.gate.spice}; write record.md alongside.
 #         Host paths in the finished record are normalized via
 #         layout/analog/layout_common.py before the report is presented for
@@ -44,7 +44,7 @@ TOP="$(jq -r .hdl_toplevel "$PNR_REQ")"
 LEF="$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef"
 
 SHA="$(git -C "$ROOT" rev-parse --short=7 HEAD)"
-DEST="$ROOT/layout/digital/lvs-records/$(date -u +%Y-%m-%d)-$SHA"
+DEST="$ROOT/layout/digital/lvs-records/$(date -u +%Y-%m-%d-t%H%M%S)-$SHA"
 reserve_record_dir "$DEST" "lvs-regen" || exit 1
 
 "${KLT[@]}" extract "$REC/$TOP.gds" --deck sg13g2 --abstract-cells 'sg13g2_*' \

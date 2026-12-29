@@ -1,0 +1,246 @@
+{
+  "top": "serdes_analog_top",
+  "partition": {
+    "tx_top": [
+      {
+        "instance": "Xbias",
+        "cell": "bias",
+        "x_um": 0.0,
+        "y_um": 0.0,
+        "w_um": 55.96,
+        "h_um": 49.35
+      },
+      {
+        "instance": "Xffe_en",
+        "cell": "ffe_en",
+        "x_um": 75.96,
+        "y_um": 0.0,
+        "w_um": 125.215,
+        "h_um": 33.55
+      },
+      {
+        "instance": "Xmux_main",
+        "cell": "mux2to1_cml",
+        "x_um": 221.18,
+        "y_um": 0.0,
+        "w_um": 141.725,
+        "h_um": 95.82
+      },
+      {
+        "instance": "Xmux_post",
+        "cell": "mux2to1_cml",
+        "x_um": 382.91,
+        "y_um": 0.0,
+        "w_um": 141.725,
+        "h_um": 95.82
+      },
+      {
+        "instance": "Xpre_main",
+        "cell": "predriver",
+        "x_um": 544.64,
+        "y_um": 0.0,
+        "w_um": 118.55,
+        "h_um": 49.2
+      },
+      {
+        "instance": "Xpre_post",
+        "cell": "predriver",
+        "x_um": 683.19,
+        "y_um": 0.0,
+        "w_um": 118.55,
+        "h_um": 49.2
+      },
+      {
+        "instance": "Xdrv",
+        "cell": "driver_ffe",
+        "x_um": 821.74,
+        "y_um": 0.0,
+        "w_um": 221.0,
+        "h_um": 167.95
+      },
+      {
+        "instance": "Xpad",
+        "cell": "pad_esd",
+        "x_um": 1062.74,
+        "y_um": 0.0,
+        "w_um": 180.0,
+        "h_um": 137.055
+      },
+      {
+        "instance": "Xlvl",
+        "cell": "tx_lvl_cml2cmos",
+        "x_um": 1262.74,
+        "y_um": 0.0,
+        "w_um": 42.45,
+        "h_um": 31.65
+      }
+    ],
+    "rx_top": [
+      {
+        "instance": "Xpad",
+        "cell": "rx_term_pad",
+        "x_um": 0.0,
+        "y_um": 0.0,
+        "w_um": 91.76,
+        "h_um": 69.05
+      },
+      {
+        "instance": "Xctle",
+        "cell": "ctle",
+        "x_um": 111.76,
+        "y_um": 0.0,
+        "w_um": 151.8,
+        "h_um": 163.39
+      },
+      {
+        "instance": "Xclk",
+        "cell": "clk_buf_quad",
+        "x_um": 283.56,
+        "y_um": 0.0,
+        "w_um": 115.36,
+        "h_um": 40.62
+      },
+      {
+        "instance": "Xlat_d0",
+        "cell": "latch_cml",
+        "x_um": 418.92,
+        "y_um": 0.0,
+        "w_um": 64.51,
+        "h_um": 56.69
+      },
+      {
+        "instance": "Xlvl_d0",
+        "cell": "lvl_cml2cmos",
+        "x_um": 503.43,
+        "y_um": 0.0,
+        "w_um": 36.95,
+        "h_um": 24.95
+      },
+      {
+        "instance": "Xlat_d180",
+        "cell": "latch_cml",
+        "x_um": 560.38,
+        "y_um": 0.0,
+        "w_um": 64.51,
+        "h_um": 56.69
+      },
+      {
+        "instance": "Xlvl_d180",
+        "cell": "lvl_cml2cmos",
+        "x_um": 644.89,
+        "y_um": 0.0,
+        "w_um": 36.95,
+        "h_um": 24.95
+      },
+      {
+        "instance": "Xlat_e90",
+        "cell": "latch_cml",
+        "x_um": 701.84,
+        "y_um": 0.0,
+        "w_um": 64.51,
+        "h_um": 56.69
+      },
+      {
+        "instance": "Xlvl_e90",
+        "cell": "lvl_cml2cmos",
+        "x_um": 786.35,
+        "y_um": 0.0,
+        "w_um": 36.95,
+        "h_um": 24.95
+      },
+      {
+        "instance": "Xlat_e270",
+        "cell": "latch_cml",
+        "x_um": 843.3,
+        "y_um": 0.0,
+        "w_um": 64.51,
+        "h_um": 56.69
+      },
+      {
+        "instance": "Xlvl_e270",
+        "cell": "lvl_cml2cmos",
+        "x_um": 927.81,
+        "y_um": 0.0,
+        "w_um": 36.95,
+        "h_um": 24.95
+      }
+    ]
+  },
+  "sources": [
+    {
+      "stream": "layout/analog/tx/records/2026-12-11-t062500-2a928b2/tx_core_lib.gds",
+      "top_cells": [
+        "bias",
+        "driver_ffe",
+        "ffe_en",
+        "mux2to1_cml",
+        "predriver",
+        "tx_lvl_cml2cmos"
+      ],
+      "sha256": "42277e1cf8789386f3282c3cf8749ed484b1d1e99c1c10a70efe093438163362"
+    },
+    {
+      "stream": "layout/analog/pads/records/2026-12-11-t040844-b2863e7/pad_esd.gds",
+      "top_cells": [
+        "pad_esd"
+      ],
+      "sha256": "85a5487509d2ef661ac6b905d0afbf93990b60f97d7e6ef0d216f6d0e4d20dcd"
+    },
+    {
+      "stream": "layout/analog/rx/records/2026-12-11-t071715-69fc7eb/rx_core.gds",
+      "top_cells": [
+        "clk_buf_quad",
+        "ctle",
+        "latch_cml",
+        "lvl_cml2cmos"
+      ],
+      "sha256": "d152e86fa04b3414fa398c0572f389ea3f03e7fb28086765b2c13417c8aff5af"
+    },
+    {
+      "stream": "layout/analog/pads/records/2026-12-11-t040844-b2863e7/rx_term_pad.gds",
+      "top_cells": [
+        "rx_term_pad"
+      ],
+      "sha256": "bf41581d8638f20a625c76dda1c9ad2993cb652afacb32354ed4785f1b926f0c"
+    }
+  ],
+  "connectivity": {
+    "tx_top": {
+      "nets": 34,
+      "pins": 89,
+      "components": 34,
+      "instances": 9,
+      "port_count": 20,
+      "core_to_pad_nets": [
+        "vdd",
+        "vss",
+        "cp",
+        "cn"
+      ]
+    },
+    "rx_top": {
+      "nets": 35,
+      "pins": 103,
+      "components": 35,
+      "instances": 11,
+      "port_count": 19,
+      "core_to_pad_nets": [
+        "vcm",
+        "vdd",
+        "vss",
+        "inp",
+        "inn"
+      ]
+    },
+    "serdes_analog_top": {
+      "nets": 37,
+      "pins": 156,
+      "components": 37
+    }
+  },
+  "shared_supplies": [
+    "vdd",
+    "vss"
+  ],
+  "claims": "drawn metal connectivity only; no DRC/LVS/extraction/capacitance/5 GHz claim"
+}

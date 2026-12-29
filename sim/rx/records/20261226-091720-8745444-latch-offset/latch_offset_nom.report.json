@@ -1,0 +1,1877 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/rx/records/20261226-091720-8745444-latch-offset/inputs/latch_offset.sp",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 6,
+  "passed": 6,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 6
+    },
+    "by_severity": {
+      "info": 6
+    },
+    "corners_with_diagnostics": 6
+  },
+  "metrics": {
+    "sim__corner__count": 6,
+    "sim__corner__passed_count": 6,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "absent"
+    },
+    "models_lib_sha256": null,
+    "models_lib_sha256_scope": "client",
+    "netlist_sha256": "32660f4cebd5bd4d0fe64ace7ba2c7131b71df7f7385db5add46d82c2ece9bd8",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/rx/records/20261226-091720-8745444-latch-offset/inputs/latch_offset.sp",
+        "scope": "repo",
+        "sha256": "32660f4cebd5bd4d0fe64ace7ba2c7131b71df7f7385db5add46d82c2ece9bd8"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "netlist_identity": "sha256:aa313e0400592bfbe1f758687f4d2a9f737c883891dc15b7653e9fa6b1a9187b",
+    "corner_section_libs": [
+      {
+        "name": "cornerHBT.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib",
+        "scope": "repo",
+        "sha256": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462"
+      },
+      {
+        "name": "cornerCAP.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib",
+        "scope": "repo",
+        "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+      },
+      {
+        "name": "cornerDIO.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib",
+        "scope": "repo",
+        "sha256": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b"
+      },
+      {
+        "name": "cornerRES.lib",
+        "path": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib",
+        "scope": "repo",
+        "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+      }
+    ],
+    "osdi_preload_runner_resolved": [
+      {
+        "entry": "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "index": 0,
+        "reason": "env_var",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      }
+    ],
+    "staged_model_inputs": [
+      {
+        "name": "cornerHBT.lib",
+        "field": "models.lib",
+        "kind": "library",
+        "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278",
+        "rewritten": true,
+        "source_sha256": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "cornerCAP.lib",
+        "field": "corners.units[0].process.sections[1].lib",
+        "kind": "library",
+        "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109",
+        "rewritten": true,
+        "source_sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "cornerDIO.lib",
+        "field": "corners.units[0].process.sections[2].lib",
+        "kind": "library",
+        "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb",
+        "rewritten": true,
+        "source_sha256": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "cornerRES.lib",
+        "field": "corners.units[0].process.sections[3].lib",
+        "kind": "library",
+        "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61",
+        "rewritten": true,
+        "source_sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_hbt_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79",
+        "rewritten": false,
+        "source_sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+      },
+      {
+        "name": "sg13g2_hbt_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2",
+        "rewritten": false,
+        "source_sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+      },
+      {
+        "name": "sg13g2_hbt_stat.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db",
+        "rewritten": false,
+        "source_sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+      },
+      {
+        "name": "capacitors_mod.lib",
+        "field": "corners.units[0].process.sections[1].lib",
+        "kind": "dependency",
+        "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+        "rewritten": false,
+        "source_sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+      },
+      {
+        "name": "capacitors_mod_mismatch.lib",
+        "field": "corners.units[0].process.sections[1].lib",
+        "kind": "dependency",
+        "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+        "rewritten": false,
+        "source_sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+      },
+      {
+        "name": "capacitors_stat.lib",
+        "field": "corners.units[0].process.sections[1].lib",
+        "kind": "dependency",
+        "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a",
+        "rewritten": false,
+        "source_sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+      },
+      {
+        "name": "diodes.lib",
+        "field": "corners.units[0].process.sections[2].lib",
+        "kind": "dependency",
+        "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8",
+        "rewritten": false,
+        "source_sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+      },
+      {
+        "name": "sg13g2_esd.lib",
+        "field": "corners.units[0].process.sections[2].lib",
+        "kind": "dependency",
+        "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925",
+        "rewritten": false,
+        "source_sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+      },
+      {
+        "name": "sg13g2_dschottky_nbl1_mod.lib",
+        "field": "corners.units[0].process.sections[2].lib",
+        "kind": "dependency",
+        "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351",
+        "rewritten": false,
+        "source_sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+      },
+      {
+        "name": "sg13g2_dschottky_nbl1_stat.lib",
+        "field": "corners.units[0].process.sections[2].lib",
+        "kind": "dependency",
+        "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262",
+        "rewritten": false,
+        "source_sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+      },
+      {
+        "name": "resistors_mod.lib",
+        "field": "corners.units[0].process.sections[3].lib",
+        "kind": "dependency",
+        "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "rewritten": false,
+        "source_sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+      },
+      {
+        "name": "resistors_mod_mismatch.lib",
+        "field": "corners.units[0].process.sections[3].lib",
+        "kind": "dependency",
+        "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "rewritten": false,
+        "source_sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+      },
+      {
+        "name": "resistors_stat.lib",
+        "field": "corners.units[0].process.sections[3].lib",
+        "kind": "dependency",
+        "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "rewritten": false,
+        "source_sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+      }
+    ],
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-2b6eee63543e",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_id": "i-01cee95f2cb619cf8",
+      "instance_type": "m6i.4xlarge",
+      "availability_zone": "us-east-1b",
+      "ami_id": "ami-001472b34c8e75632",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 24,
+      "client_submitted_at": "2026-12-26T10:58:03.794504Z",
+      "client_launched_at": "2026-12-26T10:59:59.695570Z",
+      "client_status_terminal_at": "2026-12-26T11:00:31.589509Z",
+      "client_collected_at": "2026-12-26T11:00:32.814351Z",
+      "runner_netlist_closure": [
+        {
+          "sha256": "32660f4cebd5bd4d0fe64ace7ba2c7131b71df7f7385db5add46d82c2ece9bd8"
+        }
+      ],
+      "netlist_closure_verified_by": "worker",
+      "runner_klt_version": "0.10.0",
+      "client_klt_version": "0.10.0",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "search",
+          "measurements[].expr",
+          "corners.units",
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+        },
+        "pdk": {
+          "variant": "ihp-sg13g2",
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "models_staged": true,
+          "stamp_scope": "image",
+          "install": {
+            "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+            "version": "0.3.0",
+            "via": null,
+            "synced": null
+          },
+          "store_layout": "flat"
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerCAP.lib",
+            "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+          },
+          {
+            "name": "cornerDIO.lib",
+            "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          },
+          {
+            "name": "sg13g2_hbt_mod.lib",
+            "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+          },
+          {
+            "name": "sg13g2_hbt_mod_mismatch.lib",
+            "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+          },
+          {
+            "name": "sg13g2_hbt_stat.lib",
+            "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+          },
+          {
+            "name": "capacitors_mod.lib",
+            "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+          },
+          {
+            "name": "capacitors_mod_mismatch.lib",
+            "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+          },
+          {
+            "name": "capacitors_stat.lib",
+            "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+          },
+          {
+            "name": "diodes.lib",
+            "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+          },
+          {
+            "name": "sg13g2_esd.lib",
+            "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_mod.lib",
+            "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+          },
+          {
+            "name": "sg13g2_dschottky_nbl1_stat.lib",
+            "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+          }
+        ],
+        "diagnostics": [
+          "pdk stamp unreadable: FileNotFoundError"
+        ],
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "thread_pin",
+          "lines": [
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+        },
+        "threads_per_worker": 1,
+        "engine_build_comparison": {
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+          "digest": "mismatch"
+        }
+      },
+      "runner_model_inputs": [
+        {
+          "name": "cornerHBT.lib",
+          "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+        },
+        {
+          "name": "cornerCAP.lib",
+          "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+        },
+        {
+          "name": "cornerDIO.lib",
+          "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+        },
+        {
+          "name": "cornerRES.lib",
+          "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+        },
+        {
+          "name": "sg13g2_hbt_mod.lib",
+          "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+        },
+        {
+          "name": "sg13g2_hbt_mod_mismatch.lib",
+          "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+        },
+        {
+          "name": "sg13g2_hbt_stat.lib",
+          "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+        },
+        {
+          "name": "capacitors_mod.lib",
+          "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+        },
+        {
+          "name": "capacitors_mod_mismatch.lib",
+          "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+        },
+        {
+          "name": "capacitors_stat.lib",
+          "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+        },
+        {
+          "name": "diodes.lib",
+          "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+        },
+        {
+          "name": "sg13g2_esd.lib",
+          "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+        },
+        {
+          "name": "sg13g2_dschottky_nbl1_mod.lib",
+          "sha256": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351"
+        },
+        {
+          "name": "sg13g2_dschottky_nbl1_stat.lib",
+          "sha256": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262"
+        },
+        {
+          "name": "resistors_mod.lib",
+          "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+        },
+        {
+          "name": "resistors_mod_mismatch.lib",
+          "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+        },
+        {
+          "name": "resistors_stat.lib",
+          "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+        }
+      ],
+      "runner_models_lib_sha256": null,
+      "runner_corner_section_libs": [
+        {
+          "name": "cornerHBT.lib",
+          "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+        },
+        {
+          "name": "cornerCAP.lib",
+          "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109"
+        },
+        {
+          "name": "cornerDIO.lib",
+          "sha256": "f6928deda48a84ac5815e00807febcb1c027c988cc367e604539aa77fe967cbb"
+        },
+        {
+          "name": "cornerRES.lib",
+          "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+        }
+      ],
+      "runner_osdi_preload": [
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+        }
+      ],
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "unit_count": 6,
+        "job_unit_count": 6,
+        "per_unit_timeout_s": 240,
+        "overhead_s": 120.0,
+        "job_bound_s": 1560.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "exceeds_ceiling": false,
+        "check": "split",
+        "max_units_per_job": 14,
+        "recommended_hosts": 1,
+        "image_profile": "sim",
+        "split": false,
+        "effective_hosts": 1
+      },
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "no_models_lib"
+      },
+      "corner_section_libs_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      }
+    },
+    "engine_host": "worker",
+    "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+    "client_engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    },
+    "monte_carlo": {
+      "n": 6,
+      "seed": 20261226,
+      "vary": "mismatch",
+      "seed_scope": "point",
+      "family_mismatch": [
+        {
+          "family": "bipolar",
+          "active": null,
+          "note": "mismatch activity for the 'bipolar' family is not independently verified for PDK family 'sg13g2'; treat any sampled spread for it as unconfirmed."
+        },
+        {
+          "family": "resistor",
+          "active": null,
+          "note": "mismatch activity for the 'resistor' family is not independently verified for PDK family 'sg13g2'; treat any sampled spread for it as unconfirmed."
+        },
+        {
+          "family": "capacitor",
+          "active": null,
+          "note": "mismatch activity for the 'capacitor' family is not independently verified for PDK family 'sg13g2'; treat any sampled spread for it as unconfirmed."
+        },
+        {
+          "family": "other",
+          "active": null,
+          "note": "mismatch activity for the 'other' family is not independently verified for PDK family 'sg13g2'; treat any sampled spread for it as unconfirmed."
+        }
+      ]
+    }
+  },
+  "coverage": {
+    "corners_simulated": 6,
+    "measurements_declared": 8,
+    "measurements_with_limits": 1,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_diag_drive_error_v\",\"max\"]",
+      "limit:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_diag_drive_error_v\",\"max\"]",
+      "limit:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_diag_drive_error_v\",\"max\"]",
+      "limit:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_diag_drive_error_v\",\"max\"]",
+      "limit:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_diag_drive_error_v\",\"max\"]",
+      "limit:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_diag_drive_error_v\",\"max\"]",
+      "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_ckcm_v\"]/observation",
+      "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_input_cm_v\"]/observation",
+      "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_offset_dn_v\"]/observation",
+      "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_offset_up_v\"]/observation",
+      "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_q_set_v\"]/observation",
+      "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_q_vd0_v\"]/observation",
+      "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_qcm_v\"]/observation",
+      "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_ckcm_v\"]/observation",
+      "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_input_cm_v\"]/observation",
+      "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_offset_dn_v\"]/observation",
+      "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_offset_up_v\"]/observation",
+      "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_q_set_v\"]/observation",
+      "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_q_vd0_v\"]/observation",
+      "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_qcm_v\"]/observation",
+      "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_ckcm_v\"]/observation",
+      "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_input_cm_v\"]/observation",
+      "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_offset_dn_v\"]/observation",
+      "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_offset_up_v\"]/observation",
+      "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_q_set_v\"]/observation",
+      "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_q_vd0_v\"]/observation",
+      "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_qcm_v\"]/observation",
+      "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_ckcm_v\"]/observation",
+      "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_input_cm_v\"]/observation",
+      "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_offset_dn_v\"]/observation",
+      "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_offset_up_v\"]/observation",
+      "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_q_set_v\"]/observation",
+      "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_q_vd0_v\"]/observation",
+      "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_qcm_v\"]/observation",
+      "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_ckcm_v\"]/observation",
+      "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_input_cm_v\"]/observation",
+      "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_offset_dn_v\"]/observation",
+      "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_offset_up_v\"]/observation",
+      "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_q_set_v\"]/observation",
+      "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_q_vd0_v\"]/observation",
+      "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_qcm_v\"]/observation",
+      "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_ckcm_v\"]/observation",
+      "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_input_cm_v\"]/observation",
+      "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_offset_dn_v\"]/observation",
+      "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_offset_up_v\"]/observation",
+      "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_q_set_v\"]/observation",
+      "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_q_vd0_v\"]/observation",
+      "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_qcm_v\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_ckcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_input_cm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_offset_dn_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_offset_up_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_q_set_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_q_vd0_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"hbt_typ/1.200V/27C/mc0\",\"latch_qcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_ckcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_input_cm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_offset_dn_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_offset_up_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_q_set_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_q_vd0_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"hbt_typ/1.200V/27C/mc1\",\"latch_qcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_ckcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_input_cm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_offset_dn_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_offset_up_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_q_set_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_q_vd0_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"hbt_typ/1.200V/27C/mc2\",\"latch_qcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_ckcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_input_cm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_offset_dn_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_offset_up_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_q_set_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_q_vd0_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"hbt_typ/1.200V/27C/mc3\",\"latch_qcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_ckcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_input_cm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_offset_dn_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_offset_up_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_q_set_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_q_vd0_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"hbt_typ/1.200V/27C/mc4\",\"latch_qcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_ckcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_input_cm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_offset_dn_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_offset_up_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_q_set_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_q_vd0_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"hbt_typ/1.200V/27C/mc5\",\"latch_qcm_v\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "ambiguous_sources": [
+        "search root: ~/share/pdk"
+      ],
+      "install": null,
+      "store_layout": "flat"
+    },
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:32660f4cebd5bd4d0fe64ace7ba2c7131b71df7f7385db5add46d82c2ece9bd8",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "latch_offset_up_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.00333984375,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.00333984375
+      },
+      "max": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.00333984375
+      },
+      "monte_carlo": {
+        "n": 6,
+        "errored": 0,
+        "inconclusive": 0,
+        "mean": 0.00333984375,
+        "stddev": 0.0,
+        "min": 0.00333984375,
+        "max": 0.00333984375,
+        "quantiles": {
+          "p5": 0.00333984375,
+          "p50": 0.00333984375,
+          "p95": 0.00333984375
+        },
+        "sigma_window": null,
+        "by_corner": [
+          {
+            "corner_id": "hbt_typ/1.200V/27C",
+            "n": 6,
+            "errored": 0,
+            "inconclusive": 0,
+            "mean": 0.00333984375,
+            "stddev": 0.0,
+            "min": 0.00333984375,
+            "max": 0.00333984375,
+            "quantiles": {
+              "p5": 0.00333984375,
+              "p50": 0.00333984375,
+              "p95": 0.00333984375
+            },
+            "sigma_window": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "latch_offset_dn_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.00287109375,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.00287109375
+      },
+      "max": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.00287109375
+      },
+      "monte_carlo": {
+        "n": 6,
+        "errored": 0,
+        "inconclusive": 0,
+        "mean": 0.00287109375,
+        "stddev": 0.0,
+        "min": 0.00287109375,
+        "max": 0.00287109375,
+        "quantiles": {
+          "p5": 0.00287109375,
+          "p50": 0.00287109375,
+          "p95": 0.00287109375
+        },
+        "sigma_window": null,
+        "by_corner": [
+          {
+            "corner_id": "hbt_typ/1.200V/27C",
+            "n": 6,
+            "errored": 0,
+            "inconclusive": 0,
+            "mean": 0.00287109375,
+            "stddev": 0.0,
+            "min": 0.00287109375,
+            "max": 0.00287109375,
+            "quantiles": {
+              "p5": 0.00287109375,
+              "p50": 0.00287109375,
+              "p95": 0.00287109375
+            },
+            "sigma_window": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "latch_qcm_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.8443647,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.8443647
+      },
+      "max": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.8443647
+      },
+      "monte_carlo": {
+        "n": 6,
+        "errored": 0,
+        "inconclusive": 0,
+        "mean": 0.8443647,
+        "stddev": 0.0,
+        "min": 0.8443647,
+        "max": 0.8443647,
+        "quantiles": {
+          "p5": 0.8443647,
+          "p50": 0.8443647,
+          "p95": 0.8443647
+        },
+        "sigma_window": null,
+        "by_corner": [
+          {
+            "corner_id": "hbt_typ/1.200V/27C",
+            "n": 6,
+            "errored": 0,
+            "inconclusive": 0,
+            "mean": 0.8443647,
+            "stddev": 0.0,
+            "min": 0.8443647,
+            "max": 0.8443647,
+            "quantiles": {
+              "p5": 0.8443647,
+              "p50": 0.8443647,
+              "p95": 0.8443647
+            },
+            "sigma_window": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "latch_ckcm_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.8096637,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.8096637
+      },
+      "max": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.8096637
+      },
+      "monte_carlo": {
+        "n": 6,
+        "errored": 0,
+        "inconclusive": 0,
+        "mean": 0.8096637000000001,
+        "stddev": 0.0,
+        "min": 0.8096637,
+        "max": 0.8096637,
+        "quantiles": {
+          "p5": 0.8096637,
+          "p50": 0.8096637,
+          "p95": 0.8096637
+        },
+        "sigma_window": null,
+        "by_corner": [
+          {
+            "corner_id": "hbt_typ/1.200V/27C",
+            "n": 6,
+            "errored": 0,
+            "inconclusive": 0,
+            "mean": 0.8096637000000001,
+            "stddev": 0.0,
+            "min": 0.8096637,
+            "max": 0.8096637,
+            "quantiles": {
+              "p5": 0.8096637,
+              "p50": 0.8096637,
+              "p95": 0.8096637
+            },
+            "sigma_window": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "latch_q_set_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": -0.342552,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": -0.342552
+      },
+      "max": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": -0.342552
+      },
+      "monte_carlo": {
+        "n": 6,
+        "errored": 0,
+        "inconclusive": 0,
+        "mean": -0.342552,
+        "stddev": 0.0,
+        "min": -0.342552,
+        "max": -0.342552,
+        "quantiles": {
+          "p5": -0.342552,
+          "p50": -0.342552,
+          "p95": -0.342552
+        },
+        "sigma_window": null,
+        "by_corner": [
+          {
+            "corner_id": "hbt_typ/1.200V/27C",
+            "n": 6,
+            "errored": 0,
+            "inconclusive": 0,
+            "mean": -0.342552,
+            "stddev": 0.0,
+            "min": -0.342552,
+            "max": -0.342552,
+            "quantiles": {
+              "p5": -0.342552,
+              "p50": -0.342552,
+              "p95": -0.342552
+            },
+            "sigma_window": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "latch_q_vd0_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": -0.279623,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": -0.279623
+      },
+      "max": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": -0.279623
+      },
+      "monte_carlo": {
+        "n": 6,
+        "errored": 0,
+        "inconclusive": 0,
+        "mean": -0.279623,
+        "stddev": 0.0,
+        "min": -0.279623,
+        "max": -0.279623,
+        "quantiles": {
+          "p5": -0.279623,
+          "p50": -0.279623,
+          "p95": -0.279623
+        },
+        "sigma_window": null,
+        "by_corner": [
+          {
+            "corner_id": "hbt_typ/1.200V/27C",
+            "n": 6,
+            "errored": 0,
+            "inconclusive": 0,
+            "mean": -0.279623,
+            "stddev": 0.0,
+            "min": -0.279623,
+            "max": -0.279623,
+            "quantiles": {
+              "p5": -0.279623,
+              "p50": -0.279623,
+              "p95": -0.279623
+            },
+            "sigma_window": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "latch_input_cm_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.9400086,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.9400086
+      },
+      "max": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 0.9400086
+      },
+      "monte_carlo": {
+        "n": 6,
+        "errored": 0,
+        "inconclusive": 0,
+        "mean": 0.9400086,
+        "stddev": 0.0,
+        "min": 0.9400086,
+        "max": 0.9400086,
+        "quantiles": {
+          "p5": 0.9400086,
+          "p50": 0.9400086,
+          "p95": 0.9400086
+        },
+        "sigma_window": null,
+        "by_corner": [
+          {
+            "corner_id": "hbt_typ/1.200V/27C",
+            "n": 6,
+            "errored": 0,
+            "inconclusive": 0,
+            "mean": 0.9400086,
+            "stddev": 0.0,
+            "min": 0.9400086,
+            "max": 0.9400086,
+            "quantiles": {
+              "p5": 0.9400086,
+              "p50": 0.9400086,
+              "p95": 0.9400086
+            },
+            "sigma_window": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "latch_diag_drive_error_v",
+      "unit": "V",
+      "limits": {
+        "max": 1e-06
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 2.58682e-14,
+        "margin": 9.999999741317999e-07
+      },
+      "min": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 2.58682e-14
+      },
+      "max": {
+        "corner_id": "hbt_typ/1.200V/27C/mc0",
+        "value": 2.58682e-14
+      },
+      "monte_carlo": {
+        "n": 6,
+        "errored": 0,
+        "inconclusive": 0,
+        "mean": 2.58682e-14,
+        "stddev": 0.0,
+        "min": 2.58682e-14,
+        "max": 2.58682e-14,
+        "quantiles": {
+          "p5": 2.58682e-14,
+          "p50": 2.58682e-14,
+          "p95": 2.58682e-14
+        },
+        "sigma_window": null,
+        "by_corner": [
+          {
+            "corner_id": "hbt_typ/1.200V/27C",
+            "n": 6,
+            "errored": 0,
+            "inconclusive": 0,
+            "mean": 2.58682e-14,
+            "stddev": 0.0,
+            "min": 2.58682e-14,
+            "max": 2.58682e-14,
+            "quantiles": {
+              "p5": 2.58682e-14,
+              "p50": 2.58682e-14,
+              "p95": 2.58682e-14
+            },
+            "sigma_window": null
+          }
+        ]
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "hbt_typ/1.200V/27C/mc0",
+      "process": "hbt_typ",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 12.212,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "latch_offset_up_v",
+          "value": 0.00333984375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.00328125,
+            "hi": 0.0033984375,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_offset_dn_v",
+          "value": 0.00287109375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.0028125,
+            "hi": 0.0029296875,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_qcm_v",
+          "value": 0.8443647,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_ckcm_v",
+          "value": 0.8096637,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_set_v",
+          "value": -0.342552,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_vd0_v",
+          "value": -0.279623,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_input_cm_v",
+          "value": 0.9400086,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_diag_drive_error_v",
+          "value": 2.58682e-14,
+          "unit": "V",
+          "status": "pass",
+          "margin": 9.999999741317999e-07
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": {
+        "sample_index": 0,
+        "seed": 1229841177,
+        "process_seed": 1392765171,
+        "mismatch_seed": 1070820474,
+        "seed_scope": "point"
+      }
+    },
+    {
+      "corner_id": "hbt_typ/1.200V/27C/mc1",
+      "process": "hbt_typ",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 12.3,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "latch_offset_up_v",
+          "value": 0.00333984375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.00328125,
+            "hi": 0.0033984375,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_offset_dn_v",
+          "value": 0.00287109375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.0028125,
+            "hi": 0.0029296875,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_qcm_v",
+          "value": 0.8443647,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_ckcm_v",
+          "value": 0.8096637,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_set_v",
+          "value": -0.342552,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_vd0_v",
+          "value": -0.279623,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_input_cm_v",
+          "value": 0.9400086,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_diag_drive_error_v",
+          "value": 2.58682e-14,
+          "unit": "V",
+          "status": "pass",
+          "margin": 9.999999741317999e-07
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": {
+        "sample_index": 1,
+        "seed": 1769371494,
+        "process_seed": 1392765171,
+        "mismatch_seed": 1137209567,
+        "seed_scope": "point"
+      }
+    },
+    {
+      "corner_id": "hbt_typ/1.200V/27C/mc2",
+      "process": "hbt_typ",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 12.258,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "latch_offset_up_v",
+          "value": 0.00333984375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.00328125,
+            "hi": 0.0033984375,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_offset_dn_v",
+          "value": 0.00287109375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.0028125,
+            "hi": 0.0029296875,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_qcm_v",
+          "value": 0.8443647,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_ckcm_v",
+          "value": 0.8096637,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_set_v",
+          "value": -0.342552,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_vd0_v",
+          "value": -0.279623,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_input_cm_v",
+          "value": 0.9400086,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_diag_drive_error_v",
+          "value": 2.58682e-14,
+          "unit": "V",
+          "status": "pass",
+          "margin": 9.999999741317999e-07
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": {
+        "sample_index": 2,
+        "seed": 1325926706,
+        "process_seed": 1392765171,
+        "mismatch_seed": 621883037,
+        "seed_scope": "point"
+      }
+    },
+    {
+      "corner_id": "hbt_typ/1.200V/27C/mc3",
+      "process": "hbt_typ",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 12.272,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "latch_offset_up_v",
+          "value": 0.00333984375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.00328125,
+            "hi": 0.0033984375,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_offset_dn_v",
+          "value": 0.00287109375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.0028125,
+            "hi": 0.0029296875,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_qcm_v",
+          "value": 0.8443647,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_ckcm_v",
+          "value": 0.8096637,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_set_v",
+          "value": -0.342552,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_vd0_v",
+          "value": -0.279623,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_input_cm_v",
+          "value": 0.9400086,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_diag_drive_error_v",
+          "value": 2.58682e-14,
+          "unit": "V",
+          "status": "pass",
+          "margin": 9.999999741317999e-07
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": {
+        "sample_index": 3,
+        "seed": 980265461,
+        "process_seed": 1392765171,
+        "mismatch_seed": 443302874,
+        "seed_scope": "point"
+      }
+    },
+    {
+      "corner_id": "hbt_typ/1.200V/27C/mc4",
+      "process": "hbt_typ",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 12.332,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "latch_offset_up_v",
+          "value": 0.00333984375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.00328125,
+            "hi": 0.0033984375,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_offset_dn_v",
+          "value": 0.00287109375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.0028125,
+            "hi": 0.0029296875,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_qcm_v",
+          "value": 0.8443647,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_ckcm_v",
+          "value": 0.8096637,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_set_v",
+          "value": -0.342552,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_vd0_v",
+          "value": -0.279623,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_input_cm_v",
+          "value": 0.9400086,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_diag_drive_error_v",
+          "value": 2.58682e-14,
+          "unit": "V",
+          "status": "pass",
+          "margin": 9.999999741317999e-07
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": {
+        "sample_index": 4,
+        "seed": 1660398994,
+        "process_seed": 1392765171,
+        "mismatch_seed": 1471839307,
+        "seed_scope": "point"
+      }
+    },
+    {
+      "corner_id": "hbt_typ/1.200V/27C/mc5",
+      "process": "hbt_typ",
+      "supply_v": {
+        "vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 12.25,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "latch_offset_up_v",
+          "value": 0.00333984375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.00328125,
+            "hi": 0.0033984375,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_offset_dn_v",
+          "value": 0.00287109375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null,
+          "search": {
+            "source": "Vd",
+            "direction": "rising",
+            "iterations": 10,
+            "lo": 0.0028125,
+            "hi": 0.0029296875,
+            "converged": true
+          }
+        },
+        {
+          "name": "latch_qcm_v",
+          "value": 0.8443647,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_ckcm_v",
+          "value": 0.8096637,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_set_v",
+          "value": -0.342552,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_q_vd0_v",
+          "value": -0.279623,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_input_cm_v",
+          "value": 0.9400086,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "latch_diag_drive_error_v",
+          "value": 2.58682e-14,
+          "unit": "V",
+          "status": "pass",
+          "margin": 9.999999741317999e-07
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": {
+        "sample_index": 5,
+        "seed": 230254113,
+        "process_seed": 1392765171,
+        "mismatch_seed": 865542882,
+        "seed_scope": "point"
+      }
+    }
+  ]
+}

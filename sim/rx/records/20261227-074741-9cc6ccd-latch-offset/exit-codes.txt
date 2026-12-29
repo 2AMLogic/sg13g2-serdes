@@ -1,0 +1,15 @@
+latch_offset exit=4 (first submit, --wait-for-capacity 900; the run_sizing.sh wrapper that logs this line was stopped before the request returned; status from its report: error, 51/128, 6 shards never launched)
+latch_offset_nom exit=1
+latch_offset_nom_rev exit=1
+latch_offset_ka exit=1
+latch_offset_rev exit=1
+hbt_mismatch_indep exit=1
+latch_offset resume-pass1 exit=0
+latch_offset_ka exit=0
+hbt_mismatch_indep exit=0
+latch_offset_rev exit=0
+latch_offset_nom exit=1
+latch_offset_nom_rev exit=1
+latch_offset_nom exit=0
+latch_offset_nom_rev exit=1
+latch_offset_nom_rev exit=0

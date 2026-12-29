@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 1,
+  "max_in_flight": 1,
+  "submitted": 1,
+  "refused": 1,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "r4sweep_c_p80_r300_bcs.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-ea83a5efed95",
+      "job_ids": [
+        "klt-sim-ea83a5efed95"
+      ],
+      "report": "sim/tx/records/20261228-054541-5181f54c-r4sweep-bcs-fleet3/batch/r4sweep_c_p80_r300_bcs/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ea83a5efed95",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

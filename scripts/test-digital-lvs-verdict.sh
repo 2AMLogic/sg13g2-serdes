@@ -23,6 +23,7 @@
 # code passes through; a missing record is exit 1.
 # Requires bash, git, jq and sha256sum. Exit 0 = the contract holds.
 set -uo pipefail
+unset PDK
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$(cd "$HERE/.." && pwd)"
 TMP="$(mktemp -d)" || exit 1

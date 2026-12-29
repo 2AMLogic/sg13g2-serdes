@@ -1,0 +1,9 @@
+r11 exit=0
+r12 exit=3
+r13 exit=0
+r15 exit=0
+ctle_fit_error exit=0
+compare_r9 exit=0
+r8 exit=3
+r8 (unfitted 5 mV assumption, run 08:15 UTC on the same bench code before the offset record existed; comparison only) exit=3
+DONE

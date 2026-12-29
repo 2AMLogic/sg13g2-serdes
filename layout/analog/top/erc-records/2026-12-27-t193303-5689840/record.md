@@ -1,0 +1,3 @@
+# Analog supply connectivity for the 6 µm mux layout
+
+`scripts/erc-regen.sh analog` ran the [supply specification](erc.spec.json) against the [assembled layout](../../records/2026-12-27-t193109-5689840b/record.md) from `5689840b`, the GDS and top cell that `layout/analog/top/lvs/top.request.json` names. The [ERC report](erc.report.json) returned `clean` with zero findings (`vdd` and `vss` each one island, as the specification expects; 2 ties checked). This covers structural connectivity; the specification declares no net roles, so a severed unlabelled rail is not measured, and IR drop and electromigration were not simulated.

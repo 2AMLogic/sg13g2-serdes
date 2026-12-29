@@ -121,3 +121,54 @@ had collector results below 1.32 V, including the two `ss_wcs/1.080V` points
 at -40 and 27 °C where the differential edge crossings were missing. The
 five selected MOS/HBT pairings cover 45 of R3's 135 mux points. The other
 90 points remain unverified.
+
+## Erratum (2026-12-04, PR #254, S4 switching)
+
+The two missing ±30 mV edge times correspond to a functional switching
+failure. At `ss_wcs/1.080V` the differential mux output spans only
+4.1 mVpp at −40 °C and 31.2 mVpp at 27 °C (`out_diff_max − out_diff_min`).
+The internal `sqa` gate swings 0.261–1.349 Vpp across the grid. The
+[archived mux report](tx_mos_mux2to1_cml.report.json) contains both extrema
+for both signals in all 45 corners, including the two graded `error`.
+Twelve positive peaks are below 120 mV. The bench times edges at ±30 mV.
+
+Peak positive differential mux output in mV (`1000 × out_diff_max`, 6–10 ns)
+at 0.4 Vpp per clock input, with the `XRSm` collector-load return:
+
+| Process | Supply | −40 °C | 27 °C | 125 °C |
+|---|---:|---:|---:|---:|
+| tt_typ | 1.080 V | 35.8 | 99.5 | 190.6 |
+| tt_typ | 1.200 V | 182.2 | 245.4 | 305.8 |
+| tt_typ | 1.320 V | 302.7 | 356.1 | 408.9 |
+| ff_bcs | 1.080 V | 117.8 | 170.9 | 232.8 |
+| ff_bcs | 1.200 V | 217.7 | 268.0 | 327.6 |
+| ff_bcs | 1.320 V | 309.1 | 363.2 | 422.5 |
+| ss_wcs | 1.080 V | 2.1 | 16.4 | 73.8 |
+| ss_wcs | 1.200 V | 51.5 | 118.8 | 216.8 |
+| ss_wcs | 1.320 V | 247.3 | 309.4 | 358.2 |
+| fs_typ | 1.080 V | 34.1 | 96.6 | 190.3 |
+| fs_typ | 1.200 V | 182.2 | 247.9 | 311.7 |
+| fs_typ | 1.320 V | 307.8 | 362.5 | 417.5 |
+| sf_typ | 1.080 V | 38.9 | 102.2 | 188.4 |
+| sf_typ | 1.200 V | 184.1 | 242.3 | 298.1 |
+| sf_typ | 1.320 V | 297.7 | 348.5 | 397.9 |
+
+## Erratum (2026-12-27, issue #336, PR #491, commit 5689840b)
+
+The `design/tx/netlists/mux2to1_cml.spice` sha256 `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` and the `sim/tx/tx_mos_mux2to1_cml.sp` sha256 `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` cited in this record are the **8 µm** revisions: both second-inverter NMOS devices of `mux2to1_cml` were `w=8u`. Commit `5689840b` (2026-12-27, *fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell*; issue #336, the operator ruling of 2026-12-03 on DR-015) narrows `XMN2a` and `XMN2b` to 6 µm. The change is substantive, not a comment edit; no other device changes. The only other changed lines are header comments (a new `** klt-netlist-inputs:` line and the `** sch_path:` / `** sym_path:` paths).
+
+    -XMN2a sqa mida vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2a sqa mida vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+    -XMN2b sqb midb vss vss sg13_lv_nmos w=8u l=0.13u ng=2 m=1
+    +XMN2b sqb midb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
+
+Cited -> committed (`5689840b`):
+
+- `design/tx/netlists/mux2to1_cml.spice`: `44e54544e7b6712b608eebe4b77624f738d3e981a5b634043e0198379e9f0f7f` -> `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e`
+- `sim/tx/tx_mos_mux2to1_cml.sp`: `e358b401aeb438ea9e4913d7faebb001db145887919cc170f9f13ea1ffb8f639` -> `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de`
+
+The mux collector, reverse-Vbe and Vce cards in request `db5f3400639d5d17a914887a4ab5b23504e6680b17f1a185efe63f07e39adcf8` all measure 6–10 ns. This record's 8 µm mux with the series load return reached 1.31848 V on `outn` during that window at `ss_wcs/1.320V/-40C`. At the same corner, the [numerical-bound record](../20261201-005047-addc0c5-mux-vc-bound/record.md) measured 1.32158 V on `outp` during 0–2 ns of startup on the 8 µm series-return deck.
+
+The 6 µm cell's corresponding maxima over the same 45 corners are in `records/20261227-162959-0ad7e272-mux-w6-pvt/`: worst collector peak 1299.58 mV (`sf_typ/1.320V/-40C`) against this record's 1318.48 mV (`ss_wcs/1.320V/-40C`), worst reverse Vbe -147.375 mV, worst Vce 954.99 mV, 0 corners over any limit. Both widths in that comparison use the series load return, the same 6–10 ns window and a 0 V ammeter in each tail. The `tx_lvl_cml2cmos`, `ffe_en`, `tx_sizing_*` and bias figures are unaffected.
+
+Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.

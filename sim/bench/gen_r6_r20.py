@@ -130,12 +130,11 @@ def r20_deck():
 
 
 def r20_meas():
-    # Cycle selection by td: 1 ns is five periods in, after the start-up transient. Quadrature is the
-    # rise-to-rise (nominal 50 ps = 90 deg) and rise-to-fall (nominal 150 ps = 270 deg) delay from pair
-    # A to pair B, so the 90 and 270 phases are each graded and not folded into 0/180. Duty is the
-    # high time of each pair (nominal 100 ps of a 200 ps period). Slew is the 20-80 % style +-50 mV
-    # crossing time, the AM-to-PM factor for the RJ gap in benches.json.
-    t = "td=1n"
+    # Let both chains reach periodic operation after their different DC start points.
+    # At 50.04 ns both differential outputs are low. Counting from there pairs each
+    # rise with its own subsequent fall. With the +90 degree source, B's rise leads
+    # A's rise by 50 ps; the preceding B fall (the 270 degree rise) leads it by 150 ps.
+    t = "td=50.04n"
     return [
         {"name": "r20_period_a_s", "unit": "s",
          "spice": ".meas tran r20_period_a_s trig v(da) val=0 rise=3 %s targ v(da) val=0 rise=4 %s" % (t, t)},
@@ -146,17 +145,17 @@ def r20_meas():
         {"name": "r20_high_b_s", "unit": "s",
          "spice": ".meas tran r20_high_b_s trig v(db) val=0 rise=3 %s targ v(db) val=0 fall=3 %s" % (t, t)},
         {"name": "r20_quad_90_s", "unit": "s",
-         "spice": ".meas tran r20_quad_90_s trig v(da) val=0 rise=3 %s targ v(db) val=0 rise=3 %s" % (t, t)},
+         "spice": ".meas tran r20_quad_90_s trig v(db) val=0 rise=3 %s targ v(da) val=0 rise=3 %s" % (t, t)},
         {"name": "r20_quad_270_s", "unit": "s",
-         "spice": ".meas tran r20_quad_270_s trig v(da) val=0 rise=3 %s targ v(db) val=0 fall=3 %s" % (t, t)},
+         "spice": ".meas tran r20_quad_270_s trig v(db) val=0 fall=2 %s targ v(da) val=0 rise=3 %s" % (t, t)},
         {"name": "r20_slew_rise_a_s", "unit": "s",
          "spice": ".meas tran r20_slew_rise_a_s trig v(da) val=-0.05 rise=3 %s targ v(da) val=0.05 rise=3 %s" % (t, t)},
         {"name": "r20_slew_rise_b_s", "unit": "s",
          "spice": ".meas tran r20_slew_rise_b_s trig v(db) val=-0.05 rise=3 %s targ v(db) val=0.05 rise=3 %s" % (t, t)},
         {"name": "r20_swing_a_v", "unit": "V",
-         "spice": ".meas tran r20_swing_a_v pp v(da) from=1n to=3n"},
+         "spice": ".meas tran r20_swing_a_v pp v(da) from=50n to=52n"},
         {"name": "r20_swing_b_v", "unit": "V",
-         "spice": ".meas tran r20_swing_b_v pp v(db) from=1n to=3n"},
+         "spice": ".meas tran r20_swing_b_v pp v(db) from=50n to=52n"},
     ]
 
 
@@ -169,7 +168,7 @@ def main():
     write_pair(HERE, "r6_tx_return_loss_on", r6_deck(True), request("r6_tx_return_loss_on.sp", ac, r6_meas(), 300))
     write_pair(HERE, "r6_tx_return_loss_off", r6_deck(False), request("r6_tx_return_loss_off.sp", ac, r6_meas(), 300))
     write_pair(HERE, "r20_clk_quality", r20_deck(),
-               request("r20_clk_quality.sp", {"kind": "tran", "args": "2p 4n"}, r20_meas(), 300))
+               request("r20_clk_quality.sp", {"kind": "tran", "args": "2p 52n 50n 0.1p"}, r20_meas(), 300))
 
 
 if __name__ == "__main__":

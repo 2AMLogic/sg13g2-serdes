@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 62/62 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 132/132 attestation checks passed (klt signoff --attest)",
   "source": "verification/testbench-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 62,
-    "passed_count": 62,
+    "check_count": 132,
+    "passed_count": 132,
     "checks": [
       {
         "check": "present",
         "role": "testbench",
         "path": "rtl/tests/test_cdr.py",
         "passed": true,
-        "content_hash": "sha256:a9636e821d5bd41a3bee8b18942b8597ac4f2dabd1f85290a213947c93e040df"
+        "content_hash": "sha256:f5b38e2907b432515eac2d203517e9aa5ca589c0d766060414f2caf69ad8146f"
       },
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "testbench",
         "path": "rtl/tests/test_ctrl.py",
         "passed": true,
-        "content_hash": "sha256:8ea2d46ef739b1e9ab03847330f8125c0863bbdcbdd4d7b8f3d626ed8c8b8c8e"
+        "content_hash": "sha256:e84e140ec049e3fab9813d294ffa5f1aee1d1afc56d1f9365b4b7e4d478c6d25"
       },
       {
         "check": "present",
@@ -39,6 +39,13 @@
         "path": "rtl/tests/test_eye.py",
         "passed": true,
         "content_hash": "sha256:eceeee29e8761709c39672782e8c5cc3c853af40e27d6781662b8127556087a3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "rtl/tests/test_eye_lock.py",
+        "passed": true,
+        "content_hash": "sha256:0dfcb94509ff7b790d1028224d3ab1599007e7f18111267085c4936fbf132411"
       },
       {
         "check": "present",
@@ -52,7 +59,7 @@
         "role": "testbench",
         "path": "rtl/tests/test_prbs_chk.py",
         "passed": true,
-        "content_hash": "sha256:a21e56e0149e149d7ce43a4347b8fbecf2e896880060c78fda5810ade3de26c6"
+        "content_hash": "sha256:5a3f1764e53ac56de562ab82637bb2f159988defc6bd9ecd3200c3a0f6b47afa"
       },
       {
         "check": "present",
@@ -66,42 +73,70 @@
         "role": "testbench",
         "path": "rtl/tests/test_top.py",
         "passed": true,
-        "content_hash": "sha256:d2903af79e3dd17ab040012787b85db2e8177ca6647507e075dc16472620f231"
+        "content_hash": "sha256:2152f5f0f8937c47203f5f32a7a8fb59d3901dd11595cf009b86596ce15b3612"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bench/benches.json",
         "passed": true,
-        "content_hash": "sha256:f9d661062d0cbf9cc4079f449aae04c5a3c914b05b25d5c59ba735fe927f5fcc"
+        "content_hash": "sha256:0b971ea1eb9c31fb02f86163b591e39f3566bf5d824714fa49215e056fc66f14"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bench/cdrmodel.py",
         "passed": true,
-        "content_hash": "sha256:8ca49bb454decfc556a910598e405fef010a94bf5d37b5dcc8923ae9bfd8e65a"
+        "content_hash": "sha256:9788e8fa7a9fbd4450cf2d04f514b5cafc2fe292e3ad17bb97d70b9a7012b98d"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/bench/f4_ctle_ac_dense.request.json",
+        "passed": true,
+        "content_hash": "sha256:b9e069d9291c43f7d88ccb8aeae835975a16e6bb1c694094ccfac8151456ed24"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/bench/f4_ffe_pulse_bcs.request.json",
+        "passed": true,
+        "content_hash": "sha256:7aff74e847b559cef62a8c85e2461137473adb0ea2f9ee703a93056c44799b07"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/bench/f4_ffe_pulse_typ.request.json",
+        "passed": true,
+        "content_hash": "sha256:0913a1c4b090476d9161bf0c160f97c385279a2379ca6f86ff3245877fc5273c"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/bench/f4_ffe_pulse_wcs.request.json",
+        "passed": true,
+        "content_hash": "sha256:02a038a19c865daf02655f7be748cb0135f70f1edc84ee46e74fbb89a7b15958"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bench/link_bench.py",
         "passed": true,
-        "content_hash": "sha256:b2b4e5af1d817b8905dfc8f20e60089b9da0e28b185d54956123e5d4a7e4692f"
+        "content_hash": "sha256:ba19dd11439838da8629ed40be6a33cc6bad9d997d33365d6b4d5de950c3de76"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bench/linkcore.py",
         "passed": true,
-        "content_hash": "sha256:0f77cd22fe50ab58a308a6ce4987571a94c949c522e49131e9379f6718aab157"
+        "content_hash": "sha256:14522a23146650a3816e50de86883dd9d1a0ab0aba50a96425c2498eb65cd740"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bench/r20_clk_quality.request.json",
         "passed": true,
-        "content_hash": "sha256:a5c36478affaff530d55f541f977fc8420d987178fcdede22b227408e6aae7c8"
+        "content_hash": "sha256:b34dc1d0b63c78a359f199028b4ff0ee2c765443d498fae717d5ccb65a3b4499"
       },
       {
         "check": "present",
@@ -134,9 +169,58 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "sim/rx/hbt_mismatch_indep.request.json",
+        "passed": true,
+        "content_hash": "sha256:f515c582cf35938815b42f5d04f922624d3898359599572cd80bb200b88827a6"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/latch_offset.request.json",
+        "passed": true,
+        "content_hash": "sha256:b480f27f29a68327979e6defeceac830ee8c907c8fe8e11d267430b4b73036c2"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/latch_offset_ka.request.json",
+        "passed": true,
+        "content_hash": "sha256:3e32977783b7428cca2ee50190be57fef7e7192722471597e29d2548ea1e66ad"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/latch_offset_nom.request.json",
+        "passed": true,
+        "content_hash": "sha256:e79588cf81928e04ddd7b17bf754b109edd067412283a04f287b758854dce97e"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/latch_offset_nom_rev.request.json",
+        "passed": true,
+        "content_hash": "sha256:eca2bdc5bbc3ac10f40a19f6f56f5cc97d741ce9ba9e3037be84f59e870551ea"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/latch_offset_rev.request.json",
+        "passed": true,
+        "content_hash": "sha256:31c3d3200b862de0e66de8ec2396f995602af70742c73631cc318bb9358c270f"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "sim/rx/latch_regen.request.json",
         "passed": true,
-        "content_hash": "sha256:3bc719ae931929102053a5500216c0f554fd5045d9142e22a57f721f9e54fb69"
+        "content_hash": "sha256:e6c2a6c27ff2444c322b6b43b2a3f5ca253cf1733e957b969489104140393c31"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/lvl_cml2cmos.request.json",
+        "passed": true,
+        "content_hash": "sha256:ebdba186bc30f197e35b136e53ff29166d123d247216356dc690daf84ef7104a"
       },
       {
         "check": "present",
@@ -144,6 +228,13 @@
         "path": "sim/rx/pad_ac.request.json",
         "passed": true,
         "content_hash": "sha256:2a93baeea3c2e62d7825f92c4e0d6c4adeac29555568f64d288240d0f9d2b369"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/rx/r9_sdd11.request.json",
+        "passed": true,
+        "content_hash": "sha256:6b120a64e8795a881872c7428182a4b15f45d985738947601e5a73d9c1e925fb"
       },
       {
         "check": "present",
@@ -277,6 +368,19 @@
       {
         "check": "command",
         "role": "cold_start",
+        "testbench": "rtl/tests/test_eye_lock.py",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rtl-eye-lock"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
         "testbench": "rtl/tests/test_loopback.py",
         "argv": [
           "scripts/run-bench.sh",
@@ -346,6 +450,66 @@
         "argv": [
           "scripts/run-bench.sh",
           "link-r11-cdr-lock"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/bench/f4_ctle_ac_dense.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-ctle-ac-dense",
+          "--request",
+          "sim/bench/f4_ctle_ac_dense.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/bench/f4_ffe_pulse_bcs.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "tx-ffe-pulse",
+          "--request",
+          "sim/bench/f4_ffe_pulse_bcs.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/bench/f4_ffe_pulse_typ.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "tx-ffe-pulse",
+          "--request",
+          "sim/bench/f4_ffe_pulse_typ.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/bench/f4_ffe_pulse_wcs.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "tx-ffe-pulse",
+          "--request",
+          "sim/bench/f4_ffe_pulse_wcs.request.json"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -456,6 +620,96 @@
       {
         "check": "command",
         "role": "cold_start",
+        "testbench": "sim/rx/hbt_mismatch_indep.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-hbt-mismatch-indep",
+          "--request",
+          "sim/rx/hbt_mismatch_indep.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/rx/latch_offset.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset",
+          "--request",
+          "sim/rx/latch_offset.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/rx/latch_offset_ka.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-ka",
+          "--request",
+          "sim/rx/latch_offset_ka.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/rx/latch_offset_nom.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-nom",
+          "--request",
+          "sim/rx/latch_offset_nom.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/rx/latch_offset_nom_rev.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-nom",
+          "--request",
+          "sim/rx/latch_offset_nom_rev.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/rx/latch_offset_rev.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-latch-offset-rev",
+          "--request",
+          "sim/rx/latch_offset_rev.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
         "testbench": "sim/rx/latch_regen.request.json",
         "argv": [
           "scripts/run-bench.sh",
@@ -471,12 +725,42 @@
       {
         "check": "command",
         "role": "cold_start",
+        "testbench": "sim/rx/lvl_cml2cmos.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-mos-lvl-cml2cmos",
+          "--request",
+          "sim/rx/lvl_cml2cmos.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
         "testbench": "sim/rx/pad_ac.request.json",
         "argv": [
           "scripts/run-bench.sh",
           "rx-term-pad",
           "--request",
           "sim/rx/pad_ac.request.json"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/rx/r9_sdd11.request.json",
+        "argv": [
+          "scripts/run-bench.sh",
+          "rx-return-loss",
+          "--request",
+          "sim/rx/r9_sdd11.request.json"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -649,6 +933,307 @@
         "local_only": true
       },
       {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "rtl/tests/test_cdr.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "rtl/tests/test_cdr_pd.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "rtl/tests/test_ctrl.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "rtl/tests/test_eye.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "rtl/tests/test_eye_lock.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "rtl/tests/test_loopback.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "rtl/tests/test_prbs_chk.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "rtl/tests/test_prbs_gen.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "rtl/tests/test_top.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/benches.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/cdrmodel.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/f4_ctle_ac_dense.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/f4_ffe_pulse_bcs.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/f4_ffe_pulse_typ.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/f4_ffe_pulse_wcs.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/link_bench.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/linkcore.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/r20_clk_quality.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/r6_tx_return_loss_off.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/bench/r6_tx_return_loss_on.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/ctle_ac.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/ctle_op.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/hbt_mismatch_indep.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/latch_offset.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/latch_offset_ka.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/latch_offset_nom.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/latch_offset_nom_rev.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/latch_offset_rev.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/latch_regen.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/lvl_cml2cmos.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/pad_ac.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/rx/r9_sdd11.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/pad_cap_extracted_5ghz.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/pad_esd_iv_extracted.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/tx_mos_ffe_en.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/tx_mos_mux2to1_cml.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/tx_mos_tx_lvl_cml2cmos.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/tx_sizing_ffe0_bcs.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/tx_sizing_ffe0_typ.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/tx_sizing_ffe0_wcs.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/tx_sizing_ffe1_bcs.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/tx_sizing_ffe1_typ.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/tx/tx_sizing_ffe1_wcs.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
         "check": "pin",
         "role": "pdk",
         "passed": true,
@@ -665,15 +1250,25 @@
           "cocotb": "2.0.1",
           "harness": "2AMLogic/sg13g2-stdcells@f450813c6a5eecf3cf67aaf899db90d11f4ee68c",
           "icarus": "Icarus Verilog version 13.0 (stable) (v13_0)",
-          "klt": "0.9.0",
+          "klt": "0.10.0",
           "ngspice_min": "42"
         }
+      },
+      {
+        "check": "pin",
+        "role": "tool_version",
+        "tool": "klt",
+        "passed": true,
+        "value": "0.10.0"
       }
-    ]
+    ],
+    "description": "Testbenches against the PROPOSED draft spec rows (#2, not ratified) and DR-001 to DR-004. scripts/run-bench.sh <id> validates analog requests and expands their corner sets locally. For rx-mos-* and tx-mos-* checks, run scripts/setup-env.sh to install the pinned PDK and build the OSDI models listed in osdi_preload, then source scripts/env.sh to set PDK_ROOT. Digital benches run the cocotb bench. The full corner grid is scripts/run-bench.sh <id> --run (klt sim, batch fleet). No bench output is a measurement. Rows without a bench are listed in unbenched_rows."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -681,7 +1276,7 @@
         "path": "verification/testbench-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:96df56d06c0a07d3753763c97144b85b31d33ca382b7802bacd945493d1b8ca6"
+      "content_hash": "sha256:d7b7b8a5fa964607a600490236ba19fb479cc71baa22c7547a2e463e19ac2d94"
     }
   }
 }

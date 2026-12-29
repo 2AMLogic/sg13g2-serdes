@@ -1,0 +1,12 @@
+klt: batch job klt-sim-8b22ad4048a9 submitting to s3://<bucket>/jobs/klt-sim-8b22ad4048a9
+klt: batch job klt-sim-9f1630c80a33 submitting to s3://<bucket>/jobs/klt-sim-9f1630c80a33
+klt: batch job klt-sim-5bdbc3863f34 submitting to s3://<bucket>/jobs/klt-sim-5bdbc3863f34
+klt: batch job klt-sim-b441ba06b4fc submitting to s3://<bucket>/jobs/klt-sim-b441ba06b4fc
+klt sim: batch job klt-sim-5bdbc3863f34 (sim/tx/r4sweep_c_p80_r400_bcs.request.json): submitted
+klt sim: batch job klt-sim-b441ba06b4fc (sim/tx/r4sweep_c_p80_r600_bcs.request.json): submitted
+klt sim: batch job klt-sim-5bdbc3863f34 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-5bdbc3863f34`
+klt sim: batch job klt-sim-5bdbc3863f34 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-5bdbc3863f34 (sim/tx/r4sweep_c_p80_r400_bcs.request.json): failed
+klt sim: batch job klt-sim-b441ba06b4fc launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-b441ba06b4fc`
+klt sim: batch job klt-sim-b441ba06b4fc state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-b441ba06b4fc (sim/tx/r4sweep_c_p80_r600_bcs.request.json): failed

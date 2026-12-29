@@ -1,0 +1,1342 @@
+{
+  "schema_version": 3,
+  "engine": "klayout-runset",
+  "layout": {
+    "path": ".cache/ports/swapped.gds",
+    "scope": "repo"
+  },
+  "reference": "layout/analog/top/records/2026-12-11-t100504-fc4b089/diagnostic.cir",
+  "top": "serdes_analog_top",
+  "reference_top": "serdes_analog_top",
+  "deck_file": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+  "deck_vars": {
+    "ignore_top_ports_mismatch": "false"
+  },
+  "options": {},
+  "hints_applied": null,
+  "status": "mismatch",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "well_pin_method": null,
+    "substrate_pin_method": null,
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": null,
+  "device_parameter_coverage": null,
+  "coverage": {
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "CAP_CMIM",
+      "DIODEVDD_2KV",
+      "DIODEVSS_2KV",
+      "NPN13G2",
+      "RPPD",
+      "RSIL",
+      "cap_cmim",
+      "diodevdd_2kv",
+      "diodevss_2kv",
+      "npn13G2",
+      "rppd",
+      "rsil",
+      "sg13_lv_nmos",
+      "sg13_lv_pmos"
+    ],
+    "skipped": [
+      {
+        "id": "dantenna",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diodevdd_4kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diodevss_4kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "dpantenna",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "idiodevdd_2kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "idiodevdd_4kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "idiodevss_2kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "idiodevss_4kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "inductor",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "inductor3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "isolbox",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nmoscl_2",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nmoscl_4",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn13G2l",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn13G2v",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ntap1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnpMPA",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ptap1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal2",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal4",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal5",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_topmetal1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_topmetal2",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfcmim",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfnmos",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfnmoshv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfpmos",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfpmoshv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rhigh",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "schottky_nbl1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "sg13_hv_nmos",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "sg13_hv_pmos",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "sg13_hv_svaricap",
+        "reason": "declared_not_recognized"
+      }
+    ],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "declared_device_classes": {
+      "layout": [
+        "cap_cmim",
+        "dantenna",
+        "diodevdd_2kv",
+        "diodevdd_4kv",
+        "diodevss_2kv",
+        "diodevss_4kv",
+        "dpantenna",
+        "idiodevdd_2kv",
+        "idiodevdd_4kv",
+        "idiodevss_2kv",
+        "idiodevss_4kv",
+        "inductor",
+        "inductor3",
+        "isolbox",
+        "nmoscl_2",
+        "nmoscl_4",
+        "npn13G2",
+        "npn13G2l",
+        "npn13G2v",
+        "ntap1",
+        "pnpMPA",
+        "ptap1",
+        "res_metal1",
+        "res_metal2",
+        "res_metal3",
+        "res_metal4",
+        "res_metal5",
+        "res_topmetal1",
+        "res_topmetal2",
+        "rfcmim",
+        "rfnmos",
+        "rfnmoshv",
+        "rfpmos",
+        "rfpmoshv",
+        "rhigh",
+        "rppd",
+        "rsil",
+        "schottky_nbl1",
+        "sg13_hv_nmos",
+        "sg13_hv_pmos",
+        "sg13_hv_svaricap",
+        "sg13_lv_nmos",
+        "sg13_lv_pmos"
+      ],
+      "reference": [
+        "CAP_CMIM",
+        "DIODEVDD_2KV",
+        "DIODEVSS_2KV",
+        "NPN13G2",
+        "RPPD",
+        "RSIL",
+        "sg13_lv_nmos",
+        "sg13_lv_pmos"
+      ]
+    },
+    "recognized_device_classes": {
+      "layout": [
+        "cap_cmim",
+        "diodevdd_2kv",
+        "diodevss_2kv",
+        "npn13G2",
+        "rppd",
+        "rsil",
+        "sg13_lv_nmos",
+        "sg13_lv_pmos"
+      ],
+      "reference": [
+        "CAP_CMIM",
+        "DIODEVDD_2KV",
+        "DIODEVSS_2KV",
+        "NPN13G2",
+        "RPPD",
+        "RSIL",
+        "sg13_lv_nmos",
+        "sg13_lv_pmos"
+      ]
+    },
+    "declared_not_recognized": [
+      "dantenna",
+      "diodevdd_4kv",
+      "diodevss_4kv",
+      "dpantenna",
+      "idiodevdd_2kv",
+      "idiodevdd_4kv",
+      "idiodevss_2kv",
+      "idiodevss_4kv",
+      "inductor",
+      "inductor3",
+      "isolbox",
+      "nmoscl_2",
+      "nmoscl_4",
+      "npn13G2l",
+      "npn13G2v",
+      "ntap1",
+      "pnpMPA",
+      "ptap1",
+      "res_metal1",
+      "res_metal2",
+      "res_metal3",
+      "res_metal4",
+      "res_metal5",
+      "res_topmetal1",
+      "res_topmetal2",
+      "rfcmim",
+      "rfnmos",
+      "rfnmoshv",
+      "rfpmos",
+      "rfpmoshv",
+      "rhigh",
+      "schottky_nbl1",
+      "sg13_hv_nmos",
+      "sg13_hv_pmos",
+      "sg13_hv_svaricap"
+    ]
+  },
+  "device_census": {
+    "layout": {
+      "sg13_lv_nmos": 43,
+      "sg13_lv_pmos": 30,
+      "npn13G2": 81,
+      "rsil": 65,
+      "rppd": 17,
+      "cap_cmim": 7,
+      "diodevdd_2kv": 4,
+      "diodevss_2kv": 4
+    },
+    "reference": {
+      "sg13_lv_nmos": 43,
+      "sg13_lv_pmos": 30,
+      "NPN13G2": 81,
+      "RSIL": 65,
+      "RPPD": 17,
+      "CAP_CMIM": 7,
+      "DIODEVDD_2KV": 4,
+      "DIODEVSS_2KV": 4
+    },
+    "reference_source": null
+  },
+  "sg13g2_passive_pairing": {
+    "status": "insufficient_evidence",
+    "findings": []
+  },
+  "mismatch_count": 2,
+  "error_count": 2,
+  "category_counts": {
+    "port.name_mismatch": 2
+  },
+  "category_error_counts": {
+    "port.name_mismatch": 2
+  },
+  "counts": {
+    "nets": {
+      "layout": 169,
+      "reference": 169,
+      "matched": 169
+    },
+    "devices": {
+      "layout": 251,
+      "reference": 251,
+      "matched": 251
+    },
+    "pins": {
+      "layout": 37,
+      "reference": 37,
+      "matched": 37
+    }
+  },
+  "device_classes": [
+    "cap_cmim",
+    "dantenna",
+    "diodevdd_2kv",
+    "diodevdd_4kv",
+    "diodevss_2kv",
+    "diodevss_4kv",
+    "dpantenna",
+    "idiodevdd_2kv",
+    "idiodevdd_4kv",
+    "idiodevss_2kv",
+    "idiodevss_4kv",
+    "inductor",
+    "inductor3",
+    "isolbox",
+    "nmoscl_2",
+    "nmoscl_4",
+    "npn13G2",
+    "npn13G2l",
+    "npn13G2v",
+    "ntap1",
+    "pnpMPA",
+    "ptap1",
+    "res_metal1",
+    "res_metal2",
+    "res_metal3",
+    "res_metal4",
+    "res_metal5",
+    "res_topmetal1",
+    "res_topmetal2",
+    "rfcmim",
+    "rfnmos",
+    "rfnmoshv",
+    "rfpmos",
+    "rfpmoshv",
+    "rhigh",
+    "rppd",
+    "rsil",
+    "schottky_nbl1",
+    "sg13_hv_nmos",
+    "sg13_hv_pmos",
+    "sg13_hv_svaricap",
+    "sg13_lv_nmos",
+    "sg13_lv_pmos"
+  ],
+  "environment": {
+    "engine": "klayout-runset",
+    "engine_version": "0.30.12",
+    "klayout_binary": "klayout",
+    "netgen_binary": null,
+    "layout_sha256": "103cce83fcfb8212093b594643992a1b8c384be5bd22d4b3a272eed20b8940aa",
+    "reference_sha256": "7d9eabf4564a438a9a8d22fa027c644a78c9b9fad1345aae31e29e89c96b8f35",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2.lvs",
+      "content_hash": "sha256:e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7",
+      "released": null
+    },
+    "input": {
+      "content_hash": "sha256:103cce83fcfb8212093b594643992a1b8c384be5bd22d4b3a272eed20b8940aa",
+      "role": "layout"
+    },
+    "runset": {
+      "deck_file": ".cache/pdk/IHP-Open-PDK-0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+      "deck_vars": {
+        "ignore_top_ports_mismatch": "false"
+      },
+      "content_hash": "sha256:e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7",
+      "klayout_application_version": "0.30.12",
+      "exit_status": 0,
+      "engine_error_lines": [],
+      "strict_top_port_mode": true,
+      "xref_log": [
+        {
+          "severity": "error",
+          "message": "Port mismatch 'rx_c0' vs. 'RX_D0'"
+        },
+        {
+          "severity": "error",
+          "message": "Port mismatch 'rx_d0' vs. 'RX_C0'"
+        }
+      ],
+      "comparison_mode": "foundry_runset"
+    }
+  },
+  "mismatches": [
+    {
+      "category": "port.name_mismatch",
+      "severity": "error",
+      "description": "Port mismatch 'rx_c0' vs. 'RX_D0'",
+      "side": "both",
+      "net": {
+        "layout": "rx_c0",
+        "reference": "RX_D0"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "port.name_mismatch",
+      "severity": "error",
+      "description": "Port mismatch 'rx_d0' vs. 'RX_C0'",
+      "side": "both",
+      "net": {
+        "layout": "rx_d0",
+        "reference": "RX_C0"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "\\$599",
+      "reference": "RX_B0",
+      "pin": false
+    },
+    {
+      "layout": "\\$598",
+      "reference": "RX_B180",
+      "pin": false
+    },
+    {
+      "layout": "\\$593",
+      "reference": "RX_B270",
+      "pin": false
+    },
+    {
+      "layout": "\\$594",
+      "reference": "RX_B90",
+      "pin": false
+    },
+    {
+      "layout": "rx_d0",
+      "reference": "RX_C0",
+      "pin": true
+    },
+    {
+      "layout": "rx_c0b",
+      "reference": "RX_C0B",
+      "pin": true
+    },
+    {
+      "layout": "rx_c1",
+      "reference": "RX_C1",
+      "pin": true
+    },
+    {
+      "layout": "rx_c1b",
+      "reference": "RX_C1B",
+      "pin": true
+    },
+    {
+      "layout": "rx_c2",
+      "reference": "RX_C2",
+      "pin": true
+    },
+    {
+      "layout": "rx_c2b",
+      "reference": "RX_C2B",
+      "pin": true
+    },
+    {
+      "layout": "rx_ck0",
+      "reference": "RX_CK0",
+      "pin": true
+    },
+    {
+      "layout": "rx_ck180",
+      "reference": "RX_CK180",
+      "pin": true
+    },
+    {
+      "layout": "rx_ck270",
+      "reference": "RX_CK270",
+      "pin": true
+    },
+    {
+      "layout": "rx_ck90",
+      "reference": "RX_CK90",
+      "pin": true
+    },
+    {
+      "layout": "\\$657",
+      "reference": "RX_CLK_MIN",
+      "pin": false
+    },
+    {
+      "layout": "\\$658",
+      "reference": "RX_CLK_MIP",
+      "pin": false
+    },
+    {
+      "layout": "\\$660",
+      "reference": "RX_CLK_MQN",
+      "pin": false
+    },
+    {
+      "layout": "\\$661",
+      "reference": "RX_CLK_MQP",
+      "pin": false
+    },
+    {
+      "layout": "\\$707",
+      "reference": "RX_CLK_TI1",
+      "pin": false
+    },
+    {
+      "layout": "\\$837",
+      "reference": "RX_CLK_TI2",
+      "pin": false
+    },
+    {
+      "layout": "\\$708",
+      "reference": "RX_CLK_TQ1",
+      "pin": false
+    },
+    {
+      "layout": "\\$838",
+      "reference": "RX_CLK_TQ2",
+      "pin": false
+    },
+    {
+      "layout": "\\$1182",
+      "reference": "RX_CTLE_CA0",
+      "pin": false
+    },
+    {
+      "layout": "\\$1254",
+      "reference": "RX_CTLE_CA1",
+      "pin": false
+    },
+    {
+      "layout": "\\$1358",
+      "reference": "RX_CTLE_CA2",
+      "pin": false
+    },
+    {
+      "layout": "\\$1190",
+      "reference": "RX_CTLE_CB0",
+      "pin": false
+    },
+    {
+      "layout": "\\$1242",
+      "reference": "RX_CTLE_CB1",
+      "pin": false
+    },
+    {
+      "layout": "\\$1336",
+      "reference": "RX_CTLE_CB2",
+      "pin": false
+    },
+    {
+      "layout": "\\$883",
+      "reference": "RX_CTLE_E1",
+      "pin": false
+    },
+    {
+      "layout": "\\$942",
+      "reference": "RX_CTLE_E2",
+      "pin": false
+    },
+    {
+      "layout": "\\$1180",
+      "reference": "RX_CTLE_EA0",
+      "pin": false
+    },
+    {
+      "layout": "\\$1226",
+      "reference": "RX_CTLE_EA1",
+      "pin": false
+    },
+    {
+      "layout": "\\$1306",
+      "reference": "RX_CTLE_EA2",
+      "pin": false
+    },
+    {
+      "layout": "\\$1188",
+      "reference": "RX_CTLE_EB0",
+      "pin": false
+    },
+    {
+      "layout": "\\$1239",
+      "reference": "RX_CTLE_EB1",
+      "pin": false
+    },
+    {
+      "layout": "\\$1331",
+      "reference": "RX_CTLE_EB2",
+      "pin": false
+    },
+    {
+      "layout": "\\$1087",
+      "reference": "RX_CTLE_EFA",
+      "pin": false
+    },
+    {
+      "layout": "\\$1130",
+      "reference": "RX_CTLE_EFB",
+      "pin": false
+    },
+    {
+      "layout": "\\$628",
+      "reference": "RX_CTLE_HPN",
+      "pin": false
+    },
+    {
+      "layout": "\\$1086",
+      "reference": "RX_CTLE_HPP",
+      "pin": false
+    },
+    {
+      "layout": "rx_c0",
+      "reference": "RX_D0",
+      "pin": true
+    },
+    {
+      "layout": "rx_d180",
+      "reference": "RX_D180",
+      "pin": true
+    },
+    {
+      "layout": "\\$596",
+      "reference": "RX_DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$597",
+      "reference": "RX_DP",
+      "pin": false
+    },
+    {
+      "layout": "rx_e270",
+      "reference": "RX_E270",
+      "pin": true
+    },
+    {
+      "layout": "rx_e90",
+      "reference": "RX_E90",
+      "pin": true
+    },
+    {
+      "layout": "\\$595",
+      "reference": "RX_INN",
+      "pin": false
+    },
+    {
+      "layout": "\\$600",
+      "reference": "RX_INP",
+      "pin": false
+    },
+    {
+      "layout": "\\$943",
+      "reference": "RX_LAT_D0_EH",
+      "pin": false
+    },
+    {
+      "layout": "\\$663",
+      "reference": "RX_LAT_D0_ES",
+      "pin": false
+    },
+    {
+      "layout": "\\$944",
+      "reference": "RX_LAT_D0_ETH",
+      "pin": false
+    },
+    {
+      "layout": "\\$608",
+      "reference": "RX_LAT_D0_ETS",
+      "pin": false
+    },
+    {
+      "layout": "\\$945",
+      "reference": "RX_LAT_D180_EH",
+      "pin": false
+    },
+    {
+      "layout": "\\$664",
+      "reference": "RX_LAT_D180_ES",
+      "pin": false
+    },
+    {
+      "layout": "\\$946",
+      "reference": "RX_LAT_D180_ETH",
+      "pin": false
+    },
+    {
+      "layout": "\\$611",
+      "reference": "RX_LAT_D180_ETS",
+      "pin": false
+    },
+    {
+      "layout": "\\$949",
+      "reference": "RX_LAT_E270_EH",
+      "pin": false
+    },
+    {
+      "layout": "\\$666",
+      "reference": "RX_LAT_E270_ES",
+      "pin": false
+    },
+    {
+      "layout": "\\$950",
+      "reference": "RX_LAT_E270_ETH",
+      "pin": false
+    },
+    {
+      "layout": "\\$617",
+      "reference": "RX_LAT_E270_ETS",
+      "pin": false
+    },
+    {
+      "layout": "\\$947",
+      "reference": "RX_LAT_E90_EH",
+      "pin": false
+    },
+    {
+      "layout": "\\$665",
+      "reference": "RX_LAT_E90_ES",
+      "pin": false
+    },
+    {
+      "layout": "\\$948",
+      "reference": "RX_LAT_E90_ETH",
+      "pin": false
+    },
+    {
+      "layout": "\\$614",
+      "reference": "RX_LAT_E90_ETS",
+      "pin": false
+    },
+    {
+      "layout": "\\$604",
+      "reference": "RX_LVL_D0_TL",
+      "pin": false
+    },
+    {
+      "layout": "\\$620",
+      "reference": "RX_LVL_D0_X",
+      "pin": false
+    },
+    {
+      "layout": "\\$621",
+      "reference": "RX_LVL_D0_Y",
+      "pin": false
+    },
+    {
+      "layout": "\\$609",
+      "reference": "RX_LVL_D0_Z",
+      "pin": false
+    },
+    {
+      "layout": "\\$605",
+      "reference": "RX_LVL_D180_TL",
+      "pin": false
+    },
+    {
+      "layout": "\\$622",
+      "reference": "RX_LVL_D180_X",
+      "pin": false
+    },
+    {
+      "layout": "\\$623",
+      "reference": "RX_LVL_D180_Y",
+      "pin": false
+    },
+    {
+      "layout": "\\$612",
+      "reference": "RX_LVL_D180_Z",
+      "pin": false
+    },
+    {
+      "layout": "\\$607",
+      "reference": "RX_LVL_E270_TL",
+      "pin": false
+    },
+    {
+      "layout": "\\$626",
+      "reference": "RX_LVL_E270_X",
+      "pin": false
+    },
+    {
+      "layout": "\\$627",
+      "reference": "RX_LVL_E270_Y",
+      "pin": false
+    },
+    {
+      "layout": "\\$618",
+      "reference": "RX_LVL_E270_Z",
+      "pin": false
+    },
+    {
+      "layout": "\\$606",
+      "reference": "RX_LVL_E90_TL",
+      "pin": false
+    },
+    {
+      "layout": "\\$624",
+      "reference": "RX_LVL_E90_X",
+      "pin": false
+    },
+    {
+      "layout": "\\$625",
+      "reference": "RX_LVL_E90_Y",
+      "pin": false
+    },
+    {
+      "layout": "\\$615",
+      "reference": "RX_LVL_E90_Z",
+      "pin": false
+    },
+    {
+      "layout": "rx_padn",
+      "reference": "RX_PADN",
+      "pin": true
+    },
+    {
+      "layout": "rx_padp",
+      "reference": "RX_PADP",
+      "pin": true
+    },
+    {
+      "layout": "\\$629",
+      "reference": "RX_QN_D0",
+      "pin": false
+    },
+    {
+      "layout": "\\$630",
+      "reference": "RX_QN_D180",
+      "pin": false
+    },
+    {
+      "layout": "\\$632",
+      "reference": "RX_QN_E270",
+      "pin": false
+    },
+    {
+      "layout": "\\$631",
+      "reference": "RX_QN_E90",
+      "pin": false
+    },
+    {
+      "layout": "\\$936",
+      "reference": "RX_QP_D0",
+      "pin": false
+    },
+    {
+      "layout": "\\$937",
+      "reference": "RX_QP_D180",
+      "pin": false
+    },
+    {
+      "layout": "\\$939",
+      "reference": "RX_QP_E270",
+      "pin": false
+    },
+    {
+      "layout": "\\$938",
+      "reference": "RX_QP_E90",
+      "pin": false
+    },
+    {
+      "layout": "rx_vcm",
+      "reference": "RX_VCM",
+      "pin": true
+    },
+    {
+      "layout": "\\$53",
+      "reference": "TX_BIAS_ER",
+      "pin": false
+    },
+    {
+      "layout": "tx_ckdn",
+      "reference": "TX_CKDN",
+      "pin": true
+    },
+    {
+      "layout": "tx_ckdp",
+      "reference": "TX_CKDP",
+      "pin": true
+    },
+    {
+      "layout": "tx_ckd_cmos",
+      "reference": "TX_CKD_CMOS",
+      "pin": true
+    },
+    {
+      "layout": "tx_ckn",
+      "reference": "TX_CKN",
+      "pin": true
+    },
+    {
+      "layout": "tx_ckp",
+      "reference": "TX_CKP",
+      "pin": true
+    },
+    {
+      "layout": "\\$223",
+      "reference": "TX_CN",
+      "pin": false
+    },
+    {
+      "layout": "\\$224",
+      "reference": "TX_CP",
+      "pin": false
+    },
+    {
+      "layout": "tx_dan",
+      "reference": "TX_DAN",
+      "pin": true
+    },
+    {
+      "layout": "tx_dap",
+      "reference": "TX_DAP",
+      "pin": true
+    },
+    {
+      "layout": "tx_dbn",
+      "reference": "TX_DBN",
+      "pin": true
+    },
+    {
+      "layout": "tx_dbp",
+      "reference": "TX_DBP",
+      "pin": true
+    },
+    {
+      "layout": "tx_dpan",
+      "reference": "TX_DPAN",
+      "pin": true
+    },
+    {
+      "layout": "tx_dpap",
+      "reference": "TX_DPAP",
+      "pin": true
+    },
+    {
+      "layout": "tx_dpbn",
+      "reference": "TX_DPBN",
+      "pin": true
+    },
+    {
+      "layout": "tx_dpbp",
+      "reference": "TX_DPBP",
+      "pin": true
+    },
+    {
+      "layout": "\\$252",
+      "reference": "TX_DRV_EM",
+      "pin": false
+    },
+    {
+      "layout": "\\$463",
+      "reference": "TX_DRV_EP0",
+      "pin": false
+    },
+    {
+      "layout": "\\$528",
+      "reference": "TX_DRV_EP1",
+      "pin": false
+    },
+    {
+      "layout": "\\$573",
+      "reference": "TX_DRV_EP2",
+      "pin": false
+    },
+    {
+      "layout": "\\$253",
+      "reference": "TX_DRV_ETM",
+      "pin": false
+    },
+    {
+      "layout": "\\$395",
+      "reference": "TX_DRV_ETP0",
+      "pin": false
+    },
+    {
+      "layout": "\\$478",
+      "reference": "TX_DRV_ETP1",
+      "pin": false
+    },
+    {
+      "layout": "\\$568",
+      "reference": "TX_DRV_ETP2",
+      "pin": false
+    },
+    {
+      "layout": "tx_en0",
+      "reference": "TX_EN0",
+      "pin": true
+    },
+    {
+      "layout": "tx_en1",
+      "reference": "TX_EN1",
+      "pin": true
+    },
+    {
+      "layout": "tx_en2",
+      "reference": "TX_EN2",
+      "pin": true
+    },
+    {
+      "layout": "\\$14",
+      "reference": "TX_FFE_EN_ENB0",
+      "pin": false
+    },
+    {
+      "layout": "\\$15",
+      "reference": "TX_FFE_EN_ENB1",
+      "pin": false
+    },
+    {
+      "layout": "\\$16",
+      "reference": "TX_FFE_EN_ENB2",
+      "pin": false
+    },
+    {
+      "layout": "\\$27",
+      "reference": "TX_LVL_D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$28",
+      "reference": "TX_LVL_O1",
+      "pin": false
+    },
+    {
+      "layout": "\\$20",
+      "reference": "TX_LVL_S",
+      "pin": false
+    },
+    {
+      "layout": "\\$26",
+      "reference": "TX_LVL_VBM",
+      "pin": false
+    },
+    {
+      "layout": "\\$145",
+      "reference": "TX_MN",
+      "pin": false
+    },
+    {
+      "layout": "\\$401",
+      "reference": "TX_MP",
+      "pin": false
+    },
+    {
+      "layout": "\\$502",
+      "reference": "TX_MUX_MAIN_EA",
+      "pin": false
+    },
+    {
+      "layout": "\\$425",
+      "reference": "TX_MUX_MAIN_EB",
+      "pin": false
+    },
+    {
+      "layout": "\\$499",
+      "reference": "TX_MUX_MAIN_MIDA",
+      "pin": false
+    },
+    {
+      "layout": "\\$412",
+      "reference": "TX_MUX_MAIN_MIDB",
+      "pin": false
+    },
+    {
+      "layout": "\\$527",
+      "reference": "TX_MUX_MAIN_NCA",
+      "pin": false
+    },
+    {
+      "layout": "\\$400",
+      "reference": "TX_MUX_MAIN_NCB",
+      "pin": false
+    },
+    {
+      "layout": "\\$488",
+      "reference": "TX_MUX_MAIN_SA",
+      "pin": false
+    },
+    {
+      "layout": "\\$397",
+      "reference": "TX_MUX_MAIN_SB",
+      "pin": false
+    },
+    {
+      "layout": "\\$501",
+      "reference": "TX_MUX_MAIN_SQA",
+      "pin": false
+    },
+    {
+      "layout": "\\$424",
+      "reference": "TX_MUX_MAIN_SQB",
+      "pin": false
+    },
+    {
+      "layout": "\\$17",
+      "reference": "TX_MUX_MAIN_VLM",
+      "pin": false
+    },
+    {
+      "layout": "\\$505",
+      "reference": "TX_MUX_POST_EA",
+      "pin": false
+    },
+    {
+      "layout": "\\$427",
+      "reference": "TX_MUX_POST_EB",
+      "pin": false
+    },
+    {
+      "layout": "\\$500",
+      "reference": "TX_MUX_POST_MIDA",
+      "pin": false
+    },
+    {
+      "layout": "\\$414",
+      "reference": "TX_MUX_POST_MIDB",
+      "pin": false
+    },
+    {
+      "layout": "\\$490",
+      "reference": "TX_MUX_POST_NCA",
+      "pin": false
+    },
+    {
+      "layout": "\\$402",
+      "reference": "TX_MUX_POST_NCB",
+      "pin": false
+    },
+    {
+      "layout": "\\$489",
+      "reference": "TX_MUX_POST_SA",
+      "pin": false
+    },
+    {
+      "layout": "\\$398",
+      "reference": "TX_MUX_POST_SB",
+      "pin": false
+    },
+    {
+      "layout": "\\$504",
+      "reference": "TX_MUX_POST_SQA",
+      "pin": false
+    },
+    {
+      "layout": "\\$426",
+      "reference": "TX_MUX_POST_SQB",
+      "pin": false
+    },
+    {
+      "layout": "\\$19",
+      "reference": "TX_MUX_POST_VLM",
+      "pin": false
+    },
+    {
+      "layout": "tx_padn",
+      "reference": "TX_PADN",
+      "pin": true
+    },
+    {
+      "layout": "tx_padp",
+      "reference": "TX_PADP",
+      "pin": true
+    },
+    {
+      "layout": "\\$55",
+      "reference": "TX_PN",
+      "pin": false
+    },
+    {
+      "layout": "\\$1",
+      "reference": "TX_PP",
+      "pin": false
+    },
+    {
+      "layout": "\\$113",
+      "reference": "TX_PRE_MAIN_E",
+      "pin": false
+    },
+    {
+      "layout": "\\$35",
+      "reference": "TX_PRE_MAIN_ET",
+      "pin": false
+    },
+    {
+      "layout": "\\$278",
+      "reference": "TX_PRE_MAIN_VL",
+      "pin": false
+    },
+    {
+      "layout": "\\$114",
+      "reference": "TX_PRE_POST_E",
+      "pin": false
+    },
+    {
+      "layout": "\\$36",
+      "reference": "TX_PRE_POST_ET",
+      "pin": false
+    },
+    {
+      "layout": "\\$279",
+      "reference": "TX_PRE_POST_VL",
+      "pin": false
+    },
+    {
+      "layout": "\\$146",
+      "reference": "TX_QN",
+      "pin": false
+    },
+    {
+      "layout": "\\$403",
+      "reference": "TX_QP",
+      "pin": false
+    },
+    {
+      "layout": "\\$56",
+      "reference": "TX_RN",
+      "pin": false
+    },
+    {
+      "layout": "\\$57",
+      "reference": "TX_RP",
+      "pin": false
+    },
+    {
+      "layout": "\\$3",
+      "reference": "TX_VBN",
+      "pin": false
+    },
+    {
+      "layout": "\\$2",
+      "reference": "TX_VBP0",
+      "pin": false
+    },
+    {
+      "layout": "\\$23",
+      "reference": "TX_VBP1",
+      "pin": false
+    },
+    {
+      "layout": "\\$25",
+      "reference": "TX_VBP2",
+      "pin": false
+    },
+    {
+      "layout": "vdd",
+      "reference": "VDD",
+      "pin": true
+    },
+    {
+      "layout": "vss",
+      "reference": "VSS",
+      "pin": true
+    }
+  ],
+  "mismatches_omitted": false
+}

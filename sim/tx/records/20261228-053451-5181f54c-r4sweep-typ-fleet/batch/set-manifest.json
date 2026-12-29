@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "r4sweep_ctl_typ.request.json",
+      "dir": "sim/tx/records/20261228-053451-5181f54c-r4sweep-typ-fleet/batch/r4sweep_ctl_typ",
+      "status": "pass",
+      "job_id": "klt-sim-ff74141a74c1",
+      "job_ids": [
+        "klt-sim-ff74141a74c1"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 1,
+      "request": "r4sweep_c_p80_r300_typ.request.json",
+      "dir": "sim/tx/records/20261228-053451-5181f54c-r4sweep-typ-fleet/batch/r4sweep_c_p80_r300_typ",
+      "status": "pass",
+      "job_id": "klt-sim-efdd7d0cb2db",
+      "job_ids": [
+        "klt-sim-efdd7d0cb2db"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 2,
+      "request": "r4sweep_c_p80_r400_typ.request.json",
+      "dir": "sim/tx/records/20261228-053451-5181f54c-r4sweep-typ-fleet/batch/r4sweep_c_p80_r400_typ",
+      "status": "pass",
+      "job_id": "klt-sim-57a35f4a3ab8",
+      "job_ids": [
+        "klt-sim-57a35f4a3ab8"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 3,
+      "request": "r4sweep_c_p80_r600_typ.request.json",
+      "dir": "sim/tx/records/20261228-053451-5181f54c-r4sweep-typ-fleet/batch/r4sweep_c_p80_r600_typ",
+      "status": "error",
+      "job_id": "klt-sim-3b7e2498f622",
+      "job_ids": [
+        "klt-sim-3b7e2498f622"
+      ],
+      "attempts": 1
+    }
+  ]
+}

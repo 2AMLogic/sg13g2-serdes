@@ -1,0 +1,40 @@
+R8 rejected withdrawn latch offset record 20261226-091720-8745444-latch-offset: Write-order bias moved the nominal midpoint from +3.105 to -3.105 mV. The original run lacks matched conditioning and reversed-order controls.
+== R8: R8 RX sensitivity, BER 1e-12 (dual-Dirac extrapolated), PVT-full + sampler MC ==  (nothing below is measured)
+fit record : sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac.report.json (27 CTLE gain corners)
+link       : CH-A @ 10 Gb/s, pad swing 500 mVppd, CTLE code 7, PRBS-31 treated as independent symbols over +-24 cursors
+CDR loop   : KP=8 KI=1 FMAX=1023, integral 6 fractional bits updated every 16 words, from rtl/serdes_cdr_filter.v via rtl/tests/serdes_ref.CdrFilter; delay 7 digital (DR-007, cited) + 1 analog (UNFITTED ASSUMPTION, DR-007)
+UNFITTED ASSUMPTIONS (no applicable transistor-level record): sampler noise 2.0 mV rms, sampler offset 5.0 mV 1-sigma, RJ 0.02 UI rms, DJ 0.0625 UIpp, PD decision noise 0.02 UI rms, CTLE >5 GHz roll-off, TX FFE off
+
+Monte Carlo on the sampler: 16 offset draws N(0,5.0 mV) [UNFITTED]; amplitude = settled differential swing at the pad (channel DC gain 0 dB), mVppd
+corner                 worst-draw sens. (extrap.)   median   direct@worst   label
+hbt_typ/1.080V/-40C         314.5 mVppd                229.7      325.1      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.080V/27C          233.1 mVppd                172.9      243.3      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.080V/125C         214.4 mVppd                156.4      222.8      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.200V/-40C         201.3 mVppd                148.8      208.7      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.200V/27C          197.5 mVppd                145.4      204.5      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.200V/125C         198.5 mVppd                145.9      206.9      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.320V/-40C         184.7 mVppd                135.3      190.1      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.320V/27C          186.2 mVppd                136.2      192.5      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_typ/1.320V/125C         195.4 mVppd                143.6      203.4      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.080V/-40C         293.3 mVppd                216.4      302.8      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.080V/27C          226.5 mVppd                167.8      233.8      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.080V/125C         209.5 mVppd                153.4      216.0      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.200V/-40C         197.7 mVppd                145.9      203.2      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.200V/27C          192.8 mVppd                143.3      199.4      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.200V/125C         194.9 mVppd                143.7      201.7      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.320V/-40C         182.1 mVppd                133.9      186.2      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.320V/27C          183.5 mVppd                134.7      188.3      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_bcs/1.320V/125C         193.5 mVppd                142.4      200.6      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.080V/-40C         342.2 mVppd                250.9      357.8      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.080V/27C          245.7 mVppd                178.9      255.8      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.080V/125C         220.3 mVppd                163.1      231.1      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.200V/-40C         208.7 mVppd                151.7      215.5      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.200V/27C          201.6 mVppd                148.7      210.7      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.200V/125C         202.6 mVppd                149.3      212.7      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.320V/-40C         187.7 mVppd                137.1      194.7      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.320V/27C          189.4 mVppd                138.1      197.2      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+hbt_wcs/1.320V/125C         197.9 mVppd                145.1      206.7      extrapolated (dual-Dirac Q-scale amplitude fit, BER 1e-9..1e-4) over simulated (behavioural, fitted to sim/rx/records/20261227-021607-0f02c15-ctle/ctle_ac)
+
+worst sensitivity over 27 corners x 16 draws: 342.2 mVppd at BER 1e-12 (extrapolated, not measured); extrapolation failures: 0
+proposed R8 target 50 mVppd: NOT MET (reported, not relaxed; sampler offset/noise are UNFITTED)
+result: a proposed-spec threshold is NOT met (see above)

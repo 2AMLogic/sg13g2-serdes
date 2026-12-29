@@ -1,0 +1,312 @@
+{
+  "schema_version": 3,
+  "engine": "klayout",
+  "layout": {
+    "path": "layout/analog/rx/records/2026-12-15-t193038-99310ff/lvl_cml2cmos.gds",
+    "scope": "repo"
+  },
+  "reference": {
+    "path": "design/rx/netlists/lvl_cml2cmos.spice",
+    "scope": "repo"
+  },
+  "top": "lvl_cml2cmos",
+  "reference_top": "LVL_CML2CMOS",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "sg13g2",
+    "device_map": null
+  },
+  "parameter_tolerance": null,
+  "options": {
+    "combine_devices": false,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 5,
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "netgen_setup": null,
+    "parameter_tolerance": null,
+    "compare_parameters": null,
+    "power_connectivity": null,
+    "anchor_top_level_pins": true,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": false,
+    "ignore_mos_bulk": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null,
+    "normalize_stacks": false
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "match",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "well_pin_method": null,
+    "substrate_pin_method": null,
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "verified",
+    "reason": null,
+    "device_classes": [],
+    "device_count": 0,
+    "inspected_count": 9,
+    "findings": [],
+    "finding_count": 0
+  },
+  "top_level_pin_anchoring": {
+    "enabled": true,
+    "anchored_pin_count": 5
+  },
+  "device_parameter_coverage": [
+    {
+      "class": "nfet",
+      "device_kind": "mos",
+      "layout_devices": 5,
+      "reference_devices": 5,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "pfet",
+      "device_kind": "mos",
+      "layout_devices": 4,
+      "reference_devices": 4,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    }
+  ],
+  "mismatches_omitted": false,
+  "mismatch_count": 1,
+  "error_count": 0,
+  "category_counts": {
+    "topology.top_level_pins_anchored": 1
+  },
+  "category_error_counts": {},
+  "counts": {
+    "nets": {
+      "layout": 9,
+      "reference": 9,
+      "matched": 9
+    },
+    "devices": {
+      "layout": 9,
+      "reference": 9,
+      "matched": 9
+    },
+    "pins": {
+      "layout": 9,
+      "reference": 5,
+      "matched": 9
+    }
+  },
+  "pin_set_difference": {
+    "deck_synthesized_layout_pins": [],
+    "layout_only_pins": [
+      "tl",
+      "x",
+      "y",
+      "z"
+    ],
+    "layout_only_pins_count": 4,
+    "layout_only_pins_truncated": false,
+    "reference_only_pins": [],
+    "reference_only_pins_count": 0,
+    "reference_only_pins_truncated": false
+  },
+  "ignored_layers": [],
+  "warnings": [],
+  "sg13g2_passive_pairing": {
+    "status": "all_devices_paired",
+    "findings": []
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "cap_cmim",
+    "rfcmim",
+    "cap_cmomi",
+    "cap_cmomf",
+    "resistor",
+    "dantenna",
+    "dpantenna",
+    "inductor"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "netgen_binary": null,
+    "layout_sha256": "dd445fab940968cab06b0f3d3a1ce5fbfb17d0a42c22ea78ccdc202f5c85ec62",
+    "reference_sha256": "802fe8bcc7f3bb904d6b716b04c920826d3ad6d0f53f5d9a2e7f9d8612226175",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:dd445fab940968cab06b0f3d3a1ce5fbfb17d0a42c22ea78ccdc202f5c85ec62",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  },
+  "mismatches": [
+    {
+      "category": "topology.top_level_pins_anchored",
+      "severity": "warning",
+      "description": "5 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "side": "both",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "pins": [
+          "IN",
+          "IP",
+          "OP",
+          "VDD",
+          "VSS"
+        ],
+        "pin_count": 5,
+        "pins_truncated": false,
+        "layout_only_pins": [
+          "TL",
+          "X",
+          "Y",
+          "Z"
+        ],
+        "layout_only_pin_count": 4,
+        "layout_only_pins_truncated": false
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "in",
+      "layout_id": 6,
+      "reference": "IN",
+      "reference_id": 1,
+      "pin": true
+    },
+    {
+      "layout": "ip",
+      "layout_id": 5,
+      "reference": "IP",
+      "reference_id": 0,
+      "pin": true
+    },
+    {
+      "layout": "op",
+      "layout_id": 2,
+      "reference": "OP",
+      "reference_id": 4,
+      "pin": true
+    },
+    {
+      "layout": "tl",
+      "layout_id": 0,
+      "reference": "TL",
+      "reference_id": 6,
+      "pin": true
+    },
+    {
+      "layout": "vdd",
+      "layout_id": 7,
+      "reference": "VDD",
+      "reference_id": 2,
+      "pin": true
+    },
+    {
+      "layout": "vss",
+      "layout_id": 8,
+      "reference": "VSS",
+      "reference_id": 3,
+      "pin": true
+    },
+    {
+      "layout": "x",
+      "layout_id": 3,
+      "reference": "X",
+      "reference_id": 5,
+      "pin": true
+    },
+    {
+      "layout": "y",
+      "layout_id": 4,
+      "reference": "Y",
+      "reference_id": 7,
+      "pin": true
+    },
+    {
+      "layout": "z",
+      "layout_id": 1,
+      "reference": "Z",
+      "reference_id": 8,
+      "pin": true
+    }
+  ]
+}

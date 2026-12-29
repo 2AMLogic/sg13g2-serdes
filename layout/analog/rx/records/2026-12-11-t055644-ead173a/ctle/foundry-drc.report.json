@@ -1,0 +1,44 @@
+{
+ "schema_version": 1,
+ "schema": "sg13g2-serdes.foundry-drc.report/1",
+ "deck": {
+  "name": "ihp-sg13g2",
+  "engine": "foundry",
+  "source": "IHP-Open-PDK",
+  "release": "v0.3.0",
+  "runner": "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py",
+  "tables": [
+   "main",
+   "sg13g2_maximal"
+  ],
+  "content_hash": "sha256:e4c34a313727bba57565b2c2447544bcdeb37da8b3414b8be35af9253d274ff2"
+ },
+ "engine": {
+  "klayout": "KLayout 0.30.12"
+ },
+ "file": {
+  "path": "layout/analog/rx/records/2026-12-11-t055644-ead173a/ctle.gds",
+  "scope": "repo"
+ },
+ "top": "ctle",
+ "run": {
+  "run_mode": "flat",
+  "no_density": true,
+  "mp": 1
+ },
+ "status": "clean",
+ "violation_count": 0,
+ "rule_counts": {
+  "main": {},
+  "sg13g2_maximal": {}
+ },
+ "violations": [],
+ "provenance": {
+  "input": {
+   "path": "layout/analog/rx/records/2026-12-11-t055644-ead173a/ctle.gds",
+   "scope": "repo",
+   "role": "layout",
+   "content_hash": "sha256:11eed6bf74d6333740031ddf9ccbe9f3d37c8eb38dbd0e74ccd59387f221c5c0"
+  }
+ }
+}

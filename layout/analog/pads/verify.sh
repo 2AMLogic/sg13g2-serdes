@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run klt extract (+parasitics) and klt drc on a pad record, with and without the bondpad.
-#   source scripts/env.sh; layout/analog/pads/verify.sh layout/analog/pads/records/<date>-<sha>
+#   source scripts/env.sh; layout/analog/pads/verify.sh layout/analog/pads/records/<date>-t<HHMMSS>-<sha>
 # Writes extract-*.json / drc-*.json into the record (append-only: refuses to overwrite).
 set -euo pipefail
 rec="${1:?usage: verify.sh <record-dir>}"

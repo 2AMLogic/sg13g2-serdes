@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "output directory '<repo>/sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/.klt/sim' is owned by another run (pid 4164221 since 2026-12-27T16:30:00.800072+00:00); wait for it to finish and retry",
+    "code": "outdir_locked"
+  }
+}
