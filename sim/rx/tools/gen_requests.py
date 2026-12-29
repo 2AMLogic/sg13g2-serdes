@@ -375,7 +375,7 @@ P11_SHEET_LO, P11_SHEET_HI = 235.0, 285.0  # ohm/sq, RSRPPD min / max (p.11)
 P11_X = [0, 1]
 
 
-def pad_rppd_body(win=False, diff_probe=False):
+def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
     L = ["* RX termination rppd corner bench (issue #240, R9 gate G1): the two ideal",
          "* 50 ohm legs of design/rx/rx_term_pad are replaced by PDK rppd instances",
          "* w=%s, l=%s, m=%d parallel strips, two contacts per strip." % (RPPD_W, RPPD_L, RPPD_M),
@@ -387,6 +387,9 @@ def pad_rppd_body(win=False, diff_probe=False):
          "* Tolerance figures trace to spec/sources/rppd-tolerance-window.md (PDK",
          "* process spec Rev. 1.2 p.11 vs cornerRES.lib; discrepancy reported, not",
          "* reconciled). Sizing evidence from a simulation, never a measurement."]
+    if negative_control:
+        L += ["* Deterministic fault: one of the two parallel strips on the negative leg is open.",
+              "* The positive pad alone looks nominal; the differential impedance must exceed 110 ohm."]
     if win:
         L += ["* p.11 window member: the corners.params axis p11x (0 = low-sheet/wide edge,",
               "* 1 = high-sheet/narrow edge) selects the strip width, and from it BOTH the",
@@ -412,8 +415,9 @@ def pad_rppd_body(win=False, diff_probe=False):
         if not t or line.startswith("*"):
             continue
         if t[0] in ("Rtp", "Rtn") and len(t) >= 4 and t[3] == "50":
+            strips = 1 if negative_control and t[0] == "Rtn" else RPPD_M
             L.append("X%s %s %s 0 rppd w=%s l=%s m=%d b=0%s"
-                     % (t[0], t[1], t[2], RPPD_W, RPPD_L, RPPD_M, " rzspec=p11rzspec" if win else ""))
+                     % (t[0], t[1], t[2], RPPD_W, RPPD_L, strips, " rzspec=p11rzspec" if win else ""))
             nsub += 1
             continue
         L.append(" ".join("0" if x == "vss" else x for x in t))
@@ -505,6 +509,35 @@ def mc_axes(section, temps, extra=None):
 # the temperature at which the deterministic window edge is lowest. --debug
 # collapses each request to one unit: 27 C, one edge, one sample.
 MC_N, MC_SEED = 100, 20261207
+
+
+def rppd_requests(debug=False):
+    """RES corners and the two MC populations with a common deterministic fault control."""
+    hot = [27] if debug else [125]
+    edges = {"params": {"p11x": P11_X[:1] if debug else P11_X}}
+    cases = [
+        ("pad_ac_rppd", pad_rppd_body(), res_axes(debug), "iz", None),
+        ("pad_ac_rppd_p11win", pad_rppd_body(win=True), p11win_axes(debug), "iz", None),
+        ("pad_ac_rppd_mm", pad_rppd_body(win=True, diff_probe=True),
+         mc_axes("res_typ_mismatch", hot, edges), "idf", "mismatch"),
+        ("pad_ac_rppd_stat", pad_rppd_body(diff_probe=True),
+         mc_axes("res_typ_stat", hot), "idf", "process"),
+        ("pad_ac_rppd_control", pad_rppd_body(diff_probe=True, negative_control=True),
+         mc_axes("res_typ", hot), "idf", None),
+    ]
+    requests = {}
+    for name, body, corners, probe, vary in cases:
+        meas = pad_meas(grade_rppd=True, probe=probe)
+        if name == "pad_ac_rppd_control":
+            # Document that the original positive-only probe would miss this fault.
+            meas.append({"name": "positive_pad_current_a", "unit": "A",
+                         "spice": ".meas ac positive_pad_current_a find vm(iz) at=1e8"})
+        req = request(name + ".sp", {"kind": "ac", "args": "lin 300 1e8 3e10"}, meas,
+                      corners, {"osdi_preload": OSDI}, lib=RES_LIB)
+        if vary:
+            req["monte_carlo"] = {"n": 1 if debug else MC_N, "seed": MC_SEED, "vary": vary}
+        requests[name] = body, req
+    return requests
 
 
 # ---------------------------------------------------------- R9 return loss
@@ -1018,28 +1051,11 @@ def main(argv):
         "latch_regen": (latch_body(lat_lines), {"kind": "tran", "args": "2p 3n 0 0.1p"}, lat_meas),
         "lvl_cml2cmos": (lvl_body(), {"kind": "tran", "args": "2p 3n 0 0.5p"}, lvl_meas()),
     }
-    rppd_files = {
-        "pad_ac_rppd": (pad_rppd_body(), {"kind": "ac", "args": "lin 300 1e8 3e10"}, pad_meas(grade_rppd=True),
-                        res_axes(debug)),
-        "pad_ac_rppd_p11win": (pad_rppd_body(win=True), {"kind": "ac", "args": "lin 300 1e8 3e10"},
-                               pad_meas(grade_rppd=True), p11win_axes(debug)),
-    }
-    mc_files = {
-        # local mismatch (res_typ_mismatch: gauss() on rsh, w, l per instance)
-        # on both p.11 window edges
-        "pad_ac_rppd_mm": (pad_rppd_body(win=True, diff_probe=True),
-                           pad_meas(grade_rppd=True, probe="idf"),
-                           mc_axes("res_typ_mismatch", [27] if debug else [125],
-                                   {"params": {"p11x": P11_X[:1] if debug else P11_X}})),
-        # global sheet-resistance sigma (res_typ_stat), nominal deck
-        "pad_ac_rppd_stat": (pad_rppd_body(), pad_meas(grade_rppd=True),
-                             mc_axes("res_typ_stat", [27] if debug else [125])),
-    }
     # 16 CTLE copies at 7.1 ns is a much larger transient deck than
     # latch_regen; give it a longer per-unit timeout than the default 120 s.
     timeouts = {"ctle_tran": {"timeout_s": 1800}}
+    rel = os.path.relpath(NET, out)
     for name, (body, ana, meas) in files.items():
-        rel = os.path.relpath(NET, out)
         if name == "lvl_cml2cmos":
             req = request(name + ".sp", ana, meas, mos_units,
                           {"timeout_s": 75, "osdi_preload": OSDI}, lib=MOS_LIB)
@@ -1056,23 +1072,9 @@ def main(argv):
             write_request(out, name, req)       # nominal controls reuse the corresponding mismatch deck
         else:
             write_pair(out, name, body, req)
-    for name, (body, ana, meas, corners) in rppd_files.items():
-        write_bench(out, name, body, ana, meas, corners,
-                    extra_options={"osdi_preload": OSDI}, lib=RES_LIB)
-    for name, (body, meas, corners) in mc_files.items():
-        VARY = "mismatch" if name.endswith("_mm") else "process"
-        write_bench(out, name, body, {"kind": "ac", "args": "lin 300 1e8 3e10"}, meas, corners,
-                    extra_options={"osdi_preload": OSDI}, lib=RES_LIB,
-                    monte_carlo={"n": 1 if debug else MC_N, "seed": MC_SEED, "vary": VARY})
+    for name, (body, req) in rppd_requests(debug).items():
+        write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
     return 0
-
-
-def write_bench(out, name, body, ana, meas, corners, extra_options=None, lib=HBT_LIB, monte_carlo=None):
-    rel = os.path.relpath(NET, out)
-    req = request(name + ".sp", ana, meas, corners, extra_options, lib)
-    if monte_carlo:
-        req["monte_carlo"] = monte_carlo
-    write_pair(out, name, body.replace("../../design/rx/netlists", rel), req)
 
 
 if __name__ == "__main__":

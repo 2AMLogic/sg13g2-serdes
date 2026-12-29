@@ -27,6 +27,8 @@ rx = out.parent.parent
 repo = rx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
+sys.path.insert(0, str(rx / "tools"))
+from rppd_checks import control_detected, loaded_r3_digest  # noqa: E402
 pdk, tool = rc.load_pins(repo)
 codes = rc.exit_codes(out)
 
@@ -151,10 +153,7 @@ for name in (MAIN, WIN):
         for item in worker.get("model_inputs") or []:
             if item["name"] == "resistors_mod.lib":
                 L.append(f"- Worker resistors_mod.lib SHA-256 `{item['sha256']}`.")
-        modules = rem.get("runner_osdi_preload") or []
-    else:
-        modules = env.get("osdi_preload") or []
-    r3 = next((item.get("sha256") for item in modules if item.get("name") == "r3_cmc.osdi"), None)
+    r3 = loaded_r3_digest(env)
     L.append(f"- r3_cmc.osdi SHA-256 `{r3}`." if r3 else "- The report omits the loaded r3_cmc.osdi digest.")
 
 L += ["", "## Bench",
@@ -222,18 +221,14 @@ if win_r:
         dt = 125 - 27
         tc3 = -950e-6
         contact_hot = 2 * RZ_SIDE * (2.0 / P11_W[0]) * (1 + dt * tc3)
-        margin = hot_low_z - 90
-        result = f"At the hot, low-sheet edge the simulated 0.1 GHz result is {hot_low_z:.2f} Ω"
-        if margin > 0:
-            L += ["", f"{result}, {margin:.2f} Ω above the floor. The two legs contribute {contact_hot:.2f} Ω of",
-                  f"contact resistance at 125 °C (first order). Holding the channel and loading fixed, "
-                  f"a {100 * margin / contact_hot:.1f} % decrease in RCRPPD, or a",
-                  f"{100 * margin / (2 * RZ_SIDE * dt * abs(tc3)):.1f} % increase in the magnitude of "
-                  "the negative TC3NRPPD alone, consumes this margin. Both are target-only on p.11."]
-        else:
-            position = f"{-margin:.2f} Ω below the 90 Ω floor" if margin < 0 else "at the 90 Ω floor"
-            L += ["", f"{result}, {position}. The two legs contribute {contact_hot:.2f} Ω of",
-                  "contact resistance at 125 °C (first order). There is no positive margin for contact variation."]
+        contact_27 = 2 * RZ_SIDE * 2.0 / P11_W[0]
+        L += ["", f"The hot, low-sheet edge simulates at {hot_low_z:.2f} Ω at 0.1 GHz "
+              f"({hot_low_z - 90:+.2f} Ω relative to the 90 Ω floor). At 125 °C the two legs "
+              f"contribute {contact_hot:.2f} Ω of contact resistance at the target coefficients.",
+              f"To first order, +1% in RCRPPD moves the pair by +{contact_hot/100:.3f} Ω. "
+              f"+1% in |TC3NRPPD| moves it by {contact_27 * dt * tc3 / 100:.3f} Ω. "
+              "Page 11 gives only targets for both. The total uncertainty and governing "
+              "temperature across production therefore have no bound from this model."]
         L.append("The source note sizes 4 and 10 µm alternatives with nominal contact fractions of "
                  "17.5 % and 7 %. Those geometries still need simulation and contact characterization.")
     # Consistency guard: the override must have moved |Zdiff| by roughly the
@@ -271,6 +266,30 @@ L += ["", "## Statistical terms", "",
       "the global sheet resistance (3.3 % sigma on rsh_rppd). The two are run separately: the window",
       "edges override `rsh_rppd`, which would replace the global draw. Samples are seeded by klt",
       "(request `monte_carlo.seed`). Nothing here is measured."]
+control_name = "pad_ac_rppd_control"
+control, error = rc.report_or_error(out, control_name)
+control_r3 = None
+control_ok = False
+populations_verified = True
+L += ["", "### Deterministic negative control for both populations", "",
+      "With typical sections at 125 °C and 1.2 V, the negative leg loses one parallel strip. "
+      "The 0.1 GHz differential impedance must exceed 110 Ω while the positive-only reading "
+      "stays in the 90–110 Ω window. The control is excluded from sample counts."]
+if control:
+    env = control["environment"]
+    control_r3 = loaded_r3_digest(env)
+    control_ok = (control_name + " exit=3" in codes and control_detected(control)
+                  and env.get("netlist_sha256") == rc.sha(rx / f"{control_name}.sp")
+                  and bool(control_r3))
+    L += ["", f"[Control report]({control_name}.report.json). "
+          f"Seeded fault **{'detected' if control_ok else 'unverified'}**. "
+          f"Loaded r3_cmc.osdi SHA-256: `{control_r3 or 'unreported'}`."]
+    for corner in control.get("corners", []):
+        L.append(f"At 0.1 GHz the differential probe reads {f(z(corner, 'pad_idiff_0p1g_a'))} Ω "
+                 f"and the positive-only probe reads {f(z(corner, 'positive_pad_current_a'))} Ω.")
+else:
+    L += ["", "Control unverified: " + error[:300]]
+
 for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
                     (STAT, "Global sheet-resistance sigma on the nominal deck (125 C)")):
     r, err = rc.report_or_error(out, name)
@@ -279,9 +298,8 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
     if r is None:
         L.append("- NO REPORT: " + err[:300])
         continue
-    req = json.loads((rx / f"{name}.request.json").read_text())
-    mcr = req.get("monte_carlo") or {}
     env = r["environment"]
+    mcr = env.get("monte_carlo") or {}
     rem = env.get("remote") or {}
     job = f", job `{rem['job_id']}`" if rem.get("job_id") else ""
     L += [f"- `monte_carlo` n={mcr.get('n')} seed={mcr.get('seed')} vary={mcr.get('vary')}; "
@@ -289,7 +307,15 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
           f"- [Run report]({name}.report.json) · ngspice {env.get('engine_version')}{job}, "
           f"klt {(r.get('provenance') or {}).get('klt_version', 'unreported')}.",
           f"- Reproduce with `cd sim/rx && klt sim --backend batch --wait-for-capacity 900 --format json {name}.request.json`.",
-          "", "| group | n | mean (Ω) | sigma (Ω) | min (Ω) | max (Ω) | below 90 | above 110 |",
+          f"- Reported deck SHA-256 `{env.get('netlist_sha256')}`, "
+          f"loaded r3_cmc.osdi SHA-256 `{loaded_r3_digest(env) or 'unreported'}`."]
+    if (not control_ok or loaded_r3_digest(env) != control_r3
+            or env.get("netlist_sha256") != rc.sha(rx / f"{name}.sp")):
+        populations_verified = False
+        L.append("Population unverified: the control, deck identity and matching loaded model "
+                 "are required before reporting a distribution.")
+        continue
+    L += ["", "| group | n | mean (Ω) | sigma (Ω) | min (Ω) | max (Ω) | below 90 | above 110 |",
           "|---|---|---|---|---|---|---|---|"]
     groups = {}
     for c in r["corners"]:
@@ -306,8 +332,9 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
                  f"{sum(1 for x in v if x < 90.0)} | {sum(1 for x in v if x > 110.0)} |")
     if not groups:
         L.append("| (no sample returned a value) | | | | | | | |")
-L += ["", "A sample count of this size bounds the tail only coarsely; it shows whether the 90 Ω floor is",
-      "crossed inside the first few sigma, not a production yield."]
+L += ["", "Both populations sample only the typical process sections at 125 °C and nominal "
+      "supply. Neither is crossed with BCS/WCS. The local and global draws are separate "
+      "campaigns. Production yield and evidence-tier item 6 remain open."]
 
 L += ["", "## Not simulated",
       "",
@@ -324,3 +351,7 @@ L += ["", "## Not simulated",
       "- A measured (silicon) termination resistance: does not exist; nothing here is measured."]
 (out / "record.md").write_text("\n".join(L) + "\n")
 print(f"make_record_rppd.py: wrote {out / 'record.md'}")
+if not control_ok:
+    sys.exit("make_record_rppd.py: deterministic negative control unverified")
+if not populations_verified:
+    sys.exit("make_record_rppd.py: population provenance unverified")
