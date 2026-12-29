@@ -251,3 +251,42 @@ A PDK first-order mismatch scale (MATRPPD 15 nm, appendix A.ac, ≈0.53 Ω 1σ d
 independence) is derived in `spec/sources/rppd-tolerance-window.md`. Simulated, not measured; the
 original text above is unchanged.
 
+## Erratum 5 (2026-12-29, issue #240, PR #247)
+
+The 0.70 Ω term in Errata 3 and 4 is withdrawn. The p.11 target MATRPPD
+of 15 nm and the A.ac area law give `50 × 0.015 / √(2 × 2 × 0.5015) =
+0.53 Ω` at one sigma for the differential pair. This assumes independent,
+identically distributed strips and legs. It supplies neither a worst-case
+limit nor a measured mismatch population. The 97.88 Ω mean and 2.358 Ω
+sample σ describe hot nominal global sheet variation. Combining 0.53 Ω
+in quadrature under an additional independence assumption would put
+90 Ω about 3.26σ below that nominal mean. It gives no floor margin for
+the hot, low-sheet case.
+
+The as-built p.11 case simulated at **89.97 Ω, 0.03 Ω below the 90 Ω
+floor**. At that edge the first-order contact term is 31.18 Ω of 90.08 Ω.
+At 125 °C each +1% in RCRPPD adds 0.312 Ω to the pair, and each +1% in
+the magnitude of TC3NRPPD subtracts 0.032 Ω. A hypothetical ±10% in
+RCRPPD alone moves it by ±3.12 Ω. Both contact parameters have only
+targets. Production edge uncertainty and the governing temperature are
+unbounded by p.11. Length adds ≈1.2 Ω per 10 nm and the two width
+conventions differ by ≈0.2 Ω. The total margin remains indeterminate.
+[Source and derivation](../../../../spec/sources/rppd-tolerance-window.md)
+
+Both December 7 populations lacked a deterministic negative control and
+sampled typical process sections at hot nominal supply only. PR #247 now
+uses the differential probe for both. At `3f89b4b5` the global deck
+`sim/rx/pad_ac_rppd_stat.sp` changes from
+`f117df960978204ed4387bf6b717f0f60792d8832afe9ac425a5e6d8a4f2234b`
+to `f7c6ad7a4c6c7546059330c5690eec0a1c857852302b55c88ff51c352547a05c`.
+Its request changes from
+`371b7fbabed76fd55f4c623f9c483af6e76c903dad481ed9a9c466272384e60d`
+to `328ce24846be4db5ba9d8ff5915ef8bbbb64ebae1283274ee8b7f1c11ef2f683`.
+The merged `design/rx/netlists/ctle.spice` also changes the load
+(`38acd49237c792f3a1df857546548cca05d4ff487048d9a4c2515dd5fa4dcaa8`
+to `9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a`).
+The December 29 control verifies detection of a negative-leg fault. The
+one-case reports pin the corrected decks and loaded model. The full
+batch submissions returned no samples. The December 7 data describe the
+earlier circuit and provide no differential edge distribution.
+[Control and rerun evidence](../20261229-030918-3f89b4b5-rppd-mc-check/record.md)

@@ -112,38 +112,51 @@ marked **PDK**.
    sheet-resistance sigma and local sheet and length mismatch. With the
    contact term moved with the width limit, the hot low-sheet window edge
    simulates at 89.97 Ω under symmetric drive and the 100 MHz load, as built
-   with mixed width conventions on the two series terms; either consistent
-   convention gives 90.06–90.15 Ω, so the edge is indeterminate against the
-   90 Ω floor as far as the width-convention artifact goes (±≈0.2 Ω; the W-plug
-   contact term of appendix A.ae is not modelled). That ±≈0.2 Ω is **not** the
-   uncertainty of the edge: the unbounded length delta (≈1.2 Ω differential per 10 nm:
-   2.0 % of a 29.4 Ω/side body at l = 0.5015 µm, both sides) is about 6x larger and the
-   PDK matching bound (≈0.53 Ω, derived below) about 2.5x larger, so the band to quote is
-   **at least ±1 Ω**. The requests also carry RES/HBT/CAP/DIO sections and **no MOS section**,
-   while the measurand is the loaded pad impedance with a code-0 CTLE on the pad
-   (worth ≈0.1 Ω, three times the 0.03 Ω margin of the withdrawn grade; the ≈0.1 Ω is reported by the EE key, not re-derived in this repository): the MOS
-   corner axis is **not simulated**. `res_typ_stat` (100
-   samples, nominal deck) stays within 92.9–103.3 Ω. It is the only valid
-   statistic, and it describes the **hot nominal population**, not the window edge:
-   all 100 samples are `res_typ_stat/novdd/125C` on the nominal deck (global sheet
-   sigma only; mean 97.88 Ω, sample σ 2.358 Ω). The 90 Ω floor is 3.3σ below that
-   nominal mean. It is **not** margin at the hot low-sheet edge: the edge deck
-   (`p11x=0`, 89.97 Ω hot deterministic) has no valid differential mismatch
-   distribution. Local
-   mismatch is withdrawn and not yet replaced. The earlier local-mismatch
-   figures (`res_typ_mismatch`: 22 of 100 below 90 Ω, σ 1.02 Ω) graded the
-   positive pad current alone and are **withdrawn**, see the Erratum in
-   `sim/rx/records/20261207-070856-adfe6f6-rppd-corners/record.md`. The bench
-   now senses `(I(Vip) − I(Vin))/2` (commit `ca22835`); its rerun is pending
-   (batch capacity refusal on 2026-12-07), so there is no valid differential
-   mismatch statistic yet. The `res_typ_mismatch` card also draws its local
-   deviations with `gauss(1,1,…)` and the report lists `active=null`: check a
-   single-leg control against the model's expected mean and variance, and
-   record the loaded `r3_cmc.osdi` digest, before interpreting the rerun. No
-   report pins that digest, so the model that is the DUT is unpinned:
-   2AMLogic/klayout-tools#5562 (closed, complete) adds the recording, but the pin is
-   klt 0.9.0, which predates it. Re-run on a klt that records the digest before R9 is
-   ratified.
+   with mixed width conventions on the two series terms. This simulated value
+   misses the 90 Ω floor by 0.03 Ω. Consistent width conventions give
+   90.06–90.15 Ω to first order. The ≈0.2 Ω spread describes only that choice.
+
+   **Contact sensitivity at the hot, low-sheet edge.** The first-order pair has
+   two legs, two contacts per strip, two parallel strips per leg, and edge width
+   2.036 µm. At 27 °C its contact term is `(2 × 2 / 2) × 35 / 2.036 = 34.381 Ω`.
+   At 125 °C multiply by `1 + (125 − 27) × (−950 × 10⁻⁶)` to get 31.180 Ω
+   of the calculated 90.075 Ω pair. Holding geometry, channel and loading fixed:
+
+   | Perturbation from the p.11 target | First-order differential change at 125 °C |
+   |---|---|
+   | +1% in RCRPPD | +0.3118 Ω (1% of the hot contact term) |
+   | +1% in the magnitude of TC3NRPPD (more negative) | −0.0320 Ω (`34.381 × 98 × (−950 × 10⁻⁶) × 0.01`) |
+
+   A hypothetical ±10% contact-resistance change alone gives ±3.12 Ω.
+   Page 11 gives no minimum or maximum for either contact parameter. The
+   negative contact coefficient offsets the positive body coefficient and
+   makes hot govern in this deck. Across production the governing temperature
+   and total edge uncertainty are **contact-limited and unbounded by p.11**.
+   Length adds ≈1.2 Ω differential per 10 nm with no specified length limits.
+   MATRPPD gives a separate ≈0.53 Ω one-sigma matching scale under the
+   independence assumptions below. The W-plug term of A.ae and the MOS
+   process axis of the loaded pad are also outside this simulation.
+
+   **Statistical coverage.** The December 7 campaigns used seed 20261207 at
+   125 °C and 1.2 V, with typical HBT/CAP/DIO sections. The local campaign
+   used the two p.11 edges within `res_typ_mismatch`; the global campaign
+   used the nominal deck with `res_typ_stat`. Neither crossed BCS/WCS or
+   included a deterministic negative control. The global run's 100 samples
+   spanned 92.88–103.26 Ω (mean 97.88 Ω, sample σ 2.358 Ω). That population
+   describes hot nominal sheet variation. The positive-only probe invalidated
+   the local-mismatch distribution at the edge. The as-built 89.97 Ω miss
+   remains recorded, and the available evidence leaves production margin indeterminate.
+
+   Both rerun requests now grade `(I(Vip) − I(Vin))/2`. Their shared
+   deterministic control opens one parallel strip on the negative leg.
+   The differential reading must exceed 110 Ω while the positive-only
+   reading stays in the 90–110 Ω window. A one-case check of each corrected
+   deck at 125 °C pins the loaded `r3_cmc.osdi` with klt 0.10.0. The original
+   klt 0.9.0 reports omit that digest. The new 200- and 100-unit batch
+   submissions stopped before launch because the submission profile was
+   absent. A differential edge population and the single-leg mean/variance
+   check on the card's `gauss(1,1,…)` local deviations remain open. [Control,
+   model hashes and submission logs](../../sim/rx/records/20261229-030918-3f89b4b5-rppd-mc-check/record.md)
 
    **PDK matching bound (EE F6).** MATRPPD = 15 nm (p.11, Target column) is the only
    PDK-sourced matching figure and is independent of the card's `gauss(1,1,…)` draw.

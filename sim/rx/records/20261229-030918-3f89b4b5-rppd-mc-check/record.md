@@ -1,0 +1,70 @@
+# R9 differential-probe control and Monte Carlo rerun attempt
+
+**The deterministic negative control detected the seeded termination fault.**
+On the revised CTLE at `3f89b4b5`, opening one of two parallel strips on the
+negative leg gives **130.43 Ω** differential at 100 MHz. The positive-only
+probe reads **97.83 Ω** on the same device. The 90–110 Ω grade rejects the
+differential result as required. Both full Monte Carlo submissions stopped
+before launch. This record supplies no edge distribution, yield or production
+margin. [R9 source and contact-sensitivity derivation](../../../../spec/sources/rppd-tolerance-window.md)
+
+## Single-case simulations
+
+Local ngspice 47, klt 0.10.0, pinned IHP SG13G2 v0.3.0, 125 °C and 1.2 V.
+Each simulation uses the committed production deck. The two diagnostic
+requests set `monte_carlo.n = 1`, retain seed 20261207 and select only the
+low-sheet edge for local mismatch. Full-size requests are in `sim/rx/`.
+
+| Case | 100 MHz differential impedance | klt exit | Evidence |
+|---|---:|---:|---|
+| Typical sections, negative-leg strip open | 130.43 Ω | 3, high-side failure as specified | [Control report](one-case/pad_ac_rppd_control.report.json) |
+| `res_typ_mismatch`, p.11 low-sheet edge, draw 0 | 91.38 Ω | 0 | [Request](one-case/pad_ac_rppd_mm.request.json) · [Report](one-case/pad_ac_rppd_mm.report.json) |
+| `res_typ_stat`, nominal sheet, draw 0 | 98.85 Ω | 0 | [Request](one-case/pad_ac_rppd_stat.request.json) · [Report](one-case/pad_ac_rppd_stat.report.json) |
+
+The fault is applied only to `XRtn` (`m=1`). `XRtp` retains `m=2`.
+The shared Monte Carlo probe computes `(I(Vip) − I(Vin))/2` before taking
+the magnitude. Against the 1 V differential excitation the control reads
+0.00766709 A, below the lower current limit of 1/110 A. The positive-only
+current is 0.0102213 A. Both are in the same control report. The control
+and diagnostic runs each had zero simulator errors.
+
+Each report identifies the loaded `r3_cmc.osdi` as SHA-256
+`4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350`
+and the included `design/rx/netlists/ctle.spice` as
+`9fea193a9c02793f8bc135c8915b6f1ce672e6378a8690a847739d15165b977a`.
+The corrected mismatch deck is
+`882585a5febc6057c2e0e663ebfd82f84b9a8e85847788684132832b57dd00d9`.
+The December 7 mismatch report pins the earlier positive-only deck
+`cb100c81121870840e03e653bda7b3c0a7206c4a57189eaa06750ad4835083ff`.
+These loaded-model pins apply to the local executor. A fleet rerun needs
+its own reported digest. [December 7 record and Erratum 5](../20261207-070856-adfe6f6-rppd-corners/record.md)
+
+To reproduce the three single-case runs, use the repository toolchain at
+`3f89b4b5` and start in the repository root.
+
+```sh
+source scripts/env.sh
+cd sim/rx
+klt sim --backend local --format json pad_ac_rppd_control.request.json
+cd records/20261229-030918-3f89b4b5-rppd-mc-check/one-case
+klt sim --backend local --format json pad_ac_rppd_mm.request.json
+klt sim --backend local --format json pad_ac_rppd_stat.request.json
+```
+
+## Full campaigns
+
+Both requests keep seed 20261207 and typical HBT/CAP/DIO sections at hot
+nominal supply. The mismatch request specifies 100 draws on each p.11 edge.
+The global-sheet request specifies 100 draws on the nominal deck. They
+sample different effects and neither is combined with BCS/WCS. Historical
+December 7 runs had no deterministic negative control. The current mismatch
+card's single-leg mean/variance check also remains open.
+
+From `sim/rx` both submitted commands used
+`klt sim --backend batch --portable-paths --format json --wait-for-capacity 900`
+with the corresponding full-size `.request.json`. The worker lacked the
+`batch-runner-submit` profile. Both commands exited 1 during input staging
+and produced no fleet report. [Mismatch submission](pad_ac_rppd_mm.stderr.txt) · [Global-sheet submission](pad_ac_rppd_stat.stderr.txt) · [Exit codes](exit-codes.txt)
+
+All impedance figures here are simulated. The original hot, low-sheet
+deterministic case remains 89.97 Ω against the 90 Ω floor.

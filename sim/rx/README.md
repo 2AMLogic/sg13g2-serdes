@@ -1,8 +1,7 @@
 # sim/rx
 
 Sizing benches for the RX path in `design/rx/` (issue #22). **Sizing evidence,
-not spec results**: `spec/target-spec.md` is PROPOSED, the five HBT sizing benches use ideal resistors
-and extracted RX pad metal capacitance. The dedicated R9 resistor benches
+not spec results**: `spec/target-spec.md` is PROPOSED, the five HBT sizing benches use ideal resistors. Their pad bench uses the extracted RX metal capacitance. The dedicated R9 resistor benches
 use PDK `rppd` termination legs and schematic 50 fF pad shunts. In both sets the CTLE load is a placeholder,
 and the clock source is ideal.
 The MOS level converter has its own set and record (issue #241, below).
@@ -14,8 +13,10 @@ The MOS level converter has its own set and record (issue #241, below).
 | `ctle_tran.sp` | 16 copies of `ctle` (8 codes x 2 input levels): transient max Vc, Vce and reverse Vbe per HBT over a driven run (both polarities of a settled long run, each followed by 5 GHz alternation) |
 | `latch_regen.sp` | clock buffer + latch at 5 GHz with a code-7 CTLE common-mode reference: regeneration time to two fixed \|q\| levels (0.25 V decision, 0.10 V floor), collector/Vbe stress |
 | `pad_ac.sp` | termination + pad + CTLE: differential drive current, so \|Zdiff\| at 0.1 and 5 GHz |
-| `pad_ac_rppd.sp` | `pad_ac` with the two ideal 50 Ω termination legs replaced by PDK `rppd` instances (`r3_cmc` OSDI, w=2 µm as p.11 recommends), over the RES library corners ganged with the same-index HBT/CAP/DIO sections (issue #240, R9 gate G1) |
+| `pad_ac_rppd.sp` | Schematic 50 fF pad shunts with the two ideal 50 Ω termination legs replaced by PDK `rppd` instances (`r3_cmc` OSDI, w=2 µm as p.11 recommends), over the RES library corners ganged with the same-index HBT/CAP/DIO sections (issue #240, R9 gate G1) |
 | `pad_ac_rppd_p11win.sp` | same circuit with both 2 µm channel-envelope edges crossed with −40, 27 and 125 °C at nominal supply ([derivation](../../spec/sources/rppd-tolerance-window.md)) |
+| `pad_ac_rppd_mm.sp`, `pad_ac_rppd_stat.sp` | Differential-current Monte Carlo benches for local mismatch at both p.11 edges and global sheet variation on the nominal deck at 125 °C |
+| `pad_ac_rppd_control.sp` | One strip open on the negative leg at hot nominal. Both campaigns use its differential grade and expect a result above 110 Ω. |
 | `r9_sdd11.sp` | the same network from a 100 ohm differential port: SDD11 to 5 GHz (R9 target, the request's one limit) and 7.5 GHz, plus \|Zdiff\| at 1 MHz, 0.1 and 5 GHz; the four ideal resistors scaled together by a `corners.params` row |
 | `latch_offset.sp` | the latch with its five resistors as `rsil` devices under the HBT and RES `_mismatch` sections, the clock buffer and common mode of `latch_regen.sp` at nominal devices; per Monte Carlo draw two `klt sim` threshold searches find the differential input that flips the decision from prior state 0 and from prior state 1 (issue #457). `latch_offset_ka.sp` adds a +5 mV ideal source in series with the input (known-answer control) |
 | `lvl_cml2cmos.sp` | the `latch_regen` deck with one `lvl_cml2cmos` on `qp`/`qn`: output levels, delays, edges, pulse widths and the converter's own supply current (PSP103 via `osdi_preload`) |
@@ -24,11 +25,14 @@ The MOS level converter has its own set and record (issue #241, below).
 | `run_sizing.sh` | `offset` submits the latch offset population and its controls into `records/<id>-latch-offset/` (issue #457); submits the five HBT requests to the batch fleet and writes `records/<id>/`. The `vce` argument adds the `-vce` suffix for the R3 per-device Vce pass (#242). The `mos` argument submits `lvl_cml2cmos` and writes `records/<id>-mos/`; `r9` submits `r9_sdd11` and writes `records/<id>-r9-sdd11/` |
 | `tools/gen_requests.py` | generates the `.sp` bodies and requests; the node-stress `.meas` cards follow the exported netlists |
 | `tools/make_record.py` / `tools/make_record_mos.py` / `tools/make_record_r9.py` | render `record.md` from the reports: HBT set / MOS set / R9 return loss grid |
-| `run_rppd_corners.sh` | submits the four rppd requests (`pad_ac_rppd`, `_p11win`, and the Monte Carlo `_mm` (200 units) and `_stat` (100 units); batch fleet) and writes `records/<id>-rppd-corners/` (issue #240) |
+| `run_rppd_corners.sh` | submits the RES grid (27), p.11 edges (6), deterministic control (1) and the two Monte Carlo requests (200 local-mismatch units and 100 global-process units) on the batch fleet and writes `records/<id>-rppd-corners/` (issue #240) |
 | `tools/make_record_rppd.py` | renders `record.md` for the rppd-corner record family |
 
 Requests and bodies are generated: edit `tools/gen_requests.py`, rerun it,
-commit the output.
+commit the output. From the repository root, run `source scripts/env.sh`.
+Use `sim/rx/run_sizing.sh mos` for the converter or `sim/rx/run_rppd_corners.sh`
+for the resistor suite. To verify their size without submitting to the fleet,
+run `sim/rx/tools/check_debug_units.sh`.
 
 Every HBT now carries three stress cards per bench: `*_vc_max` (collector to
 ground, <= 1.32 V), `*_vce_max` (collector to emitter through a B source,
@@ -46,25 +50,27 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
-**Current R9 result: the [December 7 rerun](records/20261207-070856-adfe6f6-rppd-corners/record.md)
-is a simulated *indeterminate* at the 90 Ω floor, not a settled `fail`.** It is the only
-record built with the width limit applied to both series terms (body and contact), but
-the two terms use different width conventions (see its Erratum 2). The 27 library corners
-are in the 90–110 Ω window (`pad_ac_rppd` exit 0, 27/27); `pad_ac_rppd_p11win` is `exit=3`,
-5 of 6 channel-edge cases in. The governing hot, low-sheet edge simulates at 89.97 Ω at
-125 °C as built; under either self-consistent width convention it is 90.06–90.15 Ω, so the
-edge is **indeterminate against the 90 Ω floor at the pinned v0.3.0 width offset**: the
-≈0.2 Ω spread is only the width-convention artifact; the honest band is **at least ±1 Ω**
-once the unbounded length delta (≈1.2 Ω differential per 10 nm, 2.0 %/10 nm of a
-29.4 Ω/side body) and the PDK matching bound (≈0.53 Ω) are counted, and the
-MOS corner axis is unswept (simulated, not measured). The consistent-convention rerun
-that would settle the artifact (#345) has not been run. The global sheet-sigma run (`res_typ_stat`, 100 samples) spans
-92.88–103.26 Ω on the nominal deck (a hot nominal population, not margin at the low-sheet edge; PDK first-order
-mismatch scale ≈0.53 Ω 1σ differential in the source note). **No valid differential local-mismatch statistic exists
-yet:** the mismatch figures first reported on December 7 graded the positive pad alone and
-are withdrawn by that record's Erratum; the corrected differential probe is in
-`pad_ac_rppd_mm`, and its rerun is pending fleet capacity (`batch_no_capacity`).
-See the record for the separate DC and SDD11 evidence still needed for R9.
+**R9 at 100 MHz.** The [December 7 record](records/20261207-070856-adfe6f6-rppd-corners/record.md)
+has 27/27 RES library corners and 5/6 p.11 cases inside 90–110 Ω. The hot,
+low-sheet case simulated at **89.97 Ω**, 0.03 Ω below the floor. The two
+consistent width conventions give 90.06–90.15 Ω to first order (#345).
+Contacts contribute 31.18 Ω of the 90.08 Ω first-order pair at that edge.
+Each +1% in RCRPPD adds 0.312 Ω. Each +1% in the magnitude of TC3NRPPD
+subtracts 0.032 Ω at 125 °C. A ±10% RCRPPD change would move the pair by
+±3.12 Ω. Page 11 gives only targets for both terms, so the edge uncertainty
+and the governing production temperature are unbounded by these data.
+The length sensitivity is ≈1.2 Ω per 10 nm. The independent-strip MATRPPD
+estimate is 0.53 Ω at one sigma. MOS process variation remains unswept.
+[Source and derivation](../../spec/sources/rppd-tolerance-window.md)
+
+The December 7 statistical runs had no deterministic negative control.
+Both used typical process sections at 125 °C and 1.2 V, without BCS/WCS.
+The 100 global-sheet samples spanned 92.88–103.26 Ω at hot nominal. The
+old mismatch table used the positive pad alone and its differential statistics
+were withdrawn. On December 29 the new deterministic fault tripped the
+differential grade. One case of each corrected deck records the loaded model
+hash. Both full campaigns await a worker with the batch submission profile.
+[December 29 control and submission record](records/20261229-030918-3f89b4b5-rppd-mc-check/record.md)
 
 *History, superseded.* The [December 4 R9 rerun](records/20261204-041527-b8be5f4-rppd-corners/record.md)
 reported a `pass` with 90.53 Ω at 125 °C. It folded the width limit into the body term

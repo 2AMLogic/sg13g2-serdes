@@ -9,6 +9,7 @@ and the geometry out of the bench deck, so the record cannot disagree with
 the run that produced it.
 """
 import json
+import json
 import math
 import pathlib
 import re
@@ -28,7 +29,7 @@ repo = rx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
 sys.path.insert(0, str(rx / "tools"))
-from rppd_checks import control_detected, loaded_r3_digest  # noqa: E402
+from rppd_checks import complete_population, control_detected, loaded_r3_digest, matches_circuit  # noqa: E402
 pdk, tool = rc.load_pins(repo)
 codes = rc.exit_codes(out)
 
@@ -38,6 +39,14 @@ win_r, win_err = rc.report_or_error(out, WIN)
 reports = {MAIN: main_r, WIN: win_r}
 
 val = rc.val
+
+
+def current_circuit(env, name):
+    deck_path = f"sim/rx/{name}.sp"
+    ctle_path = "design/rx/netlists/ctle.spice"
+    deck_sha = rc.sha(repo / deck_path)
+    return (env.get("netlist_sha256") == deck_sha and
+            matches_circuit(env, {deck_path: deck_sha, ctle_path: rc.sha(repo / ctle_path)}))
 
 
 def z(c, n):
@@ -168,7 +177,7 @@ L += ["", "## Bench",
       f"resistance, the channel term is {100 * RSH_TYP * K / R_SIDE_TYP:.1f} % of the finished resistor, so a +-10 % rsh",
       "move shifts it by about that fraction of 10 %. rc's own process spread is unquantified",
       "(RCRPPD is Target-only on p.11), so this is not an as-built span claim. w = 2 um is the p.11 precision recommendation; the layout minimums (0.50 um",
-      "width and SalBlock length) are met. Everything else is the pad_ac bench as-is:",
+      "width and SalBlock length) are met. This resistor family retains the schematic pad network:",
       "PLACEHOLDER 50 fF pad capacitance, ideal 4 ohm metal series stand-ins, ideal",
       "CTLE-internal resistors, code-0 CTLE hanging on the pad. |Zdiff| = 1/|I_diff| for a",
       "1 V differential AC drive. R9's DC limit still needs pad-level DC results over the specified corners.", "",
@@ -279,7 +288,7 @@ if control:
     env = control["environment"]
     control_r3 = loaded_r3_digest(env)
     control_ok = (control_name + " exit=3" in codes and control_detected(control)
-                  and env.get("netlist_sha256") == rc.sha(rx / f"{control_name}.sp")
+                  and current_circuit(env, control_name)
                   and bool(control_r3))
     L += ["", f"[Control report]({control_name}.report.json). "
           f"Seeded fault **{'detected' if control_ok else 'unverified'}**. "
@@ -296,6 +305,7 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
     line = [x for x in codes if x.startswith(name + " exit=")]
     L += ["", f"### {title}", "", f"- {line[0] if line else 'no exit code recorded'}"]
     if r is None:
+        populations_verified = False
         L.append("- NO REPORT: " + err[:300])
         continue
     env = r["environment"]
@@ -309,11 +319,12 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
           f"- Reproduce with `cd sim/rx && klt sim --backend batch --wait-for-capacity 900 --format json {name}.request.json`.",
           f"- Reported deck SHA-256 `{env.get('netlist_sha256')}`, "
           f"loaded r3_cmc.osdi SHA-256 `{loaded_r3_digest(env) or 'unreported'}`."]
+    request = json.loads((rx / f"{name}.request.json").read_text())
     if (not control_ok or loaded_r3_digest(env) != control_r3
-            or env.get("netlist_sha256") != rc.sha(rx / f"{name}.sp")):
+            or not current_circuit(env, name) or not complete_population(r, request)):
         populations_verified = False
-        L.append("Population unverified: the control, deck identity and matching loaded model "
-                 "are required before reporting a distribution.")
+        L.append("Population unverified. Reporting a distribution requires all requested draws, the "
+                 "verified negative control, the current deck and CTLE, and the same loaded model.")
         continue
     L += ["", "| group | n | mean (Ω) | sigma (Ω) | min (Ω) | max (Ω) | below 90 | above 110 |",
           "|---|---|---|---|---|---|---|---|"]

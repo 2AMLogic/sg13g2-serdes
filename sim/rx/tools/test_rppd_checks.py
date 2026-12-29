@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_requests import rppd_requests
-from rppd_checks import control_detected, loaded_r3_digest
+from rppd_checks import complete_population, control_detected, loaded_r3_digest, matches_circuit
 
 
 class RppdChecks(unittest.TestCase):
@@ -42,6 +42,30 @@ class RppdChecks(unittest.TestCase):
         pos["value"] = 1/98
         report["errored"] = 1
         self.assertFalse(control_detected(report))
+
+    def test_one_case_or_duplicate_draw_cannot_stand_in_for_a_population(self):
+        request = {"monte_carlo": {"n": 2, "seed": 7, "vary": "mismatch"},
+                   "corners": {"params": {"p11x": [0, 1]}}}
+        corners = [{"params": {"p11x": edge}, "monte_carlo": {"sample_index": i}}
+                   for edge in (0, 1) for i in range(2)]
+        report = {"environment": {"monte_carlo": request["monte_carlo"].copy()},
+                  "errored": 0, "corners": corners}
+        self.assertTrue(complete_population(report, request))
+        report["corners"] = corners[:1]
+        self.assertFalse(complete_population(report, request))
+        report["corners"] = corners[:3] + corners[:1]
+        self.assertFalse(complete_population(report, request))
+        report["corners"] = corners
+        report["environment"]["monte_carlo"]["seed"] += 1
+        self.assertFalse(complete_population(report, request))
+
+    def test_changed_ctle_invalidates_an_otherwise_matching_deck(self):
+        circuit = {"sim/rx/pad_ac_rppd_mm.sp": "a" * 64, "design/rx/netlists/ctle.spice": "b" * 64}
+        env = {"netlist_closure": [{"scope": "repo", "path": path, "sha256": digest}
+                                   for path, digest in circuit.items()]}
+        self.assertTrue(matches_circuit(env, circuit))
+        circuit["design/rx/netlists/ctle.spice"] = "c" * 64
+        self.assertFalse(matches_circuit(env, circuit))
 
     def test_batch_requires_the_executors_model_hash(self):
         client_hash, runner_hash = "1" * 64, "2" * 64

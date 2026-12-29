@@ -408,7 +408,7 @@ def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
     # is dropped. A changed netlist fails generation instead of substituting
     # silently.
     nsub = 0
-    for line in open(os.path.join(NET, "rx_term_pad.spice")):
+    for line in (Path(NET) / "rx_term_pad.spice").read_text().splitlines():
         if line.startswith("**") or line.startswith(".subckt") or line.startswith(".ends"):
             continue
         t = line.split()

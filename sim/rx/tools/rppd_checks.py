@@ -11,11 +11,32 @@ def loaded_r3_digest(environment):
         path = module.get("entry" if batch else "name")
         if isinstance(path, dict):
             path = path.get("pdk_relative")
-        if path and PurePosixPath(path).name == "r3_cmc.osdi":
+        if isinstance(path, str) and PurePosixPath(path).name == "r3_cmc.osdi":
             digest = module.get("sha256")
-            if digest and re.fullmatch(r"[0-9a-f]{64}", digest):
+            if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):
                 return digest
     return None
+
+
+def matches_circuit(environment, expected_files):
+    """Check the deck and includes together; a CTLE change alters the pad loading."""
+    closure = {item.get("path"): item.get("sha256")
+               for item in environment.get("netlist_closure") or [] if item.get("scope") == "repo"}
+    return closure == expected_files
+
+
+def complete_population(report, request):
+    """Require the declared draws at each edge before calculating a sample spread."""
+    mc = request["monte_carlo"]
+    observed = report["environment"].get("monte_carlo") or {}
+    if report.get("errored") != 0 or any(observed.get(key) != value for key, value in mc.items()):
+        return False
+    edges = request["corners"].get("params", {}).get("p11x", [None])
+    expected = {(edge, i) for edge in edges for i in range(mc["n"])}
+    corners = report["corners"]
+    actual = {((c.get("params") or {}).get("p11x"), (c.get("monte_carlo") or {}).get("sample_index"))
+              for c in corners}
+    return len(corners) == len(expected) and actual == expected
 
 
 def control_detected(report):
