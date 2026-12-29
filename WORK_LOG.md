@@ -11,11 +11,12 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 ### 2026-12-28
 
 - **PR #496**: Collect the corrected R4 fleet grid and publish the 1.08 V assessment
+- **PR #288**: Add R4 swing sweep bench, records and verdict for the TX pad swing shortfall
+- **Issue #286** (closed): Characterize the TX pad swing shortfall against R4 at 1.08 V
 
 ### 2026-12-27
 
-- **PR #494**: refactor(tx): read the collector-bound run summary from request-keyed reports (#492)
-- **PR #495**: docs: Guide document maintenance update
+- **PR #494**: refactor(tx): read the collector-bound run summary from request-keyed reports
 - **PR #493**: refactor(verification): reuse the validated trace index for the evidence map (#490)
 - **PR #491**: fix(tx): adopt the 6 µm second-inverter NMOS in the mux cell (#336)
 - **PR #489**: feat(sim): record the 45-corner mux comparison of the 6 µm second-inverter NMOS (#336)
