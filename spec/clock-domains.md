@@ -408,6 +408,14 @@ closure as its G3 (#197) and the word-boundary converter record as its G2.
    screen at 0.400 Vpp at this corner. Adopting a sizing change requires
    full-PVT and layout verification.
 
+**2026-12-29 correction to item 7 (issue #336).** The "production cell" above is
+the earlier 8 µm one. Commit `5689840b` (PR #491) adopted the 6 µm second
+inverter, with TX layout record
+[`2026-12-27-t192607-5689840b`](../layout/analog/tx/records/2026-12-27-t192607-5689840b/record.md).
+The adopted cell passes the ±33 mV screen at 0.400 Vpp per input at all 45
+sampled [schematic corners](../sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md).
+Item 7 stays open: the delivered clock and extracted load are not verified.
+
 ## Conflicts, unassigned and proposed rows
 
 - **Conflicting**: TX S4 (CMOS squarers on the 5 GHz clock path assigned to HBT
