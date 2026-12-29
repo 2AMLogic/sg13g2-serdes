@@ -50,10 +50,15 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
-**R9 at 100 MHz.** The [December 7 record](records/20261207-070856-adfe6f6-rppd-corners/record.md)
-has 27/27 RES library corners and 5/6 p.11 cases inside 90–110 Ω. The hot,
-low-sheet case simulated at **89.97 Ω**, 0.03 Ω below the floor. The two
-consistent width conventions give 90.06–90.15 Ω to first order (#345).
+**R9 at 100 MHz.** With the revised CTLE (SHA-256 `9fea193a…`), the hot,
+low-sheet p.11 case gives **90.041 Ω** at 125 °C and 1.2 V. This single
+case clears the proposed floor by 0.041 Ω. The 27 library and six window
+cases await a fleet run on this circuit. [Hot-edge record](records/20261229-071206-29ca5bab-rppd-probes/record.md)
+
+The [December 7 record](records/20261207-070856-adfe6f6-rppd-corners/record.md)
+used CTLE `38acd492…`. It had 27/27 RES library corners and 5/6 p.11
+cases inside 90–110 Ω. Its hot, low-sheet simulation gave **89.975 Ω**.
+The two consistent width conventions gave 90.06–90.15 Ω to first order (#345).
 Contacts contribute 31.18 Ω of the 90.08 Ω first-order pair at that edge.
 Each +1% in RCRPPD adds 0.312 Ω. Each +1% in the magnitude of TC3NRPPD
 subtracts 0.032 Ω at 125 °C. A ±10% RCRPPD change would move the pair by

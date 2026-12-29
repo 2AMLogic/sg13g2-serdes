@@ -110,11 +110,16 @@ marked **PDK**.
    3.581 µm and contacts contribute 35 %, 17.5 % and 7 % respectively.
    The deterministic runs omit the statistical card's 3.3 % global
    sheet-resistance sigma and local sheet and length mismatch. With the
-   contact term moved with the width limit, the hot low-sheet window edge
-   simulates at 89.97 Ω under symmetric drive and the 100 MHz load, as built
-   with mixed width conventions on the two series terms. This simulated value
-   misses the 90 Ω floor by 0.03 Ω. Consistent width conventions give
-   90.06–90.15 Ω to first order. The ≈0.2 Ω spread describes only that choice.
+   contact term moved with the width limit, the December 7 hot, low-sheet
+   simulation at 100 MHz gave **89.975 Ω** on CTLE `38acd492` (SHA-256 prefix).
+   On the revised CTLE `9fea193a`, the same bench and corner give **90.041 Ω**,
+   0.041 Ω above the proposed 90 Ω floor. The December 7 counts of 27/27
+   library cases and 5/6 window cases apply to the earlier circuit. The
+   revised circuit has one verified window case pending the full grid.
+   Both decks use mixed width conventions. The December 7 estimate of
+   90.06–90.15 Ω under consistent conventions covers only that choice.
+   [Earlier grid](../../sim/rx/records/20261207-070856-adfe6f6-rppd-corners/record.md) ·
+   [Revised CTLE hot-edge record](../../sim/rx/records/20261229-071206-29ca5bab-rppd-probes/record.md)
 
    **Contact sensitivity at the hot, low-sheet edge.** The first-order pair has
    two legs, two contacts per strip, two parallel strips per leg, and edge width
@@ -144,8 +149,7 @@ marked **PDK**.
    included a deterministic negative control. The global run's 100 samples
    spanned 92.88–103.26 Ω (mean 97.88 Ω, sample σ 2.358 Ω). That population
    describes hot nominal sheet variation. The positive-only probe invalidated
-   the local-mismatch distribution at the edge. The as-built 89.97 Ω miss
-   remains recorded, and the available evidence leaves production margin indeterminate.
+   the local-mismatch distribution at the edge. Production margin remains indeterminate.
 
    Both rerun requests now grade `(I(Vip) − I(Vin))/2`. Their shared
    deterministic control opens one parallel strip on the negative leg.
@@ -157,6 +161,25 @@ marked **PDK**.
    absent. A differential edge population and the single-leg mean/variance
    check on the card's `gauss(1,1,…)` local deviations remain open. [Control,
    model hashes and submission logs](../../sim/rx/records/20261229-030918-3f89b4b5-rppd-mc-check/record.md)
+
+   **Single-leg check for the rerun.** The mismatch deck senses current in
+   `XRtp` with a series 0 V source. At 100 MHz its impedance is 0.5 V
+   divided by that current magnitude. For a leg of `m=2` strips use
+   `L=0.5015`, wrapper width `W=2.006` and effective width `We=2.012`
+   (µm). Let B be the hot body resistance per leg and C its two-contact
+   contribution. Linearizing the pinned card about zero deviation gives
+   three signed changes in Ω per unit normal draw:
+   `a=B·0.015/√(mLW)` for sheet, `b=B·0.01/(L√(mW))` for length,
+   and `c=−B·0.01/(We√(mL))` for width. Each independent
+   `gauss(1,1,1)` is centered at +1 with unit variance. The expected
+   first-order leg mean is C+B+a+b+c and variance is a²+b²+c².
+   At 125 °C the low/high edge expectations are 45.496/53.434 Ω and
+   0.2043/0.3190 Ω². For n draws the renderer compares each sample mean
+   and unbiased variance to those expectations within four approximate
+   sampling standard errors, σ/√n and σ²√(2/(n−1)), respectively.
+   The check screens for a missing or mis-scaled model draw before reporting
+   differential spread. Both fleet populations and their loaded model digest
+   remain outstanding. [Probe and one-draw readout](../../sim/rx/records/20261229-071206-29ca5bab-rppd-probes/record.md)
 
    **PDK matching bound (EE F6).** MATRPPD = 15 nm (p.11, Target column) is the only
    PDK-sourced matching figure and is independent of the card's `gauss(1,1,…)` draw.
@@ -232,8 +255,10 @@ contacts per strip are outside this calculation. The separate 2 µm
 channel envelope (−10.95 %/+11.28 %) defines the two 27 °C sheet overrides
 that the bench then sweeps over temperature using the pinned model. R9's
 proposed DC tolerance still needs pad-level DC results across its specified
-corners. Its return-loss target needs a 100 Ω-referenced SDD11 sweep with
-the extracted pad through 5 GHz.
+corners. A separate 100 Ω-referenced sweep on the revised CTLE with routed
+pad capacitances and scaled ideal resistors gives a worst SDD11 of −18.089 dB
+through 5 GHz over 81 cases. Extracted-pad return loss with the modeled
+`rppd` termination remains open. [R9 sweep comparison](../../sim/bench/records/20261227-081925-e86a202-link-ctle0f02c15-27corners/r9-comparison.md)
 
 For an analogous poly-resistor tolerance decision, the GF180 USB2 PHY
 requires trim or active regulation for its 1.5 kΩ ±5 % D+ pull-up. DR-0010
