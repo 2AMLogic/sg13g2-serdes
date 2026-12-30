@@ -156,6 +156,7 @@ Targets and fallbacks are quoted from the proposed parameter table. Both are pro
 | G4 | Do the per-stage records support fitted behavioural models? | partial | rx-latch-regen-up-typ, rx-latch-regen-up-wcs |
 | G5 | Does the pad network meet R18? | partial | tx-r18-padcap-typ |
 | G6 | Is a clock provider available for the clock table? | missing | none |
+| G7 | Does whole-lane DC supply power meet R16, or must the B1 partition be reconsidered? | missing | none |
 
 ## Remaining item 8 gaps
 
@@ -169,3 +170,4 @@ Targets and fallbacks are quoted from the proposed parameter table. Both are pro
 - **post-layout** (whole table): Every trace is a schematic bench. The only extracted parasitics in the traced set are the TX pad-metal capacitance, the extracted clamps and the RX pad shunts; nothing is re-simulated against an extracted cell netlist (T1 item 7).
 - **g2** (G2): G2 asks for delay spread against the 1.6 ns word-period budget at PVT-edge. The two converter traces are one corner each, with no extracted parasitics or deserializer load; the RX trace fails a first-look bound that is not a spec value (DR-008 item 3), and its record is numerically unverified.
 - **g4** (G4): G4 asks for a fit validated on held-out corners within the DR-002 tolerances. The latch traces are fit inputs only; no behavioural model has been validated against them.
+- **g7** (R16, G7): G7 asks for one 10 Gb/s lane's summed DC supply power over PRBS-31, and no whole-lane total exists. `tx-r16-idd-ffe0-typ` stays partial R16 component evidence: one TX HBT-chain supply current at one corner, without PRBS-31. It is not mapped to G7. RX, CDR, pads, the remaining CML stages, dividers, clock distribution and word-boundary converters are not summed, and several of those circuits do not exist yet (`spec/clock-domains.md`). The B1 reopen condition therefore cannot be evaluated.
