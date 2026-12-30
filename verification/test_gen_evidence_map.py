@@ -315,7 +315,7 @@ def test_an_unknown_row_gate_or_ungrouped_trace_is_rejected():
 def test_every_proposed_row_and_gate_is_listed_and_an_untraced_one_is_missing():
     res = build_with()
     assert list(res["rows"]) == [f"R{i}" for i in range(1, 23)]
-    assert list(res["gates"]) == [f"G{i}" for i in range(1, 7)]
+    assert list(res["gates"]) == [f"G{i}" for i in range(1, 8)]
     assert [(r, c) for r, c in res["row_coverage"].items() if c != "missing"] == [
         ("R3", "partial"), ("R4", "failed"), ("R7", "partial"), ("R9", "partial"),
         ("R10", "partial"), ("R16", "partial"), ("R18", "partial"), ("R19", "partial")]

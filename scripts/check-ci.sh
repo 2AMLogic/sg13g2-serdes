@@ -188,6 +188,8 @@ check_harness() {
   echo "harness: sim/rx/tools/test_make_record_r9.py"
   python3 -I sim/rx/tools/test_make_record_r9.py || {
     echo "::error file=sim/rx/tools/test_make_record_r9.py::R9 record rendering failed" >&2; return 1; }
+  echo "harness: sim/rx/tools/test_rppd_checks.py"
+  python3 -I sim/rx/tools/test_rppd_checks.py || return 1
   echo "harness: sim/rx/tools/test_make_record_offset.py"
   python3 -I sim/rx/tools/test_make_record_offset.py >/dev/null || {
     echo "::error file=sim/rx/tools/test_make_record_offset.py::latch offset record rendering failed" >&2; return 1; }

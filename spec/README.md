@@ -12,6 +12,7 @@ results pass (`CLAUDE.md`).
 | [`clock-domains.md`](clock-domains.md) | Per-stage clock-domain list for the TX and RX paths (clock, data rate per wire, CML/CMOS, DR-001/DR-008 status, instance) with the converter mapping and the timing record behind each implemented row; R2 evidence gate G3 in issue #241 |
 | [`channel/`](channel/README.md) | The channel model (`channel_model.py`) and its loss at Nyquist |
 | [`decisions/`](decisions/) | Decision records, append-only (all proposed) — every record present is listed under "Decision records" below |
+| [`sources/`](sources/) | Quoted-source notes for figures the spec depends on: [`rppd-tolerance-window.md`](sources/rppd-tolerance-window.md) — the PDK process spec p.11 `rppd` window behind R9's resistor corners (gate G1 of #238, issue #240) |
 | [`validation-plan.md`](validation-plan.md) | Basis of each budget, remaining limits, bounded validation gates with stop conditions |
 
 Spec changes go through a new decision record; a ratified record is

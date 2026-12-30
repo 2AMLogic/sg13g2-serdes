@@ -66,7 +66,33 @@ and a declared compute budget. Multi-corner and Monte Carlo runs go through
 | G4 | Do the per-stage records support fitted behavioural models? | Fit on a subset, validate held-out within DR-002 tolerances | Validation error out of tolerance → no BER claim from that model |
 | G5 | Does the pad network meet R18? | Extracted or EM pad + ESD model | Cap > fallback 150 fF → return to the operator with a 5 Gb/s proposal |
 | G6 | Is a clock provider available for the clock table? | A sibling spec stating phases, duty/quadrature and a comparable jitter | None after the requirement is filed → remain "no provider"; no design here |
+| G7 | Does whole-lane DC supply power meet R16, or must the B1 partition be reconsidered? | Reproducible block-simulation records summed to one 10 Gb/s lane over PRBS-31, under the G7 rules below | Qualifying nominal-rail total above 250 mW → operator reconsiders B1, B2 and B3 by a superseding decision record |
 
 G5 status (2026-11-12, DR-012): **evaluated on a lower-bound model.** Pad metal (extracted, 70.66 fF) plus the PDK ESD clamps gives 119.5 to 125.9 fF per leg at 5 GHz across 27 PVT corners (simulated, not measured). The 150 fF fallback trigger is not hit; the 100 fF target is not met. Bondwire/package, pad-to-pad coupling and the series resistor are not in the model, so no R18 pass is claimed. R19 is benched as a DC clamp IV on the extracted devices (DR-013, simulated, no ESD claim).
+
+**G7 status: open.** No whole-lane total exists. Rules for the R16 row of
+`target-spec.md`, whose thresholds stay proposed:
+
+- **Scope**: TX, RX, CDR, pads, every implemented CML stage, the dividers, the
+  on-lane clock distribution and all word-boundary data and clock converters
+  (RX edge-sample wires included). The external clock source is excluded. The
+  record states the divider topology and counts every shared divider, bias
+  circuit and predriver once.
+- **Summing**: add only results with matching process, rail, temperature,
+  stimulus and operating load for the chosen configuration. Record each
+  block's and each rail's contribution in mW, with the actual loads, so a
+  reviewer can reproduce the sum from the cited records.
+- **Qualifying total**: a sum at one such condition in which every block and
+  load in scope has usable evidence. A partial sum, the S4 cell-count
+  extrapolation in DR-008 and the standalone TX trace (`tx-r16-idd-ffe0-typ`)
+  are not qualifying totals and cannot trigger reconsideration.
+- **Verdict**: compare each qualifying nominal-rail total with R16. Above
+  150 mW misses the proposed target. Above 250 mW also misses the proposed
+  fallback and triggers the stop condition; exactly 250 mW is within fallback.
+- **Coverage**: report covered and missing corners against the PVT-full table
+  of `target-spec.md`, off-nominal rails included. The gate stays open while
+  any required block, load or corner lacks usable evidence.
+
+The power campaign needs its own approval and compute budget, as above.
 
 Per-gate resource caps are set when each gate is approved, not here.
