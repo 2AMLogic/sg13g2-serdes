@@ -1,0 +1,8 @@
+klt: batch job klt-sim-ed62a80d5bab submitting to s3://<bucket>/jobs/klt-sim-ed62a80d5bab
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: aws s3 cp (20 input(s)) failed (exit 255): The config profile (batch-runner-submit) could not be found"
+  }
+}

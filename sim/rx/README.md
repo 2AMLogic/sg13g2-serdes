@@ -58,7 +58,16 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
-**R9 at 100 MHz.** On the revised CTLE (SHA-256 `9fea193a…`), the December 29
+**R9 at 100 MHz.** The 0.505 µm strips put all 27 library corners and all
+six p.11 cases inside 90–110 Ω in the December 30 local simulation. Four
+of 100 hot, low-sheet mismatch draws fell below 90 Ω, down to 89.490 Ω.
+All 100 high-sheet mismatch draws and all 100 global-sheet draws passed.
+The seeded open-strip fault gave 131.04 Ω differential. All five batch
+submissions stopped before launch because the submit profile was unavailable.
+[On-grid local record](records/20261230-000629-d78bbba9-rppd-local/record.md) ·
+[Batch submission record](records/20261230-000833-d78bbba9-rppd-corners/record.md)
+
+At the previous length of 0.5015 µm on the revised CTLE (`9fea193a…`), the December 29
 local replay put all 27 library cases and all six p.11 cases inside 90–110 Ω.
 The hot, low-sheet edge gave **90.041 Ω** at 125 °C and 1.2 V. With mismatch,
 **9 of 100 low-sheet draws fell below 90 Ω**, down to 89.082 Ω. All 100
