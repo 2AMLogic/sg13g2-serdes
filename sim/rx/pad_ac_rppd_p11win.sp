@@ -15,12 +15,14 @@
 * 1 = high-sheet/narrow edge) selects the strip width, and from it BOTH the
 * body (rsh_rppd, width-delta folded as in the source note) and the contact
 * term (rzspec, RCRPPD in ohm*um of width) -- the deck-level params below.
+* Both terms scale by 2.006/p11w, relative to the p.11 width target, so the
+* target edge (260 ohm/sq, 2.006 um) reproduces the model nominal (issue #345).
 .include ../../design/rx/netlists/ctle.spice
 .param p11x = 0
 .param p11w = 2.036-0.06*p11x
 .param p11sheet = 235+50*p11x
 .param rsh_rppd = p11sheet*2.006/p11w
-.param p11rzspec = 35e-6*2/p11w
+.param p11rzspec = 35e-6*2.006/p11w
 XRtp padp vcm 0 rppd w=2u l=0.5015u m=2 b=0 rzspec=p11rzspec
 XRtn padn vcm 0 rppd w=2u l=0.5015u m=2 b=0 rzspec=p11rzspec
 Cpad_p padp 0 50f m=1

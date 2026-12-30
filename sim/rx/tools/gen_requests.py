@@ -374,6 +374,7 @@ RSH_RPPD_P11_HI = 289.327
 P11_W_LO, P11_W_HI = 2.036, 1.976          # um, drawn 2 um + DWRPPD +36 / -24 nm (p.11)
 P11_SHEET_LO, P11_SHEET_HI = 235.0, 285.0  # ohm/sq, RSRPPD min / max (p.11)
 P11_X = [0, 1]
+P11_W_NOM = 2.006                          # um, drawn 2 um + DWRPPD target 6 nm (p.11)
 
 
 def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
@@ -397,14 +398,16 @@ def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
         L += ["* p.11 window member: the corners.params axis p11x (0 = low-sheet/wide edge,",
               "* 1 = high-sheet/narrow edge) selects the strip width, and from it BOTH the",
               "* body (rsh_rppd, width-delta folded as in the source note) and the contact",
-              "* term (rzspec, RCRPPD in ohm*um of width) -- the deck-level params below."]
+              "* term (rzspec, RCRPPD in ohm*um of width) -- the deck-level params below.",
+              "* Both terms scale by %g/p11w, relative to the p.11 width target, so the" % P11_W_NOM,
+              "* target edge (260 ohm/sq, %g um) reproduces the model nominal (issue #345)." % P11_W_NOM]
     L.append(".include ../../design/rx/netlists/ctle.spice")
     if win:
         L += [".param p11x = 0",
               ".param p11w = %g-%g*p11x" % (P11_W_LO, P11_W_LO - P11_W_HI),
               ".param p11sheet = %g+%g*p11x" % (P11_SHEET_LO, P11_SHEET_HI - P11_SHEET_LO),
-              ".param rsh_rppd = p11sheet*2.006/p11w",
-              ".param p11rzspec = 35e-6*2/p11w"]
+              ".param rsh_rppd = p11sheet*%g/p11w" % P11_W_NOM,
+              ".param p11rzspec = 35e-6*%g/p11w" % P11_W_NOM]
     # rx_term_pad inlined: its ideal termination legs become rppd instances
     # (r3_cmc needs the body node bn, tied to ground), the cell's vss port maps
     # to ground exactly as the Xpad call in pad_ac does, and the subckt wrapper

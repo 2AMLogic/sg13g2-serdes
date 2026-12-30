@@ -11,7 +11,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_requests import rppd_requests
 from rppd_checks import (complete_population, control_detected, loaded_r3_digest, matches_circuit,
-                         matches_submission, request_digest, single_leg_check, single_leg_expectation)
+                         matches_submission, request_digest, single_leg_check, single_leg_expectation,
+                         window_edges)
 
 
 class RppdChecks(unittest.TestCase):
@@ -145,8 +146,8 @@ class RppdChecks(unittest.TestCase):
                       [m["spice"] for m in req["measurements"]])
 
     def test_single_leg_checks_both_moments_and_every_draw(self):
-        avg, var = single_leg_expectation(235 * 2.006 / 2.036, 2.036, 2, 0.5015, 2, 125)
-        self.assertAlmostEqual(avg, 45.496, places=3)
+        avg, var = single_leg_expectation(235 * 2.006 / 2.036, 17.5 * 2.006 / 2.036, 2, 0.5015, 2, 125)
+        self.assertAlmostEqual(avg, 45.543, places=3)
         self.assertAlmostEqual(var, 0.20427, places=5)
         # Two symmetric values repeated 50 times with the desired sample variance.
         delta = math.sqrt(var * 99 / 100)
@@ -160,6 +161,25 @@ class RppdChecks(unittest.TestCase):
         for invalid in (None, 0, -1, math.inf, math.nan):
             with self.subTest(invalid=invalid):
                 self.assertIsNone(single_leg_check([0.5 / avg] * 99 + [invalid], avg, var))
+
+    def test_window_decks_scale_both_terms_by_the_documented_equations(self):
+        cases = rppd_requests()
+        for name in ("pad_ac_rppd_p11win", "pad_ac_rppd_mm"):
+            deck = cases[name][0]
+            edges = window_edges(deck)
+            for x, sheet, width in ((0, 235, 2.036), (1, 285, 1.976)):
+                with self.subTest(name=name, edge=x):
+                    self.assertAlmostEqual(edges[x][0], width)
+                    self.assertAlmostEqual(edges[x][1], sheet * 2.006 / width)
+                    self.assertAlmostEqual(edges[x][2], 17.5 * 2.006 / width)
+            for leg in ("XRtp", "XRtn"):
+                self.assertRegex(deck, leg + r" [^\n]* rzspec=p11rzspec\n")
+            # The mixed convention of issue #345 is refused.
+            with self.assertRaises(ValueError):
+                window_edges(deck.replace("35e-6*2.006/", "35e-6*2/"))
+        for name in ("pad_ac_rppd", "pad_ac_rppd_stat", "pad_ac_rppd_control"):
+            self.assertNotIn("rzspec", "".join(
+                line for line in cases[name][0].splitlines() if not line.startswith("*")))
 
     def test_batch_requires_the_executors_model_hash(self):
         client_hash, runner_hash = "1" * 64, "2" * 64

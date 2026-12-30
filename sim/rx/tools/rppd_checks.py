@@ -83,13 +83,34 @@ def complete_population(report, request):
     return bool(expected) and len(corners) == len(expected) and actual == expected
 
 
-def single_leg_expectation(rsh, contact_width, width, length, strips, temperature):
+def window_edges(deck):
+    """Per p11x edge: (strip width um, body rsh ohm/sq, contact rz ohm at 27 C), from the deck.
+
+    Body and contact share one reference width, the p.11 target (issue #345).
+    """
+    w = re.search(r"\.param p11w = (\S+)-(\S+)\*p11x", deck)
+    s = re.search(r"\.param p11sheet = (\S+)\+(\S+)\*p11x", deck)
+    body = re.search(r"\.param rsh_rppd = p11sheet\*(\S+)/p11w\n", deck)
+    contact = re.search(r"\.param p11rzspec = 35e-6\*(\S+)/p11w\n", deck)
+    if not (w and s and body and contact) or body[1] != contact[1]:
+        raise ValueError("p.11 window deck lacks one consistent width reference")
+    reference = float(body[1])
+    edges = {}
+    for x in (0, 1):
+        width = float(w[1]) - x * float(w[2])
+        sheet = float(s[1]) + x * float(s[2])
+        # The deck's rzspec divided by the 2 um drawn strip width.
+        edges[x] = width, sheet * reference / width, 35 * reference / width / 2.0
+    return edges
+
+
+def single_leg_expectation(rsh, rz, width, length, strips, temperature):
     """First-order R and variance for one rppd instance of the pinned mismatch card (µm, Ω)."""
     drawn = width + 0.006   # wrapper's W input to r3_cmc; sw_mmgeo=0
     effective = drawn + 0.006   # model xw
     dt = temperature - 27
     body = rsh * length / (effective * strips) * (1 + dt * (170e-6 + dt * 0.4e-6))
-    contacts = 2 * 35 / (contact_width * strips) * (1 - dt * 950e-6)
+    contacts = 2 * rz / strips * (1 - dt * 950e-6)
     # Linearize exp(delta_rsh) * (L + delta_l) / (W + delta_w).
     # Each independent gauss(1,1,1) has mean 1 and variance 1.
     shifts = (body * 0.015 / math.sqrt(strips * length * drawn),

@@ -28,7 +28,8 @@ sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
 sys.path.insert(0, str(rx / "tools"))
 from rppd_checks import (complete_population, control_detected, loaded_r3_digest,
-                         matches_circuit, matches_submission, single_leg_check, single_leg_expectation)
+                         matches_circuit, matches_submission, single_leg_check, single_leg_expectation,
+                         window_edges)
 pdk, tool = rc.load_pins(repo)
 codes = rc.exit_codes(out)
 
@@ -88,16 +89,12 @@ def f(x, spec="{:.2f}", none="n/a"):
 
 
 # The window edges, read out of the deck that ran them: the axis value p11x
-# selects the strip width and the sheet limit; the deck derives the body
-# (rsh_rppd = sheet*2.006/width) and the contact (rzspec = 35e-6*2/width) from it.
-win_deck = (rx / f"{WIN}.sp").read_text()
-_w = re.search(r"\.param p11w = (\S+)-(\S+)\*p11x", win_deck)
-_s = re.search(r"\.param p11sheet = (\S+)\+(\S+)\*p11x", win_deck)
-if not (_w and _s):
-    raise SystemExit(f"make_record_rppd.py: no p11w/p11sheet params in {WIN}.sp")
-P11_W = {0: float(_w.group(1)), 1: float(_w.group(1)) - float(_w.group(2))}
-P11_SHEET = {0: float(_s.group(1)), 1: float(_s.group(1)) + float(_s.group(2))}
-P11_RSH = {x: P11_SHEET[x] * 2.006 / P11_W[x] for x in (0, 1)}
+# selects the strip width and the sheet limit; the deck scales the body
+# (rsh_rppd) and the contact (rzspec) by the same p.11 target width over it.
+win_edges = window_edges((rx / f"{WIN}.sp").read_text())
+P11_W = {x: e[0] for x, e in win_edges.items()}
+P11_RSH = {x: e[1] for x, e in win_edges.items()}
+P11_RZ = {x: e[2] for x, e in win_edges.items()}
 RSH_LO, RSH_HI = P11_RSH[0], P11_RSH[1]
 RSH_TYP = 260.0  # cornerRES.lib res_typ, quoted in the source note
 
@@ -257,9 +254,10 @@ L += ["", "### p.11 channel edges over temperature", "",
       f"{P11_W[1]:g} um at the high-sheet edge) and applies that width to BOTH series terms:",
       f"the body is `rsh_rppd` = {RSH_LO:.3f} / {RSH_HI:.3f} ohm/sq (width delta folded, as in the",
       "source note) and the contact term is the instance `rzspec` scaled so that",
-      "rz = 35 ohm·um / (edge width) (RCRPPD is per um of width). The shipped card fixes the",
-      "model's xw at 0.006 um across the library corners. Contact spread beyond that width",
-      "scaling and correlation of the sheet and width limits are unknown.", "",
+      "rz = 17.5 ohm x 2.006 um / (edge width) (RCRPPD is per um of width). Both terms are relative",
+      "to the p.11 width target, 2.006 um. The shipped card fixes the model's xw at 0.006 um",
+      "across the library corners. Contact spread beyond that width scaling and correlation",
+      "of the sheet and width limits are unknown.", "",
       "| corner | rsh_rppd (ohm/sq) | rz per contact (ohm) | \\|Zdiff\\| 0.1 GHz (ohm) | \\|Zdiff\\| 5 GHz (ohm) |",
       "|---|---|---|---|---|"]
 if win_r:
@@ -269,15 +267,15 @@ if win_r:
     for c in win_r["corners"]:
         rsh = sheet_resistance(c)
         z0, z5 = z(c, "pad_idiff_0p1g_a"), z(c, "pad_idiff_5g_a")
-        rzc = 35.0 / P11_W[edge(c)]
+        rzc = P11_RZ[edge(c)]
         L.append(f"| {c['corner_id']} | {rsh:.3f} | {rzc:.3f} | {f(z0, '{:.3f}')} | {f(z5, '{:.1f}')} |")
         if edge(c) == 0 and c["temperature_c"] == 125:
             hot_low_z = z0
     if hot_low_z is not None:
         dt = 125 - 27
         tc3 = -950e-6
-        contact_hot = 2 * RZ_SIDE * (2.0 / P11_W[0]) * (1 + dt * tc3)
-        contact_27 = 2 * RZ_SIDE * 2.0 / P11_W[0]
+        contact_27 = 2 * RZ_SIDE * P11_RZ[0] / RZ
+        contact_hot = contact_27 * (1 + dt * tc3)
         L += ["", f"The hot, low-sheet edge simulates at {hot_low_z:.3f} Ω at 0.1 GHz "
               f"({hot_low_z - 90:+.3f} Ω relative to the 90 Ω floor). At 125 °C the two legs "
               f"contribute {contact_hot:.2f} Ω of contact resistance at the target coefficients.",
@@ -306,7 +304,7 @@ if win_r:
             dt = temp - 27
             channel = K * (1 + dt * (170e-6 + dt * 0.4e-6))
             contact = RZ_SIDE * (1 - dt * 950e-6)
-            contact_edge = contact * 2.0 / P11_W[edge(c)]
+            contact_edge = contact * P11_RZ[edge(c)] / RZ
             want = (contact_edge + rsh * channel) / (contact + RSH_TYP * channel)
             verdict = "ok" if abs(got / want - 1.0) <= 0.02 else ("**WARNING: override may not have applied**" if abs(got - 1.0) <= 0.02 else "unexpected (see the ratio)")
             L.append(f"- rsh={rsh:g}: simulated 0.1 GHz |Zdiff| ratio to {reference} {got:.6f}, "
@@ -387,7 +385,7 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
               "|---|---|---|---|"]
         leg_ok = True
         for x, corners in sorted(groups.items()):
-            avg, var = single_leg_expectation(P11_RSH[x], P11_W[x], W_UM, float(L_U.rstrip("u")),
+            avg, var = single_leg_expectation(P11_RSH[x], P11_RZ[x], W_UM, float(L_U.rstrip("u")),
                                               MI, corners[0]["temperature_c"])
             check = single_leg_check([val(c, "positive_rppd_current_a") for c in corners], avg, var)
             passed = check is not None and check[2]
