@@ -365,12 +365,10 @@ RPPD_W, RPPD_L, RPPD_M = "2u", "0.5015u", 2
 #   235 * 2.006/2.036 = 231.537,  285 * 2.006/1.976 = 289.327.
 RSH_RPPD_P11_LO = 231.537
 RSH_RPPD_P11_HI = 289.327
-# The same width limit moves the contact term. RCRPPD is Ohm*um of width, so
-# the model's rz = rzspec/w follows the strip width: the instance rzspec is
-# overridden so each edge sees rz = 35 ohm*um/(2.036 um) (low sheet, widest) and
-# 35/1.976 (high sheet, narrowest). One axis value p11x in {0, 1} selects the
-# edge and the deck derives sheet AND contact from it, so the two terms cannot
-# be paired inconsistently:  rsh_eff = sheet*2.006/width, rz = 35e-6*2/width.
+# One p11x value selects the sheet and width for each edge. The window decks
+# keep the drawn strip at 2 um and scale both series terms by 2.006/width.
+# That gives rsh_rppd = sheet*2.006/width and rzspec = 35e-6*2.006/width,
+# or rz = 17.5 ohm*2.006/width per contact at 27 C.
 P11_W_LO, P11_W_HI = 2.036, 1.976          # um, drawn 2 um + DWRPPD +36 / -24 nm (p.11)
 P11_SHEET_LO, P11_SHEET_HI = 235.0, 285.0  # ohm/sq, RSRPPD min / max (p.11)
 P11_X = [0, 1]

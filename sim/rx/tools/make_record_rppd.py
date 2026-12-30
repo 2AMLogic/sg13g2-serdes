@@ -378,6 +378,7 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
         group = edge(c) if name == MM else "nominal"
         groups.setdefault(group, []).append(c)
     if name == MM:
+        mm_edges = window_edges((rx / f"{MM}.sp").read_text())
         L += ["", "Single-leg card check at 100 MHz. XRtp sees 0.5 V AC. The intervals use "
               "four sampling standard errors around the first-order mean and variance "
               "for independent gauss(1,1,1) draws (see the R9 source note).", "",
@@ -385,7 +386,8 @@ for name, title in ((MM, "Local mismatch on the p.11 window edges (125 C)"),
               "|---|---|---|---|"]
         leg_ok = True
         for x, corners in sorted(groups.items()):
-            avg, var = single_leg_expectation(P11_RSH[x], P11_RZ[x], W_UM, float(L_U.rstrip("u")),
+            _, rsh, rz = mm_edges[x]
+            avg, var = single_leg_expectation(rsh, rz, W_UM, float(L_U.rstrip("u")),
                                               MI, corners[0]["temperature_c"])
             check = single_leg_check([val(c, "positive_rppd_current_a") for c in corners], avg, var)
             passed = check is not None and check[2]

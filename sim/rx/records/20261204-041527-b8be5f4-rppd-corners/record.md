@@ -195,3 +195,15 @@ draws `Rsp/Rsn` (3.295 x 8 um, 4.000935 ohm) and `Rtp/Rtn` in `rsil`
 ([assembled-pad extraction](../../../../layout/analog/top/records/2026-12-27-t021727-0f02c15/rx-pad-resistors.csv)). This record's `rppd` results describe a candidate termination with
 ideal 4 ohm series elements, not the implemented pad. The 0.5015 um strip
 length is simulation-only: it is off the 0.005 um drawing grid.
+
+## Erratum (2026-12-30, issue #345, PR #506)
+
+The [window report](pad_ac_rppd_p11win.report.json) pins
+`sim/rx/pad_ac_rppd_p11win.sp` at SHA-256
+`9db9c5b007a3f5b6e31dc4f61ea2ccdd250eae61a440f5f0e0caad725c08d8b9`.
+At `75ad50ed` the deck's SHA-256 is
+`5fe09773f61fbbb5006b2abdb4554419c98327b9735838b13c508ea19bd6dd9a`.
+The impedances and ratios for the six window cases, including the 90.53 Ω
+hot-edge result, describe the earlier circuit, which folded the width limits
+into the body term alone. The new deck scales both terms relative to the p.11 target width.
+See the [six-case fleet record](../20261230-022237-75ad50ed-rppd-window/record.md).

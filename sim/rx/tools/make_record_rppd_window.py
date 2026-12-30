@@ -12,6 +12,9 @@ from pathlib import Path
 import sys
 
 out = Path(sys.argv[1]).resolve()
+record = out / "record.md"
+if record.exists():
+    sys.exit(f"make_record_rppd_window.py: refusing to overwrite {record}. Records are append-only.")
 rx = out.parent.parent
 repo = rx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
@@ -23,9 +26,6 @@ from rppd_checks import (complete_population, loaded_r3_digest, matches_circuit,
 NAME = "pad_ac_rppd_p11win"
 # The local replay of the same six cases on the same CTLE, with mixed scaling.
 BASE = "20261229-080832-1e332fba-rppd-local"
-record = out / "record.md"
-if record.exists():
-    sys.exit(f"make_record_rppd_window.py: refusing to overwrite {record}. Records are append-only.")
 
 
 def fail(why):
