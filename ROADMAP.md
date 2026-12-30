@@ -29,8 +29,8 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | Item | Analog | Digital | Evidence or reason |
 |---|---|---|---|
 | 1 Design sources | met | met | `manifests/evidence/item1.json` |
-| 2 Layout | met | met | `layout/analog/top/records/2026-12-27-t193109-5689840b/`, `layout/digital/records/2026-12-25-t233012-b990901/` |
-| 3 DRC clean | met | met | The [routed analog DRC report](layout/analog/top/records/2026-12-27-t193109-5689840b/drc.json) and the digital report are clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
+| 2 Layout | met | met | `layout/analog/top/records/2026-12-29-t234107-b3c69323/`, `layout/digital/records/2026-12-25-t233012-b990901/` |
+| 3 DRC clean | met | met | The [routed analog DRC report](layout/analog/top/records/2026-12-29-t234107-b3c69323/drc.json) and the digital report are clean. See the [partition reports and deck coverage](layout/README.md#drc-t1-item-3-26). |
 | 4 LVS clean | met | met | `manifests/evidence/item4.json` (digital), `manifests/evidence/item4.analog.json` (analog, #128) |
 | 5 Corner verification vs a ratified spec | unmet | unmet | no ratified spec (#2) |
 | 6 Monte Carlo | unmet | unmet | no ratified spec (#2) |
@@ -38,23 +38,23 @@ read from the verdict of record `manifests/sg13g2-serdes.signoff.json`
 | 8 Characterization report | unmet | unmet | Started: the [evidence map](verification/evidence-map.md) traces TX and RX records to the proposed rows, all partial or failed; no verdict until #2 is ratified |
 | 9 Testbenches shipped | met | met | `manifests/evidence/item9.json` pins `verification/testbench-inventory.json` |
 | 10 Repo hygiene | met | met | `manifests/evidence/item10.json` |
-| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-25-t234323-05e1e11/`; analog: `layout/analog/top/erc-records/2026-12-27-t193303-5689840/` (#29) |
+| 11 Power delivery | met | met | digital: `layout/digital/erc-records/2026-12-25-t234323-05e1e11/`; analog: `layout/analog/top/erc-records/2026-12-29-t234329-b3c6932/` (#29) |
 
 Qualifications the table does not show:
 
 - **Analog DRC is clean within the curated deck's scope.** The routed top of
-  `2026-12-27-t193109-5689840b` has 0 markers and no waiver under the 0.10.0
+  `2026-12-29-t234107-b3c69323` has 0 markers and no waiver under the 0.10.0
   deck (#456). The deck does not model the `LU.*`/`Pad.*` rules or check
   `NW.b1` and four pSD rules, and the foundry DRC deck was not run on the top
   ([layout/README.md](layout/README.md#drc-t1-item-3-26)).
 - **Analog LVS `met` rests on the foundry runset.** The strict comparison
-  pairs 259/259 devices, 177/177 nets and 37/37 pins
+  pairs 261/261 devices, 177/177 nets and 37/37 pins
   (`manifests/evidence/item4.analog.json`) and is graded `met` at klt 0.10.9
   (#128). The runset discloses 35 classes the design does not instantiate,
   and the report's `power_connectivity` is `unchecked`: that half of item 4
   was not asked on this engine.
 - **Analog item 11 is the structural half on one layout.** The ERC supply
-  record (`layout/analog/top/erc-records/2026-12-27-t193303-5689840/`) grades
+  record (`layout/analog/top/erc-records/2026-12-29-t234329-b3c6932/`) grades
   the GDS the analog LVS request names, with `vdd` and `vss` resolved through
   the child cells' supply labels as well as the top's ports. It declares no
   `nets[].roles`, so a severed unlabelled rail is not measured, and no
@@ -84,8 +84,9 @@ In progress on the tracker; each entry names its issue and PR so it can be
 checked instead of trusted.
 
 1. **TX mux under the R3 ceiling** — #249, PR #426 (#338 covers 0.300 Vpp).
-   The corrected mux clears R3 by 4.5 mV at the worst sampled point. Both
-   designs miss the ±30 mV switching thresholds at −40 °C and 27 °C
+   The 8 µm ideal-interconnect trial clears R3 by 4.5 mV at its worst
+   sampled point. The merged 6 µm cell needs a wiring-aware recheck. Both
+   8 µm designs miss the ±30 mV switching thresholds at −40 °C and 27 °C
    (`ss_wcs`, 1.08 V). The operator held ratification until a redesign meets
    those thresholds or DR-005 explicitly limits its claim to the catalog tier.
    [December 19 ruling on #426](https://github.com/2AMLogic/sg13g2-serdes/pull/426#issuecomment-7877901500)

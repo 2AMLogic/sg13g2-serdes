@@ -1147,9 +1147,10 @@ class Plan:
         """Put block `name`'s bbox lower-left corner at (x0, y0), um."""
         self.origins[name] = bbox_origin(self.reports[name], x0, y0, self.orient.get(name, "none"))
 
-    def ties(self, well=True):
-        """The cell's body-tie strap(s) (layout_common.default_tie_blocks)."""
-        tie_blocks, tie_order = default_tie_blocks(self.work, self.cell, well)
+    def ties(self, well=True, **extra):
+        """The cell's body-tie strap(s) (layout_common.default_tie_blocks);
+        `extra` names further straps (extra_substrate_ties, extra_well_ties)."""
+        tie_blocks, tie_order = default_tie_blocks(self.work, self.cell, well, **extra)
         self.blocks += tie_blocks
         self.order += tie_order
         for b in tie_blocks:

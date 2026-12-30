@@ -198,6 +198,9 @@ check_harness() {
     echo "::error file=sim/tx/test_make_record_muxpvt.py::mux 45-corner comparison record rendering failed" >&2; return 1; }
   echo "harness: sim/tx/test_make_record_vcbound.py"
   python3 -I sim/tx/test_make_record_vcbound.py || return 1
+  echo "harness: sim/tx/test_r3fix_tools.py"
+  python3 -I sim/tx/test_r3fix_tools.py || {
+    echo "::error file=sim/tx/test_r3fix_tools.py::r3fix record renderer / batch-set splitter self-test failed" >&2; return 1; }
   echo "harness: sim/tools/test-record-dir.sh"
   bash sim/tools/test-record-dir.sh || {
     echo "::error file=sim/tools/test-record-dir.sh::record-dir reservation self-test failed" >&2; return 1; }

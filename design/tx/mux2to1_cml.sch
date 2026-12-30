@@ -6,7 +6,8 @@ v {xschem version=3.4.6 file_version=1.2
 * one 5 GHz phase (AC-coupled, self-biased inverter pair squarer).
 * Series-gated HBT does not fit the 1.2 V rail (two Vbe + two Vce > 1.2 V),
 * hence the MOS tail switch. The clock squarer at 5 GHz is an unproven seam,
-* flagged in the sizing record.
+* flagged in the sizing record. The load return vlm is bypassed to vss
+* (Cvlm) so it holds its level through the clock crossover (R3, DR-005).
 *
 * First-cut sizing for the PROPOSED draft spec rows; not a spec result and
 * not a measurement. Traces to sim/pdk.json.
@@ -197,3 +198,8 @@ N 1140 930 1140 910 {}
 C {lab_pin.sym} 1140 910 0 0 {name=l73 lab=vlm}
 N 1140 990 1140 1010 {}
 C {lab_pin.sym} 1140 1010 0 0 {name=l74 lab=outn}
+C {sg13g2_pr/cap_cmim.sym} 1400 960 0 0 {name=Cvlm model=cap_cmim spiceprefix=X w=58u l=58u m=1}
+N 1400 930 1400 910 {}
+C {lab_pin.sym} 1400 910 0 0 {name=l75 lab=vlm}
+N 1400 990 1400 1010 {}
+C {lab_pin.sym} 1400 1010 0 0 {name=l76 lab=vss}

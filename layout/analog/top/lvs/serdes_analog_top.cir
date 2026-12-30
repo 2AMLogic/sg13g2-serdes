@@ -54,6 +54,7 @@ RRsb sb vss vss rsil w=8u l=68.57u m=1 b=0
 RRSm vdd vlm vss rsil w=8u l=9.145u m=1 b=0
 RRLp vlm outp vss rsil w=8u l=114.3u m=1 b=0
 RRLn vlm outn vss rsil w=8u l=114.3u m=1 b=0
+CCvlm vlm vss cap_cmim w=58u l=58u m=1
 .ends
 .subckt predriver vdd vss inp inn vbn outp outn
 QQ1 outn inp e vss npn13G2 we=0.07u le=0.90u m=4

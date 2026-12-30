@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 56/56 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 57/57 attestation checks passed (klt signoff --attest)",
   "source": "manifests/evidence/item10.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 56,
-    "passed_count": 56,
+    "check_count": 57,
+    "passed_count": 57,
     "checks": [
       {
         "check": "present",
@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "layout/analog/layout_common.py",
         "passed": true,
-        "content_hash": "sha256:3f0ab4e81bb11436b1cf7a51c28122dc5da7ade6d059d3e3aae93549b16d9271"
+        "content_hash": "sha256:347aa5e32655d3689938b0da44aee7df102df8e6c601f6d1b6527f19517528fe"
       },
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "hygiene",
         "path": "scripts/check-ci.sh",
         "passed": true,
-        "content_hash": "sha256:6cdcc320f5cfd2132a182d4fe8914cfed58c90cdb1cc6b212136fced67b1f8ab"
+        "content_hash": "sha256:493d06850a991787918318c8785846b2f47aaa7c2e2f8b2c2bf0e8af5163d234"
       },
       {
         "check": "present",
@@ -377,6 +377,13 @@
         "content_hash": "sha256:6df5ea0980e85f413784be90ca9cdea504f63e8da92a581dc93ada60d6fb2201"
       },
       {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/tx/test_r3fix_tools.py",
+        "passed": true,
+        "content_hash": "sha256:c72d36b723b5d20b2740a35f2c9e63129bf298e58c2a0d0f498b68e007c84768"
+      },
+      {
         "check": "command",
         "role": "audit",
         "name": "ci-json",
@@ -439,7 +446,7 @@
         "path": "manifests/evidence/item10.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:a066e376a9b05e1569a32e6b065ab034a3c2daddcc6349af6b197c79ff809236"
+      "content_hash": "sha256:eac3af1dcc14516e52c88eae933a8569c84705617da2a3476e24e907786efabf"
     }
   }
 }

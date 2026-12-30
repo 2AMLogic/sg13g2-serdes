@@ -8,8 +8,8 @@ a spec result and not a measurement.**
 | `make_tb.py` | generates the decks and requests below from `design/tx/netlists/`, except the frozen 8 µm deck in `vcbound/` and the frozen `tx_mosck_*` decks (issue #316; see the clock-swing note under MOS-set run status) |
 | `tx_sizing_ffe{0,1}_{typ,bcs,wcs}.sp` / `.request.json` | six `klt sim` requests, each 3 supplies (1.08/1.2/1.32 V) x 3 temperatures (-40/27/125 C) = 9 corners (54 over the six); FFE off or all three post-cursor slices on; HBT, capacitor and resistor corners move together |
 | `tx_mos_{mux2to1_cml,tx_lvl_cml2cmos,ffe_en}.sp` / `.request.json` | three MOS-cell `klt sim` requests (issue #80), each 5 process pairings x 3 supplies x 3 temperatures = 45 corners; PSP103 and the real `r3_cmc` resistors via `osdi_preload` |
-| `run_sizing.sh [mos\|vce\|ckswing\|vcbound]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), or five single-corner requests with `vcbound` (`vcbound/tx_mosvc_*`, issue #272, pinned to `--backend batch`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing` or `-mux-vc-bound` for the named modes. |
-| `make_record.py` / `make_record_mos.py` / `make_record_vce.py` / `make_record_ckswing.py` / `make_record_vcbound.py` / `make_record_muxpvt.py` | render `records/<id>/record.md` for the HBT, MOS, VCE, clock-swing and collector-peak bound sets, and `record.md` plus `comparison.csv` for the 45-corner 8 µm against 6 µm mux comparison (`<id>-mux-w6-pvt`), respectively |
+| `run_sizing.sh [mos\|vce\|ckswing\|vcbound\|r3fix]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), five single-corner requests with `vcbound` (`vcbound/tx_mosvc_*`, issue #272, pinned to `--backend batch`), or the paired R3 correction set with `r3fix` (issue #249: `BASELINE=<dir>` with the pre-correction `bias`, `predriver` and `mux2to1_cml` netlists; 42 one-unit requests as one `--batch-set`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing`, `-mux-vc-bound` or `-mux-r3-fix` for the named modes. `KLT_SIM_CLIENT` names the `klt sim` command when the fleet runner has moved past `klt_install`, which refuses a client of another version. |
+| `make_record.py` / `make_record_mos.py` / `make_record_vce.py` / `make_record_ckswing.py` / `make_record_vcbound.py` / `make_record_r3fix.py` | render `records/<id>/record.md` for the HBT, MOS, VCE, clock-swing, collector-peak bound and R3-correction sets, respectively; `split_batch_set.py <record> [<submit-dir>]` archives a `--batch-set` envelope's member reports (repeatable; `test_r3fix_tools.py` is the self-test of it and of `make_record_r3fix.py`); `compare_mux_bench.py OLD NEW` writes `NEW/compare-vs-<OLD>.md`, the per-corner old/new table of two `-mos` mux benches |
 | `test_make_record_muxpvt.py` | renderer tests for the 45-corner mux comparison: the cycle grading, the committed record, and the missing-report, foreign-grid and foreign-deck refusals (`python3 -I sim/tx/test_make_record_muxpvt.py`) |
 | `make_sweep_r4.py` / `run_r4sweep.sh <proc> [tag]` / `make_record_r4sweep.py` / `make_assessment_r4sweep.py` | R4 swing-shortfall sweep (issue #286). Tail-bias and back-termination candidates on the TX sizing bench with FFE off. The [verdict](records/20261126-r4sweep-verdict/verdict.md) links the historical and local sizing results; the dated [fleet assessment](records/20261228-r4sweep-fleet-assessment/assessment.md) covers all 189 fleet pairs. |
 | `records/<id>/` | append-only run records; never edited after the fact |
@@ -156,6 +156,38 @@ stay below R3 at their original drives. A 5 mV drive grid also finds a solver-se
 peak near the ceiling at `sf_typ`, −40 °C. The record gives both collector voltages,
 margins, process coverage and replay inputs for design correction under #249.
 [Low-drive R3 simulation record](records/20261204-092628-09ffe70-mux-r3-swing/record.md)
+
+### R3 correction: the mux load-return bypass (issue #249)
+
+The December 15 8 µm `mux2to1_cml` study added `Cvlm`, a 58 × 58 µm `cap_cmim` (about 5 pF) from the
+load return `vlm` to `vss` ([DR-005, note 2026-12-15](../../spec/decisions/DR-005-tx-collector-ceiling-at-plus-10pct-supply.md)).
+The bypass is intended to limit a transient rise in the load return at the clock
+crossover. `run_sizing.sh r3fix` runs the corrected and the pre-correction
+cell side by side at the low-drive record's seven interior samples, base, medium and fine,
+in one batch set on the fleet: the baseline reproduces that record to 0.00 mV and fails
+R3 at 18 of 21 units; every corrected unit passes with the highest reading 1315.50 mV
+(4.50 mV under the ceiling) and at most 0.04 mV of solver spread.
+[Correction record](records/20261215-172703-9138a97-mux-r3-fix/record.md)
+
+The 8 µm mux bench was rerun locally on both decks with a single clock cycle
+per edge search. Both pass 43 corners and miss the ±30 mV thresholds at
+`ss_wcs`/1.08 V at −40 °C and 27 °C (#336). Across 45 paired corners the
+differential peak-to-peak swing changes by at most 0.272 mV. Across the 43
+switching pairs, rise and fall times change by at most 0.0228 ps. The worst
+collector falls from 1.3185 V to 1.3100 V. Transient common mode and tail
+current waveforms were not recorded.
+[Paired run and replay](records/20261215-9c4267a-mux-edges/record.md) ·
+[Per-corner comparison](records/20261215-9c4267a-mux-edges/corrected/compare-vs-baseline.md)
+
+The December 15 corrected low-drive sweep starts at 0.170 Vpp per input. Coverage down
+to 0.100 Vpp and the remaining PVT points stay with #338. The two earlier fleet
+records used the `klt_signoff_install` 0.10.0 pin as `KLT_SIM_CLIENT`.
+
+The merged cell uses the 6 µm squarers of #336. See [DR-005](../../spec/decisions/DR-005-tx-collector-ceiling-at-plus-10pct-supply.md)
+for the wiring sensitivity case and the outstanding fleet recheck. The December 15
+records are historical controls. For a new paired run, use the 6 µm baseline
+from `5689840b` and the corrected tree. The single-case generator accepts
+`--loop` to put the explicit series R/L in the bypass branch.
 
 ## Pad ESD benches (issue #94)
 
