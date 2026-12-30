@@ -309,9 +309,6 @@ check_harness() {
 # Newest-record selection uses git ls-files (committed state, not worktree
 # residue) rather than klt-lib.sh's latest_record_dir, which reads the
 # worktree.
-# CHECK_FRESH_PNR_RECORD / CHECK_FRESH_LVS_RECORD / CHECK_FRESH_ERC_RECORD /
-# CHECK_FRESH_ANALOG_ERC_RECORD override the newest-record selection for
-# negative testing only; CI never sets them.
 #
 # fresh_sim_decks -- axis 5 of check_fresh (issue #204): the committed sim
 # decks and `klt sim` requests are generated artifacts -- sim/rx/{ctle_ac,
@@ -743,12 +740,7 @@ check_fresh() {
   fi
 
   # Axis 2: the newest place-and-route record was built from that netlist.
-  if [ -n "${CHECK_FRESH_PNR_RECORD:-}" ]; then
-    prec=$(CDPATH='' cd -- "$CHECK_FRESH_PNR_RECORD" && pwd) || return 1
-    prec=${prec#"$PWD"/}
-  else
-    prec=$(git ls-files 'layout/digital/records/*/report.json' | sed 's:/report\.json$::' | sort | tail -1)
-  fi
+  prec=$(git ls-files 'layout/digital/records/*/report.json' | sed 's:/report\.json$::' | sort | tail -1)
   prec_report="$prec/report.json"
   [ -n "$prec" ] && [ -f "$prec_report" ] \
     || { echo "::error file=$prec_report::no committed place-and-route record (run scripts/pnr-regen.sh)"; return 1; }
@@ -772,11 +764,7 @@ check_fresh() {
 
   # Axes 3-4: the newest LVS record against that P&R record and its own
   # committed extraction.
-  if [ -n "${CHECK_FRESH_LVS_RECORD:-}" ]; then
-    lrec=$CHECK_FRESH_LVS_RECORD
-  else
-    lrec=$(git ls-files 'layout/digital/lvs-records/*/lvs.report.json' | sed 's:/lvs\.report\.json$::' | sort | tail -1)
-  fi
+  lrec=$(git ls-files 'layout/digital/lvs-records/*/lvs.report.json' | sed 's:/lvs\.report\.json$::' | sort | tail -1)
   lvs_report="$lrec/lvs.report.json"
   [ -n "$lrec" ] && [ -f "$lvs_report" ] \
     || { echo "::error file=$lvs_report::no committed LVS record (run scripts/lvs-regen.sh)"; return 1; }
@@ -825,12 +813,7 @@ check_fresh() {
   fresh_sim_decks || rc=1
 
   # Axis 6: the ERC evidence cited by signoff is clean and current.
-  if [ -n "${CHECK_FRESH_ERC_RECORD:-}" ]; then
-    erec=$(CDPATH='' cd -- "$CHECK_FRESH_ERC_RECORD" && pwd) || return 1
-    erec=${erec#"$PWD"/}
-  else
-    erec=$(git ls-files 'layout/digital/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
-  fi
+  erec=$(git ls-files 'layout/digital/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
   erc_report="$erec/erc.report.json"
   [ -n "$erec" ] && [ -f "$erc_report" ] \
     || { echo "::error file=$erc_report::no committed ERC record (run scripts/erc-regen.sh)"; return 1; }
@@ -880,12 +863,7 @@ check_fresh() {
 
   # Axis 14: the analog ERC evidence cited by signoff is clean and current,
   # and grades the same GDS and top cell as the analog LVS request.
-  if [ -n "${CHECK_FRESH_ANALOG_ERC_RECORD:-}" ]; then
-    aerec=$(CDPATH='' cd -- "$CHECK_FRESH_ANALOG_ERC_RECORD" && pwd) || return 1
-    aerec=${aerec#"$PWD"/}
-  else
-    aerec=$(git ls-files 'layout/analog/top/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
-  fi
+  aerec=$(git ls-files 'layout/analog/top/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
   aerc_report="$aerec/erc.report.json"
   if [ -z "$aerec" ] || [ ! -f "$aerc_report" ]; then
     echo "::error file=layout/analog/top/erc-records::no committed analog ERC record (run scripts/erc-regen.sh analog)"
