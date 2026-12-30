@@ -354,11 +354,9 @@ def pad_meas(grade_rppd=False, probe="iz"):
 # applies its own xw = 6 nm, so the effective width is w + 0.012 um:
 #   R_strip = 2*rz + rsh*l/(w + 0.012 um);  R_side = R_strip/m  (m strips in parallel).
 # The contact term per side is therefore 2*rz/m (= 17.5 ohm at m=2 only; it is
-# not a fixed unscaled-by-m term). First-order nominal at rsh = 260:
-#   (35 + 260*0.5015/2.012)/2 = 49.90 ohm per side (not 50.000). The geometry is
-# unchanged (l = 0.5015 um, m = 2 strips, l >= the 0.50 um minimum); the recorded
-# AC values are the independent circuit result and stay as recorded.
-RPPD_W, RPPD_L, RPPD_M = "2u", "0.5015u", 2
+# not a fixed unscaled-by-m term). At rsh = 260, a 50 ohm leg would need
+# l = 0.503 um. The closest length on the 0.005 um grid is 0.505 um (#302).
+RPPD_W, RPPD_L, RPPD_M = "2u", "0.505u", 2
 # Channel-only envelope at w = 2 um, pairing opposite p.11 sheet and width limits.
 # The library corners leave the model's xw at 6 nm. The two sheet overrides
 # emulate the resulting channel ratios with the bench width held fixed.
@@ -381,11 +379,9 @@ def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
          "* 50 ohm legs of design/rx/rx_term_pad are replaced by PDK rppd instances",
          "* w=%s, l=%s, m=%d parallel strips, two contacts per strip." % (RPPD_W, RPPD_L, RPPD_M),
          "* Pinned model: R_side = (2*rz + rsh*l/(w + 0.012 um))/m, rz = 35 ohm*um/w.",
-         "* At rsh = 260, first-order nominal is 49.903 ohm per side, 99.806 differential.",
          "* As in pad_ac: PLACEHOLDER pad capacitance, ideal 4 ohm series elements,",
          "* ideal CTLE-internal resistors, code-0 CTLE hanging on the pad.",
          "* Candidate termination: the assembled pad draws all four resistors in rsil.",
-         "* l=%s is simulation-only (off the 0.005 um drawing grid)." % RPPD_L,
          "* NOT a return-loss result: R9 SDD11 is graded on extracted layout (#24/#28).",
          "* Tolerance figures trace to spec/sources/rppd-tolerance-window.md (PDK",
          "* process spec Rev. 1.2 p.11 vs cornerRES.lib; discrepancy reported, not",

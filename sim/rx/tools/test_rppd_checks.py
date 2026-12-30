@@ -58,7 +58,7 @@ class RppdChecks(unittest.TestCase):
         def without_comments(deck):
             return [line for line in deck.splitlines() if not line.startswith("*")]
 
-        self.assertIn("XRtn padn vcm 0 rppd w=2u l=0.5015u m=1 b=0", body)
+        self.assertIn("XRtn padn vcm 0 rppd w=2u l=0.505u m=1 b=0", body)
         self.assertEqual(without_comments(body.replace("m=1 b=0", "m=2 b=0")),
                          without_comments(stat_body))
         grade = req["measurements"][0]
@@ -145,9 +145,9 @@ class RppdChecks(unittest.TestCase):
                       [m["spice"] for m in req["measurements"]])
 
     def test_single_leg_checks_both_moments_and_every_draw(self):
-        avg, var = single_leg_expectation(235 * 2.006 / 2.036, 2.036, 2, 0.5015, 2, 125)
-        self.assertAlmostEqual(avg, 45.496, places=3)
-        self.assertAlmostEqual(var, 0.20427, places=5)
+        avg, var = single_leg_expectation(235 * 2.006 / 2.036, 2.036, 2, 0.505, 2, 125)
+        self.assertAlmostEqual(avg, 45.702, places=3)
+        self.assertAlmostEqual(var, 0.20509, places=5)
         # Two symmetric values repeated 50 times with the desired sample variance.
         delta = math.sqrt(var * 99 / 100)
         samples = [avg - delta, avg + delta] * 50
