@@ -246,3 +246,16 @@ This record's reports pin the earlier deck bytes. SHA-256 before and after:
 - `sim/rx/pad_ac_rppd_mm.sp`: `8fef9521157cc4a1c5dad68c4a7329be03a45f8320014f3b26ed3a843d4702d5` to `b6bebc83542426c1631668db1b21ac9977bde1c1dad625521110c06541e57c43`
 - `sim/rx/pad_ac_rppd_p11win.sp`: `cb100c81121870840e03e653bda7b3c0a7206c4a57189eaa06750ad4835083ff` to `419f740dea775e38ff19846cca2f1f9cd1cf2a14b7a7258945f5670bb4b4a550`
 - `sim/rx/pad_ac_rppd_stat.sp`: `f7c6ad7a4c6c7546059330c5690eec0a1c857852302b55c88ff51c352547a05c` to `67591c76d24a4cedeed7f9d99a4951427e6267bbe2544b089a7899275b61a6f6`
+
+## Erratum: one width convention for the p.11 window (2026-12-30, issue #345)
+
+`sim/rx/tools/gen_requests.py` now scales the contact term by the same p.11
+target width as the body (`p11rzspec = 35e-6*2.006/p11w`, was
+`35e-6*2/p11w`), in commit `75ad50ed` (issue #345). This changes a circuit
+value (DR-016 item 3), so this record's window and local-mismatch figures
+describe the earlier bytes.
+The six window cases were re-run at the new bytes in
+[20261230-022237-75ad50ed-rppd-window](../20261230-022237-75ad50ed-rppd-window/record.md). The local-mismatch populations were not re-run.
+
+- `sim/rx/pad_ac_rppd_mm.sp`: cited `b6bebc83542426c1631668db1b21ac9977bde1c1dad625521110c06541e57c43`, now `a709ad9f617ea427c6dc283f624ce4b64f1f1db9450c740fa9cf9c5b64047a7d` at `75ad50ed`.
+- `sim/rx/pad_ac_rppd_p11win.sp`: cited `419f740dea775e38ff19846cca2f1f9cd1cf2a14b7a7258945f5670bb4b4a550`, now `5fe09773f61fbbb5006b2abdb4554419c98327b9735838b13c508ea19bd6dd9a` at `75ad50ed`.

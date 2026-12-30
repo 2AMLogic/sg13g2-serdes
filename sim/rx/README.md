@@ -27,11 +27,15 @@ The MOS level converter has its own set and record (issue #241, below).
 | `tools/make_record.py` / `tools/make_record_mos.py` / `tools/make_record_r9.py` | render `record.md` from the reports: HBT set / MOS set / R9 return loss grid |
 | `run_rppd_corners.sh` | submits the RES grid (27), p.11 edges (6), deterministic control (1) and the two Monte Carlo requests (200 local-mismatch units and 100 global-process units) on the batch fleet and writes `records/<id>-rppd-corners/` (issue #240) |
 | `tools/make_record_rppd.py` | renders `record.md` for the rppd-corner record family |
+| `tools/make_record_rppd_window.py` | renders `record.md` for a six-case p.11 window record (issue #345) |
 
 Requests and bodies are generated: edit `tools/gen_requests.py`, rerun it,
 commit the output. From the repository root, run `source scripts/env.sh`.
 Use `sim/rx/run_sizing.sh mos` for the converter or `sim/rx/run_rppd_corners.sh`
-for the resistor suite. To verify their size without submitting to the fleet,
+for the resistor suite. `sim/rx/run_rppd_corners.sh window` submits only the six
+p.11 window cases; render that record with
+`python3 -I sim/rx/tools/make_record_rppd_window.py <record directory>` after the
+source note it hashes is final. To verify their size without submitting to the fleet,
 run `sim/rx/tools/check_debug_units.sh`.
 
 The resistor runner submits the requests from the new record directory. Each
@@ -58,12 +62,21 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
-**R9 at 100 MHz.** On the revised CTLE (SHA-256 `9fea193a…`), the December 29
+**R9 p.11 window, one width convention (December 30, issue #345).** Body and
+contact terms both scale by 2.006/W. On CTLE `9fea193a…`, the six-case fleet
+run put all six inside 90–110 Ω at 100 MHz. The hot, low-sheet edge gave
+**90.134 Ω** (+0.134 Ω from the floor). Only the window cases were run: the RES
+library grid, control and Monte Carlo populations keep the status below.
+`l = 0.5015 µm` is simulation-only, the contact spread is unknown, the
+implemented pad uses `rsil` and R9 remains proposed.
+[Window record](records/20261230-022237-75ad50ed-rppd-window/record.md)
+
+**December 29, mixed convention (historical window figures).** On the revised CTLE (SHA-256 `9fea193a…`), the December 29
 local replay put all 27 library cases and all six p.11 cases inside 90–110 Ω.
 The hot, low-sheet edge gave **90.041 Ω** at 125 °C and 1.2 V. With mismatch,
 **9 of 100 low-sheet draws fell below 90 Ω**, down to 89.082 Ω. All 100
 high-sheet draws and all 100 nominal global-sheet draws were inside the
-window. The negative control gave 130.428 Ω differential and both single-leg
+window. Its window and mismatch decks scaled the contacts by `35/W`. The negative control gave 130.428 Ω differential and both single-leg
 moment checks passed. The five fleet jobs and their loaded model digest
 remain outstanding. [Local replay and individual misses](records/20261229-080832-1e332fba-rppd-local/record.md)
 
@@ -71,10 +84,10 @@ The [December 7 record](records/20261207-070856-adfe6f6-rppd-corners/record.md)
 used CTLE `38acd492…`. It had 27/27 RES library corners and 5/6 p.11
 cases inside 90–110 Ω. Its hot, low-sheet simulation gave **89.975 Ω**.
 The two consistent width conventions gave 90.06–90.15 Ω to first order (#345).
-Contacts contribute 31.18 Ω of the 90.08 Ω first-order pair at that edge.
-Each +1% in RCRPPD adds 0.312 Ω. Each +1% in the magnitude of TC3NRPPD
+With the current convention, contacts contribute 31.27 Ω of the 90.17 Ω
+first-order pair at that edge. Each +1% in RCRPPD adds 0.313 Ω. Each +1% in the magnitude of TC3NRPPD
 subtracts 0.032 Ω at 125 °C. A ±10% RCRPPD change would move the pair by
-±3.12 Ω. Page 11 gives only targets for both terms, so the edge uncertainty
+±3.13 Ω. Page 11 gives only targets for both terms, so the edge uncertainty
 and the governing production temperature are unbounded by these data.
 The length sensitivity is ≈1.2 Ω per 10 nm. The independent-strip MATRPPD
 estimate is 0.53 Ω at one sigma. MOS process variation remains unswept.
