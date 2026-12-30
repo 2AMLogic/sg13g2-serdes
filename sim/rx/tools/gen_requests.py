@@ -68,15 +68,15 @@ def parse_subckt(cell):
     return ports, qs
 
 
-def stress_meas(inst, cell, portmap, prefix, kind, vce=True, vce_first=False):
+def stress_meas(inst, cell, portmap, prefix, kind, vce_first=False):
     """`.meas` cards for max collector V, max Vce and max reverse Vbe of every HBT.
 
     kind "dc": operating-point value via a two-point dummy sweep (`at=0`);
     kind "tran": maximum over the run. Plain `spice` cards, because the fleet
-    runner's `expr` support is not usable (see sim/rx/README.md). Unless
-    `vce=False`, a third card per HBT, max Vce (DR-003/BVCEO), through another
-    B source (issues #242, #256). `vce_first` only orders that card before
-    `_vbe_rev_max`, as the ctle_tran request has it.
+    runner's `expr` support is not usable (see sim/rx/README.md). Max Vce
+    (DR-003/BVCEO) goes through another B source (issues #242, #256).
+    `vce_first` only orders that card before `_vbe_rev_max`, as the ctle_tran
+    request has it.
     """
     ports, qs = parse_subckt(cell)
 
@@ -94,18 +94,15 @@ def stress_meas(inst, cell, portmap, prefix, kind, vce=True, vce_first=False):
         base = "%s_%s_%s" % (prefix, inst.lower(), q.lower())
         vbe = base + "_vbe_node"
         lines.append("B%s %s 0 V=v(%s)-v(%s)" % (vbe, vbe, node(e), node(b)))
+        vce_node = base + "_vce_node"
+        lines.append("B%s %s 0 V=v(%s)-v(%s)" % (vce_node, vce_node, node(c), node(e)))
         cards = [("_vc_max", "v(%s)" % node(c), VC_MAX)]
-        if vce:
-            vce_node = base + "_vce_node"
-            lines.append("B%s %s 0 V=v(%s)-v(%s)" % (vce_node, vce_node, node(c), node(e)))
-            vce_card = ("_vce_max", "v(%s)" % vce_node, VCE_MAX)
-            vbe_card = ("_vbe_rev_max", "v(%s)" % vbe, VBE_REV)
-            # Card order is kept per bench so every already-committed request
-            # (and the record generated from it) stays byte-identical:
-            # ctle_tran (issue #256) lists vce before vbe_rev, the others after.
-            cards += [vce_card, vbe_card] if vce_first else [vbe_card, vce_card]
-        else:
-            cards.append(("_vbe_rev_max", "v(%s)" % vbe, VBE_REV))
+        vce_card = ("_vce_max", "v(%s)" % vce_node, VCE_MAX)
+        vbe_card = ("_vbe_rev_max", "v(%s)" % vbe, VBE_REV)
+        # Card order is kept per bench so every already-committed request
+        # (and the record generated from it) stays byte-identical:
+        # ctle_tran (issue #256) lists vce before vbe_rev, the others after.
+        cards += [vce_card, vbe_card] if vce_first else [vbe_card, vce_card]
         for suffix, sig, lim in cards:
             name = base + suffix
             if kind == "dc":
