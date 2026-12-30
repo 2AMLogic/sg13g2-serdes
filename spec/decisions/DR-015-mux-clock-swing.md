@@ -4,6 +4,10 @@
 - **Date**: 2026-11-10
 - **Decided by**: builder (issue #98); ratification is an operator step
 
+> **2026-12-29 (issue #336):** the slow-corner switching failure reported below
+> belongs to the earlier 8 µm cell. The 6 µm cell on `main` passes the cited
+> schematic bench. See the [note at the end](#2026-12-29-note-issue-336-the-adopted-mux-switches-at-the-bound).
+
 ## Context
 
 The `mux2to1_cml` bench drives `ckp` and `ckn` in antiphase from 0.4 to
@@ -69,3 +73,39 @@ needed swing at the slow corner is above 0.4 V per side and was not swept
 - The three sibling issues cite this proposal by its draft filename,
   `DR-009-mux-clock-swing.md`. Its permanent reference is DR-015.
   [VCO #319](https://github.com/2AMLogic/sg13g2-vco/issues/319) · [PLL #312](https://github.com/2AMLogic/sg13g2-pll/issues/312) · [LC PLL #206](https://github.com/2AMLogic/sg13g2-lc-pll/issues/206)
+
+## 2026-12-29 note (issue #336): the adopted mux switches at the bound
+
+The sweep, the "not switched" statement and the "does not close" consequence
+above are kept as written. They describe `mux2to1_cml` with both
+second-inverter NMOS devices (`XMN2a`, `XMN2b`) at **8 µm**. `main` now carries
+the cell with both devices at **6 µm** (commit `5689840b`, PR #491). For that
+cell, under the bench conditions below, this note supersedes the earlier
+switching conclusion.
+
+**Result (schematic simulation, not a measurement).** At 0.400 Vpp per input
+the 6 µm cell reaches both +33 mV and -33 mV on `v(mp)-v(mn)` in all 20 settled
+cycles (6 to 10 ns) at each of the 45 sampled corners (5 process x 3 supply x
+3 temperature). Its worst margin is +4.1707 mV, at `ss_wcs`/1.08 V/-40 C. In
+the same comparison the 8 µm control passes 43 of 45.
+
+| Corner | 8 µm control | 6 µm cell on `main` |
+|---|---|---|
+| `ss_wcs`, 1.08 V, -40 C | 4.1062 mVpp, 0/20 cycles | 76.5707 mVpp, 20/20 cycles, margin +4.1707 mV |
+| `ss_wcs`, 1.08 V, 27 C | 31.2188 mVpp, 0/20 cycles | 198.3729 mVpp, 20/20 cycles, margin +61.4415 mV |
+
+**Bench conditions.** Ideal complementary 5 GHz clocks about 0.6 V with 20 ps
+edges, data A held 1 and B held 0, and the mux loaded by the production
+predriver with 20 fF on each predriver output. The +-33 mV screen is 3 mV
+beyond the bench's +-30 mV timing thresholds; it is not a ratified spec row.
+[45-corner comparison record](../../sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)
+
+**What this does not show.** The evidence is this schematic bench only. It does
+not cover extracted parasitics, mismatch Monte Carlo, other input waveforms,
+data patterns or loads, delivery of the clock at the loaded pins, or R4 at the
+TX pads. The clock-swing sweep below 0.400 Vpp has not been run on the 6 µm
+cell, so the sweep table above remains 8 µm evidence.
+
+**Requirement unchanged.** The bound stays at **0.400 Vpp per loaded 5 GHz clock
+input (0.800 Vpp differential)**, as a lower bound and not a saturating swing.
+Status stays `proposed`; no spec row is ratified or relaxed.
