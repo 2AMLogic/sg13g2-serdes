@@ -31,8 +31,6 @@ import sys
 
 import numpy as np
 
-import loop_inputs
-
 try:
     from scipy.special import erfc as _erfc
 except ImportError:  # pragma: no cover
@@ -77,15 +75,6 @@ def load_module(path, name):
 
 
 channel_model = load_module("spec/channel/channel_model.py", "channel_model")
-serdes_ref = load_module("rtl/tests/serdes_ref.py", "serdes_ref")
-
-
-# ---- inputs read from the repo, never re-typed -------------------------------------------
-# The parsers live in loop_inputs.py so scripts/cdr-loop-analysis.py can read the same
-# values without importing the eye model (issue #154). Re-exported here: the benches and
-# cdrmodel.py keep calling lc.rtl_loop_params() / lc.dr007_delays().
-rtl_loop_params = loop_inputs.rtl_loop_params
-dr007_delays = loop_inputs.dr007_delays
 
 
 CTLE_NETLIST = "design/rx/netlists/ctle.spice"
