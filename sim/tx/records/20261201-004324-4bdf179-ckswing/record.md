@@ -276,3 +276,17 @@ For replay, recover the decks and requests from
 [`9bc1cb0`](https://github.com/2AMLogic/sg13g2-serdes/tree/9bc1cb0464cd9bd7bf515c90a8a95fdf295e7036/sim/tx)
 and check them against the hashes above. This sweep used the 8 µm mux.
 The generated decks for new runs use the 6 µm mux adopted in `5689840b`.
+
+## Erratum (2026-12-30, PR #315) — clock-swing deck hashes
+
+Replay the December 1 sweep with the decks at `9bc1cb0`. They inline the
+8 µm mux with series-returned predriver and mux loads. PR #315 regenerated
+the same three paths with the 6 µm mux and the same load returns. Recover
+those replacement decks at `e173a537`. The cell adoption commit
+(`5689840b`) still carries 8 µm clock-swing decks at these paths.
+
+| Deck under `sim/tx/` | As-run SHA-256 (`9bc1cb0`) | Replacement SHA-256 (`e173a537`) |
+|---|---|---|
+| `tx_mosck_mux2to1_cml_sw100.sp` | `a3c12faf54cad932055b09ad2071f51a34177b49a5ae4820b96a74626d2bb652` | `d5ed7a99c6485d40620872a32b9bcf37389b4fedd240678dc0594eec88ba7ab5` |
+| `tx_mosck_mux2to1_cml_sw200.sp` | `e3e4d2e747530493d91d05c9c29c4c5ef24cbea626c3da39f2df7b24757a9960` | `0dc257bc27a2f927f122eb1a523ccad2ec06421918c0277c6a2967f424446864` |
+| `tx_mosck_mux2to1_cml_sw300.sp` | `bcbd14d89497afb661b0eb9bda4b4a322dc907eeac9bae489cda8dc007d817bc` | `514fb74f95200648b3db7eda642d81f17a2bcd76f53b830f3546dad531b9cc58` |

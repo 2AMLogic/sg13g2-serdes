@@ -393,3 +393,17 @@ The generated `tx_mosck_*` decks now use the adopted 6 µm mux for new runs.
 The November run retains the original inputs described in its errata above.
 The [December 1 re-run](../20261201-004324-4bdf179-ckswing/record.md) pins
 the 8 µm decks at `9bc1cb0`.
+
+## Erratum (2026-12-30, PR #315) — clock-swing deck hashes
+
+Replay the November 10 sweep with the decks at `45b710b`. They inline the
+8 µm mux and return the predriver and mux loads directly to VDD. PR #315
+regenerated the same three paths with series-returned loads and the 6 µm
+mux. Recover those replacement decks at `e173a537`. The cell adoption commit
+(`5689840b`) still carries 8 µm clock-swing decks at these paths.
+
+| Deck under `sim/tx/` | As-run SHA-256 (`45b710b`) | Replacement SHA-256 (`e173a537`) |
+|---|---|---|
+| `tx_mosck_mux2to1_cml_sw100.sp` | `a6f1e66dded70d6f8e2fe2e10d05df5226ef7d077ff8dc328d555ac71543af2f` | `d5ed7a99c6485d40620872a32b9bcf37389b4fedd240678dc0594eec88ba7ab5` |
+| `tx_mosck_mux2to1_cml_sw200.sp` | `70f3416e09be656d00b92b59cf9b4ab6c34f0d04f1f0d9236180e97aa88387c4` | `0dc257bc27a2f927f122eb1a523ccad2ec06421918c0277c6a2967f424446864` |
+| `tx_mosck_mux2to1_cml_sw300.sp` | `e0e7c4a82ab276652d4548ca149d12229c88c78f4241798af54954d5a69ca8ca` | `514fb74f95200648b3db7eda642d81f17a2bcd76f53b830f3546dad531b9cc58` |
