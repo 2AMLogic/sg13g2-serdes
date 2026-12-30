@@ -8,6 +8,19 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-30
+
+- **PR #506**: sim/rx: use one width convention for both p.11 window series terms
+- **PR #502**: Add the G7 whole-lane power gate for R16 and the B1 reopen condition
+- **Issue #345** (closed): sim/rx: pad_ac_rppd_p11win mixes relative and absolute width conventions across its two series terms
+- **Issue #501** (closed): Track the R16 whole-lane power gate and the B1 reopen condition
+- **Issue #301** (closed): spec/sources: two intermediate ratios in the rppd p.11 derivation are wrong in the 6th decimal
+
+### 2026-12-29
+
+- **PR #247**: spec,sim/rx: committed rppd window source and RX termination corner record (G1/R9)
+- **Issue #240** (closed): spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window
+
 ### 2026-12-28
 
 - **PR #496**: Collect the corrected R4 fleet grid and publish the 1.08 V assessment
