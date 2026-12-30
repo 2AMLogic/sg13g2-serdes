@@ -10,6 +10,7 @@ import io
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
@@ -36,10 +37,24 @@ def run_bench(*argv):
 
 
 def test_inputs_come_from_the_repo():
-    assert lc.rtl_loop_params() == {"KP": 8, "KI": 1, "FMAX": 1023, "FRAC": 6, "DECIM": 16, "PHASE_INIT": 0x2000}
-    assert lc.dr007_delays() == {"digital": 7, "analog_assumed": 1}
-    # linkcore re-exports the one implementation; there is no second parser (issue #154)
-    assert lc.rtl_loop_params is li.rtl_loop_params and lc.dr007_delays is li.dr007_delays
+    assert li.rtl_loop_params() == {"KP": 8, "KI": 1, "FMAX": 1023, "FRAC": 6, "DECIM": 16, "PHASE_INIT": 0x2000}
+    assert li.dr007_delays() == {"digital": 7, "analog_assumed": 1}
+
+
+def test_cdr_import_after_analysis():
+    # Start fresh so the analysis imports the reference first and the eye hasn't been loaded.
+    probe = """
+import runpy
+import sys
+
+analysis = runpy.run_path("scripts/cdr-loop-analysis.py")
+import cdrmodel
+
+assert type(cdrmodel.make_filter()) is analysis["serdes_ref"].CdrFilter
+assert cdrmodel.run(128).shape == (128,)
+assert {"linkcore", "channel_model", "scipy"}.isdisjoint(sys.modules)
+"""
+    subprocess.run([sys.executable, "-I", "-c", probe], cwd=REPO, check=True)
 
 
 def test_cdr_loop_analysis_reads_its_inputs_from_the_repo():
@@ -57,7 +72,7 @@ def test_cdr_loop_analysis_reads_its_inputs_from_the_repo():
     assert (ana.DIGITAL, ana.ANALOG_ASSUMED) == (d["digital"], d["analog_assumed"])
     assert (ana.UI, ana.HALF_UI, ana.PPM_LSB) == (li.UI, li.HALF_UI, li.PPM_LSB)   # shared scalars (issue #167)
     # simulate() steps the RTL-checked reference filter, not a second recurrence
-    assert ana.serdes_ref.CdrFilter is lc.serdes_ref.CdrFilter
+    assert ana.serdes_ref is cm.serdes_ref
 
 
 def test_stable_gain_max_models_the_integral_pipeline_latency():
@@ -198,7 +213,7 @@ def test_loop_override_is_model_only():
     n = 20000
     base = cm.run(n, vote_noise_ui=0.02, kp=16, ki=1, frac=0, decim=1)[n // 2:] / cm.UI   # the former RTL loop
     rtl = cm.run(n, vote_noise_ui=0.02)[n // 2:] / cm.UI                                   # KP=8 KI=1/64: the RTL
-    assert lc.rtl_loop_params()["KP"] == 8                       # the RTL value is untouched by an override
+    assert li.rtl_loop_params()["KP"] == 8                       # the RTL value is untouched by an override
     assert np.std(rtl) < 0.5 * np.std(base)                      # issue #102: dither falls with the lower gain
     rc, out = run_bench("r15", "--quick", "--corners", CORNER, "--kp", "8", "--ki", "0")
     assert "LOOP WHAT-IF: KP=8 KI=0" in out and "rtl/ is unchanged" in out and rc == 0
@@ -231,9 +246,9 @@ def test_loop_too_slow_for_ppm_is_reported():
 def test_default_loop_is_the_rtl_reference():
     """No flag: the bench steps rtl/tests/serdes_ref.CdrFilter with the RTL's own KP/KI/FMAX/FRAC/DECIM, the
     bit-exact model the cocotb bench checks. Only the gear-shift what-if builds ArchFilter."""
-    p = lc.rtl_loop_params()
+    p = li.rtl_loop_params()
     flt = cm.make_filter()
-    assert type(flt) is lc.serdes_ref.CdrFilter and (flt.kp, flt.ki, flt.fmax, flt.frac, flt.decim) == (
+    assert type(flt) is cm.serdes_ref.CdrFilter and (flt.kp, flt.ki, flt.fmax, flt.frac, flt.decim) == (
         p["KP"], p["KI"], p["FMAX"], p["FRAC"], p["DECIM"])
     assert (p["KP"], p["KI"], p["FRAC"], p["DECIM"]) == (8, 1, 6, 16)                  # DR-011, operator ruling on #134
     assert type(cm.make_filter(gear=(24, 2, 2000))) is cm.ArchFilter
@@ -254,7 +269,7 @@ def test_arch_options_run_and_are_model_only():
     assert cm.slips(cm.run(40000, ppm=300, vote="sign", kp=8, ki=0), 20000) > 0          # negative control: sign vote slews too slowly
     assert lc.lock_word(cm.run(20000, init_offset_ui=0.4, gear=(24, 2, 2000)) / cm.UI) <= lc.lock_word(
         cm.run(20000, init_offset_ui=0.4) / cm.UI)                       # the gear what-if still runs, and never locks later
-    assert lc.rtl_loop_params()["KP"] == 8                               # no flag touches the RTL value
+    assert li.rtl_loop_params()["KP"] == 8                               # no flag touches the RTL value
     rc, out = run_bench("r11", "--quick", "--kp", "8", "--ki", "1", "--frac", "6", "--decim", "16")
     assert "LOOP WHAT-IF: KP=8 KI=1 frac 6 decim 16" in out and "rtl/ is unchanged" in out and rc == 0, out
     assert "ARCH WHAT-IF" not in out

@@ -290,7 +290,7 @@
         "role": "hygiene",
         "path": "sim/bench/test_link_bench.py",
         "passed": true,
-        "content_hash": "sha256:5c12cf46d63ac9771aeb72e4c51d0d156291b4775e82d98bb356dce8142255e2"
+        "content_hash": "sha256:32084f1044ba3773c002763c6e5039ad9de45d9f737acfe08085e3472e90133f"
       },
       {
         "check": "present",
