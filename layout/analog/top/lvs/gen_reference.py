@@ -6,7 +6,7 @@ from pathlib import Path
 
 ANALOG = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ANALOG))
-from layout_common import call_nodes, gen_params
+from layout_common import call_nodes, gen_params, spice_statements
 from rx_resistors import physical_resistor
 
 # PDK primitive X calls in the simulation netlists use the same terminal order
@@ -22,20 +22,6 @@ ELEMENT = {
     "diodevdd_2kv": "D",
     "diodevss_2kv": "D",
 }
-
-
-def spice_cards(path):
-    """Join SPICE continuation lines and discard schematic-editor comments."""
-    cards = []
-    for lineno, line in enumerate(path.read_text().splitlines(), start=1):
-        line = line.strip()
-        if line.startswith("+"):
-            if not cards:
-                raise ValueError(f"{path}:{lineno}: continuation without a SPICE card")
-            cards[-1] += " " + line[1:].strip()
-        elif line and not line.startswith("*"):
-            cards.append(line)
-    return cards
 
 
 def runset_card(circuit, fields):
@@ -88,8 +74,7 @@ def reference():
         top = f"{side}_top"
         path = ANALOG.parents[1] / "design" / side / "netlists" / f"{top}.spice"
         circuit = None
-        for card in spice_cards(path):
-            fields = card.split()
+        for fields in spice_statements(path):
             if fields[0].lower() == ".subckt":
                 circuit = fields[1]
                 if circuit == top:

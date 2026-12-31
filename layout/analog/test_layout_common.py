@@ -1201,6 +1201,7 @@ def test_hbt_row_emitter_nets_orders_the_legs_and_places_the_corridors():
     assert etn["legs"] == [{"a": ["qt", "E_W"], "b": ["re", "R0_A"],
                             "waypoints_um": [[15.1, 2.0], [15.1, -5.0]]}]
 
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
