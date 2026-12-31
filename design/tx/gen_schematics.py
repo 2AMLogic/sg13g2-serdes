@@ -125,8 +125,8 @@ for ph, (ckin, sq) in {"a": ("ckp", "sqa"), "b": ("ckn", "sqb")}.items():
     _mux += [
         cmim("Cc" + ph, ckin, "nc" + ph),
         res("Rf" + ph, "mid" + ph, "nc" + ph, 20000, 0.5, kind="rppd"),
-        pmos("MP1" + ph, "mid" + ph, "nc" + ph, "vdd", "8u", ng=2),
-        nmos("MN1" + ph, "mid" + ph, "nc" + ph, "vss", "4u", ng=2),
+        pmos("MP1" + ph, "mid" + ph, "nc" + ph, "vdd", "12u", ng=2),
+        nmos("MN1" + ph, "mid" + ph, "nc" + ph, "vss", "6u", ng=2),
         pmos("MP2" + ph, sq, "mid" + ph, "vdd", "16u", ng=4),
         nmos("MN2" + ph, sq, "mid" + ph, "vss", "6u", ng=2),
     ]

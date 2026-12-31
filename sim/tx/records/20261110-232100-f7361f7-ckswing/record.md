@@ -407,3 +407,21 @@ mux. Recover those replacement decks at `e173a537`. The cell adoption commit
 | `tx_mosck_mux2to1_cml_sw100.sp` | `a6f1e66dded70d6f8e2fe2e10d05df5226ef7d077ff8dc328d555ac71543af2f` | `d5ed7a99c6485d40620872a32b9bcf37389b4fedd240678dc0594eec88ba7ab5` |
 | `tx_mosck_mux2to1_cml_sw200.sp` | `70f3416e09be656d00b92b59cf9b4ab6c34f0d04f1f0d9236180e97aa88387c4` | `0dc257bc27a2f927f122eb1a523ccad2ec06421918c0277c6a2967f424446864` |
 | `tx_mosck_mux2to1_cml_sw300.sp` | `e0e7c4a82ab276652d4548ca149d12229c88c78f4241798af54954d5a69ca8ca` | `514fb74f95200648b3db7eda642d81f17a2bcd76f53b830f3546dad531b9cc58` |
+
+## Erratum (2026-12-31, issue #520)
+
+Issue #520 widens the first squarer inverter of `mux2to1_cml` (`XMP1a`/`XMP1b` 8 to 12 µm, `XMN1a`/`XMN1b` 4 to 6 µm), so the following pinned inputs changed. The change is substantive.
+
+- `design/tx/netlists/mux2to1_cml.spice`: `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e` -> `b3642d0421fc2cd406e0d3da4fb4b4382678f87d8e8e5e651afb8fa7eee55da6`
+
+The figures in this record describe the cell and files as they were at its cited hashes. Nothing here was re-simulated and the original text is unchanged. Evidence for the current cell at 0.400 Vpp is in `sim/tx/records/20261231-074500-30b4148a-mux-inv1/`.
+
+## Erratum (2026-12-31, issue #520), further inputs
+
+Issue #520 widens the first squarer inverter of `mux2to1_cml` (`XMP1a`/`XMP1b` 8 to 12 µm, `XMN1a`/`XMN1b` 4 to 6 µm), so these pinned inputs changed:
+
+- `sim/tx/tx_mosck_mux2to1_cml_sw100.sp`: `d5ed7a99c6485d40620872a32b9bcf37389b4fedd240678dc0594eec88ba7ab5` -> `90b03fa8b2da84b12d0e79822a21f2d82757439ce9148dc4ee1de7e6dd450c61`
+- `sim/tx/tx_mosck_mux2to1_cml_sw200.sp`: `0dc257bc27a2f927f122eb1a523ccad2ec06421918c0277c6a2967f424446864` -> `a1ea65a14f6dc50eb06394720ab57b9dda7b7a54a746c7952455557eca8fa906`
+- `sim/tx/tx_mosck_mux2to1_cml_sw300.sp`: `514fb74f95200648b3db7eda642d81f17a2bcd76f53b830f3546dad531b9cc58` -> `f87c3a9219b2654b86cd46d43bb9ea8962b34219e2ede0b758105e81752c0e8b`
+
+Nothing here was re-simulated and no figure changes. Current-cell evidence at 0.400 Vpp is in `sim/tx/records/20261231-074500-30b4148a-mux-inv1/`.
