@@ -174,6 +174,7 @@ check_harness() {
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
+  python3 -I design/tx/test_gen_schematics.py || return 1
   echo "harness: verification/test_gen_evidence_map.py"
   python3 -I verification/test_gen_evidence_map.py || {
     echo "::error file=verification/test_gen_evidence_map.py::item 8 evidence-map self-test failed" >&2; return 1; }
