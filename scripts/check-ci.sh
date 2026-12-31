@@ -241,6 +241,9 @@ check_harness() {
   echo "harness: scripts/test-roadmap-t1-fresh.sh"
   bash scripts/test-roadmap-t1-fresh.sh || {
     echo "::error file=scripts/test-roadmap-t1-fresh.sh::roadmap T1 freshness control failed" >&2; return 1; }
+  echo "harness: scripts/test-sim-decks-fresh.sh"
+  bash scripts/test-sim-decks-fresh.sh || {
+    echo "::error file=scripts/test-sim-decks-fresh.sh::sim deck freshness control failed" >&2; return 1; }
   echo "harness: layout/analog/test_layout_common.py"
   python3 -I layout/analog/test_layout_common.py || {
     echo "::error file=layout/analog/test_layout_common.py::analog record host-path rewrite self-test failed" >&2; return 1; }
@@ -266,11 +269,11 @@ check_harness() {
 #      report's own reference field names (a newer P&R record makes LVS stale).
 #   4. same report's .environment.layout_sha256 == sha256sum of
 #      <top>.gate.spice committed in that same lvs-record dir.
-#   5. every committed sim deck and `klt sim` request under the sim/rx and
-#      sim/bench r6_*/r20_*/f4_* patterns is byte-identical to what its generator
-#      emits (fresh_sim_decks below). A parsed JSON compare is not enough:
-#      record manifests pin *.request.json by sha256, so key order and
-#      indentation are part of the contract.
+#   5. every generated deck and `klt sim` request under sim/rx,
+#      sim/bench/{r6,r20,f4}_*, sim/tx/tx_{mos,mosck,sizing}_* and
+#      sim/tx/vcbound/tx_mosvc_*.request.json is
+#      byte-identical to its committed copy (fresh_sim_decks below). Record
+#      manifests pin *.request.json by sha256, including order and indentation.
 #   6. item 11.digital cites the newest clean ERC report. Its GDS path and
 #      hash match the newest P&R record, and its spec hash matches both the
 #      canonical supply spec and the archived copy that signoff reads.
@@ -311,32 +314,26 @@ check_harness() {
 # residue) rather than klt-lib.sh's latest_record_dir, which reads the
 # worktree.
 #
-# fresh_sim_decks -- axis 5 of check_fresh (issue #204): the committed sim
-# decks and `klt sim` requests are generated artifacts -- sim/rx/{ctle_ac,
-# ctle_op,pad_ac,latch_regen} and sim/bench/{r6,r20,f4}_* from
-# sim/rx/tools/gen_requests.py, sim/bench/gen_r6_r20.py and sim/bench/gen_f4.py -- and nothing
-# else in CI re-derives them, so a generator edit could land green with the
-# committed decks stale. Stage working-tree copies of the generators, the
-# sim/tools Python support modules and both exported netlist directories in a
-# scratch tree at repository-relative paths (the generators locate their
-# inputs relative to their own script), leave the generated outputs absent,
-# run each default entry point with python3 -I (sim/rx's --debug changes the
-# grid), and compare the generated and checked-in path sets, then each
-# matching pair, with cmp. The whole body runs in a subshell so the EXIT trap
-# removes the scratch tree on success and failure alike; the checkout itself
-# is only ever read, so locally edited generated files survive the check. The
-# latch offset decks (issue #457) size their rsil stripes with
-# layout/analog/rx_resistors.py, so that module is staged as well.
+# fresh_sim_decks -- axis 5 of check_fresh (#204, #308). Stage the RX, bench
+# and TX generators and their inputs at repository-relative paths in a scratch
+# tree. The latch offset generator uses layout/analog/rx_resistors.py to size
+# its rsil stripes (#457). Run each default entry point with python3 -I (RX's
+# --debug changes the grid), compare the generated and tracked path sets, then
+# compare each pair with cmp. Every file emitted under sim/tx must have an
+# expected, tracked counterpart. The TX patterns cover make_tb.py's 12 decks and
+# 17 requests, including the five requests for the archived vcbound deck.
+# make_tb.py does not generate the vcbound deck itself or the pad decks.
 fresh_sim_decks() (
   local scratch gen f rc=0 committed generated
   scratch=$(mktemp -d) \
     || { echo "::error::fresh axis 5 (sim decks): cannot create scratch tree"; return 1; }
   trap 'rm -rf "$scratch"' EXIT
-  mkdir -p "$scratch/sim/rx/tools" "$scratch/sim/bench" "$scratch/sim/tools" \
+  mkdir -p "$scratch/sim/rx/tools" "$scratch/sim/bench" "$scratch/sim/tools" "$scratch/sim/tx" \
            "$scratch/design/rx/netlists" "$scratch/design/tx/netlists" "$scratch/layout/analog" \
     || { echo "::error::fresh axis 5 (sim decks): cannot populate scratch tree"; return 1; }
   cp sim/rx/tools/gen_requests.py "$scratch/sim/rx/tools/" \
     && cp sim/bench/gen_r6_r20.py sim/bench/gen_f4.py "$scratch/sim/bench/" \
+    && cp sim/tx/make_tb.py "$scratch/sim/tx/" \
     && cp design/rx/netlists/*.spice "$scratch/design/rx/netlists/" \
     && cp design/tx/netlists/*.spice "$scratch/design/tx/netlists/" \
     && cp layout/analog/rx_resistors.py "$scratch/layout/analog/" \
@@ -345,7 +342,7 @@ fresh_sim_decks() (
     [ -f "$f" ] && cp "$f" "$scratch/sim/tools/"
   done
   # F4 copies the RX CTLE deck produced by the first generator.
-  for gen in sim/rx/tools/gen_requests.py sim/bench/gen_r6_r20.py sim/bench/gen_f4.py; do
+  for gen in sim/rx/tools/gen_requests.py sim/bench/gen_r6_r20.py sim/bench/gen_f4.py sim/tx/make_tb.py; do
     (cd "$scratch" && python3 -I "$gen") \
       || { echo "::error file=$gen::fresh axis 5 (sim decks): generator failed (run it from the repo root for the traceback)"; rc=1; }
   done
@@ -355,12 +352,22 @@ fresh_sim_decks() (
     'sim/bench/r6_*.sp' 'sim/bench/r6_*.request.json'
     'sim/bench/r20_*.sp' 'sim/bench/r20_*.request.json'
     'sim/bench/f4_*.sp' 'sim/bench/f4_*.request.json'
+    'sim/tx/tx_mos_*.sp' 'sim/tx/tx_mos_*.request.json'
+    'sim/tx/tx_mosck_*.sp' 'sim/tx/tx_mosck_*.request.json'
+    'sim/tx/vcbound/tx_mosvc_*.request.json'
+    'sim/tx/tx_sizing_*.sp' 'sim/tx/tx_sizing_*.request.json'
   )
   committed=$(git ls-files -- "${patterns[@]/#/:(glob)}" | sort) \
     || { echo "::error::fresh axis 5 (sim decks): cannot list indexed paths" >&2; return 1; }
-  generated=$(cd "$scratch" && for pattern in "${patterns[@]}"; do
-    compgen -G "$pattern" || :  # An unmatched pattern contributes no paths.
-  done | sort)
+  # Outside TX, discover outputs by pattern. For TX, list every file the
+  # generator left in the scratch tree, independently of the expected patterns,
+  # so an unexpected deck or request cannot drop out of both sides (#315).
+  generated=$(cd "$scratch" && {
+    for pattern in "${patterns[@]}"; do
+      compgen -G "$pattern" || :  # An unmatched pattern contributes no paths.
+    done
+    find sim/tx ! -type d ! -path sim/tx/make_tb.py ! -path '*/__pycache__/*'
+  } | sort -u)
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     echo "::error file=$f::fresh axis 5 (sim decks): generator emitted nothing for committed $f"
