@@ -17,7 +17,8 @@ import klayout.db as db
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from layout_common import (gen_part, scrub_host_paths, composed_pin, bbox_um,
                            default_tie_blocks, compose_routed_cell, routed_cell_summary,
-                           parse, gen_params, klt_on_path, snap_up_to_drawing_grid, Plan, P)
+                           parse, gen_params, klt_on_path, snap_up_to_drawing_grid, Plan, P,
+                           hbt_row_emitter_nets)
 
 CELLS = ["bias", "ffe_en", "mux2to1_cml", "predriver", "driver_ffe", "tx_lvl_cml2cmos"]
 GAP, ROW_W, PIN = 4.0, 120.0, 0.5
@@ -495,32 +496,18 @@ def build_predriver_routed(subs, out, klt):
     pl.place("XRS", round(pl.box("XRL2")[2] + 3.9, 3), round(y_res + 4.2, 3))
     pl.origins["TIE_VSS"] = {"x": -6.5, "y": -18.75}
     tap = pl.pin("TIE_VSS", "TAP")
-    c1w, e1x, cxw, cxx, c2x, e2w, etw = (pl.pin(b, p) for b, p in (
-        ("XQ1", "C_W"), ("XQ1", "E_X"), ("XQt", "C_W"), ("XQt", "C_X"), ("XQ2", "C_X"),
-        ("XQ2", "E_W"), ("XQt", "E_W")))
-    re_a, re_b, rs_b = pl.pin("XRe", "R0_A"), pl.pin("XRe", "R0_B"), pl.pin("XRS", "R0_B")
+    c1w, c2x = pl.pin("XQ1", "C_W"), pl.pin("XQ2", "C_X")
+    re_b, rs_b = pl.pin("XRe", "R0_B"), pl.pin("XRS", "R0_B")
     ln_a, ln_b, lp_a, lp_b = (pl.pin(b, p) for b, p in (
         ("XRL2", "R0_A"), ("XRL2", "R1_B"), ("XRL1", "R0_A"), ("XRL1", "R1_B")))
     # free-corridor coordinates (um)
-    e_w_lane = round(q1[2] + 2.4, 3)        # metal2: XQ1.E_X rises onto XQt.C_W here
-    e_e_lane = round(q2[0] - 2.4, 3)        # metal2: XQt.C_X drops onto XQ2.E_W here
-    et_lane = round(qt[0] - 0.9, 3)         # metal2: et down west of XQt
     vss_y = round(pl.box("XRe")[1] - 4.0, 1)  # metal2: vss trunk below XRe
     vss_e = round(pl.box("XRe")[2] + 1.4, 3)  # metal2: XRe.B's drop east of the resistor
     vl_y = round(y_res - 1.5, 3)            # metal3: vl trunk under the load row
     vl_w, vl_e = round(ln_a[0] - 1.5, 3), round(lp_a[0] + 1.2, 3)   # metal3: into the loads' bottom pads
     vl_drop = round(rs_b[0] + 1.4, 3)       # metal3: XRS.B's drop east of the resistor
     nets = [
-        {"net": "e", "layer_role": "metal2",
-         "pins": [P("XQ1", "E_X"), P("XQt", "C_W"), P("XQt", "C_X"), P("XQ2", "E_W")],
-         "legs": [{"a": P("XQ1", "E_X"), "b": P("XQt", "C_W"),
-                   "waypoints_um": [[e_w_lane, e1x[1]], [e_w_lane, cxw[1]]]},
-                  {"a": P("XQt", "C_W"), "b": P("XQt", "C_X"), "layer_role": "metal"},
-                  {"a": P("XQt", "C_X"), "b": P("XQ2", "E_W"),
-                   "waypoints_um": [[e_e_lane, cxx[1]], [e_e_lane, e2w[1]]]}]},
-        {"net": "et", "layer_role": "metal2", "pins": [P("XQt", "E_W"), P("XRe", "R0_A")],
-         "legs": [{"a": P("XQt", "E_W"), "b": P("XRe", "R0_A"),
-                   "waypoints_um": [[et_lane, etw[1]], [et_lane, re_a[1]]]}]},
+        *hbt_row_emitter_nets(pl, "XQ1", "XQt", "XQ2", "XRe", "e", "et"),
         {"net": "vss", "layer_role": "metal2", "pins": [P("TIE_VSS", "TAP"), P("XRe", "R0_B")],
          "legs": [{"a": P("TIE_VSS", "TAP"), "b": P("XRe", "R0_B"),
                    "waypoints_um": [[tap[0], vss_y], [vss_e, vss_y], [vss_e, re_b[1]]]}]},
@@ -600,22 +587,9 @@ def build_driver_ffe_routed(subs, out, klt):
     nets, outn_legs, outp_legs, vss_legs = [], [], [], []
     vss_pins = [P("TIE_VSS", "TAP")]
     for qn, qt, qp, re, reb, tag in rows:
-        et_lane = round(pl.box(qt)[0] - 0.9, 3)
-        e_w = round(pl.box(qn)[2] + 2.4, 3)
-        e_e = round(pl.box(qp)[0] - 2.4, 3)
-        enx, cqw, cqx, epw, etw = (pl.pin(b, p) for b, p in (
-            (qn, "E_X"), (qt, "C_W"), (qt, "C_X"), (qp, "E_W"), (qt, "E_W")))
-        re_a, re_b = pl.pin(re, "R0_A"), pl.pin(re, reb)
+        re_b = pl.pin(re, reb)
         en, etn = ("em", "etm") if tag == "m" else (f"e{tag}", f"et{tag}")
-        nets += [
-            {"net": en, "layer_role": "metal2",
-             "pins": [P(qn, "E_X"), P(qt, "C_W"), P(qt, "C_X"), P(qp, "E_W")],
-             "legs": [{"a": P(qn, "E_X"), "b": P(qt, "C_W"), "waypoints_um": [[e_w, enx[1]], [e_w, cqw[1]]]},
-                      {"a": P(qt, "C_W"), "b": P(qt, "C_X"), "layer_role": "metal"},
-                      {"a": P(qt, "C_X"), "b": P(qp, "E_W"), "waypoints_um": [[e_e, cqx[1]], [e_e, epw[1]]]}]},
-            {"net": etn, "layer_role": "metal2", "pins": [P(qt, "E_W"), P(re, "R0_A")],
-             "legs": [{"a": P(qt, "E_W"), "b": P(re, "R0_A"),
-                       "waypoints_um": [[et_lane, etw[1]], [et_lane, re_a[1]]]}]}]
+        nets += hbt_row_emitter_nets(pl, qn, qt, qp, re, en, etn)
         cn, cp = pl.pin(qn, "C_W"), pl.pin(qp, "C_X")
         outn_legs.append({"a": P("XRT2", "R2_B"), "b": P(qn, "C_W"),
                           "waypoints_um": [[lane_n, b2[1]], [lane_n, cn[1]]]})

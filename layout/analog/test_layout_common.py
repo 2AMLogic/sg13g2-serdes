@@ -1174,6 +1174,33 @@ def test_substrate_strap_psd_encloses_its_activ_and_every_contact():
     assert region(lc.L_NWELL).bbox() == act.bbox().enlarged(310, 310)
 
 
+class _RowPlan:
+    """The Plan.box / Plan.pin interface over fixed boxes and pins."""
+
+    boxes = {"qn": (0.0, 0.0, 10.0, 8.0), "qt": (16.0004, 0.0, 26.0, 8.0), "qp": (32.0, 0.0, 42.0, 8.0)}
+    pins = {("qn", "E_X"): [10.0, 1.0], ("qt", "C_W"): [17.0, 7.0], ("qt", "C_X"): [25.0, 7.5],
+            ("qp", "E_W"): [32.0, 1.5], ("qt", "E_W"): [16.0, 2.0], ("re", "R0_A"): [18.0, -5.0]}
+
+    def box(self, name):
+        return self.boxes[name]
+
+    def pin(self, name, port):
+        return self.pins[name, port]
+
+
+def test_hbt_row_emitter_nets_orders_the_legs_and_places_the_corridors():
+    en, etn = lc.hbt_row_emitter_nets(_RowPlan(), "qn", "qt", "qp", "re", "e", "et")
+    assert (en["net"], etn["net"]) == ("e", "et")
+    assert en["layer_role"] == etn["layer_role"] == "metal2"
+    assert en["pins"] == [["qn", "E_X"], ["qt", "C_W"], ["qt", "C_X"], ["qp", "E_W"]]
+    assert en["legs"] == [
+        {"a": ["qn", "E_X"], "b": ["qt", "C_W"], "waypoints_um": [[12.4, 1.0], [12.4, 7.0]]},
+        {"a": ["qt", "C_W"], "b": ["qt", "C_X"], "layer_role": "metal"},
+        {"a": ["qt", "C_X"], "b": ["qp", "E_W"], "waypoints_um": [[29.6, 7.5], [29.6, 1.5]]}]
+    assert etn["pins"] == [["qt", "E_W"], ["re", "R0_A"]]
+    assert etn["legs"] == [{"a": ["qt", "E_W"], "b": ["re", "R0_A"],
+                            "waypoints_um": [[15.1, 2.0], [15.1, -5.0]]}]
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
