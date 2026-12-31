@@ -446,8 +446,8 @@ def um(v):
     return float(m.group(1)) * _UM_SCALE[m.group(2)]
 
 
-def _spice_statements(path):
-    """Yield logical SPICE statements with comments removed before joining lines."""
+def spice_statements(path):
+    """Yield each logical SPICE statement as tokens, stripping comments before joining lines."""
     pending = []
     with open(path) as source:
         for number, line in enumerate(source, start=1):
@@ -472,7 +472,7 @@ def parse_subckts(path):
     Names must be unique ignoring case. Nested definitions are unsupported."""
     cells, current = {}, None
     seen_names = set()
-    for t in _spice_statements(path):
+    for t in spice_statements(path):
         d = t[0].lower()
         if d == ".subckt":
             if current is not None:
