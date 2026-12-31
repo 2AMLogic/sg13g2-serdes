@@ -1,0 +1,113 @@
+* extracted by klt extract --deck sg13g2
+
+* cell mux2to1_cml
+* pin ckn
+* pin ckp
+* pin ea
+* pin eb
+* pin mida
+* pin midb
+* pin nca
+* pin ncb
+* pin outn
+* pin outp
+* pin sa
+* pin sb
+* pin sqa
+* pin sqb
+* pin vdd
+* pin vlm
+* pin vss
+* pin dbp
+* pin dbn
+* pin dap
+* pin dan
+.SUBCKT mux2to1_cml ckn ckp ea eb mida midb nca ncb outn outp sa sb sqa sqb vdd
++ vlm vss dbp dbn dap dan
+* device instance $1 r0 *1 12.545,-29.68 nfet
+M$1 midb ncb vss vss nfet L=0.13U W=3U AS=1.44P AD=0.81P PS=6.96U PD=3.54U
+* device instance $2 r0 *1 13.215,-29.68 nfet
+M$2 vss ncb midb vss nfet L=0.13U W=3U AS=0.81P AD=1.44P PS=3.54U PD=6.96U
+* device instance $3 r0 *1 19.045,-29.68 nfet
+M$3 sqb midb vss vss nfet L=0.13U W=3U AS=1.44P AD=0.81P PS=6.96U PD=3.54U
+* device instance $4 r0 *1 19.715,-29.68 nfet
+M$4 vss midb sqb vss nfet L=0.13U W=3U AS=0.81P AD=1.44P PS=3.54U PD=6.96U
+* device instance $5 r0 *1 53.945,-28.68 nfet
+M$5 eb sqb sb vss nfet L=0.13U W=5U AS=2.4P AD=1.35P PS=10.96U PD=5.54U
+* device instance $6 r0 *1 54.615,-28.68 nfet
+M$6 sb sqb eb vss nfet L=0.13U W=5U AS=1.35P AD=1.35P PS=5.54U PD=5.54U
+* device instance $7 r0 *1 55.285,-28.68 nfet
+M$7 eb sqb sb vss nfet L=0.13U W=5U AS=1.35P AD=1.35P PS=5.54U PD=5.54U
+* device instance $8 r0 *1 55.955,-28.68 nfet
+M$8 sb sqb eb vss nfet L=0.13U W=5U AS=1.35P AD=2.4P PS=5.54U PD=10.96U
+* device instance $9 r0 *1 12.545,2.32 nfet
+M$9 mida nca vss vss nfet L=0.13U W=3U AS=1.44P AD=0.81P PS=6.96U PD=3.54U
+* device instance $10 r0 *1 13.215,2.32 nfet
+M$10 vss nca mida vss nfet L=0.13U W=3U AS=0.81P AD=1.44P PS=3.54U PD=6.96U
+* device instance $11 r0 *1 19.045,2.32 nfet
+M$11 sqa mida vss vss nfet L=0.13U W=3U AS=1.44P AD=0.81P PS=6.96U PD=3.54U
+* device instance $12 r0 *1 19.715,2.32 nfet
+M$12 vss mida sqa vss nfet L=0.13U W=3U AS=0.81P AD=1.44P PS=3.54U PD=6.96U
+* device instance $13 r0 *1 53.945,3.32 nfet
+M$13 ea sqa sa vss nfet L=0.13U W=5U AS=2.4P AD=1.35P PS=10.96U PD=5.54U
+* device instance $14 r0 *1 54.615,3.32 nfet
+M$14 sa sqa ea vss nfet L=0.13U W=5U AS=1.35P AD=1.35P PS=5.54U PD=5.54U
+* device instance $15 r0 *1 55.285,3.32 nfet
+M$15 ea sqa sa vss nfet L=0.13U W=5U AS=1.35P AD=1.35P PS=5.54U PD=5.54U
+* device instance $16 r0 *1 55.955,3.32 nfet
+M$16 sa sqa ea vss nfet L=0.13U W=5U AS=1.35P AD=2.4P PS=5.54U PD=10.96U
+* device instance $17 r0 *1 12.545,-20.39 pfet
+M$17 midb ncb vdd vdd pfet L=0.13U W=6U AS=2.88P AD=1.62P PS=12.96U PD=6.54U
+* device instance $18 r0 *1 13.215,-20.39 pfet
+M$18 vdd ncb midb vdd pfet L=0.13U W=6U AS=1.62P AD=2.88P PS=6.54U PD=12.96U
+* device instance $19 r0 *1 18.375,-19.39 pfet
+M$19 sqb midb vdd vdd pfet L=0.13U W=4U AS=1.92P AD=1.08P PS=8.96U PD=4.54U
+* device instance $20 r0 *1 19.045,-19.39 pfet
+M$20 vdd midb sqb vdd pfet L=0.13U W=4U AS=1.08P AD=1.08P PS=4.54U PD=4.54U
+* device instance $21 r0 *1 19.715,-19.39 pfet
+M$21 sqb midb vdd vdd pfet L=0.13U W=4U AS=1.08P AD=1.08P PS=4.54U PD=4.54U
+* device instance $22 r0 *1 20.385,-19.39 pfet
+M$22 vdd midb sqb vdd pfet L=0.13U W=4U AS=1.08P AD=1.92P PS=4.54U PD=8.96U
+* device instance $23 r0 *1 12.545,11.61 pfet
+M$23 mida nca vdd vdd pfet L=0.13U W=6U AS=2.88P AD=1.62P PS=12.96U PD=6.54U
+* device instance $24 r0 *1 13.215,11.61 pfet
+M$24 vdd nca mida vdd pfet L=0.13U W=6U AS=1.62P AD=2.88P PS=6.54U PD=12.96U
+* device instance $25 r0 *1 18.375,12.61 pfet
+M$25 sqa mida vdd vdd pfet L=0.13U W=4U AS=1.92P AD=1.08P PS=8.96U PD=4.54U
+* device instance $26 r0 *1 19.045,12.61 pfet
+M$26 vdd mida sqa vdd pfet L=0.13U W=4U AS=1.08P AD=1.08P PS=4.54U PD=4.54U
+* device instance $27 r0 *1 19.715,12.61 pfet
+M$27 sqa mida vdd vdd pfet L=0.13U W=4U AS=1.08P AD=1.08P PS=4.54U PD=4.54U
+* device instance $28 r0 *1 20.385,12.61 pfet
+M$28 vdd mida sqa vdd pfet L=0.13U W=4U AS=1.08P AD=1.92P PS=4.54U PD=8.96U
+* device instance $29 r0 *1 4.1,4.1 cap_cmim
+C$29 nca ckp 7.462e-14
+* device instance $30 r0 *1 4.1,-27.9 cap_cmim
+C$30 ncb ckn 7.462e-14
+* device instance $31 r0 *1 50.97,-68 rsil
+X$31 \$2 vlm vss rsil r=34.4208801498 L=38.1U W=8U
+* device instance $32 r0 *1 100.87,-68 rsil
+X$32 \$4 vlm vss rsil r=34.4208801498 L=38.1U W=8U
+* device instance $33 r0 *1 129.332,-68 rsil
+X$33 vlm vdd vss rsil r=9.11688514357 L=9.145U W=8U
+* device instance $34 r0 *1 50.97,-59.6 rsil
+X$34 \$2 \$3 vss rsil r=34.4208801498 L=38.1U W=8U
+* device instance $35 r0 *1 100.87,-59.6 rsil
+X$35 \$4 \$5 vss rsil r=34.4208801498 L=38.1U W=8U
+* device instance $36 r0 *1 50.97,-51.2 rsil
+X$36 outn \$3 vss rsil r=34.4208801498 L=38.1U W=8U
+* device instance $37 r0 *1 100.87,-51.2 rsil
+X$37 outp \$5 vss rsil r=34.4208801498 L=38.1U W=8U
+* device instance $38 r0 *1 101.962,-34.5 rsil
+X$38 vss \$10 vss rsil r=31.0869225968 L=34.285U W=8U
+* device instance $39 r0 *1 101.962,-26.1 rsil
+X$39 sb \$10 vss rsil r=31.0869225968 L=34.285U W=8U
+* device instance $40 r0 *1 101.962,-2.5 rsil
+X$40 vss \$25 vss rsil r=31.0869225968 L=34.285U W=8U
+* device instance $41 r0 *1 101.962,5.9 rsil
+X$41 sa \$25 vss rsil r=31.0869225968 L=34.285U W=8U
+* device instance $42 r0 *1 34.85,-11.81 rppd
+X$42 midb ncb vss rppd r=19902.055336 L=38.46U W=0.5U
+* device instance $43 r0 *1 34.85,20.19 rppd
+X$43 mida nca vss rppd r=19902.055336 L=38.46U W=0.5U
+.ENDS mux2to1_cml

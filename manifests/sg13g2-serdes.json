@@ -27,7 +27,7 @@
       "content_hash": "sha256:c3ab6769365b5974efbcd566f4a36ec5a52d712f67ef642a53b1ed80cc0c051c"
     },
     "3.analog": {
-      "file": "layout/analog/top/records/2026-12-27-t193109-5689840b/drc.json",
+      "file": "layout/analog/top/records/2026-12-31-t075815-30b4148a/drc.json",
       "content_hash": "sha256:2db045afaa3d354b1f6ffacc837cf3a3fdcf5389f0abf685aefe40da81a0217a"
     },
     "4.digital": {
@@ -54,7 +54,7 @@
     ],
     "11.analog": [
       {
-        "file": "layout/analog/top/erc-records/2026-12-27-t193303-5689840/erc.report.json",
+        "file": "layout/analog/top/erc-records/2026-12-31-t080051-30b4148/erc.report.json",
         "content_hash": "sha256:2db045afaa3d354b1f6ffacc837cf3a3fdcf5389f0abf685aefe40da81a0217a"
       },
       {

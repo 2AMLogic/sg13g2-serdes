@@ -36,7 +36,7 @@ N 360 30 360 10 {}
 C {lab_pin.sym} 360 10 0 0 {name=l3 lab=mida}
 N 360 90 360 110 {}
 C {lab_pin.sym} 360 110 0 0 {name=l4 lab=nca}
-C {sg13g2_pr/sg13_lv_pmos.sym} 620 60 0 0 {name=MP1a model=sg13_lv_pmos spiceprefix=X w=8u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_pmos.sym} 620 60 0 0 {name=MP1a model=sg13_lv_pmos spiceprefix=X w=12u l=0.13u ng=2 m=1}
 N 640 90 640 110 {}
 C {lab_pin.sym} 640 110 0 0 {name=l5 lab=mida}
 N 600 60 570 60 {}
@@ -45,7 +45,7 @@ N 640 30 640 10 {}
 C {lab_pin.sym} 640 10 0 0 {name=l7 lab=vdd}
 N 640 60 670 60 {}
 C {lab_pin.sym} 670 60 0 0 {name=l8 lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 880 60 0 0 {name=MN1a model=sg13_lv_nmos spiceprefix=X w=4u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_nmos.sym} 880 60 0 0 {name=MN1a model=sg13_lv_nmos spiceprefix=X w=6u l=0.13u ng=2 m=1}
 N 900 30 900 10 {}
 C {lab_pin.sym} 900 10 0 0 {name=l9 lab=mida}
 N 860 60 830 60 {}
@@ -82,7 +82,7 @@ N 360 330 360 310 {}
 C {lab_pin.sym} 360 310 0 0 {name=l23 lab=midb}
 N 360 390 360 410 {}
 C {lab_pin.sym} 360 410 0 0 {name=l24 lab=ncb}
-C {sg13g2_pr/sg13_lv_pmos.sym} 620 360 0 0 {name=MP1b model=sg13_lv_pmos spiceprefix=X w=8u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_pmos.sym} 620 360 0 0 {name=MP1b model=sg13_lv_pmos spiceprefix=X w=12u l=0.13u ng=2 m=1}
 N 640 390 640 410 {}
 C {lab_pin.sym} 640 410 0 0 {name=l25 lab=midb}
 N 600 360 570 360 {}
@@ -91,7 +91,7 @@ N 640 330 640 310 {}
 C {lab_pin.sym} 640 310 0 0 {name=l27 lab=vdd}
 N 640 360 670 360 {}
 C {lab_pin.sym} 670 360 0 0 {name=l28 lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 880 360 0 0 {name=MN1b model=sg13_lv_nmos spiceprefix=X w=4u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_nmos.sym} 880 360 0 0 {name=MN1b model=sg13_lv_nmos spiceprefix=X w=6u l=0.13u ng=2 m=1}
 N 900 330 900 310 {}
 C {lab_pin.sym} 900 310 0 0 {name=l29 lab=midb}
 N 860 360 830 360 {}
