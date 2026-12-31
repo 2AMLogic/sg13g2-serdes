@@ -114,3 +114,17 @@ python3 -I $d/grade.py                            # regrades reports.zip
 Extracted parasitics, mismatch Monte Carlo, source impedance, other data
 patterns or loads, delivery of the clock at the pins, the clock input
 capacitance (the wider inverters raise it), and CAP independent of RES.
+
+## Erratum (2026-12-31, PR #521)
+
+The baseline source is `30b4148a` and the widened first-inverter candidate is
+`c73110e5`. In the sizing screen, the row labelled “second inverter x1.33”
+uses 20 µm PMOS and 8 µm NMOS in `screen/inv2x13-t.sp` and its sinusoidal
+counterpart. Relative to the baseline widths of 16 µm and 6 µm, the PMOS
+factor is 1.25× and the NMOS factor is 1.33×.
+
+On replay, each report must match its archived deck and every requested PVT
+point and solver setting. A grid point passes when all 20 cycles reach both
+±33 mV thresholds and neither collector exceeds 1.320 V. Regrading the
+archived reports gives 400/405 and 396/405 for the baseline, and 405/405
+for each candidate waveform.
