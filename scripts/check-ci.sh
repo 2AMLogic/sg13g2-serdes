@@ -174,6 +174,7 @@ check_harness() {
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
+  python3 -I design/tx/test_gen_schematics.py || return 1
   echo "harness: verification/test_gen_evidence_map.py"
   python3 -I verification/test_gen_evidence_map.py || {
     echo "::error file=verification/test_gen_evidence_map.py::item 8 evidence-map self-test failed" >&2; return 1; }
@@ -309,9 +310,6 @@ check_harness() {
 # Newest-record selection uses git ls-files (committed state, not worktree
 # residue) rather than klt-lib.sh's latest_record_dir, which reads the
 # worktree.
-# CHECK_FRESH_PNR_RECORD / CHECK_FRESH_LVS_RECORD / CHECK_FRESH_ERC_RECORD /
-# CHECK_FRESH_ANALOG_ERC_RECORD override the newest-record selection for
-# negative testing only; CI never sets them.
 #
 # fresh_sim_decks -- axis 5 of check_fresh (#204, #308). Stage the RX, bench
 # and TX generators and their inputs at repository-relative paths in a scratch
@@ -344,22 +342,22 @@ fresh_sim_decks() (
     (cd "$scratch" && python3 -I "$gen") \
       || { echo "::error file=$gen::fresh axis 5 (sim decks): generator failed (run it from the repo root for the traceback)"; rc=1; }
   done
-  committed=$(git ls-files -- ':(glob)sim/rx/*.sp' ':(glob)sim/rx/*.request.json' \
-                          ':(glob)sim/bench/r6_*.sp' ':(glob)sim/bench/r6_*.request.json' \
-                          ':(glob)sim/bench/r20_*.sp' ':(glob)sim/bench/r20_*.request.json' \
-                          ':(glob)sim/bench/f4_*.sp' ':(glob)sim/bench/f4_*.request.json' \
-                          ':(glob)sim/tx/tx_mos_*.sp' ':(glob)sim/tx/tx_mos_*.request.json' \
-                          ':(glob)sim/tx/tx_mosck_*.sp' ':(glob)sim/tx/tx_mosck_*.request.json' \
-                          ':(glob)sim/tx/vcbound/tx_mosvc_*.request.json' \
-                          ':(glob)sim/tx/tx_sizing_*.sp' ':(glob)sim/tx/tx_sizing_*.request.json' | sort)
-  generated=$(cd "$scratch" && shopt -s nullglob && for f in sim/rx/*.sp sim/rx/*.request.json \
-      sim/bench/r6_*.sp sim/bench/r6_*.request.json \
-      sim/bench/r20_*.sp sim/bench/r20_*.request.json \
-      sim/bench/f4_*.sp sim/bench/f4_*.request.json \
-      sim/tx/tx_mos_*.sp sim/tx/tx_mos_*.request.json \
-      sim/tx/tx_mosck_*.sp sim/tx/tx_mosck_*.request.json \
-      sim/tx/vcbound/tx_mosvc_*.request.json \
-      sim/tx/tx_sizing_*.sp sim/tx/tx_sizing_*.request.json; do echo "$f"; done | sort)
+  local pattern
+  local -a patterns=(
+    'sim/rx/*.sp' 'sim/rx/*.request.json'
+    'sim/bench/r6_*.sp' 'sim/bench/r6_*.request.json'
+    'sim/bench/r20_*.sp' 'sim/bench/r20_*.request.json'
+    'sim/bench/f4_*.sp' 'sim/bench/f4_*.request.json'
+    'sim/tx/tx_mos_*.sp' 'sim/tx/tx_mos_*.request.json'
+    'sim/tx/tx_mosck_*.sp' 'sim/tx/tx_mosck_*.request.json'
+    'sim/tx/vcbound/tx_mosvc_*.request.json'
+    'sim/tx/tx_sizing_*.sp' 'sim/tx/tx_sizing_*.request.json'
+  )
+  committed=$(git ls-files -- "${patterns[@]/#/:(glob)}" | sort) \
+    || { echo "::error::fresh axis 5 (sim decks): cannot list indexed paths" >&2; return 1; }
+  generated=$(cd "$scratch" && for pattern in "${patterns[@]}"; do
+    compgen -G "$pattern" || :  # An unmatched pattern contributes no paths.
+  done | sort)
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     echo "::error file=$f::fresh axis 5 (sim decks): generator emitted nothing for committed $f"
@@ -744,12 +742,7 @@ check_fresh() {
   fi
 
   # Axis 2: the newest place-and-route record was built from that netlist.
-  if [ -n "${CHECK_FRESH_PNR_RECORD:-}" ]; then
-    prec=$(CDPATH='' cd -- "$CHECK_FRESH_PNR_RECORD" && pwd) || return 1
-    prec=${prec#"$PWD"/}
-  else
-    prec=$(git ls-files 'layout/digital/records/*/report.json' | sed 's:/report\.json$::' | sort | tail -1)
-  fi
+  prec=$(git ls-files 'layout/digital/records/*/report.json' | sed 's:/report\.json$::' | sort | tail -1)
   prec_report="$prec/report.json"
   [ -n "$prec" ] && [ -f "$prec_report" ] \
     || { echo "::error file=$prec_report::no committed place-and-route record (run scripts/pnr-regen.sh)"; return 1; }
@@ -773,11 +766,7 @@ check_fresh() {
 
   # Axes 3-4: the newest LVS record against that P&R record and its own
   # committed extraction.
-  if [ -n "${CHECK_FRESH_LVS_RECORD:-}" ]; then
-    lrec=$CHECK_FRESH_LVS_RECORD
-  else
-    lrec=$(git ls-files 'layout/digital/lvs-records/*/lvs.report.json' | sed 's:/lvs\.report\.json$::' | sort | tail -1)
-  fi
+  lrec=$(git ls-files 'layout/digital/lvs-records/*/lvs.report.json' | sed 's:/lvs\.report\.json$::' | sort | tail -1)
   lvs_report="$lrec/lvs.report.json"
   [ -n "$lrec" ] && [ -f "$lvs_report" ] \
     || { echo "::error file=$lvs_report::no committed LVS record (run scripts/lvs-regen.sh)"; return 1; }
@@ -826,12 +815,7 @@ check_fresh() {
   fresh_sim_decks || rc=1
 
   # Axis 6: the ERC evidence cited by signoff is clean and current.
-  if [ -n "${CHECK_FRESH_ERC_RECORD:-}" ]; then
-    erec=$(CDPATH='' cd -- "$CHECK_FRESH_ERC_RECORD" && pwd) || return 1
-    erec=${erec#"$PWD"/}
-  else
-    erec=$(git ls-files 'layout/digital/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
-  fi
+  erec=$(git ls-files 'layout/digital/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
   erc_report="$erec/erc.report.json"
   [ -n "$erec" ] && [ -f "$erc_report" ] \
     || { echo "::error file=$erc_report::no committed ERC record (run scripts/erc-regen.sh)"; return 1; }
@@ -881,12 +865,7 @@ check_fresh() {
 
   # Axis 14: the analog ERC evidence cited by signoff is clean and current,
   # and grades the same GDS and top cell as the analog LVS request.
-  if [ -n "${CHECK_FRESH_ANALOG_ERC_RECORD:-}" ]; then
-    aerec=$(CDPATH='' cd -- "$CHECK_FRESH_ANALOG_ERC_RECORD" && pwd) || return 1
-    aerec=${aerec#"$PWD"/}
-  else
-    aerec=$(git ls-files 'layout/analog/top/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
-  fi
+  aerec=$(git ls-files 'layout/analog/top/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
   aerc_report="$aerec/erc.report.json"
   if [ -z "$aerec" ] || [ ! -f "$aerc_report" ]; then
     echo "::error file=layout/analog/top/erc-records::no committed analog ERC record (run scripts/erc-regen.sh analog)"

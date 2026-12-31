@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from layout_common import (parse_subckts, gen_part, um,
                            compose_routed_cell, default_tie_blocks, routed_cell_summary,
                            bbox_um, composed_pin, scrub_host_paths, call_nodes, klt_on_path, Plan, P, hbt_width,
-                           gen_params)
+                           gen_params, hbt_row_emitter_nets)
 
 from rx_resistors import physical_resistor
 
@@ -371,21 +371,8 @@ def build_latch_routed(spec, out):
     nets, qn_legs, qp_legs, vss_legs = [], [], [], []
     vss_pins = [P("TIE_VSS", "TAP")]
     for qn, qt, qp, re, en, etn in rows:
-        et_lane = round(pl.box(qt)[0] - 0.9, 3)
-        e_w = round(pl.box(qn)[2] + 2.4, 3)
-        e_e = round(pl.box(qp)[0] - 2.4, 3)
-        enx, cqw, cqx, epw, etw = (pl.pin(b, p) for b, p in (
-            (qn, "E_X"), (qt, "C_W"), (qt, "C_X"), (qp, "E_W"), (qt, "E_W")))
-        re_a, re_b = pl.pin(re, "R0_A"), pl.pin(re, "R0_B")
-        nets += [
-            {"net": en, "layer_role": "metal2",
-             "pins": [P(qn, "E_X"), P(qt, "C_W"), P(qt, "C_X"), P(qp, "E_W")],
-             "legs": [{"a": P(qn, "E_X"), "b": P(qt, "C_W"), "waypoints_um": [[e_w, enx[1]], [e_w, cqw[1]]]},
-                      {"a": P(qt, "C_W"), "b": P(qt, "C_X"), "layer_role": "metal"},
-                      {"a": P(qt, "C_X"), "b": P(qp, "E_W"), "waypoints_um": [[e_e, cqx[1]], [e_e, epw[1]]]}]},
-            {"net": etn, "layer_role": "metal2", "pins": [P(qt, "E_W"), P(re, "R0_A")],
-             "legs": [{"a": P(qt, "E_W"), "b": P(re, "R0_A"),
-                       "waypoints_um": [[et_lane, etw[1]], [et_lane, re_a[1]]]}]}]
+        re_b = pl.pin(re, "R0_B")
+        nets += hbt_row_emitter_nets(pl, qn, qt, qp, re, en, etn)
         cn, cp = pl.pin(qn, "C_W"), pl.pin(qp, "C_X")
         qn_legs.append({"a": P("RLn", "R0_B"), "b": P(qn, "C_W"),
                         "waypoints_um": [[lane_n, bn[1]], [lane_n, cn[1]]]})

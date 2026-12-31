@@ -8,11 +8,14 @@ SIMULATED, never measured. The PD decision noise and the analog delay are UNFITT
 """
 import functools
 import math
+import sys
 
 import numpy as np
 
-import linkcore as lc
-from loop_inputs import HALF_UI, PPM_LSB, UI, UI_PER_WORD  # defined once in loop_inputs (issue #167)
+from loop_inputs import HALF_UI, PPM_LSB, REPO, UI, UI_PER_WORD, dr007_delays, rtl_loop_params
+
+sys.path.insert(0, str(REPO / "rtl/tests"))
+import serdes_ref  # noqa: E402
 
 WORD_S = 1.6e-9                    # 625 MHz word clock
 
@@ -20,11 +23,11 @@ WORD_S = 1.6e-9                    # 625 MHz word clock
 @functools.lru_cache(maxsize=4)
 def transitions(n_words):
     """Transitions per 16-bit word of the PRBS-31 line sequence (previous word's last bit included)."""
-    bits = np.array(lc.serdes_ref.prbs_bits(31, 16 * n_words + 1), dtype=np.int8)
+    bits = np.array(serdes_ref.prbs_bits(31, 16 * n_words + 1), dtype=np.int8)
     return (bits[1:] != bits[:-1]).reshape(n_words, 16).sum(axis=1)
 
 
-class ArchFilter(lc.serdes_ref.CdrFilter):
+class ArchFilter(serdes_ref.CdrFilter):
     """MODEL-ONLY loop filter for the DR-011 gear-shift what-if (not the RTL): the reference
     filter's arithmetic with acquisition gains for the first `gear[2]` words, then kp/ki.
     gear = (kp_acq, ki_acq, words). frac / decim are the reference filter's own parameters."""
@@ -45,10 +48,10 @@ class ArchFilter(lc.serdes_ref.CdrFilter):
 def make_filter(kp=None, ki=None, fmax=None, frac=None, decim=None, gear=None):
     """The loop filter of a run: rtl/tests/serdes_ref.CdrFilter (bit-exact against the RTL) with the
     RTL's KP / KI / FMAX / FRAC / DECIM unless overridden. Only the gear-shift what-if needs ArchFilter."""
-    p = lc.rtl_loop_params()
+    p = rtl_loop_params()
     args = (p["KP"] if kp is None else kp, p["KI"] if ki is None else ki, p["FMAX"] if fmax is None else fmax,
             p["PHASE_INIT"], p["FRAC"] if frac is None else frac, p["DECIM"] if decim is None else decim)
-    return ArchFilter(*args, gear=gear) if gear is not None else lc.serdes_ref.CdrFilter(*args)
+    return ArchFilter(*args, gear=gear) if gear is not None else serdes_ref.CdrFilter(*args)
 
 
 def run(n_words, ppm=0.0, sj_uipp=0.0, sj_hz=0.0, init_offset_ui=0.0, vote_noise_ui=0.02, analog_delay=None,
@@ -58,7 +61,7 @@ def run(n_words, ppm=0.0, sj_uipp=0.0, sj_hz=0.0, init_offset_ui=0.0, vote_noise
     (the RTL is unchanged). Other model-only options: gear (ArchFilter timer gear shift), vote='sign' (majority
     of the word's PD decisions, +-1 per word), digital_delay (words, default DR-007's 7), pi_shift (PI step
     2^pi_shift LSB, default 7 = 1/64 UI)."""
-    dl = lc.dr007_delays()
+    dl = dr007_delays()
     L = (dl["digital"] if digital_delay is None else digital_delay) + (dl["analog_assumed"] if analog_delay is None else analog_delay)
     D = max(L - 1, 0)
     flt = make_filter(kp, ki, fmax, frac, decim, gear)

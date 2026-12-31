@@ -106,21 +106,15 @@ checked instead of trusted.
 
 ## Next
 
-- **Make the mux switch at the 0.4 Vpp bound** at slow, 1.08 V, -40 C (#336).
-  The operator kept the bound (DR-015). The two archived 45-corner sweeps
-  ran: the 6 µm second-inverter NMOS passes the ±33 mV cycle screen at every
-  corner with no collector, reverse-Vbe or Vce limit exceeded, for up to
-  1.43 mW more loaded-bench power; the 8 µm control fails two
-  `ss_wcs` 1.08 V corners
+- **Extend the adopted TX mux evidence past the schematic bench.** The 6 µm
+  second-inverter NMOS cell (`5689840b`, #336) passes the ±33 mV cycle screen
+  at all 45 sampled corners at the retained 0.400 Vpp per loaded clock input,
+  worst margin +4.17 mV at `ss_wcs`, 1.08 V, -40 C
   ([record](sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)).
-  The 6 µm cell is adopted (`5689840b`): generator, schematic, both exported
-  netlists and the committed decks; the deck the bench now emits for the
-  production cell is byte-identical to that record's `w6.sp`. The TX layout
-  record `layout/analog/tx/records/2026-12-27-t192607-5689840b/` reads both
-  devices back at 6 µm with DRC clean; the routed top, its LVS match and the
-  analog ERC are regenerated on it. Next: bring DR-015's "not switched" note
-  to ratification (operator step); extracted parasitics, mismatch Monte Carlo
-  and the loaded-pad R4 check stay open.
+  [DR-015](spec/decisions/DR-015-mux-clock-swing.md) records that the earlier
+  switching failure belongs to the 8 µm cell; it stays `proposed`. Extracted
+  parasitics, mismatch Monte Carlo and the loaded-pad R4 check stay open.
+  Not filed.
 - **Implement the B1 stages** once PR #346 lands: the CML divider chain and
   serializer/deserializer stages S1 to S3, the TX word-data converter, and the
   RX rework to convert at the word boundary
@@ -158,7 +152,6 @@ checked instead of trusted.
 | Operator | Post or authorize the correction to **0.400 Vpp per loaded 5 GHz clock input** on VCO #319, PLL #312 and LC PLL #206. Link the replies on #315. The EE review still requests changes on the nominal-resistor R3 violation, minimum loaded-pin slew, and how increasing mux swing reduces R3 headroom. | PR #315 ([operator handoff](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7497956734), [EE review](https://github.com/2AMLogic/sg13g2-serdes/pull/315#issuecomment-7513036793)), then #320 |
 | Operator | Manual acceptance check on a provisioned host | #180 |
 | Fleet worker with `batch-runner-submit` | Run the corrected R4 sweep on the existing, blocked PR | #286, PR #288 |
-| Operator | Remove the "not switched" note from DR-015 by ratified PR: the 6 µm mux cell is adopted with its layout evidence on `main` (commit `5689840b` and the record that follows it), and the 45-corner comparison supports it | #336 |
 | 45-corner fleet verification | Adopt or drop the HBT RX converter candidate | #374, PR #372, #251 |
 | Next item-9 re-attestation | Migrate the six-deck TX corner workaround | #263 |
 | PR #247 | `rppd` bench corrections | #301, #302, #345 |
@@ -177,8 +170,8 @@ build; a snapshot of a moving tracker decays in hours. The live queues are
 
 ## Open direction questions
 
-1. Does ratification of the target spec (PR #47) wait for the open R3, R4 and
-   DR-015 design failures to be fixed, or can the rows be ratified as targets
+1. Does ratification of the target spec (PR #47) wait for the open R3 and R4
+   design failures to be fixed, or can the rows be ratified as targets
    now so that T1 items 5 to 8 can be filed?
 2. The validation plan's G3 stop condition is "negative slack after one
    restructure round → B3", and the slow 1.08 V corner still misses by 0.652 ns
