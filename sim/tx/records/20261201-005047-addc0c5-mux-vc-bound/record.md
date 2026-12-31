@@ -129,3 +129,11 @@ Cited -> committed (`5689840b`):
 This record bounds the numerical uncertainty of the 8 µm cell's collector peak on the deck at the cited hash. For replay, [vcbound/](../../vcbound/) now holds that exact deck and the five requests listed under Pins and inputs. Each file retains its recorded SHA-256. The bound was not repeated on the 6 µm deck `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de`; the 6 µm cell's collector peaks are the single runs of `records/20261227-162959-0ad7e272-mux-w6-pvt/`.
 
 Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.
+
+## Erratum (2026-12-31, issue #520)
+
+Issue #520 widens the first squarer inverter of `mux2to1_cml` (`XMP1a`/`XMP1b` 8 to 12 µm, `XMN1a`/`XMN1b` 4 to 6 µm), so the following pinned inputs changed. The change is substantive.
+
+- `sim/tx/tx_mos_mux2to1_cml.sp`: `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de` -> `ec581e106ec32770940848d15cb248b4ad1c8b77b21033e5e5ed3601615a6a00`
+
+The figures in this record describe the cell and files as they were at its cited hashes. Nothing here was re-simulated and the original text is unchanged. Evidence for the current cell at 0.400 Vpp is in `sim/tx/records/20261231-074500-30b4148a-mux-inv1/`.

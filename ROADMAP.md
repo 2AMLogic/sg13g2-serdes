@@ -106,13 +106,14 @@ checked instead of trusted.
 
 ## Next
 
-- **Extend the adopted TX mux evidence past the schematic bench.** The 6 µm
-  second-inverter NMOS cell (`5689840b`, #336) passes the ±33 mV cycle screen
-  at all 45 sampled corners at the retained 0.400 Vpp per loaded clock input,
-  worst margin +4.17 mV at `ss_wcs`, 1.08 V, -40 C
-  ([record](sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)).
-  [DR-015](spec/decisions/DR-015-mux-clock-swing.md) records that the earlier
-  switching failure belongs to the 8 µm cell; it stays `proposed`. Extracted
+- **Extend the adopted TX mux evidence past the schematic bench.** With the
+  first squarer inverters widened (#520) the cell passes the ±33 mV cycle
+  screen at all 405 sampled points (MOS, HBT and RES untied) at the retained
+  0.400 Vpp per loaded clock input, with 20 ps edges and with a 5 GHz
+  sinusoid; worst margin +5.07 mV (sinusoid, `mos_ss`, 1.08 V, -40 C)
+  ([record](sim/tx/records/20261231-074500-30b4148a-mux-inv1/record.md)).
+  [DR-015](spec/decisions/DR-015-mux-clock-swing.md) records the earlier
+  switching failures; it stays `proposed`. Extracted
   parasitics, mismatch Monte Carlo and the loaded-pad R4 check stay open.
   Not filed.
 - **Implement the B1 stages** once PR #346 lands: the CML divider chain and

@@ -7,6 +7,10 @@
 > **2026-12-29 (issue #336):** the slow-corner switching failure reported below
 > belongs to the earlier 8 µm cell. The 6 µm cell on `main` passes the cited
 > schematic bench. See the [note at the end](#2026-12-29-note-issue-336-the-adopted-mux-switches-at-the-bound).
+>
+> **2026-12-31 (issue #520):** that 45-corner pass did not hold once the MOS,
+> HBT and resistor sections were untied. See the
+> [second note](#2026-12-31-note-issue-520-first-squarer-inverter-widened).
 
 ## Context
 
@@ -109,3 +113,27 @@ cell, so the sweep table above remains 8 µm evidence.
 **Requirement unchanged.** The bound stays at **0.400 Vpp per loaded 5 GHz clock
 input (0.800 Vpp differential)**, as a lower bound and not a saturating swing.
 Status stays `proposed`; no spec row is ratified or relaxed.
+
+## 2026-12-31 note (issue #520): first squarer inverter widened
+
+The 6 µm cell of the note above, with MOS, HBT and RES sections varied
+independently (405 points), misses the +-33 mV screen at 0.400 Vpp at 5 points
+with 20 ps edges and 9 with a 5 GHz sinusoid, all `mos_ss`/1.08 V/-40 C.
+`XMP1a`/`XMP1b` are now 12 µm (was 8) and `XMN1a`/`XMN1b` 6 µm (was 4).
+
+**Result (schematic simulation, not a measurement).**
+
+| Clock at each pin, 0.400 Vpp | Baseline | Candidate | Candidate worst margin to 33 mV |
+|---|---:|---:|---:|
+| 20 ps linear edges | 400 of 405 | 405 of 405 | +21.08 mV |
+| 5 GHz sinusoid | 396 of 405 | 405 of 405 | +5.07 mV |
+
+The sinusoid can be claimed on this grid, so no change to the 0.400 Vpp
+interface or the operating envelope is proposed.
+[Record](../../sim/tx/records/20261231-074500-30b4148a-mux-inv1/record.md)
+
+**What this does not show.** No extracted parasitics, mismatch Monte Carlo,
+non-zero source impedance, other data patterns or loads, or delivery of the
+clock at the pins. The wider devices load the clock pins more through the
+unchanged coupling capacitors; the input capacitance was not measured. CAP
+stays tied to RES. Status stays `proposed`.
