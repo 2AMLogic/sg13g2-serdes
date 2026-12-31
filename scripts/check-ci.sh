@@ -241,6 +241,9 @@ check_harness() {
   echo "harness: scripts/test-roadmap-t1-fresh.sh"
   bash scripts/test-roadmap-t1-fresh.sh || {
     echo "::error file=scripts/test-roadmap-t1-fresh.sh::roadmap T1 freshness control failed" >&2; return 1; }
+  echo "harness: scripts/test-sim-decks-fresh.sh"
+  bash scripts/test-sim-decks-fresh.sh || {
+    echo "::error file=scripts/test-sim-decks-fresh.sh::sim deck freshness control failed" >&2; return 1; }
   echo "harness: layout/analog/test_layout_common.py"
   python3 -I layout/analog/test_layout_common.py || {
     echo "::error file=layout/analog/test_layout_common.py::analog record host-path rewrite self-test failed" >&2; return 1; }
@@ -316,7 +319,8 @@ check_harness() {
 # tree. The latch offset generator uses layout/analog/rx_resistors.py to size
 # its rsil stripes (#457). Run each default entry point with python3 -I (RX's
 # --debug changes the grid), compare the generated and tracked path sets, then
-# compare each pair with cmp. The TX patterns cover make_tb.py's 12 decks and
+# compare each pair with cmp. Every file emitted under sim/tx must have an
+# expected, tracked counterpart. The TX patterns cover make_tb.py's 12 decks and
 # 17 requests, including the five requests for the archived vcbound deck.
 # make_tb.py does not generate the vcbound deck itself or the pad decks.
 fresh_sim_decks() (
@@ -355,9 +359,15 @@ fresh_sim_decks() (
   )
   committed=$(git ls-files -- "${patterns[@]/#/:(glob)}" | sort) \
     || { echo "::error::fresh axis 5 (sim decks): cannot list indexed paths" >&2; return 1; }
-  generated=$(cd "$scratch" && for pattern in "${patterns[@]}"; do
-    compgen -G "$pattern" || :  # An unmatched pattern contributes no paths.
-  done | sort)
+  # Outside TX, discover outputs by pattern. For TX, list every file the
+  # generator left in the scratch tree, independently of the expected patterns,
+  # so an unexpected deck or request cannot drop out of both sides (#315).
+  generated=$(cd "$scratch" && {
+    for pattern in "${patterns[@]}"; do
+      compgen -G "$pattern" || :  # An unmatched pattern contributes no paths.
+    done
+    find sim/tx ! -type d ! -path sim/tx/make_tb.py ! -path '*/__pycache__/*'
+  } | sort -u)
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     echo "::error file=$f::fresh axis 5 (sim decks): generator emitted nothing for committed $f"
