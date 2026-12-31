@@ -423,3 +423,24 @@ condition of the switching screen. Neither slower edges nor the 6.28 mV/ps
 sinusoid are qualified or ruled out. The 0.400 Vpp per input bound is
 unchanged, and the status stays `proposed`. The correction is made in
 [PR #315](https://github.com/2AMLogic/sg13g2-serdes/pull/315).
+
+## Erratum 2026-12-31 (PR #315, EE-key finding F1 at `607c0c14`): the adopted mux does not switch at the bound
+
+Appended per the append-only rule; nothing above is edited. This supersedes the
+switching conclusion of the 2026-12-28 note and of the 2026-12-29 note (issue
+#336). Their 45 sampled results stand, but they tied the resistor section to the
+MOS corner, so `mos_ss` was only run with `res_wcs`.
+
+A 405-point schematic grid (MOS x HBT x RES, CAP tied to RES) at 0.400 Vpp per
+input shows the adopted 6 µm cell **missing** the ±33 mV screen at `mos_ss`,
+1.08 V, −40 °C: with `res_bcs` for all three HBT sections, and with `res_typ`
+for `hbt_typ` and `hbt_wcs`. The worst peak is 26.5 mV. With a 5 GHz sinusoid
+all nine `mos_ss` points at that supply and temperature miss (worst 16.0 mV).
+
+The 0.400 Vpp per input bound and the `proposed` status are unchanged; no
+requirement is relaxed. The cold-corner switching miss recorded in the
+2026-12-03 ruling is **not closed**. The design follow-up is
+[#520](https://github.com/2AMLogic/sg13g2-serdes/issues/520). The public
+clock-port comparisons now in the clock-requirement row are quoted from the
+market review and were not re-checked against the datasheets here.
+[405-point record](../../sim/tx/records/20261231-063000-607c0c14-mux-unganged/record.md)
