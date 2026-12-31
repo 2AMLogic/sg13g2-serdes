@@ -348,14 +348,17 @@ fresh_sim_decks() (
     (cd "$scratch" && python3 -I "$gen") \
       || { echo "::error file=$gen::fresh axis 5 (sim decks): generator failed (run it from the repo root for the traceback)"; rc=1; }
   done
-  committed=$(git ls-files -- ':(glob)sim/rx/*.sp' ':(glob)sim/rx/*.request.json' \
-                          ':(glob)sim/bench/r6_*.sp' ':(glob)sim/bench/r6_*.request.json' \
-                          ':(glob)sim/bench/r20_*.sp' ':(glob)sim/bench/r20_*.request.json' \
-                          ':(glob)sim/bench/f4_*.sp' ':(glob)sim/bench/f4_*.request.json' | sort)
-  generated=$(cd "$scratch" && shopt -s nullglob && for f in sim/rx/*.sp sim/rx/*.request.json \
-      sim/bench/r6_*.sp sim/bench/r6_*.request.json \
-      sim/bench/r20_*.sp sim/bench/r20_*.request.json \
-      sim/bench/f4_*.sp sim/bench/f4_*.request.json; do echo "$f"; done | sort)
+  local pattern
+  local -a patterns=(
+    'sim/rx/*.sp' 'sim/rx/*.request.json'
+    'sim/bench/r6_*.sp' 'sim/bench/r6_*.request.json'
+    'sim/bench/r20_*.sp' 'sim/bench/r20_*.request.json'
+    'sim/bench/f4_*.sp' 'sim/bench/f4_*.request.json'
+  )
+  committed=$(git --glob-pathspecs ls-files -- "${patterns[@]}" | sort)
+  generated=$(cd "$scratch" && for pattern in "${patterns[@]}"; do
+    compgen -G "$pattern" || :  # An unmatched pattern contributes no paths.
+  done | sort)
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     echo "::error file=$f::fresh axis 5 (sim decks): generator emitted nothing for committed $f"
