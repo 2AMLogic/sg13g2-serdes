@@ -8,8 +8,33 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-31
+
+- **PR #521**: fix(tx): widen the mux first inverters to close switching at 0.400 Vpp (#520)
+- **PR #315**: fix(ci): derive sim/tx decks in the fresh axis; re-run ckswing sweep
+- **PR #516**: refactor(ci): share simulation deck freshness patterns
+- **PR #515**: layout: share the HBT row emitter routing across predriver, FFE driver and latch
+- **PR #517**: fix: keep tx_top out of the TX leaf table
+- **PR #513**: refactor: share the SPICE statement reader with analog LVS
+- **PR #514**: chore: remove unused RPPD regression wrapper
+- **Issue #520** (closed): TX mux misses switching at 0.400 Vpp at slow-MOS cold corners with res_typ/res_bcs
+- **Issue #308** (closed): Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
+- **Issue #499** (closed): Share the simulation deck patterns between Git and scratch-tree checks
+- **Issue #507** (closed): Share HBT emitter routing across the predriver, FFE driver, and latch
+- **Issue #500** (closed): Keep tx_top out of the TX schematic generator leaf table
+- **Issue #508** (closed): Use the shared SPICE statement reader for the analog LVS reference
+- **Issue #505** (closed): Remove the uncalled check_record_rppd_guard.sh wrapper
+
 ### 2026-12-30
 
+- **PR #512**: Remove record-selection overrides from the CI freshness gate
+- **PR #511**: Decouple the standalone CDR model from the statistical eye
+- **PR #510**: Remove the unused Vce opt-out from the RX stress-card generator
+- **PR #498**: docs(spec): record the adopted TX mux switching result at the 0.400 Vpp clock bound
+- **Issue #469** (closed): Remove the unused record overrides from the CI freshness gate
+- **Issue #477** (closed): Remove the statistical-eye import from the standalone CDR model
+- **Issue #470** (closed): Remove the unused Vce opt-out from the RX stress-card generator
+- **Issue #336** (closed): Document the adopted TX mux switching result at the 0.400 Vpp clock bound (DR-015)
 - **PR #506**: sim/rx: use one width convention for both p.11 window series terms
 - **PR #502**: Add the G7 whole-lane power gate for R16 and the B1 reopen condition
 - **Issue #345** (closed): sim/rx: pad_ac_rppd_p11win mixes relative and absolute width conventions across its two series terms
@@ -508,30 +533,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #60**: Bump Repo Skills 0.24.7 -> 0.25.1
 - **PR #37**: feat: record gate-level STA of the digital partition and route the 625 MHz miss
 - **Issue #32** (closed): Digital partition: demonstrate or re-budget 625 MHz timing (no gate-level STA yet)
-
-### 2026-10-31
-
-- **PR #38**: fix(ci): wire package.json checks to the real synth-freshness and cocotb gates
-- **Issue #31** (closed): Replace always-green package.json check stubs with the repo's real checks
-
-### 2026-10-29
-
-- **PR #54**: ci: fail check-ci when klt pins in klt-pin.env and toolchain.json differ
-- **Issue #50** (closed): Dedupe klt version pin: scripts/klt-pin.env duplicates layout/toolchain.json
-
-### 2026-10-28
-
-- **PR #51**: feat: attest T1 item 10 repo hygiene via klt signoff --attest
-- **Issue #49** (closed): T1 item 10 (repo hygiene): klt signoff --attest 10 envelope cited for both partitions
-
-### 2026-10-27
-
-- **PR #45**: docs: add EE-key and market-key ratification directories
-- **PR #43**: build: bump klayout-tools pin to 0.8.0 (PyPI) and verify by version
-- **Issue #42** (closed): Bump klayout-tools pin 0.7.0, 267ea83a0510 → 0.8.0
-- **PR #6**: ci: add check-ci gate and graded klt signoff manifest
-- **Issue #4** (closed): Repo hygiene and CI (T1 item 10): real CI checks, a graded klt signoff manifest, README spec-issue fix
-- **PR #34**: feat(rx): record the HBT PVT sizing grid for the RX path
-- **PR #30**: feat: add CMOS digital-partition RTL, benches and committed gate-level netlist
-- **Issue #22** (closed): T1 item 1 (design sources, analog): RX termination, CTLE, four CML sampling latches and 5 GHz clock path
 
