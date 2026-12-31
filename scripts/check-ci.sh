@@ -355,7 +355,8 @@ fresh_sim_decks() (
     'sim/bench/r20_*.sp' 'sim/bench/r20_*.request.json'
     'sim/bench/f4_*.sp' 'sim/bench/f4_*.request.json'
   )
-  committed=$(git --glob-pathspecs ls-files -- "${patterns[@]}" | sort)
+  committed=$(git ls-files -- "${patterns[@]/#/:(glob)}" | sort) \
+    || { echo "::error::fresh axis 5 (sim decks): cannot list indexed paths" >&2; return 1; }
   generated=$(cd "$scratch" && for pattern in "${patterns[@]}"; do
     compgen -G "$pattern" || :  # An unmatched pattern contributes no paths.
   done | sort)
