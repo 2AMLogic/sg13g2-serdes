@@ -6,7 +6,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Archives
 
+- [2026-11](work_log/WORK_LOG_2026-11.md)
 - [2026-10](work_log/WORK_LOG_2026-10.md)
+
+### 2027-01-01
+
+- **PR #524**: Verify TX mux collector headroom across 0.100–0.400 Vpp after #521
+- **Issue #338** (closed): TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive
 
 ### 2026-12-31
 
@@ -17,6 +23,7 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #517**: fix: keep tx_top out of the TX leaf table
 - **PR #513**: refactor: share the SPICE statement reader with analog LVS
 - **PR #514**: chore: remove unused RPPD regression wrapper
+- **Issue #320** (closed): sim/tx freshness axis: the tx_mosvc_* request family escapes the globs PR #315 adds
 - **Issue #520** (closed): TX mux misses switching at 0.400 Vpp at slow-MOS cold corners with res_typ/res_bcs
 - **Issue #308** (closed): Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
 - **Issue #499** (closed): Share the simulation deck patterns between Git and scratch-tree checks
@@ -518,19 +525,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - **PR #76**: sim: record passing batch smoke grid on klt 0.8.0
 - **Issue #3** (closed): PDK and simulator bring-up: pin SG13G2, build the OSDI models, smoke-simulate MOS and HBT models
-
-### 2026-11-01
-
-- **PR #71**: refactor(design): share xschem pin-offset table between TX and RX generators
-- **Issue #69** (closed): Consolidate duplicated xschem emitters in tx/rx gen_schematics.py
-- **PR #68**: feat(signoff): attest T1 item 1 for analog and digital partitions (partial increment of #23)
-- **PR #35**: feat: add TX CML path schematics, netlists, PVT-edge sizing record and R3 finding
-- **Issue #21** (closed): T1 item 1 (design sources, analog): TX CML final mux, pre-driver, FFE line driver and pad/ESD schematics
-- **PR #64**: docs(spec): add DR-007 CDR loop delay analysis
-- **PR #63**: feat(rtl): pipeline the digital partition to meet the 1.6 ns word clock pre-layout
-- **Issue #62** (closed): Write the CDR loop analysis and check the 7-clock digital loop delay against it
-- **Issue #36** (closed): Restructure digital partition RTL to close 625 MHz timing (DR-005)
-- **PR #60**: Bump Repo Skills 0.24.7 -> 0.25.1
-- **PR #37**: feat: record gate-level STA of the digital partition and route the 625 MHz miss
-- **Issue #32** (closed): Digital partition: demonstrate or re-budget 625 MHz timing (no gate-level STA yet)
 
