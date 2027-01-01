@@ -24,19 +24,21 @@ to their family, converter-placement and wire-count findings. The S1 to S3
 circuits, divider, word-boundary converters and timing evidence remain open.
 The current R2 boundary-check answer is in [Gate G3 status](#gate-g3-status).
 
-**G3 stays open.** Section [Gate G3 status](#gate-g3-status) lists what is
-missing. The TX S4 CML mux and RX CML samplers use a 5 GHz clock.
+**R2 evidence gate G3 is open on [#238][r2-tracker].** The [gate table](#gate-g3-status)
+lists the outstanding evidence. The TX S4 CML mux and RX CML samplers use a 5 GHz clock.
 No implemented **CMOS serializer or deserializer stage** is clocked at or above
-1.25 GHz. The TX mux's 5 GHz CMOS clock squarer conflicts with R2's assignment
-of the 5 GHz clock path to HBT CML and its 625 MHz ceiling for CMOS. The RX converter is
+1.25 GHz. R2 assigns the 5 GHz clock path to HBT CML. Whether that clause
+covers the CMOS squarer inside the TX mux remains open. The RX converter is
 combinational and drives 5 Gb/s per wire into an unimplemented deserializer.
 Both converters lack timing requirements and extracted timing results. The latch-driven RX
 `d0` path misses its first-look bounds at 43 of 45 schematic corners even with
 favourable half-rate input timing. The 2 archived passes are not numerically
 verified: the 90 % rise time at one of them crosses 100 ps at a finer
 transient step, so the pass count is inconclusive. The 625 MHz TX clock-converter report labels
-all 45 corners “pass” with zero measurement limits. The TX
-mux fails to switch at two slow, low-supply corners with 0.4 Vpp per clock input.
+all 45 corners “pass” with zero measurement limits. The TX mux with 8 µm
+second-inverter NMOS devices missed switching at two slow, low-supply corners
+with 0.4 Vpp per clock input. The [December 31 sizing record](../sim/tx/records/20261231-074500-30b4148a-mux-inv1/record.md)
+covers the later cell with ideal clock drive.
 
 ## Rates
 
@@ -336,9 +338,9 @@ screen can grade the interface.
 
 ## Word-clock domain, 625 MHz
 
-The word domain is the one CMOS clock domain with post-route evidence. It is
-cited here for completeness; its closure is issue #197's and this document
-re-runs nothing. From `corners[]` of the in-flow report
+The word domain is the one CMOS clock domain with post-route evidence. The
+table records the November route from the bounded closure round in #197.
+From `corners[]` of the in-flow report
 [`layout/digital/records/2026-11-21-eec180f/report.json`](../layout/digital/records/2026-11-21-eec180f/report.json)
 (`name`, `setup_slack_ns`, `hold_slack_ns`; `timing_status: constrained` in
 every corner; `clock_skew_ns` 0.09047, `interconnect_corner: nom`,
@@ -409,9 +411,12 @@ difference between the two models.
 
 ## Gate G3 status
 
-[Issue #241][g3] defines the R2 evidence gate summarized here.
-[`validation-plan.md`](validation-plan.md) separately tracks 625 MHz digital
-closure as its G3 (#197) and the word-boundary converter record as its G2.
+[Issue #241][g3] closed on 2026-12-08 when PR #254 delivered the inventory.
+The parent [#238][r2-tracker] tracks the remaining R2 stage and converter evidence.
+The [validation plan](validation-plan.md#4-bounded-validation-and-resource-plan)
+uses G2 for the word-boundary seam and G3 for 625 MHz digital timing.
+
+[r2-tracker]: https://github.com/2AMLogic/sg13g2-serdes/issues/238
 
 | G3 asks for | Evidence through 2026-12-06 (stage assignment updated 2026-12-19) | Closes it? |
 |---|---|---|
@@ -423,11 +428,22 @@ closure as its G3 (#197) and the word-boundary converter record as its G2.
 | The 1.25 GHz and 2.5 GHz stages assigned | **2026-12-19 (PR #346):** DR-008 decision 1 assigns S4 to S1 in TX and RX, and the entire divider chain, to HBT CML. The word-boundary converters include 32 RX sample wires, 16 TX data wires and the word clock at the proposed 16:1 rate. The earlier S3 conflict, S2/S1 and divider gaps and omitted edge wires are superseded | **yes, assignment only** |
 | 625 MHz word domain | in-flow post-route STA: five of six corners meet setup, slow 1.08 V misses (#197) | no |
 
-The family, placement and wire-count check for R2 is answered by decision 1.
-G3 (#241) stays open for implementation and per-stage evidence, including
-the S4 clock-path conflict, the missing CML stages and divider, and the
-word-boundary converter timing, actual loads and post-layout evidence.
-Digital closure at 625 MHz remains open under the separate digital timing G3.
+Decision 1 settles the stage assignment, converter placement and wire count.
+
+- **R2 evidence.** [#238][r2-tracker] calls for tracing each implemented stage
+  to R2 and grading extracted converter timing at the intended driver, load
+  and PVT corners against defined limits. Whether the 5 GHz clock-path clause
+  covers the two CMOS inverters per phase inside TX S4 remains an
+  [open operator question](https://github.com/2AMLogic/sg13g2-serdes/pull/346#issuecomment-8203396585).
+- **Circuit implementation.** The [#253 remainder](https://github.com/2AMLogic/sg13g2-serdes/issues/253#issuecomment-7491648277)
+  holds the staged rework after the decision record lands. The CML S1–S3
+  circuits, divider chain and word-boundary data converters are missing.
+- **Digital timing.** [#197](https://github.com/2AMLogic/sg13g2-serdes/issues/197)
+  closed on 2026-11-23 after its bounded closure round. The [December 25
+  route](../layout/digital/records/2026-12-25-t233012-b990901/record.md)
+  still misses setup by 0.65182 ns at `slow_1p08V_125C`. The operator's
+  disposition of the validation plan's G3 stop condition is an
+  [open roadmap question](../ROADMAP.md#open-direction-questions).
 
 **Open work as of 2026-12-06 (PR #254)**
 

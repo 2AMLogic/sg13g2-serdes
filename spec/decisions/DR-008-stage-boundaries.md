@@ -83,17 +83,11 @@ rework, not of this record.
   on the operator's architectural judgment alone. Timing of the chosen CML
   stages also awaits their circuits and benches.
 
-  The GF180 TMDS transmitter
-  used a post-route sequential timing floor for its library and corner to set
-  its serializer boundary. A proposal to move SG13G2 S2 into CMOS owes a
-  corresponding timing result on SG13G2. [GF180 DR-0014](https://github.com/2AMLogic/gf180-tmds-tx/blob/996de156ee37bc626cf3a58c941afd09b8a2b221/spec/decisions/0014-serializer-rate-ceiling-and-microarchitecture.md)
-
-  The GF12 SerDes left Architecture open in its partial ratification of
-  2026-12-23. Its half-rate or quarter-rate choice and word width await a
-  line rate supported by its PDK, samplers and standard cells. On SG13G2 the
-  operator settled the conflicting stage assignments and converter placements
-  on #253. Stage timing and the 625 MHz word rate still
-  need SG13G2 evidence. [GF12 DR-001, Architecture row](https://github.com/2AMLogic/gf12-serdes/blob/5e7e131ddd63a7d604956d1017fe96c81653e4c6/spec/decisions/DR-001-partial-ratification.md#not-ratified-what-each-row-waits-on)
+  The GF180 TMDS transmitter used a 3.1199 ns register-to-register floor
+  from post-route encoder timing at `ss_125C_3v00`, plus the library delay
+  of the serializer's mux, to assess its serializer boundary. A proposal
+  to move SG13G2 S2 into CMOS needs timing for the SG13G2 cells, load and
+  corner above. [GF180 DR-0014](https://github.com/2AMLogic/gf180-tmds-tx/blob/996de156ee37bc626cf3a58c941afd09b8a2b221/spec/decisions/0014-serializer-rate-ceiling-and-microarchitecture.md)
 - **B3**: 32:1 / 312.5 MHz word (DR-001 option), relaxing the CMOS word-domain
   budget at the cost of a wider datapath. The recorded fallback (decision 4).
   It relaxes the 625 MHz word-domain overrun only. It is not a smaller B1: a
@@ -130,10 +124,9 @@ rework, not of this record.
    cover layout parasitics, skew, other PVT corners or the level converter. Those
    records' wording is not proof of feasibility.
 
-   *Post-route evidence (2026-12-07, current record).*
-   `layout/digital/records/2026-12-07-be57ca9/` is the post-route record for the
-   netlist in this tree (`rtl/synth/serdes_digital_top_synth.v`, sha256
-   `90035638…`, the input hash that record names). It reports six-corner
+   *Post-route evidence (2026-12-07, historical).*
+   The [December 7 route](../../layout/digital/records/2026-12-07-be57ca9/record.md)
+   used synthesized netlist `90035638…`. It reports six-corner
    post-route setup slack of -0.71411 ns at `slow_1p08V_125C` (TNS -97.139 ns,
    385 violating endpoints) on the 1.6 ns clock, with hold met in all six
    corners. Its predecessor, `layout/digital/records/2026-11-21-eec180f/`
@@ -142,18 +135,12 @@ rework, not of this record.
    the netlist. The sign and the open feasibility question are unchanged.
    The digital timing G3 in [the validation plan](../validation-plan.md)
    sets negative slack after one restructure round as the B3 stop condition,
-   and DR-006 was that round. Its disposition belongs to the digital timing
-   gate (#197), using the
-   [2026-12-07 post-route record](../../layout/digital/records/2026-12-07-be57ca9/record.md).
-   Decision 1 fixes where the boundary sits. Whether the CMOS side closes
-   remains decision 2's question, graded by G2 and digital timing G3, with
-   B3 (decision 4) as the fallback.
+   and DR-006 was that round. [#197](https://github.com/2AMLogic/sg13g2-serdes/issues/197)
+   closed on 2026-11-23 after the bounded post-route closure work.
 
    *Route cited on 2026-12-25.*
    [`layout/digital/records/2026-12-24-t060842-d30eb10/`](../../layout/digital/records/2026-12-24-t060842-d30eb10/record.md)
-   used the netlist with sha256 `62ea2215…`. It
-   supersedes the 2026-12-07 record that the note above calls current and names
-   for #197: that route no longer matches the netlist. At `slow_1p08V_125C` on
+   used netlist `62ea2215…`, superseding the December 7 route. At `slow_1p08V_125C` on
    the 1.6 ns clock, setup slack is -0.69597 ns (TNS -118.857 ns, 445 violating
    endpoints). The tool version changed along with the netlist, so the record
    does not attribute the difference. The sign and the open feasibility
@@ -162,6 +149,10 @@ rework, not of this record.
    The [subsequent route](../../layout/digital/records/2026-12-25-t233012-b990901/record.md)
    uses netlist `42e1dc83…`. At the same slow corner and 1.6 ns period,
    setup still misses by 0.65182 ns (TNS −98.687 ns, 399 violating endpoints).
+   The [roadmap](../../ROADMAP.md#open-direction-questions) leaves it to the
+   operator to decide whether that miss triggers B3. The 625 MHz CMOS rate
+   remains proposed under [#2](https://github.com/2AMLogic/sg13g2-serdes/issues/2).
+   Choosing B3 requires a superseding record under decision 4.
 3. **Level conversion is unresolved**: the CML-to-CMOS converter (RX) and
    CMOS-to-CML converter (TX) at 1.2 V are not sized, simulated or specified
    (swing, input common mode, delay variation over PVT, supply isolation between
@@ -283,56 +274,56 @@ retiming, bias, converters and the rest of the lane draw from the same budget
 and reduce it. With a separate RX divider chain (96 latch-equivalents) the
 average is about 1.56 mW, or 1.30 mA at 1.2 V.
 
-**The S4 bench current is far above that allowance.** The
-[23 November S4 mux rerun](../../sim/tx/records/20261123-211956-ee22e3c-vce/record.md)
-pins the mux with 8 µm second-inverter NMOS devices (SHA-256 beginning `44e54544`). The
-[5 GHz bench report](../../sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json)
-gives `idd_avg = 0.00804005 A` at `tt_typ/1.200V/27C`. That is the average draw
-from the supply shared by the mux, its bias circuit and its predriver, so it
-overstates the mux alone by an amount the report does not break out. It is
-the proxy used for the cell-count extrapolation here, and it is 2.9 times
-the two-latch-equivalent allowance of a TX 2:1 mux (8.04 / (2 x 1.39)).
-Taken at face value, 47
-such cells draw 47 x 8.04 mA x 1.2 V = 453.5 mW: 3.0 times the 150 mW target
-and 1.8 times the 250 mW fallback, with shared dividers. With a separate RX
-divider chain, 50 cells draw 482.4 mW on the same proxy: 3.2 and 1.9 times. The
-record cannot show the true per-cell
-figure from what is measured today.
+**S4 supply current by cell revision.** The November proxy used the superseded
+8 µm second-inverter NMOS cell (`44e54544`). Its typical, nominal-rail maximum
+and full-grid maximum were 8.04005, 10.0198 and 14.1982 mA over 45 corners.
+Those are the inputs to the historical 47-cell estimates of 453.5, 565.1 and
+880.9 mW. Narrowing the second inverter to 6 µm in `5689840b` raised loaded
+bench current by 0.1888 to 1.1909 mA in the paired run. At the same three
+points the 6 µm cell drew 8.4546, 10.2757 and 14.4280 mA.
+[November bench report](../../sim/tx/records/20261123-211956-ee22e3c-vce/tx_mos_mux2to1_cml.report.json)
+· [December 27 paired run](../../sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)
+· [Per-corner currents](../../sim/tx/records/20261227-162959-0ad7e272-mux-w6-pvt/comparison.csv)
 
-**That figure is a typical-corner extrapolation, not a bound.** It uses the
-single `tt_typ/1.200V/27C` point, while R16 lists PVT-full corners. Applying the
-same `cells x I x V` formula to the `idd_avg` values of the same report (45
-corners) gives, for 47 cells (shared dividers) and 50 (separate RX chain):
+The [adopted S4 cell](../../design/tx/netlists/mux2to1_cml.spice) at `c73110e5`
+also widens the first inverter to 12 µm PMOS and 6 µm NMOS. The table uses
+its 405-point schematic run with 20 ps clock edges at 0.400 Vpp per input.
+For each point, multiply `idd_avg` (mA averaged over 6–10 ns) by VDD (V)
+and the cell count. Opposite constant data inputs give an alternating mux
+output on the ideal 5 GHz clock. The supply includes the bias circuit and
+predriver with 20 fF on each predriver output.
+[December 31 bench record](../../sim/tx/records/20261231-074500-30b4148a-mux-inv1/record.md)
+· [Archived grid/cand-t.report.json](../../sim/tx/records/20261231-074500-30b4148a-mux-inv1/reports.zip)
 
-| Point in the S4 report | `idd_avg` | 47 cells | Against 150 mW / 250 mW | 50 cells | Against 150 mW / 250 mW |
-|---|---|---|---|---|---|
-| `tt_typ/1.200V/27C` (above) | 8.04005 mA | 453.5 mW | 3.0x / 1.8x | 482.4 mW | 3.2x / 1.9x |
-| largest at the nominal 1.200 V rail: `ff_bcs/1.200V/-40C` | 10.0198 mA | 565.1 mW | 3.8x / 2.3x | 601.2 mW | 4.0x / 2.4x |
-| largest recorded, `ff_bcs/1.320V/-40C` (R3's +10 % supply) | 14.1982 mA | 880.9 mW | 5.9x / 3.5x | 937.1 mW | 6.2x / 3.7x |
+| Point in the 20 ps S4 run (MOS.HBT.RES / VDD / temperature) | `idd_avg` | 47 cells (shared dividers) | 50 cells (separate RX dividers) |
+|---|---:|---:|---:|
+| Typical, `tt.typ.typ/1.200V/27C` | 8.68591 mA | 489.9 mW | 521.2 mW |
+| Largest at nominal VDD, `ff.bcs.bcs/1.200V/-40C` | 10.5178 mA | 593.2 mW | 631.1 mW |
+| Largest sampled, `ff.bcs.bcs/1.320V/-40C` | 14.7411 mA | 914.5 mW | 972.9 mW |
 
-The report's shared-bias and predriver caveat above applies to every row, so
-each overstates the mux alone by an amount the report does not break out; the
-rows show how far the typical-corner figure sits from R16's corner set, not a
-measured lane power. The converters are excluded from all three rows ("Costs
-stated with the ruling", item 4, counts them).
+At the typical corner the loaded S4 bench draws 3.1 times the two-latch
+allowance in the shared-divider case (8.68591 / (2 × 1.39)). Replicating
+that bench 47 times gives 3.3 times R16's proposed 150 mW target and 2.0
+times its 250 mW fallback. For 50 cells the multiples are 3.5 and 2.1.
+These extrapolations count the S4 bias and predriver in every copy,
+use that bench current for unsized lower-rate cells and
+omit the 49 boundary converters. They establish neither lane power nor a
+bound on it.
 
-**Disposition.** Ratifying B1 does not claim that R16 is met, and it does not
-claim the per-stage tail current. The record states the following instead:
+**Disposition.**
 
-- R16 stays ungraded. G2 covers the converter seam. The whole-lane power gate
-  is tracked separately in [issue #501](https://github.com/2AMLogic/sg13g2-serdes/issues/501).
-  R16 grades the sum of TX, RX, CDR and pad supply power over PRBS-31,
-  excluding the clock source. That sum needs per-stage PVT records for S3,
-  S2, S1, the dividers and the converters. Break out mux, shared bias and
-  predriver currents so each contribution enters the sum once.
+- R16 stays ungraded. The [validation plan's G7](../validation-plan.md#4-bounded-validation-and-resource-plan)
+  tracks the whole-lane PRBS-31 power sum over TX, RX, CDR and pads, excluding
+  the external clock source. It needs per-stage PVT records at matching
+  conditions for S3, S2, S1, the dividers and the converters. Break out mux,
+  shared bias and predriver currents so each contribution enters the sum once.
 - The per-stage tail current is to be derived there, not assumed here. In
   first order `I_tail = swing / R_L`, and `R_L` is bounded above by the `R_L C_L`
   time constant the stage rate allows (100 ps UI at S4, 200 ps at S3, 400 ps at
   S2, 800 ps at S1), so the slower stages can run at lower tail current than
-  the 5 GHz S4 cell that was measured.
-- If that derivation puts the lane above 250 mW, that is a finding against B1
-  and the choice between B1, B2 and B3 is reopened by a superseding record. R16
-  is not relaxed to absorb it.
+  the simulated 5 GHz S4 cell.
+- A qualifying nominal-rail G7 sum above 250 mW triggers operator
+  reconsideration of B1, B2 and B3 through a superseding record.
 
 In the [DR-005 load-return topology](DR-005-tx-collector-ceiling-at-plus-10pct-supply.md),
 the off-side collector approaches the common load-return voltage, which is
@@ -461,9 +452,11 @@ alignment.
   conflict documented. Whether the clause covers the in-cell drive remains
   open. [Original S4 netlist](https://github.com/2AMLogic/sg13g2-serdes/blob/8e4d2c8eea6ecb2d14992618824792ee7a2b95ba/design/tx/netlists/mux2to1_cml.spice#L12-L31)
   · [December 4 conflict inventory](https://github.com/2AMLogic/sg13g2-serdes/blob/b1009d96b147abce9c91cf9fd5fc24084dfb3556/spec/clock-domains.md#L282-L285)
-- **Rework.** Moving `rx_top.spice` to this boundary and designing the CML
-  stages is follow-up work, to be filed as staged issues blocked on issue #253.
-  Gate G3 (#241) stays open until that evidence exists.
+- **Rework.** The [remainder on #253](https://github.com/2AMLogic/sg13g2-serdes/issues/253#issuecomment-7491648277)
+  holds the CML stages, divider and word-boundary converter rework.
+  [#238](https://github.com/2AMLogic/sg13g2-serdes/issues/238) tracks the R2
+  evidence after the inventory in #241 closed. The [gate table](../clock-domains.md#gate-g3-status)
+  identifies the missing records and the open S4 clock-path question.
 
 ## Unresolved feasibility, stated
 

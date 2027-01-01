@@ -1,17 +1,18 @@
 # spec
 
-Target specification for `sg13g2-serdes`. **Status: PROPOSED — not ratified**,
-except for one boundary decision: DR-008 decision 1 (B1), ratified by the
-operator ruling of 2026-12-06 (issue #253), and the DR-001 wording it
-supersedes. Ratification of the rest is the operator's act on merge (issue #2);
-until then nothing else here binds design work, and agents do not relax a
-ratified row to make results pass (`CLAUDE.md`).
+Target specification for `sg13g2-serdes`. **Only DR-008 decision 1 (B1) is
+ratified.** The operator's 2026-12-06 ruling on #253 applies at a head with
+the [required ratification keys](decisions/DR-008-stage-boundaries.md#ratification-2026-12-06).
+All other decisions remain **proposed**, including DR-001. Its decision 3 and
+16:1 row reflect the B1 boundary. The operator ratifies the remaining spec
+on merge (issue #2). Agents do not relax a ratified row to make results
+pass (`CLAUDE.md`).
 
 | File | Content |
 |---|---|
 | [`target-spec.md`](target-spec.md) | Every parameter: target / fallback / stretch, verification, PVT corners, basis; pads and ESD; open-question dispositions |
 | [`clock-requirement.md`](clock-requirement.md) | The clock this block needs, compared with `sg13g2-vco`, `sg13g2-pll` and `sg13g2-lc-pll` at pinned commits |
-| [`clock-domains.md`](clock-domains.md) | Per-stage clock-domain list for the TX and RX paths (clock, data rate per wire, CML/CMOS, DR-001/DR-008 status, instance) with the converter mapping and the timing record behind each implemented row; R2 evidence gate G3 in issue #241 |
+| [`clock-domains.md`](clock-domains.md) | Per-stage TX and RX clock domains, converter mapping and timing evidence. [Gate G3 status](clock-domains.md#gate-g3-status) tracks the outstanding R2 evidence under #238. |
 | [`channel/`](channel/README.md) | The channel model (`channel_model.py`) and its loss at Nyquist |
 | [`decisions/`](decisions/) | Decision records, append-only (all proposed except DR-008 decision 1) — every record present is listed under "Decision records" below |
 | [`sources/`](sources/) | Quoted-source notes for figures the spec depends on: [`rppd-tolerance-window.md`](sources/rppd-tolerance-window.md) — the PDK process spec p.11 `rppd` window behind R9's resistor corners (gate G1 of #238, issue #240) |
