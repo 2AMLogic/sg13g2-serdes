@@ -1,12 +1,10 @@
 * RX termination rppd corner bench (issue #240, R9 gate G1): the two ideal
 * 50 ohm legs of design/rx/rx_term_pad are replaced by PDK rppd instances
-* w=2u, l=0.5015u, m=2 parallel strips, two contacts per strip.
+* w=2u, l=0.505u, m=2 parallel strips, two contacts per strip.
 * Pinned model: R_side = (2*rz + rsh*l/(w + 0.012 um))/m, rz = 35 ohm*um/w.
-* At rsh = 260, first-order nominal is 49.903 ohm per side, 99.806 differential.
 * As in pad_ac: PLACEHOLDER pad capacitance, ideal 4 ohm series elements,
 * ideal CTLE-internal resistors, code-0 CTLE hanging on the pad.
 * Candidate termination: the assembled pad draws all four resistors in rsil.
-* l=0.5015u is simulation-only (off the 0.005 um drawing grid).
 * NOT a return-loss result: R9 SDD11 is graded on extracted layout (#24/#28).
 * Tolerance figures trace to spec/sources/rppd-tolerance-window.md (PDK
 * process spec Rev. 1.2 p.11 vs cornerRES.lib; discrepancy reported, not
@@ -25,8 +23,8 @@
 .param p11rzspec = 35e-6*2.006/p11w
 Vleg padp rtp_sense 0
 Hleg ileg 0 Vleg 1
-XRtp rtp_sense vcm 0 rppd w=2u l=0.5015u m=2 b=0 rzspec=p11rzspec
-XRtn padn vcm 0 rppd w=2u l=0.5015u m=2 b=0 rzspec=p11rzspec
+XRtp rtp_sense vcm 0 rppd w=2u l=0.505u m=2 b=0 rzspec=p11rzspec
+XRtn padn vcm 0 rppd w=2u l=0.505u m=2 b=0 rzspec=p11rzspec
 Cpad_p padp 0 50f m=1
 Cpad_n padn 0 50f m=1
 XDesd_pu vdd padp 0 diodevdd_2kv m=1

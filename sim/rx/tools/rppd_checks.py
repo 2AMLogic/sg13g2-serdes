@@ -83,6 +83,15 @@ def complete_population(report, request):
     return bool(expected) and len(corners) == len(expected) and actual == expected
 
 
+GRID_UM = 0.005   # SG13G2 drawing grid: layout rules section 3.1, every feature on 5 nm
+
+
+def on_drawing_grid(length_um):
+    """True when a drawn dimension in um is a whole number of 5 nm grid steps."""
+    steps = length_um / GRID_UM
+    return abs(steps - round(steps)) < 1e-6
+
+
 def window_edges(deck):
     """Per p11x edge: (strip width um, body rsh ohm/sq, contact rz ohm at 27 C), from the deck.
 
@@ -119,7 +128,7 @@ def window_edges(deck):
         raise ValueError("p.11 window body and contacts must both use the 2.006 um target width")
 
     drawn_width = 2.0
-    expected_geometry = {f"w={drawn_width:g}u", "l=0.5015u", "m=2", "b=0", "rzspec=p11rzspec"}
+    expected_geometry = {f"w={drawn_width:g}u", "l=0.505u", "m=2", "b=0", "rzspec=p11rzspec"}
     tokens = [re.sub(r"\s*=\s*", "=", line).split() for line in statements]
     for leg, pads in (("xrtp", ("padp", "rtp_sense")), ("xrtn", ("padn",))):
         instances = [parts for parts in tokens if parts[0] == leg]

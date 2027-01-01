@@ -75,3 +75,20 @@ The hot-edge values of 89.975 Ω and 90.041 Ω and the mismatch draw's
 45.738 Ω leg resistance and 91.382 Ω differential impedance describe the
 earlier circuit. The [six-case fleet record](../20261230-022237-75ad50ed-rppd-window/record.md)
 covers the revised deterministic window.
+
+## Erratum: strips drawn on the 5 nm grid (2027-01-01, issue #302)
+
+`sim/rx/tools/gen_requests.py` now draws each termination strip at `l = 0.505u`, 101 steps
+of the 5 nm drawing grid. The earlier `l = 0.5015u` fell between grid points. The length
+changed in commit `d78bbba9`, and `d17b22dc` regenerated the decks on top of `main`.
+This changes a circuit value (DR-016 item 3), so the figures in this record describe the
+0.5015 µm strips. The on-grid fleet results at 0.505 µm are in
+[20270101-202208-0e74dafc-rppd-corners](../20270101-202208-0e74dafc-rppd-corners/record.md): the 27-corner grid,
+the six p.11 window cases, the negative control and both Monte Carlo populations.
+An earlier submission the same day, [20270101-175353-d17b22dc-rppd-corners](../20270101-175353-d17b22dc-rppd-corners/record.md),
+ran only the window and mismatch jobs. Its other three requests stopped on fleet capacity.
+
+- `sim/rx/pad_ac_rppd_mm.sp`: the [report](pad_ac_rppd_mm.report.json) pins `8fef9521157cc4a1c5dad68c4a7329be03a45f8320014f3b26ed3a843d4702d5`. This record also cites `a709ad9f617ea427c6dc283f624ce4b64f1f1db9450c740fa9cf9c5b64047a7d`, its hash at `75ad50ed`.
+  At `d17b22dc` it is `4ecdbd686c0aad81e1f90d71c1b736d6ce6a436f5d4625c30af8473842d69297`.
+- `sim/rx/pad_ac_rppd_p11win.sp`: the [report](pad_ac_rppd_p11win.report.json) pins `cb100c81121870840e03e653bda7b3c0a7206c4a57189eaa06750ad4835083ff`. This record also cites `5fe09773f61fbbb5006b2abdb4554419c98327b9735838b13c508ea19bd6dd9a`, its hash at `75ad50ed`.
+  At `d17b22dc` it is `f79cbb24600a0984a59d5dc3becb6baae70ae92be0ef104276671b93b5aade51`.

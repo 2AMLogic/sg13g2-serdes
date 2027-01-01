@@ -62,30 +62,55 @@ whenever a record carries a `ctle_tran` report.
 
 ## Records (append-only)
 
+**R9 at 0.505 µm, fleet (January 1, issue #302).** All five requests ran on
+the batch fleet from `0e74dafc` with one loaded `r3_cmc.osdi` digest. The 27
+library corners span **91.655–108.298 Ω** at 100 MHz, all inside 90–110 Ω.
+The smaller margin is 1.655 Ω at hot BCS and 1.32 V. With one width
+convention all six p.11 cases are inside and the hot, low-sheet edge gives
+**90.544 Ω** (+0.544 Ω from the floor). Adding local mismatch at that edge,
+**4 of 100 draws fall below 90 Ω**, down to 89.584 Ω. All 100 high-sheet
+draws and all 100 global-sheet draws (93.379–103.846 Ω) are inside. The
+seeded open-strip control read 131.04 Ω differential and both single-leg
+moment checks passed. Both populations use typical sections at 125 °C and
+1.2 V only. The contact spread is unknown, the implemented pad uses `rsil`
+and R9 remains proposed.
+[Fleet record](records/20270101-202208-0e74dafc-rppd-corners/record.md) ·
+[Earlier submission that day, two of five jobs](records/20270101-175353-d17b22dc-rppd-corners/record.md)
+
+**R9 at 0.505 µm, local (December 30, issue #302).** The on-grid strips put
+all 27 library corners inside 90–110 Ω at 100 MHz (91.655–108.298 Ω). All 100
+global-sheet draws passed and the seeded open-strip fault gave 131.04 Ω
+differential. That run's window and mismatch decks used the mixed convention
+(all six p.11 cases inside, four of 100 hot, low-sheet draws below 90 Ω, down
+to 89.490 Ω). All five batch submissions stopped before launch because the
+submit profile was unavailable.
+[On-grid local record](records/20261230-000629-d78bbba9-rppd-local/record.md) ·
+[Batch submission record](records/20261230-000833-d78bbba9-rppd-corners/record.md)
+
 **R9 p.11 window, one width convention (December 30, issue #345).** Body and
-contact terms both scale by 2.006/W. On CTLE `9fea193a…`, the six-case fleet
-run put all six inside 90–110 Ω at 100 MHz. The hot, low-sheet edge gave
-**90.134 Ω** (+0.134 Ω from the floor). Only the window cases were run: the RES
-library grid, control and Monte Carlo populations keep the status below.
-`l = 0.5015 µm` is simulation-only, the contact spread is unknown, the
-implemented pad uses `rsil` and R9 remains proposed.
+contact terms both scale by 2.006/W. On CTLE `9fea193a…` at the earlier
+0.5015 µm length, the six-case fleet run put all six inside 90–110 Ω at
+100 MHz. The hot, low-sheet edge gave **90.134 Ω** (+0.134 Ω from the floor).
+Only the window cases were run. `l = 0.5015 µm` is off the 5 nm drawing grid,
+the contact spread is unknown, the implemented pad uses `rsil` and R9 remains
+proposed.
 [Window record](records/20261230-022237-75ad50ed-rppd-window/record.md)
 
-**December 29, mixed convention (historical window figures).** On the revised CTLE (SHA-256 `9fea193a…`), the December 29
+**December 29, mixed convention (historical window figures).** At 0.5015 µm on the revised CTLE (SHA-256 `9fea193a…`), the December 29
 local replay put all 27 library cases and all six p.11 cases inside 90–110 Ω.
 The hot, low-sheet edge gave **90.041 Ω** at 125 °C and 1.2 V. With mismatch,
 **9 of 100 low-sheet draws fell below 90 Ω**, down to 89.082 Ω. All 100
 high-sheet draws and all 100 nominal global-sheet draws were inside the
 window. Its window and mismatch decks scaled the contacts by `35/W`. The negative control gave 130.428 Ω differential and both single-leg
-moment checks passed. The five fleet jobs and their loaded model digest
-remain outstanding. [Local replay and individual misses](records/20261229-080832-1e332fba-rppd-local/record.md)
+moment checks passed. The five fleet jobs were not run at that length: the
+January 1 fleet run above draws 0.505 µm. [Local replay and individual misses](records/20261229-080832-1e332fba-rppd-local/record.md)
 
 The [December 7 record](records/20261207-070856-adfe6f6-rppd-corners/record.md)
 used CTLE `38acd492…`. It had 27/27 RES library corners and 5/6 p.11
 cases inside 90–110 Ω. Its hot, low-sheet simulation gave **89.975 Ω**.
 The two consistent width conventions gave 90.06–90.15 Ω to first order (#345).
-With the current convention, contacts contribute 31.27 Ω of the 90.17 Ω
-first-order pair at that edge. Each +1% in RCRPPD adds 0.313 Ω. Each +1% in the magnitude of TC3NRPPD
+With the current convention at 0.505 µm, contacts contribute 31.27 Ω of the
+90.58 Ω first-order pair at that edge. Each +1% in RCRPPD adds 0.313 Ω. Each +1% in the magnitude of TC3NRPPD
 subtracts 0.032 Ω at 125 °C. A ±10% RCRPPD change would move the pair by
 ±3.13 Ω. Page 11 gives only targets for both terms, so the edge uncertainty
 and the governing production temperature are unbounded by these data.

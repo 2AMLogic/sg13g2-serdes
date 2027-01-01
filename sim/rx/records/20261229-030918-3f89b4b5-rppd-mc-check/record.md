@@ -80,3 +80,22 @@ The 91.38 Ω mismatch draw above describes the earlier mixed-width circuit.
 The new deck scales both terms relative to the p.11 target width. The
 [six-case fleet record](../20261230-022237-75ad50ed-rppd-window/record.md)
 covers the deterministic window. The mismatch draw remains historical.
+
+## Erratum: strips drawn on the 5 nm grid (2027-01-01, issue #302)
+
+`sim/rx/tools/gen_requests.py` now draws each termination strip at `l = 0.505u`, 101 steps
+of the 5 nm drawing grid. The earlier `l = 0.5015u` fell between grid points. The length
+changed in commit `d78bbba9`, and `d17b22dc` regenerated the decks on top of `main`.
+This changes a circuit value (DR-016 item 3), so the figures in this record describe the
+0.5015 µm strips. The on-grid fleet results at 0.505 µm are in
+[20270101-202208-0e74dafc-rppd-corners](../20270101-202208-0e74dafc-rppd-corners/record.md): the 27-corner grid,
+the six p.11 window cases, the negative control and both Monte Carlo populations.
+An earlier submission the same day, [20270101-175353-d17b22dc-rppd-corners](../20270101-175353-d17b22dc-rppd-corners/record.md),
+ran only the window and mismatch jobs. Its other three requests stopped on fleet capacity.
+
+- `sim/rx/pad_ac_rppd_control.sp`: the [report](one-case/pad_ac_rppd_control.report.json) pins `1ffc5846d74eedaa09090b37a7af3ac63dadc912408d0d0358d9f0a524deff64`.
+  At `d17b22dc` it is `1d29dfc080a9540fc35a579f77bb558a7b558416c16c5cfc4eb4cacfe4d37fc2`.
+- `sim/rx/pad_ac_rppd_mm.sp`: the [report](one-case/pad_ac_rppd_mm.report.json) pins `882585a5febc6057c2e0e663ebfd82f84b9a8e85847788684132832b57dd00d9`. This record also cites `a709ad9f617ea427c6dc283f624ce4b64f1f1db9450c740fa9cf9c5b64047a7d`, its hash at `75ad50ed`.
+  At `d17b22dc` it is `4ecdbd686c0aad81e1f90d71c1b736d6ce6a436f5d4625c30af8473842d69297`.
+- `sim/rx/pad_ac_rppd_stat.sp`: the [report](one-case/pad_ac_rppd_stat.report.json) pins `f7c6ad7a4c6c7546059330c5690eec0a1c857852302b55c88ff51c352547a05c`.
+  At `d17b22dc` it is `548d96286511c86689084eddf6fa57c32853a449a04ca00b80158c5c4b8f32a1`.
