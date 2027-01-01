@@ -12,19 +12,33 @@ present at `1907cd5`. All timing figures come from simulation.
 
 [g3]: https://github.com/2AMLogic/sg13g2-serdes/issues/241
 
-**G3 stays open.** Section [Gate G3 status](#gate-g3-status) lists what is
-missing. The TX S4 CML mux and RX CML samplers use a 5 GHz clock.
+**Stage-assignment pointer (2026-12-19, PR #346; updates the 2026-12-08
+pointer).** [DR-008 decision 1](decisions/DR-008-stage-boundaries.md), ratified
+by the 2026-12-06 ruling on #253 subject to current ratification keys, assigns
+TX and RX S4 to S1 and the divider chain to HBT CML, with level converters
+at the word boundary. At the proposed 16:1 rate that boundary carries 32 RX
+sample wires (16 data, 16 edge), 16 TX data wires and the word clock. The
+625 MHz rate and its CMOS timing feasibility remain proposed. The historical
+rows from PR #254 (merged 2026-12-08) are retained below, with dated corrections
+to their family, converter-placement and wire-count findings. The S1 to S3
+circuits, divider, word-boundary converters and timing evidence remain open.
+The current R2 boundary-check answer is in [Gate G3 status](#gate-g3-status).
+
+**R2 evidence gate G3 is open on [#238][r2-tracker].** The [gate table](#gate-g3-status)
+lists the outstanding evidence. The TX S4 CML mux and RX CML samplers use a 5 GHz clock.
 No implemented **CMOS serializer or deserializer stage** is clocked at or above
-1.25 GHz. The TX mux's 5 GHz CMOS clock squarer conflicts with R2's assignment
-of the 5 GHz clock path to HBT CML and its 625 MHz ceiling for CMOS. The RX converter is
+1.25 GHz. R2 assigns the 5 GHz clock path to HBT CML. Whether that clause
+covers the CMOS squarer inside the TX mux remains open. The RX converter is
 combinational and drives 5 Gb/s per wire into an unimplemented deserializer.
 Both converters lack timing requirements and extracted timing results. The latch-driven RX
 `d0` path misses its first-look bounds at 43 of 45 schematic corners even with
 favourable half-rate input timing. The 2 archived passes are not numerically
 verified: the 90 % rise time at one of them crosses 100 ps at a finer
 transient step, so the pass count is inconclusive. The 625 MHz TX clock-converter report labels
-all 45 corners “pass” with zero measurement limits. The TX
-mux fails to switch at two slow, low-supply corners with 0.4 Vpp per clock input.
+all 45 corners “pass” with zero measurement limits. The TX mux with 8 µm
+second-inverter NMOS devices missed switching at two slow, low-supply corners
+with 0.4 Vpp per clock input. The [December 31 sizing record](../sim/tx/records/20261231-074500-30b4148a-mux-inv1/record.md)
+covers the later cell with ideal clock drive.
 
 ## Rates
 
@@ -55,6 +69,16 @@ Instances are in [`design/tx/netlists/tx_top.spice`](../design/tx/netlists/tx_to
 | Word, TX | `tx_word[15:0]`, output of `u_lb` (`serdes_digital_top.v` L23, L68) | 625 MHz, `clk` | 16 wires at 625 Mb/s | CMOS standard cells | decision 3 and 4 | "Word: CMOS, assumption" | implemented (RTL, synthesized, routed) |
 | TX clock converter | `Xlvl` (L31), cell `tx_lvl_cml2cmos` | 625 MHz on `ckdp/ckdn` under proposed B1 | n/a (clock), output `ckd_cmos` | thin-oxide MOS | decision 3: boundary at "the first divided clock" | B1 proposes conversion at the word clock | implemented; intended connection to `serdes_digital_top.clk` unwired |
 | TX word-data converter | none | 625 MHz | 16 x 625 Mb/s, CMOS -> CML | proposed | decision 3 leaves it "a design item" | B1 item 1 | **proposed only**, no implementation |
+
+**2026-12-19 correction (PR #346).** The TX S3 "conflict" between DR-001
+prose and R2, and S2/S1 "gap (unassigned)" entries above are superseded by
+DR-008 decision 1 and the reconciled DR-001 decision 3. S3 (2.5 GHz), S2
+(1.25 GHz) and S1 (625 MHz) are assigned HBT CML and remain unimplemented.
+The TX clock and word-data converter placements are at the word boundary,
+superseding the quoted "first divided clock" and proposed-only placement
+wording. The 625 MHz rate remains proposed. The clock converter connection
+is unwired and the word-data converter circuit remains missing. S4's
+implemented CMOS squarers still conflict with the R2 clock-family assignment.
 
 **2026-11-26 (PR #254).** The [proposed TX clock decision][tx-rate] identifies
 the word-clock input of the digital partition as the consumer, conditional on
@@ -92,6 +116,17 @@ the word ports are in `serdes_digital_top.v` (L24, L25).
 | S1 mirror, 1:2 | none | 625 MHz | 1.25 Gb/s -> 625 Mb/s | unassigned | 625 MHz stage family unspecified | B1 proposes CML down to the word boundary | not implemented |
 | Word, RX | `rx_data_word[15:0]`, `rx_edge_word[15:0]` (`serdes_digital_top.v` L24, L25) | 625 MHz, `clk` | 32 wires at 625 Mb/s (16 data, 16 edge) | CMOS standard cells | decision 3 and 4: a 16-bit word; the edge samples are not mentioned | "Word: 16 wires"; the 16 edge wires are not addressed | implemented as RTL ports; fed by a bench model only |
 
+**2026-12-19 correction (PR #346).** The RX converter's quoted DR-001
+first-divided-clock placement and DR-008's quoted 16-wire word are
+superseded. Decision 1 places the converters after the HBT CML S1 mirrors:
+32 CML-to-CMOS sample-wire converters (16 data, 16 edge) plus the word clock
+at the proposed 625 MHz boundary. S3, S2 and S1 mirrors are assigned HBT CML,
+superseding their "unassigned" and "B1 proposes CML" cells. The conflict with
+the implemented four sampler-output converters at 5 Gb/s persists. Building
+CMOS stages behind those converters would violate the chosen partition.
+The CML deserializer and 32 word-boundary sample-wire converters remain
+unimplemented.
+
 The implemented RX stops at the converter outputs. Four 5 Gb/s streams hold the
 10 Gb/s data and the 10 Gb/s edge samples (one sample per 200 ps per latch);
 the RTL needs 32 bits per 1.6 ns, which is three 1:2 stages per stream. No
@@ -108,6 +143,14 @@ model in `rtl/tests/test_top.py` (`rtl/README.md`, "Scope").
 | `ckdp/ckdn` | input port of `tx_top` | 625 MHz in the current bench | final CML divider output under proposed B1 |
 | `ckd_cmos` | output port of `tx_top` | follows `ckdp/ckdn` | intended to drive the RTL word clock `clk` under B1; currently unwired |
 | `clk` (word clock) | `serdes_digital_top.v` L12 | 625 MHz | no divider produces it in the committed design |
+
+**2026-12-19 correction (PR #346).** The divider "gap (DR-008 table,
+unassigned)" is superseded. Decision 1 assigns the entire 5 -> 2.5 -> 1.25 ->
+0.625 GHz divider chain to HBT CML. It places `ckdp/ckdn` at the final CML
+divider output and the TX clock converter at the word boundary (also the
+placement in the converter mapping and evidence tables below). The proposed
+16:1 rate entails 625 MHz clock conversion. The divider and top-level
+connection remain unimplemented.
 
 **2026-11-26 (PR #254).** The [TX clock decision][tx-rate] places
 `ckdp/ckdn` after the last divide-by-two. The 2.5 GHz node is an intermediate
@@ -143,6 +186,12 @@ they are stated where used.
 | RX latch and converter, `Xlvl_d0` configuration | `sim/rx/records/20261123-025944-cd608e7-mos`, `lvl_cml2cmos` | driven by `latch_cml`: ideal 5 GHz four-phase clock, opposite ±10 mV per data leg (±20 mV differential, 40 mV peak to peak). Half-rate 1010 at `dp/dn`, 200 ps/bit (400 ps period), settled throughout the sample aperture. Latch output swing 0.29 to 1.14 V differential. Single-ended `qp` midpoint 0.07 to 0.30 V below vdd | 20 fF (assumed) | 45 (MOS corner ganged with HBT/CAP/RES) | schematic, no extracted RC | 2/45 inside the first-look bounds at the archived default step, **not numerically verified** (the pass count is inconclusive; see the timestep sensitivity below). In 10 of the 43 misses the latch also falls short of its decision level | none defined (DR-008 item 3: "not sized, simulated or specified") | **latch-to-CMOS path fails its first-look bounds at 43/45**; optimistic `d0` sizing screen at half input rate. The two archived passing points are timestep-sensitive and do not establish line-rate operation |
 | CMOS serializer/deserializer stage clocked >= 1.25 GHz | none exists | | | | | | | open: S3 and S2 of the RX deserializer would be CMOS at 2.5 and 1.25 GHz if built behind the implemented converter; they are not built |
 | TX word-data CMOS -> CML | no cell | | | | | | | open: not implemented |
+
+**2026-12-19 correction (PR #346).** The CMOS serializer/deserializer row
+describes a hypothetical continuation behind the implemented sampler-output
+converters. That S3/S2 CMOS alternative at 2.5/1.25 GHz conflicts with the
+CML family assignment in decision 1. Actual CML stage timing evidence,
+the S4 clock squarer conflict and the converter evidence gaps remain open.
 
 **2026-11-26 (PR #254).** The [RX layout][rx-layout] and [TX layout][tx-layout]
 each record DRC `clean` and LVS `match` for the converter cell. Both timing
@@ -289,9 +338,9 @@ screen can grade the interface.
 
 ## Word-clock domain, 625 MHz
 
-The word domain is the one CMOS clock domain with post-route evidence. It is
-cited here for completeness; its closure is issue #197's and this document
-re-runs nothing. From `corners[]` of the in-flow report
+The word domain is the one CMOS clock domain with post-route evidence. The
+table records the November route from the bounded closure round in #197.
+From `corners[]` of the in-flow report
 [`layout/digital/records/2026-11-21-eec180f/report.json`](../layout/digital/records/2026-11-21-eec180f/report.json)
 (`name`, `setup_slack_ns`, `hold_slack_ns`; `timing_status: constrained` in
 every corner; `clock_skew_ns` 0.09047, `interconnect_corner: nom`,
@@ -338,6 +387,11 @@ transparent latches or custom CML, and the launch/capture phases, is open
 in #253. A stage assignment needs a mapped path at its actual slew and load
 or transistor-level timing for the custom stage.
 
+**2026-12-19 correction (PR #346).** The conditional CMOS estimate above
+remains evidence for the earlier alternatives. Decision 1 settles the
+family choice in favour of HBT CML. The CML stage circuitry, launch/capture
+phases and transistor-level timing at actual load remain to be determined.
+
 [gf-floor]: https://github.com/2AMLogic/gf180-tmds-tx/blob/996de156ee37bc626cf3a58c941afd09b8a2b221/spec/decisions/0014-serializer-rate-ceiling-and-microarchitecture.md
 
 The standalone `klt sta` report beside it, `sta-corners.json`, is a different
@@ -357,19 +411,39 @@ difference between the two models.
 
 ## Gate G3 status
 
-[Issue #241][g3] defines the R2 evidence gate summarized here.
-[`validation-plan.md`](validation-plan.md) separately tracks 625 MHz digital
-closure as its G3 (#197) and the word-boundary converter record as its G2.
+[Issue #241][g3] closed on 2026-12-08 when PR #254 delivered the inventory.
+The parent [#238][r2-tracker] tracks the remaining R2 stage and converter evidence.
+The [validation plan](validation-plan.md#4-bounded-validation-and-resource-plan)
+uses G2 for the word-boundary seam and G3 for 625 MHz digital timing.
 
-| G3 asks for | Evidence through 2026-12-06 | Closes it? |
+[r2-tracker]: https://github.com/2AMLogic/sg13g2-serdes/issues/238
+
+| G3 asks for | Evidence through 2026-12-06 (stage assignment updated 2026-12-19) | Closes it? |
 |---|---|---|
 | A per-stage clock-domain list | this document; every row traced to a netlist or RTL line | yes |
 | Record for each CMOS stage at >= 1.25 GHz | No implemented CMOS serializer/deserializer stage is clocked that fast. The TX S4 CMOS squarer operates at 5 GHz in conflict with R2. The [current-load report][mux-report] gives `sqa` swing at all 45 corners (minimum 0.261 Vpp). At `ss_wcs/1.080V` the differential mux output collapses to 4.1 mVpp at −40 °C and 31.2 mVpp at 27 °C. Both miss the ±30 mV crossings. The combinational RX converter carries 5 Gb/s per wire | partially, schematic only |
 | Record for the level converter | TX clock converter: 45/45 reported “pass” with no limit declared at 625 MHz, duty unavailable in 45/45; archived 2.5 GHz margin data; RX converter: half-rate `d0` screen misses at 43/45 paired corners; the 2 archived passes flip to a fail at a finer timestep (inconclusive). The edge phases have less decision margin at crossings. Line-rate phase results are missing; TX word-data converter: no cell | no |
 | Post-layout | both converter layouts pass DRC and match LVS. Converter timing uses schematic netlists with an assumed 20 fF load | no |
 | A requirement to grade against | RX has a 100 ps hold-window budget at this boundary. Downstream setup, pulse-width tolerance, actual load and the TX clock output limits remain unspecified (DR-008 item 3) | no |
-| The 1.25 GHz and 2.5 GHz stages assigned | DR-008 is Proposed; S3 conflicts, S2 and S1 are gaps | no |
+| The 1.25 GHz and 2.5 GHz stages assigned | **2026-12-19 (PR #346):** DR-008 decision 1 assigns S4 to S1 in TX and RX, and the entire divider chain, to HBT CML. The word-boundary converters include 32 RX sample wires, 16 TX data wires and the word clock at the proposed 16:1 rate. The earlier S3 conflict, S2/S1 and divider gaps and omitted edge wires are superseded | **yes, assignment only** |
 | 625 MHz word domain | in-flow post-route STA: five of six corners meet setup, slow 1.08 V misses (#197) | no |
+
+Decision 1 settles the stage assignment, converter placement and wire count.
+
+- **R2 evidence.** [#238][r2-tracker] calls for tracing each implemented stage
+  to R2 and grading extracted converter timing at the intended driver, load
+  and PVT corners against defined limits. Whether the 5 GHz clock-path clause
+  covers the two CMOS inverters per phase inside TX S4 remains an
+  [open operator question](https://github.com/2AMLogic/sg13g2-serdes/pull/346#issuecomment-8203396585).
+- **Circuit implementation.** The [#253 remainder](https://github.com/2AMLogic/sg13g2-serdes/issues/253#issuecomment-7491648277)
+  holds the staged rework after the decision record lands. The CML S1–S3
+  circuits, divider chain and word-boundary data converters are missing.
+- **Digital timing.** [#197](https://github.com/2AMLogic/sg13g2-serdes/issues/197)
+  closed on 2026-11-23 after its bounded closure round. The [December 25
+  route](../layout/digital/records/2026-12-25-t233012-b990901/record.md)
+  still misses setup by 0.65182 ns at `slow_1p08V_125C`. The operator's
+  disposition of the validation plan's G3 stop condition is an
+  [open roadmap question](../ROADMAP.md#open-direction-questions).
 
 **Open work as of 2026-12-06 (PR #254)**
 
@@ -408,6 +482,13 @@ closure as its G3 (#197) and the word-boundary converter record as its G2.
    screen at 0.400 Vpp at this corner. Adopting a sizing change requires
    full-PVT and layout verification.
 
+**2026-12-19 correction (PR #346).** Open-work item 2's undecided RX
+converter placement is settled at the word boundary, and item 6's missing
+edge-wire count is settled at 16 additional wires (32 sample wires total).
+Item 3's word-clock placement follows decision 1, with the 625 MHz rate
+still proposed. The circuit rework on #253 and the remaining implementation
+and evidence obligations above stay open.
+
 **2026-12-29 correction to item 7 (issue #336).** The "production cell" above is
 the earlier 8 µm one. Commit `5689840b` (PR #491) adopted the 6 µm second
 inverter, with TX layout record
@@ -426,6 +507,14 @@ Item 7 stays open: the delivered clock and extracted load are not verified.
   the RX edge word's 16 wires.
 - **Proposed only**: the TX clock rate assignment and connection to the 625 MHz digital word clock ([TX clock decision][tx-rate], conditional on B1); TX word-data CMOS -> CML converter (DR-008 B1 item 1);
   option B3 (32:1, 312.5 MHz word).
+
+**Current classification (2026-12-19, PR #346).** The TX S4 clock-squarer
+conflict and the implemented RX sampler-output converter placement conflict
+remain. The historical S3 family conflict and TX/RX S2/S1, RX S3, divider
+and RX edge-word assignment gaps above are resolved by decision 1. The TX
+clock and word-data converter placements are assigned at the word boundary.
+The 625 MHz rate, converter specification and implementation, and B3
+fallback remain open or proposed under DR-008 decisions 2 to 4.
 
 ## Conventions
 

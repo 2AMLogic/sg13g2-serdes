@@ -1,17 +1,20 @@
 # spec
 
-Target specification for `sg13g2-serdes`. **Status: PROPOSED — not ratified.**
-Ratification is the operator's act on merge (issue #2); until then nothing
-here binds design work, and agents do not relax a ratified row to make
-results pass (`CLAUDE.md`).
+Target specification for `sg13g2-serdes`. **Only DR-008 decision 1 (B1) is
+ratified.** The operator's 2026-12-06 ruling on #253 applies at a head with
+the [required ratification keys](decisions/DR-008-stage-boundaries.md#ratification-2026-12-06).
+All other decisions remain **proposed**, including DR-001. Its decision 3 and
+16:1 row reflect the B1 boundary. The operator ratifies the remaining spec
+on merge (issue #2). Agents do not relax a ratified row to make results
+pass (`CLAUDE.md`).
 
 | File | Content |
 |---|---|
 | [`target-spec.md`](target-spec.md) | Every parameter: target / fallback / stretch, verification, PVT corners, basis; pads and ESD; open-question dispositions |
 | [`clock-requirement.md`](clock-requirement.md) | The clock this block needs, compared with `sg13g2-vco`, `sg13g2-pll` and `sg13g2-lc-pll` at pinned commits |
-| [`clock-domains.md`](clock-domains.md) | Per-stage clock-domain list for the TX and RX paths (clock, data rate per wire, CML/CMOS, DR-001/DR-008 status, instance) with the converter mapping and the timing record behind each implemented row; R2 evidence gate G3 in issue #241 |
+| [`clock-domains.md`](clock-domains.md) | Per-stage TX and RX clock domains, converter mapping and timing evidence. [Gate G3 status](clock-domains.md#gate-g3-status) tracks the outstanding R2 evidence under #238. |
 | [`channel/`](channel/README.md) | The channel model (`channel_model.py`) and its loss at Nyquist |
-| [`decisions/`](decisions/) | Decision records, append-only (all proposed) — every record present is listed under "Decision records" below |
+| [`decisions/`](decisions/) | Decision records, append-only (all proposed except DR-008 decision 1) — every record present is listed under "Decision records" below |
 | [`sources/`](sources/) | Quoted-source notes for figures the spec depends on: [`rppd-tolerance-window.md`](sources/rppd-tolerance-window.md) — the PDK process spec p.11 `rppd` window behind R9's resistor corners (gate G1 of #238, issue #240) |
 | [`validation-plan.md`](validation-plan.md) | Basis of each budget, remaining limits, bounded validation gates with stop conditions |
 
@@ -21,11 +24,12 @@ superseded, never edited.
 ## Decision records
 
 Every file in [`decisions/`](decisions/) that is a record, in filename order.
-All listed records are **proposed**.
+All listed records are **proposed**, except DR-008 decision 1 (ratified
+2026-12-06).
 
 | Record | Subject |
 |---|---|
-| [`DR-001-architecture.md`](decisions/DR-001-architecture.md) | Line rate, rate architecture, HBT/CMOS split, serialization ratio |
+| [`DR-001-architecture.md`](decisions/DR-001-architecture.md) | Line rate, rate architecture, HBT/CMOS split, serialization ratio; decision 3 and the 16:1 row reconciled to DR-008 decision 1 |
 | [`DR-002-error-rate-methodology.md`](decisions/DR-002-error-rate-methodology.md) | Error-rate methodology and labelling |
 | [`DR-003-supplies-and-hbt-breakdown.md`](decisions/DR-003-supplies-and-hbt-breakdown.md) | Supplies, device flavours and HBT breakdown limits |
 | [`DR-004-channel-model.md`](decisions/DR-004-channel-model.md) | Channel model |
@@ -33,7 +37,7 @@ All listed records are **proposed**.
 | [`DR-005-tx-collector-ceiling-at-plus-10pct-supply.md`](decisions/DR-005-tx-collector-ceiling-at-plus-10pct-supply.md) | TX stages with resistor loads to the rail cannot meet "no collector node > 1.32 V" at +10 % supply |
 | [`DR-006-digital-timing-restructure.md`](decisions/DR-006-digital-timing-restructure.md) | Digital partition restructured to meet the 1.6 ns word clock (pre-layout); does not supersede DR-005 |
 | [`DR-007-cdr-loop-analysis.md`](decisions/DR-007-cdr-loop-analysis.md) | CDR loop delay budget (analytical, word-rate model); its conclusions are superseded by DR-010 |
-| [`DR-008-stage-boundaries.md`](decisions/DR-008-stage-boundaries.md) | Serializer/deserializer stage boundaries and the 625 MHz assumption; clarifies DR-001 decision 3 and R2 |
+| [`DR-008-stage-boundaries.md`](decisions/DR-008-stage-boundaries.md) | Serializer/deserializer stage boundaries and the 625 MHz assumption; **decision 1 (B1) ratified 2026-12-06**: whole 2:1 tree and divider chain in CML, converters at the 625 MHz word boundary with 32 RX sample wires; supersedes the stage-assignment wording of DR-001 decision 3 (reconciled here); R2's Target cell is rewritten to match |
 | [`DR-009-cdr-dither-closure.md`](decisions/DR-009-cdr-dither-closure.md) | CDR dither closes the 1e-12 eye; proposed fix KP = 8, KI = 0 — not adopted, see DR-011 |
 | [`DR-010-cdr-loop-analysis-corrected.md`](decisions/DR-010-cdr-loop-analysis-corrected.md) | CDR loop analysis corrected: the noise-free columns were a 1-vote loop |
 | [`DR-011-cdr-loop-architecture.md`](decisions/DR-011-cdr-loop-architecture.md) | CDR loop architecture: second-order loop with a fractional integral path |
