@@ -196,3 +196,12 @@ KLayout 0.30.12 for the foundry deck.
 | `driver_ffe.gds` | `0103cebb52652206ad10cacb9ab369c6e8c2c692f7961a4915dac072a495e621` |
 | `mux2to1_cml.gds` | `c4e01fe0d16122c7024963d58a0c41106bb62d68cb8874818c80fc9106ba573c` |
 | `tx_core_lib.gds` | `92167d7d7e7cdab2ae694b2fdc54fa995a9f547b39478fca2809651057fcfbd0` |
+
+## Erratum (2026-12-31, issue #520)
+
+Issue #520 widens the first squarer inverter of `mux2to1_cml` (`XMP1a`/`XMP1b` 8 to 12 µm, `XMN1a`/`XMN1b` 4 to 6 µm), so the following pinned inputs changed. The change is substantive.
+
+- `design/tx/netlists/mux2to1_cml.spice`: `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e` -> `b3642d0421fc2cd406e0d3da4fb4b4382678f87d8e8e5e651afb8fa7eee55da6`
+- `design/tx/netlists/tx_top.spice`: `a7197ed8f480d0c9df2121119f6351eeb133f2cb3e0321dff571500d667f6bdc` -> `edd0a923a1170ef7725812d4746bdf1d70f8790568fd9d35bdd4daa99b9a7c50`
+
+The figures in this record describe the cell and files as they were at its cited hashes. Nothing here was re-simulated and the original text is unchanged. Evidence for the current cell at 0.400 Vpp is in `sim/tx/records/20261231-074500-30b4148a-mux-inv1/`.

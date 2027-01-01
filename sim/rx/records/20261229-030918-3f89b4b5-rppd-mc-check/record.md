@@ -68,3 +68,15 @@ and produced no fleet report. [Mismatch submission](pad_ac_rppd_mm.stderr.txt) �
 
 All impedance figures here are simulated. The original hot, low-sheet
 deterministic case remains 89.97 Ω against the 90 Ω floor.
+
+## Erratum (2026-12-30, issue #345, PR #506)
+
+The [mismatch report](one-case/pad_ac_rppd_mm.report.json) pins
+`sim/rx/pad_ac_rppd_mm.sp` at SHA-256
+`882585a5febc6057c2e0e663ebfd82f84b9a8e85847788684132832b57dd00d9`.
+At `75ad50ed` the deck's SHA-256 is
+`a709ad9f617ea427c6dc283f624ce4b64f1f1db9450c740fa9cf9c5b64047a7d`.
+The 91.38 Ω mismatch draw above describes the earlier mixed-width circuit.
+The new deck scales both terms relative to the p.11 target width. The
+[six-case fleet record](../20261230-022237-75ad50ed-rppd-window/record.md)
+covers the deterministic window. The mismatch draw remains historical.

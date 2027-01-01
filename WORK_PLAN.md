@@ -3,12 +3,12 @@
 This snapshot summarizes the GitHub backlog. The [roadmap](ROADMAP.md) describes the project's milestones.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-29T00:38:39Z (snapshot; compare against live labels)_
+_Generated: 2026-12-31T10:47:12Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#315**: fix(ci): derive sim/tx decks in the fresh axis; re-run ckswing sweep *(held: champion merge-risk hold)*
+_None._
 
 ## Very Important
 
@@ -21,10 +21,13 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 `loom:important`; taken before unlabelled work.
 
+- **#238**: spec: close the four evidence gates (G1-G4) that hold R2, R3 and R9 at target-only *(held)*
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
-- **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(held)*
+- **#302**: sim/rx: rppd termination bench draws l = 0.5015 um, off the PDK 5 nm drawing grid *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(held)*
+- **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads
 - **#429**: rx: the latch collector misses R3 at hbt_bcs/1.320 V/125 C on the drawn PDK resistors (3 of 100 samples, mean+3sigma 1.32128 V) *(held)*
+- **#504**: Assign a host-native Builder for the five RX termination fleet requests in #302 *(held)*
 
 ## Ready
 
@@ -36,17 +39,15 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-_None._
+- **#251**: rx: lvl_cml2cmos gives no valid CMOS level inside the first-look window at 43 of 45 corners (schematic, latch-driven) — open PR #372 (held)
+- **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads — open PR #424 (held)
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
-- **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz
-- **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e)
-- **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads
 
 ## PRs Awaiting Review
 
@@ -58,7 +59,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
-- **#315**: fix(ci): derive sim/tx decks in the fresh axis; re-run ckswing sweep — closes #308 *(held: champion merge-risk hold)*
+_None._
 
 ## Proposed
 
@@ -66,20 +67,20 @@ Issues carrying `loom:curated`.
 
 - **#2**: Draft and ratify the target spec *(curated)* *(held)*
 - **#44**: Install the two-key ratification path and ratify spec/target-spec.md *(curated)* *(held)*
-- **#240**: spec: evidence gate G1 (R9): committed source and RX run for the rppd tolerance window *(curated)*
+- **#238**: spec: close the four evidence gates (G1-G4) that hold R2, R3 and R9 at target-only *(curated)* *(held)*
 - **#249**: tx: fix remaining TX mux R3 collector overshoot at +10% supply *(curated)*
 - **#251**: rx: lvl_cml2cmos gives no valid CMOS level inside the first-look window at 43 of 45 corners (schematic, latch-driven) *(curated)*
 - **#253**: spec: decide where the RX CML-to-CMOS boundary sits; the deserializer behind the four converters is not implemented and its first stage would be CMOS at 2.5 GHz *(curated)*
-- **#308**: Committed tx_mosck_*.sp decks are stale against design/tx/netlists/predriver.spice (DR-015 evidence predates bad094e) *(curated)*
-- **#336**: TX mux does not switch at the 0.4 Vpp clock-swing bound at slow/1.08 V/−40 °C (DR-015) *(curated)* *(held)*
+- **#302**: sim/rx: rppd termination bench draws l = 0.5015 um, off the PDK 5 nm drawing grid *(curated)* *(held)*
 - **#338**: TX mux exceeds the R3 collector ceiling at 0.300 Vpp clock drive *(curated)* *(held)*
 - **#349**: rx: bound the 9.24 mV latch and 5.49 mV driven-CTLE R3 margins under per-resistor mismatch, and establish R3 for the rail-returned CTLE loads *(curated)*
+- **#504**: Assign a host-native Builder for the five RX termination fleet requests in #302 *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-- **#469**: Remove the unused record overrides from the CI freshness gate *(hermit)* *(held)*
-- **#470**: Remove the unused Vce opt-out from the RX stress-card generator *(hermit)* *(held)*
-- **#477**: Remove the statistical-eye import from the standalone CDR model *(hermit)* *(held)*
+- **#503**: Remove the CTLE report dependency from the R11 and R13 CDR benches *(hermit)* *(held)*
+- **#518**: Remove the unreachable shelf-packing fallback from the TX layout generator *(hermit)*
+- **#519**: Remove obsolete sheet-resistance overrides from the RX p.11 generator *(hermit)*
 
 ## Epics
 
@@ -89,14 +90,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 0 |
 | Very important | 2 |
-| Important | 4 |
+| Important | 7 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 5 |
-| Held, no other bucket | 8 |
+| In Progress (`loom:building`) | 2 |
+| Held, no other bucket | 3 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
+| Approved PRs awaiting merge | 0 |
 | Curated | 10 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |

@@ -68,15 +68,15 @@ def parse_subckt(cell):
     return ports, qs
 
 
-def stress_meas(inst, cell, portmap, prefix, kind, vce=True, vce_first=False):
+def stress_meas(inst, cell, portmap, prefix, kind, vce_first=False):
     """`.meas` cards for max collector V, max Vce and max reverse Vbe of every HBT.
 
     kind "dc": operating-point value via a two-point dummy sweep (`at=0`);
     kind "tran": maximum over the run. Plain `spice` cards, because the fleet
-    runner's `expr` support is not usable (see sim/rx/README.md). Unless
-    `vce=False`, a third card per HBT, max Vce (DR-003/BVCEO), through another
-    B source (issues #242, #256). `vce_first` only orders that card before
-    `_vbe_rev_max`, as the ctle_tran request has it.
+    runner's `expr` support is not usable (see sim/rx/README.md). Max Vce
+    (DR-003/BVCEO) goes through another B source (issues #242, #256).
+    `vce_first` only orders that card before `_vbe_rev_max`, as the ctle_tran
+    request has it.
     """
     ports, qs = parse_subckt(cell)
 
@@ -94,18 +94,15 @@ def stress_meas(inst, cell, portmap, prefix, kind, vce=True, vce_first=False):
         base = "%s_%s_%s" % (prefix, inst.lower(), q.lower())
         vbe = base + "_vbe_node"
         lines.append("B%s %s 0 V=v(%s)-v(%s)" % (vbe, vbe, node(e), node(b)))
+        vce_node = base + "_vce_node"
+        lines.append("B%s %s 0 V=v(%s)-v(%s)" % (vce_node, vce_node, node(c), node(e)))
         cards = [("_vc_max", "v(%s)" % node(c), VC_MAX)]
-        if vce:
-            vce_node = base + "_vce_node"
-            lines.append("B%s %s 0 V=v(%s)-v(%s)" % (vce_node, vce_node, node(c), node(e)))
-            vce_card = ("_vce_max", "v(%s)" % vce_node, VCE_MAX)
-            vbe_card = ("_vbe_rev_max", "v(%s)" % vbe, VBE_REV)
-            # Card order is kept per bench so every already-committed request
-            # (and the record generated from it) stays byte-identical:
-            # ctle_tran (issue #256) lists vce before vbe_rev, the others after.
-            cards += [vce_card, vbe_card] if vce_first else [vbe_card, vce_card]
-        else:
-            cards.append(("_vbe_rev_max", "v(%s)" % vbe, VBE_REV))
+        vce_card = ("_vce_max", "v(%s)" % vce_node, VCE_MAX)
+        vbe_card = ("_vbe_rev_max", "v(%s)" % vbe, VBE_REV)
+        # Card order is kept per bench so every already-committed request
+        # (and the record generated from it) stays byte-identical:
+        # ctle_tran (issue #256) lists vce before vbe_rev, the others after.
+        cards += [vce_card, vbe_card] if vce_first else [vbe_card, vce_card]
         for suffix, sig, lim in cards:
             name = base + suffix
             if kind == "dc":
@@ -365,15 +362,14 @@ RPPD_W, RPPD_L, RPPD_M = "2u", "0.5015u", 2
 #   235 * 2.006/2.036 = 231.537,  285 * 2.006/1.976 = 289.327.
 RSH_RPPD_P11_LO = 231.537
 RSH_RPPD_P11_HI = 289.327
-# The same width limit moves the contact term. RCRPPD is Ohm*um of width, so
-# the model's rz = rzspec/w follows the strip width: the instance rzspec is
-# overridden so each edge sees rz = 35 ohm*um/(2.036 um) (low sheet, widest) and
-# 35/1.976 (high sheet, narrowest). One axis value p11x in {0, 1} selects the
-# edge and the deck derives sheet AND contact from it, so the two terms cannot
-# be paired inconsistently:  rsh_eff = sheet*2.006/width, rz = 35e-6*2/width.
+# One p11x value selects the sheet and width for each edge. The window decks
+# keep the drawn strip at 2 um and scale both series terms by 2.006/width.
+# That gives rsh_rppd = sheet*2.006/width and rzspec = 35e-6*2.006/width,
+# or rz = 17.5 ohm*2.006/width per contact at 27 C.
 P11_W_LO, P11_W_HI = 2.036, 1.976          # um, drawn 2 um + DWRPPD +36 / -24 nm (p.11)
 P11_SHEET_LO, P11_SHEET_HI = 235.0, 285.0  # ohm/sq, RSRPPD min / max (p.11)
 P11_X = [0, 1]
+P11_W_NOM = 2.006                          # um, drawn 2 um + DWRPPD target 6 nm (p.11)
 
 
 def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
@@ -397,14 +393,16 @@ def pad_rppd_body(win=False, diff_probe=False, negative_control=False):
         L += ["* p.11 window member: the corners.params axis p11x (0 = low-sheet/wide edge,",
               "* 1 = high-sheet/narrow edge) selects the strip width, and from it BOTH the",
               "* body (rsh_rppd, width-delta folded as in the source note) and the contact",
-              "* term (rzspec, RCRPPD in ohm*um of width) -- the deck-level params below."]
+              "* term (rzspec, RCRPPD in ohm*um of width) -- the deck-level params below.",
+              "* Both terms scale by %g/p11w, relative to the p.11 width target, so the" % P11_W_NOM,
+              "* target edge (260 ohm/sq, %g um) reproduces the model nominal (issue #345)." % P11_W_NOM]
     L.append(".include ../../design/rx/netlists/ctle.spice")
     if win:
         L += [".param p11x = 0",
               ".param p11w = %g-%g*p11x" % (P11_W_LO, P11_W_LO - P11_W_HI),
               ".param p11sheet = %g+%g*p11x" % (P11_SHEET_LO, P11_SHEET_HI - P11_SHEET_LO),
-              ".param rsh_rppd = p11sheet*2.006/p11w",
-              ".param p11rzspec = 35e-6*2/p11w"]
+              ".param rsh_rppd = p11sheet*%g/p11w" % P11_W_NOM,
+              ".param p11rzspec = 35e-6*%g/p11w" % P11_W_NOM]
     # rx_term_pad inlined: its ideal termination legs become rppd instances
     # (r3_cmc needs the body node bn, tied to ground), the cell's vss port maps
     # to ground exactly as the Xpad call in pad_ac does, and the subckt wrapper

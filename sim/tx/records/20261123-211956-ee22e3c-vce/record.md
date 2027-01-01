@@ -172,3 +172,12 @@ The mux collector, reverse-Vbe and Vce cards in request `db5f3400639d5d17a914887
 The 6 µm cell's corresponding maxima over the same 45 corners are in `records/20261227-162959-0ad7e272-mux-w6-pvt/`: worst collector peak 1299.58 mV (`sf_typ/1.320V/-40C`) against this record's 1318.48 mV (`ss_wcs/1.320V/-40C`), worst reverse Vbe -147.375 mV, worst Vce 954.99 mV, 0 corners over any limit. Both widths in that comparison use the series load return, the same 6–10 ns window and a 0 V ammeter in each tail. The `tx_lvl_cml2cmos`, `ffe_en`, `tx_sizing_*` and bias figures are unaffected.
 
 Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.
+
+## Erratum (2026-12-31, issue #520)
+
+Issue #520 widens the first squarer inverter of `mux2to1_cml` (`XMP1a`/`XMP1b` 8 to 12 µm, `XMN1a`/`XMN1b` 4 to 6 µm), so the following pinned inputs changed. The change is substantive.
+
+- `design/tx/netlists/mux2to1_cml.spice`: `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e` -> `b3642d0421fc2cd406e0d3da4fb4b4382678f87d8e8e5e651afb8fa7eee55da6`
+- `sim/tx/tx_mos_mux2to1_cml.sp`: `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de` -> `ec581e106ec32770940848d15cb248b4ad1c8b77b21033e5e5ed3601615a6a00`
+
+The figures in this record describe the cell and files as they were at its cited hashes. Nothing here was re-simulated and the original text is unchanged. Evidence for the current cell at 0.400 Vpp is in `sim/tx/records/20261231-074500-30b4148a-mux-inv1/`.

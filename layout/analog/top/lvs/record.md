@@ -477,3 +477,16 @@ The [routed top with the 6 µm mux second-inverter NMOS](../records/2026-12-27-t
 | Foundry runset | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
 
 [Production report](../../../../manifests/evidence/item4.analog.json)
+
+## Erratum (2026-12-31, issue #520)
+
+The [routed top with the wider mux first inverters](../records/2026-12-31-t075815-30b4148a/record.md) supersedes `2026-12-27-t193109-5689840b`; the preceding section's GDS and request hashes stand as written. `serdes_analog_top.cir` is the `gen_reference.py` output for the new netlists: against the preceding reference it differs only in `MMP1a`, `MMP1b` (`w=8u` to `w=12u`) and `MMN1a`, `MMN1b` (`w=4u` to `w=6u`). The [strict LVS request](top.request.json) now names the new GDS. At klt 0.10.9 the strict comparison returns `match`; `klt lvs --check` and `--check --rerun` return 0, and the removed-device control (`QQref`) gives `mismatch` (exit 3), 81 layout against 80 reference HBTs.
+
+| Input | SHA-256 |
+| --- | --- |
+| Routed GDS | `aa4bd63eb438412fa3abcdbc3e6a9a5ec934a1afb0b03c3b91eb19d0c68d737a` |
+| Generated reference | `acee43493ff5c766d5a788413ecf9da257b29edfb9255524e1c7dd4606f89498` |
+| Strict request | `dc246d1b65ec93fb286eb4f18ddd516b4f81b7962ef544b40b6f69ce5203c056` |
+| Foundry runset | `e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7` |
+
+[Production report](../../../../manifests/evidence/item4.analog.json)

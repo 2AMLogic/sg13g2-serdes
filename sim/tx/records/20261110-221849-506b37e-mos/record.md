@@ -422,3 +422,12 @@ Cited -> committed (`5689840b`):
 This record's `mux2to1_cml` figures (output swing, rise and fall, `Idd`, `sq_a`, the collector and per-HBT stress cards) were taken on the 8 µm cell, on the pre-`bad094e` load the Erratum above records. They are not re-pointed. The 6 µm cell's switching, output swing and R3 stress at 0.400 Vpp per clock input are recorded in `records/20261227-162959-0ad7e272-mux-w6-pvt/` (`w6`): 20 of 20 settled cycles at ±33 mV at all 45 corners, no collector above 1.32 V, no reverse Vbe above 1.0 V and no Vce above 1.4 V. Its `w6.sp` mux subcircuit and load are byte-identical to the committed netlist: `python3 -I sim/tx/mux_cold.py <dir> control` at `5689840b` emits that deck. That record is the run of the adopted cell at the new bytes. The `tx_lvl_cml2cmos` and `ffe_en` figures are unaffected; those cells did not change.
 
 Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.
+
+## Erratum (2026-12-31, issue #520)
+
+Issue #520 widens the first squarer inverter of `mux2to1_cml` (`XMP1a`/`XMP1b` 8 to 12 µm, `XMN1a`/`XMN1b` 4 to 6 µm), so the following pinned inputs changed. The change is substantive.
+
+- `design/tx/netlists/mux2to1_cml.spice`: `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e` -> `b3642d0421fc2cd406e0d3da4fb4b4382678f87d8e8e5e651afb8fa7eee55da6`
+- `sim/tx/tx_mos_mux2to1_cml.sp`: `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de` -> `ec581e106ec32770940848d15cb248b4ad1c8b77b21033e5e5ed3601615a6a00`
+
+The figures in this record describe the cell and files as they were at its cited hashes. Nothing here was re-simulated and the original text is unchanged. Evidence for the current cell at 0.400 Vpp is in `sim/tx/records/20261231-074500-30b4148a-mux-inv1/`.

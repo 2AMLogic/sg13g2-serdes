@@ -170,6 +170,7 @@ def test_f4_freshness(repo):
         shutil.copy2(REPO / rel, repo / rel)
     command = ["bash", "scripts/check-ci.sh", "sim-decks"]
     subprocess.run(command, cwd=repo, check=True)
+    subprocess.run(command, cwd=repo, env=dict(os.environ, GIT_NOGLOB_PATHSPECS="1"), check=True)
     files = sorted((repo / "sim/bench").glob("f4_*.sp"))
     files += sorted((repo / "sim/bench").glob("f4_*.request.json"))
     assert len(files) == 8
@@ -181,6 +182,15 @@ def test_f4_freshness(repo):
         diagnostic = f"{path.relative_to(repo)} differs from its generator output"
         assert result.returncode != 0 and diagnostic in result.stdout, result.stdout + result.stderr
         path.write_bytes(original)
+
+    # Even when the generators emit nothing, an unreadable index must fail the gate.
+    for generator in ("sim/rx/tools/gen_requests.py", "sim/bench/gen_r6_r20.py", "sim/bench/gen_f4.py"):
+        (repo / generator).write_text("")
+    bad_index = repo / "bad-index"
+    bad_index.write_bytes(b"invalid git index")
+    result = subprocess.run(command, cwd=repo, env=dict(os.environ, GIT_INDEX_FILE=str(bad_index)),
+                            text=True, capture_output=True)
+    assert result.returncode == 1 and "cannot list indexed paths" in result.stderr, result.stdout + result.stderr
 
 
 def main():

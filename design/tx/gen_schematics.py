@@ -125,8 +125,8 @@ for ph, (ckin, sq) in {"a": ("ckp", "sqa"), "b": ("ckn", "sqb")}.items():
     _mux += [
         cmim("Cc" + ph, ckin, "nc" + ph),
         res("Rf" + ph, "mid" + ph, "nc" + ph, 20000, 0.5, kind="rppd"),
-        pmos("MP1" + ph, "mid" + ph, "nc" + ph, "vdd", "8u", ng=2),
-        nmos("MN1" + ph, "mid" + ph, "nc" + ph, "vss", "4u", ng=2),
+        pmos("MP1" + ph, "mid" + ph, "nc" + ph, "vdd", "12u", ng=2),
+        nmos("MN1" + ph, "mid" + ph, "nc" + ph, "vss", "6u", ng=2),
         pmos("MP2" + ph, sq, "mid" + ph, "vdd", "16u", ng=4),
         nmos("MN2" + ph, sq, "mid" + ph, "vss", "6u", ng=2),
     ]
@@ -263,7 +263,7 @@ def sym_pins(ports):
     return pos, h
 
 
-def write_sym(name, doc, ports):
+def write_sym(name, ports):
     pos, h = sym_pins(ports)
     out = ["v {xschem version=3.4.6 file_version=1.2", "}", "G {}",
            'K {type=subcircuit', 'format="@name @pinlist @symname"',
@@ -334,10 +334,6 @@ def write_sch(name, doc, ports, devices=None, instances=None):
     for i, (pname, d) in enumerate(ports):
         y = 40 * i
         s.inst("iopin.sym", -200, y, "name=p%d lab=%s" % (i, pname))
-    pos_ref = {c: sym_pins(CELLS[c]["ports"] if c in CELLS else TOP_PORTS)
-               for c in {i[1] for i in (instances or [])}}
-    cols = 5
-    x0, y0, dx, dy = 100, 0, 360, 360
     items = []
     if devices:
         for d in devices:
@@ -348,7 +344,7 @@ def write_sch(name, doc, ports, devices=None, instances=None):
                           {p: (v[0], v[1], v[2], v[3]) for p, v in k["pins"].items()},
                           d["nets"]))
     for iname, cname, nets in (instances or []):
-        pos, _ = pos_ref[cname]
+        pos, _ = sym_pins(CELLS[cname]["ports"])
         pins = {}
         for p, (px, py) in pos.items():
             sx = -20 if px < 0 else (20 if px > 0 else 0)
@@ -356,10 +352,11 @@ def write_sch(name, doc, ports, devices=None, instances=None):
             pins[p] = (px, py, sx, sy)
         items.append((iname, cname + ".sym", "name=%s" % iname, pins, nets))
     cols = 4 if instances else 6
+    x0, y0 = 100, 200 if instances else 60
     dx, dy = (560, 520) if instances else (260, 300)
     for idx, (iname, sym, props, pins, nets) in enumerate(items):
         x = x0 + dx * (idx % cols)
-        y = y0 + dy * (idx // cols) + (200 if instances else 60)
+        y = y0 + dy * (idx // cols)
         s.inst(sym, x, y, props)
         for p, net in nets.items():
             px, py, sx, sy = pins[p]
@@ -373,22 +370,21 @@ def write_sch(name, doc, ports, devices=None, instances=None):
 
 
 def main():
-    for name, c in CELLS.items():
-        write_sym(name, c["doc"], c["ports"])
-        write_sch(name, c["doc"], c["ports"], devices=c["devices"])
-    write_sym("tx_top", TOP_DOC, TOP_PORTS)
-    CELLS["tx_top"] = dict(doc=TOP_DOC, ports=TOP_PORTS, devices=None)
-    write_sch("tx_top", TOP_DOC, TOP_PORTS, instances=[(a, b, c) for a, b, c in TOP_INSTANCES])
     # sanity: every instance net map names exactly the cell's ports
     for iname, cname, nets in TOP_INSTANCES:
         want = {p for p, _ in CELLS[cname]["ports"]}
         if set(nets) != want:
             sys.exit("tx_top %s: pin map %s != ports %s" % (iname, sorted(nets), sorted(want)))
     for name, c in CELLS.items():
-        if c["devices"]:
-            for d in c["devices"]:
-                if set(d["nets"]) != set(KINDS[d["kind"]]["pins"]):
-                    sys.exit("%s/%s: pins %s mismatch" % (name, d["name"], sorted(d["nets"])))
+        for d in c["devices"]:
+            if set(d["nets"]) != set(KINDS[d["kind"]]["pins"]):
+                sys.exit("%s/%s: pins %s mismatch" % (name, d["name"], sorted(d["nets"])))
+
+    for name, c in CELLS.items():
+        write_sym(name, c["ports"])
+        write_sch(name, c["doc"], c["ports"], devices=c["devices"])
+    write_sym("tx_top", TOP_PORTS)
+    write_sch("tx_top", TOP_DOC, TOP_PORTS, instances=TOP_INSTANCES)
 
 
 if __name__ == "__main__":

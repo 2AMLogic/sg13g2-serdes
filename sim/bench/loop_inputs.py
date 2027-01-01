@@ -24,10 +24,9 @@ exactly once so no consumer re-types them (issue #167):
     0.131072 cannot be parsed from the record.  DR-007 is cited for the
     unit; the arithmetic is the source of the value.
 
-Consumers: ``sim/bench/linkcore.py`` (re-exports the parsers, so the link
-benches and ``sim/bench/cdrmodel.py`` keep their existing call sites),
-``sim/bench/cdrmodel.py`` and ``scripts/cdr-loop-analysis.py`` (which import
-these scalars).
+``link_bench.py`` and ``link_sensitivity.py`` import the parsers directly.
+``cdrmodel.py`` and ``scripts/cdr-loop-analysis.py`` use both the parsers
+and the derived scalars.
 
 Stdlib only, deliberately: a consumer that wants nothing but these six
 integers and four scalars must not have to import numpy, scipy, the channel

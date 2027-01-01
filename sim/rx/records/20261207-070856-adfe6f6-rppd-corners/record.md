@@ -299,3 +299,16 @@ draws `Rsp/Rsn` (3.295 x 8 um, 4.000935 ohm) and `Rtp/Rtn` in `rsil`
 ([assembled-pad extraction](../../../../layout/analog/top/records/2026-12-27-t021727-0f02c15/rx-pad-resistors.csv)). This record's `rppd` results describe a candidate termination with
 ideal 4 ohm series elements, not the implemented pad. The 0.5015 um strip
 length is simulation-only: it is off the 0.005 um drawing grid.
+
+## Erratum 6 (2026-12-30, issue #345)
+
+`sim/rx/tools/gen_requests.py` now scales the contact term by the same p.11
+target width as the body (`p11rzspec = 35e-6*2.006/p11w`, was
+`35e-6*2/p11w`), in commit `75ad50ed` (issue #345). This changes a circuit
+value (DR-016 item 3), so this record's window and local-mismatch figures
+describe the earlier bytes.
+The six window cases were re-run at the new bytes in
+[20261230-022237-75ad50ed-rppd-window](../20261230-022237-75ad50ed-rppd-window/record.md). The local-mismatch populations were not re-run.
+
+- `sim/rx/pad_ac_rppd_p11win.sp`: cited `cb100c81121870840e03e653bda7b3c0a7206c4a57189eaa06750ad4835083ff`, now `5fe09773f61fbbb5006b2abdb4554419c98327b9735838b13c508ea19bd6dd9a` at `75ad50ed`.
+- `sim/rx/pad_ac_rppd_mm.sp`: cited `cb100c81121870840e03e653bda7b3c0a7206c4a57189eaa06750ad4835083ff`, now `a709ad9f617ea427c6dc283f624ce4b64f1f1db9450c740fa9cf9c5b64047a7d` at `75ad50ed`.

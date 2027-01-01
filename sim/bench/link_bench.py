@@ -24,6 +24,7 @@ import numpy as np  # noqa: E402
 
 import cdrmodel as cm  # noqa: E402
 import linkcore as lc  # noqa: E402
+from loop_inputs import dr007_delays, rtl_loop_params  # noqa: E402
 
 A = lc.ASSUMPTIONS
 
@@ -39,7 +40,7 @@ def arch_overridden(args):
 
 
 def header(row, args, fits, rec_id):
-    p, d = lc.rtl_loop_params(), lc.dr007_delays()
+    p, d = rtl_loop_params(), dr007_delays()
     print(f"== {row}: {args.title} ==  (nothing below is measured)")
     print(f"fit record : sim/rx/records/{rec_id}/ctle_ac.report.json ({len(fits)} CTLE gain corners)")
     print(f"link       : {args.channel} @ {args.rate:g} Gb/s, pad swing {args.swing_mvppd:g} mVppd, "

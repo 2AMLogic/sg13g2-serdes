@@ -20,6 +20,7 @@ import numpy as np  # noqa: E402
 
 import cdrmodel as cm  # noqa: E402
 import linkcore as lc  # noqa: E402
+from loop_inputs import dr007_delays, rtl_loop_params  # noqa: E402
 
 A = lc.ASSUMPTIONS
 BASE = dict(kp=None, ki=None, ad=None, vn=A["rj_ui"], rj=A["rj_ui"], dj=A["dj_uipp"],
@@ -212,7 +213,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     n = 16000 if args.quick else 40000
     eye = Eye(args.quick)
-    p, d = lc.rtl_loop_params(), lc.dr007_delays()
+    p, d = rtl_loop_params(), dr007_delays()
     print("== CDR dither closure attribution (issue #102) ==  (nothing below is measured)")
     print(f"fit record : sim/rx/records/{eye.rec}/ctle_ac.report.json; {len(eye.pm)} corners; CH-A @ 10 Gb/s, "
           f"{SWING_MVPPD:g} mVppd, CTLE code {CTLE_CODE}")
