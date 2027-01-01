@@ -228,10 +228,13 @@ Merging `main` into this branch at `d17b22dc` regenerated the window and mismatc
 with the contact term scaled by the p.11 target width (`p11rzspec = 35e-6*2.006/p11w`,
 was `35e-6*2/p11w`; issue #345). The strip length stays 0.505 µm. This changes a circuit
 value (DR-016 item 3), so this record's p.11 window and local-mismatch figures describe
-the earlier bytes. The six window cases were re-run on the fleet at the new bytes in
-[20270101-175353-d17b22dc-rppd-corners](../20270101-175353-d17b22dc-rppd-corners/record.md).
-The mismatch job also ran there at the new bytes. That record withholds its distribution
-because the control job did not run (fleet capacity).
+the earlier bytes. All five requests ran on the fleet at the new bytes in
+[20270101-202208-0e74dafc-rppd-corners](../20270101-202208-0e74dafc-rppd-corners/record.md),
+which reports the six window cases and the mismatch distribution with its negative control.
+An earlier submission the same day,
+[20270101-175353-d17b22dc-rppd-corners](../20270101-175353-d17b22dc-rppd-corners/record.md),
+ran the window and mismatch jobs. It withholds the distribution because its control job
+did not run (fleet capacity).
 The library-grid, control and global-sheet decks are byte-identical at `d17b22dc`
 (same SHA-256 as the reports above), so those figures describe the current decks.
 

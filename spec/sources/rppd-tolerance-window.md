@@ -171,6 +171,14 @@ marked **PDK**.
    edge, but its window and mismatch decks still used the mixed convention.
    [On-grid local simulation](../../sim/rx/records/20261230-000629-d78bbba9-rppd-local/record.md)
 
+   The January 1 fleet run at 0.505 µm reproduced that grid: **91.655–108.298 Ω**,
+   27 of 27 corners inside, which is −8.35 % and +8.30 % from 100 Ω. #302
+   carried 91.6 and 108.2 Ω (−8.4 % and +8.2 %) as unverified first-order
+   estimates. The simulated endpoints are 0.055 Ω and 0.098 Ω higher. With one
+   width convention the six p.11 cases are all inside, and the hot, low-sheet
+   case gives **90.544 Ω**, 0.544 Ω above the proposed 90 Ω floor.
+   [On-grid fleet run](../../sim/rx/records/20270101-202208-0e74dafc-rppd-corners/record.md)
+
    **Contact sensitivity at the hot, low-sheet edge.** The first-order pair has
    two legs, two contacts per strip, two parallel strips per leg, and edge width
    2.036 µm. At 27 °C its contact term is
@@ -236,9 +244,18 @@ marked **PDK**.
    and 0.2628/0.3462 Ω² at the low/high edges. Both checks passed. At 125 °C
    and 1.2 V, nine low-sheet draws fell below the 90 Ω floor, with a minimum
    of 89.082 Ω. All 100 high-sheet draws were inside the window. The 100 nominal
-   global-sheet draws spanned 92.951–103.346 Ω. The fleet populations and their
-   loaded model digest remain outstanding. The mismatch populations have not been
-   rerun with the single width convention. [Local reports and missed draws](../../sim/rx/records/20261229-080832-1e332fba-rppd-local/record.md)
+   global-sheet draws spanned 92.951–103.346 Ω. The fleet populations were not
+   run at that length. [Local reports and missed draws](../../sim/rx/records/20261229-080832-1e332fba-rppd-local/record.md)
+
+   At 0.505 µm with the single width convention, the January 1 fleet run
+   observed 45.696/53.737 Ω and 0.2639/0.3477 Ω² at the low/high edges against
+   the 45.749/53.739 Ω and 0.2051/0.3202 Ω² expectations above. Both checks
+   passed, after the seeded open-strip control read 131.04 Ω differential. At
+   125 °C and 1.2 V, four of 100 low-sheet draws fell below the 90 Ω floor, with
+   a minimum of 89.584 Ω. All 100 high-sheet draws were inside the window
+   (105.269–109.721 Ω). The 100 nominal global-sheet draws spanned
+   93.379–103.846 Ω. All five jobs loaded the same `r3_cmc.osdi`.
+   [Fleet reports and missed draws](../../sim/rx/records/20270101-202208-0e74dafc-rppd-corners/record.md)
 
    **PDK matching bound (EE F6).** MATRPPD = 15 nm (p.11, Target column) is the only
    PDK-sourced matching figure and is independent of the card's `gauss(1,1,…)` draw.

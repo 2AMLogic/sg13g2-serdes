@@ -266,11 +266,11 @@ The six window cases were re-run at the new bytes in
 of the 5 nm drawing grid. The earlier `l = 0.5015u` fell between grid points. The length
 changed in commit `d78bbba9`, and `d17b22dc` regenerated the decks on top of `main`.
 This changes a circuit value (DR-016 item 3), so the figures in this record describe the
-0.5015 µm strips. On-grid results as of 2027-01-01: the six p.11 window cases on the fleet in
-[20270101-175353-d17b22dc-rppd-corners](../20270101-175353-d17b22dc-rppd-corners/record.md), and the local 27-corner grid,
-control and global-sheet population in [20261230-000629-d78bbba9-rppd-local](../20261230-000629-d78bbba9-rppd-local/record.md).
-The fleet 27-corner grid at 0.505 µm has not run yet: both January 1 submissions stopped
-on fleet capacity.
+0.5015 µm strips. The on-grid fleet results at 0.505 µm are in
+[20270101-202208-0e74dafc-rppd-corners](../20270101-202208-0e74dafc-rppd-corners/record.md): the 27-corner grid,
+the six p.11 window cases, the negative control and both Monte Carlo populations.
+An earlier submission the same day, [20270101-175353-d17b22dc-rppd-corners](../20270101-175353-d17b22dc-rppd-corners/record.md),
+ran only the window and mismatch jobs. Its other three requests stopped on fleet capacity.
 
 - `sim/rx/pad_ac_rppd.sp`: the [report](pad_ac_rppd.report.json) pins `f117df960978204ed4387bf6b717f0f60792d8832afe9ac425a5e6d8a4f2234b`. This record also cites `dc5a2bad2f8f235ef433b0b22d59477fa247b71f22d40f532b290ba8ed9bb5a4`, its hash at `75ad50ed`.
   At `d17b22dc` it is `51afae0182648959fa0948bf50b9c640fab78334ac37129fcc969875a5b11531`.
