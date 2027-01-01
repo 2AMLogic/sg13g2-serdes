@@ -9,6 +9,7 @@ values are simulated sizing evidence.
 """
 import json
 from pathlib import Path
+import re
 import sys
 
 out = Path(sys.argv[1]).resolve()
@@ -20,12 +21,13 @@ repo = rx.parent.parent
 sys.path.insert(0, str(repo / "sim" / "tools"))
 import record_common as rc  # noqa: E402
 sys.path.insert(0, str(rx / "tools"))
-from rppd_checks import (complete_population, loaded_r3_digest, matches_circuit,  # noqa: E402
-                         matches_submission, window_edges)
+from rppd_checks import (GRID_UM, complete_population, loaded_r3_digest, matches_circuit,  # noqa: E402
+                         matches_submission, on_drawing_grid, window_edges)
 
 NAME = "pad_ac_rppd_p11win"
 # The local replay of the same six cases on the same CTLE, with mixed scaling.
 BASE = "20261229-080832-1e332fba-rppd-local"
+BASE_L_UM = 0.5015   # strip length that replay drew; its record states it
 
 
 def fail(why):
@@ -71,15 +73,23 @@ def z(corner, name):
 
 before = {key(c): c for c in base["corners"]}
 cases = sorted(report["corners"], key=key)
-edges = window_edges((repo / paths["Deck"]).read_text())
+deck = (repo / paths["Deck"]).read_text()
+edges = window_edges(deck)   # also checks both legs' geometry
+length = float(re.search(r"^XRtp \S+ vcm 0 rppd w=2u l=(\S+)u m=2 ", deck, re.M).group(1))
+on_grid = on_drawing_grid(length)
+same_length = abs(length - BASE_L_UM) < 1e-9
 rows, inside = [], 0
 for c in cases:
     x, temp = key(c)
     z0, z5 = z(c, "pad_idiff_0p1g_a"), z(c, "pad_idiff_5g_a")
     b0, b5 = z(before[x, temp], "pad_idiff_0p1g_a"), z(before[x, temp], "pad_idiff_5g_a")
-    width, _, rz = edges[x]
+    width, rsh, rz = edges[x]
+    dt = temp - 27
     # Contact term of the differential pair is 2*rz (m = 2); the replay used rz = 35/width.
-    first_order = 2 * (rz - 35.0 / width) * (1 - (temp - 27) * 950e-6)
+    first_order = 2 * (rz - 35.0 / width) * (1 - dt * 950e-6)
+    if not same_length:
+        # Body of the pair: two legs of m = 2 strips, effective width 2.012 um.
+        first_order += 2 * rsh * (length - BASE_L_UM) / (2 * 2.012) * (1 + dt * (170e-6 + dt * 0.4e-6))
     ok = 90.0 <= z0 <= 110.0
     inside += ok
     rows.append(f"| {x} | {temp:g} | {z0:.3f} | {z5:.3f} | {'in' if ok else 'OUT'} | {b0:.3f} | {b5:.3f} | "
@@ -121,19 +131,25 @@ L += [f"- Executor-loaded `r3_cmc.osdi` SHA-256 `{r3}`", *libs,
       "Loaded differential |Zdiff| = 1/|I_diff| for a 1 V differential AC drive. The sizing screen is",
       "90-110 ohm at 100 MHz. p11x = 0 is low-sheet/wide, 1 is high-sheet/narrow.", "",
       "| p11x | T (°C) | \\|Zdiff\\| 100 MHz | \\|Zdiff\\| 5 GHz | screen | Dec 29 100 MHz | Dec 29 5 GHz | "
-      "change 100 MHz | first-order contact change |",
+      f"change 100 MHz | first-order contact{'' if same_length else ' and length'} change |",
       "|---|---|---|---|---|---|---|---|---|", *rows, "",
       f"- {inside} of {len(cases)} cases are inside 90-110 ohm at 100 MHz.",
       f"- Hot, low-sheet margin from 90 ohm: **{hot - 90:+.3f} ohm** ({hot:.3f} ohm at 125 °C).", "",
       "## Comparison basis", "",
-      f"The [December 29 local replay](../{BASE}/record.md) used the same CTLE (SHA-256 above), geometry,",
+      f"The [December 29 local replay](../{BASE}/record.md) used the same CTLE (SHA-256 above), "
+      f"{'geometry,' if same_length else 'strip width and count,'}",
       "request axes and limits. Its window deck differs in the contact scale (`rz = 35/W`, an absolute",
       "width, beside a body relative to 2.006 um) and in comment lines. It ran locally under "
       f"ngspice {base_env.get('engine_version')} and klt "
-      f"{(base.get('provenance') or {}).get('klt_version', 'unreported')}.", "",
+      f"{(base.get('provenance') or {}).get('klt_version', 'unreported')}.",
+      *([] if same_length else [
+          f"It drew l = {BASE_L_UM:g} um and this deck draws l = {length:g} um, so the first-order column",
+          "adds the body change from the length to the contact change."]), "",
       "## Limits of this screen", "",
-      "- l = 0.5015 um is a simulation-only length, off the 0.005 um drawing grid. Drawing 0.500 um",
-      "  would move the hot, low-sheet pair by about -0.18 ohm and 0.505 um by about +0.41 ohm (first order).",
+      *([f"- l = {length:g} um is on the {GRID_UM:g} um drawing grid ({round(length / GRID_UM)} steps). Page 11 gives no",
+         "  length-delta limits and the model uses `xl = 0`, so the length is held fixed."] if on_grid else
+        [f"- l = {length:g} um is a simulation-only length, off the {GRID_UM:g} um drawing grid. Drawing 0.500 um",
+         "  would move the hot, low-sheet pair by about -0.18 ohm and 0.505 um by about +0.41 ohm (first order)."]),
       "- Page 11 gives only targets for RCRPPD and TC3NRPPD: the contact spread is unknown. +/-10 %",
       "  contact resistance alone would move the hot pair by about +/-3.1 ohm.",
       "- The implemented pad draws its resistors in `rsil`. This `rppd` termination is a candidate and",

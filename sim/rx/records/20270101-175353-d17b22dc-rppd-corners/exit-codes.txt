@@ -1,0 +1,5 @@
+pad_ac_rppd exit=1
+pad_ac_rppd_p11win exit=0
+pad_ac_rppd_control exit=1
+pad_ac_rppd_mm exit=3
+pad_ac_rppd_stat exit=1

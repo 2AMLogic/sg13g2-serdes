@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,8 +12,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_requests import rppd_requests
 from rppd_checks import (complete_population, control_detected, loaded_r3_digest, matches_circuit,
-                         matches_submission, request_digest, single_leg_check, single_leg_expectation,
-                         window_edges)
+                         matches_submission, on_drawing_grid, request_digest, single_leg_check,
+                         single_leg_expectation, window_edges)
 
 
 class RppdChecks(unittest.TestCase):
@@ -70,6 +71,24 @@ class RppdChecks(unittest.TestCase):
         self.assertEqual(grade, cases["pad_ac_rppd_mm"][1]["measurements"][0])
         self.assertNotIn("monte_carlo", req)
         self.assertEqual(req["corners"]["temperature_c"], [125])
+
+    def test_every_termination_leg_is_drawn_on_the_5_nm_grid(self):
+        # Issue #302: 0.5015 um sat between grid points. Its neighbours are legal.
+        self.assertFalse(on_drawing_grid(0.5015))
+        for legal in (0.5, 0.505, 2.0):
+            self.assertTrue(on_drawing_grid(legal), legal)
+        cases = rppd_requests()
+        self.assertEqual(sorted(cases), ["pad_ac_rppd", "pad_ac_rppd_control", "pad_ac_rppd_mm",
+                                         "pad_ac_rppd_p11win", "pad_ac_rppd_stat"])
+        for name, (deck, _) in cases.items():
+            legs = [line for line in deck.splitlines() if re.match(r"XRt[pn] ", line)]
+            self.assertEqual(len(legs), 2, name)
+            for leg in legs:
+                with self.subTest(name=name, leg=leg):
+                    width, length = re.search(r" rppd w=(\S+)u l=(\S+)u m=\d ", leg).groups()
+                    self.assertTrue(on_drawing_grid(float(width)))
+                    self.assertTrue(on_drawing_grid(float(length)))
+                    self.assertEqual(length, "0.505")
 
     def test_control_requires_measured_high_side_failure_and_nominal_positive_probe(self):
         diff = {"name": "pad_idiff_0p1g_a", "value": 1/130, "status": "fail"}
