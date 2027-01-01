@@ -1,6 +1,7 @@
 """Replay the corrected mux drive sweep and exercise refusal paths without ngspice."""
 
 import csv
+import hashlib
 import json
 import subprocess
 import sys
@@ -12,6 +13,8 @@ from zipfile import ZipFile
 TX = Path(__file__).resolve().parent
 RECORD = TX / "records/20270101-054000-470a7178-mux-r3-range"
 TABLES = ("drives.csv", "regression.csv", "resistors.csv")
+MUX_STEMS = ("tx_mos_mux2to1_cml", "tx_mosck_mux2to1_cml_sw100",
+             "tx_mosck_mux2to1_cml_sw200", "tx_mosck_mux2to1_cml_sw300")
 sys.path.insert(0, str(RECORD))
 import grade
 
@@ -22,15 +25,33 @@ class RangeTest(unittest.TestCase):
         self.addCleanup(self.archive.close)
 
     def test_current_mux_requests_grade_device_and_collector_limits(self):
-        for suffix in ("", "_sw100", "_sw200", "_sw300"):
-            prefix = "tx_mosck_" if suffix else "tx_mos_"
-            path = TX / f"{prefix}mux2to1_cml{suffix}.request.json"
+        for stem in MUX_STEMS:
+            path = TX / f"{stem}.request.json"
             limits = {m["name"]: m.get("limits") for m in json.loads(path.read_bytes())["measurements"]}
             for q in ("a1", "a2", "b1", "b2"):
                 self.assertEqual(limits["vce_max_mux_" + q], {"max": 1.4})
                 self.assertEqual(limits["vbe_rev_max_mux_" + q], {"max": 1.0})
             for side in "pn":
                 self.assertEqual(limits["vc_max_mux_out" + side], {"max": 1.32})
+
+    def test_legacy_mux_request_errata(self):
+        # Six default and two sets of three swing reports predate the Vce limits.
+        # Swing records put the request hash beside the deck without naming the request.
+        checked = 0
+        for stem in MUX_STEMS:
+            path = TX / f"{stem}.request.json"
+            current = hashlib.sha256(path.read_bytes()).hexdigest()
+            for report in (TX / "records").glob(f"2026*/{stem}.report.json"):
+                checked += 1
+                record = report.with_name("record.md")
+                with self.subTest(record=record.parent.name, request=stem):
+                    original, *errata = record.read_text().split("\n## Erratum (")
+                    pin, = (line for line in original.splitlines() if line.startswith(f"- `{stem}.sp` "))
+                    cited = pin.rsplit("sha256 ", 1)[1].strip("`")
+                    entries = (entry for note in errata for entry in note.split("\n\n"))
+                    self.assertTrue(any(f"sim/tx/{path.name}" in entry and cited in entry and current in entry
+                                        for entry in entries), f"missing request erratum for {cited} -> {current}")
+        self.assertEqual(checked, 12)
 
     def test_replay(self):
         with tempfile.TemporaryDirectory() as tmp:

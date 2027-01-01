@@ -174,8 +174,11 @@ the 1.320 V rail to 5 mV steps. The former 0.300 Vpp failure now gives
 from the ±33 mV switching screen and includes resistor variation samples.
 
 The four current mux requests also grade each HBT's Vce against 1.4 V,
-alongside the 1.320 V collector and 1.0 V reverse Vbe limits. The original
-ungraded Vce requests are available at `470a7178`. The five archived
+alongside the 1.320 V collector and 1.0 V reverse Vbe limits. To recover
+the requests without klt Vce limits, use `470a7178` for all four drives
+except the default request in the first two MOS records. Those records pin
+the [1800 s version](records/20261110-221849-506b37e-mos/record.md#erratum-2027-01-01-issue-338-pr-524)
+of `tx_mos_mux2to1_cml.request.json` at `cba82b8a`. The five archived
 `vcbound/` inputs are unchanged.
 
 In the 8 µm sweep at 0.300 Vpp per input, both mux collectors reach 1.32028 V with a 0.1 ps maximum timestep
