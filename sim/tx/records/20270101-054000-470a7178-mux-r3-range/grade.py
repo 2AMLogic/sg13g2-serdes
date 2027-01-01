@@ -36,11 +36,18 @@ def inputs(archive, replay):
     return stems
 
 
+def names_deck(source, name):
+    """klt gives a null path to a deck outside the repository. Its digests still bind it."""
+    if source["path"] is None:
+        return source["scope"] == "external"
+    return Path(source["path"]).name == name
+
+
 def checked_corners(stem, request, deck, report):
     """Require exactly one result for each requested corner, solver setting and seed."""
     env = report["environment"]
     sha = hashlib.sha256(deck).hexdigest()
-    if (request["netlist"] != stem + ".sp" or Path(report["netlist"]["path"]).name != stem + ".sp"
+    if (request["netlist"] != stem + ".sp" or not names_deck(report["netlist"], stem + ".sp")
             or env["netlist_sha256"] != sha or report["provenance"]["input"]["content_hash"] != "sha256:" + sha):
         raise ValueError(f"{stem}: wrong deck")
     axes = request["corners"]

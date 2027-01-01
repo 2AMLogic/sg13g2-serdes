@@ -2,6 +2,7 @@
 
 import csv
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ from zipfile import ZipFile
 
 TX = Path(__file__).resolve().parent
 RECORD = TX / "records/20270101-054000-470a7178-mux-r3-range"
+TABLES = ("drives.csv", "regression.csv", "resistors.csv")
 sys.path.insert(0, str(RECORD))
 import grade
 
@@ -34,11 +36,45 @@ class RangeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             self.assertEqual(grade.main(out), 0)
-            for name in ("drives.csv", "regression.csv", "resistors.csv"):
+            for name in TABLES:
                 self.assertEqual((out / name).read_bytes(), (RECORD / name).read_bytes())
             with (out / "drives.csv").open() as f:
                 counts = {int(r["mvpp"]): int(r["stress_ok"]) for r in csv.DictReader(f)}
             self.assertEqual(counts, {mv: 405 if mv % 25 == 0 else 135 for mv in range(100, 401, 5)})
+
+    def test_replay_outside_the_repository(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh, out = Path(tmp) / "fresh", Path(tmp) / "regraded"
+            self.archive.extractall(fresh)
+            for path in fresh.glob("*.report.json"):
+                report = json.loads(path.read_bytes())
+                report["netlist"] = {"path": None, "scope": "external"}
+                path.write_text(json.dumps(report))
+
+            def replay():
+                return subprocess.run([sys.executable, "-I", str(RECORD / "grade.py"), str(out), "--replay", str(fresh)],
+                                      capture_output=True, text=True)
+
+            run = replay()
+            self.assertEqual(run.returncode, 0, run.stderr)
+            for name in TABLES:
+                self.assertEqual((out / name).read_bytes(), (RECORD / name).read_bytes())
+
+            # With no path to compare, each digest alone has to refuse another deck.
+            path = fresh / "base-100.report.json"
+            good = path.read_text()
+            for keys in (("environment", "netlist_sha256"), ("provenance", "input", "content_hash")):
+                with self.subTest(digest=keys[-1]):
+                    report = json.loads(good)
+                    *parents, last = keys
+                    node = report
+                    for key in parents:
+                        node = node[key]
+                    node[last] = node[last][:-1] + ("0" if node[last][-1] != "0" else "1")
+                    path.write_text(json.dumps(report))
+                    run = replay()
+                    self.assertEqual(run.returncode, 1)
+                    self.assertIn("ValueError: base-100: wrong deck", run.stderr)
 
     def checked(self, stem, report):
         req = json.loads(self.archive.read(stem + ".request.json"))
@@ -52,6 +88,14 @@ class RangeTest(unittest.TestCase):
         report["corners"][0]["options"]["reltol"] = 1e-3
         with self.assertRaisesRegex(ValueError, "corner"):
             self.checked(fine, report)
+
+    def test_wrong_or_unexplained_deck_path(self):
+        stem = "fine-300-ss.wcs.wcs--40C"
+        report = json.loads(self.archive.read(stem + ".report.json"))
+        for source in ({"path": "scratch/fine-305-ss.wcs.wcs--40C.sp", "scope": "repo"},
+                       {"path": None, "scope": "repo"}, {"path": None, "scope": "absent"}):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "deck"):
+                self.checked(stem, dict(report, netlist=source))
 
     def test_bad_grid_or_seed(self):
         stem = "control-300-ss.wcs.wcs--40C"
