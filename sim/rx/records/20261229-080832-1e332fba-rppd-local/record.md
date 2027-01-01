@@ -259,3 +259,26 @@ The six window cases were re-run at the new bytes in
 
 - `sim/rx/pad_ac_rppd_mm.sp`: cited `b6bebc83542426c1631668db1b21ac9977bde1c1dad625521110c06541e57c43`, now `a709ad9f617ea427c6dc283f624ce4b64f1f1db9450c740fa9cf9c5b64047a7d` at `75ad50ed`.
 - `sim/rx/pad_ac_rppd_p11win.sp`: cited `419f740dea775e38ff19846cca2f1f9cd1cf2a14b7a7258945f5670bb4b4a550`, now `5fe09773f61fbbb5006b2abdb4554419c98327b9735838b13c508ea19bd6dd9a` at `75ad50ed`.
+
+## Erratum: strips drawn on the 5 nm grid (2027-01-01, issue #302)
+
+`sim/rx/tools/gen_requests.py` now draws each termination strip at `l = 0.505u`, 101 steps
+of the 5 nm drawing grid. The earlier `l = 0.5015u` fell between grid points. The length
+changed in commit `d78bbba9`, and `d17b22dc` regenerated the decks on top of `main`.
+This changes a circuit value (DR-016 item 3), so the figures in this record describe the
+0.5015 µm strips. On-grid results as of 2027-01-01: the six p.11 window cases on the fleet in
+[20270101-175353-d17b22dc-rppd-corners](../20270101-175353-d17b22dc-rppd-corners/record.md), and the local 27-corner grid,
+control and global-sheet population in [20261230-000629-d78bbba9-rppd-local](../20261230-000629-d78bbba9-rppd-local/record.md).
+The fleet 27-corner grid at 0.505 µm has not run yet: both January 1 submissions stopped
+on fleet capacity.
+
+- `sim/rx/pad_ac_rppd.sp`: the [report](pad_ac_rppd.report.json) pins `f117df960978204ed4387bf6b717f0f60792d8832afe9ac425a5e6d8a4f2234b`. This record also cites `dc5a2bad2f8f235ef433b0b22d59477fa247b71f22d40f532b290ba8ed9bb5a4`, its hash at `75ad50ed`.
+  At `d17b22dc` it is `51afae0182648959fa0948bf50b9c640fab78334ac37129fcc969875a5b11531`.
+- `sim/rx/pad_ac_rppd_control.sp`: the [report](pad_ac_rppd_control.report.json) pins `1ffc5846d74eedaa09090b37a7af3ac63dadc912408d0d0358d9f0a524deff64`. This record also cites `c623c5d6f34c3f0fd03794fea94ad3efcd00739f2b221f952de31c2e98661048`, its hash at `75ad50ed`.
+  At `d17b22dc` it is `1d29dfc080a9540fc35a579f77bb558a7b558416c16c5cfc4eb4cacfe4d37fc2`.
+- `sim/rx/pad_ac_rppd_mm.sp`: the [report](pad_ac_rppd_mm.report.json) pins `8fef9521157cc4a1c5dad68c4a7329be03a45f8320014f3b26ed3a843d4702d5`. This record also cites `a709ad9f617ea427c6dc283f624ce4b64f1f1db9450c740fa9cf9c5b64047a7d`, its hash at `75ad50ed`.
+  At `d17b22dc` it is `4ecdbd686c0aad81e1f90d71c1b736d6ce6a436f5d4625c30af8473842d69297`.
+- `sim/rx/pad_ac_rppd_p11win.sp`: the [report](pad_ac_rppd_p11win.report.json) pins `cb100c81121870840e03e653bda7b3c0a7206c4a57189eaa06750ad4835083ff`. This record also cites `5fe09773f61fbbb5006b2abdb4554419c98327b9735838b13c508ea19bd6dd9a`, its hash at `75ad50ed`.
+  At `d17b22dc` it is `f79cbb24600a0984a59d5dc3becb6baae70ae92be0ef104276671b93b5aade51`.
+- `sim/rx/pad_ac_rppd_stat.sp`: the [report](pad_ac_rppd_stat.report.json) pins `f7c6ad7a4c6c7546059330c5690eec0a1c857852302b55c88ff51c352547a05c`. This record also cites `67591c76d24a4cedeed7f9d99a4951427e6267bbe2544b089a7899275b61a6f6`, its hash at `75ad50ed`.
+  At `d17b22dc` it is `548d96286511c86689084eddf6fa57c32853a449a04ca00b80158c5c4b8f32a1`.

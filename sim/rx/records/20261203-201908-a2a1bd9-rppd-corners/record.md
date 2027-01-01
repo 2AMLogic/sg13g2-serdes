@@ -171,3 +171,20 @@ The impedances and ratios for the six window cases across −40, 27 and 125 °C
 above describe the earlier circuit, which folded the width limits into the body term alone.
 The new deck scales both terms relative to the p.11 target width. See the
 [six-case fleet record](../20261230-022237-75ad50ed-rppd-window/record.md).
+
+## Erratum: strips drawn on the 5 nm grid (2027-01-01, issue #302)
+
+`sim/rx/tools/gen_requests.py` now draws each termination strip at `l = 0.505u`, 101 steps
+of the 5 nm drawing grid. The earlier `l = 0.5015u` fell between grid points. The length
+changed in commit `d78bbba9`, and `d17b22dc` regenerated the decks on top of `main`.
+This changes a circuit value (DR-016 item 3), so the figures in this record describe the
+0.5015 µm strips. On-grid results as of 2027-01-01: the six p.11 window cases on the fleet in
+[20270101-175353-d17b22dc-rppd-corners](../20270101-175353-d17b22dc-rppd-corners/record.md), and the local 27-corner grid,
+control and global-sheet population in [20261230-000629-d78bbba9-rppd-local](../20261230-000629-d78bbba9-rppd-local/record.md).
+The fleet 27-corner grid at 0.505 µm has not run yet: both January 1 submissions stopped
+on fleet capacity.
+
+- `sim/rx/pad_ac_rppd.sp`: the [report](pad_ac_rppd.report.json) pins `f117df960978204ed4387bf6b717f0f60792d8832afe9ac425a5e6d8a4f2234b`.
+  At `d17b22dc` it is `51afae0182648959fa0948bf50b9c640fab78334ac37129fcc969875a5b11531`.
+- `sim/rx/pad_ac_rppd_p11win.sp`: the [report](pad_ac_rppd_p11win.report.json) pins `9db9c5b007a3f5b6e31dc4f61ea2ccdd250eae61a440f5f0e0caad725c08d8b9`. This record also cites `5fe09773f61fbbb5006b2abdb4554419c98327b9735838b13c508ea19bd6dd9a`, its hash at `75ad50ed`.
+  At `d17b22dc` it is `f79cbb24600a0984a59d5dc3becb6baae70ae92be0ef104276671b93b5aade51`.

@@ -221,3 +221,21 @@ Both requests specify the typical process sections at 125 °C and nominal supply
 - A trim ladder or impedance servo. The source note links the GF180 pull-up precedent
   for evaluating these options if the untrimmed termination misses R9 (#143).
 - A measured (silicon) termination resistance: does not exist; nothing here is measured.
+
+## Erratum: window and mismatch decks after the #345 convention (2027-01-01, issue #302)
+
+Merging `main` into this branch at `d17b22dc` regenerated the window and mismatch decks
+with the contact term scaled by the p.11 target width (`p11rzspec = 35e-6*2.006/p11w`,
+was `35e-6*2/p11w`; issue #345). The strip length stays 0.505 µm. This changes a circuit
+value (DR-016 item 3), so this record's p.11 window and local-mismatch figures describe
+the earlier bytes. The six window cases were re-run on the fleet at the new bytes in
+[20270101-175353-d17b22dc-rppd-corners](../20270101-175353-d17b22dc-rppd-corners/record.md).
+The mismatch job also ran there at the new bytes. That record withholds its distribution
+because the control job did not run (fleet capacity).
+The library-grid, control and global-sheet decks are byte-identical at `d17b22dc`
+(same SHA-256 as the reports above), so those figures describe the current decks.
+
+- `sim/rx/pad_ac_rppd_mm.sp`: the [report](pad_ac_rppd_mm.report.json) pins `074382d0a88b549444802561dd39dbce6c7cd81b862aba16979bd6760b3f6bfc`.
+  At `d17b22dc` it is `4ecdbd686c0aad81e1f90d71c1b736d6ce6a436f5d4625c30af8473842d69297`.
+- `sim/rx/pad_ac_rppd_p11win.sp`: the [report](pad_ac_rppd_p11win.report.json) pins `de2498fb5599e944e978e1ab7fb5424041105aa6f715e44dad0d4139213c12be`.
+  At `d17b22dc` it is `f79cbb24600a0984a59d5dc3becb6baae70ae92be0ef104276671b93b5aade51`.
