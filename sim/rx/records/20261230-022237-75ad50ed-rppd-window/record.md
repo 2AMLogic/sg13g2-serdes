@@ -81,3 +81,14 @@ ran only the window and mismatch jobs. Its other three requests stopped on fleet
 
 - `sim/rx/pad_ac_rppd_p11win.sp`: the [report](pad_ac_rppd_p11win.report.json) pins `5fe09773f61fbbb5006b2abdb4554419c98327b9735838b13c508ea19bd6dd9a`.
   At `d17b22dc` it is `f79cbb24600a0984a59d5dc3becb6baae70ae92be0ef104276671b93b5aade51`.
+
+## Erratum (2027-01-01, issue #302, PR #529)
+
+The source note pinned under "Inputs and provenance" also changed in PR #529. It now
+describes the 0.505 µm strips and gives the first-order expectations for that length. It
+also adds the results simulated at 0.505 µm. The width convention and the p.11 edge values
+this record takes from the note are unchanged. The pin above still identifies the note as
+it stood for this run, and every figure in this record still describes the 0.5015 µm strips.
+
+- `spec/sources/rppd-tolerance-window.md`: this record pins `17ec8fcb023ecfbf567ce85c05172fa07cf230b346aae789991a2853fafd4d25`,
+  the revision at `def8738e`. At `94b6323f` it is `558fd1eb0f040bd4c8bf6826586287b0a03f721f09d87831df5f8b49cd314147`.

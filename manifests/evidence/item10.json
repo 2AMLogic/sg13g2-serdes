@@ -346,7 +346,7 @@
         "role": "hygiene",
         "path": "sim/rx/tools/test_rppd_checks.py",
         "passed": true,
-        "content_hash": "sha256:228e272cb350a58b9c18fe3105a7241860762f476274e7377e471d0f8125a7dc"
+        "content_hash": "sha256:90e1a0e42a8d43eadbda61726ebb9e03b4ffa991b4fe670fa061fba0d78b2cb2"
       },
       {
         "check": "present",
