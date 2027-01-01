@@ -58,3 +58,20 @@ submits all five requests and archives the results together. The existing
 [negative control](../20261229-030918-3f89b4b5-rppd-mc-check/record.md)
 covers the local executor. The fleet control, fleet model digest and
 both populations remain open.
+
+## Erratum (2026-12-30, issue #345, PR #506)
+
+The archived [window report](pad_ac_rppd_p11win.report.json) and
+[mismatch report](pad_ac_rppd_mm.report.json) pin the earlier mixed-width
+circuit. The revised decks at `75ad50ed` scale both series terms relative to
+the p.11 target width.
+
+| Input | As-run SHA-256 | SHA-256 at `75ad50ed` |
+|---|---|---|
+| `sim/rx/pad_ac_rppd_p11win.sp` | `cb100c81121870840e03e653bda7b3c0a7206c4a57189eaa06750ad4835083ff` | `5fe09773f61fbbb5006b2abdb4554419c98327b9735838b13c508ea19bd6dd9a` |
+| `sim/rx/pad_ac_rppd_mm.sp` | `8fef9521157cc4a1c5dad68c4a7329be03a45f8320014f3b26ed3a843d4702d5` | `a709ad9f617ea427c6dc283f624ce4b64f1f1db9450c740fa9cf9c5b64047a7d` |
+
+The hot-edge values of 89.975 Ω and 90.041 Ω and the mismatch draw's
+45.738 Ω leg resistance and 91.382 Ω differential impedance describe the
+earlier circuit. The [six-case fleet record](../20261230-022237-75ad50ed-rppd-window/record.md)
+covers the revised deterministic window.

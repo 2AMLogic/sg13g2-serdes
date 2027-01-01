@@ -11,7 +11,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_requests import rppd_requests
 from rppd_checks import (complete_population, control_detected, loaded_r3_digest, matches_circuit,
-                         matches_submission, request_digest, single_leg_check, single_leg_expectation)
+                         matches_submission, request_digest, single_leg_check, single_leg_expectation,
+                         window_edges)
 
 
 class RppdChecks(unittest.TestCase):
@@ -41,15 +42,17 @@ class RppdChecks(unittest.TestCase):
                 self.assertFalse(matches_submission(report, expected, expected, receipt))
 
     def test_renderer_preserves_published_record_with_or_without_errata(self):
-        renderer = Path(__file__).with_name("make_record_rppd.py")
         with tempfile.TemporaryDirectory() as tmp:
             record = Path(tmp) / "record.md"
-            for original in (b"# Published grid\n90.041 ohm\n", b"# Published grid\n## Erratum\n"):
-                record.write_bytes(original)
-                result = subprocess.run([sys.executable, "-I", renderer, tmp], capture_output=True)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn(b"refusing to overwrite", result.stderr)
-                self.assertEqual(record.read_bytes(), original)
+            for name in ("make_record_rppd.py", "make_record_rppd_window.py"):
+                renderer = Path(__file__).with_name(name)
+                for original in (b"# Published grid\n90.041 ohm\n", b"# Published grid\n## Erratum\n"):
+                    with self.subTest(renderer=name, record=original):
+                        record.write_bytes(original)
+                        result = subprocess.run([sys.executable, "-I", renderer, tmp], capture_output=True)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn(b"refusing to overwrite", result.stderr)
+                        self.assertEqual(record.read_bytes(), original)
 
     def test_control_shares_the_population_probe_and_only_faults_negative_leg(self):
         cases = rppd_requests()
@@ -145,8 +148,8 @@ class RppdChecks(unittest.TestCase):
                       [m["spice"] for m in req["measurements"]])
 
     def test_single_leg_checks_both_moments_and_every_draw(self):
-        avg, var = single_leg_expectation(235 * 2.006 / 2.036, 2.036, 2, 0.505, 2, 125)
-        self.assertAlmostEqual(avg, 45.702, places=3)
+        avg, var = single_leg_expectation(235 * 2.006 / 2.036, 17.5 * 2.006 / 2.036, 2, 0.505, 2, 125)
+        self.assertAlmostEqual(avg, 45.749, places=3)
         self.assertAlmostEqual(var, 0.20509, places=5)
         # Two symmetric values repeated 50 times with the desired sample variance.
         delta = math.sqrt(var * 99 / 100)
@@ -160,6 +163,53 @@ class RppdChecks(unittest.TestCase):
         for invalid in (None, 0, -1, math.inf, math.nan):
             with self.subTest(invalid=invalid):
                 self.assertIsNone(single_leg_check([0.5 / avg] * 99 + [invalid], avg, var))
+
+    def test_window_decks_scale_both_terms_by_the_documented_equations(self):
+        cases = rppd_requests()
+        for name in ("pad_ac_rppd_p11win", "pad_ac_rppd_mm"):
+            deck = cases[name][0]
+            edges = window_edges(deck)
+            for x, sheet, width in ((0, 235, 2.036), (1, 285, 1.976)):
+                with self.subTest(name=name, edge=x):
+                    self.assertAlmostEqual(edges[x][0], width)
+                    self.assertAlmostEqual(edges[x][1], sheet * 2.006 / width)
+                    self.assertAlmostEqual(edges[x][2], 17.5 * 2.006 / width)
+        for name in ("pad_ac_rppd", "pad_ac_rppd_stat", "pad_ac_rppd_control"):
+            self.assertNotIn("rzspec", "".join(
+                line for line in cases[name][0].splitlines() if not line.startswith("*")))
+
+    def test_window_parameters_must_be_active_and_unambiguous(self):
+        cases = rppd_requests()
+        contact = ".param p11rzspec = 35e-6*2.006/p11w"
+        mixed = contact.replace("*2.006/", "*2/")
+        for name in ("pad_ac_rppd_p11win", "pad_ac_rppd_mm"):
+            deck = cases[name][0]
+            with self.subTest(name=name, change="commented mixed formula"):
+                self.assertEqual(window_edges(deck.replace(contact, f"  * {mixed}\n{contact}")),
+                                 window_edges(deck))
+            with self.subTest(name=name, change="continued parameter with inline comment"):
+                formatted = "  .PARAM P11RZSPEC = 35E-6*\n+ 2.006 / P11W $ contact scale"
+                self.assertEqual(window_edges(deck.replace(contact, formatted)), window_edges(deck))
+            for change, replacement in (("mixed width", mixed),
+                                        ("comment masks mixed width", f"  * {contact}\n{mixed}"),
+                                        ("commented out", f"* {contact}"),
+                                        ("redefined", f"{contact}\n{mixed}")):
+                with self.subTest(name=name, change=change), self.assertRaises(ValueError):
+                    window_edges(deck.replace(contact, replacement))
+
+    def test_window_terms_require_both_active_legs_at_the_drawn_width(self):
+        cases = rppd_requests()
+        for name in ("pad_ac_rppd_p11win", "pad_ac_rppd_mm"):
+            deck = cases[name][0]
+            for leg in ("XRtp", "XRtn"):
+                instance = next(line for line in deck.splitlines() if line.startswith(leg + " "))
+                for change, replacement in (("commented out", f"  * {instance}"),
+                                            ("wrong width", instance.replace("w=2u", "w=4u")),
+                                            ("missing override", instance.replace(" rzspec=p11rzspec", "")),
+                                            ("wrong override", instance.replace("rzspec=p11rzspec", "rzspec=35e-6")),
+                                            ("continued override", f"{instance}\n+ rzspec=35e-6")):
+                    with self.subTest(name=name, leg=leg, change=change), self.assertRaises(ValueError):
+                        window_edges(deck.replace(instance, replacement))
 
     def test_batch_requires_the_executors_model_hash(self):
         client_hash, runner_hash = "1" * 64, "2" * 64

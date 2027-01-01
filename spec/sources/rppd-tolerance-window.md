@@ -76,10 +76,31 @@ marked **PDK**.
    The two RX window runs keep the drawn width fixed and override `rsh_rppd`
    to emulate those channel-resistance ratios at this geometry. The same width
    limit also moves the contact term: RCRPPD is Ω·µm of width, so the instance
-   `rzspec` is scaled to give `rz = 35 Ω·µm / 2.036 µm = 17.191 Ω` at the low
-   edge and `35 / 1.976 = 17.713 Ω` at the high edge (rather than 17.5 Ω at
-   both). A single axis value selects the edge and the bench derives both terms
-   from it. A window run that moved only the body term, as in the 20261204
+   `rzspec` is scaled by the same width ratio as the body (below). A single axis
+   value selects the edge and the bench derives both terms from it.
+
+   **Width convention (issue #345).** Both series terms are excursions relative
+   to the p.11 target width, `W_t = 2.000 + 0.006 = 2.006 µm`. With S the edge
+   sheet resistance and W the edge width in µm,
+   `rsh_rppd = S × 2.006/W` Ω/sq and `rz = 17.5 × 2.006/W` Ω per contact
+   (`rzspec = 35e-6 × 2.006/W` on the 2 µm drawn strip). At 27 °C:
+
+   | edge | S (Ω/sq) | W (µm) | rsh_rppd (Ω/sq) | rz per contact (Ω) |
+   |---|---|---|---|---|
+   | low sheet, wide | 235 | 2.036 | 231.537 | 17.242 |
+   | high sheet, narrow | 285 | 1.976 | 289.327 | 17.766 |
+
+   At the target (260 Ω/sq, 2.006 µm) this gives 260 Ω/sq and 17.5 Ω, the pinned
+   model's nominal. The window decks therefore bracket the same nominal as the
+   library and statistical decks. The other consistent choice, absolute edge
+   width (`S × 2.012/W` and `35/W`), was not taken: it would not reproduce the
+   model nominal at the p.11 target, and it would carry the pinned wrapper's
+   doubled 6 nm offset (below) into the sheet override. It differs by about
+   0.30 % on both terms. Before #345 the decks used the relative form for the
+   body and the absolute form for the contacts (17.191 Ω and 17.713 Ω).
+   Records dated through December 29 use that mixed form.
+
+   A window run that moved only the body term, as in the 20261204
    record, overstated the low-edge impedance, and so its margin above the 90 Ω
    floor, by about 0.56 Ω (90.535 Ω there against 89.975 Ω in the December 7
    record): the wider contacts lower the pair.
@@ -99,9 +120,12 @@ marked **PDK**.
    (3) Page 11 gives no process limits for the length delta. The pinned
    `res_rppd` card leaves the model's length offset `xl` at zero. The window
    holds length fixed. A 10 nm change from 0.505 µm would shift the channel
-   resistance by 2.0 %. The records through December 29 used 0.5015 µm,
-   between grid points. Increasing that length to 0.505 µm raises the
-   hot, low-sheet pair by 0.411 Ω to first order. (Pinned
+   resistance by 2.0 %. The records through the December 30 window run used
+   0.5015 µm, which is off the 0.005 µm drawing grid. To first order,
+   increasing that length to 0.505 µm raises the hot, low-sheet pair by
+   0.411 Ω. Drawing 0.500 µm would lower it by about 0.18 Ω, more than that
+   corner's 0.134 Ω simulated margin over 90 Ω at 0.5015 µm. The 0.500 µm
+   length has not been simulated. (Pinned
    [wrapper](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod.lib),
    [r3_cmc equations](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/verilog-a/r3_cmc/r3_cmc.va).)
 
@@ -126,39 +150,40 @@ marked **PDK**.
    comparison must use grid-aligned dimensions (for example 0.505, 1.275
    and 3.580 µm) and simulate them.
    The deterministic runs omit the statistical card's 3.3 % global
-   sheet-resistance sigma and local sheet and length mismatch. With the
-   contact term moved with the width limit, the December 7 hot, low-sheet
-   simulation at 100 MHz gave **89.975 Ω** on CTLE `38acd492` (SHA-256 prefix).
-   On the revised CTLE `9fea193a`, the same bench and corner give **90.041 Ω**,
-   0.041 Ω above the proposed 90 Ω floor at the earlier 0.5015 µm length.
-   The December 7 counts of 27/27
-   library cases and 5/6 window cases apply to the earlier circuit. The
-   December 29 local replay on the revised circuit put all 27 library cases
-   and all six window cases in range. The fleet grid remains outstanding.
-   Both decks use mixed width conventions. The December 7 estimate of
-   90.06–90.15 Ω under consistent conventions covers only that choice.
-   [Earlier grid](../../sim/rx/records/20261207-070856-adfe6f6-rppd-corners/record.md) ·
-   [Revised CTLE local replay](../../sim/rx/records/20261229-080832-1e332fba-rppd-local/record.md)
+   sheet-resistance sigma and local sheet and length mismatch. With one width
+   convention and the earlier 0.5015 µm length, the December 30 fleet run of
+   the six window cases on CTLE `9fea193a` (SHA-256 prefix) has all six inside
+   90–110 Ω at 100 MHz. The hot, low-sheet case gave **90.134 Ω**, 0.134 Ω
+   above the proposed 90 Ω floor.
+   The December 29 local replay on the same CTLE, with the mixed convention,
+   gave 90.041 Ω there, also with all six inside.
+   The December 7 counts of 27/27 library cases and 5/6 window cases apply to
+   the earlier circuit (`38acd492`, 89.975 Ω hot, low-sheet).
+   [Window run](../../sim/rx/records/20261230-022237-75ad50ed-rppd-window/record.md) ·
+   [Revised CTLE local replay](../../sim/rx/records/20261229-080832-1e332fba-rppd-local/record.md) ·
+   [Earlier grid](../../sim/rx/records/20261207-070856-adfe6f6-rppd-corners/record.md)
 
-   At 0.505 µm on the revised CTLE, the local 100 MHz grid gave
+   At 0.505 µm on the same CTLE, the December 30 local 100 MHz grid gave
    **91.655–108.298 Ω** across all 27 library corners. Both endpoints are
    slightly higher than the 91.6–108.2 Ω estimate in #302. The smaller
    margin to the draft 90–110 Ω limits is 1.655 Ω at hot BCS and 1.32 V.
-   All six p.11 cases passed, with 90.451 Ω at the hot, low-sheet edge.
-   [On-grid simulation](../../sim/rx/records/20261230-000629-d78bbba9-rppd-local/record.md)
+   That run's six p.11 cases all passed, with 90.451 Ω at the hot, low-sheet
+   edge, but its window and mismatch decks still used the mixed convention.
+   [On-grid local simulation](../../sim/rx/records/20261230-000629-d78bbba9-rppd-local/record.md)
 
    **Contact sensitivity at the hot, low-sheet edge.** The first-order pair has
    two legs, two contacts per strip, two parallel strips per leg, and edge width
-   2.036 µm. At 27 °C its contact term is `(2 × 2 / 2) × 35 / 2.036 = 34.381 Ω`.
-   At 125 °C multiply by `1 + (125 − 27) × (−950 × 10⁻⁶)` to get 31.180 Ω
-   of the calculated 90.486 Ω pair at 0.505 µm. Holding geometry, channel and loading fixed:
+   2.036 µm. At 27 °C its contact term is
+   `(2 × 2 / 2) × 17.5 × 2.006 / 2.036 = 34.484 Ω`.
+   At 125 °C multiply by `1 + (125 − 27) × (−950 × 10⁻⁶)` to get 31.274 Ω
+   of the calculated 90.580 Ω pair at 0.505 µm. Holding geometry, channel and loading fixed:
 
    | Perturbation from the p.11 target | First-order differential change at 125 °C |
    |---|---|
-   | +1% in RCRPPD | +0.3118 Ω (1% of the hot contact term) |
-   | +1% in the magnitude of TC3NRPPD (more negative) | −0.0320 Ω (`34.381 × 98 × (−950 × 10⁻⁶) × 0.01`) |
+   | +1% in RCRPPD | +0.3127 Ω (1% of the hot contact term) |
+   | +1% in the magnitude of TC3NRPPD (more negative) | −0.0321 Ω (`34.484 × 98 × (−950 × 10⁻⁶) × 0.01`) |
 
-   A hypothetical ±10% contact-resistance change alone gives ±3.12 Ω.
+   A hypothetical ±10% contact-resistance change alone gives ±3.13 Ω.
    Page 11 gives no minimum or maximum for either contact parameter. The
    negative contact coefficient offsets the positive body coefficient and
    makes hot govern in this deck. Across production the governing temperature
@@ -198,7 +223,7 @@ marked **PDK**.
    and `c=−B·0.01/(We√(mL))` for width. Each independent
    `gauss(1,1,1)` is centered at +1 with unit variance. The expected
    first-order leg mean is C+B+a+b+c and variance is a²+b²+c².
-   At 125 °C the low/high edge expectations are 45.702/53.691 Ω and
+   At 125 °C the low/high edge expectations are 45.749/53.739 Ω and
    0.2051/0.3202 Ω². For n draws the renderer compares each sample mean
    and unbiased variance to those expectations within four approximate
    sampling standard errors, σ/√n and σ²√(2/(n−1)), respectively.
@@ -206,12 +231,14 @@ marked **PDK**.
    differential spread. [Probe and one-draw readout](../../sim/rx/records/20261229-071206-29ca5bab-rppd-probes/record.md)
 
    At the earlier 0.5015 µm length on CTLE `9fea193a`, the December 29
-   local replay observed 45.443/53.431 Ω
+   local replay (mixed convention, expectations 45.496/53.434 Ω) observed
+   45.443/53.431 Ω
    and 0.2628/0.3462 Ω² at the low/high edges. Both checks passed. At 125 °C
    and 1.2 V, nine low-sheet draws fell below the 90 Ω floor, with a minimum
    of 89.082 Ω. All 100 high-sheet draws were inside the window. The 100 nominal
    global-sheet draws spanned 92.951–103.346 Ω. The fleet populations and their
-   loaded model digest remain outstanding. [Local reports and missed draws](../../sim/rx/records/20261229-080832-1e332fba-rppd-local/record.md)
+   loaded model digest remain outstanding. The mismatch populations have not been
+   rerun with the single width convention. [Local reports and missed draws](../../sim/rx/records/20261229-080832-1e332fba-rppd-local/record.md)
 
    **PDK matching bound (EE F6).** MATRPPD = 15 nm (p.11, Target column) is the only
    PDK-sourced matching figure and is independent of the card's `gauss(1,1,…)` draw.

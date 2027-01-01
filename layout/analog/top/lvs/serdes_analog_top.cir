@@ -33,14 +33,14 @@ MMNd2 vbp2 enb2 vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
 .subckt mux2to1_cml vdd vss ckp ckn dap dan dbp dbn outp outn
 CCca ckp nca cap_cmim w=7u l=7u m=1
 RRfa mida nca vss rppd w=0.5u l=38.46u m=1 b=0
-MMP1a mida nca vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2 m=1
-MMN1a mida nca vss vss sg13_lv_nmos w=4u l=0.13u ng=2 m=1
+MMP1a mida nca vdd vdd sg13_lv_pmos w=12u l=0.13u ng=2 m=1
+MMN1a mida nca vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
 MMP2a sqa mida vdd vdd sg13_lv_pmos w=16u l=0.13u ng=4 m=1
 MMN2a sqa mida vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
 CCcb ckn ncb cap_cmim w=7u l=7u m=1
 RRfb midb ncb vss rppd w=0.5u l=38.46u m=1 b=0
-MMP1b midb ncb vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2 m=1
-MMN1b midb ncb vss vss sg13_lv_nmos w=4u l=0.13u ng=2 m=1
+MMP1b midb ncb vdd vdd sg13_lv_pmos w=12u l=0.13u ng=2 m=1
+MMN1b midb ncb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
 MMP2b sqb midb vdd vdd sg13_lv_pmos w=16u l=0.13u ng=4 m=1
 MMN2b sqb midb vss vss sg13_lv_nmos w=6u l=0.13u ng=2 m=1
 QQa1 outn dap ea vss npn13G2 we=0.07u le=0.90u m=2

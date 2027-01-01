@@ -40,6 +40,18 @@ def replace_one(deck, original, replacement):
     return deck.replace(original, replacement)
 
 
+def cycle_measurements(mv, start):
+    """Both polarities over the 20 settled clock periods, with start in ps."""
+    for cycle in range(20):
+        t = start + cycle * 200
+        window = f"from={t}p to={t + 200}p"
+        for fn, limits in (("max", {"min": TARGET}), ("min", {"max": -TARGET})):
+            name = f"sw{mv}_{fn}_{cycle:02}"
+            m = tb.mos_mm(name, f".meas tran {name} {fn} v(vd) {window}")
+            m["limits"] = limits
+            yield m
+
+
 def inputs(tag, full_pvt, swing_mv=400):
     if swing_mv <= 0:
         raise ValueError("Clock swing must be positive")
@@ -85,21 +97,10 @@ def inputs(tag, full_pvt, swing_mv=400):
         req["measurements"] = []
         req["analysis"]["args"] = f"2p {10 * len(SWINGS_MV)}n"
         req["options"]["timeout_s"] = 1200
-    else:
-        for m in req["measurements"]:
-            if m["name"].startswith("vce_max_mux_"):
-                m["limits"] = {"max": 1.4}
 
     for i, mv in enumerate(SWINGS_MV if sweep else [swing_mv]):
         start = i * 10000 + 6000  # ps
-        for cycle in range(20):
-            t = start + cycle * 200
-            window = f"from={t}p to={t + 200}p"
-            for fn, limits in (("max", {"min": TARGET}), ("min", {"max": -TARGET})):
-                name = f"sw{mv}_{fn}_{cycle:02}"
-                m = tb.mos_mm(name, f".meas tran {name} {fn} v(vd) {window}")
-                m["limits"] = limits
-                req["measurements"].append(m)
+        req["measurements"].extend(cycle_measurements(mv, start))
         for side, collector in (("a", "mn"), ("b", "mp")):
             for signal, expr, unit, fn in (
                 ("gate_lo", f"v(xmux.sq{side})", "V", "min"),

@@ -5,7 +5,7 @@ a spec result and not a measurement.**
 
 | Path | What |
 |---|---|
-| `make_tb.py` | generates the decks and requests below from `design/tx/netlists/`, except the frozen 8 µm deck in `vcbound/` and the frozen `tx_mosck_*` decks (issue #316; see the clock-swing note under MOS-set run status) |
+| `make_tb.py` | Generates the sizing, MOS and clock-swing decks and requests from `design/tx/netlists/`. Also generates the collector-bound requests that use the archived 8 µm deck in `vcbound/`. |
 | `tx_sizing_ffe{0,1}_{typ,bcs,wcs}.sp` / `.request.json` | six `klt sim` requests, each 3 supplies (1.08/1.2/1.32 V) x 3 temperatures (-40/27/125 C) = 9 corners (54 over the six); FFE off or all three post-cursor slices on; HBT, capacitor and resistor corners move together |
 | `tx_mos_{mux2to1_cml,tx_lvl_cml2cmos,ffe_en}.sp` / `.request.json` | three MOS-cell `klt sim` requests (issue #80), each 5 process pairings x 3 supplies x 3 temperatures = 45 corners; PSP103 and the real `r3_cmc` resistors via `osdi_preload` |
 | `run_sizing.sh [mos\|vce\|ckswing\|vcbound]` | Runs six HBT requests by default, three MOS requests with `mos`, all eight TX benches containing HBTs with `vce` (six HBT + mux2to1_cml + ffe_en), three mux clock-swing requests with `ckswing` (`tx_mosck_*`, issue #98), or five single-corner requests with `vcbound` (`vcbound/tx_mosvc_*`, issue #272, pinned to `--backend batch`). Each set runs on the batch fleet (`KLT_SIM_BACKEND=batch`) and writes to `records/<id>/` with the suffix `-mos`, `-vce`, `-ckswing` or `-mux-vc-bound` for the named modes. |
@@ -79,17 +79,33 @@ MOS-set run status:
   - The issue #98 fleet sweep adds 0.1, 0.2 and 0.3 Vpp per side to the default
     0.4 Vpp point. Output swing kept rising through 0.4 Vpp per side. At that drive,
     `ss_wcs`/1.08 V produced only 4.1 mV differential peak-to-peak at −40 °C and
-    31 mV at 27 °C. A sufficient swing for full switching is still open.
+    31 mV at 27 °C. The later cold-corner study below gives the switching
+    bracket for a ±33 mV output criterion at −40 °C.
     [Sweep record](records/20261110-232100-f7361f7-ckswing/record.md) · [DR-015](../../spec/decisions/DR-015-mux-clock-swing.md)
-  - The three `tx_mosck_*` decks behind that sweep record are **frozen** (issue #316). They
-    were generated before PR #270 (#265) returned the `predriver` and `mux2to1_cml` loads
-    through the `RS` / `RSm` series resistors, and `make_tb.py` does not emit them: the
-    reproduce line above leaves the committed decks and requests byte-identical, so it
-    cannot rewrite the archived record's inputs with a load topology that record never ran.
-    To re-run the sweep, run the committed decks as they are
-    (`source scripts/env.sh && sim/tx/run_sizing.sh ckswing`); do not regenerate them. They
-    are regenerated, with the current load topology, only together with a fresh `-ckswing`
-    record at #98 step 3 (`EMIT_CKSWING` in `make_tb.py`; the re-record is #308).
+  - `records/20261201-004324-4bdf179-ckswing/` (issue #308): the same sweep re-run
+    on the 8 µm mux with series-returned predriver and mux loads (`bad094e`),
+    klt 0.9.0 client and runner, ngspice-47. Output swing is within 1 % of the
+    2026-11-10 record at all 135 points and still rises with clock swing in this
+    comparison. The simulator reports 28 of the 29 former collector-ceiling
+    failures as passes (by collector measurement the count is 30 to 1; the
+    30th was a timing `error` point, `sw100` `ss_wcs/1.320V/-40C`, now 0.85 mV
+    under R3). All seven marginal samples stayed below R3 at their original drives
+    in the lower-drive study. At 0.300 Vpp per input (`ss_wcs/1.320V/-40C`), both
+    collectors exceed R3 at all three solver settings, reaching 1.32032 V on the
+    default and 1.32028 V on the finest. The 0.175 Vpp cold `sf_typ` peak is
+    solver-sensitive. [Lower-drive study](records/20261204-092628-09ffe70-mux-r3-swing/record.md)
+    Each original drive covers 45 of 135 PVT-full points. The 16 / 11 / 6
+    low-swing timing errors recur at the same corners.
+    [R3 follow-up #338](https://github.com/2AMLogic/sg13g2-serdes/issues/338) ·
+    [Re-run record](records/20261201-004324-4bdf179-ckswing/record.md)
+  - `make_tb.py` generates the three `tx_mosck_*` decks for new runs from the
+    adopted 6 µm mux and series-returned loads. CI checks their freshness.
+    For the November 10 archive, see its [input recovery erratum](records/20261110-232100-f7361f7-ckswing/record.md#erratum-2026-12-01-issue-319-pr-322).
+    The December 1 archive pins the [8 µm decks at `9bc1cb0`](https://github.com/2AMLogic/sg13g2-serdes/tree/9bc1cb0464cd9bd7bf515c90a8a95fdf295e7036/sim/tx).
+    The [6 µm run](records/20261227-162959-0ad7e272-mux-w6-pvt/record.md) covers
+    0.400 Vpp per input across 45 corners. The
+    [range study](records/20270101-054000-470a7178-mux-r3-range/record.md)
+    covers the later cell with the wider first inverters (#520).
   - Request bound: each 45-unit job finished in about 100 s, so the 45 x 1800 s
     `timeout_s` bound warning was advisory. `timeout_s` is now 75 s per unit in the MOS
     requests (45 x 75 s = 3375 s, under the fleet's 3600 s ceiling); per-unit runtime was
@@ -150,6 +166,21 @@ pending #2 / #44, and the residual R3 exposure is tracked in #249). Simulated, n
 
 ### R3 at lower clock drives (issue #338)
 
+The [production mux sweep](records/20270101-054000-470a7178-mux-r3-range/record.md)
+checks both collectors at 0.100–0.400 Vpp per input on the #520 cell with
+the production predriver. It spans 405 PVT points every 25 mV and refines
+the 1.320 V rail to 5 mV steps. The former 0.300 Vpp failure now gives
+1.29597 V on both collectors at the fine setting. The record separates R3
+from the ±33 mV switching screen and includes resistor variation samples.
+
+The four current mux requests also grade each HBT's Vce against 1.4 V,
+alongside the 1.320 V collector and 1.0 V reverse Vbe limits. To recover
+the requests without klt Vce limits, use `470a7178` for all four drives
+except the default request in the first two MOS records. Those records pin
+the [1800 s version](records/20261110-221849-506b37e-mos/record.md#erratum-2027-01-01-issue-338-pr-524)
+of `tx_mos_mux2to1_cml.request.json` at `cba82b8a`. The five archived
+`vcbound/` inputs are unchanged.
+
 In the 8 µm sweep at 0.300 Vpp per input, both mux collectors reach 1.32028 V with a 0.1 ps maximum timestep
 at `ss_wcs`, 1.320 V, −40 °C. The seven earlier samples with less than 1 mV of collector headroom
 stay below R3 at their original drives. A 5 mV drive grid also finds a solver-sensitive
@@ -176,3 +207,11 @@ At `ss_wcs`, 1.08 V, −40 °C, the historical 8 µm control first reaches the �
 ### 6 µm second-inverter NMOS across 45 corners (issue #336)
 
 The two archived 45-corner requests ran unmodified on the batch fleet (client and runner klt 0.10.0) at 0.400 Vpp per input. The 8 µm control fails the ±33 mV cycle criterion at `ss_wcs/1.080V/-40C` (−31.31 mV, 0 of 20 cycles) and `ss_wcs/1.080V/27C` (−19.99 mV, 0 of 20), and holds under 6 mV of margin at `fs_typ`, `tt_typ` and `sf_typ` at 1.08 V, −40 °C. Narrowing `XMN2a` and `XMN2b` to 6 µm passes all 20 cycles at all 45 corners, with 4.17 mV to spare at the DR-015 corner. Over 6–10 ns, no corner of either cell exceeds 1.32 V on a mux collector, 1.0 V of reverse Vbe or 1.4 V of Vce; the 6 µm cell's collector peak is 4.99 to 31.42 mV below the control's at every corner (worst 1299.58 mV against 1318.48 mV). It draws 0.48 mA more loaded-bench current on average and 1.19 mA at most (0.56 mW and 1.43 mW), and never reduces the output swing. `make_record_muxpvt.py` renders `records/<id>-mux-w6-pvt/` from the two reports and pairs every corner in `comparison.csv`; `test_make_record_muxpvt.py` covers the grading and the refusals. The 6 µm cell is adopted: `XMN2a` and `XMN2b` are 6 µm in the generator, the schematic and both exported netlists, and the default `tx_mos_mux2to1_cml.sp` deck carries it. The deck `mux_cold.py` now emits for `control` from the adopted netlist is byte-identical to the comparison record's `w6.sp`, so that record is the 45-corner run of the adopted cell; its `control` was the 8 µm cell at generator commit `4dd9cdc`. Removing the DR-015 note is a separate ratified step. [45-corner comparison record](records/20261227-162959-0ad7e272-mux-w6-pvt/record.md)
+
+### First squarer inverter widened, 405 points (issue #520)
+
+`records/20261231-074500-30b4148a-mux-inv1/` compares the #336 cell with the
+cell whose first inverters are 12 µm PMOS / 6 µm NMOS, at 0.400 Vpp per input
+on the untied 405-point grid, with 20 ps edges and a 5 GHz sinusoid. The
+candidate passes 405 of 405 with both. `mux_cold.py ... control` now emits the
+candidate; the record's `make_requests.py` rebuilds both decks.

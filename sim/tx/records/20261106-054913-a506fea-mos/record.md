@@ -516,3 +516,31 @@ Cited -> committed (`5689840b`):
 This record reports no mux figure: its mux batch job failed before any corner ran (the Erratum above), so nothing in it stands as a figure for either cell. The `tx_lvl_cml2cmos` and `ffe_en` figures are unaffected; those cells did not change.
 
 Nothing in this record was re-simulated and no number in it changes. The original text is left as recorded.
+
+## Erratum (2026-12-31, issue #520)
+
+Issue #520 widens the first squarer inverter of `mux2to1_cml` (`XMP1a`/`XMP1b` 8 to 12 µm, `XMN1a`/`XMN1b` 4 to 6 µm), so the following pinned inputs changed. The change is substantive.
+
+- `design/tx/netlists/mux2to1_cml.spice`: `3086fc3d18fdcf8fa09bb2b35304fe4a7d45d29120b23113d71149c630eddd5e` -> `b3642d0421fc2cd406e0d3da4fb4b4382678f87d8e8e5e651afb8fa7eee55da6`
+
+The figures in this record describe the cell and files as they were at its cited hashes. Nothing here was re-simulated and the original text is unchanged. Evidence for the current cell at 0.400 Vpp is in `sim/tx/records/20261231-074500-30b4148a-mux-inv1/`.
+
+## Erratum (2027-01-01, issue #338, PR #524)
+
+- `sim/tx/tx_mos_mux2to1_cml.request.json`
+  - Cited SHA-256 at `cba82b8a`
+    `0ab6e683d314680f36bc057b5d41bdeaa7d8160e54744320e7f35ec6ad93e3db`
+  - SHA-256 at `8e788157`
+    `25d63c41c0f9f7deb09b31c8384ee47b801d1cd65322a16969b5b8782a7c2e45`
+
+Commit `1b00314a` reduced `timeout_s` from 1800 to 75 seconds per corner.
+That intermediate request (also at `470a7178`) has SHA-256
+`db5f3400639d5d17a914887a4ab5b23504e6680b17f1a185efe63f07e39adcf8`.
+Neither version set a klt limit on the four `vce_max_mux_*` measurements.
+The client and runner version mismatch prevented this job from running,
+so the archived report contains no Vce readings.
+
+With PR #524, klt enforces a 1.4 V maximum Vce on each mux HBT over
+6–10 ns. The archived results and statuses still describe the cited inputs.
+The [range study](../20270101-054000-470a7178-mux-r3-range/record.md)
+reports the new runs.

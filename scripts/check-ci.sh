@@ -174,6 +174,7 @@ check_harness() {
   echo "harness: sim/bench/test_gen_inventory.py"
   python3 -I sim/bench/test_gen_inventory.py || {
     echo "::error file=sim/bench/test_gen_inventory.py::inventory self-test failed" >&2; return 1; }
+  python3 -I design/tx/test_gen_schematics.py || return 1
   echo "harness: verification/test_gen_evidence_map.py"
   python3 -I verification/test_gen_evidence_map.py || {
     echo "::error file=verification/test_gen_evidence_map.py::item 8 evidence-map self-test failed" >&2; return 1; }
@@ -196,6 +197,10 @@ check_harness() {
   echo "harness: sim/tx/test_make_record_muxpvt.py"
   python3 -I sim/tx/test_make_record_muxpvt.py >/dev/null || {
     echo "::error file=sim/tx/test_make_record_muxpvt.py::mux 45-corner comparison record rendering failed" >&2; return 1; }
+  echo "harness: sim/tx/test_grade_mux_inv1.py"
+  python3 -I sim/tx/test_grade_mux_inv1.py || return 1
+  echo "harness: sim/tx/test_grade_mux_range.py"
+  python3 -I sim/tx/test_grade_mux_range.py || return 1
   echo "harness: sim/tx/test_make_record_vcbound.py"
   python3 -I sim/tx/test_make_record_vcbound.py || return 1
   echo "harness: sim/tools/test-record-dir.sh"
@@ -240,6 +245,9 @@ check_harness() {
   echo "harness: scripts/test-roadmap-t1-fresh.sh"
   bash scripts/test-roadmap-t1-fresh.sh || {
     echo "::error file=scripts/test-roadmap-t1-fresh.sh::roadmap T1 freshness control failed" >&2; return 1; }
+  echo "harness: scripts/test-sim-decks-fresh.sh"
+  bash scripts/test-sim-decks-fresh.sh || {
+    echo "::error file=scripts/test-sim-decks-fresh.sh::sim deck freshness control failed" >&2; return 1; }
   echo "harness: layout/analog/test_layout_common.py"
   python3 -I layout/analog/test_layout_common.py || {
     echo "::error file=layout/analog/test_layout_common.py::analog record host-path rewrite self-test failed" >&2; return 1; }
@@ -265,11 +273,11 @@ check_harness() {
 #      report's own reference field names (a newer P&R record makes LVS stale).
 #   4. same report's .environment.layout_sha256 == sha256sum of
 #      <top>.gate.spice committed in that same lvs-record dir.
-#   5. every committed sim deck and `klt sim` request under the sim/rx and
-#      sim/bench r6_*/r20_*/f4_* patterns is byte-identical to what its generator
-#      emits (fresh_sim_decks below). A parsed JSON compare is not enough:
-#      record manifests pin *.request.json by sha256, so key order and
-#      indentation are part of the contract.
+#   5. every generated deck and `klt sim` request under sim/rx,
+#      sim/bench/{r6,r20,f4}_*, sim/tx/tx_{mos,mosck,sizing}_* and
+#      sim/tx/vcbound/tx_mosvc_*.request.json is
+#      byte-identical to its committed copy (fresh_sim_decks below). Record
+#      manifests pin *.request.json by sha256, including order and indentation.
 #   6. item 11.digital cites the newest clean ERC report. Its GDS path and
 #      hash match the newest P&R record, and its spec hash matches both the
 #      canonical supply spec and the archived copy that signoff reads.
@@ -309,36 +317,27 @@ check_harness() {
 # Newest-record selection uses git ls-files (committed state, not worktree
 # residue) rather than klt-lib.sh's latest_record_dir, which reads the
 # worktree.
-# CHECK_FRESH_PNR_RECORD / CHECK_FRESH_LVS_RECORD / CHECK_FRESH_ERC_RECORD /
-# CHECK_FRESH_ANALOG_ERC_RECORD override the newest-record selection for
-# negative testing only; CI never sets them.
 #
-# fresh_sim_decks -- axis 5 of check_fresh (issue #204): the committed sim
-# decks and `klt sim` requests are generated artifacts -- sim/rx/{ctle_ac,
-# ctle_op,pad_ac,latch_regen} and sim/bench/{r6,r20,f4}_* from
-# sim/rx/tools/gen_requests.py, sim/bench/gen_r6_r20.py and sim/bench/gen_f4.py -- and nothing
-# else in CI re-derives them, so a generator edit could land green with the
-# committed decks stale. Stage working-tree copies of the generators, the
-# sim/tools Python support modules and both exported netlist directories in a
-# scratch tree at repository-relative paths (the generators locate their
-# inputs relative to their own script), leave the generated outputs absent,
-# run each default entry point with python3 -I (sim/rx's --debug changes the
-# grid), and compare the generated and checked-in path sets, then each
-# matching pair, with cmp. The whole body runs in a subshell so the EXIT trap
-# removes the scratch tree on success and failure alike; the checkout itself
-# is only ever read, so locally edited generated files survive the check. The
-# latch offset decks (issue #457) size their rsil stripes with
-# layout/analog/rx_resistors.py, so that module is staged as well.
+# fresh_sim_decks -- axis 5 of check_fresh (#204, #308). Stage the RX, bench
+# and TX generators and their inputs at repository-relative paths in a scratch
+# tree. The latch offset generator uses layout/analog/rx_resistors.py to size
+# its rsil stripes (#457). Run each default entry point with python3 -I (RX's
+# --debug changes the grid), compare the generated and tracked path sets, then
+# compare each pair with cmp. Every file emitted under sim/tx must have an
+# expected, tracked counterpart. The TX patterns cover make_tb.py's 12 decks and
+# 17 requests, including the five requests for the archived vcbound deck.
+# make_tb.py does not generate the vcbound deck itself or the pad decks.
 fresh_sim_decks() (
   local scratch gen f rc=0 committed generated
   scratch=$(mktemp -d) \
     || { echo "::error::fresh axis 5 (sim decks): cannot create scratch tree"; return 1; }
   trap 'rm -rf "$scratch"' EXIT
-  mkdir -p "$scratch/sim/rx/tools" "$scratch/sim/bench" "$scratch/sim/tools" \
+  mkdir -p "$scratch/sim/rx/tools" "$scratch/sim/bench" "$scratch/sim/tools" "$scratch/sim/tx" \
            "$scratch/design/rx/netlists" "$scratch/design/tx/netlists" "$scratch/layout/analog" \
     || { echo "::error::fresh axis 5 (sim decks): cannot populate scratch tree"; return 1; }
   cp sim/rx/tools/gen_requests.py "$scratch/sim/rx/tools/" \
     && cp sim/bench/gen_r6_r20.py sim/bench/gen_f4.py "$scratch/sim/bench/" \
+    && cp sim/tx/make_tb.py "$scratch/sim/tx/" \
     && cp design/rx/netlists/*.spice "$scratch/design/rx/netlists/" \
     && cp design/tx/netlists/*.spice "$scratch/design/tx/netlists/" \
     && cp layout/analog/rx_resistors.py "$scratch/layout/analog/" \
@@ -347,18 +346,32 @@ fresh_sim_decks() (
     [ -f "$f" ] && cp "$f" "$scratch/sim/tools/"
   done
   # F4 copies the RX CTLE deck produced by the first generator.
-  for gen in sim/rx/tools/gen_requests.py sim/bench/gen_r6_r20.py sim/bench/gen_f4.py; do
+  for gen in sim/rx/tools/gen_requests.py sim/bench/gen_r6_r20.py sim/bench/gen_f4.py sim/tx/make_tb.py; do
     (cd "$scratch" && python3 -I "$gen") \
       || { echo "::error file=$gen::fresh axis 5 (sim decks): generator failed (run it from the repo root for the traceback)"; rc=1; }
   done
-  committed=$(git ls-files -- ':(glob)sim/rx/*.sp' ':(glob)sim/rx/*.request.json' \
-                          ':(glob)sim/bench/r6_*.sp' ':(glob)sim/bench/r6_*.request.json' \
-                          ':(glob)sim/bench/r20_*.sp' ':(glob)sim/bench/r20_*.request.json' \
-                          ':(glob)sim/bench/f4_*.sp' ':(glob)sim/bench/f4_*.request.json' | sort)
-  generated=$(cd "$scratch" && shopt -s nullglob && for f in sim/rx/*.sp sim/rx/*.request.json \
-      sim/bench/r6_*.sp sim/bench/r6_*.request.json \
-      sim/bench/r20_*.sp sim/bench/r20_*.request.json \
-      sim/bench/f4_*.sp sim/bench/f4_*.request.json; do echo "$f"; done | sort)
+  local pattern
+  local -a patterns=(
+    'sim/rx/*.sp' 'sim/rx/*.request.json'
+    'sim/bench/r6_*.sp' 'sim/bench/r6_*.request.json'
+    'sim/bench/r20_*.sp' 'sim/bench/r20_*.request.json'
+    'sim/bench/f4_*.sp' 'sim/bench/f4_*.request.json'
+    'sim/tx/tx_mos_*.sp' 'sim/tx/tx_mos_*.request.json'
+    'sim/tx/tx_mosck_*.sp' 'sim/tx/tx_mosck_*.request.json'
+    'sim/tx/vcbound/tx_mosvc_*.request.json'
+    'sim/tx/tx_sizing_*.sp' 'sim/tx/tx_sizing_*.request.json'
+  )
+  committed=$(git ls-files -- "${patterns[@]/#/:(glob)}" | sort) \
+    || { echo "::error::fresh axis 5 (sim decks): cannot list indexed paths" >&2; return 1; }
+  # Outside TX, discover outputs by pattern. For TX, list every file the
+  # generator left in the scratch tree, independently of the expected patterns,
+  # so an unexpected deck or request cannot drop out of both sides (#315).
+  generated=$(cd "$scratch" && {
+    for pattern in "${patterns[@]}"; do
+      compgen -G "$pattern" || :  # An unmatched pattern contributes no paths.
+    done
+    find sim/tx ! -type d ! -path sim/tx/make_tb.py ! -path '*/__pycache__/*'
+  } | sort -u)
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     echo "::error file=$f::fresh axis 5 (sim decks): generator emitted nothing for committed $f"
@@ -743,12 +756,7 @@ check_fresh() {
   fi
 
   # Axis 2: the newest place-and-route record was built from that netlist.
-  if [ -n "${CHECK_FRESH_PNR_RECORD:-}" ]; then
-    prec=$(CDPATH='' cd -- "$CHECK_FRESH_PNR_RECORD" && pwd) || return 1
-    prec=${prec#"$PWD"/}
-  else
-    prec=$(git ls-files 'layout/digital/records/*/report.json' | sed 's:/report\.json$::' | sort | tail -1)
-  fi
+  prec=$(git ls-files 'layout/digital/records/*/report.json' | sed 's:/report\.json$::' | sort | tail -1)
   prec_report="$prec/report.json"
   [ -n "$prec" ] && [ -f "$prec_report" ] \
     || { echo "::error file=$prec_report::no committed place-and-route record (run scripts/pnr-regen.sh)"; return 1; }
@@ -772,11 +780,7 @@ check_fresh() {
 
   # Axes 3-4: the newest LVS record against that P&R record and its own
   # committed extraction.
-  if [ -n "${CHECK_FRESH_LVS_RECORD:-}" ]; then
-    lrec=$CHECK_FRESH_LVS_RECORD
-  else
-    lrec=$(git ls-files 'layout/digital/lvs-records/*/lvs.report.json' | sed 's:/lvs\.report\.json$::' | sort | tail -1)
-  fi
+  lrec=$(git ls-files 'layout/digital/lvs-records/*/lvs.report.json' | sed 's:/lvs\.report\.json$::' | sort | tail -1)
   lvs_report="$lrec/lvs.report.json"
   [ -n "$lrec" ] && [ -f "$lvs_report" ] \
     || { echo "::error file=$lvs_report::no committed LVS record (run scripts/lvs-regen.sh)"; return 1; }
@@ -825,12 +829,7 @@ check_fresh() {
   fresh_sim_decks || rc=1
 
   # Axis 6: the ERC evidence cited by signoff is clean and current.
-  if [ -n "${CHECK_FRESH_ERC_RECORD:-}" ]; then
-    erec=$(CDPATH='' cd -- "$CHECK_FRESH_ERC_RECORD" && pwd) || return 1
-    erec=${erec#"$PWD"/}
-  else
-    erec=$(git ls-files 'layout/digital/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
-  fi
+  erec=$(git ls-files 'layout/digital/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
   erc_report="$erec/erc.report.json"
   [ -n "$erec" ] && [ -f "$erc_report" ] \
     || { echo "::error file=$erc_report::no committed ERC record (run scripts/erc-regen.sh)"; return 1; }
@@ -880,12 +879,7 @@ check_fresh() {
 
   # Axis 14: the analog ERC evidence cited by signoff is clean and current,
   # and grades the same GDS and top cell as the analog LVS request.
-  if [ -n "${CHECK_FRESH_ANALOG_ERC_RECORD:-}" ]; then
-    aerec=$(CDPATH='' cd -- "$CHECK_FRESH_ANALOG_ERC_RECORD" && pwd) || return 1
-    aerec=${aerec#"$PWD"/}
-  else
-    aerec=$(git ls-files 'layout/analog/top/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
-  fi
+  aerec=$(git ls-files 'layout/analog/top/erc-records/*/erc.report.json' | sed 's:/erc\.report\.json$::' | sort | tail -1)
   aerc_report="$aerec/erc.report.json"
   if [ -z "$aerec" ] || [ ! -f "$aerc_report" ]; then
     echo "::error file=layout/analog/top/erc-records::no committed analog ERC record (run scripts/erc-regen.sh analog)"

@@ -2,6 +2,32 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-31
+
+- **PR #38**: fix(ci): wire package.json checks to the real synth-freshness and cocotb gates
+- **Issue #31** (closed): Replace always-green package.json check stubs with the repo's real checks
+
+### 2026-10-29
+
+- **PR #54**: ci: fail check-ci when klt pins in klt-pin.env and toolchain.json differ
+- **Issue #50** (closed): Dedupe klt version pin: scripts/klt-pin.env duplicates layout/toolchain.json
+
+### 2026-10-28
+
+- **PR #51**: feat: attest T1 item 10 repo hygiene via klt signoff --attest
+- **Issue #49** (closed): T1 item 10 (repo hygiene): klt signoff --attest 10 envelope cited for both partitions
+
+### 2026-10-27
+
+- **PR #45**: docs: add EE-key and market-key ratification directories
+- **PR #43**: build: bump klayout-tools pin to 0.8.0 (PyPI) and verify by version
+- **Issue #42** (closed): Bump klayout-tools pin 0.7.0, 267ea83a0510 → 0.8.0
+- **PR #6**: ci: add check-ci gate and graded klt signoff manifest
+- **Issue #4** (closed): Repo hygiene and CI (T1 item 10): real CI checks, a graded klt signoff manifest, README spec-issue fix
+- **PR #34**: feat(rx): record the HBT PVT sizing grid for the RX path
+- **PR #30**: feat: add CMOS digital-partition RTL, benches and committed gate-level netlist
+- **Issue #22** (closed): T1 item 1 (design sources, analog): RX termination, CTLE, four CML sampling latches and 5 GHz clock path
+
 ### 2026-10-22
 
 - **Issue #14** (closed): Remove unused sim harness import from reuse.lock.json and setup-env.sh

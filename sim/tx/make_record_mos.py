@@ -61,29 +61,22 @@ if "mux2to1_cml" in corners:
     L += ["", "Rise/fall are the time between the fixed +-30 mV differential crossings, NOT a "
           "conforming 20-80 % figure (ngspice cannot reference an earlier `.meas` as a threshold). "
           "'n/a' = no crossing in the window (swing under 30 mV or no edge).", "",
-          "### Node stress (R3: collector <= 1.32 V, reverse Vbe <= 1.0 V)", "",
+          "### Node stress (R3: collector <= 1.32 V, Vce <= 1.4 V, reverse Vbe <= 1.0 V)", "",
           "| check | worst value (V) | limit (V) | corner |", "|---|---|---|---|"]
+    limits = {"vc_max_": 1.32, "vce_max_": 1.4, "vbe_rev_max_": 1.0}
     names = sorted({m["name"] for k in ks for m in k.get("measurements", [])
-                    if m["name"].startswith(("vc_max_", "vbe_rev_max_"))})
+                    if m["name"].startswith(tuple(limits))})
     viol = 0
     for n in names:
         vs = [(val(k, n), k["corner_id"]) for k in ks if val(k, n) is not None]
         if not vs:
             continue
         v, cid = max(vs, key=lambda t: t[0])
-        lim = 1.32 if n.startswith("vc_") else 1.0
+        lim = next(v for prefix, v in limits.items() if n.startswith(prefix))
         flag = "" if v <= lim else " **VIOLATION**"
         viol += v > lim
         L.append(f"| {n} | {v:.4f}{flag} | {lim} | {cid} |")
-    L += ["", f"- nodes beyond the R3 limits in this grid: **{viol}**", "",
-          "Informational Vce max per mux HBT (open-base BVCEO is 1.4 V):", ""]
-    for n in sorted(m for m in {m["name"] for k in ks for m in k.get("measurements", [])}
-                    if m.startswith("vce_max_")):
-        vs = [(val(k, n), k["corner_id"]) for k in ks if val(k, n) is not None]
-        if vs:
-            v, cid = max(vs, key=lambda t: t[0])
-            L.append(f"- {n}: {v:.4f} V ({cid})")
-    L.append("")
+    L += ["", f"- checks beyond the R3 limits in this grid: **{viol}**", ""]
 
 if "tx_lvl_cml2cmos" in corners:
     ks = sorted(corners["tx_lvl_cml2cmos"], key=lambda k: k["corner_id"])

@@ -278,7 +278,7 @@ def mux_deck(swing=0.4, *, clock_sources=None):
     return "\n".join(L) + "\n"
 
 
-def mux_meas():
+def mux_meas(*, vce_limit=1.4):
     w = "from=%.4g to=%.4g" % (MOS_T_SETTLE, MOS_T_END)
     m = [mos_mm("out_diff_max", ".meas tran out_diff_max max v(vd) " + w),
          mos_mm("out_diff_min", ".meas tran out_diff_min min v(vd) " + w),
@@ -298,7 +298,8 @@ def mux_meas():
     for q, (c, e) in {"a1": ("mn", "xmux.ea"), "a2": ("mp", "xmux.ea"),
                       "b1": ("mn", "xmux.eb"), "b2": ("mp", "xmux.eb")}.items():
         m.append(mos_mm("vce_max_mux_" + q,
-                        ".meas tran vce_max_mux_%s max par('v(%s)-v(%s)') %s" % (q, c, e, w)))
+                        ".meas tran vce_max_mux_%s max par('v(%s)-v(%s)') %s" % (q, c, e, w),
+                        limit=vce_limit))
     # clock squarer outputs: MOS gate levels at the tail switches
     m += [mos_mm("sq_a_max", ".meas tran sq_a_max max v(xmux.sqa) " + w),
           mos_mm("sq_a_min", ".meas tran sq_a_min min v(xmux.sqa) " + w)]
@@ -391,19 +392,10 @@ MOS_CELLS = {
 }
 
 
-# Issue #98: mux clock-swing sweep (per-side swing, V). Separate prefix tx_mosck_ so the
-# default tx_mos_* set and its record are untouched.
+# Mux clock-swing sweep (#98), in volts per side. Generate the tx_mosck_* decks
+# from the current netlists. The November and December 8 µm records pin their
+# original decks separately (see sim/tx/README.md).
 CK_SWINGS = [0.1, 0.2, 0.3]
-# FROZEN (issue #316). The committed tx_mosck_* decks are the inputs of the archived
-# record sim/tx/records/20261110-232100-f7361f7-ckswing/, run before PR #270 (#265) returned
-# the predriver and mux loads through the RS / RSm series resistors in design/tx/netlists/.
-# mux_deck() inlines the current netlists, so emitting the family would rewrite the three
-# decks (10 lines each) with a load topology that record never ran, silently changing the
-# evidence's inputs on the documented reproduce line. Keep the loop off until #98 step 3
-# re-records the sweep at the stated swing (#308): set EMIT_CKSWING True, run this script,
-# then `sim/tx/run_sizing.sh ckswing` into a fresh append-only record. mux_deck() and
-# CK_SWINGS stay for that.
-EMIT_CKSWING = False
 
 
 def ck_tag(sw):
@@ -432,7 +424,8 @@ def vc_tag(part):
 def vc_meas():
     # the base cards verbatim (the R3 grade stays on the 6-10 ns vc_max_mux_*
     # cards), then the same two collector nodes in earlier / later windows, ungraded
-    m = mux_meas()
+    # Preserve the five frozen 8 µm requests and their archived hashes (#272).
+    m = mux_meas(vce_limit=None)
     for tag, (t0, t1) in (("s1", (0.0, 2e-9)), ("s2", (2e-9, 4e-9)), ("p1", (4e-9, MOS_T_SETTLE)),
                           ("p2", (MOS_T_SETTLE, 8e-9)), ("p3", (8e-9, MOS_T_END)),
                           ("all", (0.0, MOS_T_END))):
@@ -472,11 +465,10 @@ def vc_request(part):
 if __name__ == "__main__":
     for cell, (deck_fn, _, _, _) in MOS_CELLS.items():
         write_pair(HERE, "tx_mos_%s" % cell, deck_fn(), mos_request(cell))
-    if EMIT_CKSWING:
-        for sw in CK_SWINGS:
-            tag = ck_tag(sw)
-            write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
-                       mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
+    for sw in CK_SWINGS:
+        tag = ck_tag(sw)
+        write_pair(HERE, "tx_mosck_%s" % tag, mux_deck(sw),
+                   mos_request("mux2to1_cml", "tx_mosck_%s.sp" % tag))
     vc_dir = os.path.join(HERE, "vcbound")
     os.makedirs(vc_dir, exist_ok=True)
     for part in VC_REQUESTS:

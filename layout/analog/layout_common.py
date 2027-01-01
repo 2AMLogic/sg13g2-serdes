@@ -446,8 +446,8 @@ def um(v):
     return float(m.group(1)) * _UM_SCALE[m.group(2)]
 
 
-def _spice_statements(path):
-    """Yield logical SPICE statements with comments removed before joining lines."""
+def spice_statements(path):
+    """Yield each logical SPICE statement as tokens, stripping comments before joining lines."""
     pending = []
     with open(path) as source:
         for number, line in enumerate(source, start=1):
@@ -472,7 +472,7 @@ def parse_subckts(path):
     Names must be unique ignoring case. Nested definitions are unsupported."""
     cells, current = {}, None
     seen_names = set()
-    for t in _spice_statements(path):
+    for t in spice_statements(path):
         d = t[0].lower()
         if d == ".subckt":
             if current is not None:
@@ -1183,3 +1183,29 @@ class Plan:
 
 
 P = lambda b, p: [b, p]
+
+
+def hbt_row_emitter_nets(pl, qn, qt, qp, re, en, etn):
+    """The two emitter nets of a placed differential row: pair HBT `qn`, tail
+    HBT `qt`, pair HBT `qp` west to east, the tail resistor `re` below `qt`.
+
+    `en`: each pair emitter leaves its block sideways, in a free corridor 2.4 um
+    in from it, onto the near end of the tail's C bridge (metal2), and the
+    bridge ties C_W to C_X (metal). `etn`: the tail's emitter drops 0.9 um west
+    of `qt` to `re`.R0_A (metal2).
+    """
+    et_lane = round(pl.box(qt)[0] - 0.9, 3)
+    e_w = round(pl.box(qn)[2] + 2.4, 3)
+    e_e = round(pl.box(qp)[0] - 2.4, 3)
+    enx, cqw, cqx, epw, etw = (pl.pin(b, p) for b, p in (
+        (qn, "E_X"), (qt, "C_W"), (qt, "C_X"), (qp, "E_W"), (qt, "E_W")))
+    re_a = pl.pin(re, "R0_A")
+    return [
+        {"net": en, "layer_role": "metal2",
+         "pins": [P(qn, "E_X"), P(qt, "C_W"), P(qt, "C_X"), P(qp, "E_W")],
+         "legs": [{"a": P(qn, "E_X"), "b": P(qt, "C_W"), "waypoints_um": [[e_w, enx[1]], [e_w, cqw[1]]]},
+                  {"a": P(qt, "C_W"), "b": P(qt, "C_X"), "layer_role": "metal"},
+                  {"a": P(qt, "C_X"), "b": P(qp, "E_W"), "waypoints_um": [[e_e, cqx[1]], [e_e, epw[1]]]}]},
+        {"net": etn, "layer_role": "metal2", "pins": [P(qt, "E_W"), P(re, "R0_A")],
+         "legs": [{"a": P(qt, "E_W"), "b": P(re, "R0_A"),
+                   "waypoints_um": [[et_lane, etw[1]], [et_lane, re_a[1]]]}]}]

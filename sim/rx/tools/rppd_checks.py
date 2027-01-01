@@ -83,13 +83,68 @@ def complete_population(report, request):
     return bool(expected) and len(corners) == len(expected) and actual == expected
 
 
-def single_leg_expectation(rsh, contact_width, width, length, strips, temperature):
+def window_edges(deck):
+    """Per p11x edge: (strip width um, body rsh ohm/sq, contact rz ohm at 27 C), from the deck.
+
+    Check the generated window bench's active statements and fixed leg geometry.
+    """
+    statements = []
+    for raw in deck.splitlines()[1:]:  # SPICE reserves the first line for the title.
+        line = re.split(r"\s+(?:\$|;|//)", raw, maxsplit=1)[0].strip().lower()
+        if not line or line.startswith("*"):
+            continue
+        if line == ".end":
+            break
+        if line.startswith("+") and statements:
+            statements[-1] += " " + line[1:].lstrip()
+        else:
+            statements.append(line)
+
+    params = [line for line in statements if line.split(maxsplit=1)[0] == ".param"]
+
+    def parameter(name, expression):
+        assignments = [line for line in params if re.search(rf"\b{name}\s*=", line)]
+        if len(assignments) == 1:
+            match = re.fullmatch(rf"\.param\s+{name}\s*=\s*{expression}", assignments[0])
+            if match:
+                return tuple(map(float, match.groups()))
+        raise ValueError(f"p.11 window deck requires one active .param {name} with the generated expression")
+
+    number = r"(\d+(?:\.\d+)?)"
+    width_lo, width_delta = parameter("p11w", rf"{number}\s*-\s*{number}\s*\*\s*p11x")
+    sheet_lo, sheet_delta = parameter("p11sheet", rf"{number}\s*\+\s*{number}\s*\*\s*p11x")
+    reference, = parameter("rsh_rppd", rf"p11sheet\s*\*\s*{number}\s*/\s*p11w")
+    contact_ref, = parameter("p11rzspec", rf"35e-6\s*\*\s*{number}\s*/\s*p11w")
+    if reference != 2.006 or contact_ref != reference:
+        raise ValueError("p.11 window body and contacts must both use the 2.006 um target width")
+
+    drawn_width = 2.0
+    expected_geometry = {f"w={drawn_width:g}u", "l=0.505u", "m=2", "b=0", "rzspec=p11rzspec"}
+    tokens = [re.sub(r"\s*=\s*", "=", line).split() for line in statements]
+    for leg, pads in (("xrtp", ("padp", "rtp_sense")), ("xrtn", ("padn",))):
+        instances = [parts for parts in tokens if parts[0] == leg]
+        if len(instances) != 1:
+            raise ValueError(f"p.11 window deck requires one active {leg.upper()} instance")
+        instance = instances[0]
+        if (len(instance) != 5 + len(expected_geometry) or instance[1] not in pads
+                or instance[2:5] != ["vcm", "0", "rppd"] or set(instance[5:]) != expected_geometry):
+            raise ValueError(f"{leg.upper()} must use the window rppd geometry and rzspec=p11rzspec")
+
+    edges = {}
+    for x in (0, 1):
+        width = width_lo - x * width_delta
+        sheet = sheet_lo + x * sheet_delta
+        edges[x] = width, sheet * reference / width, 35 * contact_ref / width / drawn_width
+    return edges
+
+
+def single_leg_expectation(rsh, rz, width, length, strips, temperature):
     """First-order R and variance for one rppd instance of the pinned mismatch card (µm, Ω)."""
     drawn = width + 0.006   # wrapper's W input to r3_cmc; sw_mmgeo=0
     effective = drawn + 0.006   # model xw
     dt = temperature - 27
     body = rsh * length / (effective * strips) * (1 + dt * (170e-6 + dt * 0.4e-6))
-    contacts = 2 * 35 / (contact_width * strips) * (1 - dt * 950e-6)
+    contacts = 2 * rz / strips * (1 - dt * 950e-6)
     # Linearize exp(delta_rsh) * (L + delta_l) / (W + delta_w).
     # Each independent gauss(1,1,1) has mean 1 and variance 1.
     shifts = (body * 0.015 / math.sqrt(strips * length * drawn),
