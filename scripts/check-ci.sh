@@ -199,6 +199,8 @@ check_harness() {
     echo "::error file=sim/tx/test_make_record_muxpvt.py::mux 45-corner comparison record rendering failed" >&2; return 1; }
   echo "harness: sim/tx/test_grade_mux_inv1.py"
   python3 -I sim/tx/test_grade_mux_inv1.py || return 1
+  echo "harness: sim/tx/test_grade_mux_range.py"
+  python3 -I sim/tx/test_grade_mux_range.py || return 1
   echo "harness: sim/tx/test_make_record_vcbound.py"
   python3 -I sim/tx/test_make_record_vcbound.py || return 1
   echo "harness: sim/tools/test-record-dir.sh"

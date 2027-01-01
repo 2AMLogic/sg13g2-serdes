@@ -50,6 +50,7 @@
     "sim/rx/tools/test_rppd_checks.py",
     "sim/tx/test_make_record_muxpvt.py",
     "sim/tx/test_grade_mux_inv1.py",
+    "sim/tx/test_grade_mux_range.py",
     "sim/tx/test_make_record_vcbound.py",
     "sim/tools/test-record-dir.sh",
     "sim/tools/test-osdi-missing-dpkg-deb.sh",

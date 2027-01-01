@@ -212,22 +212,34 @@
     {
       "name": "vce_max_mux_a1",
       "unit": "V",
-      "spice": ".meas tran vce_max_mux_a1 max par('v(mn)-v(xmux.ea)') from=6e-09 to=1e-08"
+      "spice": ".meas tran vce_max_mux_a1 max par('v(mn)-v(xmux.ea)') from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.4
+      }
     },
     {
       "name": "vce_max_mux_a2",
       "unit": "V",
-      "spice": ".meas tran vce_max_mux_a2 max par('v(mp)-v(xmux.ea)') from=6e-09 to=1e-08"
+      "spice": ".meas tran vce_max_mux_a2 max par('v(mp)-v(xmux.ea)') from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.4
+      }
     },
     {
       "name": "vce_max_mux_b1",
       "unit": "V",
-      "spice": ".meas tran vce_max_mux_b1 max par('v(mn)-v(xmux.eb)') from=6e-09 to=1e-08"
+      "spice": ".meas tran vce_max_mux_b1 max par('v(mn)-v(xmux.eb)') from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.4
+      }
     },
     {
       "name": "vce_max_mux_b2",
       "unit": "V",
-      "spice": ".meas tran vce_max_mux_b2 max par('v(mp)-v(xmux.eb)') from=6e-09 to=1e-08"
+      "spice": ".meas tran vce_max_mux_b2 max par('v(mp)-v(xmux.eb)') from=6e-09 to=1e-08",
+      "limits": {
+        "max": 1.4
+      }
     },
     {
       "name": "sq_a_max",

@@ -278,7 +278,7 @@ def mux_deck(swing=0.4, *, clock_sources=None):
     return "\n".join(L) + "\n"
 
 
-def mux_meas():
+def mux_meas(*, vce_limit=1.4):
     w = "from=%.4g to=%.4g" % (MOS_T_SETTLE, MOS_T_END)
     m = [mos_mm("out_diff_max", ".meas tran out_diff_max max v(vd) " + w),
          mos_mm("out_diff_min", ".meas tran out_diff_min min v(vd) " + w),
@@ -298,7 +298,8 @@ def mux_meas():
     for q, (c, e) in {"a1": ("mn", "xmux.ea"), "a2": ("mp", "xmux.ea"),
                       "b1": ("mn", "xmux.eb"), "b2": ("mp", "xmux.eb")}.items():
         m.append(mos_mm("vce_max_mux_" + q,
-                        ".meas tran vce_max_mux_%s max par('v(%s)-v(%s)') %s" % (q, c, e, w)))
+                        ".meas tran vce_max_mux_%s max par('v(%s)-v(%s)') %s" % (q, c, e, w),
+                        limit=vce_limit))
     # clock squarer outputs: MOS gate levels at the tail switches
     m += [mos_mm("sq_a_max", ".meas tran sq_a_max max v(xmux.sqa) " + w),
           mos_mm("sq_a_min", ".meas tran sq_a_min min v(xmux.sqa) " + w)]
@@ -423,7 +424,8 @@ def vc_tag(part):
 def vc_meas():
     # the base cards verbatim (the R3 grade stays on the 6-10 ns vc_max_mux_*
     # cards), then the same two collector nodes in earlier / later windows, ungraded
-    m = mux_meas()
+    # Preserve the five frozen 8 µm requests and their archived hashes (#272).
+    m = mux_meas(vce_limit=None)
     for tag, (t0, t1) in (("s1", (0.0, 2e-9)), ("s2", (2e-9, 4e-9)), ("p1", (4e-9, MOS_T_SETTLE)),
                           ("p2", (MOS_T_SETTLE, 8e-9)), ("p3", (8e-9, MOS_T_END)),
                           ("all", (0.0, MOS_T_END))):
