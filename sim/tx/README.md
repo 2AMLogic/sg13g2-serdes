@@ -103,8 +103,9 @@ MOS-set run status:
     For the November 10 archive, see its [input recovery erratum](records/20261110-232100-f7361f7-ckswing/record.md#erratum-2026-12-01-issue-319-pr-322).
     The December 1 archive pins the [8 µm decks at `9bc1cb0`](https://github.com/2AMLogic/sg13g2-serdes/tree/9bc1cb0464cd9bd7bf515c90a8a95fdf295e7036/sim/tx).
     The [6 µm run](records/20261227-162959-0ad7e272-mux-w6-pvt/record.md) covers
-    0.400 Vpp per input across 45 corners. The lower drives still need a run on
-    that cell.
+    0.400 Vpp per input across 45 corners. The
+    [range study](records/20270101-054000-470a7178-mux-r3-range/record.md)
+    covers the later cell with the wider first inverters (#520).
   - Request bound: each 45-unit job finished in about 100 s, so the 45 x 1800 s
     `timeout_s` bound warning was advisory. `timeout_s` is now 75 s per unit in the MOS
     requests (45 x 75 s = 3375 s, under the fleet's 3600 s ceiling); per-unit runtime was
@@ -164,6 +165,21 @@ bound under [DR-015](../../spec/decisions/DR-015-mux-clock-swing.md), `Status: p
 pending #2 / #44, and the residual R3 exposure is tracked in #249). Simulated, not measured.
 
 ### R3 at lower clock drives (issue #338)
+
+The [production mux sweep](records/20270101-054000-470a7178-mux-r3-range/record.md)
+checks both collectors at 0.100–0.400 Vpp per input on the #520 cell with
+the production predriver. It spans 405 PVT points every 25 mV and refines
+the 1.320 V rail to 5 mV steps. The former 0.300 Vpp failure now gives
+1.29597 V on both collectors at the fine setting. The record separates R3
+from the ±33 mV switching screen and includes resistor variation samples.
+
+The four current mux requests also grade each HBT's Vce against 1.4 V,
+alongside the 1.320 V collector and 1.0 V reverse Vbe limits. To recover
+the requests without klt Vce limits, use `470a7178` for all four drives
+except the default request in the first two MOS records. Those records pin
+the [1800 s version](records/20261110-221849-506b37e-mos/record.md#erratum-2027-01-01-issue-338-pr-524)
+of `tx_mos_mux2to1_cml.request.json` at `cba82b8a`. The five archived
+`vcbound/` inputs are unchanged.
 
 In the 8 µm sweep at 0.300 Vpp per input, both mux collectors reach 1.32028 V with a 0.1 ps maximum timestep
 at `ss_wcs`, 1.320 V, −40 °C. The seven earlier samples with less than 1 mV of collector headroom

@@ -64,9 +64,10 @@ Qualifications the table does not show:
   1.08 V, 125 C by 0.652 ns (399 endpoints); hold is met in all six
   ([record](layout/digital/records/2026-12-25-t233012-b990901/record.md)).
 - **R3 (no collector above 1.32 V) is not held everywhere.** The operator kept
-  R3 as written and ruled the over-limit nodes are redesign work (#249). The TX
-  and RX fixes landed (#265, #266); the TX mux at 0.300 Vpp drive (#338) and
-  the RX latch under per-resistor mismatch (#429) still exceed it.
+  R3 as written and ruled the over-limit nodes are redesign work (#249). The
+  RX latch still exceeds it under per-resistor mismatch (#429). At the former
+  0.300 Vpp failure the adopted TX mux now peaks at 1.29597 V with the fine
+  solver setting ([#338 range study](sim/tx/records/20270101-054000-470a7178-mux-r3-range/record.md)).
 - **The stage boundary is ruled, not built.** The operator chose DR-008 B1 on
   #253: the whole 2:1 tree and divider chain in CML, converters at the 625 MHz
   word boundary. [`spec/clock-domains.md`](spec/clock-domains.md) lists those
@@ -83,9 +84,10 @@ pad cell (DR-012, DR-013). Both review-key directories are installed
 In progress on the tracker; each entry names its issue and PR so it can be
 checked instead of trusted.
 
-1. **TX mux under the R3 ceiling** — #249, PR #426 (#338 covers 0.300 Vpp).
-   The corrected mux clears R3 by 4.5 mV at the worst sampled point. Both
-   designs miss the ±30 mV switching thresholds at −40 °C and 27 °C
+1. **TX mux under the R3 ceiling** — #249, PR #426. The bypass proposal in
+   #426 clears R3 by 4.5 mV at its worst sample. It is separate from the
+   adopted squarer changes verified in #338. Both designs compared in #426
+   miss the ±30 mV switching thresholds at −40 °C and 27 °C
    (`ss_wcs`, 1.08 V). The operator held ratification until a redesign meets
    those thresholds or DR-005 explicitly limits its claim to the catalog tier.
    [December 19 ruling on #426](https://github.com/2AMLogic/sg13g2-serdes/pull/426#issuecomment-7877901500)
@@ -113,8 +115,8 @@ checked instead of trusted.
   sinusoid; worst margin +5.07 mV (sinusoid, `mos_ss`, 1.08 V, -40 C)
   ([record](sim/tx/records/20261231-074500-30b4148a-mux-inv1/record.md)).
   [DR-015](spec/decisions/DR-015-mux-clock-swing.md) records the earlier
-  switching failures; it stays `proposed`. Extracted
-  parasitics, mismatch Monte Carlo and the loaded-pad R4 check stay open.
+  switching failures; it stays `proposed`. Beyond the resistor samples in
+  #338, device mismatch, extracted parasitics and the loaded-pad R4 check stay open.
   Not filed.
 - **Implement the B1 stages** once PR #346 lands: the CML divider chain and
   serializer/deserializer stages S1 to S3, the TX word-data converter, and the

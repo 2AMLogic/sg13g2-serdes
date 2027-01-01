@@ -472,3 +472,18 @@ non-zero source impedance, other data patterns or loads, or delivery of the
 clock at the pins. The wider devices load the clock pins more through the
 unchanged coupling capacitors; the input capacitance was not measured. CAP
 stays tied to RES. Status stays `proposed`.
+
+## 2027-01-01 note (issue #338) on the adopted mux across clock drive
+
+After the two squarer changes, the former 0.300 Vpp failure at `ss_wcs`,
+1.320 V, −40 °C gives **1.29597 V on both collectors** with a 0.1 ps
+maximum timestep. The [range study](../../sim/tx/records/20270101-054000-470a7178-mux-r3-range/record.md)
+checks 0.100–0.400 Vpp per input at 405 schematic PVT points every 25 mV,
+with 5 mV spacing at 1.320 V. Neither collector exceeds R3 in the 6–10 ns
+window. The smallest margin is 16.58 mV at 0.400 Vpp, `mos_ss`, `hbt_bcs`,
+`res_bcs`, `cap_bcs`, 1.320 V, −40 °C.
+
+With the same 20 ps edges, three points miss the ±33 mV switching screen at
+0.300 Vpp per input and all 405 pass at 0.400 Vpp. The lower bound remains
+0.400 Vpp per loaded input and the status stays `proposed`. The resistor
+samples in the study cover selected high-rail points only.

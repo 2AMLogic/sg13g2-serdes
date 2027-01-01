@@ -1640,7 +1640,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:ce59cb7a2ec2f4da472cbdebeee78598ecfb2d72f07623affcb23cebbe9cd63f",
+        "content_hash": "sha256:6dbdab7fcce9808aa2530cad85bbd5ac71fed018217fe341f1fdd5d7bdefbb8c",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1649,15 +1649,15 @@
             "path": "manifests/evidence/item10.inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:ce59cb7a2ec2f4da472cbdebeee78598ecfb2d72f07623affcb23cebbe9cd63f",
+          "content_hash": "sha256:6dbdab7fcce9808aa2530cad85bbd5ac71fed018217fe341f1fdd5d7bdefbb8c",
           "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 58/58 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 10 (Repo hygiene): 59/59 attestation checks passed (klt signoff --attest)",
           "source": "manifests/evidence/item10.inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 58,
-            "passed_count": 58,
+            "check_count": 59,
+            "passed_count": 59,
             "description": "Repo hygiene: README (what the block is, spec table, Reproduce), license, CI workflow and the scripts it runs. Membership rule: the hygiene list attests the harness self-tests that gate CI (every scripts/test-*.sh / sim/tools/test-*.sh run from check_harness()) plus the scripts, libs and regenerators the CI workflow depends on; the check-*-fresh.sh freshness gates are covered by the fresh axis and are not individually listed."
           }
         }
@@ -1679,7 +1679,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:ce59cb7a2ec2f4da472cbdebeee78598ecfb2d72f07623affcb23cebbe9cd63f",
+        "content_hash": "sha256:6dbdab7fcce9808aa2530cad85bbd5ac71fed018217fe341f1fdd5d7bdefbb8c",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1688,15 +1688,15 @@
             "path": "manifests/evidence/item10.inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:ce59cb7a2ec2f4da472cbdebeee78598ecfb2d72f07623affcb23cebbe9cd63f",
+          "content_hash": "sha256:6dbdab7fcce9808aa2530cad85bbd5ac71fed018217fe341f1fdd5d7bdefbb8c",
           "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 58/58 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 10 (Repo hygiene): 59/59 attestation checks passed (klt signoff --attest)",
           "source": "manifests/evidence/item10.inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 58,
-            "passed_count": 58,
+            "check_count": 59,
+            "passed_count": 59,
             "description": "Repo hygiene: README (what the block is, spec table, Reproduce), license, CI workflow and the scripts it runs. Membership rule: the hygiene list attests the harness self-tests that gate CI (every scripts/test-*.sh / sim/tools/test-*.sh run from check_harness()) plus the scripts, libs and regenerators the CI workflow depends on; the check-*-fresh.sh freshness gates are covered by the fresh axis and are not individually listed."
           }
         }

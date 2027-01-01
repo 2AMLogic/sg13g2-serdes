@@ -431,3 +431,23 @@ Issue #520 widens the first squarer inverter of `mux2to1_cml` (`XMP1a`/`XMP1b` 8
 - `sim/tx/tx_mos_mux2to1_cml.sp`: `7e93ec589aafe11a67d77cf2d41a6556f2f5bb1e1d688bd24edcb789aa01b9de` -> `ec581e106ec32770940848d15cb248b4ad1c8b77b21033e5e5ed3601615a6a00`
 
 The figures in this record describe the cell and files as they were at its cited hashes. Nothing here was re-simulated and the original text is unchanged. Evidence for the current cell at 0.400 Vpp is in `sim/tx/records/20261231-074500-30b4148a-mux-inv1/`.
+
+## Erratum (2027-01-01, issue #338, PR #524)
+
+- `sim/tx/tx_mos_mux2to1_cml.request.json`
+  - Cited SHA-256 at `cba82b8a`
+    `0ab6e683d314680f36bc057b5d41bdeaa7d8160e54744320e7f35ec6ad93e3db`
+  - SHA-256 at `8e788157`
+    `25d63c41c0f9f7deb09b31c8384ee47b801d1cd65322a16969b5b8782a7c2e45`
+
+Commit `1b00314a` reduced `timeout_s` from 1800 to 75 seconds per corner.
+That intermediate request (also at `470a7178`) has SHA-256
+`db5f3400639d5d17a914887a4ab5b23504e6680b17f1a185efe63f07e39adcf8`.
+Neither version set a klt limit on the four `vce_max_mux_*` measurements.
+The archived klt report lists `limits: null` for all four. The Vce
+values above were informational.
+
+With PR #524, klt enforces a 1.4 V maximum Vce on each mux HBT over
+6–10 ns. The archived results and statuses still describe the cited inputs.
+The [range study](../20270101-054000-470a7178-mux-r3-range/record.md)
+reports the new runs.

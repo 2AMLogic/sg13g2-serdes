@@ -425,3 +425,34 @@ Issue #520 widens the first squarer inverter of `mux2to1_cml` (`XMP1a`/`XMP1b` 8
 - `sim/tx/tx_mosck_mux2to1_cml_sw300.sp`: `514fb74f95200648b3db7eda642d81f17a2bcd76f53b830f3546dad531b9cc58` -> `f87c3a9219b2654b86cd46d43bb9ea8962b34219e2ede0b758105e81752c0e8b`
 
 Nothing here was re-simulated and no figure changes. Current-cell evidence at 0.400 Vpp is in `sim/tx/records/20261231-074500-30b4148a-mux-inv1/`.
+
+## Erratum (2027-01-01, issue #338, PR #524)
+
+- `sim/tx/tx_mosck_mux2to1_cml_sw100.request.json`
+  - Cited SHA-256 at `470a7178`
+    `f7943d0a0475ee08982706e641d4ba65c68fbb0f957e28b3599df5d5307b4cec`
+  - SHA-256 at `8e788157`
+    `7c66ca7f1a57fb173374fe850b1ad7c390119a8a828f5c7375b57df0f1f11785`
+
+- `sim/tx/tx_mosck_mux2to1_cml_sw200.request.json`
+  - Cited SHA-256 at `470a7178`
+    `1017f82c9d1919dfc1db2fa77ed92a459f8dc647d2b0659d370cfae4ae467f66`
+  - SHA-256 at `8e788157`
+    `dd3b27bce6a5d4b5931cdae1a2d91cfb10f02fd10a6f9ba4fd022202fd2215ad`
+
+- `sim/tx/tx_mosck_mux2to1_cml_sw300.request.json`
+  - Cited SHA-256 at `470a7178`
+    `3fc0758a9dcb4d0025bb0625048e7cdfe8215cde212ea9f601c711b24881c9ec`
+  - SHA-256 at `8e788157`
+    `79b0db4ed70ff141de12bb2fcc2b7fd12d846c9fd1dae343382e4df40a9fe427`
+
+The statement in the #319 erratum that the request hashes matched
+`main` applied at `325ba20`. The same request bytes are available at
+`45b710b` with the original decks and at `470a7178` before PR #524.
+All three archived klt reports list `limits: null` for the four
+`vce_max_mux_*` measurements.
+
+With PR #524, klt enforces a 1.4 V maximum Vce on each mux HBT over
+6–10 ns. The archived results and statuses still describe the cited inputs.
+The [range study](../20270101-054000-470a7178-mux-r3-range/record.md)
+reports the new runs.
