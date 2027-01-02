@@ -354,12 +354,6 @@ def pad_meas(grade_rppd=False, probe="iz"):
 # not a fixed unscaled-by-m term). At rsh = 260, a 50 ohm leg would need
 # l = 0.503 um. The closest length on the 0.005 um grid is 0.505 um (#302).
 RPPD_W, RPPD_L, RPPD_M = "2u", "0.505u", 2
-# Channel-only envelope at w = 2 um, pairing opposite p.11 sheet and width limits.
-# The library corners leave the model's xw at 6 nm. The two sheet overrides
-# emulate the resulting channel ratios with the bench width held fixed.
-#   235 * 2.006/2.036 = 231.537,  285 * 2.006/1.976 = 289.327.
-RSH_RPPD_P11_LO = 231.537
-RSH_RPPD_P11_HI = 289.327
 # One p11x value selects the sheet and width for each edge. The window decks
 # keep the drawn strip at 2 um and scale both series terms by 2.006/width.
 # That gives rsh_rppd = sheet*2.006/width and rzspec = 35e-6*2.006/width,
