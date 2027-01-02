@@ -77,10 +77,12 @@ def pwl(bits, delay=0.0):
 
 
 # ---------------------------------------------------------------- measurements
-MEAS = []
+def mos_mm(name, spice, unit="V", limit=None):
+    d = dict(name=name, unit=unit, spice=spice)
+    if limit is not None:
+        d["limits"] = {"max": limit}
+    return d
 
-def meas(name, expr, unit, kind, limit=None, how="max", info=""):
-    MEAS.append((name, expr, unit, kind, limit, how, info))
 
 # collector nodes (R3: <= 1.32 V). name -> node
 COLL = {
@@ -90,8 +92,6 @@ COLL = {
     "pre_post_outp": "rp", "pre_post_outn": "rn", "pre_post_tail": "xprep.e",
     "bias_vbn": "vbn",
 }
-for k, n in COLL.items():
-    meas("vc_max_" + k, "v(%s)" % n, "V", "r3_collector", 1.32)
 
 # reverse Vbe = v(emitter) - v(base), per transistor pair (R3: <= 1.0 V)
 REV = {
@@ -107,8 +107,6 @@ for i in range(3):
     REV["drv_post%d_p" % i] = ("xdrv.ep%d" % i, "rp")
     REV["drv_post%d_n" % i] = ("xdrv.ep%d" % i, "rn")
     REV["drv_post%d_tail" % i] = ("xdrv.etp%d" % i, "vbp%d" % i)
-for k, (e, b) in REV.items():
-    meas("vbe_rev_max_" + k, "v(%s)-v(%s)" % (e, b), "V", "r3_reverse_vbe", 1.0)
 
 # informational: headroom of the tails and of the switching pairs
 INFO = {
@@ -116,8 +114,7 @@ INFO = {
     "vce_min_pre_main_tail": "v(xprem.e)-v(xprem.et)",
     "vcb_min_drv_pair_p": "v(cop)-v(pp)", "vcb_min_drv_pair_n": "v(con)-v(pn)",
 }
-for k, e in INFO.items():
-    meas(k, e, "V", "info", None, "min")
+
 # R3 (issue #242): max Vce of EVERY HBT in the bench against open-base BVCEO
 # 1.4 V (DR-003 hard limit) -- switching pairs, post-cursor slice pairs and
 # tails, predriver tails, and the bias cell device.
@@ -134,39 +131,37 @@ for i in range(3):
     VCE["vce_max_drv_post%d_p" % i] = "v(cop)-v(xdrv.ep%d)" % i
     VCE["vce_max_drv_post%d_n" % i] = "v(con)-v(xdrv.ep%d)" % i
     VCE["vce_max_drv_tail_post%d" % i] = "v(xdrv.ep%d)-v(xdrv.etp%d)" % (i, i)
-for k, e in VCE.items():
-    meas(k, e, "V", "r3_vce", 1.4, "max")
-
-# first-look R4 / R7 (sizing evidence, not a spec result)
-MEAS_RAW = []
-meas("r4_peak_vppd", "v(vd)", "V", "r4_first_look", None, "pp")
-MEAS_RAW += [
-    ("r4_steady_hi", ".meas tran r4_steady_hi find v(vd) at=%.4g" % T_HI, "V"),
-    ("r4_steady_lo", ".meas tran r4_steady_lo find v(vd) at=%.4g" % T_LO, "V"),
-    ("r7_rise_20_80_s", ".meas tran r7_rise_20_80_s trig v(vd) val=-R7A rise=1 td=2.5n "
-     "targ v(vd) val=R7A rise=1 td=2.5n", "s"),
-    ("r7_fall_80_20_s", ".meas tran r7_fall_80_20_s trig v(vd) val=R7A fall=1 td=1.3n "
-     "targ v(vd) val=-R7A fall=1 td=1.3n", "s"),
-    ("idd_avg", ".meas tran idd_avg avg par('-i(vdd)') from=1.5n to=%.4g" % T_END, "A"),
-]
 
 R7A = {0: "0.06", 1: "0.04"}  # fixed levels below the smallest steady half-swing; see record
 
+
 def meas_json(ffe):
+    """Build fresh cards for each request. The R4 sweep edits its main-tail probe in place."""
     out = []
-    for name, expr, unit, kind, limit, how, info in MEAS:
-        if how == "pp":
-            for suffix, fn in (("max", "max"), ("min", "min")):
-                out.append(dict(name=name.replace("peak", "peak_" + suffix), unit=unit,
-                                spice=".meas tran %s %s %s" % (name.replace("peak", "peak_" + suffix), fn, expr)))
-            continue
-        d = dict(name=name, unit=unit,
-                 spice=".meas tran %s %s %s" % (name, how, "par('%s')" % expr))
-        if limit is not None:
-            d["limits"] = {"max": limit}
-        out.append(d)
-    for name, spice, unit in MEAS_RAW:
-        out.append(dict(name=name, unit=unit, spice=spice.replace("R7A", R7A[ffe])))
+    for key, node in COLL.items():
+        name = f"vc_max_{key}"
+        out.append(mos_mm(name, f".meas tran {name} max par('v({node})')", limit=1.32))
+    for key, (emitter, base) in REV.items():
+        name = f"vbe_rev_max_{key}"
+        out.append(mos_mm(name, f".meas tran {name} max par('v({emitter})-v({base})')", limit=1.0))
+    for name, expr in INFO.items():
+        out.append(mos_mm(name, f".meas tran {name} min par('{expr}')"))
+    for name, expr in VCE.items():
+        out.append(mos_mm(name, f".meas tran {name} max par('{expr}')", limit=1.4))
+
+    # First-look R4 / R7 (sizing evidence, not a spec result)
+    level = R7A[ffe]
+    out += [
+        mos_mm("r4_peak_max_vppd", ".meas tran r4_peak_max_vppd max v(vd)"),
+        mos_mm("r4_peak_min_vppd", ".meas tran r4_peak_min_vppd min v(vd)"),
+        mos_mm("r4_steady_hi", f".meas tran r4_steady_hi find v(vd) at={T_HI:.4g}"),
+        mos_mm("r4_steady_lo", f".meas tran r4_steady_lo find v(vd) at={T_LO:.4g}"),
+        mos_mm("r7_rise_20_80_s", f".meas tran r7_rise_20_80_s trig v(vd) val=-{level} rise=1 td=2.5n "
+               f"targ v(vd) val={level} rise=1 td=2.5n", "s"),
+        mos_mm("r7_fall_80_20_s", f".meas tran r7_fall_80_20_s trig v(vd) val={level} fall=1 td=1.3n "
+               f"targ v(vd) val=-{level} fall=1 td=1.3n", "s"),
+        mos_mm("idd_avg", f".meas tran idd_avg avg par('-i(vdd)') from=1.5n to={T_END:.4g}", "A"),
+    ]
     return out
 
 
@@ -240,13 +235,6 @@ CK_T = 200e-12     # 5 GHz clock period (DR-001)
 LV_T = 1.6e-9      # word-boundary divided clock, 625 MHz (DR-014, conditional on DR-008 B1)
 MOS_T_END = 10e-9
 MOS_T_SETTLE = 6e-9  # measurement window start: the self-biased clock squarers settle first
-
-
-def mos_mm(name, spice, unit="V", limit=None):
-    d = dict(name=name, unit=unit, spice=spice)
-    if limit is not None:
-        d["limits"] = {"max": limit}
-    return d
 
 
 def mux_deck(swing=0.4, *, clock_sources=None):
