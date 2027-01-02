@@ -11,7 +11,7 @@ device terminal, and no capacitance, parasitic or 5 GHz claim is made (#94).
 
 usage: gen_tx_core.py <netlist> <out-dir> [--klt PATH]   (needs PDK/PDK_ROOT env)
 """
-import json, os, subprocess, sys, tempfile
+import json, os, sys
 import klayout.db as db
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -19,10 +19,6 @@ from layout_common import (gen_part, scrub_host_paths, composed_pin, bbox_um,
                            default_tie_blocks, compose_routed_cell, routed_cell_summary,
                            parse, gen_params, klt_on_path, snap_up_to_drawing_grid, Plan, P,
                            hbt_row_emitter_nets)
-
-CELLS = ["bias", "ffe_en", "mux2to1_cml", "predriver", "driver_ffe", "tx_lvl_cml2cmos"]
-GAP, ROW_W, PIN = 4.0, 120.0, 0.5
-M2, M2_PIN, M2_LBL = (10, 0), (10, 2), (10, 25)
 
 
 # ---------------------------------------------------------------------------
@@ -839,52 +835,24 @@ def build_mux_routed(subs, out, klt):
     return routed_cell_summary("mux2to1_cml", len(pl.spec["devs"]), nets, pins, res)
 
 
+# Library read order determines which cell keeps its name on a collision.
+CELLS = {
+    "bias": build_bias_routed,
+    "ffe_en": build_ffe_en_routed,
+    "mux2to1_cml": build_mux_routed,
+    "predriver": build_predriver_routed,
+    "driver_ffe": build_driver_ffe_routed,
+    "tx_lvl_cml2cmos": build_tx_lvl_routed,
+}
+
+
 def main():
     net, out = sys.argv[1], sys.argv[2]
     klt = sys.argv[sys.argv.index("--klt") + 1] if "--klt" in sys.argv else "klt"
-    subs = parse(net); os.makedirs(out, exist_ok=True)
-    tmp = tempfile.mkdtemp(prefix="txcore-")
-    summary = {}
-    routed = {"tx_lvl_cml2cmos": build_tx_lvl_routed, "ffe_en": build_ffe_en_routed,
-              "bias": build_bias_routed, "predriver": build_predriver_routed,
-              "driver_ffe": build_driver_ffe_routed, "mux2to1_cml": build_mux_routed}
-    for cell in CELLS:
-        if cell in routed:
-            # issues #199 / #127: these cells compose from an explicit per-net
-            # route plan; the rest keep the shelf-pack + boundary-pin path.
-            summary[cell] = routed[cell](subs, out, klt)
-            continue
-        s, ly = subs[cell], db.Layout(); ly.dbu = 0.001
-        top = ly.create_cell(cell)
-        x = y = rowh = 0.0; placed = []
-        for d in s["devs"]:
-            gen, p = gen_params(d)
-            g = os.path.join(tmp, f"{cell}_{d['name']}.gds")
-            r = subprocess.run([klt, "gen", gen, "--params", json.dumps(p), "--cell-name", f"{cell}_{d['name']}",
-                                "-o", g, "--format", "json"], capture_output=True, text=True)
-            if r.returncode:
-                raise SystemExit(f"klt gen failed for {cell}/{d['name']}: {r.stderr or r.stdout}")
-            bb = json.loads(r.stdout)["bbox_um"]
-            w, h = bb["x1"] - bb["x0"], bb["y1"] - bb["y0"]
-            if x and x + w > ROW_W:
-                x, y, rowh = 0.0, y + rowh + GAP, 0.0
-            sub = db.Layout(); sub.read(g)
-            sc = ly.create_cell(f"{cell}_{d['name']}"); sc.copy_tree(sub.top_cell())
-            top.insert(db.CellInstArray(sc.cell_index(), db.Trans(round((x - bb["x0"]) * 1000), round((y - bb["y0"]) * 1000))))
-            placed.append({"device": d["name"], "model": d["model"], "generator": gen, "params": p,
-                           "origin_um": [round(x, 3), round(y, 3)], "size_um": [round(w, 3), round(h, 3)]})
-            x += w + GAP; rowh = max(rowh, h)
-        bbox = top.bbox(); l2 = [ly.layer(*M2), ly.layer(*M2_PIN), ly.layer(*M2_LBL)]
-        W, H = bbox.width(), bbox.height(); n = len(s["ports"]); pitch = max(1000, W // max(n, 1))
-        pins = []
-        for i, port in enumerate(s["ports"]):   # pins along the bottom boundary edge
-            px = bbox.left + i * pitch; py = bbox.bottom - round(PIN * 1000)
-            r = db.Box(px, py, px + round(PIN * 1000), py + round(PIN * 1000))
-            top.shapes(l2[0]).insert(r); top.shapes(l2[1]).insert(r)
-            top.shapes(l2[2]).insert(db.Text(port, r.center().x, r.center().y))
-            pins.append({"port": port, "layer": "Metal2 10/0 pin 10/2 label 10/25", "x_um": r.center().x / 1000, "y_um": r.center().y / 1000})
-        ly.write(os.path.join(out, f"{cell}.gds"))
-        summary[cell] = {"devices": placed, "pins": pins, "bbox_um": [bbox.left / 1000, bbox.bottom / 1000, bbox.right / 1000, bbox.top / 1000]}
+    subs = parse(net)
+    os.makedirs(out, exist_ok=True)
+    summary = {cell: build(subs, out, klt) for cell, build in CELLS.items()}
+
     # Library stream holding all six cells: the single input for `klt signoff --attest 2`
     # (klt 0.9.0 attests only the last of several --input streams).
     lib, opt = db.Layout(), db.LoadLayoutOptions()
