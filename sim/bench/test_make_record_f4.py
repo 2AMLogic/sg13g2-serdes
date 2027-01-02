@@ -132,6 +132,35 @@ def test_record_without_a_baseline_carries_no_comparison():
     assert "comparison" not in grade and "issue #475" not in text
 
 
+def test_baseline_reads_scalar_gains_without_decoding_the_sweep():
+    cid, partial = grid("hbt_typ")[:2]
+    corner = passing_corner(cid, {"ctle_c0_g0p1g_db": -1.0, "ctle_c0_g5g_db": 0.0,
+                                  "ctle_c7_g0p1g_db": -2.0, "ctle_c7_g5g_db": 8.0})
+    incomplete = passing_corner(partial, {"ctle_c0_g5g_db": 1.0, "ctle_c7_g0p1g_db": math.inf,
+                                          "ctle_c7_g5g_db": 9.0})
+    fail_measurement(incomplete, "ctle_c0_g5g_db")
+    chosen = {"cursor_v": 0.12, "isi": 0.3, "best": [2, 7]}
+    with tempfile.TemporaryDirectory() as tmp:
+        earlier = pathlib.Path(tmp)
+        (earlier / "grade.json").write_text(json.dumps({"combined": {cid: chosen, partial: chosen}}))
+        path = earlier / (CTLE + ".report.json")
+        path.write_text(json.dumps(report([corner, incomplete], CTLE)))
+        with patch.object(mr, "ctle_codes") as decode:
+            rows = mr.load_baseline(earlier)["corners"]
+            decode.assert_not_called()
+        assert rows[cid] == dict(chosen, c0_g0p1g_db=-1.0, c0_g5g_db=0.0, c7_g0p1g_db=-2.0, c7_g5g_db=8.0)
+        assert rows[partial] == dict(chosen, c0_g0p1g_db=None, c0_g5g_db=None, c7_g0p1g_db=None, c7_g5g_db=9.0)
+
+        incomplete["engine_exit_code"] = 1
+        path.write_text(json.dumps(report([corner, incomplete], CTLE)))
+        try:
+            mr.load_baseline(earlier)
+        except ValueError as exc:
+            assert "with every composed corner" in str(exc)
+        else:
+            raise AssertionError("accepted a baseline with an unusable composed corner")
+
+
 def test_baseline_comparison_sets_today_beside_the_revised_ctle():
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp) / "records"

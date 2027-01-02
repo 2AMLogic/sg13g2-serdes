@@ -518,7 +518,7 @@ def grade_corners(tx, ct):
 
 
 # ---- comparison with the earlier CTLE (issue #475) ------------------------------------------
-GAIN_KEYS = ("c0_g0p1g_db", "c7_g0p1g_db", "c0_g5g_db", "c7_g5g_db")
+GAIN_KEYS = ("c0_g0p1g_db", "c0_g5g_db", "c7_g0p1g_db", "c7_g5g_db")
 
 
 def ctle_helps(row):
@@ -559,9 +559,7 @@ def load_baseline(path):
             continue
         values = {m["name"]: m["value"] for m in c.get("measurements", [])
                   if m.get("status") == "pass" and finite(m.get("value"))}
-        per = ctle_codes(values)
-        gains[c["corner_id"]] = {"c%d_%s" % (k, name): per[k][short] for k in (0, 7)
-                                 for name, short in (("g0p1g_db", "g01"), ("g5g_db", "g5"))}
+        gains[c["corner_id"]] = {key: values.get("ctle_" + key) for key in GAIN_KEYS}
     combined = grade.get("combined") or {}
     if not combined or not all(cid in gains for cid in combined):
         raise ValueError(f"{path.name}: the baseline record must carry a combined response and a CTLE report "
